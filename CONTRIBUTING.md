@@ -13,6 +13,7 @@ This page is the whole manual. Players: you want the [README](README.md) instead
 - **Want to code something?** Take an existing issue. The [roadmap #64](https://github.com/dheid/micropolis/issues/64) lists all
   planned work sorted by priority. Issues carry labels:
   `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`.
+  Every issue gets exactly one priority and one size; maintainers set them during triage.
   Beginners: filter for [`good first issue`](https://github.com/dheid/micropolis/labels/good%20first%20issue).
 - **Say hello before you start** (a comment on the issue is enough), so two people don't build the same thing.
   Larger changes (size L and up) or anything that changes gameplay: agree on the approach in the issue first –

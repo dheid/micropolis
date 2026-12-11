@@ -425,6 +425,13 @@ they land, and add new ideas with a short rationale.
    branches without the maintainer's explicit approval.
 8. **Update this file** if you learned something future agents need (next section).
 
+Issues (every issue an agent opens or triages):
+
+- Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
+  `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
+  requires this so the roadmap (#64) can be sorted and planned. If unsure, estimate and say so in the issue.
+- Add an `area: …` label where one fits and link related issues instead of duplicating them.
+
 Do not:
 
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;

@@ -32,6 +32,12 @@ case "$(uname -s)" in
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
       MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
     fi
+    if [[ -n "${CI:-}" ]]; then
+      # the package's postinst runs xdg-desktop-menu, which fails on a runner without a desktop
+      # environment because the menu directories do not exist (reproduced in ubuntu:24.04)
+      sudo mkdir -p /usr/share/applications /usr/share/desktop-directories \
+        /etc/xdg/menus/applications-merged
+    fi
     # apt treats an argument without a leading ./ or / as a package name, not a file
     sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
     check_running /opt/micropolis/bin/Micropolis
