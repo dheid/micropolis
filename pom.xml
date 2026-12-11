@@ -48,8 +48,9 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>25</maven.compiler.release>
-    <!-- Coverage gate; raise stepwise as tests are added (current: ~19 %, goal: 70 %, see #1) -->
-    <jacoco.minimum.line.coverage>0.15</jacoco.minimum.line.coverage>
+    <!-- Coverage gate; raise stepwise as tests are added (whole project ~52 %, engine package ~79 %; see #1) -->
+    <jacoco.minimum.line.coverage>0.45</jacoco.minimum.line.coverage>
+    <jacoco.minimum.engine.line.coverage>0.70</jacoco.minimum.engine.line.coverage>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
   </properties>
 
@@ -57,6 +58,12 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
+      <version>${junit.jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
       <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
@@ -170,6 +177,19 @@
             </goals>
             <configuration>
               <rules>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes>
+                    <include>micropolisj.engine</include>
+                  </includes>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.minimum.engine.line.coverage}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
                 <rule>
                   <element>BUNDLE</element>
                   <limits>
