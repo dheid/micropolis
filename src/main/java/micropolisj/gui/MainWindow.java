@@ -1158,12 +1158,11 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       Clip clip = AudioSystem.getClip();
       clip.open(AudioSystem.getAudioInputStream(audioFile));
       clip.start();
-      clip.addLineListener(
-          event -> {
-            if (event.getType().equals(LineEvent.Type.STOP)) {
-              event.getLine().close();
-            }
-          });
+      clip.addLineListener(event -> {
+        if (event.getType().equals(LineEvent.Type.STOP)) {
+          event.getLine().close();
+        }
+      });
     } catch (Exception e) {
       e.printStackTrace(System.err);
     }
