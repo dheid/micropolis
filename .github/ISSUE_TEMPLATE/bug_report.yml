@@ -1,0 +1,68 @@
+name: 🐛 Bug report
+description: Something broke, looks wrong or behaves strangely
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping to keep the city running! 🏙️
+        Please [search the open issues](https://github.com/dheid/micropolis/issues?q=is%3Aissue) first – someone may have found your bug already (then a 👍 on that issue helps more than a new one).
+        **Security problem?** Please do not report it here, see the [security policy](https://github.com/dheid/micropolis/security/policy).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead? Screenshots are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shorter and more precise, the faster it gets fixed. A saved city (`.cty`) that shows the problem is gold – drag it into this box (zip it first if GitHub refuses it).
+      placeholder: |
+        1. Start a new city
+        2. Build a power plant
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Micropolis version
+      description: See the game menu **Help → About**, or the name of the file you downloaded.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Installer (MSI / DMG / DEB / RPM)
+        - Portable archive (ZIP / tar.gz)
+        - Plain JAR file (java -jar)
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: Name and version. Please add the display scaling (e.g. 150 %) if it is a graphics problem.
+      placeholder: Windows 11 24H2, macOS 15 (M2), Ubuntu 24.04 (Wayland) …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: If the game crashed or you started it from a terminal, paste the output here.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues
+          required: true

@@ -1,107 +1,73 @@
-# Micropolis
+# 🏙️ Micropolis
 
 [![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-Micropolis is the Open Source Release of the original SimCity source code. This is a Java rewrite
-fork based on [MicropolisJ by Jason Long](https://github.com/SimHacker/micropolis/tree/master/micropolis-java), which was first released in Feburary 2013. MicropolisJ was
-functionality-wise almost equivalent to the TCL/Tk edition
+**Build a city. Keep the lights on. Survive the monster.**
 
-The original game, SimCity, was developed by Will Wright. Don Hopkins released [a GPL open source
-version named Micropolis](https://github.com/SimHacker/micropolis) as a part of the One Laptop Per
-Child (OLPC) program.
+Micropolis is the open source version of the original SimCity, written in Java. Zone land, lay roads and
+power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to
+the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all part of the service.
 
-The forked version is Copyright (C) 2013 Jason Long (jason@long.name).
-Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+## 🎮 Play
 
-# Installation
+Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**.
+You do **not** need to install Java – the installers bring their own.
 
-Download the installer for your system from the [latest release](https://github.com/dheid/micropolis/releases/latest).
-**No Java installation is required**, the installers bundle their own Java runtime.
+|        System         |                                    Download                                    |
+|-----------------------|--------------------------------------------------------------------------------|
+| Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`           |
+| macOS (Apple Silicon) | `Micropolis-<version>.dmg`, or the portable `…-macos-portable.zip`             |
+| Debian / Ubuntu       | `micropolis_<version>_amd64.deb`                                               |
+| Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                            |
+| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
+| Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
 
-|        System         |                                     File                                     |
-|-----------------------|------------------------------------------------------------------------------|
-| Windows               | `Micropolis-x.x.x.msi` installer, or `micropolis-x.x.x-windows-portable.zip` |
-| macOS (Apple Silicon) | `Micropolis-x.x.x.dmg`, or `micropolis-x.x.x-macos-portable.zip`             |
-| Debian/Ubuntu         | `micropolis_x.x.x_amd64.deb`                                                 |
-| Fedora/openSUSE       | `micropolis-x.x.x-1.x86_64.rpm`                                              |
-| Any Linux             | `micropolis-x.x.x-linux-portable.tar.gz` (run `Micropolis/bin/Micropolis`)   |
+**Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
+("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
+whether you really trust us. The code is open, so you can also build it yourself – see below.
 
-The installers are not code-signed yet: Windows SmartScreen and macOS Gatekeeper may ask for confirmation
-on the first start (macOS: right-click the app, then "Open").
+The game speaks English, German, French and Swedish and picks the language of your system.
+Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
-The plain `micropolis-x.x.x.jar` runs on any system with Java 25 or newer: `java -jar micropolis-x.x.x.jar`.
+## 🐛 Something wrong with your city?
 
-For development, please install a JDK 25 or newer, for example [Eclipse Temurin](https://adoptium.net/).
+Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the
+few things we need. The most helpful reports contain
 
-# Building from Source
+- your Micropolis version (**Help → About**) and operating system,
+- how you installed it (installer, portable archive, JAR),
+- the steps to reproduce – and, if possible, the saved city (`.cty`) that shows the problem.
 
-To build the project from source, you need [Apache Maven](https://maven.apache.org/) installed.
+Search the [existing issues](https://github.com/dheid/micropolis/issues) first; a 👍 on a known bug
+helps more than a duplicate. Ideas are welcome too, the [roadmap](https://github.com/dheid/micropolis/issues/64)
+shows what is already planned. Found a **security problem**? Please don't post it publicly,
+see [SECURITY.md](SECURITY.md).
 
-```bash
-./mvnw clean package
-```
+## 🛠️ Hack on it
 
-After a successful build, the executable JAR file will be created in the `target/` directory:
-
-```bash
-java -jar target/micropolis-<version>.jar
-```
-
-## Building the installers
-
-`packaging/package.sh` builds the portable archive and a native installer for the current operating
-system using `jpackage` (JDK 25). The result is written to `target/dist`.
+You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. Maven is already in the repo.
 
 ```bash
-packaging/package.sh        # msi on Windows (needs WiX), dmg on macOS, deb on Linux
-packaging/package.sh rpm    # other installer types, several may be given
+git clone https://github.com/dheid/micropolis.git
+cd micropolis
+./mvnw verify                        # Windows: mvnw.cmd verify
+java -jar target/micropolis-*.jar    # start the game you just built
 ```
 
-# Development
+Everything else – picking an issue, branch and commit conventions, tests, reviews, releases –
+is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. New here? Look for
+[good first issues](https://github.com/dheid/micropolis/labels/good%20first%20issue).
 
-The `micropolisj.engine` package contains the guts of the city simulation. It has no dependencies
-on the front-end or any particular graphical system.
+## 📜 Credits and license
 
-The `micropolisj.gui packag`e provides the user interface for the game. It renders the city, controls
-the speed of the simulation, and responds to event messages from the engine.
+SimCity was created by Will Wright. Don Hopkins released the GPL version
+[Micropolis](https://github.com/SimHacker/micropolis) for the One Laptop Per Child program, and Jason Long
+ported it to Java as [MicropolisJ](https://github.com/SimHacker/micropolis/tree/master/micropolis-java).
+This project continues that Java version and is maintained by [Daniel Heid](https://www.daniel-heid.de).
 
-## Localization
-
-Unless you are an English speaker, you may like to run Micropolis in your own language. Micropolis
-is designed to be run in any language, but needs translators to provide the translated text to
-display.
-
-If you want to translate the game to another language, please first determine the ISO 639-1 language
-code of your target language, e.g. for Spanish use `es` (lower case). A list of language codes can
-be found here: https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-
-1. Fork the repository on GitHub and clone it locally.
-
-2. Create a copy of each property file in `src/main/resources/strings` and rename the copy according
-   to your language code. This little bash code will help you:
-
-```bash
-export language_code=es # change this according to your language
-find src/main/resources/strings -regex '.*/\([A-Za-z]*\)\.properties' -exec sh -c 'filename={}; cp $filename ${filename%.properties}_$language_code.properties' \;
-```
-
-3. Translate the lines within the new resources bundles.
-
-4. Create a pull request.
-
-## File Format
-
-Save files have the following format:
-
-| Offset |                       Content                       |
-|--------|-----------------------------------------------------|
-| 0x0000 | History of residential levels (240 16-bit integers) |
-| 0x01E0 | History of commericial levels                       |
-| 0x03C0 | History of industrial levels                        |
-| 0x05A0 | History of crime levels                             |
-| 0x0780 | History of pollution levels                         |
-| 0x0960 | History of cash flow                                |
-| 0x0B40 | Miscellaneous values                                |
-| 0x0C30 | Map data (by columns, west to east)                 |
-
+Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
+Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
+The [Code of Conduct](CODE_OF_CONDUCT.md) applies – be nice, it's a city, not a war zone.

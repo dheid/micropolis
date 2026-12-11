@@ -1,41 +1,151 @@
-# Contributing
+# 🤝 Contributing to Micropolis
 
-Micropolis needs volunteer developers to make this game more satisfying for everyone. You can contribute by opening issues, test the game or even develop on the source code.
+Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic simulation – thank you.
+This page is the whole manual. Players: you want the [README](README.md) instead.
 
-## Issue Tracking
+> **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
+> `./mvnw verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
-The [GitHub Issue Tracking](https://github.com/dheid/micropolis/issues) and [GitHub Projects (https://github.com/dheid/micropolis/projects) shall be a good management space to interact with others and discuss bugs, features and improvements.
+## 1. Start with an issue
 
-## Testing
+- **Found a bug or have an idea?** [Create an issue](https://github.com/dheid/micropolis/issues/new/choose) – the forms
+  guide you. Search first; duplicates only slow everyone down.
+- **Want to code something?** Take an existing issue. The [roadmap #64](https://github.com/dheid/micropolis/issues/64) lists all
+  planned work sorted by priority. Issues carry labels:
+  `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`.
+  Beginners: filter for [`good first issue`](https://github.com/dheid/micropolis/labels/good%20first%20issue).
+- **Say hello before you start** (a comment on the issue is enough), so two people don't build the same thing.
+  Larger changes (size L and up) or anything that changes gameplay: agree on the approach in the issue first –
+  it saves you a rejected PR.
+- **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
-This project started without any tests, but this should end now. Please ensure that you write at least a unit test even before you change or add anything. If necessary, please change the existing code to make it testable.
+## 2. Set up your machine
 
-## Submitting changes
+You need:
 
-Please send a [Pull Request](https://github.com/dheid/micropolis/pulls) with a clear list of what you've done. When you send a pull request, don't forget to add at least a unit test for your change. We can always use more test coverage. Please follow the [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html).
+|  Tool   |     Version     |                                  Notes                                   |
+|---------|-----------------|--------------------------------------------------------------------------|
+| JDK     | **25 or newer** | e.g. [Temurin](https://adoptium.net/). The build refuses older versions. |
+| Git     | any recent      |                                                                          |
+| Maven   | –               | Not needed: use the wrapper `./mvnw` (Windows: `mvnw.cmd`).              |
+| IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: just open `pom.xml`.                  |
+| Display | –               | Only to *play*. Build and tests run headless.                            |
 
-Always write a clear log message for your commits with a short brief summary of the commit.
+```bash
+git clone https://github.com/dheid/micropolis.git      # or your fork
+cd micropolis
+./mvnw verify                          # build, format, test, coverage check (~40 s)
+java -jar target/micropolis-*.jar      # play what you built
+```
 
-## Writing tests
+Useful commands:
 
-Run the tests with `./mvnw verify`. The build fails if line coverage drops below the thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the whole project, `jacoco.minimum.engine.line.coverage` for `micropolisj.engine`); please raise them when you add tests.
+|            Command             |                              What it does                               |
+|--------------------------------|-------------------------------------------------------------------------|
+| `./mvnw verify`                | The full check – what CI runs. Do this before every push.               |
+| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                            |
+| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                    |
+| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK) |
 
-- Tests live in `src/test/java` in the same package as the class under test, use JUnit Jupiter and AssertJ.
-- `TestTown` builds small, reproducible cities (`TestTown.town(seed)`, `TestTown.flatCity(seed)`). Always use a seeded `Random` (`new Micropolis(new Random(seed))`) so tests are deterministic.
-- `DeterministicSimulationTest` pins the simulation behavior (golden master). If you change gameplay on purpose, update the expected snapshot and explain why in the pull request.
-- Prefer testing the engine (`micropolisj.engine`, no Swing dependency); the GUI is only covered by smoke tests.
+Good to know:
 
-## Commit messages and releases
+- **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
+  Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
+- Coverage report after `verify`: `target/site/jacoco/index.html`.
 
-Releases are automated with [release-please](https://github.com/googleapis/release-please). Please use [Conventional Commits](https://www.conventionalcommits.org) for commit messages and pull request titles (pull requests are squash-merged, so the title becomes the commit message):
+## 3. Work on it
 
-- `fix: ...` creates a patch release (2.0.0 -> 2.0.1)
-- `feat: ...` creates a minor release (2.0.0 -> 2.1.0)
-- `feat!: ...` or a `BREAKING CHANGE:` footer creates a major release
-- `docs:`, `test:`, `build:`, `ci:`, `chore:`, `refactor:`, `perf:` do not trigger a release on their own
+1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
+2. **Code.** The architecture in one line: `micropolisj.engine` is the pure simulation and **must never** import
+   `micropolisj.gui`, `java.awt` or `javax.swing`; the Swing front end lives in `micropolisj.gui` and listens to the engine.
+   Details on style, performance, save-file compatibility and game rules: **[AGENTS.md](AGENTS.md)** – it is the project's
+   rulebook, not just for AI agents. Please read at least sections 4 (Definition of Done) and 5 (style).
+3. **Test** – see below.
+4. **Commit** small and often, with [Conventional Commits](https://www.conventionalcommits.org):
 
-On every push to `main` a release pull request is kept up to date with the new version and the changelog. Merging it tags the release, publishes it on GitHub and attaches the built JAR.
+   |                           Prefix                            |       Use for        |    Release effect     |
+   |-------------------------------------------------------------|----------------------|-----------------------|
+   | `fix:`                                                      | bug fixes            | patch (2.0.0 → 2.0.1) |
+   | `feat:`                                                     | new features         | minor (2.0.0 → 2.1.0) |
+   | `feat!:` / `BREAKING CHANGE:` footer                        | incompatible changes | major                 |
+   | `docs:` `test:` `refactor:` `perf:` `build:` `ci:` `chore:` | everything else      | none by itself        |
 
-Thank your very much!
+### Writing tests
 
-Daniel
+Every behavior change comes with a test that fails without it. JUnit Jupiter + AssertJ, same package as the class under test.
+
+- `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
+  (`new Micropolis(new Random(seed))`) – tests must be reproducible.
+- `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
+  If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
+  Not deliberate? You found a bug. 🕵️
+- Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
+- The build fails below the coverage thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the project,
+  `jacoco.minimum.engine.line.coverage` for the engine). Added lots of tests? Raise the numbers.
+
+## 4. Open a pull request
+
+- **Title = future commit message**, Conventional Commits style (`fix: keep alpha channel of tiles`). PRs are squash-merged and the
+  title ends up on `main` and in the changelog. A CI check enforces it.
+- Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) – the checklist is the Definition of Done in short.
+  Link the issue with `Closes #123` (or `Part of #123` if the issue stays open).
+- Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
+- Visible change? Add a screenshot or GIF. Say on which OS you tried it.
+- Draft PRs are fine for early feedback.
+
+**What CI checks** (all must be green before merging):
+
+|               Check                |                                  Meaning                                  |
+|------------------------------------|---------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build, tests, formatting and coverage gate on all three systems           |
+| `semantic-title`                   | PR title follows Conventional Commits                                     |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                       |
+| `dependency-review`                | New dependencies have no known vulnerabilities                            |
+| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or `pom.xml` |
+
+## 5. Review and merge
+
+- The maintainer ([@dheid](https://github.com/dheid)) is requested automatically ([CODEOWNERS](.github/CODEOWNERS)).
+  It's a hobby project – replies can take a few days. A friendly ping after a week is fine.
+- **Reviewers look at:** does it solve the issue, are there tests, is the engine still GUI-free, do old save files still load,
+  are strings translated, is the diff minimal. Style nitpicks are the formatter's job, not the reviewer's.
+- Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
+  resolve each thread once it is addressed – unresolved threads block merging.
+- Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes, branch must be up to date,
+  required checks green. Everyone can review; you are welcome to review other people's PRs!
+
+## 6. Releases (maintainers)
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please); nobody edits versions by hand.
+
+1. Merged PRs with `fix:` / `feat:` titles land on `main`. The **Release** workflow keeps a pull request
+   *"chore(main): release x.y.z"* up to date. It contains the new version in `pom.xml` and the generated `CHANGELOG.md`.
+2. **Merging that PR is the release:** a tag `vx.y.z` and a GitHub release are created, the JAR is attached,
+   and the **Package** workflow builds the installers for Windows, macOS and Linux and attaches them too.
+3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
+   links to `releases/latest`. Nothing is published to Maven Central (yet).
+
+Troubleshooting:
+
+- *Installers missing on a release?* Actions → **Package** → *Run workflow* → enter the tag (e.g. `v2.1.0`).
+- *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
+  personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
+
+One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
+*"Allow auto-merge"* (for Dependabot), and the branch ruleset's required checks matching the `Build (…)` jobs above.
+
+## 7. Dependencies and security
+
+- **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
+  green; major updates need a human.
+- A **new dependency** needs a justification in the PR: why the JDK isn't enough, and a GPL-3.0-compatible license.
+- **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
+
+## 8. Translations, docs and robots
+
+- Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
+- The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
+- Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md) (`CLAUDE.md` points there). You are responsible for what it
+  writes – read the diff before you push.
+
+By contributing you agree that your work is licensed under the [GPL v3](LICENSE). Be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
