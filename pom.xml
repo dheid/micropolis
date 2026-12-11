@@ -48,6 +48,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>25</maven.compiler.release>
+    <!-- Coverage gate; raise stepwise as tests are added (current: ~19 %, goal: 70 %, see #1) -->
+    <jacoco.minimum.line.coverage>0.15</jacoco.minimum.line.coverage>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
   </properties>
 
@@ -160,6 +162,26 @@
               <goal>prepare-agent</goal>
               <goal>report</goal>
             </goals>
+          </execution>
+          <execution>
+            <id>check-coverage</id>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.minimum.line.coverage}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>
