@@ -26,7 +26,7 @@ installation instruction here: https://openjdk.java.net/install/
 To build the project from source, you need [Apache Maven](https://maven.apache.org/) installed.
 
 ```bash
-mvn clean package
+./mvnw clean package
 ```
 
 After a successful build, the executable JAR file will be created in the `target/` directory:
