@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/dheid/micropolis/compare/v2.1.0...v2.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* make release-please update the version in pom.xml ([#99](https://github.com/dheid/micropolis/issues/99)) ([c3310f5](https://github.com/dheid/micropolis/commit/c3310f5c2d004b3ae3f9cefb1a46193e5c33c690))
+
 ## [2.1.0](https://github.com/dheid/micropolis/compare/v2.0.0...v2.1.0) (2026-12-11)
 
 
