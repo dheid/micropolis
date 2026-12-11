@@ -31,7 +31,7 @@ fi
 
 input=target/jpackage-input
 dist=target/dist
-rm -rf "$input" "$dist" target/jpackage-work
+rm -rf "$input" "$dist"
 mkdir -p "$input" "$dist"
 cp "target/micropolis-$version.jar" "$input/"
 
@@ -57,6 +57,8 @@ case "$os" in
 esac
 
 echo "==> Portable app image ($os)"
+# jpackage requires an empty --temp directory for every invocation
+rm -rf target/jpackage-work
 jpackage "${common[@]}" --type app-image --dest target/app-image-out
 case "$os" in
   windows) archive="micropolis-$version-windows-portable.zip" ;;
@@ -70,6 +72,7 @@ esac
 
 for type in "${types[@]}"; do
   echo "==> Installer ($type)"
+  rm -rf target/jpackage-work
   jpackage "${common[@]}" "${platform_opts[@]}" --license-file LICENSE --type "$type" --dest "$dist"
 done
 
