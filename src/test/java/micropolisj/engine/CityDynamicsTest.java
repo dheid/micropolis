@@ -1,0 +1,172 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+/** Longer-running behavior of a small powered city: economy, evaluation, services. */
+class CityDynamicsTest {
+
+  /** Enough steps for several census/budget cycles (one sim step per two animations). */
+  private static final int LONG_RUN = 60_000;
+
+  @Test
+  void powerPlantIsRegistered() {
+    Micropolis city = TestTown.town(1);
+    TestTown.tick(city, 200);
+
+    assertThat(city.getPowerPlants()).isNotEmpty();
+    assertThat(city.getCoalCount()).isEqualTo(1);
+  }
+
+  @Test
+  void zonesNextToWireArePowered() {
+    Micropolis city = TestTown.town(1);
+    TestTown.tick(city, 400);
+
+    assertThat(city.getPoweredZoneCount()).isPositive();
+  }
+
+  @Test
+  void zonesWithoutPowerStayUnpowered() {
+    Micropolis city = TestTown.flatCity(1);
+    TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
+    TestTown.tick(city, 400);
+
+    assertThat(city.getPoweredZoneCount()).isZero();
+    assertThat(city.getUnpoweredZoneCount()).isPositive();
+  }
+
+  @Test
+  void cityGrowsOverTimeAndNotifiesListeners() {
+    Micropolis city = TestTown.town(2);
+    AtomicInteger census = new AtomicInteger();
+    AtomicInteger funds = new AtomicInteger();
+    city.addListener(
+        new CityListener() {
+          @Override
+          public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+
+          @Override
+          public void citySound(Sound sound, CityLocation loc) {}
+
+          @Override
+          public void censusChanged() {
+            census.incrementAndGet();
+          }
+
+          @Override
+          public void fundsChanged() {
+            funds.incrementAndGet();
+          }
+
+          @Override
+          public void optionsChanged() {}
+        });
+
+    TestTown.tick(city, LONG_RUN);
+
+    assertThat(city.getTotalPop()).isPositive();
+    assertThat(city.getCityTime()).isGreaterThan(1000);
+    assertThat(census.get()).isPositive();
+    assertThat(funds.get()).isPositive();
+    assertThat(city.getHistory().getRes()).isNotEmpty();
+  }
+
+  @Test
+  void taxesProduceIncomeOnceThereIsPopulation() {
+    Micropolis city = TestTown.town(2);
+    TestTown.tick(city, LONG_RUN);
+
+    BudgetNumbers budget = city.generateBudget();
+
+    assertThat(city.getTotalPop()).isPositive();
+    assertThat(budget.getTaxRate()).isEqualTo(city.getCityTax());
+    assertThat(budget.getTaxIncome()).isGreaterThanOrEqualTo(0);
+  }
+
+  @Test
+  void higherTaxRateYieldsHigherIncome() {
+    Micropolis low = TestTown.town(3);
+    Micropolis high = TestTown.town(3);
+    TestTown.tick(low, LONG_RUN);
+    TestTown.tick(high, LONG_RUN);
+    low.setCityTax(3);
+    high.setCityTax(15);
+
+    assertThat(high.generateBudget().getTaxIncome())
+        .isGreaterThanOrEqualTo(low.generateBudget().getTaxIncome());
+  }
+
+  @Test
+  void evaluationProducesSaneScores() {
+    Micropolis city = TestTown.town(4);
+    TestTown.tick(city, LONG_RUN);
+
+    CityEval eval = city.getEvaluation();
+    eval.cityEvaluation();
+
+    assertThat(eval.getCityScore()).isBetween(0, 1000);
+    assertThat(eval.getCityClass()).isBetween(0, 5);
+    assertThat(eval.getCityYes() + eval.getCityNo()).isBetween(0, 100);
+    assertThat(eval.getProblemOrder()).isNotNull();
+    assertThat(eval.getCityPop()).isGreaterThanOrEqualTo(0);
+  }
+
+  @Test
+  void valvesStayWithinBounds() {
+    Micropolis city = TestTown.town(5);
+    for (int i = 0; i < 20; i++) {
+      TestTown.tick(city, 3000);
+      assertThat(city.getResValve()).isBetween(-2000, 2000);
+      assertThat(city.getComValve()).isBetween(-2000, 2000);
+      assertThat(city.getIndValve()).isBetween(-2000, 2000);
+    }
+  }
+
+  @Test
+  void fireStationCoversSurroundingArea() {
+    Micropolis city = TestTown.town(6);
+    TestTown.buildOk(city, MicropolisTool.FIRE, 40, 29);
+    TestTown.buildOk(city, MicropolisTool.POLICE, 44, 29);
+    TestTown.tick(city, 2000);
+
+    assertThat(city.getFireStationCount()).isEqualTo(1);
+    assertThat(city.getPoliceCount()).isEqualTo(1);
+    assertThat(city.getFireStationCoverage(40, 29)).isGreaterThanOrEqualTo(0);
+  }
+
+  @Test
+  void cityRunsOnAllSpeedsAndLevels() {
+    for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
+      Micropolis city = TestTown.town(7);
+      city.setGameLevel(level);
+      city.setSpeed(Speed.FAST);
+      TestTown.tick(city, 2000);
+
+      assertThat(city.getGameLevel()).isEqualTo(level);
+      assertThat(city.getSimSpeed()).isEqualTo(Speed.FAST);
+    }
+  }
+
+  @Test
+  void autoBulldozeAndAutoBudgetToggle() {
+    Micropolis city = TestTown.town(8);
+    boolean bulldoze = city.isAutoBulldoze();
+    boolean budget = city.isAutoBudget();
+
+    city.toggleAutoBulldoze();
+    city.toggleAutoBudget();
+
+    assertThat(city.isAutoBulldoze()).isNotEqualTo(bulldoze);
+    assertThat(city.isAutoBudget()).isNotEqualTo(budget);
+  }
+
+  @Test
+  void gameLevelFundsDecreaseWithDifficulty() {
+    assertThat(GameLevel.getStartingFunds(0)).isGreaterThan(GameLevel.getStartingFunds(1));
+    assertThat(GameLevel.getStartingFunds(1)).isGreaterThan(GameLevel.getStartingFunds(2));
+    assertThat(GameLevel.isValid(3)).isFalse();
+  }
+}

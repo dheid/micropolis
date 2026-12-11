@@ -16,6 +16,15 @@ Please send a [Pull Request](https://github.com/dheid/micropolis/pulls) with a c
 
 Always write a clear log message for your commits with a short brief summary of the commit.
 
+## Writing tests
+
+Run the tests with `./mvnw verify`. The build fails if line coverage drops below the thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the whole project, `jacoco.minimum.engine.line.coverage` for `micropolisj.engine`); please raise them when you add tests.
+
+- Tests live in `src/test/java` in the same package as the class under test, use JUnit Jupiter and AssertJ.
+- `TestTown` builds small, reproducible cities (`TestTown.town(seed)`, `TestTown.flatCity(seed)`). Always use a seeded `Random` (`new Micropolis(new Random(seed))`) so tests are deterministic.
+- `DeterministicSimulationTest` pins the simulation behavior (golden master). If you change gameplay on purpose, update the expected snapshot and explain why in the pull request.
+- Prefer testing the engine (`micropolisj.engine`, no Swing dependency); the GUI is only covered by smoke tests.
+
 ## Commit messages and releases
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please). Please use [Conventional Commits](https://www.conventionalcommits.org) for commit messages and pull request titles (pull requests are squash-merged, so the title becomes the commit message):
