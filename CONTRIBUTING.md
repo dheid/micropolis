@@ -13,10 +13,16 @@ This page is the whole manual. Players: you want the [README](README.md) instead
 - **Want to code something?** Take an existing issue. The [roadmap #64](https://github.com/dheid/micropolis/issues/64) lists all
   planned work sorted by priority. Issues carry labels:
   `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`.
+  Every issue gets exactly one priority and one size; maintainers set them during triage.
   Beginners: filter for [`good first issue`](https://github.com/dheid/micropolis/labels/good%20first%20issue).
+- **New issues are assigned to the maintainer automatically** (`assign-issues.yml`). That is triage, not a claim: the
+  assignee does not mean the work is taken.
 - **Say hello before you start** (a comment on the issue is enough), so two people don't build the same thing.
   Larger changes (size L and up) or anything that changes gameplay: agree on the approach in the issue first –
   it saves you a rejected PR.
+- **Write in English.** Issues, pull requests, comments, commit messages, code, code comments, release notes and
+  documentation are all in English, so every contributor can follow. Only the translation files under
+  `src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
 ## 2. Set up your machine
@@ -40,12 +46,13 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|            Command             |                              What it does                               |
-|--------------------------------|-------------------------------------------------------------------------|
-| `./mvnw verify`                | The full check – what CI runs. Do this before every push.               |
-| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                            |
-| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                    |
-| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK) |
+|            Command             |                                   What it does                                    |
+|--------------------------------|-----------------------------------------------------------------------------------|
+| `./mvnw verify`                | The full check – what CI runs. Do this before every push.                         |
+| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
+| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
+| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
+| `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
 Good to know:
 
@@ -69,6 +76,12 @@ Good to know:
    | `feat:`                                                     | new features         | minor (2.0.0 → 2.1.0) |
    | `feat!:` / `BREAKING CHANGE:` footer                        | incompatible changes | major                 |
    | `docs:` `test:` `refactor:` `perf:` `build:` `ci:` `chore:` | everything else      | none by itself        |
+
+### Boy Scout Rule
+
+**Leave it cleaner than you found it** – in code, tests, build files, CI workflows and docs alike. Fix small things you
+stumble over (a stale comment, dead code, a missing test, an outdated doc, a slow pipeline step), but put them in a
+separate commit so the review of the real change stays easy. Too big for this PR? Open an issue instead.
 
 ### Writing tests
 
@@ -102,6 +115,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
 - Visible change? Add a screenshot or GIF. Say on which OS you tried it.
 - Draft PRs are fine for early feedback.
+- **Keep the pipelines fast.** Run times of the CI workflows are minimized on purpose: a change to a workflow, the
+  build or the tests must not make the pull-request pipeline slower. Mention before/after run times in the PR.
 
 **What CI checks** (all must be green before merging):
 
@@ -111,7 +126,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 | `semantic-title`                   | PR title follows Conventional Commits                                                                                                                                                                                                       |
 | `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
 | `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
-| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                        |
+| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                     |
 
 ## 5. Review and merge
 
