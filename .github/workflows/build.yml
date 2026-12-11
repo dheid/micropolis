@@ -91,3 +91,41 @@ jobs:
           path: target/surefire-reports
           if-no-files-found: ignore
           retention-days: 3
+
+  coverage-badge:
+    # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
+    # (no external service, no secret). Only runs after a merge; pull requests never write.
+    name: Coverage badge
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jacoco-report
+          path: jacoco
+      - name: Write badge file
+        shell: bash
+        run: |
+          pct=$(awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.1f", 100*c/(m+c)}' jacoco/jacoco.csv)
+          color=$(awk -v p="$pct" 'BEGIN {print (p>=80 ? "brightgreen" : p>=60 ? "green" : p>=40 ? "yellow" : "orange")}')
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
+          cat coverage.json
+      - name: Push to badges branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init -q badges && cd badges
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin badges; then git checkout -q -b badges FETCH_HEAD; else git checkout -q --orphan badges; fi
+          cp ../coverage.json .
+          git add coverage.json
+          if git diff --cached --quiet; then echo "unchanged"; exit 0; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "chore: update coverage badge"
+          git push -q origin badges
