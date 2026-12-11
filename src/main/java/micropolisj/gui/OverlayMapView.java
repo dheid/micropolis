@@ -274,7 +274,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
     int height = engine.getHeight();
 
     BufferedImage img =
-        new BufferedImage(width * TILE_WIDTH, height * TILE_HEIGHT, BufferedImage.TYPE_INT_RGB);
+        new BufferedImage(width * TILE_WIDTH, height * TILE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
 
     Insets insets = getInsets();
     Rectangle clipRect = g.getClipBounds();
