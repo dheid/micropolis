@@ -1,6 +1,7 @@
 # Micropolis
 
-![Java CI with Gradle](https://github.com/dheid/micropolis/workflows/Java%20CI%20with%20Gradle/badge.svg?branch=master)
+[![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
 
 Micropolis is the Open Source Release of the original SimCity source code. This is a Java rewrite
 fork based on [MicropolisJ by Jason Long](https://github.com/SimHacker/micropolis/tree/master/micropolis-java), which was first released in Feburary 2013. MicropolisJ was
