@@ -486,6 +486,9 @@ once they turn into a general rule; delete them once fixed.
   disabled release-please – review workflow diffs line by line (section 8.1).
 - 2026-12-11 – The `main` ruleset requires a check named `build`, but the jobs are called
   `Build (<os>)` – keep ruleset and job names in sync (issue #84).
+- 2026-12-12 – release-please's XML updater silently skipped `pom.xml` because `//project/version` does not match
+  the default namespace of the POM; v2.1.0 shipped with 2.0.0 artifacts – the xpath must use `local-name()` (see
+  `release-please-config.json`); after touching the config, check that the release PR changes `pom.xml`.
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
