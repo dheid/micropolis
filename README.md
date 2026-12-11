@@ -1,6 +1,7 @@
 # 🏙️ Micropolis
 
 [![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fmicropolis%2Fbadges%2Fcoverage.json)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
