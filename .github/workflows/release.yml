@@ -21,7 +21,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
         id: release
         with:
           # Optional: a personal access token / GitHub App token as secret RELEASE_PLEASE_TOKEN
@@ -51,7 +51,7 @@ jobs:
       - name: Build with Maven
         run: ./mvnw -B -ntp clean package
       - name: Upload JAR to Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: ${{ needs.release-please.outputs.tag_name }}
           files: target/*.jar
