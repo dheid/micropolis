@@ -109,7 +109,8 @@ A change is done only when **all** of the following hold:
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
-   code, no commented-out code, no stray debug output.
+   code, no commented-out code, no stray debug output. The Boy Scout Rule (section 5.5) is the
+   only exception to "no drive-by changes": small cleanups in code you touch, in their own commit.
 9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
    supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
 
@@ -198,6 +199,19 @@ Consequences:
   truncated files.
 - Coverage: new and changed code should be covered ≥ 90 % (line) and the overall JaCoCo coverage
   must never decrease. Coverage is a floor, not a goal – assert meaningful outcomes.
+
+### 5.5 Boy Scout Rule
+
+**Leave every place a little cleaner than you found it.** The rule applies everywhere: production
+code, tests, GUI, resources, build files, CI workflows, scripts and documentation – not only Java.
+
+- When you touch a file or notice a problem on the way (misleading name, dead code, missing test,
+  stale comment, outdated doc, slow or redundant pipeline step), fix it if the fix is small and safe.
+- Keep it proportionate and separate: cleanups go into their own commit (`refactor:`, `docs:`,
+  `ci:` …), never mixed into the logic change, and never as a sweeping rewrite of code you did not
+  need to touch. Behavior-changing cleanups of legacy code still need characterization tests first (5.4).
+- Too big for now? File an issue (with priority and size labels, section 10) instead of ignoring it.
+- A cleanup must not lower coverage, weaken a quality gate or lower the OpenSSF Scorecard (8.1).
 
 ---
 
@@ -351,6 +365,12 @@ Workflow hygiene:
 - Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
   bulk cleanup silently reverted the release-please setup (see section 12).
 - New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- **Minimize pipeline run times – this is a standing goal, not a one-off.** Every change to a workflow, the
+  build or the test suite must keep the wall-clock time of the pull-request pipeline equal or lower, and
+  Boy Scout Rule (5.5) applies: if you see a slow or redundant step, speed it up. Concretely: run independent
+  jobs in parallel, avoid duplicate work across jobs and OSes, keep tests fast and free of sleeps, build
+  only what a job needs, and fail early. Check the run time of the affected workflows before and after
+  (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
 - Keep pipelines cheap and fast: cache dependencies (set up JDK and caches only through the composite action
   `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
   run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
@@ -434,6 +454,7 @@ Issues (every issue an agent opens or triages):
 
 Do not:
 
+- ignore the Boy Scout Rule (5.5) or make pipelines slower (8.1);
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;
 - change the save format, balancing constants or public behavior silently;
 - introduce GUI dependencies into the engine;

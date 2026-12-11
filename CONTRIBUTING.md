@@ -72,6 +72,12 @@ Good to know:
    | `feat!:` / `BREAKING CHANGE:` footer                        | incompatible changes | major                 |
    | `docs:` `test:` `refactor:` `perf:` `build:` `ci:` `chore:` | everything else      | none by itself        |
 
+### Boy Scout Rule
+
+**Leave it cleaner than you found it** – in code, tests, build files, CI workflows and docs alike. Fix small things you
+stumble over (a stale comment, dead code, a missing test, an outdated doc, a slow pipeline step), but put them in a
+separate commit so the review of the real change stays easy. Too big for this PR? Open an issue instead.
+
 ### Writing tests
 
 **We work test-driven.** Every feature and bug fix starts with a failing test:
@@ -104,6 +110,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
 - Visible change? Add a screenshot or GIF. Say on which OS you tried it.
 - Draft PRs are fine for early feedback.
+- **Keep the pipelines fast.** Run times of the CI workflows are minimized on purpose: a change to a workflow, the
+  build or the tests must not make the pull-request pipeline slower. Mention before/after run times in the PR.
 
 **What CI checks** (all must be green before merging):
 
