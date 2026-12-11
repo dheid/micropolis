@@ -1,0 +1,19 @@
+name: Set up JDK and Maven caches
+description: >-
+  Installs JDK 25 and restores the Maven repository (setup-java) and the Maven wrapper
+  distribution. Run it after checkout. Shared by all workflows so that caching is set up once.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+        cache: maven
+    - name: Cache Maven wrapper distribution
+      # setup-java only caches ~/.m2/repository; without this every job downloads Maven itself.
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.m2/wrapper/dists
+        key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}

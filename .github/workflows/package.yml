@@ -55,12 +55,8 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.tag_name || github.sha }}
-      - name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-          cache: maven
+      - name: Set up JDK 25 and caches
+        uses: ./.github/actions/setup-java-maven
       - name: Install rpm tooling
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm fakeroot

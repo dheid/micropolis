@@ -333,7 +333,8 @@ Workflow hygiene:
 - Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
   bulk cleanup silently reverted the release-please setup (see section 12).
 - New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
-- Keep pipelines cheap and fast: cache dependencies, cancel superseded runs (`concurrency`), set `timeout-minutes`,
+- Keep pipelines cheap and fast: cache dependencies (set up JDK and caches only through the composite action
+  `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
   run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
   Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
   unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
