@@ -24,16 +24,16 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                    Value                                                                                    |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                         |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                             |
-| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                           |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                              |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                        |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B clean verify` on Linux, Windows and macOS for every push/PR; also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                    |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                           |
+|        Item        |                                                                                          Value                                                                                          |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                     |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                         |
+| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                                       |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                          |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                    |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                       |
 
 ### Architecture
 
@@ -333,6 +333,11 @@ Workflow hygiene:
 - Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
   bulk cleanup silently reverted the release-please setup (see section 12).
 - New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- Keep pipelines cheap and fast: cache dependencies, cancel superseded runs (`concurrency`), set `timeout-minutes`,
+  run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
+  Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
+  unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
+  documentation-only pull requests).
 - Secrets only as repository secrets, never echoed, never available to pull requests from forks.
 
 ---

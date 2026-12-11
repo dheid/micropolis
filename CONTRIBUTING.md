@@ -95,13 +95,13 @@ Every behavior change comes with a test that fails without it. JUnit Jupiter + A
 
 **What CI checks** (all must be green before merging):
 
-|               Check                |                                  Meaning                                  |
-|------------------------------------|---------------------------------------------------------------------------|
-| `Build (ubuntu / windows / macos)` | Build, tests, formatting and coverage gate on all three systems           |
-| `semantic-title`                   | PR title follows Conventional Commits                                     |
-| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                       |
-| `dependency-review`                | New dependencies have no known vulnerabilities                            |
-| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or `pom.xml` |
+|               Check                |                                                                                                                   Meaning                                                                                                                   |
+|------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build and tests on all three systems; formatting and the coverage gate run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
+| `semantic-title`                   | PR title follows Conventional Commits                                                                                                                                                                                                       |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
+| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
+| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                        |
 
 ## 5. Review and merge
 
