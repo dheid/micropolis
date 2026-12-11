@@ -110,6 +110,8 @@ A change is done only when **all** of the following hold:
    topic guides, this file for new rules or learnings.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output.
+9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
+   supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
 
 ---
 
@@ -285,7 +287,7 @@ treated as **untrusted input**.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
   an opt-in for players.
 - Dependencies: keep them minimal and current (Dependabot is configured; minor/patch updates are auto-merged once CI is green, so CI must stay meaningful); no SNAPSHOT or
-  unpinned versions; GitHub Actions pinned to major versions as today. Check licenses for GPL
+  unpinned versions; GitHub Actions pinned by commit SHA (section 8.1). Check licenses for GPL
   compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or
   commit messages.
@@ -294,6 +296,44 @@ treated as **untrusted input**.
 - Legal: do not add trademarks, names, artwork, sounds or text of commercial games. "Micropolis"
   is the project's name; the original commercial title must not be used for branding. Only add
   assets that you created or that carry a GPL-compatible license, and record their source.
+
+### 8.1 Supply chain and the OpenSSF Scorecard
+
+Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
+(plan and open work: issue #90). Every rule below protects one Scorecard check; **a change must never
+lower the score.** Look at the current result before and after touching CI, build, packaging or
+release files:
+
+```bash
+curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis \
+  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['score']);[print(c['score'],c['name'],c['reason']) for c in d['checks']]"
+```
+
+|          Check           |                                                                                                                                                                                       Rule for every change                                                                                                                                                                                        |
+|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Token-Permissions        | Each workflow starts with top-level `permissions: contents: read` (or `{}`). Grant write scopes **per job**, only the scopes that job needs. Never `write-all`, never write permissions at top level.                                                                                                                                                                                              |
+| Pinned-Dependencies      | Pin every `uses:` (first- and third-party) to the full 40-character commit SHA with the version as trailing comment: `uses: actions/checkout@<sha> # v7.0.1`. Look the SHA up with `gh api repos/OWNER/REPO/commits/TAG --jq .sha`. No `curl \| sh`, no unpinned `pip`/`npm` installs in workflows or scripts. Dependabot keeps SHA pins current. Maven plugins keep explicit versions (enforcer). |
+| Dangerous-Workflow       | No `pull_request_target`/`workflow_run` workflow that checks out or runs pull request code. Never put `${{ github.event.* }}` values (titles, branch names, comment text) into `run:` – pass them through `env:`.                                                                                                                                                                                  |
+| SAST                     | CodeQL runs on every push and pull request without path filters and stays a required check. Fix alerts or dismiss them with a written reason; never delete the workflow to get green.                                                                                                                                                                                                              |
+| Vulnerabilities          | No dependency with a known vulnerability (`dependency-review` blocks it). Handle Dependabot **security** PRs before anything else.                                                                                                                                                                                                                                                                 |
+| Binary-Artifacts         | Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives, installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). Images and sounds are fine.                                                                                                                                                                       |
+| Security-Policy          | Keep `SECURITY.md` accurate (contact, supported versions, automated checks).                                                                                                                                                                                                                                                                                                                       |
+| License                  | `LICENSE` stays untouched; new files must be GPL-3.0 compatible.                                                                                                                                                                                                                                                                                                                                   |
+| Dependency-Update-Tool   | Keep `.github/dependabot.yml` covering Maven and GitHub Actions.                                                                                                                                                                                                                                                                                                                                   |
+| CI-Tests                 | Every pull request runs the full build on all three systems; never merge with CI skipped or red.                                                                                                                                                                                                                                                                                                   |
+| Branch-Protection        | Everything reaches `main` through a pull request. Never push to `main`, never bypass or weaken the ruleset (required checks, approvals, linear history, no force pushes). If a required check is renamed, update the ruleset in the same change and tell the maintainer.                                                                                                                           |
+| Code-Review              | Agents never approve or merge their own pull requests. Each change is reviewed by a human other than its author; keep `.github/CODEOWNERS` current.                                                                                                                                                                                                                                                |
+| Signed-Releases          | Releases are built **only** by the release workflow (release-please → Package). Signatures and provenance files are attached to the release; never upload hand-built artifacts and never edit a published release.                                                                                                                                                                                 |
+| Fuzzing                  | Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its unit tests.                                                                                                                                                                                                                                                                                   |
+| CII-Best-Practices       | Keep README, CONTRIBUTING, SECURITY and the test/CI setup truthful; they back the answers of the OpenSSF Best Practices badge.                                                                                                                                                                                                                                                                     |
+| Maintained, Contributors | Triage issues, keep `good first issue` / `help wanted` labels meaningful, answer contributors – activity and community are scored.                                                                                                                                                                                                                                                                 |
+
+Workflow hygiene:
+
+- Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
+  bulk cleanup silently reverted the release-please setup (see section 12).
+- New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- Secrets only as repository secrets, never echoed, never available to pull requests from forks.
 
 ---
 
@@ -408,6 +448,12 @@ once they turn into a general rule; delete them once fixed.
   stream if writing fails – replace with atomic saving (section 6.2).
 - 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
   deterministic tests; inject per instance (section 6.1).
+- 2026-12-11 – OpenSSF Scorecard was 6.1/10 (Token-Permissions 0, Code-Review 0, Signed-Releases 0,
+  Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in issue #90; rules in section 8.1.
+- 2026-12-11 – A bulk "optimize workflows" commit reverted `release.yml` to the old trigger and silently
+  disabled release-please – review workflow diffs line by line (section 8.1).
+- 2026-12-11 – The `main` ruleset requires a check named `build`, but the jobs are called
+  `Build (<os>)` – keep ruleset and job names in sync (issue #84).
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
