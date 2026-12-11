@@ -13,3 +13,11 @@ with a description of the issue and steps to reproduce it.
 You should expect an initial response within a few days. If the vulnerability is
 confirmed, a fix will be released as soon as possible and you will be credited
 in the release notes, unless you prefer to remain anonymous.
+
+## Automated security checks
+
+- **CodeQL** code scanning (Java and GitHub Actions) on pushes, pull requests and weekly
+- **Dependency review** blocks pull requests that add dependencies with known vulnerabilities
+- **Dependabot** security and version updates, **secret scanning** with push protection
+- **OpenSSF Scorecard** weekly supply-chain assessment
+
