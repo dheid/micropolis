@@ -63,6 +63,13 @@ jobs:
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}
+      - name: Install xvfb for the smoke test
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y -qq --no-install-recommends xvfb
+      - name: Smoke test (install, start, keep running)
+        timeout-minutes: 5 # normally ~1 minute; fail fast instead of hanging
+        shell: bash
+        run: packaging/smoke-test.sh
       - name: Upload workflow artifacts
         # releases get the files attached directly, no second copy needed
         if: env.TAG_NAME == ''

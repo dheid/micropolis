@@ -58,7 +58,8 @@ cd micropolis
 java -jar target/micropolis-*.jar    # start the game you just built
 ```
 
-We work **test-driven**: write the failing test first, then the code. Everything else – picking an issue, branch and commit conventions, tests, reviews, releases –
+We work **test-driven**: write the failing test first, then the code. We follow the **Boy Scout Rule** (leave
+everything a little cleaner than you found it) and keep the CI pipelines as fast as possible. Everything else – picking an issue, branch and commit conventions, tests, reviews, releases –
 is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. New here? Look for
 [good first issues](https://github.com/dheid/micropolis/labels/good%20first%20issue).
 
