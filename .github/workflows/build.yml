@@ -51,13 +51,9 @@ jobs:
         if: steps.scope.outputs.code == 'true'
         with:
           persist-credentials: false
-      - name: Set up JDK 25
+      - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-          cache: maven
+        uses: ./.github/actions/setup-java-maven
       - name: Build, test and check coverage
         # Formatting and the coverage gate (jacoco.minimum.* in pom.xml) only need to run once.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'

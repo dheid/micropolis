@@ -1,0 +1,43 @@
+name: Warm caches
+
+# Pull requests can only read caches written on main. Pushes to main only build on Linux (see
+# build.yml), so this workflow fills the Windows and macOS caches whenever dependencies change and
+# twice a week (GitHub evicts caches that were not used for 7 days).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pom.xml'
+      - '.mvn/wrapper/maven-wrapper.properties'
+      - '.github/actions/setup-java-maven/action.yml'
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    name: Warm (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up JDK 25 and caches
+        uses: ./.github/actions/setup-java-maven
+      - name: Download all build and test dependencies
+        shell: bash
+        # same flags as the pull request build, so exactly the needed artifacts are cached
+        run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
