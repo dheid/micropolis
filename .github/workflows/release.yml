@@ -1,22 +1,55 @@
 name: Release
 
+# Conventional Commits on main drive a release pull request (version bump in pom.xml and
+# CHANGELOG.md). Merging that pull request tags the release, publishes it on GitHub and the
+# jobs below attach the build artifacts.
+
 on:
-  release:
-    types: [created]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          # Use a personal access token / GitHub App token if CI must run on the release PR
+          # (pull requests created with GITHUB_TOKEN do not trigger workflows).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
       - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'temurin'
+          cache: maven
       - name: Build with Maven
         run: ./mvnw -B clean package
       - name: Upload JAR to Release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ needs.release-please.outputs.tag_name }}
           files: target/*.jar
