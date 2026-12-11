@@ -32,12 +32,14 @@ case "$(uname -s)" in
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
       MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
     fi
-    sudo apt-get install -y -qq "$(echo "$dist"/micropolis_*.deb)"
+    # apt treats an argument without a leading ./ or / as a package name, not a file
+    sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
     check_running /opt/micropolis/bin/Micropolis
     ;;
   Darwin*)
     mount_point="$(mktemp -d)"
-    hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
+    # the DMG embeds the license (package.sh --license-file) and asks to agree on stdin
+    echo Y | hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
     cp -R "$mount_point/Micropolis.app" /Applications/
     hdiutil detach "$mount_point"
     check_running /Applications/Micropolis.app/Contents/MacOS/Micropolis
