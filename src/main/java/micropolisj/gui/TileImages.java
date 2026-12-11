@@ -106,13 +106,11 @@ public class TileImages {
     int ntiles = tileNames.length;
     BufferedImage[] images = new BufferedImage[ntiles];
 
-    GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
-    GraphicsDevice dev = env.getDefaultScreenDevice();
-    GraphicsConfiguration conf = dev.getDefaultConfiguration();
-
     for (int tileNumber = 0; tileNumber < ntiles; tileNumber++) {
 
-      BufferedImage bi = conf.createCompatibleImage(tileWidth, tileHeight, Transparency.OPAQUE);
+      // ARGB keeps the alpha channel of the source tiles; an opaque image renders
+      // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
+      BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
       Graphics2D gr = bi.createGraphics();
 
       String tileName = tileNames[tileNumber];
@@ -138,6 +136,7 @@ public class TileImages {
           (ref.getOffsetX() + STD_SIZE),
           (ref.getOffsetY() + STD_SIZE),
           null);
+      gr.dispose();
 
       images[tileNumber] = bi;
     }
