@@ -98,8 +98,12 @@ public class MapGenerator {
 
   /** Generate a random map terrain. */
   public void generateNewCity() {
-    long r = Micropolis.DEFAULT_PRNG.nextLong();
-    generateSomeCity(r);
+    generateNewCity(engine.getRandom().nextLong());
+  }
+
+  /** Generates a random map terrain that is fully determined by the given seed. */
+  public void generateNewCity(long seed) {
+    generateSomeCity(seed);
   }
 
   private void generateSomeCity(long r) {

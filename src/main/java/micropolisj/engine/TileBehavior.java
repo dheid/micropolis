@@ -8,12 +8,12 @@
 
 package micropolisj.engine;
 
-import java.util.Random;
+import java.util.random.RandomGenerator;
 
 abstract class TileBehavior {
   private final Micropolis city;
 
-  private final Random random;
+  private final RandomGenerator random;
 
   private int xpos;
 
@@ -40,7 +40,7 @@ abstract class TileBehavior {
     return city;
   }
 
-  public Random getRandom() {
+  public RandomGenerator getRandom() {
     return random;
   }
 
