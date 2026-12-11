@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Installs the freshly built installer of this platform and checks that the installed game
+# starts and keeps running, so a broken bundled runtime or a missing module is caught before a
+# release. JAVA_HOME is unset so a system Java cannot mask a broken bundled runtime.
+#
+# Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
+# Linux needs xvfb (the script re-executes itself under xvfb-run).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+dist=target/dist
+run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
+
+# Starts the launcher in the background, waits, and fails if it died early.
+check_running() {
+  local launcher=$1
+  [[ -x "$launcher" || -f "$launcher" ]] || { echo "Launcher not found: $launcher" >&2; exit 1; }
+  env -u JAVA_HOME "$launcher" &
+  local pid=$!
+  sleep "$run_seconds"
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "Micropolis exited within ${run_seconds}s of starting" >&2
+    wait "$pid" || true
+    exit 1
+  fi
+  kill "$pid" 2>/dev/null || true
+  echo "OK: $launcher kept running for ${run_seconds}s"
+}
+
+case "$(uname -s)" in
+  Linux*)
+    if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
+      MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
+    fi
+    sudo apt-get install -y -qq "$(echo "$dist"/micropolis_*.deb)"
+    check_running /opt/micropolis/bin/Micropolis
+    ;;
+  Darwin*)
+    mount_point="$(mktemp -d)"
+    hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
+    cp -R "$mount_point/Micropolis.app" /Applications/
+    hdiutil detach "$mount_point"
+    check_running /Applications/Micropolis.app/Contents/MacOS/Micropolis
+    ;;
+  MINGW*|MSYS*|CYGWIN*)
+    msi="$(cygpath -w "$(echo "$dist"/Micropolis-*.msi)")"
+    msiexec //i "$msi" //qn //norestart //l*v "$(cygpath -w "$PWD/target/msi-install.log")"
+    # package.sh installs per user (--win-per-user-install)
+    check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
+    ;;
+  *) echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
+esac

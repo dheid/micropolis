@@ -40,12 +40,13 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|            Command             |                              What it does                               |
-|--------------------------------|-------------------------------------------------------------------------|
-| `./mvnw verify`                | The full check – what CI runs. Do this before every push.               |
-| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                            |
-| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                    |
-| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK) |
+|            Command             |                                   What it does                                    |
+|--------------------------------|-----------------------------------------------------------------------------------|
+| `./mvnw verify`                | The full check – what CI runs. Do this before every push.                         |
+| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
+| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
+| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
+| `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
 Good to know:
 
@@ -111,7 +112,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 | `semantic-title`                   | PR title follows Conventional Commits                                                                                                                                                                                                       |
 | `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
 | `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
-| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                        |
+| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                     |
 
 ## 5. Review and merge
 
