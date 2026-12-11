@@ -14,8 +14,13 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
       - name: Set up JDK 25
@@ -24,5 +29,30 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
-      - name: Build with Maven
-        run: mvn -B -ntp clean verify
+      - name: Build and test with Maven
+        # Fails if line coverage drops below jacoco.minimum.line.coverage (see pom.xml)
+        run: ./mvnw -B -ntp clean verify
+      - name: Add coverage summary
+        if: always() && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "### Line coverage: %.1f %%\n", 100*c/(m+c)}' \
+              target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload coverage report
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports-${{ matrix.os }}
+          path: target/surefire-reports
+          if-no-files-found: ignore
+          retention-days: 7
