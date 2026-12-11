@@ -16,6 +16,17 @@ Please send a [Pull Request](https://github.com/dheid/micropolis/pulls) with a c
 
 Always write a clear log message for your commits with a short brief summary of the commit.
 
+## Commit messages and releases
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please). Please use [Conventional Commits](https://www.conventionalcommits.org) for commit messages and pull request titles (pull requests are squash-merged, so the title becomes the commit message):
+
+- `fix: ...` creates a patch release (2.0.0 -> 2.0.1)
+- `feat: ...` creates a minor release (2.0.0 -> 2.1.0)
+- `feat!: ...` or a `BREAKING CHANGE:` footer creates a major release
+- `docs:`, `test:`, `build:`, `ci:`, `chore:`, `refactor:`, `perf:` do not trigger a release on their own
+
+On every push to `main` a release pull request is kept up to date with the new version and the changelog. Merging it tags the release, publishes it on GitHub and attaches the built JAR.
+
 Thank your very much!
 
 Daniel

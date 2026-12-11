@@ -351,8 +351,11 @@ they land, and add new ideas with a short rationale.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance.
-7. **Commit** with an imperative, concise subject (≤ 72 chars, e.g. `Add atomic city saving`),
-   body explaining why. No unrelated changes. Never push, force-push, tag, release or delete
+7. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
+   imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
+   body explaining why. Releases and the changelog are generated from these (release-please); a
+   breaking change is marked `feat!:` or a `BREAKING CHANGE:` footer. PR titles must follow the
+   same format because PRs are squash-merged. No unrelated changes. Never push, force-push, tag, release or delete
    branches without the maintainer's explicit approval.
 8. **Update this file** if you learned something future agents need (next section).
 
