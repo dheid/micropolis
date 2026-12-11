@@ -1,0 +1,19 @@
+# 💾 Save file format (`.cty`)
+
+For the curious and for tool builders. A city is a binary file of 27,120 bytes with **big-endian 16-bit integers**.
+Some classic SimCity editions prepend a 128-byte header; the loader skips it when the file is larger than 27,120 bytes.
+
+| Offset |                         Content                          |
+|--------|----------------------------------------------------------|
+| 0x0000 | History of residential levels (240 values)               |
+| 0x01E0 | History of commercial levels                             |
+| 0x03C0 | History of industrial levels                             |
+| 0x05A0 | History of crime levels                                  |
+| 0x0780 | History of pollution levels                              |
+| 0x0960 | History of cash flow                                     |
+| 0x0B40 | Miscellaneous values (funds, city time, tax, …)          |
+| 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
+
+Rules for changing it (see also [AGENTS.md](../AGENTS.md)): old files must always keep loading, and new data
+is appended in a versioned way. A versioned successor format is planned in
+[#54](https://github.com/dheid/micropolis/issues/54).

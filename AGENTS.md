@@ -24,16 +24,16 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                      Value                                                                      |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                             |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
-| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                               |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                  |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                            |
-| CI                 | `.github/workflows/build.yml` runs `./mvnw -B clean package` on every push/PR                                                                   |
-| Main class         | `micropolisj.Micropolis`                                                                                                                        |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                               |
+|        Item        |                                                                                    Value                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                         |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                             |
+| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                           |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                              |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                        |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B clean verify` on Linux, Windows and macOS for every push/PR; also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                    |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                           |
 
 ### Architecture
 
@@ -106,7 +106,8 @@ A change is done only when **all** of the following hold:
    and mark it with a `# TODO translate` comment above the key.
 6. No new dependency without a written justification in the PR (license must be GPL-3.0
    compatible; prefer the JDK).
-7. Docs are updated: `README.md` for user-facing behavior, this file for new rules or learnings.
+7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
+   topic guides, this file for new rules or learnings.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output.
 
@@ -208,10 +209,10 @@ A change is done only when **all** of the following hold:
 
 ### 6.2 Save files
 
-- The save format is documented in `README.md` (File Format). It is a compatibility contract:
+- The save format is documented in `docs/SAVE_FORMAT.md`. It is a compatibility contract:
   old saves must always load. Classic files with a 128-byte header must keep working.
 - Format extensions must be backward compatible (append versioned sections, keep the classic
-  layout readable) and be documented in `README.md` in the same change.
+  layout readable) and be documented in `docs/SAVE_FORMAT.md` in the same change.
 - Saving must be **atomic**: write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous
   save.

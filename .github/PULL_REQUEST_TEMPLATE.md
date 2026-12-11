@@ -1,0 +1,22 @@
+<!--
+PR title = commit message on main (squash merge) and must follow Conventional Commits,
+e.g. `fix: keep alpha channel of tiles` or `feat: add dark mode`. CI checks it.
+-->
+
+## What and why
+
+<!-- What does this change, and why? Screenshots/GIFs for anything visible. -->
+
+Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
+
+## Checklist
+
+- [ ] `./mvnw verify` passes locally (tests, formatting, coverage gate)
+- [ ] New or changed behavior has a test that fails without the change
+- [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt` or `javax.swing`
+- [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
+- [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
+- [ ] No new dependency – or it is justified here (license GPL-3.0 compatible)
+- [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
+
+<!-- Tested on: OS / how (installer, jar, ./mvnw) – and what you could NOT test. -->

@@ -1,19 +1,29 @@
 name: Package
 
 # Builds native installers with a bundled Java runtime (jlink/jpackage) and portable archives.
-# - on release: attaches the files to the GitHub release
+# - called by release.yml: attaches the files to the new GitHub release
 # - on pull requests touching packaging: verifies that packaging still works
-# - manually: builds the files as workflow artifacts
+# - manually: builds the files as workflow artifacts; enter an existing release tag to attach
+#   them to that release
 
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag_name:
+        description: Release tag to build and attach the files to
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Optional existing release tag to build and attach the files to
+        type: string
+        required: false
   pull_request:
     paths:
       - 'packaging/**'
       - 'pom.xml'
       - '.github/workflows/package.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,10 +49,12 @@ jobs:
             types: dmg
     permissions:
       contents: write
+    env:
+      TAG_NAME: ${{ inputs.tag_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
+          ref: ${{ inputs.tag_name || github.sha }}
       - name: Set up JDK 25
         uses: actions/setup-java@v6
         with:
@@ -62,8 +74,8 @@ jobs:
           path: target/dist/*
           retention-days: 14
       - name: Attach to release
-        if: github.event_name == 'release'
+        if: env.TAG_NAME != ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" target/dist/* --clobber
+        run: gh release upload "$TAG_NAME" target/dist/* --clobber

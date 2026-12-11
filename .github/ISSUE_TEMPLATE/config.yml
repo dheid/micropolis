@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/dheid/micropolis/security/policy
+    about: Please do not open a public issue – follow the security policy instead.
+  - name: 🗺️ Roadmap
+    url: https://github.com/dheid/micropolis/issues/64
+    about: See what is planned before you suggest something.
+  - name: 🌍 Translate the game
+    url: https://github.com/dheid/micropolis/blob/main/docs/TRANSLATING.md
+    about: No issue needed – send a pull request, it is easier than you think.

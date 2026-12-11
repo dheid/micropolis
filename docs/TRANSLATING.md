@@ -1,0 +1,31 @@
+# 🌍 Translating Micropolis
+
+Currently available: English (default), German (`de`), French (`fr`) and Swedish (`sv`).
+The game picks the language of the operating system, and falls back to English.
+
+Adding a language needs no Java knowledge – only a text editor and a pull request.
+
+## How
+
+1. Find the [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) of your language, lower case (`es`, `it`, `pl` …).
+2. Fork the repository, then copy every `*.properties` file in `src/main/resources/strings` without a language suffix
+   and give the copy your code. This does it for Spanish:
+
+   ```bash
+   export language_code=es
+   cd src/main/resources/strings
+   for f in $(ls *.properties | grep -v '_[a-z][a-z]\.properties'); do cp "$f" "${f%.properties}_$language_code.properties"; done
+   ```
+3. Translate the values (right of the `=`), never the keys. Keep placeholders such as `{0}` and
+   HTML tags as they are. Files are UTF-8, so umlauts and accents can be typed directly.
+   There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
+   `CityStrings` (budget, evaluation) and `StatusMessages`.
+4. Try it: `./mvnw package`, then `java -Duser.language=es -jar target/micropolis-*.jar`.
+5. Open a pull request titled `feat: add Spanish translation`.
+   Partial translations are welcome – untranslated keys simply stay English.
+
+## For developers
+
+New user-visible text goes into the English bundle **and** into every existing language file.
+If you cannot translate it reliably, copy the English text and put `# TODO translate` above the key.
+So translators can find it with a quick search.
