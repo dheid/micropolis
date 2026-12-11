@@ -54,6 +54,11 @@ jobs:
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-maven
+      - name: Check formatting
+        # the build below reformats silently (spotless:apply), so only this step can fail on drift
+        if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: ./mvnw -B -ntp spotless:check
       - name: Build, test and check coverage
         # Formatting and the coverage gate (jacoco.minimum.* in pom.xml) only need to run once.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
