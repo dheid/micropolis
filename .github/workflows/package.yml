@@ -67,6 +67,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -qq --no-install-recommends xvfb
       - name: Smoke test (install, start, keep running)
+        timeout-minutes: 5 # normally ~1 minute; fail fast instead of hanging
         shell: bash
         run: packaging/smoke-test.sh
       - name: Upload workflow artifacts

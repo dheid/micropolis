@@ -11,19 +11,30 @@ cd "$(dirname "$0")/.."
 dist=target/dist
 run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
 
+# Stops the game. On Windows, killing the bash job does not end the real Micropolis.exe process.
+stop_game() {
+  kill "$1" 2>/dev/null || true
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) taskkill //F //T //IM "$(basename "$2")" > /dev/null 2>&1 || true ;;
+  esac
+}
+
 # Starts the launcher in the background, waits, and fails if it died early.
 check_running() {
   local launcher=$1
   [[ -x "$launcher" || -f "$launcher" ]] || { echo "Launcher not found: $launcher" >&2; exit 1; }
-  env -u JAVA_HOME "$launcher" &
+  # The output goes to a file: an orphaned game process that still holds the step's stdout pipe
+  # would keep the CI step (and the job) hanging after the script has finished.
+  env -u JAVA_HOME "$launcher" > target/smoke-test-app.log 2>&1 &
   local pid=$!
   sleep "$run_seconds"
   if ! kill -0 "$pid" 2>/dev/null; then
     echo "Micropolis exited within ${run_seconds}s of starting" >&2
+    cat target/smoke-test-app.log >&2 || true
     wait "$pid" || true
     exit 1
   fi
-  kill "$pid" 2>/dev/null || true
+  stop_game "$pid" "$launcher"
   echo "OK: $launcher kept running for ${run_seconds}s"
 }
 
