@@ -1,6 +1,7 @@
 <!--
 PR title = commit message on main (squash merge) and must follow Conventional Commits,
 e.g. `fix: keep alpha channel of tiles` or `feat: add dark mode`. CI checks it.
+Allowed types: feat, fix, perf, refactor, docs, test, build, ci, chore, revert (no `style`).
 -->
 
 ## What and why
