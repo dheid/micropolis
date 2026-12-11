@@ -1,0 +1,409 @@
+# AGENTS.md
+
+Operating manual for AI coding agents (and humans) working on **Micropolis**, the Java city
+simulation based on the GPL release of the original city-building game source. Read this file
+completely before your first change in a session. It overrides generic habits; explicit
+instructions from the maintainer in the conversation override this file.
+
+This is a **living document**. Agents are expected to extend it (see
+[Maintaining this file](#maintaining-this-file)).
+
+---
+
+## 1. Mission
+
+Make Micropolis the best open-source city simulation it can be: **faithful** to the classic
+simulation where players expect it, **rock-solid** (no crashes, no corrupted saves, no data
+loss), **fast** on modest hardware, **accessible** and **localized**, and built on a codebase that
+is a pleasure to read, test and extend.
+
+Every change must leave the code measurably better than it was found: clearer, better tested,
+safer or faster – never worse in any of these dimensions.
+
+---
+
+## 2. Project facts
+
+|        Item        |                                                                      Value                                                                      |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                             |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
+| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                               |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                  |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                            |
+| CI                 | `.github/workflows/build.yml` runs `./mvnw -B clean package` on every push/PR                                                                   |
+| Main class         | `micropolisj.Micropolis`                                                                                                                        |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                               |
+
+### Architecture
+
+```
+micropolisj
+├── Micropolis            entry point, starts Swing on the EDT
+├── engine                pure simulation – NO dependency on java.awt/javax.swing
+│   ├── Micropolis        city state, simulation step, load/save (central, large – refactor carefully)
+│   ├── MapScanner, TileBehavior, TerrainBehavior   per-tile simulation
+│   ├── *Tool, ToolStroke, ToolEffect, ToolPreview  player actions (preview → apply)
+│   ├── *Sprite           moving objects (trains, planes, monsters, tornado …)
+│   ├── CityBudget, CityEval, History, FinancialHistory  economy and statistics
+│   └── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
+└── gui                   Swing front end: MainWindow, MicropolisDrawingArea, OverlayMapView, dialogs
+resources
+├── graphics/             tiles (tiles.rc), sprites, zone images
+├── sounds/               sound effects
+└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
+```
+
+**The single most important architectural rule:** `micropolisj.engine` must never import
+anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
+`javax.swing`. The engine communicates outward only through listener interfaces and value
+objects. This keeps the simulation testable headless and portable to other front ends.
+
+---
+
+## 3. Commands
+
+Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows `mvnw.cmd`) so everyone builds with the same Maven version.
+
+```bash
+./mvnw -B clean package                 # full build: format (spotless:apply), compile, test, jar (what CI runs)
+./mvnw -B verify                        # like package, plus JaCoCo coverage report
+./mvnw -B test                          # tests only
+./mvnw -B test -Dtest=CityBudgetTest    # single test class (add #method for a single test)
+./mvnw -B spotless:apply                # format everything
+./mvnw -B spotless:check                # verify formatting without changing files
+java -jar target/micropolis-*.jar    # run the game (after package)
+```
+
+Coverage report (after `verify`): `target/site/jacoco/index.html`.
+
+Notes:
+
+- Spotless is bound to `process-sources` with goal `apply`, so **every build reformats** Java,
+  `pom.xml` and Markdown files. Never fight the formatter; commit its output. Do not hand-format
+  around it and do not disable it.
+- Every plugin needs an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
+- Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
+  files you did not intend to change, revert those hunks (or commit them separately as
+  "Reformat code").
+- The game needs a display. For headless verification rely on engine tests; for GUI checks start
+  the jar locally.
+
+---
+
+## 4. Definition of Done
+
+A change is done only when **all** of the following hold:
+
+1. `./mvnw -B clean package` passes locally with zero test failures and zero new compiler warnings.
+2. New or changed behavior is covered by tests that fail without the change (write the test
+   first where practical – see `CONTRIBUTING.md`).
+3. Engine changes keep the engine free of GUI dependencies.
+4. Save files written before the change still load, and the simulation still produces the same
+   results for the same input – unless the change is a deliberate, documented gameplay change.
+5. Every user-visible string is in the ResourceBundles, with entries for **all** shipped locales
+   (en, de, fr, sv). If you cannot translate reliably, add the English text to the locale file
+   and mark it with a `# TODO translate` comment above the key.
+6. No new dependency without a written justification in the PR (license must be GPL-3.0
+   compatible; prefer the JDK).
+7. Docs are updated: `README.md` for user-facing behavior, this file for new rules or learnings.
+8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
+   code, no commented-out code, no stray debug output.
+
+---
+
+## 5. Code quality and style
+
+### 5.1 Formatting and naming
+
+- Google Java Style (enforced by Spotless): 2-space indent, 100-column limit, one top-level type
+  per file, no wildcard imports, `UTF-8`, LF line endings (`.editorconfig`).
+- Names say what things are, in full English words: `residentialPopulation`, not `resPop`.
+  Legacy cryptic names from the C original (`scycle`, `fcycle`, `crimeRamp` …) may be renamed
+  **only** together with tests that pin their behavior, and only in a dedicated refactoring
+  commit.
+- Constants: `UPPER_SNAKE_CASE`, `static final`, located next to their single consumer or in a
+  dedicated constants type. **No magic numbers** in new code – name every tuning value
+  (e.g. `TAX_FREQUENCY_WEEKS`), and explain its origin when it comes from the original game.
+- Booleans read as predicates: `isPowered`, `hasRoadAccess`, `canAfford`.
+
+### 5.2 Modern Java, used deliberately
+
+- Prefer `record` for immutable value types (coordinates, tool results, statistics snapshots).
+- Prefer `enum` (possibly with behavior) over int constants for closed sets of values
+  (zone types, tools, speeds, disasters).
+- Use `switch` expressions with exhaustive enums and pattern matching instead of `if`-chains.
+- Use `sealed` hierarchies where the set of subtypes is closed (e.g. sprite kinds, tool effects).
+- Use `var` only when the type is obvious from the right-hand side.
+- `Optional` only as a return type, never as a field or parameter; never return `null`
+  collections.
+- Streams and lambdas are welcome in UI, I/O and setup code – **not** in per-tile or per-frame
+  hot loops (see [Performance](#7-performance)).
+
+### 5.3 Design
+
+- Single Responsibility: new functionality goes into focused classes, not into the already huge
+  `engine.Micropolis` or `gui.MainWindow`. When touching those classes, extract cohesive parts
+  (e.g. load/save, power grid, budget, disasters) behind small interfaces – with tests first.
+- Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
+  boundaries, unmodifiable views for read access.
+- Encapsulation: fields `private`; expose behavior, not state. No new public mutable fields.
+- No new mutable `static` state. Inject collaborators (e.g. `Random`, clock, file system access)
+  through constructors so they can be replaced in tests.
+- Fail fast: validate arguments at public API boundaries (`Objects.requireNonNull`,
+  range checks with descriptive `IllegalArgumentException` messages). Internally, rely on
+  invariants and `assert` for programmer errors.
+- Exceptions: never swallow. Catch only what you can handle; otherwise wrap with context
+  (`new IOException("Cannot read city file " + file, e)`). Show user-facing errors via the GUI
+  with localized messages; never `printStackTrace()` in new code.
+- Resources: always `try-with-resources` for streams, readers, audio lines.
+- Comments explain **why**, not what. Public types and non-trivial public methods get Javadoc.
+  Simulation formulas taken over from the original get a comment naming their purpose.
+
+### 5.4 Tests
+
+- JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
+  unless justified – prefer hand-written fakes and small test builders.
+- Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
+- Arrange/Act/Assert structure, one behavior per test, no logic (loops/ifs) in assertions.
+- Tests are deterministic: fixed seeds, no wall-clock time, no sleeps, no shared mutable state
+  between tests, no dependency on test order or the default locale (set `Locale` explicitly).
+- **Characterization tests before refactoring legacy code**: pin current behavior (including
+  quirks) first, then refactor, then decide deliberately whether to change behavior.
+- **Golden-master simulation tests** for engine refactorings: load a reference city, run N steps
+  with a fixed seed, compare a digest of map + budget + history with a stored expectation. A
+  pure refactoring must not change the digest.
+- Round-trip tests for load/save (`save → load → equal state`) and tests with malformed and
+  truncated files.
+- Coverage: new and changed code should be covered ≥ 90 % (line) and the overall JaCoCo coverage
+  must never decrease. Coverage is a floor, not a goal – assert meaningful outcomes.
+
+---
+
+## 6. Game-development rules
+
+### 6.1 Simulation integrity
+
+- **Determinism**: given the same city file, seed and sequence of player actions, the
+  simulation must produce identical results on every platform. Consequences:
+  - All randomness flows through an injected `java.util.Random` (or a dedicated seeded PRNG)
+    owned by the engine instance – never `Math.random()`, never a new `Random()` inside logic,
+    never a shared static generator for new code.
+  - No floating-point in simulation state where the original used integers; keep integer
+    arithmetic semantics (including intentional 16-bit limits) unless deliberately changed.
+  - No iteration over `HashMap`/`HashSet` where order influences results; use ordered
+    collections.
+  - No wall-clock time in the engine; time is `cityTime` (simulation weeks).
+- **Separation of simulation and presentation**: the simulation advances in discrete steps
+  (`Speed` defines delay and steps per frame). Rendering reads state; it never mutates it.
+  Animation (`animate()`) must not influence simulation outcomes.
+- **Faithfulness**: behavior of the classic game is the default. Gameplay changes (balancing,
+  new mechanics) are explicit, documented in the PR and, where sensible, switchable via game
+  options or difficulty level (`GameLevel`).
+- **Balancing values** live in named constants or data files, never scattered literals.
+  Changes to them need a rationale (and ideally a headless simulation run showing the effect).
+- **Tool actions** follow the existing preview/apply pattern (`ToolStroke` → `ToolPreview` →
+  `ToolEffect`): compute effects without side effects, show cost/preview, then apply atomically.
+  Never partially apply an action that the player cannot afford.
+
+### 6.2 Save files
+
+- The save format is documented in `README.md` (File Format). It is a compatibility contract:
+  old saves must always load. Classic files with a 128-byte header must keep working.
+- Format extensions must be backward compatible (append versioned sections, keep the classic
+  layout readable) and be documented in `README.md` in the same change.
+- Saving must be **atomic**: write to a temporary file in the same directory, flush, then move
+  with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous
+  save.
+
+### 6.3 GUI and player experience
+
+- Swing thread rules are absolute: all Swing access on the Event Dispatch Thread; never block
+  the EDT (no I/O, no long computations, no `sleep`). Use `SwingWorker` for long work, Swing
+  `Timer` for periodic UI work, and marshal engine events with `SwingUtilities.invokeLater` if
+  they can originate off the EDT.
+- Pause the simulation timer around modal dialogs and file operations (existing pattern in
+  `MainWindow`: stop → act → restart if it was running).
+- Every action has a keyboard path; menus have mnemonics/accelerators; focus order is logical.
+- Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly.
+- Color is never the only carrier of information (overlays, graphs, demand indicator need
+  legends/patterns usable for color-blind players).
+- Feedback within 100 ms for every input; confirm destructive actions (bulldozing landmarks,
+  new city without saving, quitting with unsaved changes).
+- Messages to the player are short, actionable and localized (`MessageFormat` for parameters,
+  proper plural handling via `ChoiceFormat` where needed).
+
+---
+
+## 7. Performance
+
+The default map is 120 × 100 tiles; the simulation must stay smooth at the fastest speed on a
+low-end laptop. Targets:
+
+|                     Budget                     |                 Target                  |
+|------------------------------------------------|-----------------------------------------|
+| One simulation step (full city, fastest speed) | ≤ 2 ms average on a mid-range CPU       |
+| Frame time while scrolling / animating         | ≤ 16 ms (60 fps)                        |
+| Startup to playable window                     | ≤ 2 s                                   |
+| Steady-state allocation in the simulation loop | ~0 bytes per step (no garbage per tile) |
+
+Rules:
+
+- **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
+  `jcmd`, or a JMH benchmark in a dedicated source set. Put numbers before/after into the PR.
+- Hot paths (`MapScanner`, `TileBehavior`, power scan, traffic generation, `animate()`, tile
+  painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
+  string concatenation, no logging, no exceptions for control flow.
+- Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
+  maintaining incremental state (dirty flags, counters) – but keep it testable.
+- Rendering: repaint only dirty regions (`repaint(Rectangle)`), cache tile images as
+  compatible/accelerated images, never decode or scale images inside `paintComponent`, never
+  allocate large objects per frame.
+- Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
+  playback.
+- Big-O matters: no O(n²) scans over the whole map inside per-tile processing.
+- Do not trade readability for micro-optimizations that were not measured to matter.
+
+---
+
+## 8. Security and robustness
+
+Micropolis is an offline desktop game, but city files are shared between people and must be
+treated as **untrusted input**.
+
+- File parsing (`Micropolis.load`, any future format): validate sizes, ranges and counts before
+  use; reject or clamp out-of-range tile values, negative/oversized numbers and truncated files
+  with a clear error instead of corrupting state or throwing unchecked exceptions. Never
+  allocate based on unvalidated lengths. Check return values of `read(...)` (or use
+  `readFully`).
+- Never use Java object serialization (`ObjectInputStream`), reflection-based deserialization,
+  `ScriptEngine`, or dynamic class loading for game data.
+- File system: only read/write files the player chose or the application's own directories
+  (`~/.micropolis` or platform equivalents for settings/autosaves); normalize paths, no path
+  traversal from data inside files.
+- No network access, telemetry or update checks without the maintainer's explicit decision and
+  an opt-in for players.
+- Dependencies: keep them minimal and current (Dependabot is configured; minor/patch updates are auto-merged once CI is green, so CI must stay meaningful); no SNAPSHOT or
+  unpinned versions; GitHub Actions pinned to major versions as today. Check licenses for GPL
+  compatibility.
+- No secrets, tokens, personal data or absolute local paths in code, tests, resources or
+  commit messages.
+- Vulnerabilities are handled according to `SECURITY.md` – never disclose them in public
+  issues, commits or PR descriptions before a fix is released.
+- Legal: do not add trademarks, names, artwork, sounds or text of commercial games. "Micropolis"
+  is the project's name; the original commercial title must not be used for branding. Only add
+  assets that you created or that carry a GPL-compatible license, and record their source.
+
+---
+
+## 9. Product roadmap toward an excellent Micropolis
+
+Agents may pick items from this list when asked for improvements. Each item must follow every
+rule above (tests, determinism, save compatibility, localization). Mark items as done here when
+they land, and add new ideas with a short rationale.
+
+**Reliability and comfort**
+
+- [ ] Atomic saving and periodic autosave with rotation (e.g. last 3 autosaves).
+- [ ] Robust, validated loader with friendly error messages for corrupt/foreign files.
+- [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
+- [ ] "Unsaved changes" detection on every exit path.
+- [ ] Persisted preferences (speed, sound, options, window layout, language).
+
+**Gameplay depth (classic-compatible, switchable)**
+
+- [ ] Scenario mode with goals and time limits, defined in data files.
+- [ ] Advisors that explain the top city problems with concrete, clickable suggestions
+  (based on `CityEval`/`CityProblem`).
+- [ ] Query tool tooltips showing why a zone does not grow (power, traffic, pollution, crime,
+  land value).
+- [ ] Additional overlays and graph ranges; exportable statistics (CSV).
+- [ ] Optional larger map sizes (without breaking the classic 120 × 100 save format).
+
+**Technical foundations**
+
+- [ ] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
+- [ ] Golden-master simulation tests and a headless simulation runner for balancing analysis.
+- [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests.
+- [ ] JMH benchmarks for simulation step and rendering.
+- [ ] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
+
+**Accessibility, i18n and presentation**
+
+- [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
+- [ ] Color-blind-friendly overlay palettes.
+- [ ] HiDPI-crisp rendering and UI scaling setting.
+- [ ] More translations; a test that verifies all bundles contain the same keys.
+
+---
+
+## 10. Agent workflow
+
+1. **Understand before changing**: search (`grep`/`rg`, IDE) for usages, read the relevant
+   code and existing tests, check `git log` for context. Do not read the whole repository
+   without need.
+2. **Plan small**: prefer a sequence of small, reviewable, green commits over one big change.
+3. **Test first** where practical; at minimum add a failing test reproducing a bug before
+   fixing it.
+4. **Implement** following sections 5–8.
+5. **Verify** with `./mvnw -B clean package`; for GUI changes also start the game and exercise the
+   affected feature. Report honestly what was and was not verified.
+6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
+   funds, empty city, max population), thread-safety, determinism, save compatibility,
+   localization, performance.
+7. **Commit** with an imperative, concise subject (≤ 72 chars, e.g. `Add atomic city saving`),
+   body explaining why. No unrelated changes. Never push, force-push, tag, release or delete
+   branches without the maintainer's explicit approval.
+8. **Update this file** if you learned something future agents need (next section).
+
+Do not:
+
+- disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;
+- change the save format, balancing constants or public behavior silently;
+- introduce GUI dependencies into the engine;
+- add frameworks (DI containers, logging frameworks, mocking libraries) without approval;
+- leave TODOs without an explanation; prefer filing them into section 9 or 11.
+
+---
+
+## 11. Maintaining this file
+
+This file is owned by everyone who works on the project, including agents. **Agents must update
+it on their own** when they:
+
+- discover a non-obvious fact about the code, build or tooling that cost time to find;
+- receive a correction or new requirement from the maintainer that applies beyond the current
+  task (record it as a rule, with the reason);
+- introduce a new convention, module, command, quality gate or data format;
+- finish or add a roadmap item (section 9).
+
+Rules for edits:
+
+- Put the information where it belongs (the matching section); use section 12 only for
+  learnings that do not fit elsewhere yet.
+- Keep entries short, concrete and verifiable (name classes, commands, files). Each rule states
+  its reason in one clause.
+- Remove or correct entries that have become wrong – stale guidance is worse than none.
+- Never weaken a quality, security or compatibility rule without the maintainer's explicit
+  consent; tightening is welcome.
+- Include changes to this file in the same commit as the change that motivated them, or in a
+  separate commit `Update AGENTS.md: <topic>`.
+
+---
+
+## 12. Learnings and known issues
+
+Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section
+once they turn into a general rule; delete them once fixed.
+
+- 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
+  – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
+- 2026-12-11 – `engine.Micropolis.load(File)` ignores the return value of `fis.read(bbHeader)`
+  and does not validate tile values – fix together with loader hardening (section 8).
+- 2026-12-11 – `engine.Micropolis.save(File)` writes directly to the target file and leaks the
+  stream if writing fails – replace with atomic saving (section 6.2).
+- 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
+  deterministic tests; inject per instance (section 6.1).
+- 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
+  save format depends on it – larger maps require a versioned format extension.
+
