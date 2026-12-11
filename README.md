@@ -14,13 +14,25 @@ Child (OLPC) program.
 The forked version is Copyright (C) 2013 Jason Long (jason@long.name).
 Portions Copyright (C) 1989-2007 Electronic Arts Inc.
 
-# Prerequisites
+# Installation
 
-To install and run this game, you need to install the Java Runtime Environment. You can get Java from
-https://www.java.com/
+Download the installer for your system from the [latest release](https://github.com/dheid/micropolis/releases/latest).
+**No Java installation is required**, the installers bundle their own Java runtime.
 
-For development, please install the Java Development Toolkit. I recommend OpenJDK. You'll find an
-installation instruction here: https://openjdk.java.net/install/
+|        System         |                                     File                                     |
+|-----------------------|------------------------------------------------------------------------------|
+| Windows               | `Micropolis-x.x.x.msi` installer, or `micropolis-x.x.x-windows-portable.zip` |
+| macOS (Apple Silicon) | `Micropolis-x.x.x.dmg`, or `micropolis-x.x.x-macos-portable.zip`             |
+| Debian/Ubuntu         | `micropolis_x.x.x_amd64.deb`                                                 |
+| Fedora/openSUSE       | `micropolis-x.x.x-1.x86_64.rpm`                                              |
+| Any Linux             | `micropolis-x.x.x-linux-portable.tar.gz` (run `Micropolis/bin/Micropolis`)   |
+
+The installers are not code-signed yet: Windows SmartScreen and macOS Gatekeeper may ask for confirmation
+on the first start (macOS: right-click the app, then "Open").
+
+The plain `micropolis-x.x.x.jar` runs on any system with Java 25 or newer: `java -jar micropolis-x.x.x.jar`.
+
+For development, please install a JDK 25 or newer, for example [Eclipse Temurin](https://adoptium.net/).
 
 # Building from Source
 
@@ -33,28 +45,18 @@ To build the project from source, you need [Apache Maven](https://maven.apache.o
 After a successful build, the executable JAR file will be created in the `target/` directory:
 
 ```bash
-java -jar target/micropolis-1.0.0-SNAPSHOT.jar
+java -jar target/micropolis-<version>.jar
 ```
 
-# Running
+## Building the installers
 
-The release archive comes with start scripts that ease the process of running the game.
+`packaging/package.sh` builds the portable archive and a native installer for the current operating
+system using `jpackage` (JDK 25). The result is written to `target/dist`.
 
-## Linux and Mac
-
-Download the Tar archive of the [latest version of Micropolis](https://github.com/dheid/micropolis/releases/latest). x.x.x is the version number
-
-(1) Extract the tar archive: `tar xf /path/to/micropolis-x.x.x.tar`
-
-(2) Run `./micropolis-x.x.x/bin/micropolis` to start the game
-
-## Windows
-
-Download the ZIP archive of the [latest version of Micropolis](https://github.com/dheid/micropolis/releases/latest).
-
-(1) Extract the ZIP archive by double-clicking on the file
-
-(2) Double-click on `micropolis.bat` within the directory `bin`
+```bash
+packaging/package.sh        # msi on Windows (needs WiX), dmg on macOS, deb on Linux
+packaging/package.sh rpm    # other installer types, several may be given
+```
 
 # Development
 
