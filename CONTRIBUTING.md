@@ -51,6 +51,7 @@ Good to know:
 
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
+  CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
 - Coverage report after `verify`: `target/site/jacoco/index.html`.
 
 ## 3. Work on it
