@@ -109,9 +109,12 @@ A change is done only when **all** of the following hold:
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
-   code, no commented-out code, no stray debug output.
+   code, no commented-out code, no stray debug output. The Boy Scout Rule (section 5.5) is the
+   only exception to "no drive-by changes": small cleanups in code you touch, in their own commit.
 9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
    supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
+10. All text you produce – code, comments, commit messages, PR and issue text, release notes, docs – is
+    in English (section 5.1a).
 
 ---
 
@@ -129,6 +132,15 @@ A change is done only when **all** of the following hold:
   dedicated constants type. **No magic numbers** in new code – name every tuning value
   (e.g. `TAX_FREQUENCY_WEEKS`), and explain its origin when it comes from the original game.
 - Booleans read as predicates: `isPowered`, `hasRoadAccess`, `canAfford`.
+
+### 5.1a Language: English everywhere
+
+**All project communication is written in English – no exceptions**, whatever language the conversation with
+the maintainer uses: source code (identifiers, string literals that are not localized), code comments and Javadoc,
+commit messages, pull request titles and descriptions, issues and all GitHub comments/reviews, release notes and
+changelog entries, and every document (`README.md`, `CONTRIBUTING.md`, `docs/`, this file). Only the localized
+ResourceBundle files (`*_de`, `*_fr`, `*_sv` …) contain other languages, because they are the product. If you find
+non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.2 Modern Java, used deliberately
 
@@ -198,6 +210,19 @@ Consequences:
   truncated files.
 - Coverage: new and changed code should be covered ≥ 90 % (line) and the overall JaCoCo coverage
   must never decrease. Coverage is a floor, not a goal – assert meaningful outcomes.
+
+### 5.5 Boy Scout Rule
+
+**Leave every place a little cleaner than you found it.** The rule applies everywhere: production
+code, tests, GUI, resources, build files, CI workflows, scripts and documentation – not only Java.
+
+- When you touch a file or notice a problem on the way (misleading name, dead code, missing test,
+  stale comment, outdated doc, slow or redundant pipeline step), fix it if the fix is small and safe.
+- Keep it proportionate and separate: cleanups go into their own commit (`refactor:`, `docs:`,
+  `ci:` …), never mixed into the logic change, and never as a sweeping rewrite of code you did not
+  need to touch. Behavior-changing cleanups of legacy code still need characterization tests first (5.4).
+- Too big for now? File an issue (with priority and size labels, section 10) instead of ignoring it.
+- A cleanup must not lower coverage, weaken a quality gate or lower the OpenSSF Scorecard (8.1).
 
 ---
 
@@ -351,6 +376,12 @@ Workflow hygiene:
 - Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
   bulk cleanup silently reverted the release-please setup (see section 12).
 - New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- **Minimize pipeline run times – this is a standing goal, not a one-off.** Every change to a workflow, the
+  build or the test suite must keep the wall-clock time of the pull-request pipeline equal or lower, and
+  Boy Scout Rule (5.5) applies: if you see a slow or redundant step, speed it up. Concretely: run independent
+  jobs in parallel, avoid duplicate work across jobs and OSes, keep tests fast and free of sleeps, build
+  only what a job needs, and fail early. Check the run time of the affected workflows before and after
+  (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
 - Keep pipelines cheap and fast: cache dependencies (set up JDK and caches only through the composite action
   `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
   run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
@@ -425,8 +456,17 @@ they land, and add new ideas with a short rationale.
    branches without the maintainer's explicit approval.
 8. **Update this file** if you learned something future agents need (next section).
 
+Issues (every issue an agent opens or triages):
+
+- Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
+  `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
+  requires this so the roadmap (#64) can be sorted and planned. If unsure, estimate and say so in the issue.
+- Add an `area: …` label where one fits and link related issues instead of duplicating them.
+
 Do not:
 
+- write code, comments, commits, PRs, issues, release notes or docs in any language but English (5.1a);
+- ignore the Boy Scout Rule (5.5) or make pipelines slower (8.1);
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;
 - change the save format, balancing constants or public behavior silently;
 - introduce GUI dependencies into the engine;
