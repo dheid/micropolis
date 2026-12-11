@@ -4,37 +4,19 @@ updates:
       directories:
           - "/**"
       schedule:
-          interval: "daily"
-      open-pull-requests-limit: 20
-      allow:
-          - dependency-type: "all"
+          interval: "weekly"
+      open-pull-requests-limit: 10
       groups:
-          maven-minor-patch:
+          maven-all:
               patterns:
                   - "*"
-              update-types:
-                  - "minor"
-                  - "patch"
-          maven-major:
-              patterns:
-                  - "*"
-              update-types:
-                  - "major"
 
     - package-ecosystem: "github-actions"
       directory: "/"
       schedule:
-          interval: "daily"
-      open-pull-requests-limit: 20
+          interval: "weekly"
+      open-pull-requests-limit: 10
       groups:
-          actions-minor-patch:
+          actions-all:
               patterns:
                   - "*"
-              update-types:
-                  - "minor"
-                  - "patch"
-          actions-major:
-              patterns:
-                  - "*"
-              update-types:
-                  - "major"
