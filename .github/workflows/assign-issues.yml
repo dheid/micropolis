@@ -1,0 +1,27 @@
+name: Assign issues
+
+# GitHub cannot assign issues to the maintainer on its own: the `assignees` field of issue
+# templates is ignored when the reporter has no write access. This workflow assigns every new
+# issue to the maintainer so none gets lost.
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  assign:
+    name: Assign to maintainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      MAINTAINER: dheid
+    steps:
+      - name: Assign the issue
+        run: gh issue edit "$ISSUE_NUMBER" --add-assignee "$MAINTAINER"
