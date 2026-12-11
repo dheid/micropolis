@@ -72,7 +72,17 @@ Good to know:
 
 ### Writing tests
 
-Every behavior change comes with a test that fails without it. JUnit Jupiter + AssertJ, same package as the class under test.
+**We work test-driven.** Every feature and bug fix starts with a failing test:
+
+1. **Red:** write a test for the wanted behavior (for a bug: one that reproduces it) and run it. It must fail for the
+   right reason – an assertion, not a typo.
+2. **Green:** write the least code that makes it pass.
+3. **Refactor:** tidy up while the tests stay green.
+
+In the PR, say how the test failed before your change. Pure docs, formatting and CI changes are exempt. Code that is hard to
+test (GUI)? Move the logic into the engine or a small class and test that.
+
+JUnit Jupiter + AssertJ, same package as the class under test.
 
 - `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
   (`new Micropolis(new Random(seed))`) – tests must be reproducible.
@@ -95,13 +105,13 @@ Every behavior change comes with a test that fails without it. JUnit Jupiter + A
 
 **What CI checks** (all must be green before merging):
 
-|               Check                |                                  Meaning                                  |
-|------------------------------------|---------------------------------------------------------------------------|
-| `Build (ubuntu / windows / macos)` | Build, tests, formatting and coverage gate on all three systems           |
-| `semantic-title`                   | PR title follows Conventional Commits                                     |
-| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                       |
-| `dependency-review`                | New dependencies have no known vulnerabilities                            |
-| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or `pom.xml` |
+|               Check                |                                                                                                                   Meaning                                                                                                                   |
+|------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build and tests on all three systems; formatting and the coverage gate run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
+| `semantic-title`                   | PR title follows Conventional Commits                                                                                                                                                                                                       |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
+| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
+| `Package (…)`                      | Installers still build – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                        |
 
 ## 5. Review and merge
 
@@ -138,6 +148,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
+- **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, see [#90](https://github.com/dheid/micropolis/issues/90)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
 - A **new dependency** needs a justification in the PR: why the JDK isn't enough, and a GPL-3.0-compatible license.
 - **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
 

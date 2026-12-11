@@ -24,16 +24,16 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                    Value                                                                                    |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                         |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                             |
-| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                           |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                              |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                        |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B clean verify` on Linux, Windows and macOS for every push/PR; also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                    |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                           |
+|        Item        |                                                                                          Value                                                                                          |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                     |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                         |
+| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                                       |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                          |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                    |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                       |
 
 ### Architecture
 
@@ -96,8 +96,8 @@ Notes:
 A change is done only when **all** of the following hold:
 
 1. `./mvnw -B clean package` passes locally with zero test failures and zero new compiler warnings.
-2. New or changed behavior is covered by tests that fail without the change (write the test
-   first where practical – see `CONTRIBUTING.md`).
+2. The change was developed **test-driven** (section 5.4): new or changed behavior is covered by
+   tests that were written first, were seen failing for the right reason, and now pass.
 3. Engine changes keep the engine free of GUI dependencies.
 4. Save files written before the change still load, and the simulation still produces the same
    results for the same input – unless the change is a deliberate, documented gameplay change.
@@ -110,6 +110,8 @@ A change is done only when **all** of the following hold:
    topic guides, this file for new rules or learnings.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output.
+9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
+   supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
 
 ---
 
@@ -163,6 +165,24 @@ A change is done only when **all** of the following hold:
 
 ### 5.4 Tests
 
+**Development is test-driven – this is mandatory, not a preference.** For every feature, bug fix and
+behavior-changing refactoring:
+
+1. **Red** – write a failing test that describes the wanted behavior (for a bug: reproduces it). Run
+   it and confirm that it fails **for the expected reason** (assertion, not compile error or typo).
+2. **Green** – write the least code that makes it pass.
+3. **Refactor** – clean up with the tests green; no new behavior in this step.
+4. Repeat in small steps. Production code without a failing test that demanded it is not written.
+
+Consequences:
+
+- Commit history shows the order where it is cheap to do so (`test:` before `fix:`/`feat:`, or both
+  in one commit); in the PR description say how the test failed before the change.
+- Legacy code without tests: pin the current behavior with characterization tests first, then change it.
+- Pure formatting, documentation, build and CI changes are exempt; GUI code that cannot be tested
+  headless is not: move the logic into the engine or a small testable class and test that.
+- Never delete, weaken or `@Disabled` a test to make a change pass; a failing old test means the
+  change altered behavior – decide deliberately.
 - JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
   unless justified – prefer hand-written fakes and small test builders.
 - Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
@@ -285,7 +305,7 @@ treated as **untrusted input**.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
   an opt-in for players.
 - Dependencies: keep them minimal and current (Dependabot is configured; minor/patch updates are auto-merged once CI is green, so CI must stay meaningful); no SNAPSHOT or
-  unpinned versions; GitHub Actions pinned to major versions as today. Check licenses for GPL
+  unpinned versions; GitHub Actions pinned by commit SHA (section 8.1). Check licenses for GPL
   compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or
   commit messages.
@@ -294,6 +314,50 @@ treated as **untrusted input**.
 - Legal: do not add trademarks, names, artwork, sounds or text of commercial games. "Micropolis"
   is the project's name; the original commercial title must not be used for branding. Only add
   assets that you created or that carry a GPL-compatible license, and record their source.
+
+### 8.1 Supply chain and the OpenSSF Scorecard
+
+Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
+(plan and open work: issue #90). Every rule below protects one Scorecard check; **a change must never
+lower the score.** Look at the current result before and after touching CI, build, packaging or
+release files:
+
+```bash
+curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis \
+  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['score']);[print(c['score'],c['name'],c['reason']) for c in d['checks']]"
+```
+
+|          Check           |                                                                                                                                                                                       Rule for every change                                                                                                                                                                                        |
+|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Token-Permissions        | Each workflow starts with top-level `permissions: contents: read` (or `{}`). Grant write scopes **per job**, only the scopes that job needs. Never `write-all`, never write permissions at top level.                                                                                                                                                                                              |
+| Pinned-Dependencies      | Pin every `uses:` (first- and third-party) to the full 40-character commit SHA with the version as trailing comment: `uses: actions/checkout@<sha> # v7.0.1`. Look the SHA up with `gh api repos/OWNER/REPO/commits/TAG --jq .sha`. No `curl \| sh`, no unpinned `pip`/`npm` installs in workflows or scripts. Dependabot keeps SHA pins current. Maven plugins keep explicit versions (enforcer). |
+| Dangerous-Workflow       | No `pull_request_target`/`workflow_run` workflow that checks out or runs pull request code. Never put `${{ github.event.* }}` values (titles, branch names, comment text) into `run:` – pass them through `env:`.                                                                                                                                                                                  |
+| SAST                     | CodeQL runs on every push and pull request without path filters and stays a required check. Fix alerts or dismiss them with a written reason; never delete the workflow to get green.                                                                                                                                                                                                              |
+| Vulnerabilities          | No dependency with a known vulnerability (`dependency-review` blocks it). Handle Dependabot **security** PRs before anything else.                                                                                                                                                                                                                                                                 |
+| Binary-Artifacts         | Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives, installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). Images and sounds are fine.                                                                                                                                                                       |
+| Security-Policy          | Keep `SECURITY.md` accurate (contact, supported versions, automated checks).                                                                                                                                                                                                                                                                                                                       |
+| License                  | `LICENSE` stays untouched; new files must be GPL-3.0 compatible.                                                                                                                                                                                                                                                                                                                                   |
+| Dependency-Update-Tool   | Keep `.github/dependabot.yml` covering Maven and GitHub Actions.                                                                                                                                                                                                                                                                                                                                   |
+| CI-Tests                 | Every pull request runs the full build on all three systems; never merge with CI skipped or red.                                                                                                                                                                                                                                                                                                   |
+| Branch-Protection        | Everything reaches `main` through a pull request. Never push to `main`, never bypass or weaken the ruleset (required checks, approvals, linear history, no force pushes). If a required check is renamed, update the ruleset in the same change and tell the maintainer.                                                                                                                           |
+| Code-Review              | Agents never approve or merge their own pull requests. Each change is reviewed by a human other than its author; keep `.github/CODEOWNERS` current.                                                                                                                                                                                                                                                |
+| Signed-Releases          | Releases are built **only** by the release workflow (release-please → Package). Signatures and provenance files are attached to the release; never upload hand-built artifacts and never edit a published release.                                                                                                                                                                                 |
+| Fuzzing                  | Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its unit tests.                                                                                                                                                                                                                                                                                   |
+| CII-Best-Practices       | Keep README, CONTRIBUTING, SECURITY and the test/CI setup truthful; they back the answers of the OpenSSF Best Practices badge.                                                                                                                                                                                                                                                                     |
+| Maintained, Contributors | Triage issues, keep `good first issue` / `help wanted` labels meaningful, answer contributors – activity and community are scored.                                                                                                                                                                                                                                                                 |
+
+Workflow hygiene:
+
+- Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: an earlier
+  bulk cleanup silently reverted the release-please setup (see section 12).
+- New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- Keep pipelines cheap and fast: cache dependencies (set up JDK and caches only through the composite action
+  `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
+  run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
+  Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
+  unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
+  documentation-only pull requests).
+- Secrets only as repository secrets, never echoed, never available to pull requests from forks.
 
 ---
 
@@ -344,8 +408,9 @@ they land, and add new ideas with a short rationale.
    code and existing tests, check `git log` for context. Do not read the whole repository
    without need.
 2. **Plan small**: prefer a sequence of small, reviewable, green commits over one big change.
-3. **Test first** where practical; at minimum add a failing test reproducing a bug before
-   fixing it.
+3. **Test first (mandatory, section 5.4)**: write the failing test, run it and see it fail for the
+   right reason, then implement the minimum, then refactor. Report in the PR how the test failed
+   before the change.
 4. **Implement** following sections 5–8.
 5. **Verify** with `./mvnw -B clean package`; for GUI changes also start the game and exercise the
    affected feature. Report honestly what was and was not verified.
@@ -408,6 +473,12 @@ once they turn into a general rule; delete them once fixed.
   stream if writing fails – replace with atomic saving (section 6.2).
 - 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
   deterministic tests; inject per instance (section 6.1).
+- 2026-12-11 – OpenSSF Scorecard was 6.1/10 (Token-Permissions 0, Code-Review 0, Signed-Releases 0,
+  Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in issue #90; rules in section 8.1.
+- 2026-12-11 – A bulk "optimize workflows" commit reverted `release.yml` to the old trigger and silently
+  disabled release-please – review workflow diffs line by line (section 8.1).
+- 2026-12-11 – The `main` ruleset requires a check named `build`, but the jobs are called
+  `Build (<os>)` – keep ruleset and job names in sync (issue #84).
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 

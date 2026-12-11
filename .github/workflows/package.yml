@@ -22,7 +22,6 @@ on:
   pull_request:
     paths:
       - 'packaging/**'
-      - 'pom.xml'
       - '.github/workflows/package.yml'
 
 permissions:
@@ -52,27 +51,26 @@ jobs:
     env:
       TAG_NAME: ${{ inputs.tag_name }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag_name || github.sha }}
-      - name: Set up JDK 25
-        uses: actions/setup-java@v6
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-          cache: maven
+      - name: Set up JDK 25 and caches
+        uses: ./.github/actions/setup-java-maven
       - name: Install rpm tooling
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm fakeroot
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v7
+        # releases get the files attached directly, no second copy needed
+        if: env.TAG_NAME == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installers-${{ matrix.os }}
           path: target/dist/*
-          retention-days: 14
+          retention-days: 7
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash
