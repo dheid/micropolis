@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Installs the freshly built installer of this platform and checks that the installed game
+# starts and keeps running, so a broken bundled runtime or a missing module is caught before a
+# release. JAVA_HOME is unset so a system Java cannot mask a broken bundled runtime.
+#
+# Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
+# Linux needs xvfb (the script re-executes itself under xvfb-run).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+dist=target/dist
+run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
+
+# Stops the game. On Windows, killing the bash job does not end the real Micropolis.exe process.
+stop_game() {
+  kill "$1" 2>/dev/null || true
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) taskkill //F //T //IM "$(basename "$2")" > /dev/null 2>&1 || true ;;
+  esac
+}
+
+# Starts the launcher in the background, waits, and fails if it died early.
+check_running() {
+  local launcher=$1
+  [[ -x "$launcher" || -f "$launcher" ]] || { echo "Launcher not found: $launcher" >&2; exit 1; }
+  # The output goes to a file: an orphaned game process that still holds the step's stdout pipe
+  # would keep the CI step (and the job) hanging after the script has finished.
+  env -u JAVA_HOME "$launcher" > target/smoke-test-app.log 2>&1 &
+  local pid=$!
+  sleep "$run_seconds"
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "Micropolis exited within ${run_seconds}s of starting" >&2
+    cat target/smoke-test-app.log >&2 || true
+    wait "$pid" || true
+    exit 1
+  fi
+  stop_game "$pid" "$launcher"
+  echo "OK: $launcher kept running for ${run_seconds}s"
+}
+
+case "$(uname -s)" in
+  Linux*)
+    if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
+      MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
+    fi
+    if [[ -n "${CI:-}" ]]; then
+      # the package's postinst runs xdg-desktop-menu, which fails on a runner without a desktop
+      # environment because the menu directories do not exist (reproduced in ubuntu:24.04)
+      sudo mkdir -p /usr/share/applications /usr/share/desktop-directories \
+        /etc/xdg/menus/applications-merged
+    fi
+    # apt treats an argument without a leading ./ or / as a package name, not a file
+    sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
+    check_running /opt/micropolis/bin/Micropolis
+    ;;
+  Darwin*)
+    mount_point="$(mktemp -d)"
+    # the DMG embeds the license (package.sh --license-file) and asks to agree on stdin
+    echo Y | hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
+    cp -R "$mount_point/Micropolis.app" /Applications/
+    hdiutil detach "$mount_point"
+    check_running /Applications/Micropolis.app/Contents/MacOS/Micropolis
+    ;;
+  MINGW*|MSYS*|CYGWIN*)
+    msi="$(cygpath -w "$(echo "$dist"/Micropolis-*.msi)")"
+    msi_log="$PWD/target/msi-install.log"
+    # MSYS_NO_PATHCONV keeps Git Bash from rewriting the /i /qn style switches. The timeout turns a
+    # hanging installer into a failure that shows the Windows Installer log.
+    if ! MSYS_NO_PATHCONV=1 timeout 180 msiexec /i "$msi" /qn /norestart /l*v "$(cygpath -w "$msi_log")"; then
+      echo "msiexec failed or timed out; tail of the installer log:" >&2
+      tail -n 60 "$msi_log" >&2 || true
+      exit 1
+    fi
+    # package.sh installs per user (--win-per-user-install)
+    check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
+    ;;
+  *) echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
+esac

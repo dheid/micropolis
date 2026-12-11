@@ -18,5 +18,6 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
 - [ ] No new dependency – or it is justified here (license GPL-3.0 compatible)
 - [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
+- [ ] Boy Scout Rule: small cleanups on the way are in their own commit; CI run time did not get longer (or why)
 
 <!-- Tested on: OS / how (installer, jar, ./mvnw) – and what you could NOT test. -->
