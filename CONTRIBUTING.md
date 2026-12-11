@@ -70,12 +70,15 @@ Good to know:
 3. **Test** – see below.
 4. **Commit** small and often, with [Conventional Commits](https://www.conventionalcommits.org):
 
-   |                           Prefix                            |       Use for        |    Release effect     |
-   |-------------------------------------------------------------|----------------------|-----------------------|
-   | `fix:`                                                      | bug fixes            | patch (2.0.0 → 2.0.1) |
-   | `feat:`                                                     | new features         | minor (2.0.0 → 2.1.0) |
-   | `feat!:` / `BREAKING CHANGE:` footer                        | incompatible changes | major                 |
-   | `docs:` `test:` `refactor:` `perf:` `build:` `ci:` `chore:` | everything else      | none by itself        |
+   |                           Prefix                            |        Use for         |    Release effect     |
+   |-------------------------------------------------------------|------------------------|-----------------------|
+   | `fix:`                                                      | bug fixes              | patch (2.0.0 → 2.0.1) |
+   | `feat:`                                                     | new features           | minor (2.0.0 → 2.1.0) |
+   | `feat!:` / `BREAKING CHANGE:` footer                        | incompatible changes   | major                 |
+   | `docs:` `test:` `refactor:` `perf:` `build:` `ci:` `chore:` | everything else        | none by itself        |
+   | `revert:`                                                   | undo an earlier change | none by itself        |
+
+   These are the **only** allowed types – there is no `style:`. Formatting-only changes are `chore: reformat code`.
 
 ### Boy Scout Rule
 
@@ -109,7 +112,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 ## 4. Open a pull request
 
 - **Title = future commit message**, Conventional Commits style (`fix: keep alpha channel of tiles`). PRs are squash-merged and the
-  title ends up on `main` and in the changelog. A CI check enforces it.
+  title ends up on `main` and in the changelog. A CI check enforces it: allowed types are `feat`, `fix`, `perf`,
+  `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert` (not `style`), followed by `: ` and a description.
 - Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) – the checklist is the Definition of Done in short.
   Link the issue with `Closes #123` (or `Part of #123` if the issue stays open).
 - Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
@@ -123,7 +127,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 |               Check                |                                                                                                                   Meaning                                                                                                                   |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Build (ubuntu / windows / macos)` | Build and tests on all three systems; formatting and the coverage gate run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
-| `semantic-title`                   | PR title follows Conventional Commits                                                                                                                                                                                                       |
+| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                      |
 | `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
 | `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
 | `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                     |

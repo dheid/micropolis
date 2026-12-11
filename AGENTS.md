@@ -85,7 +85,7 @@ Notes:
 - Every plugin needs an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
 - Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
   files you did not intend to change, revert those hunks (or commit them separately as
-  "Reformat code").
+  `chore: reformat code`).
 - The game needs a display. For headless verification rely on engine tests; for GUI checks start
   the jar locally.
 
@@ -452,7 +452,10 @@ they land, and add new ideas with a short rationale.
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
    body explaining why. Releases and the changelog are generated from these (release-please); a
    breaking change is marked `feat!:` or a `BREAKING CHANGE:` footer. PR titles must follow the
-   same format because PRs are squash-merged. No unrelated changes. Never push, force-push, tag, release or delete
+   same format because PRs are squash-merged. **Allowed types (CI check `semantic-title`, list in
+   `.github/workflows/pr-title.yml`): `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`,
+   `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
+   this list when you open the PR; a wrong title turns the PR red. No unrelated changes. Never push, force-push, tag, release or delete
    branches without the maintainer's explicit approval.
 8. **Update this file** if you learned something future agents need (next section).
 
@@ -522,6 +525,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-12 – release-please's XML updater silently skipped `pom.xml` because `//project/version` does not match
   the default namespace of the POM; v2.1.0 shipped with 2.0.0 artifacts – the xpath must use `local-name()` (see
   `release-please-config.json`); after touching the config, check that the release PR changes `pom.xml`.
+- 2026-12-12 – `gh pr edit` / `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
+  use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n> -f title="…"`.
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
