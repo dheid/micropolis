@@ -1,0 +1,97 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Arrays;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+/** Golden-master tests: the same seed must always lead to the identical city. */
+class DeterministicSimulationTest {
+
+  private static final int TICKS = 40000;
+
+  /** Compact fingerprint of the observable city state. */
+  record Snapshot(
+      int cityTime, int totalPop, int resPop, int comPop, int indPop, int funds, int mapHash) {}
+
+  private static Micropolis buildCity(long seed) {
+    Micropolis city = new Micropolis(new Random(seed));
+    new MapGenerator(city).generateNewCity(seed);
+    city.setFunds(1_000_000);
+    return city;
+  }
+
+  private static void build(Micropolis city, MicropolisTool tool, int x, int y) {
+    assertThat(tool.beginStroke(city, x, y).apply()).isEqualTo(ToolResult.SUCCESS);
+  }
+
+  /** A small town on flat ground: power plant, roads, wires and one zone of each type. */
+  private static Micropolis buildTown(long seed) {
+    Micropolis city = new Micropolis(new Random(seed));
+    for (int y = 0; y < city.getHeight(); y++) {
+      for (int x = 0; x < city.getWidth(); x++) {
+        city.setTile(x, y, TileConstants.DIRT);
+      }
+    }
+    city.setFunds(1_000_000);
+    build(city, MicropolisTool.POWERPLANT, 20, 24);
+    for (int x = 23; x < 60; x++) {
+      build(city, MicropolisTool.WIRE, x, 25);
+    }
+    for (int x = 20; x < 60; x++) {
+      build(city, MicropolisTool.ROADS, x, 21);
+    }
+    MicropolisTool[] zones = {
+      MicropolisTool.RESIDENTIAL, MicropolisTool.COMMERCIAL, MicropolisTool.INDUSTRIAL
+    };
+    for (int i = 0; i < 9; i++) {
+      build(city, zones[i % 3], 25 + i * 4, 23);
+    }
+    return city;
+  }
+
+  private static Snapshot run(Micropolis city, int ticks) {
+    for (int i = 0; i < ticks; i++) {
+      city.animate();
+    }
+    return new Snapshot(
+        city.getCityTime(),
+        city.getTotalPop(),
+        city.getResPop(),
+        city.getComPop(),
+        city.getIndPop(),
+        city.getBudget().getTotalFunds(),
+        Arrays.deepHashCode(city.getMap()));
+  }
+
+  @Test
+  void sameSeedGeneratesSameTerrain() {
+    assertThat(Arrays.deepEquals(buildCity(42).getMap(), buildCity(42).getMap())).isTrue();
+  }
+
+  @Test
+  void differentSeedsGenerateDifferentTerrain() {
+    assertThat(Arrays.deepEquals(buildCity(1).getMap(), buildCity(2).getMap())).isFalse();
+  }
+
+  @Test
+  void sameSeedYieldsIdenticalCityAfterManyTicks() {
+    assertThat(run(buildTown(7), TICKS)).isEqualTo(run(buildTown(7), TICKS));
+  }
+
+  @Test
+  void generatedTerrainSimulationIsReproducible() {
+    assertThat(run(buildCity(99), TICKS)).isEqualTo(run(buildCity(99), TICKS));
+  }
+
+  /**
+   * Pins the simulation behavior. If a deliberate gameplay change alters these values, verify the
+   * change and update the expected snapshot.
+   */
+  @Test
+  void townSimulationMatchesGoldenMaster() {
+    assertThat(run(buildTown(7), TICKS))
+        .isEqualTo(new Snapshot(1250, 8, 0, 0, 0, 995748, 681170260));
+  }
+}

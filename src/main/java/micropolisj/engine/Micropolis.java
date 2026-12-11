@@ -59,8 +59,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Stack;
+import java.util.random.RandomGenerator;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -102,7 +104,7 @@ public class Micropolis {
   private final CityEval evaluation;
   private final History history = new History();
   private final List<FinancialHistory> financialHistory = new ArrayList<>();
-  private final Random random;
+  private final RandomGenerator random;
   private final List<Sprite> sprites = new ArrayList<>();
   private final Stack<CityLocation> powerPlants = new Stack<>();
   private final Collection<CityListener> cityListeners = new ArrayList<>();
@@ -213,7 +215,15 @@ public class Micropolis {
   private Map<String, TileBehavior> tileBehaviors;
 
   public Micropolis() {
-    random = DEFAULT_PRNG;
+    this(DEFAULT_PRNG);
+  }
+
+  /**
+   * Creates a city using the given source of randomness. Pass a seeded generator (e.g. {@code new
+   * Random(42)}) for a reproducible simulation.
+   */
+  public Micropolis(RandomGenerator random) {
+    this.random = Objects.requireNonNull(random, "random");
     evaluation = new CityEval(this);
     init(DEFAULT_WIDTH, DEFAULT_HEIGHT);
     initTileBehaviors();
@@ -2601,7 +2611,7 @@ public class Micropolis {
     return financialHistory;
   }
 
-  public Random getRandom() {
+  public RandomGenerator getRandom() {
     return random;
   }
 

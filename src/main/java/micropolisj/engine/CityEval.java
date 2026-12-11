@@ -11,7 +11,7 @@ package micropolisj.engine;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Random;
+import java.util.random.RandomGenerator;
 
 /** Contains the code for performing a city evaluation. */
 public class CityEval {
@@ -19,7 +19,7 @@ public class CityEval {
 
   private final Micropolis engine;
 
-  private final Random random;
+  private final RandomGenerator random;
 
   /** Score for various problems. */
   private final Map<CityProblem, Integer> problemTable = new EnumMap<>(CityProblem.class);
