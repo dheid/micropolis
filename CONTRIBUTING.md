@@ -72,7 +72,17 @@ Good to know:
 
 ### Writing tests
 
-Every behavior change comes with a test that fails without it. JUnit Jupiter + AssertJ, same package as the class under test.
+**We work test-driven.** Every feature and bug fix starts with a failing test:
+
+1. **Red:** write a test for the wanted behavior (for a bug: one that reproduces it) and run it. It must fail for the
+   right reason – an assertion, not a typo.
+2. **Green:** write the least code that makes it pass.
+3. **Refactor:** tidy up while the tests stay green.
+
+In the PR, say how the test failed before your change. Pure docs, formatting and CI changes are exempt. Code that is hard to
+test (GUI)? Move the logic into the engine or a small class and test that.
+
+JUnit Jupiter + AssertJ, same package as the class under test.
 
 - `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
   (`new Micropolis(new Random(seed))`) – tests must be reproducible.

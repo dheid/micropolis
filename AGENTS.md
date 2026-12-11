@@ -96,8 +96,8 @@ Notes:
 A change is done only when **all** of the following hold:
 
 1. `./mvnw -B clean package` passes locally with zero test failures and zero new compiler warnings.
-2. New or changed behavior is covered by tests that fail without the change (write the test
-   first where practical – see `CONTRIBUTING.md`).
+2. The change was developed **test-driven** (section 5.4): new or changed behavior is covered by
+   tests that were written first, were seen failing for the right reason, and now pass.
 3. Engine changes keep the engine free of GUI dependencies.
 4. Save files written before the change still load, and the simulation still produces the same
    results for the same input – unless the change is a deliberate, documented gameplay change.
@@ -165,6 +165,24 @@ A change is done only when **all** of the following hold:
 
 ### 5.4 Tests
 
+**Development is test-driven – this is mandatory, not a preference.** For every feature, bug fix and
+behavior-changing refactoring:
+
+1. **Red** – write a failing test that describes the wanted behavior (for a bug: reproduces it). Run
+   it and confirm that it fails **for the expected reason** (assertion, not compile error or typo).
+2. **Green** – write the least code that makes it pass.
+3. **Refactor** – clean up with the tests green; no new behavior in this step.
+4. Repeat in small steps. Production code without a failing test that demanded it is not written.
+
+Consequences:
+
+- Commit history shows the order where it is cheap to do so (`test:` before `fix:`/`feat:`, or both
+  in one commit); in the PR description say how the test failed before the change.
+- Legacy code without tests: pin the current behavior with characterization tests first, then change it.
+- Pure formatting, documentation, build and CI changes are exempt; GUI code that cannot be tested
+  headless is not: move the logic into the engine or a small testable class and test that.
+- Never delete, weaken or `@Disabled` a test to make a change pass; a failing old test means the
+  change altered behavior – decide deliberately.
 - JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
   unless justified – prefer hand-written fakes and small test builders.
 - Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
@@ -390,8 +408,9 @@ they land, and add new ideas with a short rationale.
    code and existing tests, check `git log` for context. Do not read the whole repository
    without need.
 2. **Plan small**: prefer a sequence of small, reviewable, green commits over one big change.
-3. **Test first** where practical; at minimum add a failing test reproducing a bug before
-   fixing it.
+3. **Test first (mandatory, section 5.4)**: write the failing test, run it and see it fail for the
+   right reason, then implement the minimum, then refactor. Report in the PR how the test failed
+   before the change.
 4. **Implement** following sections 5–8.
 5. **Verify** with `./mvnw -B clean package`; for GUI changes also start the game and exercise the
    affected feature. Report honestly what was and was not verified.
