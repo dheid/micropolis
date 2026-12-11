@@ -63,7 +63,14 @@ case "$(uname -s)" in
     ;;
   MINGW*|MSYS*|CYGWIN*)
     msi="$(cygpath -w "$(echo "$dist"/Micropolis-*.msi)")"
-    msiexec //i "$msi" //qn //norestart //l*v "$(cygpath -w "$PWD/target/msi-install.log")"
+    msi_log="$PWD/target/msi-install.log"
+    # MSYS_NO_PATHCONV keeps Git Bash from rewriting the /i /qn style switches. The timeout turns a
+    # hanging installer into a failure that shows the Windows Installer log.
+    if ! MSYS_NO_PATHCONV=1 timeout 180 msiexec /i "$msi" /qn /norestart /l*v "$(cygpath -w "$msi_log")"; then
+      echo "msiexec failed or timed out; tail of the installer log:" >&2
+      tail -n 60 "$msi_log" >&2 || true
+      exit 1
+    fi
     # package.sh installs per user (--win-per-user-install)
     check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
     ;;

@@ -18,6 +18,9 @@ This page is the whole manual. Players: you want the [README](README.md) instead
 - **Say hello before you start** (a comment on the issue is enough), so two people don't build the same thing.
   Larger changes (size L and up) or anything that changes gameplay: agree on the approach in the issue first –
   it saves you a rejected PR.
+- **Write in English.** Issues, pull requests, comments, commit messages, code, code comments, release notes and
+  documentation are all in English, so every contributor can follow. Only the translation files under
+  `src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
 ## 2. Set up your machine

@@ -113,6 +113,8 @@ A change is done only when **all** of the following hold:
    only exception to "no drive-by changes": small cleanups in code you touch, in their own commit.
 9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
    supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
+10. All text you produce – code, comments, commit messages, PR and issue text, release notes, docs – is
+    in English (section 5.1a).
 
 ---
 
@@ -130,6 +132,15 @@ A change is done only when **all** of the following hold:
   dedicated constants type. **No magic numbers** in new code – name every tuning value
   (e.g. `TAX_FREQUENCY_WEEKS`), and explain its origin when it comes from the original game.
 - Booleans read as predicates: `isPowered`, `hasRoadAccess`, `canAfford`.
+
+### 5.1a Language: English everywhere
+
+**All project communication is written in English – no exceptions**, whatever language the conversation with
+the maintainer uses: source code (identifiers, string literals that are not localized), code comments and Javadoc,
+commit messages, pull request titles and descriptions, issues and all GitHub comments/reviews, release notes and
+changelog entries, and every document (`README.md`, `CONTRIBUTING.md`, `docs/`, this file). Only the localized
+ResourceBundle files (`*_de`, `*_fr`, `*_sv` …) contain other languages, because they are the product. If you find
+non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.2 Modern Java, used deliberately
 
@@ -454,6 +465,7 @@ Issues (every issue an agent opens or triages):
 
 Do not:
 
+- write code, comments, commits, PRs, issues, release notes or docs in any language but English (5.1a);
 - ignore the Boy Scout Rule (5.5) or make pipelines slower (8.1);
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;
 - change the save format, balancing constants or public behavior silently;
