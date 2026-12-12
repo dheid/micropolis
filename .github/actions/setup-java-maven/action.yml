@@ -10,9 +10,16 @@ runs:
       with:
         java-version: '25'
         distribution: 'temurin'
-        cache: maven
+    - name: Cache Maven repository
+      # Not setup-java's `cache: maven`: it has no fallback, so every pom.xml change started from an
+      # empty repository and Maven Central answered the mass download with HTTP 429.
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.m2/repository
+        key: maven-repository-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-repository-${{ runner.os }}-
     - name: Cache Maven wrapper distribution
-      # setup-java only caches ~/.m2/repository; without this every job downloads Maven itself.
+      # Without this every job downloads Maven itself.
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/wrapper/dists
