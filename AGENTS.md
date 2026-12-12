@@ -716,7 +716,9 @@ they land, and add new ideas with a short rationale.
 - [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
 - [ ] Rebindable keys.
 - [ ] Message history, so that news ticker messages can be read again.
-- [ ] More translations; a test that verifies all bundles contain the same keys.
+- [x] A test that verifies every locale translates every text (`BundleCompletenessTest`; keys that need no translation
+  are listed there).
+- [ ] More translations.
 
 ---
 
