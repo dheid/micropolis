@@ -49,8 +49,8 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>25</maven.compiler.release>
     <!-- Coverage gate; raise stepwise as tests are added (whole project ~52 %, engine package ~79 %; see #1) -->
-    <jacoco.minimum.line.coverage>0.79</jacoco.minimum.line.coverage>
-    <jacoco.minimum.engine.line.coverage>0.90</jacoco.minimum.engine.line.coverage>
+    <jacoco.minimum.line.coverage>0.90</jacoco.minimum.line.coverage>
+    <jacoco.minimum.engine.line.coverage>0.96</jacoco.minimum.engine.line.coverage>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <errorprone.version>2.53.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>

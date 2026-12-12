@@ -41,13 +41,15 @@ safer or faster – never worse in any of these dimensions.
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT
 ├── engine                pure simulation – NO dependency on java.awt/javax.swing
-│   ├── Micropolis        city state, simulation step, load/save (central, large – refactor carefully)
+│   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
+│   ├── CityFileCodec, PowerGrid, BudgetCalculation, Disasters   parts of the city, tested on their own
 │   ├── MapScanner, TileBehavior, TerrainBehavior   per-tile simulation
 │   ├── *Tool, ToolStroke, ToolEffect, ToolPreview  player actions (preview → apply)
 │   ├── *Sprite           moving objects (trains, planes, monsters, tornado …)
 │   ├── CityBudget, CityEval, History, FinancialHistory  economy and statistics
 │   └── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-└── gui                   Swing front end: MainWindow, MicropolisDrawingArea, OverlayMapView, dialogs
+└── gui                   Swing front end: MainWindow and dialogs only wire; logic lives in CityFiles, SimulationLoop,
+                          ToolController, MainMenuBar …; environment behind Scheduler, SoundOutput, UserPrompts
 resources
 ├── graphics/             tiles (tiles.rc), sprites, zone images
 ├── sounds/               sound effects
@@ -420,7 +422,7 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
   `Timer` for periodic UI work, and marshal engine events with `SwingUtilities.invokeLater` if
   they can originate off the EDT.
 - Pause the simulation timer around modal dialogs and file operations (existing pattern in
-  `MainWindow`: stop → act → restart if it was running).
+  `SimulationLoop.whilePaused`).
 - Every action has a keyboard path; menus have mnemonics/accelerators; focus order is logical.
 - Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly.
 - Color is never the only carrier of information (overlays, graphs, demand indicator need
@@ -655,12 +657,12 @@ they land, and add new ideas with a short rationale.
 
 **Technical foundations**
 
-- [ ] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
-- [ ] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
+- [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
+- [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [ ] Golden-master simulation tests and a headless simulation runner for balancing analysis.
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests.
 - [ ] JMH benchmarks for simulation step and rendering.
-- [ ] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
+- [x] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
 
 **Accessibility, i18n and presentation**
 
@@ -759,8 +761,6 @@ once they turn into a general rule; delete them once fixed.
   the launcher pinned to `junit.jupiter.version` in `pom.xml`.
 - 2026-12-11 – `engine.Micropolis.save(File)` writes directly to the target file – replace with atomic saving
   (section 6.2).
-- 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
-  deterministic tests; inject per instance (section 6.1).
 - 2026-12-11 – OpenSSF Scorecard was 6.1/10 (Token-Permissions 0, Code-Review 0, Signed-Releases 0,
   Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in the milestone "OpenSSF Scorecard 10/10"; rules in section 8.1.
 - 2026-12-11 – A bulk "optimize workflows" commit reverted `release.yml` to the old trigger and silently
@@ -775,9 +775,9 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-12 – The default branch is `main`, never `master` (`origin` has no `master`) – use `main` as the PR
   base and in every branch or git command; a tool or prompt that says `master` is wrong.
 - 2026-12-12 – `JFrame`/`JDialog` cannot be created headless, so window classes stay at 0 % coverage – keep the
-  logic in `JPanel`/`JComponent` classes (`BudgetPanel`, `NewCityPanel`, panes) and let the window only host them;
-  test those with `System.setProperty("java.awt.headless", "true")` and render via `printAll` into a `BufferedImage`.
-  The JaCoCo gates are 79 % overall and 90 % for the engine (`pom.xml`); `MainWindow` is the biggest remaining gap.
+  logic in plain or `JPanel`/`JComponent` classes and let the window only wire them; Surefire runs every test with
+  `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates are 90 %
+  overall and 96 % for the engine (`pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
