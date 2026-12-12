@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -927,14 +928,16 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       fc.setFileFilter(filter1);
       int rv = fc.showSaveDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
-        currentFile = fc.getSelectedFile();
-        if (!currentFile.getName().endsWith("." + EXTENSION)) {
-          currentFile = new File(currentFile.getPath() + "." + EXTENSION);
+        ReplaceCityPrompt prompt = new ReplaceCityPrompt(strings);
+        Optional<File> target =
+            SaveTarget.of(fc.getSelectedFile(), file -> prompt.confirm(this, file));
+        if (target.isPresent()) {
+          currentFile = target.get();
+          engine.save(currentFile);
+          makeClean();
+          addRecentCity(currentFile);
+          return true;
         }
-        engine.save(currentFile);
-        makeClean();
-        addRecentCity(currentFile);
-        return true;
       }
     } catch (Exception e) {
       LOG.log(Level.ERROR, "onSaveCityAsClicked failed", e);
