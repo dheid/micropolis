@@ -10,21 +10,22 @@ class NewCityChoiceTest {
   private final GameFixture game = new GameFixture();
   private final List<String> closed = new ArrayList<>();
   private final NewCityChoice choice =
-      new NewCityChoice(game.settings, game.files, game.prompts, () -> closed.add("closed"));
+      new NewCityChoice(
+          game.getSettings(), game.getFiles(), game.getPrompts(), () -> closed.add("closed"));
 
   @Test
   void playingClosesTheDialog() {
-    choice.play(game.city);
+    choice.play(game.getCity());
 
     assertThat(closed).hasSize(1);
   }
 
   @Test
   void playingPreselectsTheDifficultyNextTime() {
-    game.city.setGameLevel(2);
-    choice.play(game.city);
+    game.getCity().setGameLevel(2);
+    choice.play(game.getCity());
 
-    assertThat(game.settings.options().difficulty()).isEqualTo(2);
+    assertThat(game.getSettings().getOptions().difficulty()).isEqualTo(2);
   }
 
   @Test

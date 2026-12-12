@@ -16,11 +16,6 @@ import java.util.UUID;
 
 /** Replaces files so that a failure never destroys what was there before. */
 public final class AtomicFile {
-  /** Produces the new content of a file. */
-  @FunctionalInterface
-  public interface Content {
-    void writeTo(OutputStream out) throws IOException;
-  }
 
   private AtomicFile() {}
 
@@ -30,7 +25,7 @@ public final class AtomicFile {
    *
    * @throws IOException if writing fails or the target is read-only; the target is unchanged then
    */
-  public static void write(Path target, Content content) throws IOException {
+  public static void write(Path target, FileContent content) throws IOException {
     boolean replaces = Files.exists(target);
     Path file = replaces ? target.toRealPath() : target.toAbsolutePath();
     if (replaces && !Files.isWritable(file)) {
@@ -51,7 +46,7 @@ public final class AtomicFile {
     }
   }
 
-  private static void writeDurably(Path file, Content content) throws IOException {
+  private static void writeDurably(Path file, FileContent content) throws IOException {
     try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE);
         OutputStream out = new BufferedOutputStream(Channels.newOutputStream(channel))) {
       content.writeTo(out);

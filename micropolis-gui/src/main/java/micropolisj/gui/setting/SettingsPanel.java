@@ -7,20 +7,16 @@ import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
@@ -168,34 +164,5 @@ final class SettingsPanel extends JPanel {
         reducedMotion.isSelected(),
         (Integer) uiScale.getSelectedItem(),
         autosave.isSelected());
-  }
-
-  private static final class UiScaleRenderer extends DefaultListCellRenderer {
-    private static final long serialVersionUID = 1L;
-
-    @Override
-    public Component getListCellRendererComponent(
-        JList<?> list, Object value, int index, boolean selected, boolean focused) {
-      int percent = (Integer) value;
-      String name =
-          percent == UiScale.AUTOMATIC
-              ? STRINGS.getString("settings.ui_scale.automatic")
-              : NumberFormat.getPercentInstance().format(percent / 100.0);
-      return super.getListCellRendererComponent(list, name, index, selected, focused);
-    }
-  }
-
-  /** Shows each language by its own name. */
-  private static final class LanguageRenderer extends DefaultListCellRenderer {
-    @Override
-    public Component getListCellRendererComponent(
-        JList<?> list, Object value, int index, boolean selected, boolean focused) {
-      String code = (String) value;
-      String name =
-          code.isEmpty()
-              ? STRINGS.getString("settings.language.system")
-              : Locale.of(code).getDisplayLanguage(Locale.of(code));
-      return super.getListCellRendererComponent(list, name, index, selected, focused);
-    }
   }
 }

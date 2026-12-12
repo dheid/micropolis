@@ -18,7 +18,7 @@ import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityRect;
 
 /** Effects of a tool collected before they are applied to the city. */
-public class ToolPreview implements ToolEffectIfc {
+public class ToolPreview implements ToolContext {
   private static final short[][] NO_TILES = new short[0][0];
 
   @Getter private final List<SoundInfo> sounds;

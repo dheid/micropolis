@@ -52,7 +52,7 @@ public class ToolStroke {
     ydest = ypos;
   }
 
-  static void fixZone(ToolEffectIfc eff) {
+  static void fixZone(ToolContext eff) {
     fixSingle(eff);
 
     // "fix" the cells to the north, west, east, and south
@@ -62,7 +62,7 @@ public class ToolStroke {
     fixSingle(new TranslatedToolEffect(eff, 0, 1));
   }
 
-  private static void fixSingle(ToolEffectIfc eff) {
+  private static void fixSingle(ToolContext eff) {
     int tile = eff.getTile(0, 0);
 
     if (isRoadDynamic(tile)) {
@@ -157,6 +157,7 @@ public class ToolStroke {
   }
 
   /** Whether applying this stroke removes a building too large to lose by a single click. */
+  @SuppressWarnings("PMD.NonPrivateMethodCanBeStatic") // hook that subclasses override
   public boolean demolishesLargeBuilding() {
     return false;
   }
@@ -167,7 +168,7 @@ public class ToolStroke {
     return eff.apply();
   }
 
-  void applyArea(ToolEffectIfc eff) {
+  void applyArea(ToolContext eff) {
     CityRect r = getBounds();
 
     for (int i = 0; i < r.getHeight(); i += tool.getSize()) {
@@ -181,7 +182,7 @@ public class ToolStroke {
    * Applies the tool to the single spot at the origin of {@code eff}. Every tool that changes the
    * map overrides this or {@link #applyArea}; the query tool does neither.
    */
-  void apply1(ToolEffectIfc eff) {
+  void apply1(ToolContext eff) {
     throw new IllegalStateException("unexpected tool: " + tool);
   }
 
@@ -222,7 +223,7 @@ public class ToolStroke {
     return new CityLocation(xpos, ypos);
   }
 
-  static void fixBorder(ToolEffectIfc eff, int width, int height) {
+  static void fixBorder(ToolContext eff, int width, int height) {
     for (int x = 0; x < width; x++) {
       fixZone(new TranslatedToolEffect(eff, x, 0));
       fixZone(new TranslatedToolEffect(eff, x, height - 1));

@@ -34,7 +34,7 @@ class RoadTool extends RoadLikeTool {
   }
 
   @Override
-  boolean lay(ToolEffectIfc eff) {
+  boolean lay(ToolContext eff) {
     final int roadCost = 10;
     final int bridgeCost = 50;
 
@@ -50,7 +50,7 @@ class RoadTool extends RoadLikeTool {
   }
 
   /** Builds a bridge if there is a road next to the water for it to continue. */
-  private boolean layBridge(ToolEffectIfc eff) {
+  private static boolean layBridge(ToolContext eff) {
     char east = neutralizeRoad(eff.getTile(1, 0));
     char west = neutralizeRoad(eff.getTile(-1, 0));
     if (continuesFromEast(east) || continuesFromWest(west)) {

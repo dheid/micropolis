@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
-class MainMenuBarTest implements MainMenuBar.Windows {
+class MainMenuBarTest implements MenuWindows {
   private static final String GAME = "menu.game";
   private static final String OPTIONS = "menu.options";
   private static final String WINDOWS = "menu.windows";
@@ -28,14 +28,14 @@ class MainMenuBarTest implements MainMenuBar.Windows {
   private final List<String> opened = new ArrayList<>();
   private final MainMenuBar bar =
       new MainMenuBar(
-          game.actions,
-          game.preferences,
-          game.files,
-          game.restore,
-          game.recent,
-          game.zoom,
+          game.getActions(),
+          game.getPreferences(),
+          game.getFiles(),
+          game.getRestore(),
+          game.getRecent(),
+          game.getZoom(),
           this,
-          new ErrorReporter(game.prompts, () -> {}));
+          new ErrorReporter(game.getPrompts(), () -> {}));
 
   @Override
   public void newCity() {
@@ -96,7 +96,7 @@ class MainMenuBarTest implements MainMenuBar.Windows {
 
   @Test
   void keepsTheCityWhenThePlayerCancelsForANewOne() {
-    game.changes.playerActed();
+    game.getChanges().playerActed();
     item(GAME, "menu.game.new").doClick();
 
     assertThat(opened).isEmpty();
@@ -114,15 +114,15 @@ class MainMenuBarTest implements MainMenuBar.Windows {
 
   @Test
   void disablesRestoringWithoutAnAutosave(@TempDir Path dir) {
-    game.autosaveDirectory = dir;
+    game.setAutosaveDirectory(dir);
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isFalse();
   }
 
   @Test
   void offersRestoringAnAutosave(@TempDir Path dir) throws IOException {
-    game.autosaveDirectory = dir;
-    AutosaveFixture.writeAutosave(dir, game.city.toBytes());
+    game.setAutosaveDirectory(dir);
+    AutosaveFixture.writeAutosave(dir, game.getCity().toBytes());
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
   }
@@ -136,10 +136,10 @@ class MainMenuBarTest implements MainMenuBar.Windows {
 
   @Test
   void ticksTheOptionsOfTheCity() {
-    bar.showOptions(game.city, true, InterpolationMode.NEAREST_NEIGHBOR);
+    bar.showOptions(game.getCity(), true, InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(item(OPTIONS, "menu.options.auto_budget").isSelected())
-        .isEqualTo(game.city.isAutoBudget());
+        .isEqualTo(game.getCity().isAutoBudget());
   }
 
   @Test

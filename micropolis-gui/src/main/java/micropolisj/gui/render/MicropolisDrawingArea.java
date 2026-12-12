@@ -393,6 +393,4 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   private int getShakeModifier(int row) {
     return (int) Math.round(4.0 * StrictMath.sin((shakeStep + row / 2) / 2.0));
   }
-
-  private record ToolCursor(CityRect rect, Color borderColor, Color fillColor) {}
 }

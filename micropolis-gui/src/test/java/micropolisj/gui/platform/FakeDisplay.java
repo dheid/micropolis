@@ -3,14 +3,17 @@ package micropolisj.gui.platform;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.Getter;
 
 /** A Linux desktop whose screen tools answer what the test says. */
+@Getter(AccessLevel.PACKAGE)
 final class FakeDisplay {
   static final String SCALE_PROPERTY = "sun.java2d.uiScale";
   static final String FOUR_K = "DP-1 connected 3840x2160+0+0 (normal) 600mm x 330mm";
 
-  final Map<String, String> properties = new HashMap<>(Map.of("os.name", "Linux"));
-  final Map<String, String> environment = new HashMap<>();
+  private final Map<String, String> properties = new HashMap<>(Map.of("os.name", "Linux"));
+  private final Map<String, String> environment = new HashMap<>();
   private final Map<String, String> commands = new HashMap<>();
 
   void screens(String... lines) {

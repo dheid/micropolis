@@ -12,7 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ClassicCityFileTest {
 
-  @TempDir Path dir;
+  @TempDir private Path dir;
 
   private byte[] savedTown() throws IOException {
     Path file = dir.resolve("town.cty");

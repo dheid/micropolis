@@ -14,95 +14,96 @@ class GameActionsTest {
 
   @Test
   void togglingAnOptionOfTheCityNeedsSaving() {
-    game.actions.toggleDisasters();
+    game.getActions().toggleDisasters();
 
-    assertThat(game.changes.needsSaving()).isTrue();
+    assertThat(game.getChanges().isDirty()).isTrue();
   }
 
   @Test
   void togglingSoundIsStored() {
-    boolean before = game.settings.options().sound();
-    game.preferences.toggleSound();
+    boolean before = game.getSettings().getOptions().sound();
+    game.getPreferences().toggleSound();
 
-    assertThat(game.settings.options().sound()).isNotEqualTo(before);
+    assertThat(game.getSettings().getOptions().sound()).isNotEqualTo(before);
   }
 
   @Test
   void smoothScalingChangesTheMap() {
-    game.preferences.setSmoothScaling(true);
+    game.getPreferences().setSmoothScaling(true);
 
-    assertThat(game.map.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
+    assertThat(game.getMap().getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
   }
 
   @Test
   void theChosenDifficultyIsPreselectedNextTime() {
-    game.actions.setDifficulty(2);
+    game.getActions().setDifficulty(2);
 
-    assertThat(game.settings.options().difficulty()).isEqualTo(2);
+    assertThat(game.getSettings().getOptions().difficulty()).isEqualTo(2);
   }
 
   @Test
   void choosingASpeedStartsAHaltedSimulation() {
-    game.actions.setSpeed(Speed.FAST);
+    game.getActions().setSpeed(Speed.FAST);
 
-    assertThat(game.simulation.isRunning()).isTrue();
+    assertThat(game.getSimulation().isRunning()).isTrue();
   }
 
   @Test
   void aMeltdownWithoutNuclearPlantIsExplained() {
-    game.destruction.disasterConfirmed = true;
-    game.actions.invoke(Disaster.MELTDOWN);
+    game.getDestruction().setDisasterConfirmed(true);
+    game.getActions().invoke(Disaster.MELTDOWN);
 
-    assertThat(game.messages).containsExactly(MicropolisMessage.NO_NUCLEAR_PLANTS);
+    assertThat(game.getMessages()).containsExactly(MicropolisMessage.NO_NUCLEAR_PLANTS);
   }
 
   @Test
   void lookingAtTheBudgetNeedsSaving() {
-    game.actions.viewBudget(() -> {});
+    game.getActions().viewBudget(() -> {});
 
-    assertThat(game.changes.needsSaving()).isTrue();
+    assertThat(game.getChanges().isDirty()).isTrue();
   }
 
   @Test
   void theSettingsShowTheDifficultyOfTheCity() {
-    game.city.setGameLevel(2);
+    game.getCity().setGameLevel(2);
 
-    assertThat(game.preferences.currentOptions().difficulty()).isEqualTo(2);
+    assertThat(game.getPreferences().currentOptions().difficulty()).isEqualTo(2);
   }
 
   @Test
   void appliedSettingsZoomTheMap() {
-    game.preferences.apply(game.preferences.currentOptions().withDifficultyAndZoom(0, 32));
+    game.getPreferences()
+        .apply(game.getPreferences().currentOptions().withDifficultyAndZoom(0, 32));
 
-    assertThat(game.map.getTileWidth()).isEqualTo(32);
+    assertThat(game.getMap().getTileWidth()).isEqualTo(32);
   }
 
   @Test
   void asksBeforeADisasterStarts() {
-    game.actions.invoke(Disaster.FIRE);
+    game.getActions().invoke(Disaster.FIRE);
 
-    assertThat(game.destruction.shown).containsExactly("FIRE?");
+    assertThat(game.getDestruction().getShown()).containsExactly("FIRE?");
   }
 
   @Test
   void aDeclinedDisasterChangesNothing() {
-    game.actions.invoke(Disaster.MELTDOWN);
+    game.getActions().invoke(Disaster.MELTDOWN);
 
-    assertThat(game.messages).isEmpty();
+    assertThat(game.getMessages()).isEmpty();
   }
 
   @Test
   void aDeclinedDisasterNeedsNoSaving() {
-    game.actions.invoke(Disaster.FIRE);
+    game.getActions().invoke(Disaster.FIRE);
 
-    assertThat(game.changes.needsSaving()).isFalse();
+    assertThat(game.getChanges().isDirty()).isFalse();
   }
 
   @Test
   void theSimulationContinuesAfterTheQuestion() {
-    game.simulation.start();
-    game.actions.invoke(Disaster.FIRE);
+    game.getSimulation().start();
+    game.getActions().invoke(Disaster.FIRE);
 
-    assertThat(game.simulation.isRunning()).isTrue();
+    assertThat(game.getSimulation().isRunning()).isTrue();
   }
 }

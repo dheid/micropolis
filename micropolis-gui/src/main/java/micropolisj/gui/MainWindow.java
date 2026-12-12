@@ -111,9 +111,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     setIconImages(AppIcon.windowImages());
 
     drawingArea = new MicropolisDrawingArea(engine);
-    drawingArea.selectTileSize(settings.options().zoom());
-    drawingArea.setReducedMotion(settings.options().reducedMotion());
-    drawingArea.setInterpolationMode(settings.options().interpolation());
+    drawingArea.selectTileSize(settings.getOptions().zoom());
+    drawingArea.setReducedMotion(settings.getOptions().reducedMotion());
+    drawingArea.setInterpolationMode(settings.getOptions().interpolation());
     drawingAreaScroll = new JScrollPane(drawingArea);
     graphsPane = new GraphsPane(engine);
     evaluationPane = new EvaluationPane(engine);
@@ -130,14 +130,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             InstantSource.system(),
             backgroundWriter(),
             () -> engine,
-            () -> settings.options().autosave());
+            () -> settings.getOptions().autosave());
     ErrorReporter errors = new ErrorReporter(prompts, () -> System.exit(1));
     simulation =
-        new SimulationLoop(
-            new SwingScheduler(errors::guard), () -> engine, new LoopListener(changes));
+        new SimulationLoop(new SwingScheduler(errors::guard), () -> engine, loopListener(changes));
     sounds =
-        new CitySounds(new ClipSoundOutput(), () -> settings.options().sound(), this::isOnScreen);
-    tools = new ToolController(drawingArea, () -> engine, new ToolEffects(changes));
+        new CitySounds(
+            new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
+    tools = new ToolController(drawingArea, () -> engine, toolFeedback(changes));
     zoom = new ZoomController(drawingArea, drawingAreaScroll, settings);
     actions =
         new GameActions(
@@ -150,12 +150,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     preferences =
         new SettingsActions(() -> engine, settings, drawingArea, zoom, this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
-    files = new CityFiles(new ShownCity(), prompts, simulation, changes, recent, autosave, cities);
+    files = new CityFiles(shownCity(), prompts, simulation, changes, recent, autosave, cities);
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     menuBar =
         new MainMenuBar(
-            actions, preferences, files, restore, recent, zoom, new OpenedWindows(), errors);
+            actions, preferences, files, restore, recent, zoom, openedWindows(), errors);
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
@@ -170,9 +170,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
-    addWindowListener(new MainWindowAdapter());
+    addWindowListener(closingListener());
     addWindowStateListener(e -> trackBounds());
-    addComponentListener(new WindowBoundsTracker());
+    addComponentListener(boundsTracker());
 
     // start things up
     engine.addListener(this);
@@ -197,7 +197,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
     mainArea.add(drawingAreaScroll);
-    mainArea.add(new ToolPalette(tools::select), BorderLayout.LINE_START);
+    mainArea.add(new ToolPalette(tools::setTool), BorderLayout.LINE_START);
 
     Box evalGraphsBox = new Box(BoxLayout.PAGE_AXIS);
     mainArea.add(evalGraphsBox, BorderLayout.PAGE_END);
@@ -305,7 +305,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
     // Remember the normal bounds before maximizing so that restoring the window later
     // returns to this size instead of the full-screen size.
-    placement.startFrom(getBounds());
+    placement.setNormalBounds(getBounds());
     if (saved.map(WindowBounds::maximized).orElse(true)) {
       setExtendedState(MAXIMIZED_BOTH);
     }
@@ -384,7 +384,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void reloadOptions() {
-    menuBar.showOptions(engine, settings.options().sound(), drawingArea.getInterpolationMode());
+    menuBar.showOptions(engine, settings.getOptions().sound(), drawingArea.getInterpolationMode());
   }
 
   private void showBudgetWindow() {
@@ -396,155 +396,157 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   /** The views of the city being played. */
-  private final class ShownCity implements CityFiles.Game {
-    @Override
-    public Micropolis city() {
-      return engine;
-    }
+  private CityHost shownCity() {
+    return new CityHost() {
+      @Override
+      public Micropolis city() {
+        return engine;
+      }
 
-    @Override
-    public void play(Micropolis city) {
-      simulation.whilePaused(() -> {
-        engine.removeListener(MainWindow.this);
-        engine.removeEarthquakeListener(MainWindow.this);
-        engine = city;
-        engine.addListener(MainWindow.this);
-        engine.addEarthquakeListener(MainWindow.this);
-        simulation.cancelEarthquake();
+      @Override
+      public void play(Micropolis city) {
+        simulation.whilePaused(() -> {
+          engine.removeListener(MainWindow.this);
+          engine.removeEarthquakeListener(MainWindow.this);
+          engine = city;
+          engine.addListener(MainWindow.this);
+          engine.addEarthquakeListener(MainWindow.this);
+          simulation.cancelEarthquake();
 
-        views.show(engine);
-        status.showFunds(engine);
-        reloadOptions();
-      });
-    }
+          views.show(engine);
+          status.showFunds(engine);
+          reloadOptions();
+        });
+      }
 
-    @Override
-    public void captionChanged(String caption) {
-      setTitle(caption);
-    }
+      @Override
+      public void captionChanged(String caption) {
+        setTitle(caption);
+      }
+    };
   }
 
-  private final class LoopListener implements SimulationLoop.Listener {
-    private final UnsavedChanges changes;
+  private SimulationListener loopListener(UnsavedChanges changes) {
+    return new SimulationListener() {
 
-    private LoopListener(UnsavedChanges changes) {
-      this.changes = changes;
-    }
+      @Override
+      public void budgetDue() {
+        tools.whenIdle(MainWindow.this::showBudgetWindow);
+      }
 
-    @Override
-    public void budgetDue() {
-      tools.whenIdle(MainWindow.this::showBudgetWindow);
-    }
+      @Override
+      public void stepped() {
+        status.showCensus(engine);
+        changes.simulationStepped();
+        autosave.cityChanged();
+      }
 
-    @Override
-    public void stepped() {
-      status.showCensus(engine);
-      changes.simulationStepped();
-      autosave.cityChanged();
-    }
-
-    @Override
-    public void shake(int step) {
-      drawingArea.shake(step);
-    }
+      @Override
+      public void shake(int step) {
+        drawingArea.shake(step);
+      }
+    };
   }
 
-  private final class ToolEffects implements ToolController.Effects {
-    private final UnsavedChanges changes;
+  private ToolFeedback toolFeedback(UnsavedChanges changes) {
+    return new ToolFeedback() {
 
-    private ToolEffects(UnsavedChanges changes) {
-      this.changes = changes;
-    }
+      @Override
+      public boolean confirmDemolition() {
+        return simulation.askPaused(destructionPrompts::confirmDemolition);
+      }
 
-    @Override
-    public boolean confirmDemolition() {
-      return simulation.askPaused(destructionPrompts::confirmDemolition);
-    }
+      @Override
+      public void queried(int x, int y) {
+        notificationPane.showZoneStatus(engine, x, y, engine.queryZoneStatus(x, y));
+      }
 
-    @Override
-    public void queried(int x, int y) {
-      notificationPane.showZoneStatus(engine, x, y, engine.queryZoneStatus(x, y));
-    }
+      @Override
+      public void built() {
+        changes.playerActed();
+        autosave.cityChanged();
+      }
 
-    @Override
-    public void built() {
-      changes.playerActed();
-      autosave.cityChanged();
-    }
+      @Override
+      public void message(MicropolisMessage message) {
+        messagesPane.appendCityMessage(message);
+      }
 
-    @Override
-    public void message(MicropolisMessage message) {
-      messagesPane.appendCityMessage(message);
-    }
-
-    @Override
-    public void sound(Sound sound, CityLocation location) {
-      citySound(sound, location);
-    }
+      @Override
+      public void sound(Sound sound, CityLocation location) {
+        citySound(sound, location);
+      }
+    };
   }
 
-  private final class OpenedWindows implements MainMenuBar.Windows {
-    @Override
-    public void newCity() {
-      doNewCity(false);
-    }
+  private MenuWindows openedWindows() {
+    return new MenuWindows() {
+      @Override
+      public void newCity() {
+        doNewCity(false);
+      }
 
-    @Override
-    public void settings() {
-      simulation.whilePaused(() ->
-          new SettingsDialog(MainWindow.this, preferences.currentOptions(), preferences::apply)
-              .setVisible(true));
-    }
+      @Override
+      public void settings() {
+        simulation.whilePaused(() ->
+            new SettingsDialog(MainWindow.this, preferences.currentOptions(), preferences::apply)
+                .setVisible(true));
+      }
 
-    @Override
-    public void budget() {
-      showBudgetWindow();
-    }
+      @Override
+      public void budget() {
+        showBudgetWindow();
+      }
 
-    @Override
-    public void evaluation() {
-      evaluationPane.setVisible(true);
-    }
+      @Override
+      public void evaluation() {
+        evaluationPane.setVisible(true);
+      }
 
-    @Override
-    public void graphs() {
-      graphsPane.setVisible(true);
-    }
+      @Override
+      public void graphs() {
+        graphsPane.setVisible(true);
+      }
 
-    @Override
-    public void about() {
-      simulation.whilePaused(() -> new AboutDialog(MainWindow.this).setVisible(true));
-    }
+      @Override
+      public void about() {
+        simulation.whilePaused(() -> new AboutDialog(MainWindow.this).setVisible(true));
+      }
 
-    @Override
-    public void exit() {
-      closeWindow();
-    }
+      @Override
+      public void exit() {
+        closeWindow();
+      }
+    };
   }
 
-  private class WindowBoundsTracker extends ComponentAdapter {
-    @Override
-    public void componentResized(ComponentEvent e) {
-      trackBounds();
-    }
+  private ComponentAdapter boundsTracker() {
+    return new ComponentAdapter() {
+      @Override
+      public void componentResized(ComponentEvent e) {
+        trackBounds();
+      }
 
-    @Override
-    public void componentMoved(ComponentEvent e) {
-      trackBounds();
-    }
+      @Override
+      public void componentMoved(ComponentEvent e) {
+        trackBounds();
+      }
+    };
   }
 
-  private class MainWindowAdapter extends WindowAdapter {
-    @Override
-    public void windowClosing(WindowEvent e) {
-      closeWindow();
-    }
+  private WindowAdapter closingListener() {
+    return new WindowAdapter() {
+      @Override
+      public void windowClosing(WindowEvent e) {
+        closeWindow();
+      }
 
-    @Override
-    public void windowClosed(WindowEvent e) {
-      // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
-      persistWindowBounds();
-      simulation.stop();
-    }
+      @Override
+      public void windowClosed(WindowEvent e) {
+        // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
+        persistWindowBounds();
+        simulation.stop();
+      }
+    };
   }
 }

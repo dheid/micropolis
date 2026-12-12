@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.drjekyll</groupId>
+    <artifactId>micropolis</artifactId>
+    <version>2.3.0</version>
+  </parent>
+
+  <artifactId>micropolis-testing</artifactId>
+  <description>Test tools shared by the tests of the other modules; never shipped to players</description>
+
+  <properties>
+    <spotbugs.skip>false</spotbugs.skip>
+    <!-- never published; this also keeps it and its libraries out of the release SBOM -->
+    <maven.deploy.skip>true</maven.deploy.skip>
+    <!-- test tools: the architecture helpers are exercised by the tests of the other modules -->
+    <jacoco.minimum.line.coverage>0</jacoco.minimum.line.coverage>
+  </properties>
+
+  <dependencies>
+    <!-- the shared tools use ArchUnit in their own sources, not only in tests -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit</artifactId>
+      <version>${archunit.version}</version>
+      <scope>compile</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Automatic-Module-Name>micropolis.testing</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

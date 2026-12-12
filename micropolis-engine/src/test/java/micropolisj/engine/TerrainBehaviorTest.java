@@ -22,7 +22,7 @@ class TerrainBehaviorTest {
   private static final int Y = 50;
   private static final int MANY_TRIES = 20_000;
 
-  private static void process(Micropolis city, TerrainBehavior.B kind, int times) {
+  private static void process(Micropolis city, TerrainKind kind, int times) {
     TerrainBehavior behavior = new TerrainBehavior(city, kind);
     for (int i = 0; i < times; i++) {
       behavior.processTile(X, Y);
@@ -38,7 +38,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(1);
     city.setTile(X, Y, FIRE);
 
-    process(city, TerrainBehavior.B.FIRE, 3);
+    process(city, TerrainKind.FIRE, 3);
 
     assertThat(city.getFirePop()).isEqualTo(3);
   }
@@ -48,7 +48,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(2);
     city.setTile(X, Y, FIRE);
 
-    process(city, TerrainBehavior.B.FIRE, MANY_TRIES);
+    process(city, TerrainKind.FIRE, MANY_TRIES);
 
     assertThat(isRubble(city.getTile(X, Y))).isTrue();
   }
@@ -62,7 +62,7 @@ class TerrainBehaviorTest {
     city.setTile(X, Y + 1, WOODS);
     city.setTile(X, Y - 1, WOODS);
 
-    TerrainBehavior behavior = new TerrainBehavior(city, TerrainBehavior.B.FIRE);
+    TerrainBehavior behavior = new TerrainBehavior(city, TerrainKind.FIRE);
     for (int i = 0; i < MANY_TRIES; i++) {
       city.setTile(X, Y, FIRE);
       behavior.processTile(X, Y);
@@ -76,7 +76,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(4);
     city.setTile(X, Y, FLOOD);
 
-    process(city, TerrainBehavior.B.FLOOD, MANY_TRIES);
+    process(city, TerrainKind.FLOOD, MANY_TRIES);
 
     assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
   }
@@ -86,7 +86,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(5);
     city.setTile(X, Y, RADTILE);
 
-    process(city, TerrainBehavior.B.RADIOACTIVE, 200_000);
+    process(city, TerrainKind.RADIOACTIVE, 200_000);
 
     assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
   }
@@ -95,7 +95,7 @@ class TerrainBehaviorTest {
   void explosionTileBecomesRubble() {
     Micropolis city = TestTown.flatCity(6);
 
-    process(city, TerrainBehavior.B.EXPLOSION, 1);
+    process(city, TerrainKind.EXPLOSION, 1);
 
     assertThat(isRubble(city.getTile(X, Y))).isTrue();
   }
@@ -106,7 +106,7 @@ class TerrainBehaviorTest {
     city.setTile(X, Y, ROADS);
     city.setRoadTotal(0);
 
-    process(city, TerrainBehavior.B.ROAD, 1);
+    process(city, TerrainKind.ROAD, 1);
 
     assertThat(city.getRoadTotal()).isEqualTo(1);
   }
@@ -117,7 +117,7 @@ class TerrainBehaviorTest {
     city.setTile(X, Y, HBRIDGE);
     city.setRoadTotal(0);
 
-    process(city, TerrainBehavior.B.ROAD, 1);
+    process(city, TerrainKind.ROAD, 1);
 
     assertThat(city.getRoadTotal()).isEqualTo(5);
   }
@@ -127,7 +127,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(11);
     city.setTile(X, Y, HBRIDGE);
 
-    process(city, TerrainBehavior.B.ROAD, 1);
+    process(city, TerrainKind.ROAD, 1);
 
     assertThat(city.getTile(X, Y)).isEqualTo(HBRIDGE);
   }
@@ -137,7 +137,7 @@ class TerrainBehaviorTest {
     Micropolis city = TestTown.flatCity(8);
     city.setTile(X, Y, HTRFBASE);
 
-    process(city, TerrainBehavior.B.ROAD, 1);
+    process(city, TerrainKind.ROAD, 1);
 
     assertThat(city.getTile(X, Y)).isEqualTo(ROADBASE);
   }
@@ -148,7 +148,7 @@ class TerrainBehaviorTest {
     city.setTile(X, Y, TileConstants.RAILBASE);
     city.setRailTotal(0);
 
-    process(city, TerrainBehavior.B.RAIL, 1);
+    process(city, TerrainKind.RAIL, 1);
 
     assertThat(city.getRailTotal()).isEqualTo(1);
   }

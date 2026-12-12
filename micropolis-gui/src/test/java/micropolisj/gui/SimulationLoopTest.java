@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 // one method per behavior, and the fake records what it is told
 @SuppressWarnings({"PMD.TooManyMethods", "PMD.AvoidFieldNameMatchingMethodName"})
-class SimulationLoopTest implements SimulationLoop.Listener {
+class SimulationLoopTest implements SimulationListener {
   private static final String STEPPED = "stepped";
   private static final String FIRST_FRAME = "shake 1";
 
@@ -41,7 +41,7 @@ class SimulationLoopTest implements SimulationLoop.Listener {
   void ticksAtTheDelayOfTheSpeed() {
     loop.start();
 
-    assertThat(scheduler.lastDelay()).isEqualTo(city.getSimSpeed().animationDelay);
+    assertThat(scheduler.getRequestedDelay()).isEqualTo(city.getSimSpeed().getAnimationDelay());
   }
 
   @Test

@@ -2,39 +2,26 @@ package micropolisj.gui;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.ScheduledTask;
 import micropolisj.gui.platform.Scheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class SimulationLoop {
 
   private final Scheduler scheduler;
   private final Supplier<Micropolis> city;
-  private final Listener listener;
-  private Scheduler.@Nullable Task task;
+  private final SimulationListener listener;
+  private @Nullable ScheduledTask task;
   private boolean quaking;
   private int shakeStep;
   private static final int EARTHQUAKE_MILLIS = 3000;
-
-  /** What the loop tells the user interface. */
-  interface Listener {
-    /** The budget year is over and the player has to decide about it. */
-    void budgetDue();
-
-    void stepped();
-
-    /** Shows frame {@code step} of the screen shake; 0 is the unshaken picture. */
-    void shake(int step);
-  }
-
-  SimulationLoop(Scheduler scheduler, Supplier<Micropolis> city, Listener listener) {
-    this.scheduler = scheduler;
-    this.city = city;
-    this.listener = listener;
-  }
 
   boolean isRunning() {
     return task != null;
@@ -52,7 +39,9 @@ final class SimulationLoop {
           scheduler.repeat(
               EARTHQUAKE_MILLIS / MicropolisDrawingArea.SHAKE_STEPS, this::advanceEarthquake);
     } else {
-      task = scheduler.repeat(speed.animationDelay, () -> tick(engine, speed.simStepsPerUpdate));
+      task =
+          scheduler.repeat(
+              speed.getAnimationDelay(), () -> tick(engine, speed.getSimStepsPerUpdate()));
     }
   }
 

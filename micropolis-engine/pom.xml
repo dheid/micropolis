@@ -17,28 +17,13 @@
     <jacoco.minimum.line.coverage>0.96</jacoco.minimum.line.coverage>
   </properties>
 
-  <build>
-    <plugins>
-      <!-- the tests of the front end reuse the test tools of the engine -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>test-jar</goal>
-            </goals>
-            <configuration>
-              <archive>
-                <manifestEntries>
-                  <Automatic-Module-Name>micropolis.engine.tests</Automatic-Module-Name>
-                </manifestEntries>
-              </archive>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
+  <dependencies>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-testing</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 
 </project>

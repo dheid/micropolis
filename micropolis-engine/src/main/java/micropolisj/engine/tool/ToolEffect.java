@@ -18,7 +18,7 @@ import micropolisj.engine.event.Sound;
  * A tool's view of the city that collects its changes in a {@link ToolPreview} and applies them at
  * once.
  */
-public class ToolEffect implements ToolEffectIfc {
+public class ToolEffect implements ToolContext {
   @Getter private final ToolPreview preview;
   private final Micropolis city;
   private final int originX;

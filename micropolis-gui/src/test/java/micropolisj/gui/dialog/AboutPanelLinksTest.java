@@ -15,17 +15,18 @@ class AboutPanelLinksTest {
   void opensTheSourceCodeOnClick() {
     about.click("about.link.source");
 
-    assertThat(about.opened).containsExactly(URI.create("https://github.com/dheid/micropolis"));
+    assertThat(about.getOpened())
+        .containsExactly(URI.create("https://github.com/dheid/micropolis"));
   }
 
   @Test
   void opensNothingBeforeAClick() {
-    assertThat(about.opened).isEmpty();
+    assertThat(about.getOpened()).isEmpty();
   }
 
   @Test
   void showsTheAddressWhenNoBrowserStarts() {
-    about.browserWorks = false;
+    about.setBrowserWorks(false);
 
     about.click("about.link.issues");
 

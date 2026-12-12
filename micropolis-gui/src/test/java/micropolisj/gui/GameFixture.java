@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JScrollPane;
+import lombok.Getter;
+import lombok.Setter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.persistence.Autosave;
@@ -20,30 +22,31 @@ import micropolisj.gui.setting.UserSettings;
 
 /** The parts of a running game without its windows. */
 @SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName") // the fake holds what it answers
-public class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
-  public Micropolis city = new Micropolis(new Random(1));
-  public String shownCaption = "";
-  public final List<MicropolisMessage> messages = new ArrayList<>();
-  public final FakePrompts prompts = new FakePrompts();
-  public final FakeDestructionPrompts destruction = new FakeDestructionPrompts();
-  final FakeScheduler scheduler = new FakeScheduler();
-  final MutableClock clock = new MutableClock();
-  public final UnsavedChanges changes = new UnsavedChanges();
-  public final UserSettings settings = InMemorySettings.create();
-  public final SimulationLoop simulation = new SimulationLoop(scheduler, () -> city, this);
-  public final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
-  public final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
-  public final RecentCities recent = new RecentCities(settings, () -> {});
-  final List<Runnable> autosaveWrites = new ArrayList<>();
-  public Path autosaveDirectory = Path.of("target", "no-autosaves");
-  final Autosave autosave =
+@Getter
+public class GameFixture implements CityHost, SimulationListener {
+  private Micropolis city = new Micropolis(new Random(1));
+  private String shownCaption = "";
+  private final List<MicropolisMessage> messages = new ArrayList<>();
+  private final FakePrompts prompts = new FakePrompts();
+  private final FakeDestructionPrompts destruction = new FakeDestructionPrompts();
+  private final FakeScheduler scheduler = new FakeScheduler();
+  private final MutableClock clock = new MutableClock();
+  private final UnsavedChanges changes = new UnsavedChanges();
+  private final UserSettings settings = InMemorySettings.create();
+  private final SimulationLoop simulation = new SimulationLoop(scheduler, () -> city, this);
+  private final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
+  private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
+  private final RecentCities recent = new RecentCities(settings, () -> {});
+  private final List<Runnable> autosaveWrites = new ArrayList<>();
+  @Setter private Path autosaveDirectory = Path.of("target", "no-autosaves");
+  private final Autosave autosave =
       new Autosave(
           () -> new AutosaveFolder(autosaveDirectory),
           clock,
           autosaveWrites::add,
           () -> city,
-          () -> settings.options().autosave());
-  public final CityFiles files =
+          () -> settings.getOptions().autosave());
+  private final CityFiles files =
       new CityFiles(
           this,
           prompts,
@@ -52,7 +55,7 @@ public class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
           recent,
           autosave,
           () -> new Micropolis(new Random(2)));
-  public final AutosaveRestore restore =
+  private final AutosaveRestore restore =
       new AutosaveRestore(
           files,
           autosave,
@@ -60,9 +63,9 @@ public class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
           prompts,
           simulation,
           changes);
-  public final GameActions actions =
+  private final GameActions actions =
       new GameActions(() -> city, changes, simulation, settings, messages::add, destruction);
-  public final SettingsActions preferences =
+  private final SettingsActions preferences =
       new SettingsActions(() -> city, settings, map, zoom, () -> {});
 
   @Override

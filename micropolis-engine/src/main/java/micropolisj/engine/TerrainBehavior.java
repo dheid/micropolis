@@ -38,9 +38,9 @@ import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 class TerrainBehavior extends TileBehavior {
   private static final int[] TRAFFIC_DENSITY_TAB = {ROADBASE, LTRFBASE, HTRFBASE};
-  private final B behavior;
+  private final TerrainKind behavior;
 
-  TerrainBehavior(Micropolis city, B behavior) {
+  TerrainBehavior(Micropolis city, TerrainKind behavior) {
     super(city);
     this.behavior = behavior;
   }
@@ -325,14 +325,5 @@ class TerrainBehavior extends TileBehavior {
   private void doExplosion() {
     // clear AniRubble
     getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
-  }
-
-  enum B {
-    FIRE,
-    FLOOD,
-    RADIOACTIVE,
-    ROAD,
-    RAIL,
-    EXPLOSION
   }
 }

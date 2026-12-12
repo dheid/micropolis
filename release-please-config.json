@@ -16,6 +16,11 @@
         },
         {
           "type": "xml",
+          "path": "micropolis-testing/pom.xml",
+          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
+        },
+        {
+          "type": "xml",
           "path": "micropolis-engine/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },

@@ -3,21 +3,18 @@ package micropolisj.gui;
 import java.awt.Point;
 import java.awt.Rectangle;
 import javax.swing.JScrollPane;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.GameOptions;
 import micropolisj.gui.setting.UserSettings;
 
 /** Zooms the map while the spot the player looks at stays in place. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ZoomController {
   private final MicropolisDrawingArea map;
   private final JScrollPane scroll;
   private final UserSettings settings;
-
-  ZoomController(MicropolisDrawingArea map, JScrollPane scroll, UserSettings settings) {
-    this.map = map;
-    this.scroll = scroll;
-    this.settings = settings;
-  }
 
   /** Zooms one level in (positive) or out (negative) around the middle of the view. */
   void step(int direction) {
@@ -28,7 +25,7 @@ final class ZoomController {
   void step(int direction, Point around) {
     int size = MicropolisDrawingArea.nextZoomSize(map.getTileWidth(), direction);
     zoom(size, around);
-    GameOptions options = settings.options();
+    GameOptions options = settings.getOptions();
     settings.setOptions(options.withDifficultyAndZoom(options.difficulty(), size));
     settings.store();
   }

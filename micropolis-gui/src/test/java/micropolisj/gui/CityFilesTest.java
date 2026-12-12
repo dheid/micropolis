@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Optional;
 import micropolisj.engine.Micropolis;
-import micropolisj.gui.prompt.UserPrompts;
+import micropolisj.gui.prompt.SaveChoice;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -28,15 +28,15 @@ class CityFilesTest {
   }
 
   private File savedCity() {
-    game.prompts.fileToSave = Optional.of(file("saved.cty"));
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(file("saved.cty")));
+    game.getFiles().saveAs();
     return file("saved.cty");
   }
 
   @Test
   void addsTheExtensionToTheChosenName() {
-    game.prompts.fileToSave = Optional.of(file("town"));
-    game.files.save();
+    game.getPrompts().setFileToSave(Optional.of(file("town")));
+    game.getFiles().save();
 
     assertThat(file("town.cty")).exists();
   }
@@ -45,109 +45,112 @@ class CityFilesTest {
   void namesTheWindowAfterTheSavedFile() {
     savedCity();
 
-    assertThat(game.shownCaption).contains("saved").doesNotContain(".cty");
+    assertThat(game.getShownCaption()).contains("saved").doesNotContain(".cty");
   }
 
   @Test
   void remembersASavedCity() {
     File saved = savedCity();
 
-    assertThat(game.settings.getRecentCities()).containsExactly(saved.getPath());
+    assertThat(game.getSettings().getRecentCities()).containsExactly(saved.getPath());
   }
 
   @Test
   void isNotSavedWhenThePlayerCancelsTheFileChoice() {
-    assertThat(game.files.save()).isFalse();
+    assertThat(game.getFiles().save()).isFalse();
   }
 
   @Test
   void reportsAFileThatCannotBeWritten() {
-    game.prompts.fileToSave = Optional.of(file("missing/town.cty"));
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(file("missing/town.cty")));
+    game.getFiles().saveAs();
 
-    assertThat(game.prompts.shown).containsExactly("error");
+    assertThat(game.getPrompts().getShown()).containsExactly("error");
   }
 
   @Test
   void savesToTheSameFileAgainWithoutAsking() {
     File saved = savedCity();
     saved.delete();
-    game.prompts.fileToSave = Optional.empty();
-    game.files.save();
+    game.getPrompts().setFileToSave(Optional.empty());
+    game.getFiles().save();
 
     assertThat(saved).exists();
   }
 
   @Test
   void discardsAnUnchangedCityWithoutAsking() {
-    game.files.mayDiscard();
+    game.getFiles().mayDiscard();
 
-    assertThat(game.prompts.shown).isEmpty();
+    assertThat(game.getPrompts().getShown()).isEmpty();
   }
 
   @Test
   void keepsAChangedCityWhenThePlayerCancels() {
-    game.changes.playerActed();
+    game.getChanges().playerActed();
 
-    assertThat(game.files.mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isFalse();
   }
 
   @Test
   void discardsAChangedCityWhenThePlayerSaysSo() {
-    game.changes.playerActed();
-    game.prompts.saveChoice = UserPrompts.SaveChoice.DISCARD;
+    game.getChanges().playerActed();
+    game.getPrompts().setSaveChoice(SaveChoice.DISCARD);
 
-    assertThat(game.files.mayDiscard()).isTrue();
+    assertThat(game.getFiles().mayDiscard()).isTrue();
   }
 
   @Test
   void keepsAChangedCityWhenSavingIsAbandoned() {
-    game.changes.playerActed();
-    game.prompts.saveChoice = UserPrompts.SaveChoice.SAVE;
+    game.getChanges().playerActed();
+    game.getPrompts().setSaveChoice(SaveChoice.SAVE);
 
-    assertThat(game.files.mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isFalse();
   }
 
   @Test
   void opensTheChosenCity() {
-    game.prompts.fileToOpen = Optional.of(savedCity());
-    Micropolis before = game.city;
-    game.files.load();
+    game.getPrompts().setFileToOpen(Optional.of(savedCity()));
+    Micropolis before = game.getCity();
+    game.getFiles().load();
 
-    assertThat(game.city).isNotSameAs(before);
+    assertThat(game.getCity()).isNotSameAs(before);
   }
 
   @Test
   void keepsTheCityWhenTheChosenFileCannotBeRead() {
-    game.prompts.fileToOpen = Optional.of(file(ABSENT));
-    Micropolis before = game.city;
-    game.files.load();
+    game.getPrompts().setFileToOpen(Optional.of(file(ABSENT)));
+    Micropolis before = game.getCity();
+    game.getFiles().load();
 
-    assertThat(game.city).isSameAs(before);
+    assertThat(game.getCity()).isSameAs(before);
   }
 
   @Test
   void saysThatAForeignFileIsNotACity() throws IOException {
-    game.prompts.fileToOpen = Optional.of(Files.writeString(file(OTHER).toPath(), "x").toFile());
-    game.files.load();
+    game.getPrompts()
+        .setFileToOpen(Optional.of(Files.writeString(file(OTHER).toPath(), "x").toFile()));
+    game.getFiles().load();
 
-    assertThat(game.prompts.errors).containsExactly(message("main.error_not_a_city", file(OTHER)));
+    assertThat(game.getPrompts().getErrors())
+        .containsExactly(message("main.error_not_a_city", file(OTHER)));
   }
 
   @Test
   void saysThatAMissingFileCannotBeOpened() {
-    game.prompts.fileToOpen = Optional.of(file(ABSENT));
-    game.files.load();
+    game.getPrompts().setFileToOpen(Optional.of(file(ABSENT)));
+    game.getFiles().load();
 
-    assertThat(game.prompts.errors).containsExactly(message("main.error_open_city", file(ABSENT)));
+    assertThat(game.getPrompts().getErrors())
+        .containsExactly(message("main.error_open_city", file(ABSENT)));
   }
 
   @Test
   void saysThatAFileCannotBeSaved() {
-    game.prompts.fileToSave = Optional.of(file("missing/town.cty"));
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(file("missing/town.cty")));
+    game.getFiles().saveAs();
 
-    assertThat(game.prompts.errors)
+    assertThat(game.getPrompts().getErrors())
         .containsExactly(message("main.error_save_city", file("missing/town.cty")));
   }
 
@@ -157,27 +160,27 @@ class CityFilesTest {
 
   @Test
   void forgetsARecentCityThatCannotBeOpened() {
-    game.settings.addRecentCity(file(ABSENT).getPath());
-    game.files.openRecent(file(ABSENT));
+    game.getSettings().addRecentCity(file(ABSENT).getPath());
+    game.getFiles().openRecent(file(ABSENT));
 
-    assertThat(game.settings.getRecentCities()).isEmpty();
+    assertThat(game.getSettings().getRecentCities()).isEmpty();
   }
 
   @Test
   void aNewCityIsUnnamed() {
     savedCity();
-    game.files.started(game.city, Optional.empty());
+    game.getFiles().started(game.getCity(), Optional.empty());
 
-    assertThat(game.shownCaption)
+    assertThat(game.getShownCaption())
         .isEqualTo(GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
   }
 
   @Test
   void forgetsAllRecentCities() {
     savedCity();
-    game.recent.clear();
+    game.getRecent().clear();
 
-    assertThat(game.settings.getRecentCities()).isEmpty();
+    assertThat(game.getSettings().getRecentCities()).isEmpty();
   }
 
   private File otherCity() throws IOException {
@@ -187,65 +190,65 @@ class CityFilesTest {
   @Test
   void asksForTheFileThatExistsOnlyWithTheExtension() throws IOException {
     otherCity();
-    game.prompts.fileToSave = Optional.of(file("other"));
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(file("other")));
+    game.getFiles().saveAs();
 
-    assertThat(game.prompts.shown).containsExactly("replace other.cty?");
+    assertThat(game.getPrompts().getShown()).containsExactly("replace other.cty?");
   }
 
   @Test
   void keepsTheExistingFileWhenReplacingIsDeclined() throws IOException {
-    game.prompts.fileToSave = Optional.of(otherCity());
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(otherCity()));
+    game.getFiles().saveAs();
 
     assertThat(file(OTHER)).hasContent(OTHER_CONTENT);
   }
 
   @Test
   void isNotSavedWhenReplacingIsDeclined() throws IOException {
-    game.prompts.fileToSave = Optional.of(otherCity());
+    game.getPrompts().setFileToSave(Optional.of(otherCity()));
 
-    assertThat(game.files.saveAs()).isFalse();
+    assertThat(game.getFiles().saveAs()).isFalse();
   }
 
   @Test
   void replacesTheExistingFileWhenThePlayerConfirms() throws IOException {
-    game.prompts.fileToSave = Optional.of(otherCity());
-    game.prompts.replaceConfirmed = true;
-    game.files.saveAs();
+    game.getPrompts().setFileToSave(Optional.of(otherCity()));
+    game.getPrompts().setReplaceConfirmed(true);
+    game.getFiles().saveAs();
 
     assertThat(file(OTHER)).content().isNotEqualTo(OTHER_CONTENT);
   }
 
   private File autosaved() {
     File saved = savedCity();
-    game.prompts.autosaveToOpen = Optional.of(saved);
+    game.getPrompts().setAutosaveToOpen(Optional.of(saved));
     return saved;
   }
 
   @Test
   void restoresAnAutosaveAsAnUnnamedCity() {
     autosaved();
-    game.restore.choose();
+    game.getRestore().choose();
 
-    assertThat(game.shownCaption)
+    assertThat(game.getShownCaption())
         .isEqualTo(GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
   }
 
   @Test
   void asksToSaveARestoredCityBeforeDiscardingIt() {
     autosaved();
-    game.restore.choose();
+    game.getRestore().choose();
 
-    assertThat(game.files.mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isFalse();
   }
 
   @Test
   void doesNotListAnAutosaveAsRecentCity() {
     autosaved();
-    game.recent.clear();
-    game.restore.choose();
+    game.getRecent().clear();
+    game.getRestore().choose();
 
-    assertThat(game.settings.getRecentCities()).isEmpty();
+    assertThat(game.getSettings().getRecentCities()).isEmpty();
   }
 }

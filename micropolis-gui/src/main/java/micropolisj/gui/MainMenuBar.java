@@ -40,23 +40,6 @@ final class MainMenuBar extends JMenuBar {
   private JMenuItem sound;
   private JMenuItem smoothScaling;
 
-  /** The windows that menu items open or close. */
-  interface Windows {
-    void newCity();
-
-    void settings();
-
-    void budget();
-
-    void evaluation();
-
-    void graphs();
-
-    void about();
-
-    void exit();
-  }
-
   MainMenuBar(
       GameActions game,
       SettingsActions preferences,
@@ -64,7 +47,7 @@ final class MainMenuBar extends JMenuBar {
       AutosaveRestore autosaves,
       RecentCities recent,
       ZoomController zoom,
-      Windows windows,
+      MenuWindows windows,
       ErrorReporter errors) {
     this.game = game;
     this.preferences = preferences;
@@ -115,7 +98,7 @@ final class MainMenuBar extends JMenuBar {
     recentCities.add(item);
   }
 
-  private void addGameMenu(Windows windows, AutosaveRestore autosaves) {
+  private void addGameMenu(MenuWindows windows, AutosaveRestore autosaves) {
     JMenu menu = MenuItems.menu("menu.game");
     items.add(
         menu,
@@ -153,7 +136,7 @@ final class MainMenuBar extends JMenuBar {
     add(menu);
   }
 
-  private void addOptionsMenu(ZoomController zoom, Windows windows) {
+  private void addOptionsMenu(ZoomController zoom, MenuWindows windows) {
     JMenu menu = MenuItems.menu("menu.options");
     JMenu levels = MenuItems.menu("menu.difficulty");
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
@@ -220,7 +203,7 @@ final class MainMenuBar extends JMenuBar {
     add(menu);
   }
 
-  private void addWindowsMenu(Windows windows) {
+  private void addWindowsMenu(MenuWindows windows) {
     JMenu menu = MenuItems.menu("menu.windows");
     items.add(menu, "menu.windows.budget", () -> game.viewBudget(windows::budget));
     items.add(menu, "menu.windows.evaluation", windows::evaluation);

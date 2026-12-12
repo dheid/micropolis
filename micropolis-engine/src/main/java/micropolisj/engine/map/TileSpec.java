@@ -13,9 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
@@ -167,7 +165,7 @@ public class TileSpec {
   }
 
   private void load(String inStr, Properties tilesRc) {
-    Scanner in = new Scanner(inStr);
+    TileSpecScanner in = new TileSpecScanner(inStr);
 
     while (in.hasMore()) {
 
@@ -241,78 +239,5 @@ public class TileSpec {
 
     assert owner != null;
     assert ownerOffsetX != 0 || ownerOffsetY != 0;
-  }
-
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  private static class Scanner {
-    private final String str;
-
-    private int off;
-
-    private void skipWhitespace() {
-      while (off < str.length() && Character.isWhitespace(str.charAt(off))) {
-        off++;
-      }
-    }
-
-    private int peekChar() {
-      skipWhitespace();
-      return off < str.length() ? str.charAt(off) : -1;
-    }
-
-    private void eatChar(int ch) {
-      skipWhitespace();
-      assert str.charAt(off) == ch;
-      off++;
-    }
-
-    private String readAttributeKey() {
-      skipWhitespace();
-
-      int start = off;
-      while (off < str.length()
-          && (str.charAt(off) == '-' || Character.isLetterOrDigit(str.charAt(off)))) {
-        off++;
-      }
-
-      return str.substring(start, off);
-    }
-
-    private String readAttributeValue() {
-      return readString();
-    }
-
-    private String readImageSpec() {
-      return readString();
-    }
-
-    private String readString() {
-      skipWhitespace();
-
-      int endQuote = 0; // any whitespace or certain punctuation
-      if (peekChar() == '"') {
-        off++;
-        endQuote = '"';
-      }
-
-      int start = off;
-      while (off < str.length()) {
-        int c = str.charAt(off);
-        if (c == endQuote) {
-          int end = off;
-          off++;
-          return str.substring(start, end);
-        } else if (endQuote == 0 && (Character.isWhitespace(c) || c == ')' || c == '|')) {
-          int end = off;
-          return str.substring(start, end);
-        }
-        off++;
-      }
-      return str.substring(start);
-    }
-
-    private boolean hasMore() {
-      return peekChar() != -1;
-    }
   }
 }

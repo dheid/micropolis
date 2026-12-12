@@ -2,6 +2,8 @@ package micropolisj.gui;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
@@ -10,6 +12,7 @@ import micropolisj.gui.prompt.DestructionPrompts;
 import micropolisj.gui.setting.UserSettings;
 
 /** The changes the player makes to the running game through the menus. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class GameActions {
   private final Supplier<Micropolis> city;
   private final UnsavedChanges changes;
@@ -18,21 +21,6 @@ final class GameActions {
   private final Consumer<MicropolisMessage> messages;
 
   private final DestructionPrompts prompts;
-
-  GameActions(
-      Supplier<Micropolis> city,
-      UnsavedChanges changes,
-      SimulationLoop simulation,
-      UserSettings settings,
-      Consumer<MicropolisMessage> messages,
-      DestructionPrompts prompts) {
-    this.city = city;
-    this.changes = changes;
-    this.simulation = simulation;
-    this.settings = settings;
-    this.messages = messages;
-    this.prompts = prompts;
-  }
 
   void toggleAutoBudget() {
     changes.playerActed();

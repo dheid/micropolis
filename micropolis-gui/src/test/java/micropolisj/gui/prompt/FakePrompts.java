@@ -5,18 +5,21 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.Getter;
+import lombok.Setter;
 
 /** Answers the questions of the game the way a test tells it to. */
+@Getter
 public class FakePrompts implements UserPrompts {
-  public SaveChoice saveChoice = SaveChoice.CANCEL;
-  ErrorChoice errorChoice = ErrorChoice.CLOSE;
-  public Optional<File> fileToSave = Optional.empty();
-  public Optional<File> fileToOpen = Optional.empty();
-  public Optional<File> autosaveToOpen = Optional.empty();
-  boolean shutdownConfirmed;
-  public boolean replaceConfirmed;
-  public final List<String> shown = new ArrayList<>();
-  public final List<String> errors = new ArrayList<>();
+  @Setter private SaveChoice saveChoice = SaveChoice.CANCEL;
+  @Setter private ErrorChoice errorChoice = ErrorChoice.CLOSE;
+  @Setter private Optional<File> fileToSave = Optional.empty();
+  @Setter private Optional<File> fileToOpen = Optional.empty();
+  @Setter private Optional<File> autosaveToOpen = Optional.empty();
+  @Setter private boolean shutdownConfirmed;
+  @Setter private boolean replaceConfirmed;
+  private final List<String> shown = new ArrayList<>();
+  private final List<String> errors = new ArrayList<>();
 
   @Override
   public SaveChoice askSaveChanges() {

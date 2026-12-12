@@ -1,7 +1,11 @@
 package micropolisj.gui;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 /** Decides whether the player should be asked to save before the city is discarded. */
 final class UnsavedChanges {
+  @Getter(AccessLevel.PACKAGE)
   private boolean dirty;
 
   void playerActed() {
@@ -14,9 +18,5 @@ final class UnsavedChanges {
 
   void saved() {
     dirty = false;
-  }
-
-  boolean needsSaving() {
-    return dirty;
   }
 }

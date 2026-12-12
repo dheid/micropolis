@@ -58,4 +58,119 @@
   </rule>
   <rule ref="category/java/performance.xml"/>
   <rule ref="category/java/security.xml"/>
+  <!-- project rules (AGENTS.md section 5.3a) -->
+  <rule name="OneTypePerFile" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Every class, interface, enum, record and annotation gets its own file">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//*[self::ClassDeclaration or self::EnumDeclaration or self::RecordDeclaration or self::AnnotationTypeDeclaration][not(parent::CompilationUnit)]
+| (//CompilationUnit/*[self::ClassDeclaration or self::EnumDeclaration or self::RecordDeclaration or self::AnnotationTypeDeclaration])[position() > 1]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="NoInterfaceSuffix" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Do not end the name of an interface with Interface">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[@Interface=true() and (ends-with(@SimpleName, 'Interface') or ends-with(@SimpleName, 'Ifc'))]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="NoAbstractPrefix" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Do not start the name of an abstract class with Abstract">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[@Abstract=true() and @Interface=false() and starts-with(@SimpleName, 'Abstract')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="PrivateInstanceFields" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Instance fields are private; give access through methods (Lombok @Getter/@Setter)">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//FieldDeclaration[@Static=false() and @Visibility != 'private']
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="AccessorNaming" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="A method that only returns a field is named get, is, has, can or should; one that only assigns a field is named set">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[@Arity=0 and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ReturnStatement/(VariableAccess|FieldAccess[ThisExpression])[@Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][not(matches(@Name, '^(get|is|has|can|should)($|[A-Z0-9])'))]
+| //MethodDeclaration[@Arity=1 and @Void=true() and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ExpressionStatement/AssignmentExpression[@Operator='='][*[1][(self::VariableAccess or self::FieldAccess[ThisExpression]) and @Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][*[2][self::VariableAccess and @Name = ancestor::MethodDeclaration[1]/FormalParameters/FormalParameter/VariableId/@Name]]][not(matches(@Name, '^set[A-Z0-9]'))]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokAccessor" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Generate this accessor with Lombok @Getter or @Setter">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[@Arity=0 and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ReturnStatement/(VariableAccess|FieldAccess[ThisExpression])[@Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][matches(@Name, '^(get|is)($|[A-Z0-9])')]
+| //MethodDeclaration[@Arity=1 and @Void=true() and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ExpressionStatement/AssignmentExpression[@Operator='='][*[1][(self::VariableAccess or self::FieldAccess[ThisExpression]) and @Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][*[2][self::VariableAccess and @Name = ancestor::MethodDeclaration[1]/FormalParameters/FormalParameter/VariableId/@Name]]][matches(@Name, '^set[A-Z0-9]')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokConstructor" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="This constructor only assigns fields; generate it with Lombok @RequiredArgsConstructor or @AllArgsConstructor">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ConstructorDeclaration[@Arity > 0][Block[count(*) = ancestor::ConstructorDeclaration[1]/@Arity]]
+  [every $s in Block/* satisfies $s[self::ExpressionStatement]/AssignmentExpression[@Operator='=']
+    [*[1][self::FieldAccess[ThisExpression] or self::VariableAccess]/@Name = *[2][self::VariableAccess]/@Name]]
+  [every $p in FormalParameters/FormalParameter/VariableId/@Name satisfies Block/ExpressionStatement/AssignmentExpression/*[2]/@Name = $p]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokEquality" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Generate equals and hashCode with Lombok @EqualsAndHashCode or use a record">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[(@Name='equals' and @Arity=1) or (@Name='hashCode' and @Arity=0)]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseAssertJ" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Verify with AssertJ, not with other assertion libraries">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ImportDeclaration[starts-with(@ImportedName, 'org.junit.jupiter.api.Assert') or starts-with(@ImportedName, 'org.junit.jupiter.api.Assum')
+  or starts-with(@ImportedName, 'org.junit.Assert') or starts-with(@ImportedName, 'junit.framework') or starts-with(@ImportedName, 'org.hamcrest')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <!-- Error Prone's MethodCanBeStatic only covers private methods -->
+  <rule name="NonPrivateMethodCanBeStatic" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="This method does not use its instance, so declare it static">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//(ClassDeclaration[@Interface=false() and not(ExtendsList)]/ClassBody | EnumDeclaration/EnumBody | RecordDeclaration/RecordBody)
+  /MethodDeclaration[@Static=false() and @Abstract=false() and @Visibility != 'private']
+  [not(ModifierList/Annotation[@SimpleName = ('Override', 'Test', 'ParameterizedTest', 'RepeatedTest', 'BeforeEach', 'AfterEach', 'FuzzTest')])]
+  [not(Block//ThisExpression or Block//SuperExpression)]
+  [not(Block//(VariableAccess | FieldAccess)[@Name = ancestor::*/(FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId | ancestor::RecordDeclaration/RecordComponentList/RecordComponent/VariableId)/@Name])]
+  [not(Block//VariableAccess[@Name = ancestor::RecordDeclaration/RecordComponentList/RecordComponent/VariableId/@Name])]
+  [not(Block//MethodCall[count(*) = 1][@MethodName = ancestor::*/MethodDeclaration[@Static=false()]/@Name])]
+]]></value>
+      </property>
+    </properties>
+  </rule>
 </ruleset>

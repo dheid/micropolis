@@ -4,24 +4,24 @@ import java.awt.Rectangle;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import micropolisj.gui.setting.UserSettings;
 import micropolisj.gui.setting.WindowBounds;
 import org.jspecify.annotations.Nullable;
 
 /** Remembers where the main window was, across sessions. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class WindowPlacement {
   private final UserSettings settings;
+  // supplies the usable area of every screen
   private final Supplier<List<Rectangle>> screens;
-  // bounds of the window while it is not maximized; restored when the window is maximized
-  private @Nullable Rectangle normalBounds;
 
-  /**
-   * @param screens supplies the usable area of every screen
-   */
-  WindowPlacement(UserSettings settings, Supplier<List<Rectangle>> screens) {
-    this.settings = settings;
-    this.screens = screens;
-  }
+  // bounds of the window while it is not maximized; restored when the window is maximized
+  /** The bounds to return to from a maximized window. */
+  @Setter(AccessLevel.PACKAGE)
+  private @Nullable Rectangle normalBounds;
 
   /** The placement of the previous session, if it can still be seen. */
   Optional<WindowBounds> restorable() {
@@ -35,11 +35,6 @@ final class WindowPlacement {
     if (!maximized && !WindowBounds.coversAny(bounds, screens.get())) {
       normalBounds = bounds;
     }
-  }
-
-  /** Remembers the current bounds as the ones to return to from a maximized window. */
-  void startFrom(Rectangle bounds) {
-    normalBounds = bounds;
   }
 
   void persist(Rectangle current, boolean maximized) {
