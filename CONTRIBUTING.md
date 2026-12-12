@@ -213,7 +213,8 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 ## 8. Translations, docs and robots
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
-- UI, accessibility, desktop style and store guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
+- UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
+- Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file) in the same pull request – search the docs for statements your change makes

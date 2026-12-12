@@ -129,6 +129,7 @@ A change is done only when **all** of the following hold:
 13. The diff passes your own review against the Clean Code principles (section 5.6).
 14. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
     was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
+15. The change keeps the quality requirements from stores and platforms (section 6.6).
 
 ---
 
@@ -459,11 +460,29 @@ Existing gaps are roadmap items (section 9), not a reason to add new ones.
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
   artwork or layouts, because it is third-party work (section 8).
 
-### 6.6 Stores and platforms
+### 6.6 Quality requirements from stores and platforms
 
-No store release is decided. Do not add store SDKs, telemetry or platform-specific code without the maintainer's
-decision. Keep the door open: no assumption of a minimum window larger than 1280 × 800, no self-updater, clean
-uninstall. The Steam Deck and Microsoft Store points are listed in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
+Micropolis will not be published in any store (maintainer decision). The quality requirements of stores and console
+certification that make sense for a desktop game still apply to every change, by agents and developers alike, because
+they describe what players may expect; sources are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
+
+- **Start**: a fresh installation starts on a clean machine without further downloads; an unsupported system gets a
+  message that says so.
+- **Stability**: the game never crashes or freezes, also not after the computer sleeps and resumes; it stays
+  responsive and handles exceptions.
+- **Saves**: a save is never lost or damaged, and overwriting one needs the player's consent.
+- **Exit**: the player can quit from a menu, the game shuts down cleanly, and nothing keeps running afterwards.
+- **System**: no auto-start, no change to operating system settings without consent, no self-updater, and
+  uninstalling removes the program cleanly.
+- **Errors**: messages say in the player's language what happened and what to do; stack traces are optional details.
+- **Honesty**: README, release notes and screenshots match the build; only features and accessibility support that
+  really work are claimed; supported input devices and system requirements are named.
+- **Languages**: every language offered is complete.
+- **Display**: windows and dialogs fit on 1280 × 800.
+- **Privacy**: no data collection, no advertisements, no rating prompts.
+
+Do not add store SDKs, store packaging or requirements that only serve a listing (age ratings, achievements,
+controller certification, sandboxing), because no store release will happen.
 
 ### 6.7 Desktop conventions
 
@@ -480,6 +499,18 @@ icons and fonts are not copied (section 8). These rules apply to new and changed
   and messages; never assemble sentences from fragments.
 - **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
   icon-only control.
+
+### 6.8 Energy and sustainability
+
+The game runs for hours, often paused or in the background, so idle work costs most; background and sources are in
+[`docs/SUSTAINABILITY.md`](docs/SUSTAINABILITY.md).
+
+- No new periodic timer, animation or repaint that runs while nothing changes, the game is paused or the window is
+  minimized.
+- Saving energy that the player can notice, such as pausing in the background, is a persisted option.
+- A change to the game loop or painting reports CPU load running, paused and minimized in the PR.
+- New content about ecology, economy or technology is checked against the pitfalls in the same document, and no
+  problem is shown without something the player can do about it, because hopelessness makes players turn away.
 
 ---
 
@@ -608,6 +639,9 @@ they land, and add new ideas with a short rationale.
 - [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
 - [ ] "Unsaved changes" detection on every exit path.
 - [ ] Persisted preferences (speed, sound, options, window layout, language).
+- [ ] Localized, actionable message for unexpected errors; today the dialog shows the exception text (6.6).
+- [ ] Option to pause while the window is minimized or in the background (6.8).
+- [ ] Stop the blink timer of the map while paused or minimized (6.8).
 
 **Gameplay depth (classic-compatible, switchable)**
 
