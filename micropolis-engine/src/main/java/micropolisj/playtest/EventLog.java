@@ -1,7 +1,9 @@
 package micropolisj.playtest;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import micropolisj.engine.CityListener;
@@ -12,14 +14,20 @@ import org.jspecify.annotations.Nullable;
 
 /** Collects the messages of the city until the next answer reports them. */
 final class EventLog implements CityListener {
-  private static final int SINGLE = 1;
-  private final Map<String, Integer> events = new LinkedHashMap<>();
+
+  private static final int MAX_EVENTS = 10;
+
+  /** Each event, without its count, with how often it happened. */
+  private final Map<CityEvent, Integer> events = new LinkedHashMap<>();
+
   private final Set<StopReason> reasons = EnumSet.noneOf(StopReason.class);
 
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-    String event =
-        loc == null ? message.name() : message.name() + "@" + loc.getX() + "," + loc.getY();
+    CityEvent event =
+        loc == null
+            ? new CityEvent(message.name(), null, null, null)
+            : new CityEvent(message.name(), loc.getX(), loc.getY(), null);
     events.merge(event, 1, Integer::sum);
     reasons.add(StopReason.kindOf(message));
   }
@@ -44,17 +52,19 @@ final class EventLog implements CityListener {
     return reasons.stream().filter(wanted::contains).findFirst().orElse(null);
   }
 
-  /** The collected events as text, starting with a space, and forgets them. */
-  String drain() {
-    StringBuilder text = new StringBuilder();
-    events.forEach((event, count) -> {
-      text.append(' ').append(event);
-      if (count > SINGLE) {
-        text.append('*').append(count);
-      }
-    });
+  /** The first collected events, and forgets all of them. */
+  DrainedEvents drain() {
+    List<CityEvent> drained = new ArrayList<>();
+    events.forEach((event, count) ->
+        drained.add(new CityEvent(event.event(), event.x(), event.y(), count > 1 ? count : null)));
     events.clear();
     reasons.clear();
-    return text.isEmpty() ? "" : " events" + text;
+    if (drained.isEmpty()) {
+      return new DrainedEvents(null, null);
+    }
+    return drained.size() <= MAX_EVENTS
+        ? new DrainedEvents(drained, null)
+        : new DrainedEvents(
+            List.copyOf(drained.subList(0, MAX_EVENTS)), drained.size() - MAX_EVENTS);
   }
 }

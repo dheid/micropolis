@@ -1,7 +1,6 @@
 package micropolisj.playtest;
 
 import java.util.EnumSet;
-import java.util.Locale;
 import java.util.Set;
 import micropolisj.engine.event.MicropolisMessage;
 
@@ -47,9 +46,5 @@ enum StopReason {
       return FUNDS;
     }
     return MILESTONES.contains(message) ? MILESTONE : WARNING;
-  }
-
-  String word() {
-    return this.name().toLowerCase(Locale.ROOT);
   }
 }

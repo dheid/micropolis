@@ -67,6 +67,9 @@
     <jspecify.version>1.0.1</jspecify.version>
     <archunit.version>1.5.1</archunit.version>
     <lombok.version>1.18.48</lombok.version>
+    <jackson.version>3.3.0</jackson.version>
+    <picocli.version>4.7.7</picocli.version>
+    <commons.lang.version>3.22.0</commons.lang.version>
     <!-- options of the test JVM: JaCoCo sets jacocoArgLine (empty with -Djacoco.skip=true),
          argLine stays free for the command line (-DargLine=-Xmx512m) -->
     <!-- the root has no classes to analyze; the modules switch SpotBugs on again -->

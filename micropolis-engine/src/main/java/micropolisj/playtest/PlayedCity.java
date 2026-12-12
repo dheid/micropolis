@@ -1,0 +1,46 @@
+package micropolisj.playtest;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import micropolisj.engine.Micropolis;
+import org.jspecify.annotations.Nullable;
+
+/** The city of the session and what the answers about it remember. */
+final class PlayedCity {
+
+  @Getter(AccessLevel.PACKAGE)
+  private final EventLog events = new EventLog();
+
+  @Getter(AccessLevel.PACKAGE)
+  private final ShortStatus shortStatus = new ShortStatus();
+
+  private @Nullable Micropolis city;
+
+  Micropolis current() throws CommandException {
+    if (city == null) {
+      throw new CommandException("no city yet, start with new or load");
+    }
+    return city;
+  }
+
+  /** Makes the given city the one being played and returns its short status. */
+  ActionOutcome play(Micropolis next) {
+    events.drain();
+    next.addListener(events);
+    city = next;
+    shortStatus.reset();
+    return new ActionOutcome(null, shortStatus.changes(next), null, null);
+  }
+
+  /** The result of an action on the city: its changes and events. */
+  ActionOutcome outcome(@Nullable String outcome, Micropolis on) {
+    DrainedEvents drained = events.drain();
+    return new ActionOutcome(
+        outcome, shortStatus.changes(on), drained.events(), drained.moreEvents());
+  }
+
+  /** The full state, null without a city. */
+  @Nullable StatusReport summary() {
+    return city == null ? null : CityReport.status(city);
+  }
+}

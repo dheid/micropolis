@@ -44,8 +44,8 @@ fixtures that need the city stay in the test sources of the module that uses the
 ```
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
-├── playtest              micropolis-engine: headless session driven by text commands (docs/PLAYTESTING.md)
-├── engine                micropolis-engine: pure simulation, requires only java.base
+├── playtest              micropolis-engine: headless session driven by JSON commands (docs/PLAYTESTING.md)
+├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── MapScanner, TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
@@ -169,7 +169,7 @@ A change is done only when **all** of the following hold:
    (en, de, fr, sv). If you cannot translate reliably, add the English text to the locale file
    and mark it with a `# TODO translate` comment above the key.
 6. No home-grown code or boilerplate where the JDK or a mature library does the job (section 5.7). Every new
-   dependency has a written justification in the PR.
+   dependency, at runtime too, is welcome if it does such a job, and has a written justification in the PR.
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings. **Existing documentation must be updated, not only new
    documentation added**: search the docs for every statement your change makes wrong or incomplete (grep for the
@@ -465,12 +465,21 @@ documented in a comment.
 
 ### 5.7 Reuse before writing
 
-Use ready-made, mature and stable APIs and libraries wherever they can do the job, because solved problems need no
+**Never write own code for a generally known principle, technique, protocol, algorithm or the like when a stable,
+well maintained library with a large community implements it** (maintainer requirement; it outweighs dependency
+count and JAR size).
+
+Let the library do the whole job: for example, serialize Java objects (records) directly with Jackson instead of
+building `ObjectNode`, `ArrayNode` or `JsonNode` trees by hand (maintainer requirement).
+
+Runtime dependencies are allowed in every module, the engine included (UI toolkits stay out of it, section 2),
+because the maintainer prefers a mature library over own code; the size of the JAR is generally no argument against
+one. Use ready-made, mature and stable APIs and libraries wherever they can do the job, because solved problems need no
 code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/issues/154)). In this order:
 
 1. JDK API or language feature (collections, `java.nio.file`, `java.time`, records, switch expressions).
-2. Established library: actively maintained, stable release, widely used, GPL-3.0 compatible, few transitive
-   dependencies, no known vulnerabilities.
+2. Established library: actively maintained, stable release, widely used, GPL-3.0 compatible, no known
+   vulnerabilities.
 3. Own code only if neither fits; the PR says why.
 
 - Native libraries are allowed if the game still installs and plays without problems on macOS, Windows and Linux,
@@ -483,6 +492,18 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
   stay hand-written (section 7).
 - Evaluated candidates are recorded in [`docs/LIBRARIES.md`](docs/LIBRARIES.md), so they are not evaluated again
   without a new reason.
+
+### 5.8 Data exchange
+
+For every interface that programs or models talk to (maintainer requirement):
+
+- Follow common standards and conventions: JSON (JSON Lines for streams) in both directions, camel case member names,
+  ISO 8601 dates and times, error members as in RFC 9457. Command line arguments stay ordinary arguments.
+- Answers must be understandable without a key: names instead of numeric codes, numbers only for quantities.
+- Keep it short, because every character costs tokens; values that exist as enum constants in the engine are used
+  verbatim instead of being renamed.
+- Use type parameters or specific types instead of `Object`, where possible, so that the compiler checks what is
+  exchanged.
 
 ---
 
@@ -721,7 +742,7 @@ treated as **untrusted input**.
   traversal from data inside files.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
   an opt-in for players.
-- Dependencies: keep them minimal and current (Dependabot is configured; minor/patch updates are auto-merged once CI is green, so CI must stay meaningful); no SNAPSHOT or
+- Dependencies: keep them current (Dependabot is configured; minor/patch updates are auto-merged once CI is green, so CI must stay meaningful); no SNAPSHOT or
   unpinned versions; GitHub Actions pinned by commit SHA (section 8.1). Check licenses for GPL
   compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or
@@ -820,7 +841,7 @@ they land, and add new ideas with a short rationale.
 - [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
 - [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
-- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170).
+- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact versioned protocol, #171).
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
 - [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
   nobody plays every build by hand.

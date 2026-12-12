@@ -1,0 +1,6 @@
+package micropolisj.playtest;
+
+import org.jspecify.annotations.Nullable;
+
+/** A message of the city, where it happened if it has a place, and how often. */
+record CityEvent(String event, @Nullable Integer x, @Nullable Integer y, @Nullable Integer count) {}

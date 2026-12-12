@@ -35,8 +35,9 @@ operating system's power tools, in three states: running, paused and minimized. 
 
 ## Project footprint
 
-Short CI pipelines, cached dependencies, cancelled superseded runs (AGENTS.md section 8.1) and few dependencies save
-energy as well as time. Small downloads help too: do not add large assets without need.
+Short CI pipelines, cached dependencies, cancelled superseded runs (AGENTS.md section 8.1) save
+energy as well as time. The size of the JAR is not a concern in general, so it
+is no reason against a library or an asset.
 
 ## Environmental themes in the game
 

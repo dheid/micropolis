@@ -1,69 +1,90 @@
 package micropolisj.playtest;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.evaluation.CityProblem;
 
-/** Describes a city in as few words as possible. */
+/** Describes a city in words and quantities. */
 final class CityReport {
+
   private static final int WEEKS_PER_MONTH = 4;
   private static final int WEEKS_PER_YEAR = 48;
   private static final int FIRST_YEAR = 1900;
+  private static final int PERCENT_SCALE = 100;
 
   private CityReport() {}
 
-  static String status(Micropolis city) {
+  /** The year and month as ISO 8601 writes them. */
+  static String date(Micropolis city) {
     int week = city.getCityTime();
     return String.format(
         Locale.ROOT,
-        "week=%d date=%d-%02d level=%d funds=%d pop=%d res=%d com=%d ind=%d demand=%d,%d,%d"
-            + " tax=%d score=%d unpowered=%d autobudget=%s autobulldoze=%s disasters=%s map=%08x",
-        week,
+        "%d-%02d",
         FIRST_YEAR + week / WEEKS_PER_YEAR,
-        week % WEEKS_PER_YEAR / WEEKS_PER_MONTH + 1,
-        city.getGameLevel(),
-        city.getBudget().getTotalFunds(),
-        city.getCityPopulation(),
-        city.getResPop(),
-        city.getComPop(),
-        city.getIndPop(),
-        city.getResValve(),
-        city.getComValve(),
-        city.getIndValve(),
-        city.getCityTax(),
-        city.getEvaluation().getCityScore(),
-        city.getUnpoweredZoneCount(),
-        onOff(city.isAutoBudget()),
-        onOff(city.isAutoBulldoze()),
-        onOff(!city.isNoDisasters()),
-        Arrays.deepHashCode(city.getMap()));
+        week % WEEKS_PER_YEAR / WEEKS_PER_MONTH + 1);
   }
 
-  static String budget(Micropolis city) {
+  static ByZone demand(Micropolis city) {
+    return new ByZone(city.getResValve(), city.getComValve(), city.getIndValve());
+  }
+
+  static List<String> problems(Micropolis city) {
+    return Arrays.stream(city.getEvaluation().getProblemOrder()).map(CityProblem::name).toList();
+  }
+
+  static EvaluationReport evaluation(Micropolis city) {
+    CityEval evaluation = city.getEvaluation();
+    return new EvaluationReport(
+        evaluation.getCityScore(),
+        evaluation.getDeltaCityScore(),
+        Words.sizeClass(evaluation.getCityClass()),
+        evaluation.getCityYes(),
+        evaluation.getCityAssValue(),
+        Arrays.stream(evaluation.getProblemOrder())
+            .map(problem ->
+                new ProblemVotes(
+                    problem.name(), evaluation.getProblemVotes().getOrDefault(problem, 0)))
+            .toList());
+  }
+
+  static StatusReport status(Micropolis city) {
+    return new StatusReport(
+        date(city),
+        city.getCityTime(),
+        Difficulty.forLevel(city.getGameLevel()),
+        city.getBudget().getTotalFunds(),
+        city.getCityPopulation(),
+        demand(city),
+        city.getCityTax(),
+        city.getEvaluation().getCityScore(),
+        problems(city),
+        city.getUnpoweredZoneCount(),
+        city.isAutoBudget(),
+        city.isAutoBulldoze(),
+        !city.isNoDisasters(),
+        String.format(Locale.ROOT, "%08x", Arrays.deepHashCode(city.getMap())));
+  }
+
+  static BudgetReport budget(Micropolis city) {
     BudgetNumbers numbers = city.generateBudget();
-    return String.format(
-        Locale.ROOT,
-        "tax=%d income=%d roadFunding=%d fireFunding=%d policeFunding=%d road=%d/%d fire=%d/%d"
-            + " police=%d/%d",
+    return new BudgetReport(
         city.getCityTax(),
         numbers.getTaxIncome(),
-        percent(city.getRoadPercent()),
-        percent(city.getFirePercent()),
-        percent(city.getPolicePercent()),
-        numbers.getRoadFunded(),
-        numbers.getRoadRequest(),
-        numbers.getFireFunded(),
-        numbers.getFireRequest(),
-        numbers.getPoliceFunded(),
-        numbers.getPoliceRequest());
+        new DepartmentBudget(
+            percent(city.getRoadPercent()), numbers.getRoadFunded(), numbers.getRoadRequest()),
+        new DepartmentBudget(
+            percent(city.getFirePercent()), numbers.getFireFunded(), numbers.getFireRequest()),
+        new DepartmentBudget(
+            percent(city.getPolicePercent()),
+            numbers.getPoliceFunded(),
+            numbers.getPoliceRequest()));
   }
 
   private static long percent(double share) {
-    return Math.round(share * 100);
-  }
-
-  private static String onOff(boolean on) {
-    return on ? "on" : "off";
+    return Math.round(share * PERCENT_SCALE);
   }
 }

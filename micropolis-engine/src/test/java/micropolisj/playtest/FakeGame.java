@@ -5,27 +5,26 @@ import java.util.List;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-/** Echoes commands, or fails the way a test asks for. */
-final class FakeGame implements Game {
-  private static final String REJECTED = "bad";
-  private final List<String> received = new ArrayList<>();
+/** Echoes commands, rejects queries, or fails the way a test asks for. */
+final class FakeGame implements Game<Echo> {
+  private final List<Command<?>> received = new ArrayList<>();
   @Setter private @Nullable RuntimeException failure;
   @Setter private boolean stepLimitReached;
 
-  List<String> receivedCommands() {
+  List<Command<?>> receivedCommands() {
     return List.copyOf(received);
   }
 
   @Override
-  public String execute(String command) throws CommandException {
+  public Echo execute(Command<?> command) throws CommandException {
     received.add(command);
     if (failure != null) {
       throw failure;
     }
-    if (REJECTED.equals(command)) {
+    if (command instanceof QueryCommand) {
       throw new CommandException("no such command");
     }
-    return "ok " + command;
+    return new Echo(command.getClass().getSimpleName());
   }
 
   @Override
@@ -34,7 +33,12 @@ final class FakeGame implements Game {
   }
 
   @Override
-  public String summary() {
-    return "summary";
+  public int stepsTaken() {
+    return 0;
+  }
+
+  @Override
+  public Echo summary() {
+    return new Echo("summary");
   }
 }
