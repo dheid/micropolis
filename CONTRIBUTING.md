@@ -191,6 +191,9 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
+- Changing behavior, options, commands or file formats? Update the existing documentation that describes them
+  (`README.md`, `docs/`, this file) in the same pull request – search the docs for statements your change makes
+  outdated, don't only add new text.
 - Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md) (`CLAUDE.md` points there). You are responsible for what it
   writes – read the diff before you push.
 
