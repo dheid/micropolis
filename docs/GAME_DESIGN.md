@@ -15,10 +15,11 @@ They decide before any framework below does.
    without essentially changing its graphics, and features the maintainer has already decided on are not re-argued.
 2. **Configurable.** Aids, displays and changed rules get a toggle in the settings. New rules are off until the player
    chooses them, aids and displays stay discreet, and the original feel is one click away.
-3. **Aesthetically consistent.** There are two views ([#226](https://github.com/dheid/micropolis/issues/226)). The
-   classic view looks like the original game and is the default; the optional modern view shows the same city with
-   revised graphics and changes nothing but the presentation. The classic view (map, tiles, sprites, animations, tool
-   icons) and the sounds in both views follow the limits of the original:
+3. **Aesthetically consistent.** There are two modes ([#226](https://github.com/dheid/micropolis/issues/226)). The
+   classic mode is the original game, graphics and rules, and is the default; the optional modern mode shows the same
+   city with revised game graphics and deliberate deviations such as seasons, each of which can be switched off. For
+   now the mode covers the game graphics, not the interface around the map. The classic mode (map, tiles, sprites,
+   animations, tool icons) and the sounds in both modes follow the limits of the original:
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|
@@ -27,7 +28,7 @@ They decide before any framework below does.
 | Sound quality | Sample rate, bit depth and length in the range of the existing sounds                            |
 | Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
 
-The graphics of the modern view are not bound to the palette, resolution and style above. They follow one art direction
+The graphics of the modern mode are not bound to the palette, resolution and style above. They follow one art direction
 of their own, so that they look like one game, and keep the map readable.
 
 The user interface around the map (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
@@ -75,12 +76,12 @@ read.
 
 ## Cursed problems we know
 
-|                          Promises in conflict                           |                                     Our choice                                      |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| The classic simulation as players remember it, and new depth            | Classic behavior is the default; new mechanics are optional (AGENTS.md section 6.1) |
-| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                       |
-| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, AGENTS.md section 9)       |
-| The look players remember, and contemporary graphics                    | Two views; classic is the default                                                   |
+|                          Promises in conflict                           |                                                                Our choice                                                                |
+|-------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| The classic simulation as players remember it, and new depth            | Classic mode is the default; new mechanics belong to the modern mode and can be switched off one by one (AGENTS.md sections 6.1 and 6.9) |
+| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                                                                            |
+| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, AGENTS.md section 9)                                                            |
+| The look players remember, and contemporary graphics                    | Two modes; classic is the default                                                                                                        |
 
 ## What we do not use
 

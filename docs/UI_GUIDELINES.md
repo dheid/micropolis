@@ -187,8 +187,8 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
 
 Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
 accent colors, translucency, elevation shadows and motion systems are not used.
-The user interface around the map may be made somewhat more attractive. Graphics of the classic view and all sounds
-stay within the palette, resolution and style of the original; the modern view has its own graphics
+The user interface around the map may be made somewhat more attractive. Graphics of the classic mode and all sounds
+stay within the palette, resolution and style of the original; the modern mode has its own graphics
 ([GAME_DESIGN.md](GAME_DESIGN.md#three-principles-first)).
 
 ## Quality requirements from stores
