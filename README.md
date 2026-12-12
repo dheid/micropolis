@@ -26,6 +26,8 @@ You do **not** need to install Java – the installers bring their own.
 | Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
 | Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
 
+Micropolis is played with mouse and keyboard. It works offline and collects no data.
+
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
 whether you really trust us. The code is open, so you can also build it yourself – see below.

@@ -1,6 +1,6 @@
 # UI and accessibility guidelines
 
-What Micropolis takes from established game UX, accessibility and store guidelines. The binding rules are in
+What Micropolis takes from established game UX, accessibility and store quality guidelines. The binding rules are in
 [AGENTS.md](../AGENTS.md) sections 6.3 to 6.7; this guide gives the background, the thresholds and the sources.
 
 Micropolis is an offline desktop game for mouse and keyboard. Parts of a guide that only concern consoles, touch,
@@ -15,8 +15,8 @@ compliance. Guidelines change, so check the source before relying on a number.
 | [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/full-list/) (GAG)                                                                                     | Checklist: all "basic" items, "intermediate" where they fit a city builder                                                                |
 | [AbleGamers Accessible Player Experiences](https://accessible.games/accessible-player-experiences/) (APX)                                                                     | Design patterns for access and challenge                                                                                                  |
 | [PlayStation accessibility](https://www.playstation.com/accessibility/)                                                                                                       | We know of no public developer guideline. Sony offers accessibility tags in the PlayStation Store; Micropolis does not target PlayStation |
-| [Steam Deck compatibility](https://partner.steamgames.com/doc/steamdeck/compat) and [Steam accessibility features](https://partner.steamgames.com/doc/accessibility_features) | Requirements if Micropolis is ever published on Steam                                                                                     |
-| [Microsoft Store Policies](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies)                                                                             | Requirements if Micropolis is ever published in the Microsoft Store                                                                       |
+| [Steam Deck compatibility](https://partner.steamgames.com/doc/steamdeck/compat) and [Steam accessibility features](https://partner.steamgames.com/doc/accessibility_features) | Source of quality requirements; Micropolis is not published on Steam                                                                      |
+| [Microsoft Store Policies](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies)                                                                             | Source of quality requirements; Micropolis is not published there                                                                         |
 | Fagerholt & Lorentzon, [Beyond the HUD](https://publications.lib.chalmers.se/records/fulltext/111921.pdf) (2009)                                                              | Vocabulary for where information is shown                                                                                                 |
 | Celia Hodent, *The Gamer's Brain*                                                                                                                                             | Framework for usability and engagement reviews                                                                                            |
 | [Game UI Database](https://www.gameuidatabase.com), [Interface In Game](https://interfaceingame.com)                                                                          | Reference galleries, not guidelines                                                                                                       |
@@ -188,28 +188,18 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
 Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
 accent colors, translucency, elevation shadows and motion systems are not used.
 
-## If Micropolis is published in a store
+## Quality requirements from stores
 
-No store release is planned or decided. These are the points to clear first.
+Micropolis will not be published in any store. The store rules are still a useful checklist of what players may
+expect from a program. The binding list is in AGENTS.md section 6.6; this is where it comes from.
 
-**Steam and Steam Deck**
+|                                                       Source                                                        |                                                           Taken over                                                            |
+|---------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [Steam release review](https://partner.steamgames.com/doc/store/review_process)                                     | Starts on a clean machine, no crashes, quit from a menu, listed features work, description matches the build, no review prompts |
+| [Steam Deck compatibility](https://partner.steamgames.com/doc/steamdeck/compat)                                     | 1280×800 is usable, 30 fps at default settings, only working accessibility features are declared                                |
+| [Microsoft Store Policies](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies)                   | Prompt start, responsiveness, exception handling, unsupported systems, input devices, clean uninstall, no setting changes       |
+| [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (Apple)                           | Power efficiency, no auto-start, nothing running after quit, screenshots show the game in use                                   |
+| Console certification (Xbox Requirements; PlayStation TRC and Nintendo Lotcheck are confidential and were not read) | Only the common subjects: stability through sleep and resume, safe saving, understandable errors                                |
 
-- Verified requires full access with a controller in the default configuration, on-screen prompts matching the
-  active input, and controller text entry. Micropolis is mouse and keyboard only today.
-- Default settings reach 30 fps at 800p; 1280×800 or 1280×720 is supported.
-- On-screen text is never smaller than 9 px high at 1280×800 (12 px recommended).
-- No compatibility warnings; any launcher is fully controller-navigable.
-- Declare only accessibility features that really work.
-
-**Microsoft Store (and PC Game Pass)**
-
-- The listing names required and supported input devices (10.1.1); age rating from Partner Center (11.11.1).
-- A privacy policy is mandatory for Win32 products (10.5.1).
-- Supported package type, updates only through the Store (10.2.5), clean uninstall (10.2.7).
-- Start promptly, stay responsive, shut down cleanly, handle exceptions; tell the player if the system is
-  unsupported (10.4).
-- Xbox Requirements (XR) are console certification rules and do not apply to this PC-only Java game. Game Pass
-  inclusion is a business agreement with its own requirements that we have not reviewed.
-
-Both stores: the GPL with its additional terms must be compatible with the distribution terms, and the listing must
-not use the original commercial title or its trademarks.
+Not taken over, because they only serve a store listing or other devices: controller support, age ratings,
+achievements, sandboxing, store packaging and updates, mobile rules.
