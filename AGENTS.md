@@ -28,7 +28,7 @@ safer or faster – never worse in any of these dimensions.
 |--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                     |
 | Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                         |
-| UI toolkit         | Swing (no JavaFX, no native libs)                                                                                                                                                       |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and look stay the same; native libraries under the condition in 5.7                      |
 | Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                          |
 | Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                    |
 | CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
@@ -58,7 +58,7 @@ resources
 
 **The single most important architectural rule:** `micropolisj.engine` must never import
 anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
-`javax.swing`. The engine communicates outward only through listener interfaces and value
+`javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends.
 
 ---
@@ -261,8 +261,8 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
 - **Headless by default**: every test runs without display, audio device, user input or network
   (`java.awt.headless=true`). As many behaviors as possible are covered this way; a test that needs a display is the
   exception and the PR says why no headless test can do it.
-- **Logic out of windows**: `JFrame`/`JDialog` subclasses only construct and wire. Decisions, state and calculations go
-  into plain classes, or into `JPanel`/`JComponent` classes rendered into a `BufferedImage` in tests.
+- **Logic out of windows**: window and dialog classes (today `JFrame`/`JDialog` subclasses) only construct and wire. Decisions, state and calculations go
+  into plain classes, or into components (today `JPanel`/`JComponent`) rendered into a `BufferedImage` in tests.
 - **Replaceable environment**: clock, timers, randomness, sound, files, preferences and user prompts (file chooser,
   confirmation) are passed in through constructors as small interfaces; logic never calls
   `System.currentTimeMillis()`, `AudioSystem`, `JOptionPane` or the like itself. Tests use hand-written fakes (as
@@ -372,6 +372,10 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
    dependencies, no known vulnerabilities.
 3. Own code only if neither fits; the PR says why.
 
+- Native libraries are allowed if the game still installs and plays without problems on macOS, Windows and Linux,
+  because players on all three rely on it: the libraries for each system and processor architecture ship with the game
+  (no manual installation, no download at start, 6.6), they come from pinned Maven dependencies and are never committed
+  (8.1), and the PR says how installing and playing were checked on all three.
 - Remove boilerplate the same way: prefer what the language, the JDK or an existing dependency generates or provides.
 - Home-grown code you touch is replaced under the Boy Scout Rule (5.5), with characterization tests first (5.4).
 - Exceptions: a replacement must not change simulation results or the save format (6.1, 6.2); measured hot paths may
@@ -419,10 +423,10 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
 
 ### 6.3 GUI and player experience
 
-- Swing thread rules are absolute: all Swing access on the Event Dispatch Thread; never block
-  the EDT (no I/O, no long computations, no `sleep`). Use `SwingWorker` for long work, Swing
-  `Timer` for periodic UI work, and marshal engine events with `SwingUtilities.invokeLater` if
-  they can originate off the EDT.
+- The thread rules of the UI toolkit are absolute: access the UI only from its UI thread and never block that thread
+  (no I/O, no long computations, no `sleep`). In the current Swing front end this is the Event Dispatch Thread (EDT):
+  use `SwingWorker` for long work, Swing `Timer` for periodic UI work, and marshal engine events with
+  `SwingUtilities.invokeLater` if they can originate off the EDT.
 - Pause the simulation timer around modal dialogs and file operations (existing pattern in
   `SimulationLoop.whilePaused`).
 - Every action has a keyboard path; menus have mnemonics/accelerators; focus order is logical.
@@ -529,7 +533,7 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
   behavior, so that the original feel is always one click away.
 - **Aesthetic consistency**: the game itself – map, tiles, sprites, animations, tool icons and sounds – keeps the
   technical limits of the original: color palette, resolution, sound quality and style. Anything that looks too modern
-  or too smooth breaks the illusion. The Swing components around it (windows, dialogs, menus, buttons) may be made
+  or too smooth breaks the illusion. The user interface around it (windows, dialogs, menus, buttons) may be made
   somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.

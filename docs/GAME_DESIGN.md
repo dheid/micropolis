@@ -25,7 +25,7 @@ They decide before any framework below does.
 | Sound quality | Sample rate, bit depth and length in the range of the existing sounds                            |
 | Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
 
-The Swing components around the game (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
+The user interface around the game (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
 spacing, colors and frames, as long as they do not compete with the map.
 
 Accessibility wins where it conflicts with this, for example larger text or higher contrast; offer such a deviation
