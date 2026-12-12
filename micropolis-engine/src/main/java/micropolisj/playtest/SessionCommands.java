@@ -43,7 +43,7 @@ final class SessionCommands {
     new MapGenerator(founded).generateNewCity(seed);
     founded.setGameLevel(difficulty);
     founded.setFunds(GameLevel.getStartingFunds(difficulty));
-    return played.play(founded);
+    return played.play(founded, seed);
   }
 
   ActionOutcome load(long seed, String file) throws CommandException {
@@ -53,7 +53,7 @@ final class SessionCommands {
     } catch (IOException e) {
       throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
     }
-    return played.play(loaded);
+    return played.play(loaded, seed);
   }
 
   SaveOutcome save(String file) throws CommandException {

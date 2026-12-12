@@ -80,12 +80,6 @@ public final class BudgetPanel extends JPanel {
     policeFundEntry = new JSlider(SwingConstants.HORIZONTAL, 0, 100, 100);
     adjustSliderSize(policeFundEntry);
 
-    ChangeListener change = ev -> applyChange();
-    taxRateEntry.addChangeListener(change);
-    roadFundEntry.addChangeListener(change);
-    fireFundEntry.addChangeListener(change);
-    policeFundEntry.addChangeListener(change);
-
     Box mainBox = new Box(BoxLayout.PAGE_AXIS);
     mainBox.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
     add(mainBox, BorderLayout.CENTER);
@@ -119,6 +113,29 @@ public final class BudgetPanel extends JPanel {
     buttonPane.add(resetBtn);
 
     loadBudgetNumbers(true);
+
+    // listening only now, so that showing the budget does not round the funding of the city
+    ChangeListener change = ev -> applyChange();
+    taxRateEntry.addChangeListener(change);
+    roadFundEntry.addChangeListener(change);
+    fireFundEntry.addChangeListener(change);
+    policeFundEntry.addChangeListener(change);
+  }
+
+  /**
+   * Unties the entries of a panel that is not used any more: Swing holds on to the sliders it
+   * painted last, which must not keep the panel and its city.
+   */
+  public void dispose() {
+    for (ChangeListener listener : taxRateEntry.getChangeListeners()) {
+      taxRateEntry.removeChangeListener(listener);
+    }
+    for (JSlider entry : new JSlider[] {roadFundEntry, fireFundEntry, policeFundEntry}) {
+      for (ChangeListener listener : entry.getChangeListeners()) {
+        entry.removeChangeListener(listener);
+      }
+    }
+    removeAll();
   }
 
   private static void adjustSliderSize(JSlider slider) {

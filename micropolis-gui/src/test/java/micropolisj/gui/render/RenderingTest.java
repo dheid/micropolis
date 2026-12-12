@@ -9,6 +9,7 @@ import javax.swing.JComponent;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.ReferenceCity;
 import micropolisj.engine.map.CityRect;
+import micropolisj.engine.map.MapState;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.testing.GoldenImage;
 import org.junit.jupiter.api.Test;

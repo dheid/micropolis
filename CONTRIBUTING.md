@@ -112,7 +112,7 @@ Good to know:
 
 ### Playtesting without a window
 
-[`docs/PLAYTESTING.md`](docs/PLAYTESTING.md) describes a headless session that plays the game from text commands, to reproduce findings or
+[`docs/PLAYTESTING.md`](docs/PLAYTESTING.md) describes a headless session that plays the game from text commands, to reproduce findings (with pictures of them) or
 to try a change over many game years.
 
 ### Code style and clean code

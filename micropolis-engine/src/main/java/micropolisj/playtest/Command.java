@@ -21,6 +21,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
   @JsonSubTypes.Type(value = EvalCommand.class, name = "eval"),
   @JsonSubTypes.Type(value = QueryCommand.class, name = "query"),
   @JsonSubTypes.Type(value = MapCommand.class, name = "map"),
+  @JsonSubTypes.Type(value = ScreenshotCommand.class, name = "screenshot"),
   @JsonSubTypes.Type(value = HelpCommand.class, name = "help"),
   @JsonSubTypes.Type(value = QuitCommand.class, name = "quit")
 })

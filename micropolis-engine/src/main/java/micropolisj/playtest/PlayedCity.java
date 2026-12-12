@@ -16,6 +16,13 @@ final class PlayedCity {
 
   private @Nullable Micropolis city;
 
+  @Getter(AccessLevel.PACKAGE)
+  private long seed;
+
+  boolean isPlaying() {
+    return city != null;
+  }
+
   Micropolis current() throws CommandException {
     if (city == null) {
       throw new CommandException("no city yet, start with new or load");
@@ -36,8 +43,10 @@ final class PlayedCity {
   }
 
   /** Makes the given city the one being played and returns its short status. */
-  ActionOutcome play(Micropolis next) {
+  ActionOutcome play(Micropolis next, long chosenSeed) {
     events.drain();
+    events.forgetHistory();
+    seed = chosenSeed;
     next.addListener(events);
     city = next;
     shortStatus.reset();

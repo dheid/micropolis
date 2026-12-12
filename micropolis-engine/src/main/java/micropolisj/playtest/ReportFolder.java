@@ -1,5 +1,7 @@
 package micropolisj.playtest;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.google.common.base.Throwables;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +25,10 @@ final class ReportFolder {
   private static final String TRACE_FILE = "crash.txt";
 
   private final @Nullable Path folder;
+
+  static ReportFolder none() {
+    return new ReportFolder(null);
+  }
 
   static ReportFolder open(@Nullable Path folder) throws IOException {
     if (folder != null) {
@@ -51,6 +57,22 @@ final class ReportFolder {
     if (folder != null) {
       Files.writeString(folder.resolve(FINDINGS_FILE), json + "\n");
     }
+  }
+
+  /** Whether there is a folder to keep files in. */
+  boolean isKept() {
+    return folder != null;
+  }
+
+  /** Keeps a picture and returns its path. */
+  String picture(String name, byte[] png) throws IOException {
+    checkState(folder != null, "no report folder");
+    return Files.write(folder.resolve(name), png).toString();
+  }
+
+  /** The name of a file in the folder, as findings name their files. */
+  static String fileName(String path) {
+    return String.valueOf(Path.of(path).getFileName());
   }
 
   /** Keeps the stack trace of a crash and returns the name of its file, null without a folder. */

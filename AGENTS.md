@@ -46,6 +46,7 @@ micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
 ├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
 │                         findings (docs/PLAYTESTING.md)
+├── painter               micropolis-gui: draws the pictures of the playtest (`CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
@@ -93,7 +94,7 @@ violation breaks the build instead of waiting for a review: `SimulationArchitect
 file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`,
 listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
 threads), `ArchitectureTest` (gui module, the only one that sees both:
-layers launcher → gui → engine and playtest → engine, no package cycles, no mutable static fields, `System.Logger` only
+layers launcher → gui → engine, playtest → engine and painter → gui, engine, playtest, no package cycles, no mutable static fields, `System.Logger` only
 (`LogWatch` listens through `java.util.logging`), no object
 deserialization or class loading by name), `PackageStructureTest` (gui module: no cycles between the subpackages of
 engine or gui, the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the
@@ -846,6 +847,7 @@ they land, and add new ideas with a short rationale.
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
 - [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact versioned protocol, #171).
 - [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
+- [x] The playtest takes pictures of the map and the panels without a display, and of every finding (#173).
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
 - [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
   nobody plays every build by hand.
@@ -996,4 +998,9 @@ once they turn into a general rule; delete them once fixed.
   `-DargLine=…` – JaCoCo writes its agent to `jacocoArgLine` and the surefire `argLine` combines both (`pom.xml`).
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
+- 2026-12-12 – The Swing look and feel holds on to the buttons and sliders it painted last, and through their listeners
+  to the panel and its city – a panel painted off screen detaches its slider and spinner listeners when discarded
+  (`BudgetPanel.dispose`), and `ReleaseProbe` tests paint another city before they probe.
+- 2026-12-12 – On a Linux machine without installed fonts Java draws no text, so panel pictures of the playtest fail
+  there – install a font (maintainer decision: no font dependency).
 

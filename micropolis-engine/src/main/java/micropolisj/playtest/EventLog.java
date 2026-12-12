@@ -1,6 +1,8 @@
 package micropolisj.playtest;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +22,11 @@ final class EventLog implements CityListener {
   /** Each event, without its count, with how often it happened. */
   private final Map<CityEvent, Integer> events = new LinkedHashMap<>();
 
+  private static final int MAX_HISTORY = 30;
+
+  /** The last messages of the city, for pictures of them. */
+  private final Deque<MicropolisMessage> recent = new ArrayDeque<>();
+
   private final Set<StopReason> reasons = EnumSet.noneOf(StopReason.class);
 
   @Override
@@ -29,6 +36,10 @@ final class EventLog implements CityListener {
             ? new CityEvent(message.name(), null, null, null)
             : new CityEvent(message.name(), loc.getX(), loc.getY(), null);
     events.merge(event, 1, Integer::sum);
+    recent.add(message);
+    if (recent.size() > MAX_HISTORY) {
+      recent.remove();
+    }
     reasons.add(StopReason.kindOf(message));
   }
 
@@ -50,6 +61,14 @@ final class EventLog implements CityListener {
   /** The kind of one of the collected events that is among the wanted ones, or null. */
   @Nullable StopReason firstOf(Set<StopReason> wanted) {
     return reasons.stream().filter(wanted::contains).findFirst().orElse(null);
+  }
+
+  List<MicropolisMessage> history() {
+    return List.copyOf(recent);
+  }
+
+  void forgetHistory() {
+    recent.clear();
   }
 
   /** The first collected events, and forgets all of them. */

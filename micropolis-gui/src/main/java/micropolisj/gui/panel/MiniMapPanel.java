@@ -19,8 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.MapState;
 import micropolisj.gui.MenuKeys;
-import micropolisj.gui.render.MapState;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 

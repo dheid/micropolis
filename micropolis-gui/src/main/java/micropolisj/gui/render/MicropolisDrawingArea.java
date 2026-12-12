@@ -90,6 +90,11 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     addMouseMotionListener(panner);
   }
 
+  /** Lets go of the city of a view that is not used any more. */
+  public void dispose() {
+    m.removeMapListener(this);
+  }
+
   public void selectTileSize(int newTileSize) {
     tileImages = TileImages.getInstance(newTileSize, interpolationMode);
     tileWidth = tileImages.getTileWidth();

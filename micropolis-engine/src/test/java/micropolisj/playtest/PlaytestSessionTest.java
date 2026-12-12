@@ -358,7 +358,7 @@ class PlaytestSessionTest {
 
   @Test
   void helpNamesTheProtocolVersion() throws CommandException {
-    assertThat(run(session, "{'command':'help'}")).startsWith("{\"protocol\":2,");
+    assertThat(run(session, "{'command':'help'}")).startsWith("{\"protocol\":3,");
   }
 
   @ParameterizedTest

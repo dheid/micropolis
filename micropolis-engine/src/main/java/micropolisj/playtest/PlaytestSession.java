@@ -16,16 +16,29 @@ final class PlaytestSession implements Game<StatusReport> {
     this(maxSteps, new Findings(), System::nanoTime);
   }
 
+  /** A session that keeps and paints nothing. */
   PlaytestSession(int maxSteps, Findings findings, LongSupplier nanos) {
+    this(maxSteps, findings, nanos, null, ReportFolder.none());
+  }
+
+  PlaytestSession(
+      int maxSteps,
+      Findings findings,
+      LongSupplier nanos,
+      @Nullable CityPainter painter,
+      ReportFolder report) {
     this.collected = findings;
     this.inspector = new Inspector(findings, nanos);
     session = new SessionCommands(played, maxSteps, inspector);
+    Pictures pictures = new Pictures(painter, report, played, findings);
+    findings.setCamera(pictures::ofFinding);
     playing =
         new Playing(
             session,
             new PlayCommands(played),
             new OptionCommands(played),
-            new ViewCommands(played));
+            new ViewCommands(played),
+            pictures);
   }
 
   @Override

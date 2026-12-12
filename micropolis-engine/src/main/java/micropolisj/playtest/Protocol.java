@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 final class Protocol {
 
   /** Raised with every change that stored commands or agent instructions could notice. */
-  static final int VERSION = 2;
+  static final int VERSION = 3;
 
   /** Writes records in member order without absent ones and reads commands strictly. */
   static final JsonMapper JSON =
