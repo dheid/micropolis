@@ -48,6 +48,7 @@ import micropolisj.engine.EarthquakeListener;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
+import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
@@ -309,7 +310,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, CityLocation loc) {
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     messagesPane.appendCityMessage(message);
 
     if (message.isUseNotificationPane() && loc != null) {

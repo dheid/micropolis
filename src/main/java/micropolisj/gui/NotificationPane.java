@@ -29,6 +29,7 @@ import javax.swing.SwingConstants;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.ZoneStatus;
+import org.jspecify.annotations.Nullable;
 
 public class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
@@ -41,7 +42,7 @@ public class NotificationPane extends JPanel {
   private final JViewport mapViewport;
   private final MicropolisDrawingArea mapView;
   private final JPanel mainPane;
-  private JComponent infoPane;
+  private @Nullable JComponent infoPane;
 
   public NotificationPane(Micropolis engine) {
     super(new BorderLayout());

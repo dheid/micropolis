@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import micropolisj.engine.CityFileFormatException;
 import micropolisj.engine.Micropolis;
+import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */
 final class CityFiles {
@@ -29,7 +30,7 @@ final class CityFiles {
   private final UnsavedChanges changes;
   private final RecentCities recent;
   private final Supplier<Micropolis> cities;
-  private File currentFile;
+  private @Nullable File currentFile;
 
   CityFiles(
       Game game,

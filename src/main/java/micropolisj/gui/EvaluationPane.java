@@ -15,6 +15,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.text.NumberFormat;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -29,22 +30,27 @@ import micropolisj.engine.CityProblem;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
+import org.jspecify.annotations.Nullable;
 
 public final class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle cstrings = ResourceBundle.getBundle("strings.CityStrings");
   private static final ResourceBundle gstrings = MainWindow.strings;
+  private static final int SHOWN_PROBLEMS = 4;
+
   private Micropolis engine;
-  private JLabel yesLbl;
-  private JLabel noLbl;
-  private JLabel[] voterProblemLbl;
-  private JLabel[] voterCountLbl;
-  private JLabel popLbl;
-  private JLabel deltaLbl;
-  private JLabel assessLbl;
-  private JLabel cityClassLbl;
-  private JLabel gameLevelLbl;
-  private JLabel scoreLbl;
-  private JLabel scoreDeltaLbl;
+  private final JLabel yesLbl = new JLabel();
+  private final JLabel noLbl = new JLabel();
+  private final JLabel[] voterProblemLbl =
+      Stream.generate(JLabel::new).limit(SHOWN_PROBLEMS).toArray(JLabel[]::new);
+  private final JLabel[] voterCountLbl =
+      Stream.generate(JLabel::new).limit(SHOWN_PROBLEMS).toArray(JLabel[]::new);
+  private final JLabel popLbl = new JLabel();
+  private final JLabel deltaLbl = new JLabel();
+  private final JLabel assessLbl = new JLabel();
+  private final JLabel cityClassLbl = new JLabel();
+  private final JLabel gameLevelLbl = new JLabel();
+  private final JLabel scoreLbl = new JLabel();
+  private final JLabel scoreDeltaLbl = new JLabel();
 
   public EvaluationPane(Micropolis engine) {
     super(new BorderLayout());
@@ -133,23 +139,16 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c3.insets = new Insets(0, 4, 0, 0);
 
     c3.gridy = 2;
-    yesLbl = new JLabel();
     me.add(yesLbl, c3);
 
     c3.gridy = 3;
-    noLbl = new JLabel();
     me.add(noLbl, c3);
 
     c2.gridy = c3.gridy = 5;
 
-    int numProblems = 4;
-    voterProblemLbl = new JLabel[numProblems];
-    voterCountLbl = new JLabel[numProblems];
-    for (int i = 0; i < numProblems; i++) {
-      voterProblemLbl[i] = new JLabel();
+    for (int i = 0; i < SHOWN_PROBLEMS; i++) {
       me.add(voterProblemLbl[i], c2);
 
-      voterCountLbl[i] = new JLabel();
       me.add(voterCountLbl[i], c3);
 
       c2.gridy = ++c3.gridy;
@@ -203,12 +202,10 @@ public final class EvaluationPane extends JPanel implements CityListener {
 
     c2.gridy = c3.gridy = 1;
     me.add(new JLabel(gstrings.getString("stats-population")), c2);
-    popLbl = new JLabel();
     me.add(popLbl, c3);
 
     c2.gridy = ++c3.gridy;
     me.add(new JLabel(gstrings.getString("stats-net-migration")), c2);
-    deltaLbl = new JLabel();
     me.add(deltaLbl, c3);
 
     c2.gridy = ++c3.gridy;
@@ -216,27 +213,22 @@ public final class EvaluationPane extends JPanel implements CityListener {
 
     c2.gridy = ++c3.gridy;
     me.add(new JLabel(gstrings.getString("stats-assessed-value")), c2);
-    assessLbl = new JLabel();
     me.add(assessLbl, c3);
 
     c2.gridy = ++c3.gridy;
     me.add(new JLabel(gstrings.getString("stats-category")), c2);
-    cityClassLbl = new JLabel();
     me.add(cityClassLbl, c3);
 
     c2.gridy = ++c3.gridy;
     me.add(new JLabel(gstrings.getString("stats-game-level")), c2);
-    gameLevelLbl = new JLabel();
     me.add(gameLevelLbl, c3);
 
     c2.gridy = c3.gridy = 21;
     me.add(new JLabel(gstrings.getString("city-score-current")), c2);
-    scoreLbl = new JLabel();
     me.add(scoreLbl, c3);
 
     c2.gridy = ++c3.gridy;
     me.add(new JLabel(gstrings.getString("city-score-change")), c2);
-    scoreDeltaLbl = new JLabel();
     me.add(scoreDeltaLbl, c3);
 
     // add glue so that everything will align towards the top
@@ -249,7 +241,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
 
   @Override
   public void citySound(Sound sound, CityLocation loc) {}
@@ -275,9 +267,9 @@ public final class EvaluationPane extends JPanel implements CityListener {
           i < engine.getEvaluation().getProblemOrder().length
               ? engine.getEvaluation().getProblemOrder()[i]
               : null;
-      int numVotes = p != null ? engine.getEvaluation().getProblemVotes().get(p) : 0;
+      int numVotes = p != null ? engine.getEvaluation().getProblemVotes().getOrDefault(p, 0) : 0;
 
-      if (numVotes == 0) {
+      if (p == null || numVotes == 0) {
         voterProblemLbl[i].setVisible(false);
         voterCountLbl[i].setVisible(false);
       } else {

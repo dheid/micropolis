@@ -62,8 +62,8 @@ Good to know:
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
 - **Static analysis fails the build**: Error Prone (with NullAway) runs inside `javac`, SpotBugs and PMD run in
-  `verify`; CI runs the latter two on Linux only. Fix new findings. Only packages annotated `@NullMarked` (JSpecify, `package-info.java`) are null-checked; extend that
-  incrementally. `spotbugs-baseline.xml` holds only deliberate suppressions, each with its reason: fix new findings instead
+  `verify`; CI runs the latter two on Linux only. Fix new findings. Only packages annotated `@NullMarked` (JSpecify, `package-info.java`) are
+  null-checked; `engine` and `gui` are, and new packages should be too. `spotbugs-baseline.xml` holds only deliberate suppressions, each with its reason: fix new findings instead
   of adding entries. Error Prone needs the `--add-exports` flags in `.mvn/jvm.config`; keep that file.
   PMD uses the rules in `pmd-ruleset.xml` (design, bug and performance checks, also for tests; style is Spotless'
   job). Its baseline `pmd-baseline.properties` lists known findings as `class=Rule,Rule`: remove entries when you fix

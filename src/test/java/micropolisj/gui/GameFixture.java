@@ -11,7 +11,7 @@ import micropolisj.engine.MicropolisMessage;
 @SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName") // the fake holds what it answers
 class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
   Micropolis city = new Micropolis(new Random(1));
-  String shownCaption;
+  String shownCaption = "";
   final List<MicropolisMessage> messages = new ArrayList<>();
   final FakePrompts prompts = new FakePrompts();
   final FakeScheduler scheduler = new FakeScheduler();

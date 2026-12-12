@@ -62,10 +62,10 @@ record WindowBounds(int x, int y, int width, int height, boolean maximized) {
    */
   static Optional<WindowBounds> loadFrom(PreferenceStore prefs) {
     Objects.requireNonNull(prefs, "prefs");
-    if (prefs.get(X_PREF, null) == null
-        || prefs.get(Y_PREF, null) == null
-        || prefs.get(WIDTH_PREF, null) == null
-        || prefs.get(HEIGHT_PREF, null) == null) {
+    if (prefs.get(X_PREF, "").isEmpty()
+        || prefs.get(Y_PREF, "").isEmpty()
+        || prefs.get(WIDTH_PREF, "").isEmpty()
+        || prefs.get(HEIGHT_PREF, "").isEmpty()) {
       return Optional.empty();
     }
     WindowBounds bounds =

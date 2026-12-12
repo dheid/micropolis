@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
+import micropolisj.engine.CityLocation;
+import micropolisj.engine.MicropolisMessage;
+import micropolisj.engine.Sound;
 import org.junit.jupiter.api.Test;
 
 class MapMouseListenerTest {
@@ -15,7 +18,7 @@ class MapMouseListenerTest {
     List<Integer> directions = new ArrayList<>();
     MapMouseListener listener =
         new MapMouseListener(
-            new ToolController(game.map, () -> game.city, null),
+            new ToolController(game.map, () -> game.city, new SilentEffects()),
             game.map,
             (direction, point) -> directions.add(direction),
             new ErrorReporter(game.prompts, () -> {}));
@@ -25,5 +28,19 @@ class MapMouseListenerTest {
             game.map, MouseWheelEvent.MOUSE_WHEEL, 0L, 0, 1, 1, 0, false, 0, 1, -1));
 
     assertThat(directions).containsExactly(1);
+  }
+
+  private static final class SilentEffects implements ToolController.Effects {
+    @Override
+    public void queried(int x, int y) {}
+
+    @Override
+    public void built() {}
+
+    @Override
+    public void message(MicropolisMessage message) {}
+
+    @Override
+    public void sound(Sound sound, CityLocation location) {}
   }
 }

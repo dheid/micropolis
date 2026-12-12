@@ -54,7 +54,7 @@ class UserSettingsTest {
   void doesNotFreezeTheSystemLanguage() {
     reloaded(new UserSettings(store));
 
-    assertThat(store.get("language", null)).isNull();
+    assertThat(store.get("language", "absent")).isEqualTo("absent");
   }
 
   @Test

@@ -16,7 +16,6 @@ import static micropolisj.gui.ColorParser.parseColor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
@@ -38,6 +37,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisTool;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.ToolPreview;
+import org.jspecify.annotations.Nullable;
 
 public class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   static final int SHAKE_STEPS = 40;
@@ -48,8 +48,8 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private final ZoneBlinker blinker;
   @Getter private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private Micropolis m;
-  private ToolCursor toolCursor;
-  private ToolPreview toolPreview;
+  private @Nullable ToolCursor toolCursor;
+  private @Nullable ToolPreview toolPreview;
   private int shakeStep;
   private boolean reducedMotion;
   private TileImages tileImages;
@@ -120,14 +120,14 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
           private void continueDrag(int x, int y) {
             int dx = x - dragX;
             int dy = y - dragY;
-            JScrollPane js = (JScrollPane) getParent().getParent();
+            var js = (JScrollPane) getParent().getParent();
             js.getHorizontalScrollBar().setValue(js.getHorizontalScrollBar().getValue() - dx);
             js.getVerticalScrollBar().setValue(js.getVerticalScrollBar().getValue() - dy);
           }
         });
   }
 
-  public void selectTileSize(int newTileSize) {
+  public final void selectTileSize(int newTileSize) {
     tileImages = TileImages.getInstance(newTileSize, interpolationMode);
     tileWidth = tileImages.getTileWidth();
     tileHeight = tileImages.getTileHeight();
@@ -198,7 +198,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
             (sprite.getX() + sprite.getOffx()) * tileWidth / 16,
             (sprite.getY() + sprite.getOffy()) * tileHeight / 16);
 
-    Image img = tileImages.getSpriteImage(sprite.getKind(), sprite.getFrame() - 1);
+    var img = tileImages.getSpriteImage(sprite.getKind(), sprite.getFrame() - 1);
     if (img != null) {
       gr.drawImage(img, p.x, p.y, null);
     } else {
@@ -251,10 +251,10 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     }
 
     if (toolCursor != null) {
-      int x0 = toolCursor.rect.getX() * tileWidth;
-      int x1 = (toolCursor.rect.getX() + toolCursor.rect.getWidth()) * tileWidth;
-      int y0 = toolCursor.rect.getY() * tileHeight;
-      int y1 = (toolCursor.rect.getY() + toolCursor.rect.getHeight()) * tileHeight;
+      int x0 = toolCursor.rect().getX() * tileWidth;
+      int x1 = (toolCursor.rect().getX() + toolCursor.rect().getWidth()) * tileWidth;
+      int y0 = toolCursor.rect().getY() * tileHeight;
+      int y1 = (toolCursor.rect().getY() + toolCursor.rect().getHeight()) * tileHeight;
 
       g.setColor(Color.BLACK);
       g.fillRect(x0 - 1, y0 - 1, x1 - (x0 - 1), 1);
@@ -268,59 +268,58 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
       g.fillRect(x0 - 1, y1, x1 + 1 - (x0 - 1), 1);
       g.fillRect(x1, y0 - 1, 1, y1 - (y0 - 1));
 
-      g.setColor(toolCursor.borderColor);
+      g.setColor(toolCursor.borderColor());
       g.fillRect(x0 - 3, y0 - 3, x1 + 1 - (x0 - 3), 2);
       g.fillRect(x1 + 1, y0 - 3, 2, y1 + 1 - (y0 - 3));
       g.fillRect(x0 - 1, y1 + 1, x1 + 3 - (x0 - 1), 2);
       g.fillRect(x0 - 3, y0 - 1, 2, y1 + 3 - (y0 - 1));
 
-      if (toolCursor.fillColor != null) {
-        g.setColor(toolCursor.fillColor);
+      if (toolCursor.fillColor() != null) {
+        g.setColor(toolCursor.fillColor());
         g.fillRect(x0, y0, x1 - x0, y1 - y0);
       }
     }
   }
 
   public void setToolCursor(CityRect newRect, MicropolisTool tool) {
-    ToolCursor tp = new ToolCursor();
-    tp.rect = newRect;
-    tp.borderColor =
-        parseColor(
-            strings.containsKey("tool." + tool.name() + ".border")
-                ? strings.getString("tool." + tool.name() + ".border")
-                : strings.getString("tool.*.border"));
-    tp.fillColor =
-        parseColor(
-            strings.containsKey("tool." + tool.name() + ".bgcolor")
-                ? strings.getString("tool." + tool.name() + ".bgcolor")
-                : strings.getString("tool.*.bgcolor"));
+    ToolCursor tp =
+        new ToolCursor(
+            newRect,
+            parseColor(
+                strings.containsKey("tool." + tool.name() + ".border")
+                    ? strings.getString("tool." + tool.name() + ".border")
+                    : strings.getString("tool.*.border")),
+            parseColor(
+                strings.containsKey("tool." + tool.name() + ".bgcolor")
+                    ? strings.getString("tool." + tool.name() + ".bgcolor")
+                    : strings.getString("tool.*.bgcolor")));
     setToolCursor(tp);
   }
 
-  public void setToolCursor(ToolCursor newCursor) {
+  public void setToolCursor(@Nullable ToolCursor newCursor) {
     if (toolCursor == newCursor) return;
     if (toolCursor != null && toolCursor.equals(newCursor)) return;
 
     if (toolCursor != null) {
       repaint(
           new Rectangle(
-              toolCursor.rect.getX() * tileWidth - 4,
-              toolCursor.rect.getY() * tileHeight - 4,
-              toolCursor.rect.getWidth() * tileWidth + 8,
-              toolCursor.rect.getHeight() * tileHeight + 8));
+              toolCursor.rect().getX() * tileWidth - 4,
+              toolCursor.rect().getY() * tileHeight - 4,
+              toolCursor.rect().getWidth() * tileWidth + 8,
+              toolCursor.rect().getHeight() * tileHeight + 8));
     }
     toolCursor = newCursor;
     if (toolCursor != null) {
       repaint(
           new Rectangle(
-              toolCursor.rect.getX() * tileWidth - 4,
-              toolCursor.rect.getY() * tileHeight - 4,
-              toolCursor.rect.getWidth() * tileWidth + 8,
-              toolCursor.rect.getHeight() * tileHeight + 8));
+              toolCursor.rect().getX() * tileWidth - 4,
+              toolCursor.rect().getY() * tileHeight - 4,
+              toolCursor.rect().getWidth() * tileWidth + 8,
+              toolCursor.rect().getHeight() * tileHeight + 8));
     }
   }
 
-  public void setToolPreview(ToolPreview newPreview) {
+  public void setToolPreview(@Nullable ToolPreview newPreview) {
     if (toolPreview != null) {
       CityRect b = toolPreview.getBounds();
       Rectangle r =
@@ -417,9 +416,5 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     return (int) Math.round(4.0 * StrictMath.sin((shakeStep + row / 2) / 2.0));
   }
 
-  private static class ToolCursor {
-    private CityRect rect;
-    private Color borderColor;
-    private Color fillColor;
-  }
+  private record ToolCursor(CityRect rect, Color borderColor, Color fillColor) {}
 }
