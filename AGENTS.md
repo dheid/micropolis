@@ -134,8 +134,8 @@ A change is done only when **all** of the following hold:
 12. New and changed logic is testable headless (section 5.4a); code that stood in the way was restructured, not left
     untested.
 13. The diff passes your own review against the Clean Code principles (section 5.6).
-14. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
-    was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
+14. A change to the UI meets the accessibility, interface and desktop rules (sections 6.4, 6.5 and 6.7), and the PR
+    says how it was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
 15. The change keeps the quality requirements from stores and platforms (section 6.6).
 16. A change to how the game plays, looks or sounds follows the game design rules (section 6.9), and the PR says which
     experience it is meant to improve.
@@ -514,10 +514,20 @@ icons and fonts are not copied (section 8). These rules apply to new and changed
 
 - **Shortcuts**: the standard keys for standard commands (Ctrl-based); never reassign them.
 - **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…) only when more input is needed.
-- **Dialogs**: buttons name the action instead of Yes/No/OK; confirming button first, Cancel last; Esc cancels;
-  Enter never confirms something destructive; no dialog only to inform and no stacked dialogs.
+- **Dialogs**: buttons name the action instead of Yes/No/OK; primary action at the far right, secondary actions to
+  its left, Cancel/Quit or a destructive alternative at the far left, set apart; Esc cancels; Enter never confirms
+  something destructive; no dialog only to inform and no stacked dialogs.
+- **Visual hierarchy**: exactly one primary action per dialog, set as default button (Enter) and filled with the
+  palette's accent color; all other buttons plain and alike, so the next step is obvious at a glance.
+- **Layout**: the same window margin on all sides (16 px), 8 px between related controls, 16 px between groups, from
+  shared constants; window sized from its content, no large empty areas; controls sit next to what they act on
+  (preview navigation under the preview), and every group of options has a label naming the setting.
+- **Controls**: radio buttons (2–5 options) left-aligned under their label, or a segmented control; compact arrow
+  buttons with tooltip and accessible name for stepping through items; generous button padding; previews in a
+  hairline frame with slightly rounded corners instead of bevel borders.
 - **Wording**: in English, title case for menu items, buttons, titles and tooltips, sentence case for other labels
-  and messages; never assemble sentences from fragments.
+  and messages; labels short and action-oriented (*Play*, *Next*), without words the context already gives; never
+  assemble sentences from fragments.
 - **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
   icon-only control.
 
@@ -730,6 +740,8 @@ they land, and add new ideas with a short rationale.
 **Accessibility, i18n and presentation**
 
 - [ ] Desktop conventions (6.7): shortcuts for Save As, Settings and Quit.
+- [ ] Bring the existing dialogs in line with the dialog layout rules (6.7, `docs/UI_GUIDELINES.md`), starting with
+  the start dialog (worked example there).
 - [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).

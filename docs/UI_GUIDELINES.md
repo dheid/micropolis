@@ -123,8 +123,8 @@ and do not commit screenshots to this repository (AGENTS.md section 8).
 ## Desktop style guides
 
 Micropolis looks and behaves the same on every operating system. From the vendors' style guides we take one common
-set of conventions for menus, keys, dialogs and wording, and no platform variants. Their visual design is not used:
-their artwork, icons and fonts are not copied.
+set of conventions for menus, keys, dialogs, layout and wording, and no platform variants. The principles of their
+visual design (hierarchy, spacing, grouping) are used; their artwork, icons and fonts are not copied.
 
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) (HIG),
   including [games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games)
@@ -165,8 +165,66 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
   undone, the confirmation rule in AGENTS.md section 6.3 applies.
 - Buttons name the action (*Save*, *Don't Save*, *Demolish*), not *Yes*, *No* or *OK*.
 - Every dialog has a safe way out; Esc takes it. Enter never triggers a destructive action.
-- Button order is the same everywhere: confirming button first, Cancel last.
+- Button order is the same everywhere, as in the HIG: the primary action at the far right, secondary actions to its
+  left, and the action that cancels, leaves or destroys (*Cancel*, *Quit*, *Don't Save*) at the far left, set apart
+  by a gap so it is not hit by accident.
 - Show input errors next to the field, not in a second dialog; never stack dialogs.
+
+### Dialog layout and visual hierarchy
+
+Players should see at a glance what a dialog is for and what the expected next step is. These rules come from the
+HIG sections on [layout](https://developer.apple.com/design/human-interface-guidelines/layout),
+[buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) and
+[alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) and apply to every Swing window and
+dialog.
+
+**One primary action.** Every dialog that asks for a decision has exactly one primary action: the step most players
+take next (*Play*, *Save*). Make it the default button (`getRootPane().setDefaultButton(…)`), so that Enter triggers
+it, and make it the most prominent control, filled with the accent color of the central palette (see
+[Appearance](#appearance)); its label keeps a contrast of at least 4.5:1 to that fill. All other buttons stay plain
+and look alike. Navigation inside the dialog (previous or next item) is never styled like a dialog action. A
+destructive primary action gets no default button (see [Dialogs](#dialogs)).
+
+**Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
+units) at 100 % scaling, scaled with the UI. Inside, 8 px between related controls, 16 px between groups and 24 px
+above the button row. Keep these values as named constants in one place of the `gui` package instead of literals
+in each panel, so that all dialogs share the same rhythm. Size the window from its content (`pack()`); the dominant
+element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
+large empty area beside them.
+
+**Grouping (proximity).** Controls that belong together stand close together and apart from the rest:
+
+- A group of options gets a label above it that names the setting (*Difficulty*), so the meaning is clear before
+  the options are read. Prefer a heading label and spacing to an etched `TitledBorder` box, which adds visual noise.
+- Controls that act on one element sit at that element: navigation for a preview goes directly below it, centered,
+  or at its sides.
+- The button row at the bottom contains only the dialog's own actions, in the order given under [Dialogs](#dialogs).
+
+**Choosing controls.**
+
+- Radio buttons for two to five mutually exclusive options: always with a group label, stacked and left-aligned
+  under it, top-aligned with the content next to them – never floating vertically centered in free space.
+- A segmented control (a row of adjacent `JToggleButton`s in one `ButtonGroup`, with the group label) suits two to
+  five short options next to the content they change, and takes less room than radio buttons. Every segment stays
+  reachable by keyboard and has a mnemonic or arrow-key navigation.
+- Compact arrow buttons (‹ and ›) instead of wide text buttons for stepping through items next to a preview; as
+  icon-only controls they need a tooltip and a localized accessible name (*Previous map*, *Next map*) and the
+  minimum target size ([Targets, spacing and icons](#targets-spacing-and-icons)).
+- Buttons get enough padding that their label never looks squeezed: at least 16 px left and right and 8 px above
+  and below at 100 % scaling; buttons in one row share the same height.
+
+**Image wells.** A preview (map, graph, picture) sits in a calm frame: a 1 px hairline border in a neutral color,
+slightly rounded corners (about 4 px) and at most a faint shadow, drawn by one shared `Border` of ours. No lowered
+bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
+inside keeps its classic look and is never smoothed.
+
+**Worked example: the start dialog.** The welcome dialog showed a map preview with *Previous Map* and *Next Map*
+below it, three difficulty radio buttons floating in the middle of a wide empty area at the right, and *Quit*,
+*Play This Map* and *Load City…* at the bottom, all buttons looking the same. Following the rules above it becomes:
+one window margin all around; the preview in a hairline frame with compact ‹ › buttons centered below it; a
+*Difficulty* label with the options left-aligned under it, top-aligned with the preview (or a segmented control
+directly above or below the preview); and the button row *Quit* at the far left, then *Load City…*, then the
+accent-colored default button *Play* at the far right.
 
 ### Writing
 
@@ -174,6 +232,9 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
   field labels, messages and dialog text (HIG, GNOME). Other languages follow their own capitalization.
 - Headings, labels and single sentences take no final period. Write "for example", not "e.g.".
 - Never build a sentence out of two controls or concatenated strings; translations need the whole sentence.
+- Labels are short and action-oriented, usually a verb and at most one more word: *Play* instead of *Play This
+  Map*, *Previous* and *Next* instead of *Previous Map* and *Next Map* when the context (a map preview) already says
+  what they act on. The accessible name and tooltip may add the object (*Next map*) for screen readers.
 
 ### Targets, spacing and icons
 
@@ -185,8 +246,10 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
 
 ### Appearance
 
-Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
-accent colors, translucency, elevation shadows and motion systems are not used.
+Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. The
+palette has one accent color of our own, used only to mark the primary action of a dialog and the keyboard focus.
+Vendor accent colors, translucency, elevation systems and motion systems are not used; a faint shadow around an
+image well is the only shadow.
 The user interface around the map may be made somewhat more attractive. Graphics and sounds of the classic mode
 stay within the palette, resolution and style of the original; the modern mode has its own graphics and sounds
 ([GAME_DESIGN.md](GAME_DESIGN.md#three-principles-first)).

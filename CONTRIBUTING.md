@@ -112,8 +112,10 @@ YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers 
 ### UI and accessibility
 
 Changing anything players see or operate? Follow [AGENTS.md sections 6.3 to 6.7](AGENTS.md): keyboard and mouse,
-contrast, never color or sound alone, scalable and translatable text, no flashing. Background and sources are in
-[docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md). In the PR, say how you checked it.
+contrast, never color or sound alone, scalable and translatable text, no flashing. Dialogs have one highlighted
+primary action at the far right, the same margins and spacing, labeled option groups and short button labels.
+Background, sources and a worked example are in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md). In the PR, say how you
+checked it.
 
 ### Boy Scout Rule
 
