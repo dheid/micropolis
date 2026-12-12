@@ -1,0 +1,21 @@
+name: OSV-Scanner
+
+# Weekly scan of the Maven dependencies for known vulnerabilities, so that advisories published
+# after a dependency was added are noticed (dependency-review only checks what a pull request
+# adds). Findings fail the run and appear in the Security tab.
+
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
