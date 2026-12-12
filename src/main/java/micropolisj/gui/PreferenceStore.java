@@ -1,0 +1,24 @@
+package micropolisj.gui;
+
+/**
+ * A small key/value store for persistent user settings, so they can be tested without touching the
+ * real {@link java.util.prefs.Preferences} backing store.
+ */
+interface PreferenceStore {
+  String get(String key, String defaultValue);
+
+  void put(String key, String value);
+
+  boolean getBoolean(String key, boolean defaultValue);
+
+  void putBoolean(String key, boolean value);
+
+  int getInt(String key, int defaultValue);
+
+  void putInt(String key, int value);
+
+  void remove(String key);
+
+  /** Flushes pending writes to the backing store. In-memory stores need to do nothing. */
+  default void flush() {}
+}

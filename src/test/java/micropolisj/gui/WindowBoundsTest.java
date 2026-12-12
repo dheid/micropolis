@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Rectangle;
 import java.util.List;
-import java.util.prefs.Preferences;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,19 +12,11 @@ class WindowBoundsTest {
 
   private static final Rectangle SCREEN = new Rectangle(0, 0, 1920, 1080);
 
-  private Preferences prefs;
+  private PreferenceStore prefs;
 
   @BeforeEach
-  void setUp() throws Exception {
-    prefs = Preferences.userRoot().node("micropolisj-test-windowbounds");
-    prefs.clear();
-    prefs.flush();
-  }
-
-  @AfterEach
-  void tearDown() throws Exception {
-    prefs.removeNode();
-    prefs.flush();
+  void setUp() {
+    prefs = new FakePreferenceStore();
   }
 
   @Test

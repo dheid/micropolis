@@ -40,12 +40,17 @@ public class NewCityPanel extends JPanel {
   private Micropolis engine;
 
   /**
+   * @param initialLevel the preselected difficulty
    * @param onPlay receives the chosen map, with game level and starting funds applied
    * @param onLoad called when the player wants to load a saved city instead
    * @param onLeave called by the cancel (or quit) button
    */
   public NewCityPanel(
-      boolean showCancelOption, Consumer<Micropolis> onPlay, Runnable onLoad, Runnable onLeave) {
+      boolean showCancelOption,
+      int initialLevel,
+      Consumer<Micropolis> onPlay,
+      Runnable onLoad,
+      Runnable onLeave) {
     super(new BorderLayout());
 
     JPanel p1 = new JPanel(new BorderLayout());
@@ -75,7 +80,7 @@ public class NewCityPanel extends JPanel {
       levelBtns.put(lev, radioBtn);
     }
     levelBox.add(Box.createVerticalGlue());
-    setGameLevel(GameLevel.MIN_LEVEL);
+    setGameLevel(initialLevel);
 
     JPanel buttonPane = new JPanel();
     add(buttonPane, BorderLayout.PAGE_END);
