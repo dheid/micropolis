@@ -853,6 +853,8 @@ once they turn into a general rule; delete them once fixed.
   because immutable releases accept no later uploads – attach new release files before that job.
 - 2026-12-12 – `sun.java2d.uiScale` is read once when AWT starts, and Linux Java ignores the desktop scaling except
   `GDK_SCALE`, and only whole factors (1.5 becomes 1) – set the scale before the first AWT use (`DisplayScaling`).
+- 2026-12-12 – Surefire's late `@{argLine}` reads only POM properties, so a POM default for `argLine` hides
+  `-DargLine=…` – JaCoCo writes its agent to `jacocoArgLine` and the surefire `argLine` combines both (`pom.xml`).
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
