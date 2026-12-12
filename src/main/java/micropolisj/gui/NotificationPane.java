@@ -78,6 +78,12 @@ public class NotificationPane extends JPanel {
     mapViewport.setView(mapView);
   }
 
+  /** Dismisses the notification and lets go of the city it was about. */
+  void showCity(Micropolis city) {
+    mapView.setEngine(city);
+    setVisible(false);
+  }
+
   private void onDismissClicked() {
     setVisible(false);
   }

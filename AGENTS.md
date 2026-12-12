@@ -271,6 +271,9 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   confirmation) are passed in through constructors as small interfaces; logic never calls
   `System.currentTimeMillis()`, `AudioSystem`, `JOptionPane` or the like itself. Tests use hand-written fakes (as
   `FakePreferenceStore`).
+- **Leak checks**: whatever holds on to a city, sprite or listener gets a test with `ReleaseProbe`
+  (`src/test/java/micropolisj/testing`) showing that the discarded object is released, because the game runs for hours.
+  A new view of the city joins `CityViews`, so that replacing the city reaches it.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
