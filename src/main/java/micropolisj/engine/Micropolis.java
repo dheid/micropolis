@@ -32,8 +32,8 @@ import static micropolisj.engine.TileConstants.isConstructed;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -41,7 +41,6 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -1448,20 +1447,15 @@ public final class Micropolis {
         roadPercent);
   }
 
+  /**
+   * Replaces this city with the one stored in a file.
+   *
+   * @throws CityFileFormatException if the file is not a city file
+   * @throws IOException if the file cannot be read
+   */
   public void load(File filename) throws IOException {
-    Path path = filename.toPath();
-    try (DataInputStream dis =
-        new DataInputStream(new BufferedInputStream(Files.newInputStream(path)))) {
-      if (Files.size(path) > 27120) {
-        // some editions of the classic Simcity game
-        // start the file off with a 128-byte header,
-        // but otherwise use the same format as us,
-        // so skip that 128-byte header and continue
-        // as before.
-        dis.skipNBytes(128);
-      }
-      load(dis);
-    }
+    byte[] city = CityFileBytes.read(filename.toPath());
+    load(new DataInputStream(new ByteArrayInputStream(city)));
   }
 
   private void checkPowerMap() {

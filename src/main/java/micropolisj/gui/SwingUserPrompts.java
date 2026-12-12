@@ -55,9 +55,9 @@ final class SwingUserPrompts implements UserPrompts {
   }
 
   @Override
-  public void showError(Exception error) {
+  public void showError(String message) {
     JOptionPane.showMessageDialog(
-        parent, error, STRINGS.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
+        parent, message, STRINGS.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
   }
 
   @Override

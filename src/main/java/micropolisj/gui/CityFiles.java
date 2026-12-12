@@ -7,6 +7,7 @@ import java.lang.System.Logger.Level;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
+import micropolisj.engine.CityFileFormatException;
 import micropolisj.engine.Micropolis;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */
@@ -90,7 +91,7 @@ final class CityFiles {
       return true;
     } catch (IOException e) {
       LOG.log(Level.ERROR, "Cannot save city file " + currentFile, e);
-      prompts.showError(e);
+      prompts.showError(CityFileNames.message("main.error_save_city", currentFile));
       return false;
     }
   }
@@ -146,9 +147,13 @@ final class CityFiles {
       city.load(file);
       started(city, Optional.of(file));
       return true;
-    } catch (IOException | RuntimeException e) {
+    } catch (CityFileFormatException | RuntimeException e) {
+      LOG.log(Level.ERROR, "Damaged or foreign city file " + file, e);
+      errors.showError(CityFileNames.message("main.error_not_a_city", file));
+      return false;
+    } catch (IOException e) {
       LOG.log(Level.ERROR, "Cannot open city file " + file, e);
-      errors.showError(e);
+      errors.showError(CityFileNames.message("main.error_open_city", file));
       return false;
     }
   }
@@ -160,7 +165,7 @@ final class CityFiles {
       game.city().save(file);
     } catch (IOException | RuntimeException e) {
       LOG.log(Level.ERROR, "Cannot save city file " + file, e);
-      prompts.showError(e);
+      prompts.showError(CityFileNames.message("main.error_save_city", file));
       return false;
     }
     markSaved();

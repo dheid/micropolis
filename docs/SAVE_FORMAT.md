@@ -1,7 +1,8 @@
 # 💾 Save file format (`.cty`)
 
 For the curious and for tool builders. A city is a binary file of 27,120 bytes with **big-endian 16-bit integers**.
-Some classic SimCity editions prepend a 128-byte header; the loader skips it when the file is larger than 27,120 bytes.
+Some classic SimCity editions prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
+upper limit allows padding to a multiple of 128 bytes).
 
 | Offset |                         Content                          |
 |--------|----------------------------------------------------------|
@@ -14,7 +15,7 @@ Some classic SimCity editions prepend a 128-byte header; the loader skips it whe
 | 0x0B40 | Miscellaneous values (funds, city time, tax, …)          |
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 
-City files are untrusted input. The loader replaces values the game can never produce: numbers out of range are reset
+City files are untrusted input. The loader rejects files of any other size, reads no more than it needs, and replaces values the game can never produce: numbers out of range are reset
 or clamped, and unknown tiles or zones sticking out of the map become dirt.
 
 Rules for changing it (see also [AGENTS.md](../AGENTS.md)): old files must always keep loading, and new data

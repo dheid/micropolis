@@ -25,4 +25,9 @@ final class CityFileNames {
             MessageFormat.format(MainWindow.strings.getString("main.caption_named_city"), name))
         .orElseGet(() -> MainWindow.strings.getString("main.caption_unnamed_city"));
   }
+
+  /** A message of the bundles about a file, which is named without its folder. */
+  static String message(String key, File file) {
+    return MessageFormat.format(MainWindow.strings.getString(key), file.getName());
+  }
 }

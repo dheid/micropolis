@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.Optional;
 import micropolisj.engine.Micropolis;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class CityFilesTest {
   private static final String OTHER = "other.cty";
+  private static final String ABSENT = "absent.cty";
   private static final String OTHER_CONTENT = "another city";
 
   private final GameFixture game = new GameFixture();
@@ -115,7 +117,7 @@ class CityFilesTest {
 
   @Test
   void keepsTheCityWhenTheChosenFileCannotBeRead() {
-    game.prompts.fileToOpen = Optional.of(file("absent.cty"));
+    game.prompts.fileToOpen = Optional.of(file(ABSENT));
     Micropolis before = game.city;
     game.files.load();
 
@@ -123,9 +125,38 @@ class CityFilesTest {
   }
 
   @Test
+  void saysThatAForeignFileIsNotACity() throws IOException {
+    game.prompts.fileToOpen = Optional.of(Files.writeString(file(OTHER).toPath(), "x").toFile());
+    game.files.load();
+
+    assertThat(game.prompts.errors).containsExactly(message("main.error_not_a_city", file(OTHER)));
+  }
+
+  @Test
+  void saysThatAMissingFileCannotBeOpened() {
+    game.prompts.fileToOpen = Optional.of(file(ABSENT));
+    game.files.load();
+
+    assertThat(game.prompts.errors).containsExactly(message("main.error_open_city", file(ABSENT)));
+  }
+
+  @Test
+  void saysThatAFileCannotBeSaved() {
+    game.prompts.fileToSave = Optional.of(file("missing/town.cty"));
+    game.files.saveAs();
+
+    assertThat(game.prompts.errors)
+        .containsExactly(message("main.error_save_city", file("missing/town.cty")));
+  }
+
+  private static String message(String key, File file) {
+    return MessageFormat.format(MainWindow.strings.getString(key), file.getName());
+  }
+
+  @Test
   void forgetsARecentCityThatCannotBeOpened() {
-    game.settings.addRecentCity(file("absent.cty").getPath());
-    game.files.openRecent(file("absent.cty"));
+    game.settings.addRecentCity(file(ABSENT).getPath());
+    game.files.openRecent(file(ABSENT));
 
     assertThat(game.settings.getRecentCities()).isEmpty();
   }

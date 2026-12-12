@@ -26,7 +26,7 @@ interface UserPrompts {
 
   boolean confirmReplace(File existing);
 
-  void showError(Exception error);
+  void showError(String message);
 
   ErrorChoice showUnexpectedError(Throwable error);
 
