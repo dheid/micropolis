@@ -72,13 +72,10 @@ Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows
 ./mvnw -B test -Dtest=CityBudgetTest    # single test class (add #method for a single test)
 ./mvnw -B spotless:apply                # format everything
 ./mvnw -B spotless:check                # verify formatting without changing files
-./mvnw -B -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage  # PIT mutation tests of the engine (slow)
 java -jar target/micropolis-*.jar    # run the game (after package)
 ```
 
 Coverage report (after `verify`): `target/site/jacoco/index.html`.
-Mutation report: `target/pit-reports/index.html`; `.github/workflows/mutation.yml` runs it weekly and enforces
-`pitest.mutation.threshold` (`pom.xml`).
 
 Notes:
 
