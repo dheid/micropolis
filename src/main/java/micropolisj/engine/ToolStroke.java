@@ -242,7 +242,7 @@ public class ToolStroke {
   void applyZone(ToolEffectIfc eff, int base) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Tiles.get(base).getBuildingInfo();
+    BuildingInfo bi = Tiles.require(base).getBuildingInfo();
     if (bi == null) {
       throw new RuntimeException("Cannot applyZone to #" + base);
     }

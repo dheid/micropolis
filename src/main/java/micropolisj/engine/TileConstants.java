@@ -8,6 +8,9 @@
 
 package micropolisj.engine;
 
+import java.util.Objects;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Contains symbolic names of certain tile values, and helper functions to test tile attributes.
  * Attributes of tiles that are interesting:
@@ -198,7 +201,7 @@ public class TileConstants {
   }
 
   // used by scanTile
-  public static String getTileBehavior(int tile) {
+  public static @Nullable String getTileBehavior(int tile) {
     assert (tile & LOMASK) == tile;
 
     TileSpec ts = Tiles.get(tile);
@@ -309,7 +312,8 @@ public class TileConstants {
     assert (tile & LOMASK) == tile;
 
     TileSpec spec = Tiles.get(tile);
-    return spec != null ? spec.getBuildingSize() : null;
+    return Objects.requireNonNull(
+        spec != null ? spec.getBuildingSize() : null, () -> "Not a zone: " + tile);
   }
 
   public static boolean isConstructed(int tile) {
@@ -476,8 +480,9 @@ public class TileConstants {
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
-      if (ts.getOwner() != null) {
-        ts = ts.getOwner();
+      TileSpec owner = ts.getOwner();
+      if (owner != null) {
+        ts = owner;
       }
       return ts.getBooleanAttribute("commercial-zone");
     }
@@ -493,8 +498,9 @@ public class TileConstants {
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
-      if (ts.getOwner() != null) {
-        ts = ts.getOwner();
+      TileSpec owner = ts.getOwner();
+      if (owner != null) {
+        ts = owner;
       }
       return ts.getBooleanAttribute("industrial-zone");
     }
@@ -513,8 +519,9 @@ public class TileConstants {
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
-      if (ts.getOwner() != null) {
-        ts = ts.getOwner();
+      TileSpec owner = ts.getOwner();
+      if (owner != null) {
+        ts = owner;
       }
       return ts.getBooleanAttribute("residential-zone");
     }
@@ -554,7 +561,7 @@ public class TileConstants {
   public static int residentialZonePop(int tile) {
     assert (tile & LOMASK) == tile;
 
-    TileSpec ts = Tiles.get(tile);
+    TileSpec ts = Tiles.require(tile);
     return ts.getPopulation();
   }
 
@@ -566,7 +573,7 @@ public class TileConstants {
   public static int commercialZonePop(int tile) {
     assert (tile & LOMASK) == tile;
 
-    TileSpec ts = Tiles.get(tile);
+    TileSpec ts = Tiles.require(tile);
     return ts.getPopulation() / 8;
   }
 
@@ -578,7 +585,7 @@ public class TileConstants {
   public static int industrialZonePop(int tile) {
     assert (tile & LOMASK) == tile;
 
-    TileSpec ts = Tiles.get(tile);
+    TileSpec ts = Tiles.require(tile);
     return ts.getPopulation() / 8;
   }
 }

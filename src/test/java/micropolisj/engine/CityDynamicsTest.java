@@ -3,6 +3,7 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** Longer-running behavior of a small powered city: economy, evaluation, services. */
@@ -46,7 +47,7 @@ class CityDynamicsTest {
     city.addListener(
         new CityListener() {
           @Override
-          public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
 
           @Override
           public void citySound(Sound sound, CityLocation loc) {}

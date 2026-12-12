@@ -33,13 +33,12 @@ public class TrafficGen {
   private final Stack<CityLocation> positions = new Stack<>();
   @Setter private int mapX;
   @Setter private int mapY;
-  @Setter private ZoneType sourceZone;
   private int lastdir;
 
-  int makeTraffic() {
+  int makeTraffic(ZoneType sourceZone) {
     if (findPerimeterRoad()) // look for road on this zone's perimeter
     {
-      if (tryDrive()) // attempt to drive somewhere
+      if (tryDrive(sourceZone)) // attempt to drive somewhere
       {
         // success; incr trafdensity
         setTrafficMem();
@@ -94,7 +93,7 @@ public class TrafficGen {
     else return c < POWERBASE || c >= LASTPOWER;
   }
 
-  private boolean tryDrive() {
+  private boolean tryDrive(ZoneType sourceZone) {
     lastdir = 5;
     positions.clear();
 
@@ -102,7 +101,7 @@ public class TrafficGen {
     {
       if (tryGo(z)) {
         // got a road
-        if (driveDone()) {
+        if (driveDone(sourceZone)) {
           // destination reached
           return true;
         }
@@ -146,7 +145,7 @@ public class TrafficGen {
     return false;
   }
 
-  private boolean driveDone() {
+  private boolean driveDone(ZoneType sourceZone) {
     int low, high;
     switch (sourceZone) {
       case RESIDENTIAL:

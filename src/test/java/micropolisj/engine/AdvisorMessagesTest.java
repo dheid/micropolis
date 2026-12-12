@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.EnumSet;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -25,7 +26,7 @@ class AdvisorMessagesTest {
     city.addListener(
         new CityListener() {
           @Override
-          public void cityMessage(MicropolisMessage message, CityLocation loc) {
+          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
             received.add(message);
           }
 

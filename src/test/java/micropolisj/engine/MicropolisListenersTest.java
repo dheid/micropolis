@@ -3,6 +3,7 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** Observer registration on the engine. */
@@ -30,7 +31,7 @@ class MicropolisListenersTest {
     final AtomicInteger fundsChanges = new AtomicInteger();
 
     @Override
-    public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+    public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
 
     @Override
     public void citySound(Sound sound, CityLocation loc) {}

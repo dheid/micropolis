@@ -10,6 +10,7 @@ package micropolisj.engine;
 
 import java.net.URL;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Enumerates the various sounds that the city may produce. The engine is not responsible for
@@ -32,9 +33,13 @@ public enum Sound {
   HEAVYTRAFFIC("heavytraffic"),
   MONSTER("zombie-roar-5");
 
-  private final String wavName;
+  private final @Nullable String wavName;
 
-  public URL getAudioFile() {
+  /** Returns the sound file to play, or null if this sound is silent. */
+  public @Nullable URL getAudioFile() {
+    if (wavName == null) {
+      return null;
+    }
     String n2 = "/sounds/" + wavName + ".wav";
     return Sound.class.getResource(n2);
   }

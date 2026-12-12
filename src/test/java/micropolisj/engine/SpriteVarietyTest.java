@@ -2,6 +2,7 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -43,7 +44,7 @@ class SpriteVarietyTest {
   void helicopterFollowsATornado() {
     Micropolis city = TestTown.town(1);
     city.makeTornado();
-    Sprite tornado = city.getSprite(SpriteKind.TOR);
+    Sprite tornado = Objects.requireNonNull(city.getSprite(SpriteKind.TOR));
     HelicopterSprite copter = new HelicopterSprite(city, 10, 10);
     int startDistance = Math.abs(copter.getX() - tornado.getX());
 

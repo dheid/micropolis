@@ -51,6 +51,7 @@ import java.util.Objects;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -238,17 +239,18 @@ public final class Micropolis {
 
   static boolean isTileDozeable(ToolEffectIfc eff) {
     int myTile = eff.getTile(0, 0);
-    TileSpec ts = Tiles.get(myTile);
+    TileSpec ts = Tiles.require(myTile);
     if (ts.isCanBulldoze()) {
       return true;
     }
 
-    if (ts.getOwner() != null) {
+    TileSpec owner = ts.getOwner();
+    if (owner != null) {
       // part of a zone; only bulldozeable if the owner tile is
       // no longer intact.
 
       int baseTile = eff.getTile(-ts.getOwnerOffsetX(), -ts.getOwnerOffsetY());
-      return ts.getOwner().getTileNumber() != baseTile;
+      return owner.getTileNumber() != baseTile;
     }
 
     return false;
@@ -364,7 +366,7 @@ public final class Micropolis {
     }
   }
 
-  private void fireCityMessage(MicropolisMessage message, CityLocation loc) {
+  private void fireCityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     for (CityListener l : cityListeners) {
       l.cityMessage(message, loc);
     }
@@ -1149,7 +1151,7 @@ public final class Micropolis {
     }
   }
 
-  Sprite getSprite(SpriteKind kind) {
+  @Nullable Sprite getSprite(SpriteKind kind) {
     for (Sprite s : sprites) {
       if (s.getKind() == kind) return s;
     }
@@ -1557,8 +1559,9 @@ public final class Micropolis {
       for (int x = 0; x < map[y].length; x++) {
         char tilevalue = map[y][x];
         TileSpec spec = Tiles.get(tilevalue & LOMASK);
-        if (spec != null && spec.getAnimNext() != null) {
-          replaceTileKeepingFlags(x, y, spec.getAnimNext().getTileNumber());
+        TileSpec next = spec != null ? spec.getAnimNext() : null;
+        if (next != null) {
+          replaceTileKeepingFlags(x, y, next.getTileNumber());
         }
       }
     }
@@ -1614,7 +1617,6 @@ public final class Micropolis {
 
     assert isZoneCenter(zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
-    assert dim != null;
     assert dim.width() >= 3;
     assert dim.height() >= 3;
 
@@ -1638,8 +1640,9 @@ public final class Micropolis {
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
-        if (ts != null && ts.getOnPower() != null) {
-          replaceTileKeepingFlags(x, y, ts.getOnPower().getTileNumber());
+        TileSpec powered = ts != null ? ts.getOnPower() : null;
+        if (powered != null) {
+          replaceTileKeepingFlags(x, y, powered.getTileNumber());
         }
       }
     }
@@ -1662,8 +1665,9 @@ public final class Micropolis {
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
-        if (ts != null && ts.getOnShutdown() != null) {
-          replaceTileKeepingFlags(x, y, ts.getOnShutdown().getTileNumber());
+        TileSpec shutdown = ts != null ? ts.getOnShutdown() : null;
+        if (shutdown != null) {
+          replaceTileKeepingFlags(x, y, shutdown.getTileNumber());
         }
       }
     }

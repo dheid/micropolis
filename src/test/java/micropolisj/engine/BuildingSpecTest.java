@@ -2,6 +2,7 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Objects;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class BuildingSpecTest {
   void buildingMembersSurroundTheCenterTile() {
     TileSpec ts = parse(200, "img (building=3x3)", new Properties());
 
-    assertThat(ts.getBuildingInfo().members())
+    assertThat(Objects.requireNonNull(ts.getBuildingInfo()).members())
         .containsExactly(196, 197, 198, 199, 200, 201, 202, 203, 204);
   }
 

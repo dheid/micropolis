@@ -87,7 +87,7 @@ Notes:
 - Static analysis runs in every build: Error Prone + NullAway inside `javac` (flags in `.mvn/jvm.config` and the
   compiler plugin), SpotBugs and PMD (`pmd-ruleset.xml`) in `verify`; `spotbugs-baseline.xml` holds only justified
   suppressions, `pmd-baseline.properties` is the PMD baseline. NullAway only checks `@NullMarked`
-  packages (JSpecify); new packages should be `@NullMarked`, and `micropolisj.engine`/`gui` are still to be migrated.
+  packages (JSpecify); new packages should be `@NullMarked`; `micropolisj.engine` is, `gui` is still to be migrated.
   Never add entries to a baseline; remove them when fixing.
 - Every plugin needs an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
 - Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
