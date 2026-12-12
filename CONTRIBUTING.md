@@ -140,6 +140,9 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
+- `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
+  with the images in `src/test/resources/rendering/`. A differing image is written to `target/rendering/`. Look at it:
+  is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
   build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
   finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.

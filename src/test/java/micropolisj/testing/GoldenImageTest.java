@@ -1,0 +1,37 @@
+package micropolisj.testing;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.image.BufferedImage;
+import org.junit.jupiter.api.Test;
+
+class GoldenImageTest {
+
+  private static BufferedImage blackSquare(int size) {
+    return new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+  }
+
+  @Test
+  void acceptsTheExpectedImage() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xffff0000);
+
+    assertThat(new GoldenImage("golden-image-self-test").mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void reportsChangedPixels() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(1, 0, 0xffff0000);
+
+    assertThat(new GoldenImage("golden-image-self-test").mismatch(image))
+        .hasValueSatisfying(
+            text -> assertThat(text).startsWith("2 pixels differ, the first at 0,0"));
+  }
+
+  @Test
+  void reportsAChangedSize() {
+    assertThat(new GoldenImage("golden-image-self-test").mismatch(blackSquare(3)))
+        .hasValueSatisfying(text -> assertThat(text).startsWith("Size is 3x3 instead of 2x2"));
+  }
+}
