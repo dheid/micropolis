@@ -20,11 +20,11 @@ import static micropolisj.engine.TileConstants.RIVER;
  * the river "channel" that was originally generated. It frequently turns around.
  */
 public class ShipSprite extends Sprite {
-  private static final int[] BDx = {0, 0, 1, 1, 1, 0, -1, -1, -1};
-  private static final int[] BDy = {0, -1, -1, 0, 1, 1, 1, 0, -1};
-  private static final int[] BPx = {0, 0, 2, 2, 2, 0, -2, -2, -2};
-  private static final int[] BPy = {0, -2, -2, 0, 2, 2, 2, 0, -2};
-  private static final int[] BtClrTab = {
+  private static final int[] BD_X = {0, 0, 1, 1, 1, 0, -1, -1, -1};
+  private static final int[] BD_Y = {0, -1, -1, 0, 1, 1, 1, 0, -1};
+  private static final int[] BP_X = {0, 0, 2, 2, 2, 0, -2, -2, -2};
+  private static final int[] BP_Y = {0, -2, -2, 0, 2, 2, 2, 0, -2};
+  private static final int[] BOAT_CLEAR_TABLE = {
     RIVER, CHANNEL, POWERBASE, POWERBASE + 1, RAILBASE, RAILBASE + 1, BRWH, BRWV
   };
   private int newDir;
@@ -78,8 +78,8 @@ public class ShipSprite extends Sprite {
         int z = pem % 8 + 1;
         if (z == getDir()) continue;
 
-        int xpos = getX() / 16 + BDx[z];
-        int ypos = getY() / 16 + BDy[z];
+        int xpos = getX() / 16 + BD_X[z];
+        int ypos = getY() / 16 + BD_Y[z];
 
         if (getCity().testBounds(xpos, ypos)) {
           t = getCity().getTile(xpos, ypos);
@@ -102,8 +102,8 @@ public class ShipSprite extends Sprite {
     } else {
       int z = getFrame();
       if (z == newDir) {
-        setX(getX() + BPx[z]);
-        setY(getY() + BPy[z]);
+        setX(getX() + BP_X[z]);
+        setY(getY() + BP_Y[z]);
       }
     }
 
@@ -113,7 +113,7 @@ public class ShipSprite extends Sprite {
     }
 
     boolean found = false;
-    for (int z : BtClrTab) {
+    for (int z : BOAT_CLEAR_TABLE) {
       if (t == z) {
         found = true;
         break;

@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 /** The advice the player gets for a city full of unconnected zones and high taxes. */
 class AdvisorMessagesTest {
 
-  private static final Set<MicropolisMessage> received = EnumSet.noneOf(MicropolisMessage.class);
+  private static final Set<MicropolisMessage> RECEIVED = EnumSet.noneOf(MicropolisMessage.class);
 
   @BeforeAll
   static void simulateNeglectedCity() {
@@ -27,7 +27,7 @@ class AdvisorMessagesTest {
         new CityListener() {
           @Override
           public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-            received.add(message);
+            RECEIVED.add(message);
           }
 
           @Override
@@ -54,6 +54,6 @@ class AdvisorMessagesTest {
         "HIGH_TAXES"
       })
   void advisesAboutTheProblem(MicropolisMessage message) {
-    assertThat(received).contains(message);
+    assertThat(RECEIVED).contains(message);
   }
 }

@@ -75,7 +75,7 @@ public final class Micropolis {
   /** Leaves enough room below {@link Integer#MAX_VALUE} for the income still to come. */
   private static final int MAX_LOADED_FUNDS = 1_000_000_000;
 
-  private static final int[] TaxTable = {
+  private static final int[] TAX_TABLE = {
     200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
     -500, -550, -600
   };
@@ -1026,9 +1026,9 @@ public final class Micropolis {
     int z2 = taxEffect + gameLevel;
     if (z2 > 20) z2 = 20;
 
-    resRatio = (resRatio - 1) * 600 + TaxTable[z2];
-    comRatio = (comRatio - 1) * 600 + TaxTable[z2];
-    indRatio = (indRatio - 1) * 600 + TaxTable[z2];
+    resRatio = (resRatio - 1) * 600 + TAX_TABLE[z2];
+    comRatio = (comRatio - 1) * 600 + TAX_TABLE[z2];
+    indRatio = (indRatio - 1) * 600 + TAX_TABLE[z2];
 
     // ratios are velocity changes to valves
     resValve += (int) resRatio;

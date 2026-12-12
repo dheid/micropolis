@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 public final class TileImages {
 
   private static final int STD_SIZE = 16;
-  private static final Map<CacheKey, TileImages> savedInstances = new HashMap<>();
+  private static final Map<CacheKey, TileImages> SAVED_INSTANCES = new HashMap<>();
   @Getter private final int tileWidth;
   @Getter private final int tileHeight;
   private final InterpolationMode interpolationMode;
@@ -68,7 +68,7 @@ public final class TileImages {
   public static TileImages getInstance(int size, InterpolationMode interpolationMode) {
     Objects.requireNonNull(interpolationMode, "interpolationMode");
     CacheKey key = new CacheKey(size, interpolationMode);
-    return savedInstances.computeIfAbsent(
+    return SAVED_INSTANCES.computeIfAbsent(
         key, k -> new TileImages(k.size(), k.interpolationMode()));
   }
 

@@ -145,6 +145,8 @@ A change is done only when **all** of the following hold:
 
 - Google Java Style (enforced by Spotless): 2-space indent, 100-column limit, one top-level type
   per file, no wildcard imports, `UTF-8`, LF line endings (`.editorconfig`).
+- Java naming conventions are enforced by PMD (`pmd-ruleset.xml`; `static final` fields count as constants) and by
+  SpotBugs' default `NM_*` detectors.
 - Names say what things are, in full English words: `residentialPopulation`, not `resPop`.
   Legacy cryptic names from the C original (`scycle`, `fcycle`, `crimeRamp` …) may be renamed
   **only** together with tests that pin their behavior, and only in a dedicated refactoring

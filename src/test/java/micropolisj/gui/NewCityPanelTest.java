@@ -31,7 +31,7 @@ class NewCityPanelTest {
   }
 
   private static AbstractButton button(NewCityPanel panel, String key) {
-    String label = MainWindow.strings.getString(key);
+    String label = MainWindow.STRINGS.getString(key);
     return find(panel, AbstractButton.class).stream()
         .filter(b -> label.equals(b.getText()))
         .findFirst()

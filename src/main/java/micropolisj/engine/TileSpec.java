@@ -209,15 +209,15 @@ public class TileSpec {
   void resolveReferences() {
     String tmp = getAttribute("becomes");
     if (tmp != null) {
-      animNext = Tiles.tilesByName.get(tmp);
+      animNext = Tiles.TILES_BY_NAME.get(tmp);
     }
     tmp = getAttribute("onpower");
     if (tmp != null) {
-      onPower = Tiles.tilesByName.get(tmp);
+      onPower = Tiles.TILES_BY_NAME.get(tmp);
     }
     tmp = getAttribute("onshutdown");
     if (tmp != null) {
-      onShutdown = Tiles.tilesByName.get(tmp);
+      onShutdown = Tiles.TILES_BY_NAME.get(tmp);
     }
     tmp = getAttribute("building-part");
     if (tmp != null) {
@@ -233,7 +233,7 @@ public class TileSpec {
       throw new RuntimeException("Invalid building-part specification");
     }
 
-    owner = Tiles.tilesByName.get(parts[0]);
+    owner = Tiles.TILES_BY_NAME.get(parts[0]);
     ownerOffsetX = Integer.parseInt(parts[1]);
     ownerOffsetY = Integer.parseInt(parts[2]);
 

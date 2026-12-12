@@ -12,7 +12,7 @@ final class MenuItems {
   }
 
   static JMenu menu(String key) {
-    JMenu menu = new JMenu(MainWindow.strings.getString(key));
+    JMenu menu = new JMenu(MainWindow.STRINGS.getString(key));
     MenuKeys.apply(menu, key);
     return menu;
   }
@@ -22,7 +22,7 @@ final class MenuItems {
   }
 
   JMenuItem add(JMenu menu, JMenuItem item, String key, Runnable action) {
-    item.setText(MainWindow.strings.getString(key));
+    item.setText(MainWindow.STRINGS.getString(key));
     MenuKeys.apply(item, key);
     onClick(item, action);
     menu.add(item);

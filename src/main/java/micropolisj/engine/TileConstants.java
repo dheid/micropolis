@@ -136,7 +136,7 @@ public class TileConstants {
   private static final char ROADS8 = 73;
   private static final char ROADS9 = 74;
   private static final char ROADS10 = 75;
-  static final char[] RoadTable = {
+  static final char[] ROAD_TABLE = {
     ROADS, ROADS2, ROADS, ROADS3,
     ROADS2, ROADS2, ROADS4, ROADS8,
     ROADS, ROADS6, ROADS, ROADS7,
@@ -152,7 +152,7 @@ public class TileConstants {
   private static final char LVPOWER8 = 218;
   private static final char LVPOWER9 = 219;
   private static final char LVPOWER10 = 220;
-  static final char[] WireTable = {
+  static final char[] WIRE_TABLE = {
     LHPOWER, LVPOWER, LHPOWER, LVPOWER2,
     LVPOWER, LVPOWER, LVPOWER3, LVPOWER7,
     LHPOWER, LVPOWER5, LHPOWER, LVPOWER6,
@@ -167,7 +167,7 @@ public class TileConstants {
   private static final char LVRAIL8 = 234;
   private static final char LVRAIL9 = 235;
   private static final char LVRAIL10 = 236;
-  static final char[] RailTable = {
+  static final char[] RAIL_TABLE = {
     LHRAIL, LVRAIL, LHRAIL, LVRAIL2,
     LVRAIL, LVRAIL, LVRAIL3, LVRAIL7,
     LHRAIL, LVRAIL5, LHRAIL, LVRAIL6,

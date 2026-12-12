@@ -33,8 +33,9 @@ import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
 public final class EvaluationPane extends JPanel implements CityListener {
-  private static final ResourceBundle cstrings = ResourceBundle.getBundle("strings.CityStrings");
-  private static final ResourceBundle gstrings = MainWindow.strings;
+  private static final ResourceBundle CITY_STRINGS =
+      ResourceBundle.getBundle("strings.CityStrings");
+  private static final ResourceBundle GUI_STRINGS = MainWindow.STRINGS;
   private static final int SHOWN_PROBLEMS = 4;
 
   private Micropolis engine;
@@ -55,7 +56,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
   public EvaluationPane(Micropolis engine) {
     super(new BorderLayout());
 
-    JButton dismissBtn = new JButton(gstrings.getString("dismiss-evaluation"));
+    JButton dismissBtn = new JButton(GUI_STRINGS.getString("dismiss-evaluation"));
     dismissBtn.addActionListener(evt -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
@@ -71,11 +72,11 @@ public final class EvaluationPane extends JPanel implements CityListener {
   }
 
   private static String getCityClassName(int cityClass) {
-    return cstrings.getString("class." + cityClass);
+    return CITY_STRINGS.getString("class." + cityClass);
   }
 
   private static String getGameLevelName(int gameLevel) {
-    return cstrings.getString("level." + gameLevel);
+    return CITY_STRINGS.getString("level." + gameLevel);
   }
 
   public void setEngine(Micropolis newEngine) {
@@ -107,7 +108,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.fill = GridBagConstraints.NONE;
     c1.anchor = GridBagConstraints.PAGE_START;
 
-    JLabel headerLbl = new JLabel(gstrings.getString("public-opinion"));
+    JLabel headerLbl = new JLabel(GUI_STRINGS.getString("public-opinion"));
     Font curFont = headerLbl.getFont();
     headerLbl.setFont(
         curFont.deriveFont(curFont.getStyle() | Font.BOLD, (float) (curFont.getSize() * 1.2)));
@@ -115,10 +116,10 @@ public final class EvaluationPane extends JPanel implements CityListener {
 
     c1.gridy = 1;
     c1.insets = new Insets(3, 0, 3, 0);
-    me.add(new JLabel(gstrings.getString("public-opinion-1")), c1);
+    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-1")), c1);
 
     c1.gridy = 4;
-    me.add(new JLabel(gstrings.getString("public-opinion-2")), c1);
+    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-2")), c1);
 
     c2.gridx = 0;
     c2.gridy = 2;
@@ -127,10 +128,10 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c2.anchor = GridBagConstraints.LINE_END;
     c2.insets = new Insets(0, 0, 0, 4);
 
-    me.add(new JLabel(gstrings.getString("public-opinion-yes")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-yes")), c2);
 
     c2.gridy = 3;
-    me.add(new JLabel(gstrings.getString("public-opinion-no")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-no")), c2);
 
     c3.gridx = 1;
     c3.gridwidth = c3.gridheight = 1;
@@ -176,7 +177,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.anchor = GridBagConstraints.PAGE_START;
     c1.insets = new Insets(0, 0, 3, 0);
 
-    JLabel headerLbl = new JLabel(gstrings.getString("statistics-head"));
+    JLabel headerLbl = new JLabel(GUI_STRINGS.getString("statistics-head"));
     Font curFont = headerLbl.getFont();
     headerLbl.setFont(
         curFont.deriveFont(curFont.getStyle() | Font.BOLD, (float) (curFont.getSize() * 1.2)));
@@ -185,7 +186,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.gridy = 20;
     c1.insets = new Insets(9, 0, 3, 0);
     c1.fill = GridBagConstraints.VERTICAL;
-    JLabel header2Lbl = new JLabel(gstrings.getString("city-score-head"));
+    JLabel header2Lbl = new JLabel(GUI_STRINGS.getString("city-score-head"));
     me.add(header2Lbl, c1);
 
     c2.gridx = 0;
@@ -201,34 +202,34 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c3.insets = new Insets(0, 4, 0, 0);
 
     c2.gridy = c3.gridy = 1;
-    me.add(new JLabel(gstrings.getString("stats-population")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-population")), c2);
     me.add(popLbl, c3);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("stats-net-migration")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-net-migration")), c2);
     me.add(deltaLbl, c3);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("stats-last-year")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-last-year")), c2);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("stats-assessed-value")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-assessed-value")), c2);
     me.add(assessLbl, c3);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("stats-category")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-category")), c2);
     me.add(cityClassLbl, c3);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("stats-game-level")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("stats-game-level")), c2);
     me.add(gameLevelLbl, c3);
 
     c2.gridy = c3.gridy = 21;
-    me.add(new JLabel(gstrings.getString("city-score-current")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("city-score-current")), c2);
     me.add(scoreLbl, c3);
 
     c2.gridy = ++c3.gridy;
-    me.add(new JLabel(gstrings.getString("city-score-change")), c2);
+    me.add(new JLabel(GUI_STRINGS.getString("city-score-change")), c2);
     me.add(scoreDeltaLbl, c3);
 
     // add glue so that everything will align towards the top
@@ -273,7 +274,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
         voterProblemLbl[i].setVisible(false);
         voterCountLbl[i].setVisible(false);
       } else {
-        voterProblemLbl[i].setText(cstrings.getString("problem." + p.name()));
+        voterProblemLbl[i].setText(CITY_STRINGS.getString("problem." + p.name()));
         voterCountLbl[i].setText(pctFmt.format(0.01 * numVotes));
         voterProblemLbl[i].setVisible(true);
         voterCountLbl[i].setVisible(true);

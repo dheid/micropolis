@@ -150,7 +150,7 @@ class CityFilesTest {
   }
 
   private static String message(String key, File file) {
-    return MessageFormat.format(MainWindow.strings.getString(key), file.getName());
+    return MessageFormat.format(MainWindow.STRINGS.getString(key), file.getName());
   }
 
   @Test
@@ -167,7 +167,7 @@ class CityFilesTest {
     game.files.started(game.city, Optional.empty());
 
     assertThat(game.shownCaption)
-        .isEqualTo(MainWindow.strings.getString("main.caption_unnamed_city"));
+        .isEqualTo(MainWindow.STRINGS.getString("main.caption_unnamed_city"));
   }
 
   @Test

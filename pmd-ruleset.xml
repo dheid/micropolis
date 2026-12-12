@@ -2,12 +2,23 @@
 <ruleset name="micropolis" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>
     Design, bug and performance rules that Error Prone, SpotBugs and Spotless do not cover. Code style is left to
-    google-java-format, so of that category only the rule it cannot replace is included.
+    google-java-format, so of that category only the rules it cannot replace are included.
   </description>
 
   <rule ref="category/java/bestpractices.xml"/>
-  <!-- the only code style rule: types are always written out, never var -->
+  <!-- types are always written out, never var -->
   <rule ref="category/java/codestyle.xml/UseExplicitTypes"/>
+  <!-- common Java naming conventions; SpotBugs checks some of them too (NM_*, enabled by default) -->
+  <rule ref="category/java/codestyle.xml/ClassNamingConventions"/>
+  <rule ref="category/java/codestyle.xml/MethodNamingConventions"/>
+  <rule ref="category/java/codestyle.xml/FieldNamingConventions"/>
+  <rule ref="category/java/codestyle.xml/FormalParameterNamingConventions"/>
+  <rule ref="category/java/codestyle.xml/LocalVariableNamingConventions"/>
+  <rule ref="category/java/codestyle.xml/PackageCase"/>
+  <rule ref="category/java/codestyle.xml/GenericsNaming"/>
+  <rule ref="category/java/codestyle.xml/BooleanGetMethodName"/>
+  <rule ref="category/java/codestyle.xml/NoPackage"/>
+  <rule ref="category/java/codestyle.xml/LinguisticNaming"/>
   <rule ref="category/java/design.xml">
     <!-- flags ordinary calls on value objects -->
     <exclude name="LawOfDemeter"/>

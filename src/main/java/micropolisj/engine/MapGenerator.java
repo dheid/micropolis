@@ -24,7 +24,7 @@ import java.util.Random;
 
 /** Contains the code for generating a random map terrain. */
 public final class MapGenerator {
-  private static final char[][] BRMatrix = {
+  private static final char[][] BIG_RIVER_MATRIX = {
     {0, 0, 0, 3, 3, 3, 0, 0, 0},
     {0, 0, 3, 2, 2, 2, 3, 0, 0},
     {0, 3, 2, 2, 2, 2, 2, 3, 0},
@@ -35,7 +35,7 @@ public final class MapGenerator {
     {0, 0, 3, 2, 2, 2, 3, 0, 0},
     {0, 0, 0, 3, 3, 3, 0, 0, 0}
   };
-  private static final char[][] SRMatrix = {
+  private static final char[][] SMALL_RIVER_MATRIX = {
     {0, 0, 3, 3, 0, 0},
     {0, 3, 2, 2, 3, 0},
     {3, 2, 2, 2, 2, 3},
@@ -43,7 +43,7 @@ public final class MapGenerator {
     {0, 3, 2, 2, 3, 0},
     {0, 0, 3, 3, 0, 0}
   };
-  private static final char[] REdTab = {
+  private static final char[] RIVER_EDGE_TABLE = {
     RIVEDGE + 8,
     RIVEDGE + 8,
     RIVEDGE + 12,
@@ -65,7 +65,7 @@ public final class MapGenerator {
   private static final int[] DIRECTION_TABY = {-1, -1, 0, 1, 1, 1, 0, -1};
   private static final int[] DX = {-1, 0, 1, 0};
   private static final int[] DY = {0, 1, 0, -1};
-  private static final char[] TEdTab = {
+  private static final char[] TREE_EDGE_TABLE = {
     0, 0, 0, 34,
     0, 0, 36, 35,
     0, 32, 0, 33,
@@ -128,7 +128,7 @@ public final class MapGenerator {
       clearMap();
     }
 
-    getRandStart();
+    chooseRandomStart();
 
     doRivers();
 
@@ -168,25 +168,25 @@ public final class MapGenerator {
     for (int x = 0; x < worldX - 5; x += 2) {
       mapX = x;
       mapY = erand();
-      BRivPlop();
+      plopBigRiver();
       mapY = worldY - 10 - erand();
-      BRivPlop();
+      plopBigRiver();
       mapY = 0;
-      SRivPlop();
+      plopSmallRiver();
       mapY = worldY - 6;
-      SRivPlop();
+      plopSmallRiver();
     }
 
     for (int y = 0; y < worldY - 5; y += 2) {
       mapY = y;
       mapX = erand();
-      BRivPlop();
+      plopBigRiver();
       mapX = worldX - 10 - erand();
-      BRivPlop();
+      plopBigRiver();
       mapX = 0;
-      SRivPlop();
+      plopSmallRiver();
       mapX = worldX - 6;
-      SRivPlop();
+      plopSmallRiver();
     }
   }
 
@@ -196,7 +196,7 @@ public final class MapGenerator {
     }
   }
 
-  private void getRandStart() {
+  private void chooseRandomStart() {
     xStart = 40 + random.nextInt(getWidth() - 79);
     yStart = 33 + random.nextInt(getHeight() - 66);
 
@@ -217,8 +217,8 @@ public final class MapGenerator {
         mapX = x - 6 + random.nextInt(13);
         mapY = y - 6 + random.nextInt(13);
 
-        if (random.nextInt(5) == 0) BRivPlop();
-        else SRivPlop();
+        if (random.nextInt(5) == 0) plopBigRiver();
+        else plopSmallRiver();
       }
     }
   }
@@ -244,7 +244,7 @@ public final class MapGenerator {
     r2 = 200;
 
     while (engine.testBounds(mapX + 4, mapY + 4)) {
-      BRivPlop();
+      plopBigRiver();
       if (random.nextInt(r1 + 1) < 10) {
         dir = lastDir;
       } else {
@@ -265,7 +265,7 @@ public final class MapGenerator {
     r2 = 200;
 
     while (engine.testBounds(mapX + 3, mapY + 3)) {
-      SRivPlop();
+      plopSmallRiver();
       if (random.nextInt(r1 + 1) < 10) {
         dir = lastDir;
       } else {
@@ -280,18 +280,18 @@ public final class MapGenerator {
     }
   }
 
-  private void BRivPlop() {
+  private void plopBigRiver() {
     for (int x = 0; x < 9; x++) {
       for (int y = 0; y < 9; y++) {
-        putOnMap(BRMatrix[y][x], x, y);
+        putOnMap(BIG_RIVER_MATRIX[y][x], x, y);
       }
     }
   }
 
-  private void SRivPlop() {
+  private void plopSmallRiver() {
     for (int x = 0; x < 6; x++) {
       for (int y = 0; y < 6; y++) {
-        putOnMap(SRMatrix[y][x], x, y);
+        putOnMap(SMALL_RIVER_MATRIX[y][x], x, y);
       }
     }
   }
@@ -331,7 +331,7 @@ public final class MapGenerator {
             }
           }
 
-          char temp = REdTab[bitindex & 15];
+          char temp = RIVER_EDGE_TABLE[bitindex & 15];
           if (temp != RIVER && random.nextInt(2) != 0) temp++;
           map[mapY][mapX] = temp;
         }
@@ -392,7 +392,7 @@ public final class MapGenerator {
               bitindex |= 1;
             }
           }
-          char temp = TEdTab[bitindex & 15];
+          char temp = TREE_EDGE_TABLE[bitindex & 15];
           if (temp != 0) {
             if (temp != WOODS) {
               if ((mapX + mapY & 1) != 0) {

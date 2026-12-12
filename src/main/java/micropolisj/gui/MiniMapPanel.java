@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.strings;
+import static micropolisj.gui.MainWindow.STRINGS;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -80,7 +80,7 @@ final class MiniMapPanel extends JPanel {
   }
 
   private JMenu menu(String key, MapState... states) {
-    JMenu menu = new JMenu(strings.getString(key));
+    JMenu menu = new JMenu(STRINGS.getString(key));
     MenuKeys.apply(menu, key);
     for (MapState state : states) {
       menu.add(item(key + "." + state.name(), state));
@@ -89,7 +89,7 @@ final class MiniMapPanel extends JPanel {
   }
 
   private JMenuItem item(String key, MapState state) {
-    JMenuItem item = new JRadioButtonMenuItem(strings.getString(key));
+    JMenuItem item = new JRadioButtonMenuItem(STRINGS.getString(key));
     MenuKeys.apply(item, key);
     item.addActionListener(evt -> select(state));
     items.put(state, item);
@@ -99,7 +99,7 @@ final class MiniMapPanel extends JPanel {
   private void showLegend(MapState state) {
     String key = "legend_image." + state.name();
     URL image =
-        strings.containsKey(key) ? MiniMapPanel.class.getResource(strings.getString(key)) : null;
+        STRINGS.containsKey(key) ? MiniMapPanel.class.getResource(STRINGS.getString(key)) : null;
     legend.setIcon(image == null ? null : new ImageIcon(image));
   }
 }

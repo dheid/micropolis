@@ -22,12 +22,12 @@ final class CityFileNames {
         .map(name ->
             name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name)
         .map(name ->
-            MessageFormat.format(MainWindow.strings.getString("main.caption_named_city"), name))
-        .orElseGet(() -> MainWindow.strings.getString("main.caption_unnamed_city"));
+            MessageFormat.format(MainWindow.STRINGS.getString("main.caption_named_city"), name))
+        .orElseGet(() -> MainWindow.STRINGS.getString("main.caption_unnamed_city"));
   }
 
   /** A message of the bundles about a file, which is named without its folder. */
   static String message(String key, File file) {
-    return MessageFormat.format(MainWindow.strings.getString(key), file.getName());
+    return MessageFormat.format(MainWindow.STRINGS.getString(key), file.getName());
   }
 }

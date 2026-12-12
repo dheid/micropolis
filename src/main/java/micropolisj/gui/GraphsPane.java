@@ -40,7 +40,7 @@ import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
 public final class GraphsPane extends JPanel implements CityListener {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private static final int LEFT_MARGIN = 4;
   private static final int RIGHT_MARGIN = 4;
   private static final int TOP_MARGIN = 2;
@@ -59,7 +59,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     this.engine = engine;
     engine.addListener(this);
 
-    JButton dismissBtn = new JButton(strings.getString("dismiss_graph"));
+    JButton dismissBtn = new JButton(STRINGS.getString("dismiss_graph"));
     dismissBtn.addActionListener(evt -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
@@ -74,13 +74,13 @@ public final class GraphsPane extends JPanel implements CityListener {
     c.gridwidth = 2;
     c.fill = GridBagConstraints.BOTH;
     c.insets = new Insets(1, 1, 1, 1);
-    tenYearsBtn = new JToggleButton(strings.getString("ten_years"));
+    tenYearsBtn = new JToggleButton(STRINGS.getString("ten_years"));
     tenYearsBtn.setMargin(new Insets(0, 0, 0, 0));
     tenYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.TEN_YEARS));
     toolsPane.add(tenYearsBtn, c);
 
     c.gridy++;
-    onetwentyYearsBtn = new JToggleButton(strings.getString("onetwenty_years"));
+    onetwentyYearsBtn = new JToggleButton(STRINGS.getString("onetwenty_years"));
     onetwentyYearsBtn.setMargin(new Insets(0, 0, 0, 0));
     onetwentyYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.ONETWENTY_YEARS));
     toolsPane.add(onetwentyYearsBtn, c);
@@ -147,8 +147,8 @@ public final class GraphsPane extends JPanel implements CityListener {
   }
 
   private JToggleButton makeDataBtn(GraphData graph) {
-    String icon1name = strings.getString("graph_button." + graph.name());
-    String icon2name = strings.getString("graph_button." + graph.name() + ".selected");
+    String icon1name = STRINGS.getString("graph_button." + graph.name());
+    String icon2name = STRINGS.getString("graph_button." + graph.name() + ".selected");
 
     Icon icon1 = new ImageIcon(getClass().getResource("/" + icon1name));
     Icon icon2 = new ImageIcon(getClass().getResource("/" + icon2name));
@@ -208,7 +208,7 @@ public final class GraphsPane extends JPanel implements CityListener {
       // determine length of longest label
       int maxLabelWidth = 0;
       for (GraphData gd : GraphData.values()) {
-        String labelStr = strings.getString("graph_label." + gd.name());
+        String labelStr = STRINGS.getString("graph_label." + gd.name());
         int adv = fm.stringWidth(labelStr);
         if (adv > maxLabelWidth) {
           maxLabelWidth = adv;
@@ -292,8 +292,8 @@ public final class GraphsPane extends JPanel implements CityListener {
       int lbottom = bottomEdge;
       for (int i = 0; i < curveCount; i++) {
         GraphData gd = curves[i].graph();
-        String labelStr = strings.getString("graph_label." + gd.name());
-        String colStr = strings.getString("graph_color." + gd.name());
+        String labelStr = STRINGS.getString("graph_label." + gd.name());
+        String colStr = STRINGS.getString("graph_color." + gd.name());
         Color col = parseColor(colStr);
         Path2D.Double path = curves[i].path();
 

@@ -38,7 +38,7 @@ final class StatusPanel extends JPanel {
     constraints.weightx = 1.0;
     constraints.weighty = 1.0;
     constraints.anchor = GridBagConstraints.LINE_START;
-    add(new JLabel(MainWindow.strings.getString(labelKey)), constraints);
+    add(new JLabel(MainWindow.STRINGS.getString(labelKey)), constraints);
 
     constraints.gridx = 1;
     constraints.weightx = 0.0;

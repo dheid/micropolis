@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 public class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   static final int SHAKE_STEPS = 40;
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private static final int DEFAULT_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
   private final ZoneBlinker blinker;
@@ -243,13 +243,13 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
         new ToolCursor(
             newRect,
             parseColor(
-                strings.containsKey("tool." + tool.name() + ".border")
-                    ? strings.getString("tool." + tool.name() + ".border")
-                    : strings.getString("tool.*.border")),
+                STRINGS.containsKey("tool." + tool.name() + ".border")
+                    ? STRINGS.getString("tool." + tool.name() + ".border")
+                    : STRINGS.getString("tool.*.border")),
             parseColor(
-                strings.containsKey("tool." + tool.name() + ".bgcolor")
-                    ? strings.getString("tool." + tool.name() + ".bgcolor")
-                    : strings.getString("tool.*.bgcolor")));
+                STRINGS.containsKey("tool." + tool.name() + ".bgcolor")
+                    ? STRINGS.getString("tool." + tool.name() + ".bgcolor")
+                    : STRINGS.getString("tool.*.bgcolor")));
     setToolCursor(tp);
   }
 

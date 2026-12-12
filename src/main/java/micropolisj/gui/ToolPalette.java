@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.strings;
+import static micropolisj.gui.MainWindow.STRINGS;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -40,7 +40,7 @@ final class ToolPalette extends JToolBar {
   private final transient Consumer<MicropolisTool> onSelect;
 
   ToolPalette(Consumer<MicropolisTool> onSelect) {
-    super(strings.getString("main.tools_caption"), SwingConstants.VERTICAL);
+    super(STRINGS.getString("main.tools_caption"), SwingConstants.VERTICAL);
     this.onSelect = onSelect;
     setFloatable(false);
     setRollover(false);
@@ -104,6 +104,6 @@ final class ToolPalette extends JToolBar {
   }
 
   private static String text(String key, String fallback) {
-    return strings.containsKey(key) ? strings.getString(key) : fallback;
+    return STRINGS.containsKey(key) ? STRINGS.getString(key) : fallback;
   }
 }

@@ -13,11 +13,11 @@ import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FOUNTAIN;
 import static micropolisj.engine.TileConstants.INDCLR;
 import static micropolisj.engine.TileConstants.LOMASK;
+import static micropolisj.engine.TileConstants.RAIL_TABLE;
 import static micropolisj.engine.TileConstants.RESCLR;
-import static micropolisj.engine.TileConstants.RailTable;
-import static micropolisj.engine.TileConstants.RoadTable;
+import static micropolisj.engine.TileConstants.ROAD_TABLE;
+import static micropolisj.engine.TileConstants.WIRE_TABLE;
 import static micropolisj.engine.TileConstants.WOODS2;
-import static micropolisj.engine.TileConstants.WireTable;
 import static micropolisj.engine.TileConstants.canAutoBulldozeZ;
 import static micropolisj.engine.TileConstants.isRailDynamic;
 import static micropolisj.engine.TileConstants.isRoadDynamic;
@@ -95,7 +95,7 @@ public class ToolStroke {
         adjTile |= 8;
       }
 
-      eff.setTile(0, 0, RoadTable[adjTile]);
+      eff.setTile(0, 0, ROAD_TABLE[adjTile]);
     } // endif on a road tile
     else if (isRailDynamic(tile)) {
       // cleanup Rail
@@ -121,7 +121,7 @@ public class ToolStroke {
         adjTile |= 8;
       }
 
-      eff.setTile(0, 0, RailTable[adjTile]);
+      eff.setTile(0, 0, RAIL_TABLE[adjTile]);
     } // end if on a rail tile
     else if (isWireDynamic(tile)) {
       // Cleanup Wire
@@ -147,7 +147,7 @@ public class ToolStroke {
         adjTile |= 8;
       }
 
-      eff.setTile(0, 0, WireTable[adjTile]);
+      eff.setTile(0, 0, WIRE_TABLE[adjTile]);
     } // end if on a rail tile
   }
 
