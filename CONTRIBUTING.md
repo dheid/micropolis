@@ -58,6 +58,10 @@ Good to know:
 
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
+- **Static analysis fails the build**: Error Prone (with NullAway) runs inside `javac`, SpotBugs runs in `verify`.
+  Fix new findings. Only packages annotated `@NullMarked` (JSpecify, `package-info.java`) are null-checked; extend that
+  incrementally. Known SpotBugs findings are listed in `spotbugs-baseline.xml`: remove entries when you fix them, never
+  add new ones. Error Prone needs the `--add-exports` flags in `.mvn/jvm.config`; keep that file.
   CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
 - Coverage report after `verify`: `target/site/jacoco/index.html`.
 

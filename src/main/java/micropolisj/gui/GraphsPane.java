@@ -281,7 +281,7 @@ public class GraphsPane extends JPanel implements CityListener {
           (a, b) -> {
             double y0 = paths.get(a).getCurrentPoint().getY();
             double y1 = paths.get(b).getCurrentPoint().getY();
-            return -Double.compare(y0, y1);
+            return Double.compare(y1, y0);
           });
 
       int lbottom = bottomEdge;

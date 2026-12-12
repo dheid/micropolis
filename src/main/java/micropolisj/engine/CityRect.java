@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import java.util.Objects;
+
 /**
  * Specifies a rectangular area in the city's coordinate space. This class is functionally
  * equivalent to Java AWT's Rectangle class, but is portable to Java editions that do not contain
@@ -39,6 +41,11 @@ public class CityRect {
     } else {
       return false;
     }
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(x, y, width, height);
   }
 
   @Override
