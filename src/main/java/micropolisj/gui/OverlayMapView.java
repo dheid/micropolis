@@ -11,7 +11,6 @@ package micropolisj.gui;
 import static micropolisj.engine.TileConstants.CLEAR;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.LOMASK;
-import static micropolisj.engine.TileConstants.PWRBIT;
 import static micropolisj.engine.TileConstants.isCommercialZone;
 import static micropolisj.engine.TileConstants.isConductive;
 import static micropolisj.engine.TileConstants.isConstructed;
@@ -59,9 +58,10 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   private static final Color VAL_VERYPLUS = new Color(0x00e600);
   private static final Color VAL_MINUS = new Color(0xff7f00);
   private static final Color VAL_VERYMINUS = new Color(0xffff00);
-  private static final int UNPOWERED = 0x6666e6; // lightblue
-  private static final int POWERED = 0xff0000; // red
-  private static final int CONDUCTIVE = 0xbfbfbf; // lightgray
+  // written straight into ARGB images, so the alpha byte makes them visible
+  private static final int UNPOWERED = 0xff6666e6; // lightblue
+  private static final int POWERED = 0xffff0000; // red
+  private static final int CONDUCTIVE = 0xffbfbfbf; // lightgray
   private final TileImages tileImages;
   private final ArrayList<ConnectedView> views = new ArrayList<>();
   private Micropolis engine;
@@ -140,14 +140,14 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     }
   }
 
-  private static int checkPower(BufferedImage img, int x, int y, int rawTile) {
+  private int checkPower(BufferedImage img, int x, int y, int rawTile) {
     int pix;
 
     if ((rawTile & LOMASK) <= 63) {
       return rawTile & LOMASK;
     } else if (isZoneCenter(rawTile)) {
       // zone
-      pix = (rawTile & PWRBIT) == 0 ? UNPOWERED : POWERED;
+      pix = engine.isTilePowered(x, y) ? POWERED : UNPOWERED;
     } else if (isConductive(rawTile)) {
       pix = CONDUCTIVE;
     } else {
