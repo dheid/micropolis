@@ -133,7 +133,7 @@ public class CityEval {
     problemVotes = voteProblems(problemTable);
 
     CityProblem[] probOrder = CityProblem.values();
-    Arrays.sort(probOrder, (a, b) -> -problemVotes.get(a).compareTo(problemVotes.get(b)));
+    Arrays.sort(probOrder, (a, b) -> problemVotes.get(b).compareTo(problemVotes.get(a)));
 
     int c = 0;
     while (c < probOrder.length && problemVotes.get(probOrder[c]) != 0 && c < 4) c++;
