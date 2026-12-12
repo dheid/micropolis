@@ -25,6 +25,14 @@ class ToolControllerTest implements ToolController.Effects {
   private final List<String> events = new ArrayList<>();
   private final ToolController tools = new ToolController(map, () -> city, this);
 
+  private boolean demolitionConfirmed;
+
+  @Override
+  public boolean confirmDemolition() {
+    events.add("demolish?");
+    return demolitionConfirmed;
+  }
+
   @Override
   public void queried(int x, int y) {
     events.add(QUERIED);
@@ -133,5 +141,27 @@ class ToolControllerTest implements ToolController.Effects {
     tools.drag(mouse(MouseEvent.MOUSE_DRAGGED, MouseEvent.BUTTON1, 11));
 
     assertThat(events).containsExactly(QUERIED, QUERIED);
+  }
+
+  private void bulldozePowerPlant() {
+    flatLand();
+    MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
+    tools.select(MicropolisTool.BULLDOZER);
+    click(MouseEvent.BUTTON1);
+  }
+
+  @Test
+  void keepsALargeBuildingWhenThePlayerDeclines() {
+    bulldozePowerPlant();
+
+    assertThat(events).containsExactly("demolish?");
+  }
+
+  @Test
+  void bulldozesALargeBuildingOnceThePlayerConfirms() {
+    demolitionConfirmed = true;
+    bulldozePowerPlant();
+
+    assertThat(events).containsExactly("demolish?", "BULLDOZE", "built");
   }
 }

@@ -68,6 +68,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final EvaluationPane evaluationPane;
   private final GraphsPane graphsPane;
   private final SwingUserPrompts prompts = new SwingUserPrompts(this);
+  private final SwingDestructionPrompts destructionPrompts = new SwingDestructionPrompts(this);
   private final SimulationLoop simulation;
   private final CitySounds sounds;
   private final ToolController tools;
@@ -121,7 +122,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     zoom = new ZoomController(drawingArea, drawingAreaScroll, settings);
     actions =
         new GameActions(
-            () -> engine, changes, simulation, settings, messagesPane::appendCityMessage);
+            () -> engine,
+            changes,
+            simulation,
+            settings,
+            messagesPane::appendCityMessage,
+            destructionPrompts);
     preferences =
         new SettingsActions(() -> engine, settings, drawingArea, zoom, this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
@@ -429,6 +435,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
     private ToolEffects(UnsavedChanges changes) {
       this.changes = changes;
+    }
+
+    @Override
+    public boolean confirmDemolition() {
+      return simulation.askPaused(destructionPrompts::confirmDemolition);
     }
 
     @Override

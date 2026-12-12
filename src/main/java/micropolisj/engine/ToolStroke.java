@@ -163,6 +163,11 @@ public class ToolStroke {
     return eff.getPreview();
   }
 
+  /** Whether applying this stroke removes a building too large to lose by a single click. */
+  public boolean demolishesLargeBuilding() {
+    return false;
+  }
+
   public ToolResult apply() {
     ToolEffect eff = new ToolEffect(city);
     applyArea(eff);

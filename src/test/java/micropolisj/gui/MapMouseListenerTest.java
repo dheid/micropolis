@@ -32,6 +32,11 @@ class MapMouseListenerTest {
 
   private static final class SilentEffects implements ToolController.Effects {
     @Override
+    public boolean confirmDemolition() {
+      return true;
+    }
+
+    @Override
     public void queried(int x, int y) {
       // nothing to do
     }

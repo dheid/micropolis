@@ -32,6 +32,9 @@ final class ToolController {
   interface Effects {
     void queried(int x, int y);
 
+    /** Whether the player wants to bulldoze a large building. */
+    boolean confirmDemolition();
+
     void built();
 
     void message(MicropolisMessage message);
@@ -126,10 +129,11 @@ final class ToolController {
 
   void release(MouseEvent event) {
     if (stroke != null) {
+      // the stroke stays current while the player is asked, so that work waiting for it waits on
+      if (!stroke.demolishesLargeBuilding() || effects.confirmDemolition()) {
+        report(stroke.apply(), stroke.getLocation());
+      }
       map.setToolPreview(null);
-      CityLocation location = stroke.getLocation();
-      ToolResult result = stroke.apply();
-      report(result, location);
       stroke = null;
     }
     hover(event);

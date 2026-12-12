@@ -7,6 +7,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Speed;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class GameActionsTest {
   private final GameFixture game = new GameFixture();
 
@@ -48,6 +49,7 @@ class GameActionsTest {
 
   @Test
   void aMeltdownWithoutNuclearPlantIsExplained() {
+    game.destruction.disasterConfirmed = true;
     game.actions.invoke(Disaster.MELTDOWN);
 
     assertThat(game.messages).containsExactly(MicropolisMessage.NO_NUCLEAR_PLANTS);
@@ -72,5 +74,34 @@ class GameActionsTest {
     game.preferences.apply(game.preferences.currentOptions().withDifficultyAndZoom(0, 32));
 
     assertThat(game.map.getTileWidth()).isEqualTo(32);
+  }
+
+  @Test
+  void asksBeforeADisasterStarts() {
+    game.actions.invoke(Disaster.FIRE);
+
+    assertThat(game.destruction.shown).containsExactly("FIRE?");
+  }
+
+  @Test
+  void aDeclinedDisasterChangesNothing() {
+    game.actions.invoke(Disaster.MELTDOWN);
+
+    assertThat(game.messages).isEmpty();
+  }
+
+  @Test
+  void aDeclinedDisasterNeedsNoSaving() {
+    game.actions.invoke(Disaster.FIRE);
+
+    assertThat(game.changes.needsSaving()).isFalse();
+  }
+
+  @Test
+  void theSimulationContinuesAfterTheQuestion() {
+    game.simulation.start();
+    game.actions.invoke(Disaster.FIRE);
+
+    assertThat(game.simulation.isRunning()).isTrue();
   }
 }
