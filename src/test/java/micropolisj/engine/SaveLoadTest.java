@@ -1,6 +1,7 @@
 package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.File;
@@ -11,6 +12,8 @@ import java.util.Arrays;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SaveLoadTest {
 
@@ -56,7 +59,34 @@ class SaveLoadTest {
     Files.write(file, new byte[100]);
 
     assertThatThrownBy(() -> new Micropolis(new Random(1)).load(file.toFile()))
-        .isInstanceOf(IOException.class);
+        .isInstanceOf(CityFileFormatException.class);
+  }
+
+  private File savedTownPaddedTo(int size) throws IOException {
+    File file = dir.resolve("padded.cty").toFile();
+    TestTown.town(5).save(file);
+    byte[] city = Files.readAllBytes(file.toPath());
+    byte[] padded = new byte[size];
+    System.arraycopy(city, 0, padded, size >= 27248 ? 128 : 0, city.length);
+    Files.write(file.toPath(), padded);
+    return file;
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {27_121, 27_265, 99_120})
+  void fileOfAForeignSizeIsRejected(int size) throws IOException {
+    File file = savedTownPaddedTo(size);
+
+    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(file))
+        .isInstanceOf(CityFileFormatException.class);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {27_248, 27_264})
+  void classicFileWithHeaderAndPaddingLoads(int size) throws IOException {
+    File file = savedTownPaddedTo(size);
+
+    assertThatCode(() -> new Micropolis(new Random(1)).load(file)).doesNotThrowAnyException();
   }
 
   @Test

@@ -14,6 +14,7 @@ class FakePrompts implements UserPrompts {
   boolean shutdownConfirmed;
   boolean replaceConfirmed;
   final List<String> shown = new ArrayList<>();
+  final List<String> errors = new ArrayList<>();
 
   @Override
   public SaveChoice askSaveChanges() {
@@ -38,8 +39,9 @@ class FakePrompts implements UserPrompts {
   }
 
   @Override
-  public void showError(Exception error) {
+  public void showError(String message) {
     shown.add("error");
+    errors.add(message);
   }
 
   @Override

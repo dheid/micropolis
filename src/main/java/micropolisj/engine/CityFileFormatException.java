@@ -1,0 +1,16 @@
+package micropolisj.engine;
+
+import java.io.IOException;
+
+/** The file can be read, but it is not a city: it is damaged or something else. */
+public final class CityFileFormatException extends IOException {
+  private static final long serialVersionUID = 1L;
+
+  CityFileFormatException(String message) {
+    super(message);
+  }
+
+  CityFileFormatException(String message, Throwable cause) {
+    super(message, cause);
+  }
+}
