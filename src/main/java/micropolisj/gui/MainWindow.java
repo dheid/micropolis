@@ -91,6 +91,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private static final ImageIcon appIcon;
   private static final String PRODUCT_NAME = strings.getString("PRODUCT");
   private static final String SOUNDS_PREF = "enable_sounds";
+  private static final String INTERPOLATION_PREF = "interpolation_mode";
 
   static {
     appIcon = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
@@ -124,6 +125,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private JMenuItem autoBulldozeMenuItem;
   private JMenuItem disastersMenuItem;
   private JMenuItem soundsMenuItem;
+  private JMenuItem smoothScalingMenuItem;
   private Map<Speed, JMenuItem> priorityMenuItems;
   private Map<Integer, JMenuItem> difficultyMenuItems;
   // used when a tool is being pressed
@@ -282,6 +284,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
     doSounds = prefs.getBoolean(SOUNDS_PREF, true);
+    drawingArea.setInterpolationMode(readInterpolationMode(prefs));
 
     // start things up
     mapView.setEngine(engine);
@@ -511,6 +514,11 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     soundsMenuItem.addActionListener(wrapActionListener(ev -> onSoundClicked()));
     optionsMenu.add(soundsMenuItem);
 
+    smoothScalingMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.smooth_scaling"));
+    setupKeys(smoothScalingMenuItem, "menu.options.smooth_scaling");
+    smoothScalingMenuItem.addActionListener(wrapActionListener(ev -> onSmoothScalingClicked()));
+    optionsMenu.add(smoothScalingMenuItem);
+
     menuItem = new JMenuItem(strings.getString("menu.options.zoom_in"));
     setupKeys(menuItem, "menu.options.zoom_in");
     menuItem.addActionListener(wrapActionListener(ev -> doZoom(1)));
@@ -643,6 +651,26 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
     prefs.putBoolean(SOUNDS_PREF, doSounds);
     reloadOptions();
+  }
+
+  private void onSmoothScalingClicked() {
+    InterpolationMode mode =
+        smoothScalingMenuItem.isSelected()
+            ? InterpolationMode.BILINEAR
+            : InterpolationMode.NEAREST_NEIGHBOR;
+    Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
+    prefs.put(INTERPOLATION_PREF, mode.name());
+    drawingArea.setInterpolationMode(mode);
+    reloadOptions();
+  }
+
+  static InterpolationMode readInterpolationMode(Preferences prefs) {
+    try {
+      return InterpolationMode.valueOf(
+          prefs.get(INTERPOLATION_PREF, InterpolationMode.BILINEAR.name()));
+    } catch (IllegalArgumentException e) {
+      return InterpolationMode.BILINEAR;
+    }
   }
 
   void makeClean() {
@@ -900,13 +928,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void doZoom(int dir, Point mousePt) {
     int oldZoom = drawingArea.getTileWidth();
-    int newZoom = dir < 0 ? oldZoom / 2 : oldZoom * 2;
-    if (newZoom < 8) {
-      newZoom = 8;
-    }
-    if (newZoom > 32) {
-      newZoom = 32;
-    }
+    int newZoom = MicropolisDrawingArea.nextZoomSize(oldZoom, dir);
 
     if (oldZoom != newZoom) {
       // preserve effective mouse position in viewport when changing zoom level
@@ -1132,6 +1154,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     autoBulldozeMenuItem.setSelected(engine.isAutoBulldoze());
     disastersMenuItem.setSelected(!engine.isNoDisasters());
     soundsMenuItem.setSelected(doSounds);
+    smoothScalingMenuItem.setSelected(
+        drawingArea.getInterpolationMode() == InterpolationMode.BILINEAR);
     for (Map.Entry<Speed, JMenuItem> entry : priorityMenuItems.entrySet()) {
       entry.getValue().setSelected(engine.getSimSpeed() == entry.getKey());
     }
