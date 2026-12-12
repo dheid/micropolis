@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Random;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.TileConstants;
 import org.junit.jupiter.api.Test;
@@ -13,14 +14,14 @@ class MicropolisDrawingAreaTest {
 
   @Test
   void defaultsToBilinearInterpolation() {
-    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis());
+    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis(new Random(1)));
 
     assertThat(drawingArea.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
   }
 
   @Test
   void switchingToNearestNeighbourUpdatesMode() {
-    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis());
+    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis(new Random(1)));
     drawingArea.setInterpolationMode(InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(drawingArea.getInterpolationMode()).isEqualTo(InterpolationMode.NEAREST_NEIGHBOR);
@@ -28,7 +29,7 @@ class MicropolisDrawingAreaTest {
 
   @Test
   void rejectsNullInterpolationMode() {
-    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis());
+    MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis(new Random(1)));
 
     assertThatThrownBy(() -> drawingArea.setInterpolationMode(null))
         .isInstanceOf(NullPointerException.class);
@@ -37,7 +38,7 @@ class MicropolisDrawingAreaTest {
   private static final char RESIDENTIAL_CENTER = 244;
 
   private static Micropolis cityWith(char tile) {
-    Micropolis city = new Micropolis();
+    Micropolis city = new Micropolis(new Random(1));
     city.setTile(1, 1, tile);
     return city;
   }

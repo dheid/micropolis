@@ -8,8 +8,6 @@
 
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.formatFunds;
-
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -293,7 +291,7 @@ public class EvaluationPane extends JPanel implements CityListener {
     NumberFormat nf = NumberFormat.getInstance();
     popLbl.setText(nf.format(engine.getEvaluation().getCityPop()));
     deltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityPop()));
-    assessLbl.setText(formatFunds(engine.getEvaluation().getCityAssValue()));
+    assessLbl.setText(GameFormats.funds(engine.getEvaluation().getCityAssValue()));
     cityClassLbl.setText(getCityClassName(engine.getEvaluation().getCityClass()));
     gameLevelLbl.setText(getGameLevelName(engine.getGameLevel()));
     scoreLbl.setText(nf.format(engine.getEvaluation().getCityScore()));

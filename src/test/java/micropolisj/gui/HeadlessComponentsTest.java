@@ -11,16 +11,10 @@ import javax.swing.JComponent;
 import micropolisj.engine.MapState;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisTool;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** Renders the Swing components into images; needs no display. */
 class HeadlessComponentsTest {
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(7));
