@@ -819,6 +819,8 @@ once they turn into a general rule; delete them once fixed.
   logic in plain or `JPanel`/`JComponent` classes and let the window only wire them; Surefire runs every test with
   `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates are 90 %
   overall and 96 % for the engine (`pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
+- 2026-12-12 – Releases stay drafts until the `sign` job of `package.yml` has attached signatures and publishes them,
+  because immutable releases accept no later uploads – attach new release files before that job.
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
