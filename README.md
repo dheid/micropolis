@@ -37,6 +37,14 @@ The first start opens a maximized window; afterwards the game remembers the size
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
 **Options → Smooth scaling** for the blocky pixel-art look.
 
+## ♿ Accessibility
+
+Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters and sound, zoom the
+map and reach the menus by keyboard. Not there yet: building with the keyboard alone, screen reader support,
+color-blind palettes, text scaling and custom keys. Our targets are in the
+[UI and accessibility guidelines](docs/UI_GUIDELINES.md). Is something keeping you from playing?
+[Tell us](https://github.com/dheid/micropolis/issues/new/choose).
+
 ## 🐛 Something wrong with your city?
 
 Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the

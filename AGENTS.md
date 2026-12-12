@@ -72,10 +72,13 @@ Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows
 ./mvnw -B test -Dtest=CityBudgetTest    # single test class (add #method for a single test)
 ./mvnw -B spotless:apply                # format everything
 ./mvnw -B spotless:check                # verify formatting without changing files
+./mvnw -B -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage  # PIT mutation tests of the engine (slow)
 java -jar target/micropolis-*.jar    # run the game (after package)
 ```
 
 Coverage report (after `verify`): `target/site/jacoco/index.html`.
+Mutation report: `target/pit-reports/index.html`; `.github/workflows/mutation.yml` runs it weekly and enforces
+`pitest.mutation.threshold` (`pom.xml`).
 
 Notes:
 
@@ -124,6 +127,8 @@ A change is done only when **all** of the following hold:
 11. Every declaration has the smallest possible access level and none was widened for a test; no
     `@VisibleForTesting` (section 5.3). Logic that is hard to test was extracted into its own class.
 12. The diff passes your own review against the Clean Code principles (section 5.6).
+13. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
+    was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
 
 ---
 
@@ -380,6 +385,42 @@ documented in a comment.
 - Messages to the player are short, actionable and localized (`MessageFormat` for parameters,
   proper plural handling via `ChoiceFormat` where needed).
 
+### 6.4 Accessibility
+
+Required for every new or changed piece of UI, so that more people can play; thresholds, background and sources
+(Xbox, Game Accessibility Guidelines, AbleGamers APX) are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
+Existing gaps are roadmap items (section 9), not a reason to add new ones.
+
+- **Text**: body height ≥ 18 px at 1080p, scalable to 200 %; no text in images; layouts grow with longer
+  translations.
+- **Contrast**: text ≥ 4.5:1, large text and inactive elements ≥ 3:1, meaningful icons and lines ≥ 3:1. Test
+  color constants for contrast in unit tests.
+- **Color and sound** are never the only channel: add a label, shape or pattern, and show every audible warning.
+- **Input**: everything works with keyboard only and mouse only, without held or simultaneous keys where
+  avoidable; new shortcuts are defined in the bundles like existing ones, never hard-coded.
+- **Focus** is visible, moves into opened dialogs and returns afterwards; Esc closes every dialog.
+- **Screen readers**: every control, icon-only buttons included, has a localized accessible name.
+- **Motion**: no more than 3 flashes per second; new blinking, shaking or moving effects can be switched off.
+- **Time**: nothing the player must read or act on disappears on a timer without a way to read it again.
+- **Settings** are persisted; assistance never locks a player out of content.
+
+### 6.5 Interface design and player experience
+
+- **Place information by the four-level model** (Fagerholt & Lorentzon): the state of one place belongs on the map
+  (diegetic or spatial), city-wide numbers in panels (non-diegetic), meta screen effects only as an optional extra.
+- **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
+  consistency, minimum workload, error prevention and recovery, flexibility.
+- **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
+  interruptions, pressure or forced effects.
+- **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
+  artwork or layouts, because it is third-party work (section 8).
+
+### 6.6 Stores and platforms
+
+No store release is decided. Do not add store SDKs, telemetry or platform-specific code without the maintainer's
+decision. Keep the door open: no assumption of a minimum window larger than 1280 × 800, no self-updater, clean
+uninstall. The Steam Deck and Microsoft Store points are listed in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
+
 ---
 
 ## 7. Performance
@@ -529,8 +570,12 @@ they land, and add new ideas with a short rationale.
 **Accessibility, i18n and presentation**
 
 - [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
-- [ ] Color-blind-friendly overlay palettes.
+- [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [ ] HiDPI-crisp rendering and UI scaling setting.
+- [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
+- [ ] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
+- [ ] Rebindable keys.
+- [ ] Message history, so that news ticker messages can be read again.
 - [ ] More translations; a test that verifies all bundles contain the same keys.
 
 ---
