@@ -65,9 +65,10 @@ jobs:
         shell: bash
         run: ./mvnw -B -ntp verify
       - name: Build and test
+        # PMD and SpotBugs analyze the same code on every system, so they only run on Linux.
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
+        run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash

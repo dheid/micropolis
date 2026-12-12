@@ -83,9 +83,10 @@ Notes:
   `pom.xml` and Markdown files. Never fight the formatter; commit its output. Do not hand-format
   around it and do not disable it.
 - Static analysis runs in every build: Error Prone + NullAway inside `javac` (flags in `.mvn/jvm.config` and the
-  compiler plugin), SpotBugs in `verify` with the baseline `spotbugs-baseline.xml`. NullAway only checks `@NullMarked`
+  compiler plugin), SpotBugs and PMD (`pmd-ruleset.xml`) in `verify` with the baselines `spotbugs-baseline.xml` and
+  `pmd-baseline.properties`. NullAway only checks `@NullMarked`
   packages (JSpecify); new packages should be `@NullMarked`, and `micropolisj.engine`/`gui` are still to be migrated.
-  Never add entries to the baseline; remove them when fixing.
+  Never add entries to a baseline; remove them when fixing.
 - Every plugin needs an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
 - Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
   files you did not intend to change, revert those hunks (or commit them separately as

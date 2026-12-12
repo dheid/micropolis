@@ -1,7 +1,7 @@
 # Own code, JDK or library?
 
 The rule is in [AGENTS.md section 5.7](../AGENTS.md). This file records the decision for every candidate from
-[issue #154](https://github.com/dheid/micropolis/issues/154), so that nobody has to evaluate them again without a new
+[issue #154](https://github.com/dheid/micropolis/issues/154) and later ones, so that nobody has to evaluate them again without a new
 reason.
 
 |                Candidate                 |        Decision         |                                                               Reason                                                               |
@@ -18,4 +18,6 @@ reason.
 | `CityDimension`, `BuildingInfo`          | records                 | Plain immutable values.                                                                                                            |
 | `CityLocation`, `CityRect`               | keep classes            | They are mutated by the simulation and the tools.                                                                                  |
 | Drag-to-scroll limits (`OverlayMapView`) | keep `Math.max/min`     | The upper limit can be below zero, where `Math.clamp` throws.                                                                      |
+| Static analysis: PMD (#133)              | add                     | Finds design, complexity, unused code and test smells that Error Prone, SpotBugs and Spotless do not report.                       |
+| Static analysis: Checkstyle (#133)       | do not add              | Its strength is style, which google-java-format already enforces; PMD covers the useful rest.                                      |
 
