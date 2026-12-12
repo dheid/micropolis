@@ -3,14 +3,17 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolResult;
 
 /** Builds small, reproducible cities for tests. */
-final class TestTown {
+public final class TestTown {
 
   private TestTown() {}
 
   /** An empty, flat city (all dirt) with plenty of money and a seeded random generator. */
-  static Micropolis flatCity(long seed) {
+  public static Micropolis flatCity(long seed) {
     Micropolis city = new Micropolis(new Random(seed));
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
@@ -21,16 +24,16 @@ final class TestTown {
     return city;
   }
 
-  static ToolResult build(Micropolis city, MicropolisTool tool, int x, int y) {
+  public static ToolResult build(Micropolis city, MicropolisTool tool, int x, int y) {
     return tool.beginStroke(city, x, y).apply();
   }
 
-  static void buildOk(Micropolis city, MicropolisTool tool, int x, int y) {
+  public static void buildOk(Micropolis city, MicropolisTool tool, int x, int y) {
     assertThat(build(city, tool, x, y)).as("%s at %d,%d", tool, x, y).isEqualTo(ToolResult.SUCCESS);
   }
 
   /** A powered town: coal plant, wire, road and nine zones (R, C, I alternating). */
-  static Micropolis town(long seed) {
+  public static Micropolis town(long seed) {
     Micropolis city = flatCity(seed);
     buildOk(city, MicropolisTool.POWERPLANT, 20, 24);
     for (int x = 23; x < 60; x++) {
@@ -48,13 +51,13 @@ final class TestTown {
     return city;
   }
 
-  static void tick(Micropolis city, int ticks) {
+  public static void tick(Micropolis city, int ticks) {
     for (int i = 0; i < ticks; i++) {
       city.animate();
     }
   }
 
-  static int countTiles(Micropolis city, int fromTile, int toTile) {
+  public static int countTiles(Micropolis city, int fromTile, int toTile) {
     int n = 0;
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {

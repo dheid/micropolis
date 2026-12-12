@@ -27,6 +27,40 @@ public final class GamePackages {
   /** One slice per top-level package of the game, for the cycle check. */
   public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
 
+  /** Loading and saving city files: the save format, its validation and atomic writing. */
+  public static final String SAVE_FORMAT = "micropolisj.engine.persistence..";
+
+  /** One slice per subpackage of the simulation; the city itself in the parent is in none. */
+  public static final String SIMULATION_SLICES = "micropolisj.engine.(*)..";
+
+  /** One slice per subpackage of the front end; the window and its controllers are in none. */
+  public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
+
+  /**
+   * What a city is made of and remembers: map, money, statistics, messages, settings and its save
+   * file. These packages describe the city without running it.
+   */
+  public static final List<String> CITY_MODEL =
+      List.of(
+          "micropolisj.engine.map..",
+          "micropolisj.engine.economy..",
+          "micropolisj.engine.statistics..",
+          "micropolisj.engine.event..",
+          "micropolisj.engine.setting..",
+          SAVE_FORMAT);
+
+  /**
+   * The city and what acts on it: the city with its tile behaviors, sprites and disasters in the
+   * parent package, tools, evaluation and the map generator. They call the city and the city calls
+   * them.
+   */
+  public static final List<String> GAMEPLAY =
+      List.of(
+          "micropolisj.engine",
+          "micropolisj.engine.tool..",
+          "micropolisj.engine.evaluation..",
+          "micropolisj.engine.generation..");
+
   /**
    * Toolkits for windows, graphics, input and sound, the ones in use and the common ones for Java
    * games, so that none of them slips into the simulation.

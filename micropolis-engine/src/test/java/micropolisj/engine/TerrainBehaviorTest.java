@@ -1,17 +1,18 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.FIRE;
-import static micropolisj.engine.TileConstants.FLOOD;
-import static micropolisj.engine.TileConstants.HBRIDGE;
-import static micropolisj.engine.TileConstants.HTRFBASE;
-import static micropolisj.engine.TileConstants.RADTILE;
-import static micropolisj.engine.TileConstants.ROADBASE;
-import static micropolisj.engine.TileConstants.ROADS;
-import static micropolisj.engine.TileConstants.RUBBLE;
-import static micropolisj.engine.TileConstants.WOODS;
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.FLOOD;
+import static micropolisj.engine.map.TileConstants.HBRIDGE;
+import static micropolisj.engine.map.TileConstants.HTRFBASE;
+import static micropolisj.engine.map.TileConstants.RADTILE;
+import static micropolisj.engine.map.TileConstants.ROADBASE;
+import static micropolisj.engine.map.TileConstants.ROADS;
+import static micropolisj.engine.map.TileConstants.RUBBLE;
+import static micropolisj.engine.map.TileConstants.WOODS;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the per-tile terrain behaviors (fire, flood, road, ...). */

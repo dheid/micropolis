@@ -8,10 +8,13 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.FIRE;
-import static micropolisj.engine.TileConstants.isCombustible;
-import static micropolisj.engine.TileConstants.isZoneCenter;
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.isCombustible;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
+
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
 
 /**
  * Implements an explosion. An explosion occurs when certain sprites collide, or when a zone is

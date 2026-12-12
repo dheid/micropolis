@@ -3,6 +3,9 @@ package micropolisj.gui;
 import java.awt.Point;
 import java.awt.Rectangle;
 import javax.swing.JScrollPane;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.setting.GameOptions;
+import micropolisj.gui.setting.UserSettings;
 
 /** Zooms the map while the spot the player looks at stays in place. */
 final class ZoomController {

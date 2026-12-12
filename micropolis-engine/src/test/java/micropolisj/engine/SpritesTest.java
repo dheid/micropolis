@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.util.function.Function;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;
 
 class SpritesTest {

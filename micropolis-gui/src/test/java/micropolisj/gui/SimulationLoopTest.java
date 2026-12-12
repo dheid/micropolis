@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.Speed;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.FakeScheduler;
+import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 // one method per behavior, and the fake records what it is told

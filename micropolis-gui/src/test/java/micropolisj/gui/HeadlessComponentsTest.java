@@ -9,7 +9,14 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.JComponent;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisTool;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.panel.DemandIndicator;
+import micropolisj.gui.panel.EvaluationPane;
+import micropolisj.gui.panel.GraphsPane;
+import micropolisj.gui.render.ColorParser;
+import micropolisj.gui.render.MapState;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.render.OverlayMapView;
 import org.junit.jupiter.api.Test;
 
 /** Renders the Swing components into images; needs no display. */

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Dimension;
 import java.util.Random;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.panel.DemandIndicator;
+import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 class FixedSizesTest {

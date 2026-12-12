@@ -3,14 +3,15 @@ package micropolisj.gui;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
-import micropolisj.engine.CityLocation;
-import micropolisj.engine.CityRect;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisMessage;
-import micropolisj.engine.MicropolisTool;
-import micropolisj.engine.Sound;
-import micropolisj.engine.ToolResult;
-import micropolisj.engine.ToolStroke;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.map.CityRect;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolResult;
+import micropolisj.engine.tool.ToolStroke;
+import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Applies the selected tool to the map as the player uses the mouse on it. */

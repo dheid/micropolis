@@ -1,6 +1,12 @@
 package micropolisj.gui;
 
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.panel.DemandIndicator;
+import micropolisj.gui.panel.EvaluationPane;
+import micropolisj.gui.panel.GraphsPane;
+import micropolisj.gui.panel.MiniMapPanel;
+import micropolisj.gui.panel.NotificationPane;
+import micropolisj.gui.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
 record CityViews(

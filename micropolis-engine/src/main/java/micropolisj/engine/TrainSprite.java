@@ -8,10 +8,10 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.LASTRAIL;
-import static micropolisj.engine.TileConstants.RAILBASE;
-import static micropolisj.engine.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.TileConstants.RAILVPOWERH;
+import static micropolisj.engine.map.TileConstants.LASTRAIL;
+import static micropolisj.engine.map.TileConstants.RAILBASE;
+import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
+import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
 
 /**
  * Implements the commuter train. The commuter train appears if the city has a certain amount of

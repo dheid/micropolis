@@ -13,9 +13,11 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
-import micropolisj.engine.CityRect;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisTool;
+import micropolisj.engine.map.CityRect;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.render.OverlayMapView;
 import org.junit.jupiter.api.Test;
 
 /** Mouse handling, tool feedback and sprites of the map views, without a display. */

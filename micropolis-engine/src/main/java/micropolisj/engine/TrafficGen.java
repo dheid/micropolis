@@ -8,15 +8,17 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.LASTPOWER;
-import static micropolisj.engine.TileConstants.LASTRAIL;
-import static micropolisj.engine.TileConstants.POWERBASE;
-import static micropolisj.engine.TileConstants.ROADBASE;
+import static micropolisj.engine.map.TileConstants.LASTPOWER;
+import static micropolisj.engine.map.TileConstants.LASTRAIL;
+import static micropolisj.engine.map.TileConstants.POWERBASE;
+import static micropolisj.engine.map.TileConstants.ROADBASE;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.map.ZoneType;
 
 /** Contains the code for generating city traffic. */
 @RequiredArgsConstructor

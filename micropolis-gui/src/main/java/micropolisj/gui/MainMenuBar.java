@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.GuiStrings.STRINGS;
+import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.io.File;
 import java.util.EnumMap;
@@ -15,9 +15,11 @@ import javax.swing.JRadioButtonMenuItem;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import micropolisj.engine.Disaster;
-import micropolisj.engine.GameLevel;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.Speed;
+import micropolisj.engine.setting.GameLevel;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.render.InterpolationMode;
 
 /** The menu bar of the main window. */
 final class MainMenuBar extends JMenuBar {

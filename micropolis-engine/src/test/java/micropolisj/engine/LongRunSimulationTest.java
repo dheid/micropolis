@@ -2,6 +2,7 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** Long simulations that push zones through growth, decline, special buildings and disasters. */

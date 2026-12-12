@@ -3,6 +3,9 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;

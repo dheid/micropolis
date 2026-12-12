@@ -8,12 +8,14 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.BRWH;
-import static micropolisj.engine.TileConstants.BRWV;
-import static micropolisj.engine.TileConstants.CHANNEL;
-import static micropolisj.engine.TileConstants.POWERBASE;
-import static micropolisj.engine.TileConstants.RAILBASE;
-import static micropolisj.engine.TileConstants.RIVER;
+import static micropolisj.engine.map.TileConstants.BRWH;
+import static micropolisj.engine.map.TileConstants.BRWV;
+import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.engine.map.TileConstants.POWERBASE;
+import static micropolisj.engine.map.TileConstants.RAILBASE;
+import static micropolisj.engine.map.TileConstants.RIVER;
+
+import micropolisj.engine.event.Sound;
 
 /**
  * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows

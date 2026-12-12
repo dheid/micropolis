@@ -9,6 +9,8 @@
 package micropolisj.engine;
 
 import lombok.Setter;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
 
 /**
  * Implements the helicopter. The helicopter appears if the city contains an airport. It usually

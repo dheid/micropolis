@@ -5,9 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.engine.CityLocation;
-import micropolisj.engine.MicropolisMessage;
-import micropolisj.engine.Sound;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.gui.prompt.ErrorReporter;
 import org.junit.jupiter.api.Test;
 
 class MapMouseListenerTest {

@@ -3,6 +3,9 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;
 
 class ShipAndTrainTest {

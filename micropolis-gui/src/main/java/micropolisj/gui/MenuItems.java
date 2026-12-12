@@ -2,6 +2,8 @@ package micropolisj.gui;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
+import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.text.GuiStrings;
 
 /** Creates localized menu entries whose actions report their failures. */
 final class MenuItems {

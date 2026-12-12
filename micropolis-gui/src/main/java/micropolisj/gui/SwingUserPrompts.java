@@ -10,6 +10,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.ScrollPaneConstants;
+import micropolisj.gui.prompt.CityChooser;
+import micropolisj.gui.prompt.ConfirmationPrompt;
+import micropolisj.gui.prompt.UserPrompts;
+import micropolisj.gui.text.GuiStrings;
 
 /** Asks the player with dialogs on top of a window. */
 final class SwingUserPrompts implements UserPrompts {

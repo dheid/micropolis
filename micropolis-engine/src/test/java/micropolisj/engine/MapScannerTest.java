@@ -1,22 +1,23 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.AIRPORT;
-import static micropolisj.engine.TileConstants.CHURCH;
-import static micropolisj.engine.TileConstants.COMCLR;
-import static micropolisj.engine.TileConstants.CZB;
-import static micropolisj.engine.TileConstants.FIRESTATION;
-import static micropolisj.engine.TileConstants.HOSPITAL;
-import static micropolisj.engine.TileConstants.INDCLR;
-import static micropolisj.engine.TileConstants.IZB;
-import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.POLICESTATION;
-import static micropolisj.engine.TileConstants.PORT;
-import static micropolisj.engine.TileConstants.POWERPLANT;
-import static micropolisj.engine.TileConstants.RESCLR;
-import static micropolisj.engine.TileConstants.RZB;
-import static micropolisj.engine.TileConstants.STADIUM;
+import static micropolisj.engine.map.TileConstants.AIRPORT;
+import static micropolisj.engine.map.TileConstants.CHURCH;
+import static micropolisj.engine.map.TileConstants.COMCLR;
+import static micropolisj.engine.map.TileConstants.CZB;
+import static micropolisj.engine.map.TileConstants.FIRESTATION;
+import static micropolisj.engine.map.TileConstants.HOSPITAL;
+import static micropolisj.engine.map.TileConstants.INDCLR;
+import static micropolisj.engine.map.TileConstants.IZB;
+import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.engine.map.TileConstants.POLICESTATION;
+import static micropolisj.engine.map.TileConstants.PORT;
+import static micropolisj.engine.map.TileConstants.POWERPLANT;
+import static micropolisj.engine.map.TileConstants.RESCLR;
+import static micropolisj.engine.map.TileConstants.RZB;
+import static micropolisj.engine.map.TileConstants.STADIUM;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the per-zone behavior of the special buildings. */

@@ -1,12 +1,14 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.FIRE;
-import static micropolisj.engine.TileConstants.RUBBLE;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class DisasterTest {

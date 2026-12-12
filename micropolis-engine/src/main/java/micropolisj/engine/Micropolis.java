@@ -8,29 +8,29 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.ALLBITS;
-import static micropolisj.engine.TileConstants.CHANNEL;
-import static micropolisj.engine.TileConstants.COMBASE;
-import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.HHTHR;
-import static micropolisj.engine.TileConstants.INDBASE;
-import static micropolisj.engine.TileConstants.LHTHR;
-import static micropolisj.engine.TileConstants.LOMASK;
-import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.PORTBASE;
-import static micropolisj.engine.TileConstants.POWERPLANT;
-import static micropolisj.engine.TileConstants.PWRBIT;
-import static micropolisj.engine.TileConstants.RESCLR;
-import static micropolisj.engine.TileConstants.RUBBLE;
-import static micropolisj.engine.TileConstants.commercialZonePop;
-import static micropolisj.engine.TileConstants.getDescriptionNumber;
-import static micropolisj.engine.TileConstants.getPollutionValue;
-import static micropolisj.engine.TileConstants.getTileBehavior;
-import static micropolisj.engine.TileConstants.getZoneSizeFor;
-import static micropolisj.engine.TileConstants.industrialZonePop;
-import static micropolisj.engine.TileConstants.isConstructed;
-import static micropolisj.engine.TileConstants.isZoneCenter;
-import static micropolisj.engine.TileConstants.residentialZonePop;
+import static micropolisj.engine.map.TileConstants.ALLBITS;
+import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.engine.map.TileConstants.COMBASE;
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.HHTHR;
+import static micropolisj.engine.map.TileConstants.INDBASE;
+import static micropolisj.engine.map.TileConstants.LHTHR;
+import static micropolisj.engine.map.TileConstants.LOMASK;
+import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.engine.map.TileConstants.PORTBASE;
+import static micropolisj.engine.map.TileConstants.POWERPLANT;
+import static micropolisj.engine.map.TileConstants.PWRBIT;
+import static micropolisj.engine.map.TileConstants.RESCLR;
+import static micropolisj.engine.map.TileConstants.RUBBLE;
+import static micropolisj.engine.map.TileConstants.commercialZonePop;
+import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
+import static micropolisj.engine.map.TileConstants.getPollutionValue;
+import static micropolisj.engine.map.TileConstants.getTileBehavior;
+import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
+import static micropolisj.engine.map.TileConstants.industrialZonePop;
+import static micropolisj.engine.map.TileConstants.isConstructed;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.engine.map.TileConstants.residentialZonePop;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -52,6 +52,28 @@ import java.util.Objects;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.engine.economy.BudgetBasis;
+import micropolisj.engine.economy.BudgetCalculation;
+import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityDimension;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.map.TileSpec;
+import micropolisj.engine.map.Tiles;
+import micropolisj.engine.persistence.AtomicFile;
+import micropolisj.engine.persistence.CityFileBytes;
+import micropolisj.engine.persistence.CityFileCodec;
+import micropolisj.engine.persistence.CityFileFormatException;
+import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.persistence.MapSanitizer;
+import micropolisj.engine.setting.GameLevel;
+import micropolisj.engine.setting.Speed;
+import micropolisj.engine.statistics.FinancialHistory;
+import micropolisj.engine.statistics.History;
+import micropolisj.engine.tool.ToolEffect;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -238,25 +260,6 @@ public final class Micropolis {
     initTileBehaviors();
   }
 
-  static boolean isTileDozeable(ToolEffectIfc eff) {
-    int myTile = eff.getTile(0, 0);
-    TileSpec ts = Tiles.require(myTile);
-    if (ts.isCanBulldoze()) {
-      return true;
-    }
-
-    TileSpec owner = ts.getOwner();
-    if (owner != null) {
-      // part of a zone; only bulldozeable if the owner tile is
-      // no longer intact.
-
-      int baseTile = eff.getTile(-ts.getOwnerOffsetX(), -ts.getOwnerOffsetY());
-      return owner.getTileNumber() != baseTile;
-    }
-
-    return false;
-  }
-
   private static int[][] doSmooth(int[][] tem) {
     int h = tem.length;
     int w = tem[0].length;
@@ -409,7 +412,7 @@ public final class Micropolis {
     }
   }
 
-  void fireEvaluationChanged() {
+  public void fireEvaluationChanged() {
     for (CityListener l : cityListeners) {
       l.evaluationChanged();
     }
@@ -445,7 +448,7 @@ public final class Micropolis {
     }
   }
 
-  void fireWholeMapChanged() {
+  public void fireWholeMapChanged() {
     for (MapListener l : mapListeners) {
       l.wholeMapChanged();
     }
@@ -492,7 +495,7 @@ public final class Micropolis {
   }
 
   private boolean isTileDozeable(int xpos, int ypos) {
-    return isTileDozeable(new ToolEffect(this, xpos, ypos));
+    return new ToolEffect(this, xpos, ypos).isTileDozeable();
   }
 
   public boolean isTilePowered(int xpos, int ypos) {
@@ -849,7 +852,7 @@ public final class Micropolis {
   }
 
   /** Accessor method for fireRate[]. */
-  public int getFireStationCoverage(int xpos, int ypos) {
+  int getFireStationCoverage(int xpos, int ypos) {
     return fireRate[ypos / 8][xpos / 8];
   }
 
@@ -968,7 +971,7 @@ public final class Micropolis {
     fireMapOverlayDataChanged(); // LVMAP
   }
 
-  public CityLocation getLocationOfMaxPollution() {
+  CityLocation getLocationOfMaxPollution() {
     return new CityLocation(pollutionMaxLocationX, pollutionMaxLocationY);
   }
 
@@ -1601,7 +1604,7 @@ public final class Micropolis {
     }
   }
 
-  void makeSound(int x, int y, Sound sound) {
+  public void makeSound(int x, int y, Sound sound) {
     fireCitySound(sound, new CityLocation(x, y));
   }
 
@@ -1635,7 +1638,7 @@ public final class Micropolis {
   }
 
   /** The number of turns the current flood will last. */
-  public int getFloodCnt() {
+  int getFloodCnt() {
     return disasters.getFloodCnt();
   }
 
@@ -1847,11 +1850,11 @@ public final class Micropolis {
     budget.setTotalFunds(totalFunds);
   }
 
-  public Iterable<Sprite> getSprites() {
+  Iterable<Sprite> getSprites() {
     return Collections.unmodifiableList(sprites);
   }
 
-  public List<CityLocation> getPowerPlants() {
+  List<CityLocation> getPowerPlants() {
     return powerGrid.plants();
   }
 }

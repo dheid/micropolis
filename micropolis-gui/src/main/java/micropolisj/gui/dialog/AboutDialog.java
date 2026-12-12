@@ -1,0 +1,42 @@
+package micropolisj.gui.dialog;
+
+import java.awt.Window;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.KeyEvent;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.KeyStroke;
+import micropolisj.gui.platform.BuildInfo;
+import micropolisj.gui.platform.DesktopBrowser;
+import micropolisj.gui.platform.RuntimeInfo;
+import micropolisj.gui.text.GuiStrings;
+
+/** Window around the {@link AboutPanel}. */
+public final class AboutDialog extends JDialog {
+  private static final long serialVersionUID = 1L;
+
+  public AboutDialog(Window owner) {
+    super(owner);
+    setTitle(GuiStrings.STRINGS.getString("main.about_caption"));
+    setModal(true);
+    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+    AboutPanel panel =
+        new AboutPanel(
+            BuildInfo.current(),
+            RuntimeInfo.current(),
+            new DesktopBrowser(),
+            text -> getToolkit().getSystemClipboard().setContents(new StringSelection(text), null),
+            this::dispose);
+    getContentPane().add(panel);
+    getRootPane().setDefaultButton(panel.getCloseButton());
+    getRootPane()
+        .registerKeyboardAction(
+            evt -> dispose(),
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+            JComponent.WHEN_IN_FOCUSED_WINDOW);
+
+    pack();
+    setLocationRelativeTo(owner);
+  }
+}

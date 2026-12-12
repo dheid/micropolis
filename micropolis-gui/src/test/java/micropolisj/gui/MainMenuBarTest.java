@@ -11,6 +11,10 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
+import micropolisj.gui.persistence.AutosaveFixture;
+import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.render.InterpolationMode;
+import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -118,7 +122,7 @@ class MainMenuBarTest implements MainMenuBar.Windows {
   @Test
   void offersRestoringAnAutosave(@TempDir Path dir) throws IOException {
     game.autosaveDirectory = dir;
-    new AutosaveFolder(dir).write(game.city.toBytes());
+    AutosaveFixture.writeAutosave(dir, game.city.toBytes());
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
   }

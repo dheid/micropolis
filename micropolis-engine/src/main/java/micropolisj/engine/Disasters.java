@@ -8,13 +8,16 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.*;
+import static micropolisj.engine.map.TileConstants.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /** Disasters that strike by chance or on the order of the player. */
 final class Disasters {

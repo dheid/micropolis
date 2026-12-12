@@ -16,7 +16,7 @@
   <!-- The preview is built for this one display and handed over; copying it on every mouse move
        would allocate for nothing. -->
   <Match>
-    <Class name="micropolisj.gui.MicropolisDrawingArea"/>
+    <Class name="micropolisj.gui.render.MicropolisDrawingArea"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Field name="toolPreview"/>
   </Match>
@@ -26,7 +26,7 @@
   </Match>
   <!-- Tile lookups are called for every tile; their arguments are programmer errors, checked by assert. -->
   <Match>
-    <Class name="micropolisj.engine.TileConstants"/>
+    <Class name="micropolisj.engine.map.TileConstants"/>
     <Bug pattern="AA_ASSERTION_OF_ARGUMENTS"/>
   </Match>
   <Match>
@@ -37,7 +37,7 @@
   <!-- Swing guarantees these types: paintComponent gets a Graphics2D, the parents and panes are our own. -->
   <Match>
     <Bug pattern="BC_UNCONFIRMED_CAST,BC_UNCONFIRMED_CAST_OF_RETURN_VALUE"/>
-    <Package name="micropolisj.gui"/>
+    <Package name="~micropolisj\.gui(\..*)?"/>
   </Match>
   <!-- Deliberate ends of the program: after an unrecoverable error and on leaving the first dialog. -->
   <Match>

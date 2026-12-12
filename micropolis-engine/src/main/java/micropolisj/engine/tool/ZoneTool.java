@@ -1,0 +1,76 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine.tool;
+
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.LOMASK;
+import static micropolisj.engine.map.TileConstants.canAutoBulldozeZ;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
+
+import java.util.OptionalInt;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.BuildingInfo;
+import micropolisj.engine.map.Tiles;
+
+/** Stroke of a tool that places zones, one for every zone-sized square of the dragged area. */
+class ZoneTool extends ToolStroke {
+  private final int base;
+
+  ZoneTool(Micropolis city, MicropolisTool tool, int xpos, int ypos, int base) {
+    super(city, tool, xpos, ypos);
+    this.base = base;
+  }
+
+  @Override
+  void apply1(ToolEffectIfc eff) {
+    assert isZoneCenter(base);
+
+    BuildingInfo bi = Tiles.require(base).getBuildingInfo();
+    if (bi == null) {
+      throw new IllegalStateException("Cannot applyZone to #" + base);
+    }
+
+    OptionalInt cost = constructionCost(eff, bi);
+    if (cost.isEmpty()) {
+      eff.toolResult(ToolResult.UH_OH);
+      return;
+    }
+
+    eff.spend(cost.getAsInt());
+    place(eff, bi);
+    fixBorder(eff, bi.width(), bi.height());
+  }
+
+  /** The price including clearing the site, empty if something there cannot be cleared. */
+  private OptionalInt constructionCost(ToolEffectIfc eff, BuildingInfo bi) {
+    int cost = getTool().getCost();
+    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
+      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
+        int tileValue = eff.getTile(columnNum, rowNum) & LOMASK;
+        if (tileValue != DIRT) {
+          if (!getCity().isAutoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
+            return OptionalInt.empty();
+          }
+          cost++;
+        }
+      }
+    }
+    return OptionalInt.of(cost);
+  }
+
+  private static void place(ToolEffectIfc eff, BuildingInfo bi) {
+    int i = 0;
+    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
+      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
+        eff.setTile(columnNum, rowNum, (char) bi.member(i));
+        i++;
+      }
+    }
+  }
+}
