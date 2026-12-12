@@ -28,7 +28,7 @@ safer or faster – never worse in any of these dimensions.
 |--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                        |
 | Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                            |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic view stay the same; native libraries under the condition in 5.7 |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7 |
 | Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                             |
 | Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                       |
 | CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)    |
@@ -415,8 +415,8 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
   (`Speed` defines delay and steps per frame). Rendering reads state; it never mutates it.
   Animation (`animate()`) must not influence simulation outcomes.
 - **Faithfulness**: behavior of the classic game is the default. Gameplay changes (balancing,
-  new mechanics) are explicit, documented in the PR and, where sensible, switchable via game
-  options or difficulty level (`GameLevel`).
+  new mechanics) are explicit, documented in the PR, belong to the modern mode (6.9) and are switchable one by
+  one; classic mode keeps the original simulation results.
 - **Balancing values** live in named constants or data files, never scattered literals.
   Changes to them need a rationale (and ideally a headless simulation run showing the effect).
 - **Tool actions** follow the existing preview/apply pattern (`ToolStroke` → `ToolPreview` →
@@ -542,15 +542,18 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
   fluid or more exciting?* "Modern games do it this way" is not a reason. Features the maintainer has decided on (recorded as issues) and changes
   that make the game faster or more efficient without essentially changing its graphics are not feature creep.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
-  behavior, so that the original feel is always one click away.
-- **Two views**: the classic view looks like the original game and is the default; an optional modern view may show the
-  same city with revised graphics, because players choose between the two (maintainer decision,
-  [#226](https://github.com/dheid/micropolis/issues/226)). The view changes presentation only: simulation results and
-  save files are identical in both.
-- **Aesthetic consistency**: the classic view (map, tiles, sprites, animations, tool icons) and the sounds in both views
-  keep the technical limits of the original: color palette, resolution, sound quality and style. Anything that looks
-  too modern or too smooth breaks the illusion. The graphics of the modern view may differ in palette, resolution and
-  style, but follow one art direction of their own. The user interface around the map (windows, dialogs, menus,
+  behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
+  own.
+- **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern mode
+  shows the same city with revised game graphics and deliberate deviations from the original, such as seasons, because
+  players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)). There
+  is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles, sprites,
+  animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map. Classic mode keeps the simulation
+  results and save files of the original; the city file stores the mode and its switches.
+- **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
+  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks or sounds
+  too modern or too smooth breaks the illusion. The graphics and sounds of the modern mode may differ in palette,
+  resolution, sound quality and style, but follow one art direction of their own. The user interface around the map (windows, dialogs, menus,
   buttons) may be made somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.
