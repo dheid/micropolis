@@ -3,6 +3,8 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import micropolisj.engine.Micropolis;
@@ -11,6 +13,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class CityFilesTest {
+  private static final String OTHER = "other.cty";
+  private static final String OTHER_CONTENT = "another city";
+
   private final GameFixture game = new GameFixture();
   @TempDir private Path dir;
 
@@ -140,5 +145,42 @@ class CityFilesTest {
     game.recent.clear();
 
     assertThat(game.settings.getRecentCities()).isEmpty();
+  }
+
+  private File otherCity() throws IOException {
+    return Files.writeString(dir.resolve(OTHER), OTHER_CONTENT).toFile();
+  }
+
+  @Test
+  void asksForTheFileThatExistsOnlyWithTheExtension() throws IOException {
+    otherCity();
+    game.prompts.fileToSave = Optional.of(file("other"));
+    game.files.saveAs();
+
+    assertThat(game.prompts.shown).containsExactly("replace other.cty?");
+  }
+
+  @Test
+  void keepsTheExistingFileWhenReplacingIsDeclined() throws IOException {
+    game.prompts.fileToSave = Optional.of(otherCity());
+    game.files.saveAs();
+
+    assertThat(file(OTHER)).hasContent(OTHER_CONTENT);
+  }
+
+  @Test
+  void isNotSavedWhenReplacingIsDeclined() throws IOException {
+    game.prompts.fileToSave = Optional.of(otherCity());
+
+    assertThat(game.files.saveAs()).isFalse();
+  }
+
+  @Test
+  void replacesTheExistingFileWhenThePlayerConfirms() throws IOException {
+    game.prompts.fileToSave = Optional.of(otherCity());
+    game.prompts.replaceConfirmed = true;
+    game.files.saveAs();
+
+    assertThat(file(OTHER)).content().isNotEqualTo(OTHER_CONTENT);
   }
 }

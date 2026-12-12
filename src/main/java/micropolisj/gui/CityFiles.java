@@ -100,7 +100,10 @@ final class CityFiles {
     simulation.whilePaused(() ->
         prompts
             .chooseCityToSave()
-            .ifPresent(file -> saved.set(saveTo(CityFileNames.withExtension(file)))));
+            .map(CityFileNames::withExtension)
+            // asked here: the chooser does not know the extension yet
+            .filter(file -> !file.exists() || prompts.confirmReplace(file))
+            .ifPresent(file -> saved.set(saveTo(file))));
     return saved.get();
   }
 

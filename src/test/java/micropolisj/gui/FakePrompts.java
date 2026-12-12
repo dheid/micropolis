@@ -12,6 +12,7 @@ class FakePrompts implements UserPrompts {
   Optional<File> fileToSave = Optional.empty();
   Optional<File> fileToOpen = Optional.empty();
   boolean shutdownConfirmed;
+  boolean replaceConfirmed;
   final List<String> shown = new ArrayList<>();
 
   @Override
@@ -28,6 +29,12 @@ class FakePrompts implements UserPrompts {
   @Override
   public Optional<File> chooseCityToOpen() {
     return fileToOpen;
+  }
+
+  @Override
+  public boolean confirmReplace(File existing) {
+    shown.add("replace " + existing.getName() + "?");
+    return replaceConfirmed;
   }
 
   @Override

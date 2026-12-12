@@ -1,7 +1,5 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.EXTENSION;
-
 import java.awt.Component;
 import java.awt.Dimension;
 import java.io.File;
@@ -9,13 +7,11 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import javax.swing.Icon;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 /** Asks the player with dialogs on top of a window. */
 final class SwingUserPrompts implements UserPrompts {
@@ -45,14 +41,17 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public Optional<File> chooseCityToSave() {
-    JFileChooser chooser = cityChooser();
-    return chosen(chooser, chooser.showSaveDialog(parent));
+    return CityChooser.choose(chooser -> chooser.showSaveDialog(parent));
   }
 
   @Override
   public Optional<File> chooseCityToOpen() {
-    JFileChooser chooser = cityChooser();
-    return chosen(chooser, chooser.showOpenDialog(parent));
+    return CityChooser.choose(chooser -> chooser.showOpenDialog(parent));
+  }
+
+  @Override
+  public boolean confirmReplace(File existing) {
+    return new ReplaceCityPrompt(STRINGS).confirm(parent, existing);
   }
 
   @Override
@@ -113,17 +112,5 @@ final class SwingUserPrompts implements UserPrompts {
     JComponent[] content = {new JLabel(version), new JLabel(STRINGS.getString("main.about_text"))};
     JOptionPane.showMessageDialog(
         parent, content, STRINGS.getString("main.about_caption"), JOptionPane.PLAIN_MESSAGE, icon);
-  }
-
-  private static JFileChooser cityChooser() {
-    JFileChooser chooser = new JFileChooser();
-    chooser.setFileFilter(new FileNameExtensionFilter(STRINGS.getString("cty_file"), EXTENSION));
-    return chooser;
-  }
-
-  private static Optional<File> chosen(JFileChooser chooser, int answer) {
-    return answer == JFileChooser.APPROVE_OPTION
-        ? Optional.of(chooser.getSelectedFile())
-        : Optional.empty();
   }
 }

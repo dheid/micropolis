@@ -24,6 +24,8 @@ interface UserPrompts {
 
   Optional<File> chooseCityToOpen();
 
+  boolean confirmReplace(File existing);
+
   void showError(Exception error);
 
   ErrorChoice showUnexpectedError(Throwable error);
