@@ -695,11 +695,13 @@ they land, and add new ideas with a short rationale.
 **Reliability and comfort**
 
 - [x] Atomic saving (`AtomicFile`) and periodic autosave with rotation (`Autosave`, last 3 autosaves).
-- [ ] Robust, validated loader with friendly error messages for corrupt/foreign files.
+- [x] Validated loader: out-of-range values are clamped, any byte sequence loads or is rejected
+  (`LoadSanitizingTest`, `LoadFuzzTest`).
 - [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
 - [ ] "Unsaved changes" detection on every exit path.
 - [ ] Persisted preferences (speed, sound, options, window layout, language).
-- [ ] Localized, actionable message for unexpected errors; today the dialog shows the exception text (6.6).
+- [ ] Localized, actionable message for unexpected errors and failed loading or saving; today the dialog shows the
+  exception text (6.6, #164).
 - [ ] Option to pause while the window is minimized or in the background (6.8).
 - [ ] Stop the blink timer of the map while paused or minimized (6.8).
 
@@ -717,8 +719,11 @@ they land, and add new ideas with a short rationale.
 
 - [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
 - [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
-- [ ] Golden-master simulation tests and a headless simulation runner for balancing analysis.
-- [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests.
+- [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
+- [ ] Headless simulation runner for playtesting and balancing analysis (#170).
+- [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
+- [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
+  nobody plays every build by hand.
 - [ ] JMH benchmarks for simulation step and rendering.
 - [x] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
 
