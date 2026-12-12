@@ -58,11 +58,12 @@ final class Disasters {
     for (int z = 0; z < 200; z++) {
       int x = xpos - 20 + random.nextInt(41);
       int y = ypos - 15 + random.nextInt(31);
-      if (!city.testBounds(x, y)) {
+      // powered tiles are spared, as they always were in this game
+      if (!city.testBounds(x, y) || city.isTilePowered(x, y)) {
         continue;
       }
 
-      int t = city.getMap()[y][x];
+      int t = city.getTile(x, y);
       if (isZoneCenter(t)) {
         continue;
       }
@@ -161,7 +162,9 @@ final class Disasters {
     for (int t = 0; t < dx.length; t++) {
       int xx = x + dx[t];
       int yy = y + dy[t];
-      if (city.testBounds(xx, yy) && isFloodable(city.getMap()[yy][xx])) {
+      if (city.testBounds(xx, yy)
+          && !city.isTilePowered(xx, yy)
+          && isFloodable(city.getTile(xx, yy))) {
         city.setTile(xx, yy, FLOOD);
         floodCnt = 30;
         city.sendMessageAt(MicropolisMessage.FLOOD_REPORT, xx, yy);
