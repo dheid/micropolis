@@ -90,8 +90,8 @@ Notes:
 - Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
   files you did not intend to change, revert those hunks (or commit them separately as
   `chore: reformat code`).
-- The game needs a display. For headless verification rely on engine tests; for GUI checks start
-  the jar locally.
+- The game needs a display, the tests do not: cover engine and GUI logic with headless tests (section 5.4a) and start
+  the jar locally only for what they cannot show (look and feel, real input).
 
 ---
 
@@ -123,8 +123,10 @@ A change is done only when **all** of the following hold:
     in English (section 5.1a).
 11. Every declaration has the smallest possible access level and none was widened for a test; no
     `@VisibleForTesting` (section 5.3). Logic that is hard to test was extracted into its own class.
-12. The diff passes your own review against the Clean Code principles (section 5.6).
-13. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
+12. New and changed logic is testable headless (section 5.4a); code that stood in the way was restructured, not left
+    untested.
+13. The diff passes your own review against the Clean Code principles (section 5.6).
+14. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
     was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
 
 ---
@@ -220,7 +222,7 @@ Consequences:
   in one commit); in the PR description say how the test failed before the change.
 - Legacy code without tests: pin the current behavior with characterization tests first, then change it.
 - Pure formatting, documentation, build and CI changes are exempt; GUI code that cannot be tested
-  headless is not: move the logic into the engine or a small testable class and test that.
+  headless is not: restructure it as described in 5.4a.
 - Never widen access modifiers or add `@VisibleForTesting` to make something testable; extract a
   class instead (section 5.3).
 - Never delete, weaken or `@Disabled` a test to make a change pass; a failing old test means the
@@ -244,6 +246,28 @@ Consequences:
   truncated files.
 - Coverage: new and changed code should be covered ≥ 90 % (line) and the overall JaCoCo coverage
   must never decrease. Coverage is a floor, not a goal – assert meaningful outcomes.
+
+### 5.4a Design for testability (headless first)
+
+**Write code that is easy to test automatically, and restructure existing code when it is not**, because behavior that
+only a person at a screen can check gets broken unnoticed ([#159](https://github.com/dheid/micropolis/issues/159)).
+
+- **Headless by default**: every test runs without display, audio device, user input or network
+  (`java.awt.headless=true`). As many behaviors as possible are covered this way; a test that needs a display is the
+  exception and the PR says why no headless test can do it.
+- **Logic out of windows**: `JFrame`/`JDialog` subclasses only construct and wire. Decisions, state and calculations go
+  into plain classes, or into `JPanel`/`JComponent` classes rendered into a `BufferedImage` in tests.
+- **Replaceable environment**: clock, timers, randomness, sound, files, preferences and user prompts (file chooser,
+  confirmation) are passed in through constructors as small interfaces; logic never calls
+  `System.currentTimeMillis()`, `AudioSystem`, `JOptionPane` or the like itself. Tests use hand-written fakes (as
+  `FakePreferenceStore`).
+- **Observable results**: prefer methods that return a value or change state visible through the existing API over
+  side effects that can only be seen on screen.
+- **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
+  behavior as far as it can be reached, extract the class, add the tests, then change the behavior (5.4). Do it in its
+  own commit and keep it as small as the change needs; larger restructurings get an issue. This is not a drive-by
+  change in the sense of section 4.
+- Testability never justifies wider access levels, `@VisibleForTesting` or reflection (5.3).
 
 ### 5.5 Boy Scout Rule
 
@@ -596,6 +620,7 @@ they land, and add new ideas with a short rationale.
 
 **Technical foundations**
 
+- [ ] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
 - [ ] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [ ] Golden-master simulation tests and a headless simulation runner for balancing analysis.
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests.
