@@ -613,8 +613,10 @@ once they turn into a general rule; delete them once fixed.
 
 - 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
-- 2026-12-11 – `engine.Micropolis.load(File)` ignores the return value of `fis.read(bbHeader)`
-  and does not validate tile values – fix together with loader hardening (section 8).
+- 2026-12-11 – `engine.Micropolis.load(File)` ignores the return value of `fis.read(bbHeader)` – fix together with
+  loader hardening (section 8).
+- 2026-12-12 – `jazzer-junit` asks for `junit-platform-launcher` 1.9, which breaks test discovery with Jupiter 6 – keep
+  the launcher pinned to `junit.jupiter.version` in `pom.xml`.
 - 2026-12-11 – `engine.Micropolis.save(File)` writes directly to the target file and leaks the
   stream if writing fails – replace with atomic saving (section 6.2).
 - 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks

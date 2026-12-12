@@ -121,6 +121,9 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
+- `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
+  build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
+  finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.
 - **Never relax access for tests.** Test through the real API (same package is fine); no `@VisibleForTesting`, no
   reflection. If you cannot test it, split the class.
 - **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
