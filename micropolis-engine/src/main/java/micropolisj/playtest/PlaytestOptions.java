@@ -11,11 +11,19 @@ import picocli.CommandLine.Option;
 @Getter(AccessLevel.PACKAGE)
 final class PlaytestOptions {
 
-  @Option(names = "--max-steps", defaultValue = "1000000")
-  private int maxSteps;
+  private static final int DEFAULT_MAX_STEPS = 1_000_000;
+  private static final int DEFAULT_MAX_COMMANDS = 10_000;
 
-  @Option(names = "--max-commands", defaultValue = "10000")
-  private int maxCommands;
+  @Option(names = "--max-steps")
+  private @Nullable Integer maxSteps;
+
+  @Option(names = "--max-commands")
+  private @Nullable Integer maxCommands;
+
+  @Option(names = "--scenario")
+  private @Nullable String scenarioName;
+
+  private @Nullable Scenario scenario;
 
   @Option(names = "--script")
   private @Nullable Path script;
@@ -35,12 +43,31 @@ final class PlaytestOptions {
     } catch (CommandLine.ParameterException e) {
       throw new CommandException(String.valueOf(e.getMessage()), e);
     }
-    requirePositive("--max-steps", options.maxSteps);
-    requirePositive("--max-commands", options.maxCommands);
-    if (options.replay != null && (options.script != null || options.report != null)) {
+    if (options.replay != null
+        && (options.script != null || options.report != null || options.scenarioName != null)) {
       throw new CommandException("--replay takes its commands and report from its folder");
     }
+    if (options.scenarioName != null) {
+      options.scenario = Scenario.named(options.scenarioName);
+    }
+    requirePositive("--max-steps", options.getMaxSteps());
+    requirePositive("--max-commands", options.getMaxCommands());
     return options;
+  }
+
+  /** The limit given on the command line, else the one of the scenario. */
+  int getMaxSteps() {
+    if (maxSteps != null) {
+      return maxSteps;
+    }
+    return scenario == null ? DEFAULT_MAX_STEPS : scenario.maxSteps();
+  }
+
+  int getMaxCommands() {
+    if (maxCommands != null) {
+      return maxCommands;
+    }
+    return scenario == null ? DEFAULT_MAX_COMMANDS : scenario.maxCommands();
   }
 
   private static void requirePositive(String option, int value) throws CommandException {

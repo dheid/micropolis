@@ -1,0 +1,18 @@
+{
+  "goal": "Save a growing town, play on, load it again and compare; report every difference a player would notice.",
+  "maxSteps": 15360,
+  "maxCommands": 300,
+  "tokenBudget": 12000,
+  "script": [
+    [{"command":"new","seed":7,"difficulty":"EASY"}],
+    [{"command":"set","option":"AUTOBUDGET","enabled":true},{"command":"set","option":"DISASTERS","enabled":false}],
+    [{"command":"tool","tool":"POWERPLANT","x":2,"y":2},{"command":"tool","tool":"WIRE","x":5,"y":3,"toX":13,"toY":3},{"command":"tool","tool":"ROADS","x":1,"y":7,"toX":14,"toY":7}],
+    [{"command":"tool","tool":"RESIDENTIAL","x":6,"y":5},{"command":"tool","tool":"COMMERCIAL","x":10,"y":5},{"command":"tool","tool":"INDUSTRIAL","x":13,"y":5}],
+    [{"command":"step","steps":768,"stops":[]}],
+    [{"command":"save","file":"town.cty"},{"command":"status","full":true}],
+    [{"command":"step","steps":768,"stops":[]}],
+    [{"command":"load","seed":7,"file":"town.cty"},{"command":"status","full":true}],
+    [{"command":"step","steps":768,"stops":[]}],
+    [{"command":"status"},{"command":"eval"},{"command":"budget"}]
+  ]
+}

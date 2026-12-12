@@ -1,0 +1,27 @@
+{
+  "goal": "Set off every disaster in a running town and repair the damage; report crashes, broken rules and anything the game does not tell the player.",
+  "maxSteps": 15360,
+  "maxCommands": 300,
+  "tokenBudget": 15000,
+  "script": [
+    [{"command":"new","seed":7,"difficulty":"EASY"}],
+    [{"command":"set","option":"AUTOBUDGET","enabled":true},{"command":"set","option":"DISASTERS","enabled":false}],
+    [{"command":"tool","tool":"POWERPLANT","x":2,"y":2},{"command":"tool","tool":"WIRE","x":5,"y":3,"toX":13,"toY":3},{"command":"tool","tool":"ROADS","x":1,"y":7,"toX":14,"toY":7}],
+    [{"command":"tool","tool":"RESIDENTIAL","x":6,"y":5},{"command":"tool","tool":"COMMERCIAL","x":10,"y":5},{"command":"tool","tool":"INDUSTRIAL","x":13,"y":5}],
+    [{"command":"tool","tool":"NUCLEAR","x":20,"y":2},{"command":"tool","tool":"WIRE","x":17,"y":3,"toX":13,"toY":3}],
+    [{"command":"step","steps":768,"stops":[]}],
+    [{"command":"disaster","disaster":"MONSTER"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"disaster","disaster":"FIRE"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"disaster","disaster":"FLOOD"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"disaster","disaster":"TORNADO"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"disaster","disaster":"EARTHQUAKE"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"disaster","disaster":"MELTDOWN"}],
+    [{"command":"step","steps":160,"stops":[]}],
+    [{"command":"status"},{"command":"eval"},{"command":"budget"}]
+  ]
+}

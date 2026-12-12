@@ -3,17 +3,20 @@ package micropolisj.playtest;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.PrintWriter;
+import java.io.SequenceInputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.ServiceLoader;
+import org.jspecify.annotations.Nullable;
 
 /** Entry point of the headless playtest session: commands on the input, answers on the output. */
 final class Playtest {
@@ -76,11 +79,21 @@ final class Playtest {
     }
   }
 
+  /** The moves of the scenario, then the commands of the script or the input. */
   private static BufferedReader commands(PlaytestOptions options, InputStream in)
       throws IOException {
     Path script = options.getScript();
-    return script == null
-        ? new BufferedReader(new InputStreamReader(in, UTF_8))
-        : Files.newBufferedReader(script, UTF_8);
+    return new BufferedReader(
+        new InputStreamReader(
+            afterScenario(
+                options.getScenario(), script == null ? in : Files.newInputStream(script)),
+            UTF_8));
+  }
+
+  private static InputStream afterScenario(@Nullable Scenario scenario, InputStream commands) {
+    return scenario == null
+        ? commands
+        : new SequenceInputStream(
+            new ByteArrayInputStream(scenario.commandLines().getBytes(UTF_8)), commands);
   }
 }

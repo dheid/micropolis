@@ -113,7 +113,8 @@ Good to know:
 ### Playtesting without a window
 
 [`docs/PLAYTESTING.md`](docs/PLAYTESTING.md) describes a headless session that plays the game from text commands, to reproduce findings (with pictures of them) or
-to try a change over many game years.
+to try a change over many game years. Its scenarios (`--scenario NAME`) give a playtest a goal, and AI agents follow
+[`docs/PLAYTEST_AGENT.md`](docs/PLAYTEST_AGENT.md).
 
 ### Code style and clean code
 
