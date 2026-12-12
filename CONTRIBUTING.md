@@ -76,7 +76,7 @@ Good to know:
 
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
 2. **Code.** The architecture in one line: `micropolisj.engine` is the pure simulation and **must never** import
-   `micropolisj.gui`, `java.awt` or `javax.swing`; the Swing front end lives in `micropolisj.gui` and listens to the engine.
+   `micropolisj.gui`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in `micropolisj.gui` and listens to the engine.
    Details on style, performance, save-file compatibility and game rules: **[AGENTS.md](AGENTS.md)** – it is the project's
    rulebook, not just for AI agents. Please read at least sections 4 (Definition of Done) and 5 (style).
 3. **Test** – see below.
@@ -214,6 +214,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
+- Three principles for anything players notice: no feature creep, switchable, a game that looks and sounds like the original (the user interface around it may look nicer).
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).

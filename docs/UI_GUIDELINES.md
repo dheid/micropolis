@@ -75,7 +75,7 @@ The vendor style guides are listed under [Desktop style guides](#desktop-style-g
 
 ## Screen readers
 
-- Every control has an accessible name and role (Swing `AccessibleContext`, `JLabel.setLabelFor`); icon-only tool
+- Every control has an accessible name and role (in Swing: `AccessibleContext`, `JLabel.setLabelFor`); icon-only tool
   buttons too.
 - Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106).
 - Narration order: name, role, value, position.
@@ -124,7 +124,7 @@ and do not commit screenshots to this repository (AGENTS.md section 8).
 
 Micropolis looks and behaves the same on every operating system. From the vendors' style guides we take one common
 set of conventions for menus, keys, dialogs and wording, and no platform variants. Their visual design is not used:
-no vendor theme, component library, icon set or font is copied or added.
+their artwork, icons and fonts are not copied.
 
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) (HIG),
   including [games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games)
@@ -165,7 +165,7 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
   undone, the confirmation rule in AGENTS.md section 6.3 applies.
 - Buttons name the action (*Save*, *Don't Save*, *Demolish*), not *Yes*, *No* or *OK*.
 - Every dialog has a safe way out; Esc takes it. Enter never triggers a destructive action.
-- Button order is the same everywhere: confirming button first, Cancel last, as Swing's `JOptionPane` does.
+- Button order is the same everywhere: confirming button first, Cancel last.
 - Show input errors next to the field, not in a second dialog; never stack dialogs.
 
 ### Writing
@@ -187,6 +187,9 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
 
 Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
 accent colors, translucency, elevation shadows and motion systems are not used.
+The user interface around the game may be made somewhat more attractive. Graphics and sounds of the game itself stay within the
+palette, resolution and style of the original
+([GAME_DESIGN.md](GAME_DESIGN.md#three-principles-first)).
 
 ## Quality requirements from stores
 

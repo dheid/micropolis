@@ -5,6 +5,32 @@ beautiful. The binding rules are in [AGENTS.md](../AGENTS.md) section 6.9; this 
 questions to ask. The summaries are our own words, written from general knowledge of these works, not from a fresh
 reading; check the source before quoting one.
 
+## Three principles first
+
+They decide before any framework below does.
+
+1. **No feature creep.** Ask *does this make the same moment more fluid or more exciting?*, not *how do modern games
+   do it?* Without a clear yes, leave it out. Bug fixes, accessibility and the quality requirements (AGENTS.md section
+   6.6) are not features and need no such answer. The same holds for changes that make the game faster or more efficient
+   without essentially changing its graphics, and features the maintainer has already decided on are not re-argued.
+2. **Configurable.** Aids, displays and changed rules get a toggle in the settings. New rules are off until the player
+   chooses them, aids and displays stay discreet, and the original feel is one click away.
+3. **Aesthetically consistent.** The game itself (map, tiles, sprites, animations, tool icons, sounds) follows the
+   limits of the original:
+
+|    Aspect     |                                Check against the existing assets                                 |
+|---------------|--------------------------------------------------------------------------------------------------|
+| Color palette | Colors of the existing tiles and sprites; no gradients or translucency the original does not use |
+| Resolution    | Same tile and icon pixel sizes; no anti-aliased or vector-smooth art among pixel art             |
+| Sound quality | Sample rate, bit depth and length in the range of the existing sounds                            |
+| Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
+
+The user interface around the game (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
+spacing, colors and frames, as long as they do not compete with the map.
+
+Accessibility wins where it conflicts with this, for example larger text or higher contrast; offer such a deviation
+as an option where possible.
+
 ## Frameworks and sources
 
 |                                                        Source                                                        |                                              Core idea                                              |                                            For Micropolis                                            |
