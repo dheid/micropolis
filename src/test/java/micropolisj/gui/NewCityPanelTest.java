@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 class NewCityPanelTest {
 
-  private static <T extends Component> List<T> find(Container root, Class<T> type) {
+  static <T extends Component> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
     for (Component c : root.getComponents()) {
       if (type.isInstance(c)) {
@@ -30,7 +30,7 @@ class NewCityPanelTest {
     return found;
   }
 
-  private static AbstractButton button(NewCityPanel panel, String key) {
+  static AbstractButton button(NewCityPanel panel, String key) {
     String label = MainWindow.STRINGS.getString(key);
     return find(panel, AbstractButton.class).stream()
         .filter(b -> label.equals(b.getText()))

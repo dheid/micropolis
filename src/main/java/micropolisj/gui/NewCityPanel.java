@@ -9,18 +9,22 @@
 package micropolisj.gui;
 
 import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Stack;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.GameLevel;
@@ -33,6 +37,17 @@ import micropolisj.engine.Micropolis;
  */
 public final class NewCityPanel extends JPanel {
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final String DISMISS_ACTION = "dismiss";
+
+  /** Spacing of the interface grid. */
+  private static final int SPACING = 8;
+
+  /** Keeps the quit button visibly apart from the buttons that go on. */
+  private static final int QUIT_GAP = 6 * SPACING;
+
+  private final boolean showCancelOption;
+  private final Consumer<Micropolis> onPlay;
+  private final Runnable onLeave;
   private final Supplier<Micropolis> cities;
   private final JButton previousMapBtn;
   private final JButton playBtn;
@@ -51,7 +66,8 @@ public final class NewCityPanel extends JPanel {
    * @param initialLevel the preselected difficulty
    * @param onPlay receives the chosen map, with game level and starting funds applied
    * @param onLoad called when the player wants to load a saved city instead
-   * @param onLeave called by the cancel (or quit) button
+   * @param onLeave called by the cancel (or quit) button, and when the player dismisses the window
+   *     that has a cancel option
    */
   public NewCityPanel(
       boolean showCancelOption,
@@ -66,12 +82,18 @@ public final class NewCityPanel extends JPanel {
     p1.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
     add(p1, BorderLayout.CENTER);
 
+    this.showCancelOption = showCancelOption;
+    this.onPlay = onPlay;
+    this.onLeave = onLeave;
     this.cities = cities;
     engine = newMap();
 
     mapPane = new OverlayMapView(engine);
     mapPane.setBorder(BorderFactory.createLoweredBevelBorder());
-    p1.add(mapPane, BorderLayout.LINE_START);
+
+    JPanel previewPane = new JPanel(new BorderLayout());
+    previewPane.add(mapPane, BorderLayout.CENTER);
+    p1.add(previewPane, BorderLayout.LINE_START);
 
     JPanel p2 = new JPanel(new BorderLayout());
     p1.add(p2, BorderLayout.CENTER);
@@ -91,34 +113,82 @@ public final class NewCityPanel extends JPanel {
     levelBox.add(Box.createVerticalGlue());
     setGameLevel(initialLevel);
 
-    JPanel buttonPane = new JPanel();
-    add(buttonPane, BorderLayout.PAGE_END);
+    JPanel navigationPane = new JPanel();
+    previewPane.add(navigationPane, BorderLayout.PAGE_END);
 
     previousMapBtn = new JButton(STRINGS.getString("welcome.previous_map"));
     previousMapBtn.addActionListener(evt -> onPreviousMapClicked());
     previousMapBtn.setEnabled(false);
-    buttonPane.add(previousMapBtn);
-
-    playBtn = new JButton(STRINGS.getString("welcome.play_this_map"));
-    playBtn.addActionListener(evt -> {
-      engine.setGameLevel(getSelectedGameLevel());
-      engine.setFunds(GameLevel.getStartingFunds(engine.getGameLevel()));
-      onPlay.accept(engine);
-    });
-    buttonPane.add(playBtn);
+    navigationPane.add(previousMapBtn);
 
     nextMapBtn = new JButton(STRINGS.getString("welcome.next_map"));
     nextMapBtn.addActionListener(evt -> onNextMapClicked());
-    buttonPane.add(nextMapBtn);
+    navigationPane.add(nextMapBtn);
+
+    playBtn = new JButton(STRINGS.getString("welcome.play_this_map"));
+    playBtn.addActionListener(evt -> play());
 
     JButton loadBtn = new JButton(STRINGS.getString("welcome.load_city"));
     loadBtn.addActionListener(evt -> onLoad.run());
-    buttonPane.add(loadBtn);
 
+    add(footer(loadBtn), BorderLayout.PAGE_END);
+    bindEscape();
+  }
+
+  /** Quit stays on the far side of the footer, cancel is the last button. */
+  private Box footer(JButton loadBtn) {
     JButton leaveBtn =
         new JButton(STRINGS.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
     leaveBtn.addActionListener(evt -> onLeave.run());
-    buttonPane.add(leaveBtn);
+
+    Box footer = new Box(BoxLayout.LINE_AXIS);
+    footer.setBorder(BorderFactory.createEmptyBorder(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
+    if (!showCancelOption) {
+      leaveBtn.setContentAreaFilled(false);
+      footer.add(leaveBtn);
+      footer.add(Box.createHorizontalStrut(QUIT_GAP));
+    }
+    footer.add(Box.createHorizontalGlue());
+    footer.add(playBtn);
+    footer.add(Box.createHorizontalStrut(SPACING));
+    footer.add(loadBtn);
+    if (showCancelOption) {
+      footer.add(Box.createHorizontalStrut(SPACING));
+      footer.add(leaveBtn);
+    }
+    return footer;
+  }
+
+  private void bindEscape() {
+    getInputMap(WHEN_IN_FOCUSED_WINDOW)
+        .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), DISMISS_ACTION);
+    getActionMap()
+        .put(
+            DISMISS_ACTION,
+            new AbstractAction() {
+              @Override
+              public void actionPerformed(ActionEvent evt) {
+                dismiss();
+              }
+            });
+  }
+
+  /**
+   * The safe way out: cancels, or at the first start, where there is no city to return to, plays
+   * the shown map.
+   */
+  void dismiss() {
+    if (showCancelOption) {
+      onLeave.run();
+    } else {
+      play();
+    }
+  }
+
+  private void play() {
+    engine.setGameLevel(getSelectedGameLevel());
+    engine.setFunds(GameLevel.getStartingFunds(engine.getGameLevel()));
+    onPlay.accept(engine);
   }
 
   /** The button that starts the game on the shown map (the dialog's default button). */
