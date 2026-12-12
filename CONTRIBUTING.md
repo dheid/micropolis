@@ -214,7 +214,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
-- Three principles for anything players notice: no feature creep, switchable, consistent with the original look and sound.
+- Three principles for anything players notice: no feature creep, switchable, a game that looks and sounds like the original (Swing components may look nicer).
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).

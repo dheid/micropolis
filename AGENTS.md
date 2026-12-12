@@ -483,7 +483,8 @@ they describe what players may expect; sources are in [`docs/UI_GUIDELINES.md`](
   really work are claimed; supported input devices and system requirements are named.
 - **Languages**: every language offered is complete.
 - **Display**: windows and dialogs fit on 1280 × 800.
-- **Privacy**: no data collection, no advertisements, no rating prompts.
+- **Privacy**: no data collection, no advertisements, no rating prompts. Sharing that the player explicitly starts or
+  opts into (highscores, problem reports, update checks) is allowed; README says so as soon as such a feature exists.
 
 Do not add store SDKs, store packaging or requirements that only serve a listing (age ratings, achievements,
 controller certification, sandboxing), because no store release will happen.
@@ -522,12 +523,14 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
 [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
 - **No feature creep**: every change to the game answers one question with yes: *does it make the same moment more
-  fluid or more exciting?* "Modern games do it this way" is not a reason.
+  fluid or more exciting?* "Modern games do it this way" is not a reason. Features the maintainer has decided on (recorded as issues) and changes
+  that make the game faster or more efficient without essentially changing its graphics are not feature creep.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
   behavior, so that the original feel is always one click away.
-- **Aesthetic consistency**: new pixels, sounds and UI elements keep the technical limits of the original – color
-  palette, resolution, sound quality and style. Anything that looks too modern or too smooth breaks the illusion.
-  Accessibility (6.4) comes first where the two conflict; such a deviation is optional wherever possible.
+- **Aesthetic consistency**: the game itself – map, tiles, sprites, animations, tool icons and sounds – keeps the
+  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks too modern
+  or too smooth breaks the illusion. The Swing components around it (windows, dialogs, menus, buttons) may be made
+  somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.
 - **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish

@@ -19,7 +19,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 - [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
 - [ ] UI changes: keyboard, contrast, not color or sound alone (AGENTS.md 6.4) – or no UI change
-- [ ] Gameplay, look or sound: makes the same moment more fluid or exciting, can be switched off where it is an aid or new rule, matches the original style (AGENTS.md 6.9) – or no such change
+- [ ] Gameplay, look or sound: makes the same moment more fluid or exciting, can be switched off where it is an aid or new rule, keeps the game itself in the original style (AGENTS.md 6.9) – or no such change
 - [ ] No new dependency – or it is justified here (license GPL-3.0 compatible)
 - [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
 - [ ] Boy Scout Rule: small cleanups on the way are in their own commit; CI run time did not get longer (or why)
