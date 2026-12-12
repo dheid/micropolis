@@ -54,6 +54,12 @@ Useful commands:
 | `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
 | `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
+Faster local builds: the [Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` (1.x) takes the same
+arguments as `./mvnw` and keeps a warm JVM between builds, so a single test runs in about a second instead of three.
+Install it yourself (e.g. `sdk install mvnd`); the project needs no extra setup, because the daemon reads
+`.mvn/jvm.config`. mvnd brings its own Maven version, while CI uses the wrapper's, so run `./mvnw verify` before you
+push. `mvnd --stop` ends the daemons, and with them any build that is still running.
+
 The code uses [Lombok](https://projectlombok.org), which the Maven build handles by itself. An IDE needs Lombok
 support with annotation processing enabled (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 
