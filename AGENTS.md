@@ -29,7 +29,7 @@ safer or faster – never worse in any of these dimensions.
 | Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                    |
 | Build              | Maven via wrapper `./mvnw` (`pom.xml`), modules `micropolis-engine` and `micropolis-gui` (both JPMS modules); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
 | UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7             |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                                         |
+| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, coverage via JaCoCo                                                                                                                                               |
 | Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                   |
 | CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)                |
 | Main class         | `micropolisj.Micropolis`                                                                                                                                                                               |
@@ -66,6 +66,16 @@ because they share packages with the code under test. Players get one JAR with b
 anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends.
+
+**Architecture tests** (ArchUnit) enforce this and the other structural rules of this file in every build, so that a
+violation breaks the build instead of waiting for a review: `SimulationArchitectureTest` (engine module: headless,
+file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`,
+listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
+threads), `ArchitectureTest` (gui module, the only one that sees both:
+layers launcher → gui → engine, no package cycles, no mutable static fields, `System.Logger` only, no object
+deserialization or class loading by name) and `FrontEndArchitectureTest` (environment only through the adapters of
+section 5.4a). Package patterns live in `micropolisj.testing.GamePackages`. Adapt a rule deliberately (new package,
+new adapter) in the same change; never weaken one to get a build green.
 
 ---
 
@@ -260,7 +270,8 @@ Consequences:
 - Never delete, weaken or `@Disabled` a test to make a change pass; a failing old test means the
   change altered behavior – decide deliberately.
 - JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
-  unless justified – prefer hand-written fakes and small test builders.
+  unless justified – prefer hand-written fakes and small test builders. Architecture rules use ArchUnit's core
+  library, asserted as `assertThat(ProductionClasses.violationsOf(RULE)).isEmpty()`, one rule per test.
 - Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
 - Arrange/Act/Assert structure, one behavior per test, no logic (loops/ifs) in assertions.
 - **Exactly one assertion per test**: one `assertThat(...)` chain (several checks on the same object via AssertJ
@@ -858,6 +869,11 @@ Rules for edits:
 Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section
 once they turn into a general rule; delete them once fixed.
 
+- 2026-12-12 – ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is exactly `Owner`, so
+  `new IllegalStateException().printStackTrace()` passes a rule on `Throwable` – use `callMethodWhere` with
+  `isAssignableTo` for inherited methods, and check a new rule against a deliberate violation before relying on it.
+- 2026-12-12 – ArchUnit logs through SLF4J without a provider, which prints a warning per test JVM – surefire sets
+  `slf4j.internal.verbosity=ERROR` (`pom.xml`).
 - 2026-12-12 – PMD reports the Javadoc of `module-info.java` as `DanglingJavadoc` – describe modules in a `//` comment.
 - 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
