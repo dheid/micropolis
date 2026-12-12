@@ -1,0 +1,26 @@
+package micropolisj.playtest;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * One defect or anomaly of a session, seen first in the given week. {@code trace} names a file of
+ * the report folder.
+ */
+record Finding(
+    String id,
+    Check check,
+    String kind,
+    Severity severity,
+    int week,
+    @Nullable Integer x,
+    @Nullable Integer y,
+    int count,
+    String fingerprint,
+    String detail,
+    @Nullable String trace) {
+
+  Finding again() {
+    return new Finding(
+        id, check, kind, severity, week, x, y, count + 1, fingerprint, detail, trace);
+  }
+}

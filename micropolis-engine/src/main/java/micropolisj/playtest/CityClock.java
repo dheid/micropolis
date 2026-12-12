@@ -16,15 +16,22 @@ final class CityClock {
 
   private final Micropolis city;
   private final EventLog events;
+  private final Inspector inspector;
 
   /** Takes up to the given number of simulation steps, fewer if a wanted event happens. */
   Advance advance(int steps, Set<StopReason> stops) {
     int taken = 0;
+    long duration = 0;
+    inspector.startSteps(city);
     while (taken < steps) {
       int funds = city.getBudget().getTotalFunds();
+      long start = inspector.nanoTime();
       city.animate();
+      duration += inspector.nanoTime() - start;
       if (city.getAcycle() % FRAMES_PER_STEP == 0) {
         taken++;
+        inspector.stepped(city, duration);
+        duration = 0;
       }
       StopReason reason = reason(funds, stops);
       if (reason != null) {

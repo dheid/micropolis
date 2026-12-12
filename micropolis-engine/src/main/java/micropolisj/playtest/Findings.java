@@ -1,0 +1,76 @@
+package micropolisj.playtest;
+
+import com.google.common.hash.Hashing;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.jspecify.annotations.Nullable;
+
+/** The findings of a session, each defect once. */
+final class Findings {
+
+  /** A city in ruins would fill the report with findings that all have one cause. */
+  private static final int MAX_FINDINGS = 100;
+
+  private static final int FINGERPRINT_CHARS = 16;
+
+  /** By fingerprint, in the order of their first appearance. */
+  private final Map<String, Finding> found = new LinkedHashMap<>();
+
+  private final List<String> unreported = new ArrayList<>();
+
+  void report(Observation seen, int week) {
+    report(seen, week, null);
+  }
+
+  void report(Observation seen, int week, @Nullable String trace) {
+    String fingerprint = fingerprint(seen);
+    Finding known = found.get(fingerprint);
+    if (known != null) {
+      found.put(fingerprint, known.again());
+    } else if (found.size() < MAX_FINDINGS) {
+      found.put(
+          fingerprint,
+          new Finding(
+              "F" + (found.size() + 1),
+              seen.check(),
+              seen.kind(),
+              seen.check().severity(),
+              week,
+              seen.x(),
+              seen.y(),
+              1,
+              fingerprint,
+              Protocol.limit(seen.detail()),
+              trace));
+      unreported.add(fingerprint);
+    }
+  }
+
+  /** The findings that appeared since the last call. */
+  List<Finding> drainNew() {
+    List<Finding> fresh = unreported.stream().map(found::get).toList();
+    unreported.clear();
+    return fresh;
+  }
+
+  List<Finding> all() {
+    return List.copyOf(found.values());
+  }
+
+  /** Whether there is more than anomalies, which a slow machine can cause as well. */
+  boolean hasDefect() {
+    return found.values().stream().anyMatch(finding -> finding.severity() != Severity.ANOMALY);
+  }
+
+  /** Depends only on the defect itself, not on the run that saw it. */
+  private static String fingerprint(Observation seen) {
+    String identity = String.join("|", seen.check().name(), seen.kind(), seen.place());
+    return Hashing.sha256()
+        .hashString(identity, StandardCharsets.UTF_8)
+        .toString()
+        .substring(0, FINGERPRINT_CHARS);
+  }
+}

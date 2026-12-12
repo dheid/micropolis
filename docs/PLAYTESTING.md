@@ -24,12 +24,12 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 
 ## Options
 
-|       Option       | Default |                                  Meaning                                  |
-|--------------------|---------|---------------------------------------------------------------------------|
-| `--max-steps N`    | 1000000 | Simulation steps of the whole session                                     |
-| `--max-commands N` | 10000   | Commands of the whole session                                             |
-| `--script FILE`    |         | Read the commands from a file (script mode, no model needed)              |
-| `--report FOLDER`  |         | Keep the commands (`commands.jsonl`) and the final answer (`result.json`) |
+|       Option       | Default |                             Meaning                              |
+|--------------------|---------|------------------------------------------------------------------|
+| `--max-steps N`    | 1000000 | Simulation steps of the whole session                            |
+| `--max-commands N` | 10000   | Commands of the whole session                                    |
+| `--script FILE`    |         | Read the commands from a file (script mode, no model needed)     |
+| `--report FOLDER`  |         | Keep the commands, the final answer and the findings (see below) |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
@@ -79,17 +79,54 @@ changed since they were last reported. Members without a value are left out.
 The last line sums up the session:
 
 ```json
-{"protocol":1,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
+{"protocol":2,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
 ```
 
 `end` is `END_OF_INPUT`, `QUIT`, `STEP_LIMIT`, `COMMAND_LIMIT`, `CRASH` or `INTERNAL_ERROR`; `status` is left out
 after a failure, `report` without a report folder.
 
-| Exit code |                         Meaning                         |
-|-----------|---------------------------------------------------------|
-| 0         | No findings                                             |
-| 1         | Finding: the game crashed; the session ends at once     |
-| 2         | Internal error of the tester, including unknown options |
+| Exit code |                                Meaning                                |
+|-----------|-----------------------------------------------------------------------|
+| 0         | No findings, or only anomalies                                        |
+| 1         | Finding: the game crashed, which ends the session, or broke its rules |
+| 2         | Internal error of the tester, including unknown options               |
+
+## Findings
+
+The program looks for suspicious states itself, so that a model only has to look when there is something to see. An
+answer names the findings that are new since the last one in `findings` (at most 10, the rest is counted in
+`moreFindings`), and the last line lists all of them. The city is checked after every step and every command.
+
+```json
+{"id":"F1","check":"FUNDS","kind":"NEGATIVE","severity":"BROKEN_INVARIANT","week":48,"count":1,"fingerprint":"…","detail":"funds -2"}
+```
+
+|      `check`      |     `severity`     |                                       Raised when                                       |
+|-------------------|--------------------|-----------------------------------------------------------------------------------------|
+| `EXCEPTION`       | `CRASH`            | The game throws, a failed assertion included                                            |
+| `TILE_VALUES`     | `BROKEN_INVARIANT` | A tile does not exist                                                                   |
+| `BUILDINGS`       | `BROKEN_INVARIANT` | A building sticks out of the map or overlaps another one                                |
+| `POWER`           | `BROKEN_INVARIANT` | A zone without power shows an animation that needs power                                |
+| `FUNDS`           | `BROKEN_INVARIANT` | The funds are negative                                                                  |
+| `POPULATION`      | `BROKEN_INVARIANT` | A population is negative                                                                |
+| `SAVE_AND_LOAD`   | `BROKEN_INVARIANT` | After a `step` command, the city saved and loaded again differs from the one played     |
+| `LOG_WARNING`     | `ANOMALY`          | The game logs a warning or an error                                                     |
+| `FUNDS_JUMP`      | `ANOMALY`          | Within one step the funds change by 10000 or more and by more than half                 |
+| `POPULATION_JUMP` | `ANOMALY`          | Within one step the population changes by 2000 or more and by more than half            |
+| `SLOW_STEP`       | `ANOMALY`          | One step takes more than 500 ms; anomalies never fail a run, as runners differ in speed |
+
+`week` is the simulation time, `x` and `y` are the tile where there is one. A defect seen again only raises `count`;
+a session keeps at most 100 different findings. The `fingerprint` depends only on the check, the kind and the place (a
+tile, the code that threw, or a log message), so that another run recognizes the same defect.
+
+A report folder holds:
+
+|       File       |                                 Content                                 |
+|------------------|-------------------------------------------------------------------------|
+| `commands.jsonl` | The commands, each written before it runs                               |
+| `findings.json`  | All findings of the session, rewritten with each new one and at the end |
+| `crash.txt`      | The stack trace of a crash, named in the member `trace` of its finding  |
+| `result.json`    | The last line of the output                                             |
 
 ## Protocol version
 

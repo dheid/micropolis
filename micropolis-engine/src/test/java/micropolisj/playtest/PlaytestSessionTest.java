@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +28,31 @@ class PlaytestSessionTest {
       }
     }
     return answer;
+  }
+
+  @Test
+  void aHealthyCityGivesNoFindings() throws CommandException {
+    run(
+        session,
+        "{'command':'new','seed':42}",
+        "{'command':'step','steps':5,'stops':[]}",
+        "{'command':'tool','tool':'POWERPLANT','x':2,'y':2}",
+        "{'command':'step','steps':2000,'stops':[]}");
+
+    assertThat(session.findings().all())
+        .filteredOn(finding -> finding.severity() != Severity.ANOMALY)
+        .isEmpty();
+  }
+
+  @Test
+  void flagsAStepThatTakesMuchTooLong() throws CommandException {
+    AtomicLong clock = new AtomicLong();
+    PlaytestSession slow =
+        new PlaytestSession(10, new Findings(), () -> clock.addAndGet(1_000_000_000L));
+
+    run(slow, "{'command':'new','seed':42}", "{'command':'step','steps':1,'stops':[]}");
+
+    assertThat(slow.findings().all()).extracting(Finding::check).containsExactly(Check.SLOW_STEP);
   }
 
   @Test
@@ -332,7 +358,7 @@ class PlaytestSessionTest {
 
   @Test
   void helpNamesTheProtocolVersion() throws CommandException {
-    assertThat(run(session, "{'command':'help'}")).startsWith("{\"protocol\":1,");
+    assertThat(run(session, "{'command':'help'}")).startsWith("{\"protocol\":2,");
   }
 
   @ParameterizedTest

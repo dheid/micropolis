@@ -44,7 +44,8 @@ fixtures that need the city stay in the test sources of the module that uses the
 ```
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
-├── playtest              micropolis-engine: headless session driven by JSON commands (docs/PLAYTESTING.md)
+├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
+│                         findings (docs/PLAYTESTING.md)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
@@ -92,7 +93,8 @@ violation breaks the build instead of waiting for a review: `SimulationArchitect
 file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`,
 listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
 threads), `ArchitectureTest` (gui module, the only one that sees both:
-layers launcher → gui → engine and playtest → engine, no package cycles, no mutable static fields, `System.Logger` only, no object
+layers launcher → gui → engine and playtest → engine, no package cycles, no mutable static fields, `System.Logger` only
+(`LogWatch` listens through `java.util.logging`), no object
 deserialization or class loading by name), `PackageStructureTest` (gui module: no cycles between the subpackages of
 engine or gui, the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the
 gameplay packages) and `FrontEndArchitectureTest` (environment only through the adapters of section 5.4a). The parent
@@ -843,6 +845,7 @@ they land, and add new ideas with a short rationale.
 - [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
 - [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact versioned protocol, #171).
+- [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
 - [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
   nobody plays every build by hand.

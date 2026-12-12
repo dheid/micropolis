@@ -14,6 +14,12 @@ interface Game<S extends Record> {
   /** How far the session advanced the game. */
   int stepsTaken();
 
+  /** What the session found suspicious so far. */
+  Findings findings();
+
+  /** The simulation time of the city, 0 without one. */
+  int week();
+
   /** The state of the city, null without one. */
   @Nullable S summary();
 }

@@ -4,6 +4,7 @@ module micropolis.engine {
   requires com.google.common;
   requires com.fasterxml.jackson.annotation;
   requires info.picocli;
+  requires java.logging;
   requires org.apache.commons.lang3;
   requires static lombok;
   requires static org.jspecify;
