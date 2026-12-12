@@ -24,6 +24,9 @@ public final class GamePackages {
   /** The front end: windows, rendering, sound output, input handling and settings. */
   public static final String FRONT_END = "micropolisj.gui..";
 
+  /** The headless playtest session: a second front end that reads commands as text. */
+  public static final String PLAYTEST = "micropolisj.playtest..";
+
   /** One slice per top-level package of the game, for the cycle check. */
   public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
 

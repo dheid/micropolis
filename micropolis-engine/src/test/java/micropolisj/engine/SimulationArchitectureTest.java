@@ -7,6 +7,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
+import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
 import static micropolisj.testing.GamePackages.SAVE_FORMAT;
 import static micropolisj.testing.GamePackages.SIMULATION;
@@ -47,7 +48,7 @@ class SimulationArchitectureTest {
   private static final ArchRule SIMULATION_STAYS_HEADLESS =
       noClasses()
           .that()
-          .resideInAPackage(SIMULATION)
+          .resideInAnyPackage(SIMULATION, PLAYTEST)
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage(

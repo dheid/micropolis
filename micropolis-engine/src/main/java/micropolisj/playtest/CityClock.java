@@ -1,0 +1,45 @@
+package micropolisj.playtest;
+
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import micropolisj.engine.Micropolis;
+import org.jspecify.annotations.Nullable;
+
+/** Advances a city the way the game loop does, but without waiting. */
+@RequiredArgsConstructor
+final class CityClock {
+  /** The city simulates on every second animation frame. */
+  private static final int FRAMES_PER_STEP = 2;
+
+  private final Micropolis city;
+  private final EventLog events;
+
+  /** Takes up to the given number of simulation steps, fewer if a wanted event happens. */
+  Advance advance(int steps, Set<StopReason> stops) {
+    int taken = 0;
+    while (taken < steps) {
+      int funds = city.getBudget().getTotalFunds();
+      city.animate();
+      if (city.getAcycle() % FRAMES_PER_STEP == 0) {
+        taken++;
+      }
+      StopReason reason = reason(funds, stops);
+      if (reason != null) {
+        return new Advance(taken, reason.word());
+      }
+    }
+    return new Advance(taken, "done");
+  }
+
+  private @Nullable StopReason reason(int fundsBefore, Set<StopReason> stops) {
+    if (stops.contains(StopReason.FUNDS)
+        && fundsBefore > 0
+        && city.getBudget().getTotalFunds() <= 0) {
+      return StopReason.FUNDS;
+    }
+    if (stops.contains(StopReason.BUDGET) && !city.isAutoBudget() && city.isBudgetTime()) {
+      return StopReason.BUDGET;
+    }
+    return events.firstOf(stops);
+  }
+}

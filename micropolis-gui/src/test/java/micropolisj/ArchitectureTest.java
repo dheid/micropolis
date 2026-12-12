@@ -5,11 +5,12 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
-import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
+import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
+import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.TOP_LEVEL_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
@@ -36,6 +37,7 @@ class ArchitectureTest {
   private static final String LAUNCHER_LAYER = "Launcher";
   private static final String FRONT_END_LAYER = "Front end";
   private static final String SIMULATION_LAYER = "Simulation";
+  private static final String PLAYTEST_LAYER = "Playtest";
 
   /**
    * Dependencies point from the launcher to the front end to the simulation, never back, so that
@@ -50,12 +52,16 @@ class ArchitectureTest {
           .definedBy(FRONT_END)
           .layer(SIMULATION_LAYER)
           .definedBy(SIMULATION)
+          .layer(PLAYTEST_LAYER)
+          .definedBy(PLAYTEST)
+          .whereLayer(PLAYTEST_LAYER)
+          .mayNotBeAccessedByAnyLayer()
           .whereLayer(LAUNCHER_LAYER)
           .mayNotBeAccessedByAnyLayer()
           .whereLayer(FRONT_END_LAYER)
           .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER)
           .whereLayer(SIMULATION_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER)
           .because("the simulation knows nothing about how it is shown");
 
   /** Cycles between packages would tie them together, so that none could be split off again. */
@@ -82,8 +88,16 @@ class ArchitectureTest {
               "state belongs to the city or the window that owns it and is passed in through"
                   + " constructors");
 
-  /** The game logs through System.Logger; standard streams get lost in a desktop game. */
-  private static final ArchRule NO_STANDARD_STREAMS = NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
+  /**
+   * The game logs through System.Logger; standard streams get lost in a desktop game. Only the
+   * entry point of the playtest session talks through them, because they are its interface.
+   */
+  private static final ArchRule NO_STANDARD_STREAMS =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName("micropolisj.playtest.Playtest")
+          .should(ACCESS_STANDARD_STREAMS)
+          .because("output on standard streams gets lost in a desktop game");
 
   /** One logging API keeps log configuration and output in one place. */
   private static final ArchRule NO_JAVA_UTIL_LOGGING =
