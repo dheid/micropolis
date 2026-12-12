@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -34,7 +35,7 @@ class EngineEventsAndBudgetTest {
     }
 
     @Override
-    public void cityMessage(MicropolisMessage message, CityLocation loc) {
+    public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
       events.add("message");
     }
 

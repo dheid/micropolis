@@ -17,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 public class TileSpec {
   private static final String[] IMAGES = new String[0];
@@ -29,17 +30,17 @@ public class TileSpec {
 
   private final List<String> images;
 
-  @Getter @Setter private TileSpec owner;
+  @Getter @Setter private @Nullable TileSpec owner;
 
   @Getter @Setter private int ownerOffsetX;
 
   @Getter @Setter private int ownerOffsetY;
 
-  @Getter private TileSpec animNext;
+  @Getter private @Nullable TileSpec animNext;
 
-  @Getter private TileSpec onPower;
+  @Getter private @Nullable TileSpec onPower;
 
-  @Getter private TileSpec onShutdown;
+  @Getter private @Nullable TileSpec onShutdown;
 
   @Getter private boolean canBulldoze;
 
@@ -51,7 +52,7 @@ public class TileSpec {
 
   @Getter private boolean zone;
 
-  @Getter private BuildingInfo buildingInfo;
+  @Getter private @Nullable BuildingInfo buildingInfo;
 
   private TileSpec(int tileNumber, String tileName) {
     this.tileNumber = tileNumber;
@@ -91,7 +92,7 @@ public class TileSpec {
     return tileNames;
   }
 
-  public String getAttribute(String key) {
+  public @Nullable String getAttribute(String key) {
     return attributes.get(key);
   }
 
@@ -126,7 +127,7 @@ public class TileSpec {
     buildingInfo = new BuildingInfo(width, height, members);
   }
 
-  public CityDimension getBuildingSize() {
+  public @Nullable CityDimension getBuildingSize() {
     return buildingInfo != null
         ? new CityDimension(buildingInfo.width(), buildingInfo.height())
         : null;
@@ -272,7 +273,7 @@ public class TileSpec {
         off++;
       }
 
-      return off != start ? str.substring(start, off) : null;
+      return str.substring(start, off);
     }
 
     private String readAttributeValue() {

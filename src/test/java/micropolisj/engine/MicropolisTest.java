@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.util.Random;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 public class MicropolisTest {
@@ -160,7 +161,7 @@ public class MicropolisTest {
   private static CityListener fundsChangedListener(Runnable onFundsChanged) {
     return new CityListener() {
       @Override
-      public void cityMessage(MicropolisMessage message, CityLocation loc) {
+      public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
         throw new UnsupportedOperationException();
       }
 

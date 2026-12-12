@@ -10,6 +10,7 @@ import static micropolisj.engine.TileConstants.ROADS;
 import static micropolisj.engine.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 class TerrainDecayAndBridgeTest {
@@ -82,7 +83,7 @@ class TerrainDecayAndBridgeTest {
       city.generateShip();
     }
     assertThat(city.hasSprite(SpriteKind.SHI)).isTrue();
-    int x = city.getSprite(SpriteKind.SHI).getX() / 16;
+    int x = Objects.requireNonNull(city.getSprite(SpriteKind.SHI)).getX() / 16;
     city.setTile(x, 4, CHANNEL);
     city.setTile(x, 5, HBRIDGE);
 

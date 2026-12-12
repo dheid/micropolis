@@ -5,6 +5,7 @@ import static micropolisj.engine.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -69,7 +70,7 @@ class DisasterTest {
     city.makeMonster();
 
     assertThat(city.hasSprite(SpriteKind.GOD)).isTrue();
-    Sprite monster = city.getSprite(SpriteKind.GOD);
+    Sprite monster = Objects.requireNonNull(city.getSprite(SpriteKind.GOD));
     int x = monster.getX();
     int y = monster.getY();
     TestTown.tick(city, 400);

@@ -56,7 +56,6 @@ class Bulldozer extends ToolStroke {
     assert isZoneCenter(currTile);
 
     CityDimension dim = getZoneSizeFor(currTile);
-    assert dim != null;
     assert dim.width() >= 3;
     assert dim.height() >= 3;
 

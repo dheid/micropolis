@@ -43,6 +43,8 @@ import static micropolisj.engine.TileConstants.isRoadAny;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
+import java.util.Objects;
+
 /**
  * Process individual tiles of the map for each cycle. In each sim cycle each tile will get
  * activated, and this class contains the activation code.
@@ -150,8 +152,7 @@ class MapScanner extends TileBehavior {
   private void zonePlop(int base) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Tiles.get(base).getBuildingInfo();
-    assert bi != null;
+    BuildingInfo bi = Objects.requireNonNull(Tiles.require(base).getBuildingInfo());
 
     for (int y = getYpos() - 1; y < getYpos() - 1 + bi.height(); y++) {
       for (int x = getXpos() - 1; x < getXpos() - 1 + bi.width(); x++) {
@@ -788,7 +789,6 @@ class MapScanner extends TileBehavior {
   private int makeTraffic(ZoneType zoneType) {
     traffic.setMapX(getXpos());
     traffic.setMapY(getYpos());
-    traffic.setSourceZone(zoneType);
-    return traffic.makeTraffic();
+    return traffic.makeTraffic(zoneType);
   }
 }

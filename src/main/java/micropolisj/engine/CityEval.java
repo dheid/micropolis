@@ -145,13 +145,17 @@ public final class CityEval {
     problemVotes = voteProblems(problemTable);
 
     CityProblem[] probOrder = CityProblem.values();
-    Arrays.sort(probOrder, (a, b) -> problemVotes.get(b).compareTo(problemVotes.get(a)));
+    Arrays.sort(probOrder, (a, b) -> Integer.compare(votesFor(b), votesFor(a)));
 
     int c = 0;
-    while (c < probOrder.length && problemVotes.get(probOrder[c]) != 0 && c < 4) c++;
+    while (c < probOrder.length && votesFor(probOrder[c]) != 0 && c < 4) c++;
 
     problemOrder = new CityProblem[c];
     System.arraycopy(probOrder, 0, problemOrder, 0, c);
+  }
+
+  private int votesFor(CityProblem problem) {
+    return problemVotes.getOrDefault(problem, 0);
   }
 
   private EnumMap<CityProblem, Integer> voteProblems(Map<CityProblem, Integer> probTab) {
@@ -160,7 +164,7 @@ public final class CityEval {
 
     int countVotes = 0;
     for (int i = 0; i < 600; i++) {
-      if (random.nextInt(301) < probTab.get(pp[i % pp.length])) {
+      if (random.nextInt(301) < probTab.getOrDefault(pp[i % pp.length], 0)) {
         votes[i % pp.length]++;
         countVotes++;
         if (countVotes >= 100) break;

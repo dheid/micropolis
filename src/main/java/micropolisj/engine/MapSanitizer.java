@@ -3,6 +3,8 @@ package micropolisj.engine;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.LOMASK;
 
+import java.util.Objects;
+
 /**
  * Removes tiles from a loaded map that the game can never create, because the simulation relies on
  * them not being there: unknown tile numbers, and zones that stick out of the map.
@@ -15,7 +17,9 @@ final class MapSanitizer {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         TileSpec spec = Tiles.get(map[y][x] & LOMASK);
-        if (spec == null || (spec.isZone() && !fitsOnMap(spec.getBuildingSize(), map, x, y))) {
+        if (spec == null
+            || (spec.isZone()
+                && !fitsOnMap(Objects.requireNonNull(spec.getBuildingSize()), map, x, y))) {
           map[y][x] = DIRT;
         }
       }

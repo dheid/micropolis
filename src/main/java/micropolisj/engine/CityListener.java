@@ -1,12 +1,14 @@
 package micropolisj.engine;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The listener interface for receiving miscellaneous events that occur in the Micropolis city. Use
  * the Micropolis class's addListener interface to register an object that implements this
  * interface.
  */
 public interface CityListener {
-  void cityMessage(MicropolisMessage message, CityLocation loc);
+  void cityMessage(MicropolisMessage message, @Nullable CityLocation loc);
 
   void citySound(Sound sound, CityLocation loc);
 

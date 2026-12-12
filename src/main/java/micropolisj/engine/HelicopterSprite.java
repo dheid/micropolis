@@ -59,18 +59,13 @@ public class HelicopterSprite extends Sprite {
     if (count == 0) {
 
       // attract copter to monster and tornado so it blows up more often
-      if (getCity().hasSprite(SpriteKind.GOD)) {
-
-        MonsterSprite monster = (MonsterSprite) getCity().getSprite(SpriteKind.GOD);
-        destX = monster.getX();
-        destY = monster.getY();
-
-      } else if (getCity().hasSprite(SpriteKind.TOR)) {
-
-        TornadoSprite tornado = (TornadoSprite) getCity().getSprite(SpriteKind.TOR);
-        destX = tornado.getX();
-        destY = tornado.getY();
-
+      Sprite target = getCity().getSprite(SpriteKind.GOD);
+      if (target == null) {
+        target = getCity().getSprite(SpriteKind.TOR);
+      }
+      if (target != null) {
+        destX = target.getX();
+        destY = target.getY();
       } else {
         destX = origX;
         destY = origY;
