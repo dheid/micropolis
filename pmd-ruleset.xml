@@ -156,6 +156,16 @@
       </property>
     </properties>
   </rule>
+  <rule name="UsePreconditions" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Check preconditions with Guava Preconditions, such as checkNotNull">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodCall[@MethodName='requireNonNull']
+]]></value>
+      </property>
+    </properties>
+  </rule>
   <!-- Error Prone's MethodCanBeStatic only covers private methods -->
   <rule name="NonPrivateMethodCanBeStatic" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="This method does not use its instance, so declare it static">
     <priority>3</priority>

@@ -262,9 +262,10 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
   focused class with its own honest API (section 5.3, Single Responsibility) and test that class.
 - No new mutable `static` state. Inject collaborators (e.g. `Random`, clock, file system access)
   through constructors so they can be replaced in tests.
-- Fail fast: validate arguments at public API boundaries (`Objects.requireNonNull`,
-  range checks with descriptive `IllegalArgumentException` messages). Internally, rely on
-  invariants and `assert` for programmer errors.
+- Fail fast: validate arguments at public API boundaries. Check preconditions with Guava `Preconditions`
+  (`checkNotNull`, `checkArgument`, `checkState`, static imports, `%s` messages; maintainer requirement, PMD
+  `UsePreconditions` rejects `requireNonNull`). Internally, rely on invariants and `assert` for programmer errors.
+  Wrong input of a player or program is no precondition: answer it with a checked exception or a message.
 - Exceptions: never swallow. Catch only what you can handle; otherwise wrap with context
   (`new IOException("Cannot read city file " + file, e)`). Show user-facing errors via the GUI
   with localized messages; log with the JDK `System.Logger`, never `printStackTrace()`.

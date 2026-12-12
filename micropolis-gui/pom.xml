@@ -19,6 +19,11 @@
 
   <dependencies>
     <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+    <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-engine</artifactId>
       <version>${project.version}</version>

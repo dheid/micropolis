@@ -1,5 +1,6 @@
 package micropolisj.gui.text;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -8,7 +9,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -56,8 +56,7 @@ class BundleCompletenessTest {
     String resource = "/strings/" + name + ".properties";
     Properties properties = new Properties();
     try (InputStream in =
-            Objects.requireNonNull(
-                BundleCompletenessTest.class.getResourceAsStream(resource), resource);
+            checkNotNull(BundleCompletenessTest.class.getResourceAsStream(resource), resource);
         Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
       properties.load(reader);
     }

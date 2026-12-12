@@ -1,6 +1,7 @@
 // The city simulation. It needs no desktop module, so it runs without a display. Jackson, Commons
 // Lang and picocli serve the headless playtest session.
 module micropolis.engine {
+  requires com.google.common;
   requires com.fasterxml.jackson.annotation;
   requires info.picocli;
   requires org.apache.commons.lang3;

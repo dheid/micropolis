@@ -8,6 +8,7 @@
 
 package micropolisj.gui.render;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.CLEAR;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
@@ -32,7 +33,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Objects;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
@@ -65,7 +65,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   @Getter private MapState mapState = MapState.ALL;
 
   public OverlayMapView(Micropolis engine) {
-    Objects.requireNonNull(engine);
+    checkNotNull(engine);
 
     MouseAdapter mouse =
         new MouseAdapter() {
@@ -161,7 +161,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   public void setEngine(Micropolis newEngine) {
-    Objects.requireNonNull(newEngine);
+    checkNotNull(newEngine);
 
     if (engine != null) { // old engine
       engine.removeMapListener(this);

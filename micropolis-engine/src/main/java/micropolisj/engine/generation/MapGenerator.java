@@ -8,6 +8,7 @@
 
 package micropolisj.engine.generation;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
@@ -20,7 +21,6 @@ import static micropolisj.engine.map.TileConstants.WOODS_LOW;
 import static micropolisj.engine.map.TileConstants.isTree;
 
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.Random;
 import micropolisj.engine.Micropolis;
 
@@ -88,7 +88,7 @@ public final class MapGenerator {
   private int lastDir;
 
   public MapGenerator(Micropolis engine) {
-    Objects.requireNonNull(engine);
+    checkNotNull(engine);
     this.engine = engine;
     map = engine.getMap();
   }

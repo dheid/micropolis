@@ -1,9 +1,10 @@
 package micropolisj.gui.platform;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -26,8 +27,7 @@ public record BuildInfo(String version, String build) {
   /** The values the build wrote into the game. */
   public static BuildInfo current() {
     Properties properties = new Properties();
-    try (InputStream in =
-        Objects.requireNonNull(BuildInfo.class.getResourceAsStream(RESOURCE), RESOURCE)) {
+    try (InputStream in = checkNotNull(BuildInfo.class.getResourceAsStream(RESOURCE), RESOURCE)) {
       properties.load(in);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read " + RESOURCE, e);

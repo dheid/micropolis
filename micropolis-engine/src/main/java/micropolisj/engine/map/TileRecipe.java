@@ -1,11 +1,12 @@
 package micropolisj.engine.map;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -22,7 +23,7 @@ public final class TileRecipe {
     Properties recipe = new Properties();
     try (Reader reader =
         new InputStreamReader(
-            Objects.requireNonNull(TileRecipe.class.getResourceAsStream(RESOURCE), RESOURCE),
+            checkNotNull(TileRecipe.class.getResourceAsStream(RESOURCE), RESOURCE),
             StandardCharsets.UTF_8)) {
       recipe.load(reader);
     } catch (IOException e) {

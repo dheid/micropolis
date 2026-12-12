@@ -1,9 +1,9 @@
 package micropolisj.engine.persistence;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 
-import java.util.Objects;
 import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
@@ -21,8 +21,7 @@ public final class MapSanitizer {
       for (int x = 0; x < map[y].length; x++) {
         TileSpec spec = Tiles.get(map[y][x] & LOMASK);
         if (spec == null
-            || (spec.isZone()
-                && !fitsOnMap(Objects.requireNonNull(spec.getBuildingSize()), map, x, y))) {
+            || (spec.isZone() && !fitsOnMap(checkNotNull(spec.getBuildingSize()), map, x, y))) {
           map[y][x] = DIRT;
         }
       }

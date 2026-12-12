@@ -20,6 +20,11 @@
   <dependencies>
     <!-- the headless playtest writes its final answer as JSON, cuts long answers and reads its start options -->
     <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+    <dependency>
       <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
       <version>${jackson.version}</version>

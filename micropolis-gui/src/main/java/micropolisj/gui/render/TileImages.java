@@ -8,6 +8,7 @@
 
 package micropolisj.gui.render;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileSpec.generateTileNames;
 
@@ -24,7 +25,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 import javax.swing.ImageIcon;
 import lombok.Getter;
@@ -61,7 +61,7 @@ public final class TileImages {
    * neighbouring tiles abut exactly and cannot show seams.
    */
   public static TileImages getInstance(int size, InterpolationMode interpolationMode) {
-    Objects.requireNonNull(interpolationMode, "interpolationMode");
+    checkNotNull(interpolationMode, "interpolationMode");
     TileCacheKey key = new TileCacheKey(size, interpolationMode);
     return SAVED_INSTANCES.computeIfAbsent(
         key, k -> new TileImages(k.size(), k.interpolationMode()));
@@ -153,7 +153,7 @@ public final class TileImages {
   }
 
   public @Nullable Image getSpriteImage(SpriteKind kind, int frameNumber) {
-    return Objects.requireNonNull(spriteImages.get(kind), kind.name()).get(frameNumber);
+    return checkNotNull(spriteImages.get(kind), kind.name()).get(frameNumber);
   }
 
   private void loadSpriteImages() {

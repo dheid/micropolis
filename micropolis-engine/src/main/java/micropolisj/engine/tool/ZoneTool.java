@@ -8,6 +8,7 @@
 
 package micropolisj.engine.tool;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.canAutoBulldozeZ;
@@ -31,10 +32,8 @@ class ZoneTool extends ToolStroke {
   void apply1(ToolContext eff) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Tiles.require(base).getBuildingInfo();
-    if (bi == null) {
-      throw new IllegalStateException("Cannot applyZone to #" + base);
-    }
+    BuildingInfo bi =
+        checkNotNull(Tiles.require(base).getBuildingInfo(), "Cannot applyZone to #%s", base);
 
     OptionalInt cost = constructionCost(eff, bi);
     if (cost.isEmpty()) {
