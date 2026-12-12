@@ -8,12 +8,12 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
 ## How
 
 1. Find the [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) of your language, lower case (`es`, `it`, `pl` …).
-2. Fork the repository, then copy every `*.properties` file in `src/main/resources/strings` without a language suffix
+2. Fork the repository, then copy every `*.properties` file in `micropolis-gui/src/main/resources/strings` without a language suffix
    and give the copy your code. This does it for Spanish:
 
    ```bash
    export language_code=es
-   cd src/main/resources/strings
+   cd micropolis-gui/src/main/resources/strings
    for f in $(ls *.properties | grep -v '_[a-z][a-z]\.properties'); do cp "$f" "${f%.properties}_$language_code.properties"; done
    ```
 3. Translate the values (right of the `=`), never the keys. Keep placeholders such as `{0}` and

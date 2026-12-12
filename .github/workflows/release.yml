@@ -51,7 +51,7 @@ jobs:
         uses: ./.github/actions/setup-java-maven
       - name: Build with Maven
         # the tree was already tested in its pull request, so skip tests and coverage here
-        run: ./mvnw -B -ntp package cyclonedx:makeBom -DskipTests -Djacoco.skip=true
+        run: ./mvnw -B -ntp package cyclonedx:makeAggregateBom -DskipTests -Djacoco.skip=true
       - name: Upload JAR and SBOM to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -5,6 +5,7 @@
   <groupId>org.drjekyll</groupId>
   <artifactId>micropolis</artifactId>
   <version>2.3.0</version>
+  <packaging>pom</packaging>
 
   <description>Open Source Release of the original SimCity source code</description>
   <url>https://github.com/dheid/micropolis</url>
@@ -37,6 +38,11 @@
     </developer>
   </developers>
 
+  <modules>
+    <module>micropolis-engine</module>
+    <module>micropolis-gui</module>
+  </modules>
+
   <scm>
     <connection>scm:git:git://github.com/dheid/micropolis.git</connection>
     <developerConnection>scm:git:ssh://github.com:dheid/micropolis.git</developerConnection>
@@ -44,11 +50,15 @@
   </scm>
 
   <properties>
+    <!-- the repository root, for files the modules share -->
+    <root.dir>${maven.multiModuleProjectDirectory}</root.dir>
+    <!-- lets -Dtest=SomeTest pick a class of one module -->
+    <surefire.failIfNoSpecifiedTests>false</surefire.failIfNoSpecifiedTests>
     <project.build.resourceEncoding>UTF-8</project.build.resourceEncoding>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>25</maven.compiler.release>
-    <!-- Coverage gate; raise stepwise as tests are added (whole project ~52 %, engine package ~79 %; see #1) -->
+    <!-- Coverage gates, each counting the tests of the module itself; raise stepwise as tests are added (see #1) -->
     <jacoco.minimum.line.coverage>0.90</jacoco.minimum.line.coverage>
     <jacoco.minimum.engine.line.coverage>0.96</jacoco.minimum.engine.line.coverage>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
@@ -115,22 +125,6 @@
   </dependencies>
 
   <build>
-    <resources>
-      <resource>
-        <directory>src/main/resources</directory>
-      </resource>
-      <resource>
-        <filtering>true</filtering>
-        <directory>src/main/resources-filtered</directory>
-      </resource>
-      <!-- the About dialog shows the license offline -->
-      <resource>
-        <directory>${project.basedir}</directory>
-        <includes>
-          <include>LICENSE</include>
-        </includes>
-      </resource>
-    </resources>
     <pluginManagement>
       <plugins>
         <!-- puts the commit hash into build.properties; source archives without .git still build -->
@@ -185,18 +179,38 @@
               </path>
             </annotationProcessorPaths>
           </configuration>
+          <executions>
+            <execution>
+              <id>default-testCompile</id>
+              <configuration>
+                <!-- tests use the class path, as they share packages with the code under test -->
+                <useModulePath>false</useModulePath>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.6.1</version>
           <configuration>
+            <useModulePath>false</useModulePath>
             <!-- a test JVM that runs out of memory leaves a heap dump (java_pid*.hprof) in target/ -->
             <argLine>@{jacocoArgLine} ${argLine} -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
             </systemPropertyVariables>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.5.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>3.6.2</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -213,7 +227,7 @@
           <artifactId>maven-site-plugin</artifactId>
           <version>3.22.0</version>
         </plugin>
-        <!-- not bound to a phase, so ordinary builds stay fast: the release workflow calls cyclonedx:makeBom -->
+        <!-- not bound to a phase, so ordinary builds stay fast: the release workflow calls cyclonedx:makeAggregateBom -->
         <plugin>
           <groupId>org.cyclonedx</groupId>
           <artifactId>cyclonedx-maven-plugin</artifactId>
@@ -228,17 +242,6 @@
       </plugins>
     </pluginManagement>
     <plugins>
-      <plugin>
-        <groupId>io.github.git-commit-id</groupId>
-        <artifactId>git-commit-id-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>revision</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -265,25 +268,13 @@
         </executions>
       </plugin>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <version>3.5.1</version>
-        <configuration>
-          <archive>
-            <manifest>
-              <mainClass>micropolisj.Micropolis</mainClass>
-            </manifest>
-          </archive>
-        </configuration>
-      </plugin>
-      <plugin>
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
         <version>4.10.5.0</version>
         <configuration>
           <effort>Max</effort>
           <threshold>Low</threshold>
-          <excludeFilterFile>spotbugs-baseline.xml</excludeFilterFile>
+          <excludeFilterFile>${root.dir}/spotbugs-baseline.xml</excludeFilterFile>
         </configuration>
         <executions>
           <execution>
@@ -299,9 +290,9 @@
         <version>3.28.0</version>
         <configuration>
           <rulesets>
-            <ruleset>pmd-ruleset.xml</ruleset>
+            <ruleset>${root.dir}/pmd-ruleset.xml</ruleset>
           </rulesets>
-          <excludeFromFailureFile>pmd-baseline.properties</excludeFromFailureFile>
+          <excludeFromFailureFile>${root.dir}/pmd-baseline.properties</excludeFromFailureFile>
           <includeTests>true</includeTests>
           <linkXRef>false</linkXRef>
           <printFailingErrors>true</printFailingErrors>
@@ -367,7 +358,7 @@
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
         <version>3.12.0</version>
-        <inherited>false</inherited>
+        <!-- every module formats its own files, the root only what lies outside of them -->
         <configuration>
           <java>
             <includes>
@@ -375,6 +366,7 @@
             </includes>
             <excludes>
               <exclude>**/target/**/*.java</exclude>
+              <exclude>micropolis-*/**</exclude>
             </excludes>
             <googleJavaFormat/>
             <removeUnusedImports/>
@@ -383,6 +375,9 @@
             <includes>
               <include>**/pom.xml</include>
             </includes>
+            <excludes>
+              <exclude>micropolis-*/**</exclude>
+            </excludes>
             <sortPom>
               <expandEmptyElements>false</expandEmptyElements>
             </sortPom>
@@ -394,6 +389,7 @@
             <excludes>
               <!-- generated by release-please; every release would otherwise fail spotless:check -->
               <exclude>CHANGELOG.md</exclude>
+              <exclude>micropolis-*/**</exclude>
             </excludes>
             <flexmark/>
           </markdown>

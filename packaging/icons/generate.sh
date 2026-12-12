@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-resources=../../src/main/resources
+resources=../../micropolis-gui/src/main/resources
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
