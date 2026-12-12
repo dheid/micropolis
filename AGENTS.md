@@ -175,7 +175,9 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
   (zone types, tools, speeds, disasters).
 - Use `switch` expressions with exhaustive enums and pattern matching instead of `if`-chains.
 - Use `sealed` hierarchies where the set of subtypes is closed (e.g. sprite kinds, tool effects).
-- Use `var` only when the type is obvious from the right-hand side.
+- Never use `var` (local variables, loops, lambda parameters, try-with-resources), tests included; always write the
+  concrete type, so the type is readable without an IDE, for example in a diff (maintainer requirement). PMD
+  (`UseExplicitTypes`) fails the build on it, except for lambda parameters, which reviews have to catch.
 - `Optional` only as a return type, never as a field or parameter; never return `null`
   collections.
 - Streams and lambdas are welcome in UI, I/O and setup code – **not** in per-tile or per-frame

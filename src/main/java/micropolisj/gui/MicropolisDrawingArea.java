@@ -16,15 +16,12 @@ import static micropolisj.gui.ColorParser.parseColor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import javax.swing.JComponent;
-import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.event.AncestorEvent;
@@ -55,9 +52,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private TileImages tileImages;
   @Getter private int tileWidth;
   private int tileHeight;
-  private int dragX;
-  private int dragY;
-  private boolean dragging;
 
   public MicropolisDrawingArea(Micropolis engine) {
     this(engine, new SwingScheduler(Runnable::run));
@@ -85,46 +79,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
           public void ancestorMoved(AncestorEvent event) {}
         });
 
-    addMouseListener(
-        new MouseAdapter() {
-
-          @Override
-          public void mousePressed(MouseEvent e) {
-            if (e.getButton() == MouseEvent.BUTTON2) startDrag(e.getX(), e.getY());
-          }
-
-          @Override
-          public void mouseReleased(MouseEvent e) {
-            if (e.getButton() == MouseEvent.BUTTON2) endDrag();
-          }
-
-          private void startDrag(int x, int y) {
-            dragging = true;
-            dragX = x;
-            dragY = y;
-          }
-
-          private void endDrag() {
-            dragging = false;
-          }
-        });
-
-    addMouseMotionListener(
-        new MouseMotionAdapter() {
-
-          @Override
-          public void mouseDragged(MouseEvent e) {
-            if (dragging) continueDrag(e.getX(), e.getY());
-          }
-
-          private void continueDrag(int x, int y) {
-            int dx = x - dragX;
-            int dy = y - dragY;
-            var js = (JScrollPane) getParent().getParent();
-            js.getHorizontalScrollBar().setValue(js.getHorizontalScrollBar().getValue() - dx);
-            js.getVerticalScrollBar().setValue(js.getVerticalScrollBar().getValue() - dy);
-          }
-        });
+    DragPanner panner = new DragPanner(this);
+    addMouseListener(panner);
+    addMouseMotionListener(panner);
   }
 
   public final void selectTileSize(int newTileSize) {
@@ -198,7 +155,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
             (sprite.getX() + sprite.getOffx()) * tileWidth / 16,
             (sprite.getY() + sprite.getOffy()) * tileHeight / 16);
 
-    var img = tileImages.getSpriteImage(sprite.getKind(), sprite.getFrame() - 1);
+    Image img = tileImages.getSpriteImage(sprite.getKind(), sprite.getFrame() - 1);
     if (img != null) {
       gr.drawImage(img, p.x, p.y, null);
     } else {

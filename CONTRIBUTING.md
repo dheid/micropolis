@@ -98,6 +98,8 @@ Google Java Style is enforced by Spotless. Beyond formatting, the project follow
 [AGENTS.md section 5.6](AGENTS.md) (meaningful names, small functions and classes that do one thing, SOLID, DRY, KISS,
 YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers check in every PR:
 
+- **No `var`.** Always declare the concrete type, in tests too (PMD checks this, except for
+  lambda parameters).
 - **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
   widen visibility just to make something testable and never use `@VisibleForTesting`.
 - **Reuse before writing.** Use the JDK or a mature, stable library instead of own code and boilerplate

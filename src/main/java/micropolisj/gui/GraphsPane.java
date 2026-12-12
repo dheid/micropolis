@@ -13,6 +13,7 @@ import static micropolisj.gui.ColorParser.parseColor;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
@@ -198,7 +199,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     @Override
     public void paintComponent(Graphics g) {
       Graphics2D gr = (Graphics2D) g;
-      var fm = gr.getFontMetrics();
+      FontMetrics fm = gr.getFontMetrics();
 
       gr.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       gr.setColor(Color.WHITE);
@@ -258,7 +259,7 @@ public final class GraphsPane extends JPanel implements CityListener {
       Curve[] curves = new Curve[dataBtns.size()];
       int curveCount = 0;
       double scale = Math.max(256.0, getHistoryMax());
-      for (var button : dataBtns.entrySet()) {
+      for (Map.Entry<GraphData, JToggleButton> button : dataBtns.entrySet()) {
         if (button.getValue().isSelected()) {
           GraphData gd = button.getKey();
 

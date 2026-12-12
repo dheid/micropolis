@@ -89,7 +89,7 @@ class SpriteVarietyTest {
             c -> new TrainSprite(c, 40, 40),
             c -> new MonsterSprite(c, 40, 40),
             c -> new TornadoSprite(c, 40, 40));
-    for (var factory : factories) {
+    for (java.util.function.Function<Micropolis, Sprite> factory : factories) {
       Micropolis city = TestTown.town(3);
       Sprite sprite = factory.apply(city);
 
