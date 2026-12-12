@@ -752,6 +752,8 @@ Issues (every issue an agent opens or triages):
   requires this so the milestones can be sorted and planned. If unsure, estimate and say so in the issue.
 - Assign every issue to a milestone (there are no roadmap/tracking issues; milestones group the planned work).
 - Add an `area: …` label where one fits and link related issues instead of duplicating them.
+- Add `area: checks` to every issue that introduces an automatic check in the build, because the maintainer filters
+  these issues by that label.
 
 Do not:
 
