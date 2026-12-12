@@ -27,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import javax.swing.ImageIcon;
 import micropolisj.engine.SpriteKind;
@@ -35,25 +36,38 @@ import micropolisj.engine.TileSpec;
 public class TileImages {
 
   private static final int STD_SIZE = 16;
-  private static final Map<Integer, TileImages> savedInstances = new HashMap<>();
+  private static final Map<CacheKey, TileImages> savedInstances = new HashMap<>();
   private final int tileWidth;
   private final int tileHeight;
+  private final InterpolationMode interpolationMode;
   private final BufferedImage[] images;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
 
-  private TileImages(int size) {
+  private record CacheKey(int size, InterpolationMode interpolationMode) {}
+
+  private TileImages(int size, InterpolationMode interpolationMode) {
     tileWidth = size;
     tileHeight = size;
+    this.interpolationMode = interpolationMode;
 
     images = loadTileImages();
     loadSpriteImages();
   }
 
-  public static TileImages getInstance(int size) {
-    if (!savedInstances.containsKey(size)) {
-      savedInstances.put(size, new TileImages(size));
+  /**
+   * Returns tile images scaled from the native 16-pixel tiles to {@code size} pixels using {@code
+   * interpolationMode}. Scaling happens once, here, when the images are created; painting later
+   * draws them 1:1, so interpolation adds no per-frame cost on large maps. Each returned tile is
+   * exactly {@code size} x {@code size} pixels and tiles are painted at {@code x * size}, so
+   * neighbouring tiles abut exactly and cannot show seams.
+   */
+  public static TileImages getInstance(int size, InterpolationMode interpolationMode) {
+    Objects.requireNonNull(interpolationMode, "interpolationMode");
+    CacheKey key = new CacheKey(size, interpolationMode);
+    if (!savedInstances.containsKey(key)) {
+      savedInstances.put(key, new TileImages(size, interpolationMode));
     }
-    return savedInstances.get(size);
+    return savedInstances.get(key);
   }
 
   private static FrameSpec parseFrameSpec(TileSpec spec) {
@@ -112,6 +126,7 @@ public class TileImages {
       // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
       BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
       Graphics2D gr = bi.createGraphics();
+      interpolationMode.applyTo(gr, STD_SIZE, tileWidth);
 
       String tileName = tileNames[tileNumber];
       String rawSpec = recipe.getProperty(tileName);
@@ -194,6 +209,7 @@ public class TileImages {
       bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
     }
     Graphics2D gr = bi.createGraphics();
+    interpolationMode.applyTo(gr, ii.getIconWidth(), destWidth);
 
     gr.drawImage(
         ii.getImage(),
