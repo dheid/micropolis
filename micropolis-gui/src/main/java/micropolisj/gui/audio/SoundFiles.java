@@ -1,8 +1,9 @@
 package micropolisj.gui.audio;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.net.URL;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import micropolisj.engine.event.Sound;
 
@@ -32,7 +33,7 @@ final class SoundFiles {
     return Optional.ofNullable(NAMES.get(sound))
         .map(name -> {
           String resource = "/sounds/" + name + ".wav";
-          return Objects.requireNonNull(SoundFiles.class.getResource(resource), resource);
+          return checkNotNull(SoundFiles.class.getResource(resource), resource);
         });
   }
 }

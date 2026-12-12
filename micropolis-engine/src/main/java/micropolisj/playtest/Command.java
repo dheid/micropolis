@@ -1,0 +1,32 @@
+package micropolisj.playtest;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+/** One command of the protocol, read from a JSON object whose member "command" names it. */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "command")
+@JsonSubTypes({
+  @JsonSubTypes.Type(value = NewCommand.class, name = "new"),
+  @JsonSubTypes.Type(value = LoadCommand.class, name = "load"),
+  @JsonSubTypes.Type(value = SaveCommand.class, name = "save"),
+  @JsonSubTypes.Type(value = StepCommand.class, name = "step"),
+  @JsonSubTypes.Type(value = ToolCommand.class, name = "tool"),
+  @JsonSubTypes.Type(value = DisasterCommand.class, name = "disaster"),
+  @JsonSubTypes.Type(value = TaxCommand.class, name = "tax"),
+  @JsonSubTypes.Type(value = FundingCommand.class, name = "funding"),
+  @JsonSubTypes.Type(value = SetCommand.class, name = "set"),
+  @JsonSubTypes.Type(value = DifficultyCommand.class, name = "difficulty"),
+  @JsonSubTypes.Type(value = StatusCommand.class, name = "status"),
+  @JsonSubTypes.Type(value = BudgetCommand.class, name = "budget"),
+  @JsonSubTypes.Type(value = EvalCommand.class, name = "eval"),
+  @JsonSubTypes.Type(value = QueryCommand.class, name = "query"),
+  @JsonSubTypes.Type(value = MapCommand.class, name = "map"),
+  @JsonSubTypes.Type(value = HelpCommand.class, name = "help"),
+  @JsonSubTypes.Type(value = QuitCommand.class, name = "quit")
+})
+@FunctionalInterface
+interface Command<R extends Record> {
+
+  /** Carries the command out and returns the result. */
+  R execute(Playing playing) throws CommandException;
+}

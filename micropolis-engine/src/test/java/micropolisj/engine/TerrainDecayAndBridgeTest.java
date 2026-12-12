@@ -1,5 +1,6 @@
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.BRWH;
 import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static micropolisj.engine.map.TileConstants.DIRT;
@@ -10,7 +11,6 @@ import static micropolisj.engine.map.TileConstants.ROADS;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Objects;
 import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
@@ -84,7 +84,7 @@ class TerrainDecayAndBridgeTest {
       city.generateShip();
     }
     assertThat(city.hasSprite(SpriteKind.SHI)).isTrue();
-    int x = Objects.requireNonNull(city.getSprite(SpriteKind.SHI)).getX() / 16;
+    int x = checkNotNull(city.getSprite(SpriteKind.SHI)).getX() / 16;
     city.setTile(x, 4, CHANNEL);
     city.setTile(x, 5, HBRIDGE);
 

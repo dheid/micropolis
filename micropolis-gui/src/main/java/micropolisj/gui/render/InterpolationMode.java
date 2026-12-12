@@ -8,9 +8,11 @@
 
 package micropolisj.gui.render;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.util.Objects;
 
 /**
  * How tile and sprite images are interpolated when they are scaled from their native size to the
@@ -31,12 +33,8 @@ public enum InterpolationMode {
    * neighbour is a no-op and avoids needless blurring and filtering cost.
    */
   public Object renderingHintValue(int sourceSize, int destSize) {
-    if (sourceSize <= 0) {
-      throw new IllegalArgumentException("sourceSize must be positive: " + sourceSize);
-    }
-    if (destSize <= 0) {
-      throw new IllegalArgumentException("destSize must be positive: " + destSize);
-    }
+    checkArgument(sourceSize > 0, "sourceSize must be positive: %s", sourceSize);
+    checkArgument(destSize > 0, "destSize must be positive: %s", destSize);
     if (this == BILINEAR && sourceSize != destSize) {
       return RenderingHints.VALUE_INTERPOLATION_BILINEAR;
     }
@@ -45,7 +43,7 @@ public enum InterpolationMode {
 
   /** Sets {@link RenderingHints#KEY_INTERPOLATION} on {@code graphics} for the given scaling. */
   public void applyTo(Graphics2D graphics, int sourceSize, int destSize) {
-    Objects.requireNonNull(graphics, "graphics");
+    checkNotNull(graphics, "graphics");
     graphics.setRenderingHint(
         RenderingHints.KEY_INTERPOLATION, renderingHintValue(sourceSize, destSize));
   }

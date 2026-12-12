@@ -125,7 +125,8 @@ YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers 
   lambda parameters).
 - **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
   widen visibility just to make something testable and never use `@VisibleForTesting`.
-- **Reuse before writing.** Use the JDK or a mature, stable library instead of own code and boilerplate
+- **Reuse before writing.** No own code for generally known principles, techniques, protocols or algorithms that a
+  stable, well maintained library with a large community implements. Use the JDK or such a library instead of own code and boilerplate
   ([AGENTS.md section 5.7](AGENTS.md)). Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
 - **Split instead of loosening.** If code is hard to test through its existing API, extract a small focused class and
   test that.
@@ -271,8 +272,9 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
 - **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
-- A **new dependency** needs a justification in the PR: why the JDK isn't enough, why this library is
-  mature and maintained, and a GPL-3.0-compatible license.
+- **Runtime dependencies are welcome** where a mature library replaces own code. A new dependency needs a
+  justification in the PR: what it does that the JDK doesn't, why it is mature and maintained, and a
+  GPL-3.0-compatible license.
 - **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
 
 ## 8. Translations, docs and robots

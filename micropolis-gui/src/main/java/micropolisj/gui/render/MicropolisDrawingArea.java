@@ -8,6 +8,7 @@
 
 package micropolisj.gui.render;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.CLEAR;
 import static micropolisj.engine.map.TileConstants.LIGHTNINGBOLT;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
@@ -19,7 +20,6 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import javax.swing.JComponent;
 import javax.swing.Scrollable;
@@ -99,7 +99,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   /** Switches between smooth (bilinear) and pixel-art (nearest-neighbour) scaling. */
   public void setInterpolationMode(InterpolationMode newMode) {
-    Objects.requireNonNull(newMode, "newMode");
+    checkNotNull(newMode, "newMode");
     if (interpolationMode == newMode) {
       return;
     }
@@ -145,7 +145,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   }
 
   public void setEngine(Micropolis newEngine) {
-    Objects.requireNonNull(newEngine);
+    checkNotNull(newEngine);
 
     if (m != null) { // old engine
       m.removeMapListener(this);
@@ -272,7 +272,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   }
 
   private void setToolCursor(@Nullable ToolCursor newCursor) {
-    if (Objects.equals(toolCursor, newCursor)) {
+    if (toolCursor == null ? newCursor == null : toolCursor.equals(newCursor)) {
       return;
     }
 

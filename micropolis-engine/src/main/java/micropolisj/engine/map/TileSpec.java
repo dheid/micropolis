@@ -8,6 +8,8 @@
 
 package micropolisj.engine.map;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -229,9 +231,7 @@ public class TileSpec {
 
   private void handleBuildingPart(String text) {
     String[] parts = text.split(",", -1);
-    if (parts.length != 3) {
-      throw new IllegalArgumentException("Invalid building-part specification");
-    }
+    checkArgument(parts.length == 3, "Invalid building-part specification");
 
     owner = Tiles.TILES_BY_NAME.get(parts[0]);
     ownerOffsetX = Integer.parseInt(parts[1]);

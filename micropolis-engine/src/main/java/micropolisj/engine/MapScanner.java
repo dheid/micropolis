@@ -8,6 +8,7 @@
 
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.AIRPORT;
 import static micropolisj.engine.map.TileConstants.CHURCH;
 import static micropolisj.engine.map.TileConstants.COMCLR;
@@ -43,7 +44,6 @@ import static micropolisj.engine.map.TileConstants.isRoadAny;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 import static micropolisj.engine.map.TileConstants.residentialZonePop;
 
-import java.util.Objects;
 import micropolisj.engine.map.BuildingInfo;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.Tiles;
@@ -130,7 +130,7 @@ class MapScanner extends TileBehavior {
   private void zonePlop(int base) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Objects.requireNonNull(Tiles.require(base).getBuildingInfo());
+    BuildingInfo bi = checkNotNull(Tiles.require(base).getBuildingInfo());
 
     for (int y = getYpos() - 1; y < getYpos() - 1 + bi.height(); y++) {
       for (int x = getXpos() - 1; x < getXpos() - 1 + bi.width(); x++) {

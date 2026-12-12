@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.ALLBITS;
 import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static micropolisj.engine.map.TileConstants.COMBASE;
@@ -48,7 +50,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.Setter;
@@ -252,7 +253,7 @@ public final class Micropolis {
    * Random(42)}) for a reproducible simulation.
    */
   public Micropolis(RandomGenerator random) {
-    this.random = Objects.requireNonNull(random, "random");
+    this.random = checkNotNull(random, "random");
     evaluation = new CityEval(this);
     disasters = new Disasters(this);
     randomDisasters = new RandomDisasters(this, disasters);
@@ -1838,9 +1839,7 @@ public final class Micropolis {
   }
 
   public void setGameLevel(int newLevel) {
-    if (!GameLevel.isValid(newLevel)) {
-      throw new IllegalArgumentException("unknown game level: " + newLevel);
-    }
+    checkArgument(GameLevel.isValid(newLevel), "unknown game level: %s", newLevel);
 
     gameLevel = newLevel;
     fireOptionsChanged();

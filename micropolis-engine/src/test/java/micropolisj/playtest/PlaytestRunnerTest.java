@@ -13,11 +13,16 @@ import org.junit.jupiter.api.Test;
 @SuppressWarnings({"PMD.TooManyMethods"})
 class PlaytestRunnerTest {
 
+  private static final String BUDGET = "{\"command\":\"budget\"}";
+  private static final String REJECTED = "{\"command\":\"query\",\"x\":1,\"y\":1}";
+  private static final String ONE_COMMAND = BUDGET + "\n";
+  private static final String GAME_CLASS = "micropolisj.engine.Micropolis";
+
   private final FakeGame game = new FakeGame();
   private final StringWriter answers = new StringWriter();
 
   private int run(int maxCommands, String commands) throws IOException {
-    return new PlaytestRunner(game, maxCommands)
+    return new PlaytestRunner<>(game, maxCommands, ReportFolder.open(null))
         .run(new BufferedReader(new StringReader(commands)), new PrintWriter(answers));
   }
 
@@ -30,70 +35,124 @@ class PlaytestRunnerTest {
 
   @Test
   void endsCleanlyAtTheEndOfTheInput() throws IOException {
-    assertThat(run(10, "a\n")).isZero();
+    assertThat(run(10, ONE_COMMAND)).isZero();
   }
 
   @Test
-  void reportsAFinalStatus() throws IOException {
-    run(10, "a\nbad\n");
+  void answersEveryCommandWithOneJsonLine() throws IOException {
+    run(10, ONE_COMMAND + REJECTED + "\n");
 
     assertThat(answers.toString().lines())
         .containsExactly(
-            "ok a",
-            "error no such command",
-            "end reason=eof commands=2 rejected=1 findings=0 summary");
+            "{\"protocol\":1,\"result\":{\"command\":\"BudgetCommand\"}}",
+            "{\"error\":{\"title\":\"Command rejected\",\"detail\":\"no such command\"}}",
+            "{\"protocol\":1,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":1,"
+                + "\"steps\":0,\"findings\":[],\"status\":{\"command\":\"summary\"}}");
   }
 
   @Test
-  void skipsBlankLinesAndComments() throws IOException {
-    run(10, "\n# note\n a \n");
+  void countsTheCommandsSkippedAfterAnError() throws IOException {
+    run(10, "[" + REJECTED + "," + BUDGET + "," + BUDGET + "]\n");
 
-    assertThat(game.receivedCommands()).containsExactly("a");
+    assertThat(answers.toString()).contains("\"skipped\":2");
+  }
+
+  @Test
+  void carriesOutNothingOfAnUnreadableLine() throws IOException {
+    run(10, "[" + BUDGET + ",{\"command\":\"fly\"}]\n");
+
+    assertThat(game.receivedCommands()).isEmpty();
+  }
+
+  @Test
+  void saysWhatIsWrongWithoutJavaNames() throws IOException {
+    run(10, "{\"command\":\"disaster\",\"disaster\":\"RAIN\"}\n");
+
+    assertThat(answers.toString().lines().findFirst().orElseThrow())
+        .contains("disaster", "EARTHQUAKE")
+        .doesNotContain("micropolisj");
+  }
+
+  @Test
+  void shortensAnOverlongError() throws IOException {
+    game.setFailure(new IllegalStateException("x".repeat(3000)));
+
+    run(10, ONE_COMMAND);
+
+    assertThat(answers.toString().lines().findFirst().orElseThrow()).hasSizeLessThan(700);
+  }
+
+  @Test
+  void escapesTextInTheFinalAnswer() throws IOException {
+    RuntimeException failure = new IllegalStateException("tile \"a\\b\"");
+    failure.setStackTrace(thrownBy(GAME_CLASS).getStackTrace());
+    game.setFailure(failure);
+
+    run(10, ONE_COMMAND);
+
+    assertThat(answers.toString()).contains("IllegalStateException: tile \\\"a\\\\b\\\"");
+  }
+
+  @Test
+  void aCrashIsNamedInTheFinalAnswer() throws IOException {
+    game.setFailure(thrownBy(GAME_CLASS));
+
+    run(10, ONE_COMMAND);
+
+    assertThat(answers.toString())
+        .contains("\"findings\":[\"crash java.lang.IllegalStateException: boom\"]");
+  }
+
+  @Test
+  void skipsBlankLines() throws IOException {
+    run(10, "\n  \n " + BUDGET + " \n");
+
+    assertThat(game.receivedCommands()).containsExactly(new BudgetCommand());
   }
 
   @Test
   void stopsAtQuit() throws IOException {
-    run(10, "quit\na\n");
+    run(10, "{\"command\":\"quit\"}\n" + ONE_COMMAND);
 
     assertThat(game.receivedCommands()).isEmpty();
   }
 
   @Test
   void stopsAtTheCommandLimit() throws IOException {
-    run(1, "a\nb\n");
+    run(1, ONE_COMMAND + ONE_COMMAND);
 
-    assertThat(answers.toString()).contains("reason=max-commands commands=1");
+    assertThat(answers.toString()).contains("\"end\":\"COMMAND_LIMIT\",\"commands\":1");
   }
 
   @Test
   void stopsAtTheStepLimit() throws IOException {
     game.setStepLimitReached(true);
 
-    run(10, "a\nb\n");
+    run(10, ONE_COMMAND + ONE_COMMAND);
 
-    assertThat(answers.toString()).contains("reason=max-steps commands=1");
+    assertThat(answers.toString()).contains("\"end\":\"STEP_LIMIT\",\"commands\":1");
   }
 
   @Test
   void aCrashOfTheGameIsAFinding() throws IOException {
-    game.setFailure(thrownBy("micropolisj.engine.Micropolis"));
+    game.setFailure(thrownBy(GAME_CLASS));
 
-    assertThat(run(10, "a\n")).isEqualTo(1);
+    assertThat(run(10, ONE_COMMAND)).isEqualTo(1);
   }
 
   @Test
   void aCrashEndsTheSession() throws IOException {
-    game.setFailure(thrownBy("micropolisj.engine.Micropolis"));
+    game.setFailure(thrownBy(GAME_CLASS));
 
-    run(10, "a\nb\n");
+    run(10, ONE_COMMAND + ONE_COMMAND);
 
-    assertThat(game.receivedCommands()).containsExactly("a");
+    assertThat(game.receivedCommands()).containsExactly(new BudgetCommand());
   }
 
   @Test
   void aCrashOfTheTesterIsAnInternalError() throws IOException {
     game.setFailure(thrownBy("micropolisj.playtest.PlaytestSession"));
 
-    assertThat(run(10, "a\n")).isEqualTo(2);
+    assertThat(run(10, ONE_COMMAND)).isEqualTo(2);
   }
 }

@@ -1,5 +1,6 @@
 package micropolisj.gui.panel;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
@@ -7,7 +8,6 @@ import java.awt.Color;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
@@ -79,7 +79,7 @@ public final class MiniMapPanel extends JPanel {
   }
 
   private JMenuItem itemOf(MapState state) {
-    return Objects.requireNonNull(items.get(state), state.name());
+    return checkNotNull(items.get(state), state.name());
   }
 
   private JMenu menu(String key, MapState... states) {

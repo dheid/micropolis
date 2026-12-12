@@ -11,6 +11,9 @@ final class CityClock {
   /** The city simulates on every second animation frame. */
   private static final int FRAMES_PER_STEP = 2;
 
+  /** The outcome of a command whose steps were all taken. */
+  static final String DONE = "DONE";
+
   private final Micropolis city;
   private final EventLog events;
 
@@ -25,10 +28,10 @@ final class CityClock {
       }
       StopReason reason = reason(funds, stops);
       if (reason != null) {
-        return new Advance(taken, reason.word());
+        return new Advance(taken, reason.name());
       }
     }
-    return new Advance(taken, "done");
+    return new Advance(taken, DONE);
   }
 
   private @Nullable StopReason reason(int fundsBefore, Set<StopReason> stops) {

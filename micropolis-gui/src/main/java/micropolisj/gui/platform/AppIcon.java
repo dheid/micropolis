@@ -1,5 +1,7 @@
 package micropolisj.gui.platform;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.awt.Image;
 import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
@@ -7,7 +9,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.List;
-import java.util.Objects;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
@@ -33,8 +34,8 @@ public final class AppIcon {
   private static Image load(String suffix) {
     String name = "/micropolism" + suffix + ".png";
     try (InputStream in = AppIcon.class.getResourceAsStream(name)) {
-      BufferedImage image = ImageIO.read(Objects.requireNonNull(in, name));
-      return Objects.requireNonNull(image, name);
+      BufferedImage image = ImageIO.read(checkNotNull(in, name));
+      return checkNotNull(image, name);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read icon " + name, e);
     }

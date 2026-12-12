@@ -8,13 +8,14 @@
 
 package micropolisj.gui.panel;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.text.NumberFormat;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import javax.swing.Box;
@@ -71,7 +72,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     b1.add(new JSeparator(SwingConstants.VERTICAL));
     b1.add(makeStatisticsPane());
 
-    Objects.requireNonNull(engine);
+    checkNotNull(engine);
     setEngine(engine);
   }
 

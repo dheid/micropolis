@@ -1,11 +1,11 @@
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.FIRE;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
@@ -72,7 +72,7 @@ class DisasterTest {
     city.makeMonster();
 
     assertThat(city.hasSprite(SpriteKind.GOD)).isTrue();
-    Sprite monster = Objects.requireNonNull(city.getSprite(SpriteKind.GOD));
+    Sprite monster = checkNotNull(city.getSprite(SpriteKind.GOD));
     int x = monster.getX();
     int y = monster.getY();
     TestTown.tick(city, 400);

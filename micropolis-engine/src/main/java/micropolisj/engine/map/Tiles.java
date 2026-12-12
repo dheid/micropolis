@@ -8,9 +8,10 @@
 
 package micropolisj.engine.map;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 import org.jspecify.annotations.Nullable;
 
@@ -27,8 +28,7 @@ public class Tiles {
 
     for (int i = 0; i < tileNames.length; i++) {
       String tileName = tileNames[i];
-      String rawSpec =
-          Objects.requireNonNull(tilesRc.getProperty(tileName), () -> "No tile: " + tileName);
+      String rawSpec = checkNotNull(tilesRc.getProperty(tileName), "No tile: %s", tileName);
 
       TileSpec ts = TileSpec.parse(i, tileName, rawSpec, tilesRc);
       TILES_BY_NAME.put(tileName, ts);
@@ -62,7 +62,7 @@ public class Tiles {
    * @throws NullPointerException if there is no tile with the given number
    */
   public static TileSpec require(int tileNumber) {
-    return Objects.requireNonNull(get(tileNumber), () -> "No tile: " + tileNumber);
+    return checkNotNull(get(tileNumber), "No tile: %s", tileNumber);
   }
 
   /**

@@ -1,0 +1,87 @@
+package micropolisj.playtest;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Random;
+import java.util.Set;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.generation.MapGenerator;
+import micropolisj.engine.setting.GameLevel;
+import org.jspecify.annotations.Nullable;
+
+/** The commands that start, keep and advance a city. */
+final class SessionCommands {
+
+  private static final Set<StopReason> DEFAULT_STOPS =
+      Collections.unmodifiableSet(EnumSet.complementOf(EnumSet.of(StopReason.MILESTONE)));
+
+  private final PlayedCity played;
+  private final int maxSteps;
+  private int remainingSteps;
+
+  SessionCommands(PlayedCity played, int maxSteps) {
+    this.played = played;
+    this.maxSteps = maxSteps;
+    this.remainingSteps = maxSteps;
+  }
+
+  boolean isStepLimitReached() {
+    return remainingSteps == 0;
+  }
+
+  int stepsTaken() {
+    return maxSteps - remainingSteps;
+  }
+
+  ActionOutcome found(long seed, @Nullable Difficulty chosen) {
+    int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
+    Micropolis founded = new Micropolis(new Random(seed));
+    new MapGenerator(founded).generateNewCity(seed);
+    founded.setGameLevel(difficulty);
+    founded.setFunds(GameLevel.getStartingFunds(difficulty));
+    return played.play(founded);
+  }
+
+  ActionOutcome load(long seed, String file) throws CommandException {
+    Micropolis loaded = new Micropolis(new Random(seed));
+    try {
+      loaded.load(new File(file));
+    } catch (IOException e) {
+      throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
+    }
+    return played.play(loaded);
+  }
+
+  SaveOutcome save(String file) throws CommandException {
+    try {
+      played.current().save(new File(file));
+    } catch (IOException e) {
+      throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
+    }
+    return new SaveOutcome(file);
+  }
+
+  StepOutcome step(int wanted, @Nullable Set<StopReason> stops) throws CommandException {
+    Micropolis running = played.current();
+    Range.require(wanted, 1, Integer.MAX_VALUE);
+    played.getEvents().drain();
+    Advance advance =
+        new CityClock(running, played.getEvents())
+            .advance(Math.min(wanted, remainingSteps), stops == null ? DEFAULT_STOPS : stops);
+    remainingSteps -= advance.steps();
+    String stop =
+        CityClock.DONE.equals(advance.stop()) && advance.steps() < wanted
+            ? "STEP_LIMIT"
+            : advance.stop();
+    DrainedEvents drained = played.getEvents().drain();
+    return new StepOutcome(
+        advance.steps(),
+        stop,
+        played.getShortStatus().changes(running),
+        drained.events(),
+        drained.moreEvents(),
+        StopReason.BUDGET.name().equals(stop) ? CityReport.budget(running) : null);
+  }
+}

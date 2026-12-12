@@ -8,7 +8,8 @@
 
 package micropolisj.engine.map;
 
-import java.util.Objects;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -313,8 +314,7 @@ public class TileConstants {
     assert (tile & LOMASK) == tile;
 
     TileSpec spec = Tiles.get(tile);
-    return Objects.requireNonNull(
-        spec != null ? spec.getBuildingSize() : null, () -> "Not a zone: " + tile);
+    return checkNotNull(spec != null ? spec.getBuildingSize() : null, "Not a zone: %s", tile);
   }
 
   public static boolean isConstructed(int tile) {

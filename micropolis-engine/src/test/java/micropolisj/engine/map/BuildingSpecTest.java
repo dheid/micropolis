@@ -1,8 +1,8 @@
 package micropolisj.engine.map;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Objects;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
@@ -14,12 +14,16 @@ class BuildingSpecTest {
     return ts;
   }
 
+  // PMD takes a precondition check inside a test for a second assertion
+  private static BuildingInfo building(TileSpec spec) {
+    return checkNotNull(spec.getBuildingInfo());
+  }
+
   @Test
   void buildingMembersSurroundTheCenterTile() {
     TileSpec ts = parse(200, "img (building=3x3)", new Properties());
 
-    assertThat(Objects.requireNonNull(ts.getBuildingInfo()).members())
-        .containsExactly(196, 197, 198, 199, 200, 201, 202, 203, 204);
+    assertThat(building(ts).members()).containsExactly(196, 197, 198, 199, 200, 201, 202, 203, 204);
   }
 
   @Test

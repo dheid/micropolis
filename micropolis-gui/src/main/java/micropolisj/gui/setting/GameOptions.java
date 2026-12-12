@@ -1,6 +1,7 @@
 package micropolisj.gui.setting;
 
-import java.util.Objects;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import lombok.With;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.UiScale;
@@ -24,8 +25,8 @@ public record GameOptions(
   private static final int DEFAULT_ZOOM = 16;
 
   public GameOptions {
-    Objects.requireNonNull(language, "language");
-    Objects.requireNonNull(interpolation, "interpolation");
+    checkNotNull(language, "language");
+    checkNotNull(interpolation, "interpolation");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);

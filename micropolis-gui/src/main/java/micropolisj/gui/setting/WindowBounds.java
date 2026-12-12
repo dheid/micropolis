@@ -8,9 +8,10 @@
 
 package micropolisj.gui.setting;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.awt.Rectangle;
 import java.util.Collection;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -61,7 +62,7 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
    * stored values are incomplete or implausible.
    */
   static Optional<WindowBounds> loadFrom(PreferenceStore prefs) {
-    Objects.requireNonNull(prefs, "prefs");
+    checkNotNull(prefs, "prefs");
     if (prefs.get(X_PREF, "").isEmpty()
         || prefs.get(Y_PREF, "").isEmpty()
         || prefs.get(WIDTH_PREF, "").isEmpty()
@@ -80,7 +81,7 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
 
   /** Stores these bounds in the given store; the caller decides when to flush. */
   void saveTo(PreferenceStore prefs) {
-    Objects.requireNonNull(prefs, "prefs");
+    checkNotNull(prefs, "prefs");
     prefs.putInt(X_PREF, x);
     prefs.putInt(Y_PREF, y);
     prefs.putInt(WIDTH_PREF, width);
@@ -90,7 +91,7 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
 
   /** Removes any stored bounds, e.g. after the settings were reset to their defaults. */
   static void clear(PreferenceStore prefs) {
-    Objects.requireNonNull(prefs, "prefs");
+    checkNotNull(prefs, "prefs");
     prefs.remove(X_PREF);
     prefs.remove(Y_PREF);
     prefs.remove(WIDTH_PREF);
@@ -108,7 +109,7 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
    * plain {@code int} edge computation.
    */
   public boolean isVisibleOnAny(Collection<Rectangle> screens) {
-    Objects.requireNonNull(screens, "screens");
+    checkNotNull(screens, "screens");
     long left = x;
     long top = y;
     long right = left + width;
@@ -130,8 +131,8 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
    * like a maximized window.
    */
   public static boolean coversAny(Rectangle bounds, Collection<Rectangle> screens) {
-    Objects.requireNonNull(bounds, "bounds");
-    Objects.requireNonNull(screens, "screens");
+    checkNotNull(bounds, "bounds");
+    checkNotNull(screens, "screens");
     for (Rectangle screen : screens) {
       if (bounds.contains(screen)) {
         return true;
