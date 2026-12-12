@@ -67,12 +67,28 @@ see [SECURITY.md](SECURITY.md).
 
 You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. Maven is already in the repo.
 
-```bash
-git clone https://github.com/dheid/micropolis.git
-cd micropolis
-./mvnw verify                        # Windows: mvnw.cmd verify
-java -jar target/micropolis-*.jar    # start the game you just built
-```
+### Build and run
+
+1. Get the sources:
+
+   ```bash
+   git clone https://github.com/dheid/micropolis.git
+   cd micropolis
+   ```
+2. Build. This compiles, runs the tests and writes the JAR to `target/micropolis-<version>.jar`. The first run
+   downloads Maven and the dependencies, so it needs an internet connection.
+
+   ```bash
+   ./mvnw clean package                 # Windows: mvnw.cmd clean package
+   ```
+3. Start the game you just built:
+
+   ```bash
+   java -jar target/micropolis-*.jar
+   ```
+
+   The Windows command prompt does not expand `*`, so type the full file name there, for example
+   `java -jar target\micropolis-<version>.jar`.
 
 We work **test-driven**: write the failing test first, then the code. We follow the **Boy Scout Rule** (leave
 everything a little cleaner than you found it) and keep the CI pipelines as fast as possible. Everything else – picking an issue, branch and commit conventions, tests, reviews, releases –
