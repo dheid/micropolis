@@ -107,7 +107,9 @@ A change is done only when **all** of the following hold:
 6. No new dependency without a written justification in the PR (license must be GPL-3.0
    compatible; prefer the JDK).
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
-   topic guides, this file for new rules or learnings.
+   topic guides, this file for new rules or learnings. **Existing documentation must be updated, not only new
+   documentation added**: search the docs for every statement your change makes wrong or incomplete (grep for the
+   changed behavior, option, command or file name) and correct it in the same change.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output. The Boy Scout Rule (section 5.5) is the
    only exception to "no drive-by changes": small cleanups in code you touch, in their own commit.
