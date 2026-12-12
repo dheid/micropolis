@@ -14,6 +14,9 @@ Some classic SimCity editions prepend a 128-byte header; the loader skips it whe
 | 0x0B40 | Miscellaneous values (funds, city time, tax, …)          |
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 
+City files are untrusted input. The loader replaces values the game can never produce: numbers out of range are reset
+or clamped, and unknown tiles or zones sticking out of the map become dirt.
+
 Rules for changing it (see also [AGENTS.md](../AGENTS.md)): old files must always keep loading, and new data
 is appended in a versioned way. A versioned successor format is planned in
 [#54](https://github.com/dheid/micropolis/issues/54).

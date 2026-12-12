@@ -16,6 +16,12 @@ class LoadSanitizingTest {
   /** Start of the miscellaneous values, see docs/SAVE_FORMAT.md. */
   private static final int MISC_OFFSET = 0x0B40;
 
+  private static final int RES_POP_OFFSET = MISC_OFFSET + 4;
+  private static final int RES_VALVE_OFFSET = MISC_OFFSET + 10;
+  private static final int LAND_VALUE_OFFSET = MISC_OFFSET + 24;
+  private static final int FUNDS_OFFSET = MISC_OFFSET + 100;
+  private static final int ROAD_PERCENT_OFFSET = MISC_OFFSET + 124;
+  private static final int MAP_OFFSET = 0x0C30;
   private static final int CITY_TIME_OFFSET = MISC_OFFSET + 16;
   private static final int GAME_LEVEL_OFFSET = MISC_OFFSET + 30;
   private static final int CITY_CLASS_OFFSET = MISC_OFFSET + 32;
@@ -72,5 +78,67 @@ class LoadSanitizingTest {
     Micropolis loaded = loadWithPatchedShort(CITY_SCORE_OFFSET, (short) 5000);
 
     assertThat(loaded.getEvaluation().getCityScore()).isEqualTo(500);
+  }
+
+  @Test
+  void negativeFundsBecomeZero() throws IOException {
+    Micropolis loaded = loadPatched(FUNDS_OFFSET, ByteBuffer.allocate(4).putInt(-1).array());
+
+    assertThat(loaded.getBudget().getTotalFunds()).isZero();
+  }
+
+  @Test
+  void hugeFundsAreCappedSoThatIncomeCannotOverflow() throws IOException {
+    Micropolis loaded =
+        loadPatched(FUNDS_OFFSET, ByteBuffer.allocate(4).putInt(Integer.MAX_VALUE).array());
+
+    assertThat(loaded.getBudget().getTotalFunds()).isEqualTo(1_000_000_000);
+  }
+
+  @Test
+  void negativePopulationBecomesZero() throws IOException {
+    Micropolis loaded = loadWithPatchedShort(RES_POP_OFFSET, (short) -8);
+
+    assertThat(loaded.getResPop()).isZero();
+  }
+
+  @Test
+  void outOfRangeDemandIsClampedToItsLimit() throws IOException {
+    Micropolis loaded = loadWithPatchedShort(RES_VALVE_OFFSET, (short) 30000);
+
+    assertThat(loaded.getResValve()).isEqualTo(2000);
+  }
+
+  @Test
+  void negativeLandValueBecomesZero() throws IOException {
+    Micropolis loaded = loadWithPatchedShort(LAND_VALUE_OFFSET, (short) -1);
+    File file = dir.resolve("resaved.cty").toFile();
+
+    loaded.save(file);
+
+    assertThat(ByteBuffer.wrap(Files.readAllBytes(file.toPath())).getShort(LAND_VALUE_OFFSET))
+        .isZero();
+  }
+
+  @Test
+  void fundingAboveOneHundredPercentIsCapped() throws IOException {
+    Micropolis loaded =
+        loadPatched(ROAD_PERCENT_OFFSET, ByteBuffer.allocate(4).putInt(10 * 65536).array());
+
+    assertThat(loaded.generateBudget().getRoadPercent()).isEqualTo(1.0);
+  }
+
+  @Test
+  void unknownTileBecomesDirt() throws IOException {
+    Micropolis loaded = loadWithPatchedShort(MAP_OFFSET, (short) 1023);
+
+    assertThat(loaded.getTile(0, 0)).isEqualTo(TileConstants.DIRT);
+  }
+
+  @Test
+  void zoneThatSticksOutOfTheMapBecomesDirt() throws IOException {
+    Micropolis loaded = loadWithPatchedShort(MAP_OFFSET, (short) TileConstants.NUCLEAR);
+
+    assertThat(loaded.getTile(0, 0)).isEqualTo(TileConstants.DIRT);
   }
 }

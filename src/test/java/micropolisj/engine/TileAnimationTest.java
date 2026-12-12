@@ -1,0 +1,19 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class TileAnimationTest {
+
+  @Test
+  void animatingAPoweredTileKeepsItPowered() {
+    Micropolis city = TestTown.flatCity(1);
+    city.setTile(60, 50, TileConstants.FIRE);
+    city.setTilePower(60, 50, true);
+
+    city.animate();
+
+    assertThat(city.isTilePowered(60, 50)).isTrue();
+  }
+}
