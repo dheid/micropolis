@@ -68,8 +68,8 @@ objects. This keeps the simulation testable headless and portable to other front
 Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows `mvnw.cmd`) so everyone builds with the same Maven version.
 
 ```bash
-./mvnw -B clean package                 # full build: format (spotless:apply), compile, test, jar (what CI runs)
-./mvnw -B verify                        # like package, plus JaCoCo coverage report
+./mvnw -B clean package                 # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
+./mvnw -B verify                        # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gate
 ./mvnw -B test                          # tests only
 ./mvnw -B test -Dtest=CityBudgetTest    # single test class (add #method for a single test)
 ./mvnw -B spotless:apply                # format everything
@@ -102,7 +102,8 @@ Notes:
 
 A change is done only when **all** of the following hold:
 
-1. `./mvnw -B clean package` passes locally with zero test failures and zero new compiler warnings.
+1. `./mvnw -B clean verify` passes locally with zero test failures and zero new compiler warnings, and was run
+   **before every commit** (section 10, step 7).
 2. The change was developed **test-driven** (section 5.4): new or changed behavior is covered by
    tests that were written first, were seen failing for the right reason, and now pass.
 3. Engine changes keep the engine free of GUI dependencies.
@@ -712,12 +713,14 @@ they land, and add new ideas with a short rationale.
    right reason, then implement the minimum, then refactor. Report in the PR how the test failed
    before the change.
 4. **Implement** following sections 5–8.
-5. **Verify** with `./mvnw -B clean package`; for GUI changes also start the game and exercise the
+5. **Verify** with `./mvnw -B clean verify`; for GUI changes also start the game and exercise the
    affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance.
-7. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
+7. **Run all checks before every commit**: `./mvnw -B clean verify` must pass, merge commits and small fixes
+   included, because `package` and single tests skip PMD, SpotBugs and the coverage gate, so CI turns red.
+8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
    body explaining why. Releases and the changelog are generated from these (release-please); a
    breaking change is marked `feat!:` or a `BREAKING CHANGE:` footer. PR titles must follow the
@@ -726,7 +729,7 @@ they land, and add new ideas with a short rationale.
    `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
    this list when you open the PR; a wrong title turns the PR red. No unrelated changes. Never push, force-push, tag, release or delete
    branches without the maintainer's explicit approval.
-8. **Update this file** if you learned something future agents need (next section).
+9. **Update this file** if you learned something future agents need (next section).
 
 Issues (every issue an agent opens or triages):
 
