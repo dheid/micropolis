@@ -11,13 +11,19 @@ package micropolisj.gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -31,6 +37,7 @@ import java.io.StringWriter;
 import java.net.URL;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -124,6 +131,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private JMenuItem disastersMenuItem;
   private JMenuItem soundsMenuItem;
   private JMenu recentCitiesMenu;
+  private JMenuItem smoothScalingMenuItem;
   private Map<Speed, JMenuItem> priorityMenuItems;
   private Map<Integer, JMenuItem> difficultyMenuItems;
   private final UserSettings settings;
@@ -135,6 +143,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private Timer simTimer;
   private Timer shakeTimer;
   private EarthquakeStepper currentEarthquake;
+  // bounds of the window while it is not maximized; restored when the window is maximized
+  private Rectangle lastNormalBounds;
 
   public MainWindow(UserSettings settings) {
     this(new Micropolis(), settings);
@@ -264,7 +274,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     pack();
     setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-    applyWindowBounds();
+    restoreWindowBounds();
 
     InputMap inputMap =
         ((JComponent) getContentPane()).getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
@@ -285,6 +295,10 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     drawingArea.addMouseWheelListener(mouse);
 
     addWindowListener(new MainWindowAdapter());
+    addWindowStateListener(e -> trackNormalBounds());
+    addComponentListener(new WindowBoundsTracker());
+
+    drawingArea.setInterpolationMode(settings.getInterpolationMode());
 
     // start things up
     mapView.setEngine(engine);
@@ -294,15 +308,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     reloadOptions();
     startTimer();
     makeClean();
-  }
-
-  private void applyWindowBounds() {
-    Rectangle bounds = settings.getWindowBounds();
-    if (bounds != null) {
-      setBounds(bounds);
-    } else {
-      setLocationRelativeTo(null);
-    }
   }
 
   private static void setupKeys(JMenu menu, String prefix) {
@@ -416,8 +421,79 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void closeWindow() {
     if (maybeSaveCity()) {
+      persistWindowBounds();
       dispose();
     }
+  }
+
+  /**
+   * Restores the window bounds and maximized state from the previous session. On the first start
+   * (nothing stored yet) and when the stored bounds are no longer usable (e.g. a disconnected
+   * monitor), the window starts maximized.
+   */
+  private void restoreWindowBounds() {
+    WindowBounds saved = settings.getWindowBounds();
+    boolean usable = saved != null && saved.isVisibleOnAny(screenBounds());
+    boolean startMaximized = !usable;
+
+    if (usable) {
+      setBounds(saved.x(), saved.y(), saved.width(), saved.height());
+      startMaximized = saved.maximized();
+    } else {
+      setLocationRelativeTo(null);
+    }
+
+    // Remember the normal bounds before maximizing so that restoring the window later
+    // returns to this size instead of the full-screen size.
+    lastNormalBounds = getBounds();
+    if (startMaximized) {
+      setExtendedState(JFrame.MAXIMIZED_BOTH);
+    }
+  }
+
+  private void persistWindowBounds() {
+    settings.setWindowBounds(currentWindowBounds());
+    settings.store();
+  }
+
+  private WindowBounds currentWindowBounds() {
+    Rectangle normalBounds =
+        (!isMaximized() || lastNormalBounds == null) ? getBounds() : lastNormalBounds;
+    return new WindowBounds(
+        normalBounds.x, normalBounds.y, normalBounds.width, normalBounds.height, isMaximized());
+  }
+
+  private boolean isMaximized() {
+    return (getExtendedState() & JFrame.MAXIMIZED_BOTH) == JFrame.MAXIMIZED_BOTH;
+  }
+
+  private void trackNormalBounds() {
+    // On some window managers (e.g. X11) the resize event for maximizing arrives before the
+    // window state changes, so isMaximized() alone would record the maximized size as "normal".
+    Rectangle bounds = getBounds();
+    if (!isMaximized() && !WindowBounds.coversAny(bounds, screenBounds())) {
+      lastNormalBounds = bounds;
+    }
+  }
+
+  /** Usable area of every screen (without taskbar/dock insets), for validating restored bounds. */
+  private static List<Rectangle> screenBounds() {
+    if (GraphicsEnvironment.isHeadless()) {
+      return List.of();
+    }
+    List<Rectangle> screens = new ArrayList<>();
+    for (GraphicsDevice device :
+        GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+      GraphicsConfiguration config = device.getDefaultConfiguration();
+      Rectangle bounds = new Rectangle(config.getBounds());
+      Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+      bounds.x += insets.left;
+      bounds.y += insets.top;
+      bounds.width -= insets.left + insets.right;
+      bounds.height -= insets.top + insets.bottom;
+      screens.add(bounds);
+    }
+    return screens;
   }
 
   private JComponent makeDateFunds() {
@@ -534,6 +610,11 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     setupKeys(settingsMenuItem, "menu.options.settings");
     settingsMenuItem.addActionListener(wrapActionListener(ev -> onSettingsClicked()));
     optionsMenu.add(settingsMenuItem);
+
+    smoothScalingMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.smooth_scaling"));
+    setupKeys(smoothScalingMenuItem, "menu.options.smooth_scaling");
+    smoothScalingMenuItem.addActionListener(wrapActionListener(ev -> onSmoothScalingClicked()));
+    optionsMenu.add(smoothScalingMenuItem);
 
     menuItem = new JMenuItem(strings.getString("menu.options.zoom_in"));
     setupKeys(menuItem, "menu.options.zoom_in");
@@ -745,6 +826,17 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     settings.clearRecentCities();
     settings.store();
     rebuildRecentCitiesMenu();
+  }
+
+  private void onSmoothScalingClicked() {
+    InterpolationMode mode =
+        smoothScalingMenuItem.isSelected()
+            ? InterpolationMode.BILINEAR
+            : InterpolationMode.NEAREST_NEIGHBOR;
+    settings.setInterpolationMode(mode);
+    settings.store();
+    drawingArea.setInterpolationMode(mode);
+    reloadOptions();
   }
 
   void makeClean() {
@@ -1004,13 +1096,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void doZoom(int dir, Point mousePt) {
     int oldZoom = drawingArea.getTileWidth();
-    int newZoom = dir < 0 ? oldZoom / 2 : oldZoom * 2;
-    if (newZoom < 8) {
-      newZoom = 8;
-    }
-    if (newZoom > 32) {
-      newZoom = 32;
-    }
+    int newZoom = MicropolisDrawingArea.nextZoomSize(oldZoom, dir);
 
     if (oldZoom != newZoom) {
       // preserve effective mouse position in viewport when changing zoom level
@@ -1236,6 +1322,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     autoBulldozeMenuItem.setSelected(engine.isAutoBulldoze());
     disastersMenuItem.setSelected(!engine.isNoDisasters());
     soundsMenuItem.setSelected(doSounds);
+    smoothScalingMenuItem.setSelected(
+        drawingArea.getInterpolationMode() == InterpolationMode.BILINEAR);
     for (Map.Entry<Speed, JMenuItem> entry : priorityMenuItems.entrySet()) {
       entry.getValue().setSelected(engine.getSimSpeed() == entry.getKey());
     }
@@ -1588,6 +1676,18 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
+  private class WindowBoundsTracker extends ComponentAdapter {
+    @Override
+    public void componentResized(ComponentEvent e) {
+      trackNormalBounds();
+    }
+
+    @Override
+    public void componentMoved(ComponentEvent e) {
+      trackNormalBounds();
+    }
+  }
+
   private class MainWindowAdapter extends WindowAdapter {
     @Override
     public void windowClosing(WindowEvent e) {
@@ -1596,6 +1696,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     @Override
     public void windowClosed(WindowEvent e) {
+      // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
+      persistWindowBounds();
       onWindowClosed();
     }
 
@@ -1603,8 +1705,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       if (isTimerActive()) {
         stopTimer();
       }
-      settings.setWindowBounds(getBounds());
-      settings.store();
     }
   }
 }

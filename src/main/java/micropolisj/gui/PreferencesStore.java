@@ -1,5 +1,8 @@
 package micropolisj.gui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
 /**
@@ -7,6 +10,8 @@ import java.util.prefs.Preferences;
  * (java.util.prefs).
  */
 public class PreferencesStore implements PreferenceStore {
+  private static final Logger LOGGER = Logger.getLogger(PreferencesStore.class.getName());
+
   private final Preferences prefs;
 
   public PreferencesStore(Preferences prefs) {
@@ -46,5 +51,15 @@ public class PreferencesStore implements PreferenceStore {
   @Override
   public void remove(String key) {
     prefs.remove(key);
+  }
+
+  @Override
+  public void flush() {
+    try {
+      prefs.flush();
+    } catch (BackingStoreException e) {
+      // Losing settings must never prevent the game from closing.
+      LOGGER.log(Level.WARNING, "Could not persist user settings", e);
+    }
   }
 }

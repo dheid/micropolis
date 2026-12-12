@@ -1,6 +1,5 @@
 package micropolisj.gui;
 
-import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -8,7 +7,8 @@ import java.util.Locale;
 import micropolisj.engine.GameLevel;
 
 /**
- * Persistent user settings: window bounds, zoom, difficulty, sound, language and recent cities.
+ * Persistent user settings: window bounds, zoom, difficulty, sound, language, interpolation mode
+ * and recent cities.
  *
  * <p>Values are loaded from and stored to a {@link PreferenceStore} (by default the {@link
  * java.util.prefs.Preferences} backing store). The store is injected so the settings can be tested
@@ -21,24 +21,23 @@ public class UserSettings {
   private static final int DEFAULT_DIFFICULTY = GameLevel.MIN_LEVEL;
   private static final boolean DEFAULT_SOUND = true;
   private static final String DEFAULT_LANGUAGE = Locale.getDefault().getLanguage();
+  private static final InterpolationMode DEFAULT_INTERPOLATION = InterpolationMode.BILINEAR;
 
-  private static final String WINDOW_X_KEY = "window.x";
-  private static final String WINDOW_Y_KEY = "window.y";
-  private static final String WINDOW_WIDTH_KEY = "window.width";
-  private static final String WINDOW_HEIGHT_KEY = "window.height";
   private static final String ZOOM_KEY = "zoom";
   private static final String DIFFICULTY_KEY = "difficulty";
   private static final String SOUND_KEY = "sound";
   private static final String LANGUAGE_KEY = "language";
+  private static final String INTERPOLATION_KEY = "interpolation_mode";
   private static final String RECENT_COUNT_KEY = "recent.cities.count";
   private static final String RECENT_CITY_KEY_PREFIX = "recent.city.";
 
   private final PreferenceStore store;
-  private Rectangle windowBounds;
+  private WindowBounds windowBounds;
   private int zoom;
   private int difficulty;
   private boolean sound;
   private String language;
+  private InterpolationMode interpolationMode;
   private final List<String> recentCities = new ArrayList<>();
 
   public UserSettings(PreferenceStore store) {
@@ -53,11 +52,12 @@ public class UserSettings {
   }
 
   private void loadFromStore() {
-    windowBounds = loadWindowBounds();
+    windowBounds = WindowBounds.loadFrom(store).orElse(null);
     zoom = store.getInt(ZOOM_KEY, DEFAULT_ZOOM);
     difficulty = clampDifficulty(store.getInt(DIFFICULTY_KEY, DEFAULT_DIFFICULTY));
     sound = store.getBoolean(SOUND_KEY, DEFAULT_SOUND);
     language = store.get(LANGUAGE_KEY, DEFAULT_LANGUAGE);
+    interpolationMode = readInterpolationMode();
     int count = Math.max(0, Math.min(store.getInt(RECENT_COUNT_KEY, 0), MAX_RECENT_CITIES));
     for (int i = 0; i < count; i++) {
       String path = store.get(RECENT_CITY_KEY_PREFIX + i, null);
@@ -69,11 +69,16 @@ public class UserSettings {
 
   /** Persists the current settings to the store. */
   public void store() {
-    storeWindowBounds();
+    if (windowBounds != null) {
+      windowBounds.saveTo(store);
+    } else {
+      WindowBounds.clear(store);
+    }
     store.putInt(ZOOM_KEY, zoom);
     store.putInt(DIFFICULTY_KEY, difficulty);
     store.putBoolean(SOUND_KEY, sound);
     store.put(LANGUAGE_KEY, language);
+    store.put(INTERPOLATION_KEY, interpolationMode.name());
     store.putInt(RECENT_COUNT_KEY, recentCities.size());
     for (int i = 0; i < recentCities.size(); i++) {
       store.put(RECENT_CITY_KEY_PREFIX + i, recentCities.get(i));
@@ -83,6 +88,7 @@ public class UserSettings {
     for (int i = count; i < MAX_RECENT_CITIES; i++) {
       store.remove(RECENT_CITY_KEY_PREFIX + i);
     }
+    store.flush();
   }
 
   /** Resets every setting to its default value (in memory; call {@link #store()} to persist). */
@@ -92,14 +98,15 @@ public class UserSettings {
     difficulty = DEFAULT_DIFFICULTY;
     sound = DEFAULT_SOUND;
     language = DEFAULT_LANGUAGE;
+    interpolationMode = DEFAULT_INTERPOLATION;
     recentCities.clear();
   }
 
-  public Rectangle getWindowBounds() {
+  WindowBounds getWindowBounds() {
     return windowBounds;
   }
 
-  public void setWindowBounds(Rectangle windowBounds) {
+  void setWindowBounds(WindowBounds windowBounds) {
     this.windowBounds = windowBounds;
   }
 
@@ -135,6 +142,14 @@ public class UserSettings {
     this.language = language == null ? DEFAULT_LANGUAGE : language;
   }
 
+  public InterpolationMode getInterpolationMode() {
+    return interpolationMode;
+  }
+
+  public void setInterpolationMode(InterpolationMode interpolationMode) {
+    this.interpolationMode = interpolationMode == null ? DEFAULT_INTERPOLATION : interpolationMode;
+  }
+
   /** Recently opened city file paths, most recent first. Unmodifiable. */
   public List<String> getRecentCities() {
     return Collections.unmodifiableList(recentCities);
@@ -160,29 +175,12 @@ public class UserSettings {
     }
   }
 
-  private Rectangle loadWindowBounds() {
-    int x = store.getInt(WINDOW_X_KEY, Integer.MIN_VALUE);
-    int y = store.getInt(WINDOW_Y_KEY, Integer.MIN_VALUE);
-    int width = store.getInt(WINDOW_WIDTH_KEY, 0);
-    int height = store.getInt(WINDOW_HEIGHT_KEY, 0);
-    if (x == Integer.MIN_VALUE || y == Integer.MIN_VALUE || width <= 0 || height <= 0) {
-      return null;
+  private InterpolationMode readInterpolationMode() {
+    try {
+      return InterpolationMode.valueOf(store.get(INTERPOLATION_KEY, DEFAULT_INTERPOLATION.name()));
+    } catch (IllegalArgumentException e) {
+      return DEFAULT_INTERPOLATION;
     }
-    return new Rectangle(x, y, width, height);
-  }
-
-  private void storeWindowBounds() {
-    if (windowBounds == null) {
-      store.remove(WINDOW_X_KEY);
-      store.remove(WINDOW_Y_KEY);
-      store.remove(WINDOW_WIDTH_KEY);
-      store.remove(WINDOW_HEIGHT_KEY);
-      return;
-    }
-    store.putInt(WINDOW_X_KEY, windowBounds.x);
-    store.putInt(WINDOW_Y_KEY, windowBounds.y);
-    store.putInt(WINDOW_WIDTH_KEY, windowBounds.width);
-    store.putInt(WINDOW_HEIGHT_KEY, windowBounds.height);
   }
 
   private static int clampZoom(int zoom) {

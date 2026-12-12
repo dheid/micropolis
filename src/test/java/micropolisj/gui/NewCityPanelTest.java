@@ -1,0 +1,100 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Component;
+import java.awt.Container;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.AbstractButton;
+import javax.swing.JRadioButton;
+import micropolisj.engine.GameLevel;
+import micropolisj.engine.Micropolis;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+class NewCityPanelTest {
+
+  @BeforeAll
+  static void headless() {
+    System.setProperty("java.awt.headless", "true");
+  }
+
+  private static <T extends Component> List<T> find(Container root, Class<T> type) {
+    List<T> found = new ArrayList<>();
+    for (Component c : root.getComponents()) {
+      if (type.isInstance(c)) {
+        found.add(type.cast(c));
+      }
+      if (c instanceof Container container) {
+        found.addAll(find(container, type));
+      }
+    }
+    return found;
+  }
+
+  private static AbstractButton button(NewCityPanel panel, String key) {
+    String label = MainWindow.strings.getString(key);
+    return find(panel, AbstractButton.class).stream()
+        .filter(b -> label.equals(b.getText()))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @Test
+  void playingHandsOverTheMapWithLevelAndStartingFunds() {
+    AtomicReference<Micropolis> played = new AtomicReference<>();
+    NewCityPanel panel = new NewCityPanel(true, played::set, () -> {}, () -> {});
+    find(panel, JRadioButton.class).get(1).doClick();
+
+    panel.getPlayButton().doClick();
+
+    assertThat(played.get()).isSameAs(panel.getEngine());
+    assertThat(played.get().getGameLevel()).isEqualTo(GameLevel.MIN_LEVEL + 1);
+    assertThat(played.get().getBudget().getTotalFunds())
+        .isEqualTo(GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1));
+  }
+
+  @Test
+  void browsingMapsKeepsThemInOrder() {
+    NewCityPanel panel = new NewCityPanel(true, m -> {}, () -> {}, () -> {});
+    Micropolis first = panel.getEngine();
+    AbstractButton previous = button(panel, "welcome.previous_map");
+    assertThat(previous.isEnabled()).isFalse();
+
+    button(panel, "welcome.next_map").doClick();
+    Micropolis second = panel.getEngine();
+    assertThat(second).isNotSameAs(first);
+    assertThat(previous.isEnabled()).isTrue();
+
+    previous.doClick();
+    assertThat(panel.getEngine()).isSameAs(first);
+    assertThat(previous.isEnabled()).isFalse();
+    previous.doClick(); // nothing before the first map
+
+    button(panel, "welcome.next_map").doClick();
+    assertThat(panel.getEngine()).isSameAs(second);
+  }
+
+  @Test
+  void loadAndLeaveButtonsCallBack() {
+    AtomicInteger loads = new AtomicInteger();
+    AtomicInteger leaves = new AtomicInteger();
+    NewCityPanel panel =
+        new NewCityPanel(true, m -> {}, loads::incrementAndGet, leaves::incrementAndGet);
+
+    button(panel, "welcome.load_city").doClick();
+    button(panel, "welcome.cancel").doClick();
+
+    assertThat(loads).hasValue(1);
+    assertThat(leaves).hasValue(1);
+  }
+
+  @Test
+  void withoutCancelOptionTheLeaveButtonQuits() {
+    NewCityPanel panel = new NewCityPanel(false, m -> {}, () -> {}, () -> {});
+    assertThat(button(panel, "welcome.quit")).isNotNull();
+  }
+}

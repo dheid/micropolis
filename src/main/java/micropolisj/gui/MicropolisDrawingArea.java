@@ -25,6 +25,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
@@ -46,7 +47,10 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
   private static final ResourceBundle strings = MainWindow.strings;
   private static final int DEFAULT_TILE_SIZE = 16;
+  // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
+  private static final int[] ZOOM_LEVELS = {8, 12, 16, 24, 32};
   private final Collection<Point> unpoweredZones = new HashSet<>();
+  private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private Micropolis m;
   private boolean blink;
   private Timer blinkTimer;
@@ -150,10 +154,43 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   public void selectTileSize(int newTileSize) {
-    tileImages = TileImages.getInstance(newTileSize);
+    tileImages = TileImages.getInstance(newTileSize, interpolationMode);
     tileWidth = tileImages.getTileWidth();
     tileHeight = tileImages.getTileHeight();
     revalidate();
+  }
+
+  public InterpolationMode getInterpolationMode() {
+    return interpolationMode;
+  }
+
+  /** Switches between smooth (bilinear) and pixel-art (nearest-neighbour) scaling. */
+  public void setInterpolationMode(InterpolationMode newMode) {
+    Objects.requireNonNull(newMode, "newMode");
+    if (interpolationMode == newMode) return;
+    interpolationMode = newMode;
+    if (tileWidth > 0) {
+      selectTileSize(tileWidth);
+    }
+    repaint();
+  }
+
+  /**
+   * Returns the next zoom level in pixels for {@code direction} (positive zooms in, negative zooms
+   * out), clamped to the smallest and largest levels. Sizes between levels move to the next level
+   * in the requested direction.
+   */
+  static int nextZoomSize(int currentSize, int direction) {
+    if (direction > 0) {
+      for (int level : ZOOM_LEVELS) {
+        if (level > currentSize) return level;
+      }
+      return ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+    }
+    for (int i = ZOOM_LEVELS.length - 1; i >= 0; i--) {
+      if (ZOOM_LEVELS[i] < currentSize) return ZOOM_LEVELS[i];
+    }
+    return ZOOM_LEVELS[0];
   }
 
   public int getTileWidth() {

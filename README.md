@@ -33,6 +33,10 @@ whether you really trust us. The code is open, so you can also build it yourself
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
+The first start opens a maximized window; afterwards the game remembers the size, position and
+maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
+**Options → Smooth scaling** for the blocky pixel-art look.
+
 ## 🐛 Something wrong with your city?
 
 Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the
@@ -43,8 +47,8 @@ few things we need. The most helpful reports contain
 - the steps to reproduce – and, if possible, the saved city (`.cty`) that shows the problem.
 
 Search the [existing issues](https://github.com/dheid/micropolis/issues) first; a 👍 on a known bug
-helps more than a duplicate. Ideas are welcome too, the [roadmap](https://github.com/dheid/micropolis/issues/64)
-shows what is already planned. Found a **security problem**? Please don't post it publicly,
+helps more than a duplicate. Ideas are welcome too, the [milestones](https://github.com/dheid/micropolis/milestones)
+show what is already planned. Found a **security problem**? Please don't post it publicly,
 see [SECURITY.md](SECURITY.md).
 
 ## 🛠️ Hack on it

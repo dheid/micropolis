@@ -2,7 +2,6 @@ package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.Rectangle;
 import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
@@ -30,6 +29,7 @@ class UserSettingsTest {
     assertThat(settings.isSound()).isTrue();
     assertThat(settings.getLanguage()).isEqualTo(Locale.getDefault().getLanguage());
     assertThat(settings.getWindowBounds()).isNull();
+    assertThat(settings.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
     assertThat(settings.getRecentCities()).isEmpty();
   }
 
@@ -41,10 +41,11 @@ class UserSettingsTest {
             "difficulty", "2",
             "sound", "false",
             "language", "de",
-            "window.x", "100",
-            "window.y", "200",
-            "window.width", "900",
-            "window.height", "700",
+            "window_x", "100",
+            "window_y", "200",
+            "window_width", "900",
+            "window_height", "700",
+            "interpolation_mode", "NEAREST_NEIGHBOR",
             "recent.cities.count", "2",
             "recent.city.0", "a.cty",
             "recent.city.1", "b.cty");
@@ -54,7 +55,8 @@ class UserSettingsTest {
     assertThat(first.getDifficulty()).isEqualTo(2);
     assertThat(first.isSound()).isFalse();
     assertThat(first.getLanguage()).isEqualTo("de");
-    assertThat(first.getWindowBounds()).isEqualTo(new Rectangle(100, 200, 900, 700));
+    assertThat(first.getWindowBounds()).isEqualTo(new WindowBounds(100, 200, 900, 700, false));
+    assertThat(first.getInterpolationMode()).isEqualTo(InterpolationMode.NEAREST_NEIGHBOR);
     assertThat(first.getRecentCities()).containsExactly("a.cty", "b.cty");
 
     UserSettings second = new UserSettings(store);
@@ -62,7 +64,8 @@ class UserSettingsTest {
     assertThat(second.getDifficulty()).isEqualTo(2);
     assertThat(second.isSound()).isFalse();
     assertThat(second.getLanguage()).isEqualTo("de");
-    assertThat(second.getWindowBounds()).isEqualTo(new Rectangle(100, 200, 900, 700));
+    assertThat(second.getWindowBounds()).isEqualTo(new WindowBounds(100, 200, 900, 700, false));
+    assertThat(second.getInterpolationMode()).isEqualTo(InterpolationMode.NEAREST_NEIGHBOR);
     assertThat(second.getRecentCities()).containsExactly("a.cty", "b.cty");
   }
 
@@ -74,7 +77,7 @@ class UserSettingsTest {
     settings.setDifficulty(1);
     settings.setSound(false);
     settings.setLanguage("fr");
-    settings.setWindowBounds(new Rectangle(10, 20, 800, 600));
+    settings.setWindowBounds(new WindowBounds(10, 20, 800, 600, false));
     settings.addRecentCity("city1.cty");
     settings.addRecentCity("city2.cty");
     settings.store();
@@ -105,6 +108,7 @@ class UserSettingsTest {
     assertThat(settings.isSound()).isTrue();
     assertThat(settings.getLanguage()).isEqualTo(Locale.getDefault().getLanguage());
     assertThat(settings.getWindowBounds()).isNull();
+    assertThat(settings.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
     assertThat(settings.getRecentCities()).isEmpty();
   }
 
