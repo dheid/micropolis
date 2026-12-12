@@ -13,7 +13,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 ## Checklist
 
 - [ ] `./mvnw verify` passes locally (tests, formatting, coverage gate)
-- [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …)
+- [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …), one assertion per test
 - [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt` or `javax.swing`
 - [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
