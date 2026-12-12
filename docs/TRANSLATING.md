@@ -17,7 +17,8 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    for f in $(ls *.properties | grep -v '_[a-z][a-z]\.properties'); do cp "$f" "${f%.properties}_$language_code.properties"; done
    ```
 3. Translate the values (right of the `=`), never the keys. Keep placeholders such as `{0}` and
-   HTML tags as they are. Files are UTF-8, so umlauts and accents can be typed directly.
+   HTML tags as they are. Prefer short, plain
+   wording: text must stay readable in the game. Files are UTF-8, so umlauts and accents can be typed directly.
    There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
    `CityStrings` (budget, evaluation) and `StatusMessages`.
 4. Try it: `./mvnw package`, then `java -Duser.language=es -jar target/micropolis-*.jar`.

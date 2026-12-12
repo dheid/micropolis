@@ -18,6 +18,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 - [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt` or `javax.swing`
 - [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
+- [ ] UI changes: keyboard, contrast, not color or sound alone (AGENTS.md 6.4) – or no UI change
 - [ ] No new dependency – or it is justified here (license GPL-3.0 compatible)
 - [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
 - [ ] Boy Scout Rule: small cleanups on the way are in their own commit; CI run time did not get longer (or why)
