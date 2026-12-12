@@ -1,7 +1,7 @@
 # UI and accessibility guidelines
 
 What Micropolis takes from established game UX, accessibility and store guidelines. The binding rules are in
-[AGENTS.md](../AGENTS.md) sections 6.3 to 6.6; this guide gives the background, the thresholds and the sources.
+[AGENTS.md](../AGENTS.md) sections 6.3 to 6.7; this guide gives the background, the thresholds and the sources.
 
 Micropolis is an offline desktop game for mouse and keyboard. Parts of a guide that only concern consoles, touch,
 online play, voice chat, subtitled dialogue or purchases are left out. Nothing here claims certification or
@@ -20,6 +20,8 @@ compliance. Guidelines change, so check the source before relying on a number.
 | Fagerholt & Lorentzon, [Beyond the HUD](https://publications.lib.chalmers.se/records/fulltext/111921.pdf) (2009)                                                              | Vocabulary for where information is shown                                                                                                 |
 | Celia Hodent, *The Gamer's Brain*                                                                                                                                             | Framework for usability and engagement reviews                                                                                            |
 | [Game UI Database](https://www.gameuidatabase.com), [Interface In Game](https://interfaceingame.com)                                                                          | Reference galleries, not guidelines                                                                                                       |
+
+The vendor style guides are listed under [Desktop style guides](#desktop-style-guides).
 
 ## Text and layout
 
@@ -117,6 +119,74 @@ forced motion) and game flow (difficulty that grows with the player; teaching by
 Game UI Database and Interface In Game are good for comparing how city builders and strategy games solve a screen.
 They show third-party work: take ideas and patterns, never copy artwork, icons, fonts, layouts in detail or text,
 and do not commit screenshots to this repository (AGENTS.md section 8).
+
+## Desktop style guides
+
+Micropolis looks and behaves the same on every operating system. From the vendors' style guides we take one common
+set of conventions for menus, keys, dialogs and wording, and no platform variants. Their visual design is not used:
+no vendor theme, component library, icon set or font is copied or added.
+
+- [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) (HIG),
+  including [games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games)
+- [Microsoft Fluent 2](https://fluent2.microsoft.design/) and
+  [Windows app design](https://learn.microsoft.com/en-us/windows/apps/design/)
+- [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/)
+- [Google Material Design](https://m3.material.io/)
+
+The Material 3 pages could not be read when this was written (they need JavaScript), so the Material numbers come
+from [Google's touch target help](https://support.google.com/accessibility/android/answer/7101858) and the
+[Material 2 density guide](https://m2.material.io/design/layout/applying-density.html). Check them before relying on
+them.
+
+### Keyboard shortcuts
+
+Never give one of these keys another meaning. Shortcuts stay in the resource bundles.
+
+|     Command     |          Key           |
+|-----------------|------------------------|
+| New, open, save | Ctrl+N, Ctrl+O, Ctrl+S |
+| Save as         | Ctrl+Shift+S           |
+| Undo, redo      | Ctrl+Z, Ctrl+Y         |
+| Settings        | Ctrl+,                 |
+| Help            | F1                     |
+| Quit            | Ctrl+Q                 |
+| Cancel a dialog | Esc                    |
+
+### Menus
+
+- Keep menu items visible and disable those that do not apply; do not hide them (HIG).
+- A label ends in an ellipsis (…) only if the command needs more input before it acts: *Save City As…*, but not
+  *About* or *Settings* (GNOME).
+- A toggle shows its state with a check mark or changes its label.
+
+### Dialogs
+
+- Prefer undo to a confirmation; do not show a dialog for information alone (HIG, GNOME). Until an action can be
+  undone, the confirmation rule in AGENTS.md section 6.3 applies.
+- Buttons name the action (*Save*, *Don't Save*, *Demolish*), not *Yes*, *No* or *OK*.
+- Every dialog has a safe way out; Esc takes it. Enter never triggers a destructive action.
+- Button order is the same everywhere: confirming button first, Cancel last, as Swing's `JOptionPane` does.
+- Show input errors next to the field, not in a second dialog; never stack dialogs.
+
+### Writing
+
+- English: title case for menu items, buttons, titles and tooltips; sentence case for check boxes, radio buttons,
+  field labels, messages and dialog text (HIG, GNOME). Other languages follow their own capitalization.
+- Headings, labels and single sentences take no final period. Write "for example", not "e.g.".
+- Never build a sentence out of two controls or concatenated strings; translations need the whole sentence.
+
+### Targets, spacing and icons
+
+- Clickable controls are at least 24×24 px at 100 % scaling (WCAG 2.2, 2.5.8), 28×28 where space allows
+  (HIG). Material asks for 48×48 dp on touch screens, which Micropolis does not target.
+- Space controls on an 8 px grid (4 px for small offsets), scaled with the UI (Material).
+- One icon style for the whole toolbar, a tooltip and an accessible name for every icon-only control, and the
+  shortcut in the tooltip if there is one (Fluent).
+
+### Appearance
+
+Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
+accent colors, translucency, elevation shadows and motion systems are not used.
 
 ## If Micropolis is published in a store
 

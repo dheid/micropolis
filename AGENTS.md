@@ -418,6 +418,22 @@ No store release is decided. Do not add store SDKs, telemetry or platform-specif
 decision. Keep the door open: no assumption of a minimum window larger than 1280 × 800, no self-updater, clean
 uninstall. The Steam Deck and Microsoft Store points are listed in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
 
+### 6.7 Desktop conventions
+
+From the Apple HIG, Microsoft Fluent / Windows, GNOME HIG and Material Design, so that the game behaves as players
+expect; details and the shortcut table are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md). One behavior on all
+operating systems, without platform variants, so there is only one interface to build and test. Vendor visual styles,
+icons and fonts are not copied (section 8). These rules apply to new and changed UI.
+
+- **Shortcuts**: the standard keys for standard commands (Ctrl-based); never reassign them.
+- **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…) only when more input is needed.
+- **Dialogs**: buttons name the action instead of Yes/No/OK; confirming button first, Cancel last; Esc cancels;
+  Enter never confirms something destructive; no dialog only to inform and no stacked dialogs.
+- **Wording**: in English, title case for menu items, buttons, titles and tooltips, sentence case for other labels
+  and messages; never assemble sentences from fragments.
+- **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
+  icon-only control.
+
 ---
 
 ## 7. Performance
@@ -566,6 +582,7 @@ they land, and add new ideas with a short rationale.
 
 **Accessibility, i18n and presentation**
 
+- [ ] Desktop conventions (6.7): shortcuts for Save As, Settings and Quit.
 - [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [ ] HiDPI-crisp rendering and UI scaling setting.
