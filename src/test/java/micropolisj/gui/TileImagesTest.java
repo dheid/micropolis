@@ -9,7 +9,7 @@ class TileImagesTest {
 
   @Test
   void tileImagesKeepAlphaChannel() {
-    TileImages tileImages = TileImages.getInstance(16);
+    TileImages tileImages = TileImages.getInstance(16, InterpolationMode.BILINEAR);
 
     boolean foundTransparentPixel = false;
     for (int tile = 0; tile < 1024; tile++) {

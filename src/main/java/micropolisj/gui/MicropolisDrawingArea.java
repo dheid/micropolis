@@ -16,7 +16,6 @@ import static micropolisj.gui.ColorParser.parseColor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -48,7 +47,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
   private static final ResourceBundle strings = MainWindow.strings;
   private static final int DEFAULT_TILE_SIZE = 16;
-  private static final int NATIVE_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
   private static final int[] ZOOM_LEVELS = {8, 12, 16, 24, 32};
   private final Collection<Point> unpoweredZones = new HashSet<>();
@@ -246,13 +244,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
 
   @Override
   public void paintComponent(Graphics g) {
-    // Tiles and sprites are pre-scaled to the current tile size (see TileImages), so painting is
-    // 1:1 and interpolation costs nothing per frame; setting the hint here keeps any image that
-    // does get scaled while drawing smooth at non-integer zoom levels instead of blocky.
-    if (g instanceof Graphics2D graphics2D) {
-      interpolationMode.applyTo(graphics2D, NATIVE_TILE_SIZE, tileWidth);
-    }
-
     int width = m.getWidth();
     int height = m.getHeight();
 

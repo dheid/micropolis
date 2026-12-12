@@ -55,14 +55,6 @@ public class TileImages {
   }
 
   /**
-   * Returns tile images scaled with nearest-neighbour interpolation. Kept for callers that do not
-   * scale the main map (for example the 3-pixel minimap in {@code OverlayMapView}).
-   */
-  public static TileImages getInstance(int size) {
-    return getInstance(size, InterpolationMode.NEAREST_NEIGHBOR);
-  }
-
-  /**
    * Returns tile images scaled from the native 16-pixel tiles to {@code size} pixels using {@code
    * interpolationMode}. Scaling happens once, here, when the images are created; painting later
    * draws them 1:1, so interpolation adds no per-frame cost on large maps. Each returned tile is
