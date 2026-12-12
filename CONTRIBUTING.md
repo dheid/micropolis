@@ -98,7 +98,7 @@ YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Two rules review
 
 ### UI and accessibility
 
-Changing anything players see or operate? Follow [AGENTS.md sections 6.3 to 6.6](AGENTS.md): keyboard and mouse,
+Changing anything players see or operate? Follow [AGENTS.md sections 6.3 to 6.7](AGENTS.md): keyboard and mouse,
 contrast, never color or sound alone, scalable and translatable text, no flashing. Background and sources are in
 [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md). In the PR, say how you checked it.
 
@@ -203,7 +203,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 ## 8. Translations, docs and robots
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
-- UI, accessibility and store guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
+- UI, accessibility, desktop style and store guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file) in the same pull request – search the docs for statements your change makes
