@@ -1,4 +1,6 @@
-# 🏙️ Micropolis
+<img src="packaging/icons/micropolis.svg" alt="Micropolis logo" width="128" height="128">
+
+# Micropolis
 
 [![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fmicropolis%2Fbadges%2Fcoverage.json)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
@@ -124,4 +126,8 @@ This project continues that Java version and is maintained by [Daniel Heid](http
 
 Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
 Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
+
+The application icon is original artwork of this project (GPL-3.0). Its editable master is
+[`packaging/icons/micropolis.svg`](packaging/icons/micropolis.svg); run
+[`packaging/icons/generate.sh`](packaging/icons/generate.sh) to render all icon files from it.
 The [Code of Conduct](CODE_OF_CONDUCT.md) applies – be nice, it's a city, not a war zone.
