@@ -484,7 +484,8 @@ Workflow hygiene:
   only what a job needs, and fail early. Check the run time of the affected workflows before and after
   (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
 - Keep pipelines cheap and fast: cache dependencies (set up JDK and caches only through the composite action
-  `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
+  `.github/actions/setup-java-maven`, whose `restore-keys` fallback keeps a `pom.xml` change from downloading
+  everything again (Maven Central rate-limits with HTTP 429); `cache-warm.yml` fills the Windows/macOS caches that pull requests read), cancel superseded runs (`concurrency`), set `timeout-minutes`,
   run coverage/formatting once (Linux) and skip tests in release builds that already passed in the PR.
   Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
   unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
@@ -613,8 +614,10 @@ once they turn into a general rule; delete them once fixed.
 
 - 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
-- 2026-12-11 – `engine.Micropolis.load(File)` ignores the return value of `fis.read(bbHeader)`
-  and does not validate tile values – fix together with loader hardening (section 8).
+- 2026-12-11 – `engine.Micropolis.load(File)` ignores the return value of `fis.read(bbHeader)` – fix together with
+  loader hardening (section 8).
+- 2026-12-12 – `jazzer-junit` asks for `junit-platform-launcher` 1.9, which breaks test discovery with Jupiter 6 – keep
+  the launcher pinned to `junit.jupiter.version` in `pom.xml`.
 - 2026-12-11 – `engine.Micropolis.save(File)` writes directly to the target file and leaks the
   stream if writing fails – replace with atomic saving (section 6.2).
 - 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
