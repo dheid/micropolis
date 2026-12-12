@@ -33,21 +33,46 @@ final class Playtest {
   static int run(String[] args, InputStream in, PrintStream out) {
     try {
       PlaytestOptions options = PlaytestOptions.parse(args);
-      Findings findings = new Findings();
+      Path replay = options.getReplay();
+      if (replay != null) {
+        return new Replay(replay).run(out);
+      }
       ReportFolder report = ReportFolder.open(options.getReport());
-      CityPainter painter = ServiceLoader.load(CityPainter.class).findFirst().orElse(null);
-      PlaytestSession session =
-          new PlaytestSession(options.getMaxSteps(), findings, System::nanoTime, painter, report);
-      PlaytestRunner<StatusReport> runner =
-          new PlaytestRunner<>(session, options.getMaxCommands(), report);
-      LogWatch warnings = new LogWatch(findings, session::week);
-      try (warnings;
-          BufferedReader commands = commands(options, in)) {
-        return runner.run(commands, new PrintWriter(out, false, UTF_8));
+      SessionRecord session =
+          SessionRecord.current(options.getMaxSteps(), options.getMaxCommands());
+      report.getSummary().begin(session);
+      try (BufferedReader commands = commands(options, in)) {
+        return play(
+            session,
+            new Findings(),
+            report,
+            new RecordedCityFiles(report),
+            commands,
+            new PrintWriter(out, false, UTF_8));
       }
     } catch (CommandException | IOException e) {
       LOG.log(Level.ERROR, "Playtest session failed", e);
       return PlaytestRunner.INTERNAL_ERROR;
+    }
+  }
+
+  /** Plays the commands in a session with the limits of the record. */
+  static int play(
+      SessionRecord limits,
+      Findings findings,
+      ReportFolder report,
+      CityFiles files,
+      BufferedReader commands,
+      PrintWriter answers)
+      throws IOException {
+    CityPainter painter = ServiceLoader.load(CityPainter.class).findFirst().orElse(null);
+    PlaytestSession session =
+        new PlaytestSession(limits.maxSteps(), findings, System::nanoTime, painter, report, files);
+    PlaytestRunner<StatusReport> runner =
+        new PlaytestRunner<>(session, limits.maxCommands(), report);
+    LogWatch warnings = new LogWatch(findings, session::week);
+    try (warnings) {
+      return runner.run(commands, answers);
     }
   }
 

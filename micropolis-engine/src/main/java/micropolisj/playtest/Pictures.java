@@ -1,6 +1,7 @@
 package micropolisj.playtest;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
@@ -42,7 +43,7 @@ final class Pictures {
     Finding finding = finding(command.finding());
     PictureRequest request = request(city, command, finding);
     try {
-      return new PictureOutcome(write(painter, city, request, finding));
+      return new PictureOutcome(write(painter, city, request, finding).toString());
     } catch (IOException e) {
       throw new CommandException("cannot take the picture: " + e.getMessage(), e);
     }
@@ -60,7 +61,8 @@ final class Pictures {
       Micropolis city = played.current();
       ScreenshotCommand whole =
           new ScreenshotCommand(null, null, null, null, null, null, null, null);
-      return ReportFolder.fileName(write(painter, city, request(city, whole, finding), finding));
+      Path file = write(painter, city, request(city, whole, finding), finding);
+      return String.valueOf(file.getFileName());
     } catch (CommandException | IOException e) {
       // no warning: the game did nothing wrong, and the finding stands without a picture
       LOG.log(System.Logger.Level.INFO, "Cannot take the picture of a finding", e);
@@ -68,7 +70,7 @@ final class Pictures {
     }
   }
 
-  private String write(
+  private Path write(
       CityPainter by, Micropolis city, PictureRequest request, @Nullable Finding finding)
       throws IOException {
     byte[] png = by.paint(city, request);
@@ -84,7 +86,7 @@ final class Pictures {
             + "-"
             + count
             + ".png";
-    return report.picture(name, png);
+    return report.keep(name, png);
   }
 
   private @Nullable Finding finding(@Nullable String id) throws CommandException {

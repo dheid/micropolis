@@ -41,10 +41,6 @@
       <resource>
         <directory>src/main/resources</directory>
       </resource>
-      <resource>
-        <filtering>true</filtering>
-        <directory>src/main/resources-filtered</directory>
-      </resource>
       <!-- the About dialog shows the license offline -->
       <resource>
         <directory>${root.dir}</directory>
@@ -54,17 +50,6 @@
       </resource>
     </resources>
     <plugins>
-      <plugin>
-        <groupId>io.github.git-commit-id</groupId>
-        <artifactId>git-commit-id-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>revision</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
       <!-- coverage of both modules together: the tests of the front end run the engine too -->
       <plugin>
         <groupId>org.jacoco</groupId>

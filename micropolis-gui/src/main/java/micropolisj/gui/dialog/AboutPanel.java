@@ -23,9 +23,9 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.build.BuildInfo;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.Browser;
-import micropolisj.gui.platform.BuildInfo;
 import micropolisj.gui.platform.RuntimeInfo;
 
 /** The content of the About dialog: version, links, credits and licenses. */

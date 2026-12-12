@@ -1,6 +1,5 @@
 package micropolisj.playtest;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -20,9 +19,11 @@ final class SessionCommands {
   private final PlayedCity played;
   private final int maxSteps;
   private final Inspector inspector;
+  private final CityFiles files;
   private int remainingSteps;
 
-  SessionCommands(PlayedCity played, int maxSteps, Inspector inspector) {
+  SessionCommands(PlayedCity played, int maxSteps, Inspector inspector, CityFiles files) {
+    this.files = files;
     this.inspector = inspector;
     this.played = played;
     this.maxSteps = maxSteps;
@@ -49,7 +50,8 @@ final class SessionCommands {
   ActionOutcome load(long seed, String file) throws CommandException {
     Micropolis loaded = new Micropolis(new Random(seed));
     try {
-      loaded.load(new File(file));
+      loaded.load(files.toRead(file).toFile());
+      files.loaded(file);
     } catch (IOException e) {
       throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
     }
@@ -58,7 +60,7 @@ final class SessionCommands {
 
   SaveOutcome save(String file) throws CommandException {
     try {
-      played.current().save(new File(file));
+      played.current().save(files.toWrite(file).toFile());
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }

@@ -45,7 +45,7 @@ fixtures that need the city stay in the test sources of the module that uses the
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
 ├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
-│                         findings (docs/PLAYTESTING.md)
+│                         findings and replays their report folders (docs/PLAYTESTING.md)
 ├── painter               micropolis-gui: draws the pictures of the playtest (`CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
@@ -58,6 +58,7 @@ micropolisj
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
 │   ├── persistence       save format (CityFileCodec, AtomicFile, MapSanitizer)
+│   ├── build             version and commit of the game (BuildInfo)
 │   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval, CityProblem
 │   └── generation        MapGenerator
@@ -70,7 +71,7 @@ micropolisj
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
-    ├── platform          Scheduler, Browser, display scaling, icon, BuildInfo
+    ├── platform          Scheduler, Browser, display scaling, icon
     └── text              GuiStrings, GameFormats
 micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
@@ -78,7 +79,7 @@ micropolis-gui/src/main/resources
 ├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
-micropolis-gui/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
+micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
 Both `module-info.java` files declare what each module may use; tests run on the class path (`useModulePath=false`),
@@ -848,7 +849,8 @@ they land, and add new ideas with a short rationale.
 - [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact versioned protocol, #171).
 - [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
 - [x] The playtest takes pictures of the map and the panels without a display, and of every finding (#173).
-- [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
+- [x] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174); so far for playtest
+  sessions, not for games played in the window.
 - [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
   nobody plays every build by hand.
 - [ ] JMH benchmarks for simulation step and rendering.

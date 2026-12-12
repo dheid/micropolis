@@ -23,6 +23,9 @@ final class PlaytestOptions {
   @Option(names = "--report")
   private @Nullable Path report;
 
+  @Option(names = "--replay")
+  private @Nullable Path replay;
+
   private PlaytestOptions() {}
 
   static PlaytestOptions parse(String... arguments) throws CommandException {
@@ -34,6 +37,9 @@ final class PlaytestOptions {
     }
     requirePositive("--max-steps", options.maxSteps);
     requirePositive("--max-commands", options.maxCommands);
+    if (options.replay != null && (options.script != null || options.report != null)) {
+      throw new CommandException("--replay takes its commands and report from its folder");
+    }
     return options;
   }
 

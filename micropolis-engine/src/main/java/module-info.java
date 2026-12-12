@@ -11,6 +11,7 @@ module micropolis.engine {
   requires tools.jackson.databind;
 
   exports micropolisj.engine;
+  exports micropolisj.engine.build;
   exports micropolisj.engine.economy;
   exports micropolisj.engine.evaluation;
   exports micropolisj.engine.event;
