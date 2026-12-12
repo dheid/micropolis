@@ -781,6 +781,9 @@ Issues (every issue an agent opens or triages):
 - Add an `area: …` label where one fits and link related issues instead of duplicating them.
 - Add `area: checks` to every issue that introduces an automatic check in the build, because the maintainer filters
   these issues by that label.
+- Add `bug prevention` to every issue that prevents defects or finds them before players do (tests, invariant checks,
+  replays, playtesting, stricter compiler, build or review rules), so this work can be planned and prioritized
+  together.
 
 Do not:
 
