@@ -24,16 +24,16 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                          Value                                                                                          |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                     |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                         |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and look stay the same; native libraries under the condition in 5.7                      |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                          |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                    |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md) |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                                |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                       |
+|        Item        |                                                                                           Value                                                                                            |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                        |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                            |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic view stay the same; native libraries under the condition in 5.7 |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                             |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                       |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)    |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                   |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                          |
 
 ### Architecture
 
@@ -543,10 +543,15 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
   that make the game faster or more efficient without essentially changing its graphics are not feature creep.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
   behavior, so that the original feel is always one click away.
-- **Aesthetic consistency**: the game itself – map, tiles, sprites, animations, tool icons and sounds – keeps the
-  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks too modern
-  or too smooth breaks the illusion. The user interface around it (windows, dialogs, menus, buttons) may be made
-  somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
+- **Two views**: the classic view looks like the original game and is the default; an optional modern view may show the
+  same city with revised graphics, because players choose between the two (maintainer decision,
+  [#226](https://github.com/dheid/micropolis/issues/226)). The view changes presentation only: simulation results and
+  save files are identical in both.
+- **Aesthetic consistency**: the classic view (map, tiles, sprites, animations, tool icons) and the sounds in both views
+  keep the technical limits of the original: color palette, resolution, sound quality and style. Anything that looks
+  too modern or too smooth breaks the illusion. The graphics of the modern view may differ in palette, resolution and
+  style, but follow one art direction of their own. The user interface around the map (windows, dialogs, menus,
+  buttons) may be made somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.
 - **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish
