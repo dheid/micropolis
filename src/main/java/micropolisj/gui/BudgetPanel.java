@@ -8,9 +8,6 @@
 
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.formatFunds;
-import static micropolisj.gui.MainWindow.formatGameDate;
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -150,16 +147,16 @@ public class BudgetPanel extends JPanel {
       fireFundEntry.setValue((int) Math.round(b.getFirePercent() * 100.0));
     }
 
-    taxRevenueLbl.setText(formatFunds(b.getTaxIncome()));
+    taxRevenueLbl.setText(GameFormats.funds(b.getTaxIncome()));
 
-    roadFundRequest.setText(formatFunds(b.getRoadRequest()));
-    roadFundAlloc.setText(formatFunds(b.getRoadFunded()));
+    roadFundRequest.setText(GameFormats.funds(b.getRoadRequest()));
+    roadFundAlloc.setText(GameFormats.funds(b.getRoadFunded()));
 
-    policeFundRequest.setText(formatFunds(b.getPoliceRequest()));
-    policeFundAlloc.setText(formatFunds(b.getPoliceFunded()));
+    policeFundRequest.setText(GameFormats.funds(b.getPoliceRequest()));
+    policeFundAlloc.setText(GameFormats.funds(b.getPoliceFunded()));
 
-    fireFundRequest.setText(formatFunds(b.getFireRequest()));
-    fireFundAlloc.setText(formatFunds(b.getFireFunded()));
+    fireFundRequest.setText(GameFormats.funds(b.getFireRequest()));
+    fireFundAlloc.setText(GameFormats.funds(b.getFireFunded()));
   }
 
   private JComponent makeFundingRatesPane() {
@@ -329,34 +326,34 @@ public class BudgetPanel extends JPanel {
       c1.gridx++;
       c1.gridy = 0;
 
-      thLbl = new JLabel(formatGameDate(f.getCityTime() - 1));
+      thLbl = new JLabel(GameFormats.date(f.getCityTime() - 1));
       thLbl.setFont(headFont);
       thLbl.setForeground(Color.MAGENTA);
       balancePane.add(thLbl, c1);
 
       c1.gridy++;
       JLabel previousBalanceLbl = new JLabel();
-      previousBalanceLbl.setText(formatFunds(fPrior.getTotalFunds()));
+      previousBalanceLbl.setText(GameFormats.funds(fPrior.getTotalFunds()));
       balancePane.add(previousBalanceLbl, c1);
 
       c1.gridy++;
       JLabel taxIncomeLbl = new JLabel();
-      taxIncomeLbl.setText(formatFunds(f.getTaxIncome()));
+      taxIncomeLbl.setText(GameFormats.funds(f.getTaxIncome()));
       balancePane.add(taxIncomeLbl, c1);
 
       c1.gridy++;
       JLabel capExpensesLbl = new JLabel();
-      capExpensesLbl.setText(formatFunds(capExpenses));
+      capExpensesLbl.setText(GameFormats.funds(capExpenses));
       balancePane.add(capExpensesLbl, c1);
 
       c1.gridy++;
       JLabel opExpensesLbl = new JLabel();
-      opExpensesLbl.setText(formatFunds(f.getOperatingExpenses()));
+      opExpensesLbl.setText(GameFormats.funds(f.getOperatingExpenses()));
       balancePane.add(opExpensesLbl, c1);
 
       c1.gridy++;
       JLabel newBalanceLbl = new JLabel();
-      newBalanceLbl.setText(formatFunds(f.getTotalFunds()));
+      newBalanceLbl.setText(GameFormats.funds(f.getTotalFunds()));
       balancePane.add(newBalanceLbl, c1);
     }
 

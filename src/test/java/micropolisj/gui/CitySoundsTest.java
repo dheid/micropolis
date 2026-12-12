@@ -1,0 +1,47 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import micropolisj.engine.CityLocation;
+import micropolisj.engine.Sound;
+import org.junit.jupiter.api.Test;
+
+class CitySoundsTest {
+  private final List<URL> played = new ArrayList<>();
+  private final CityLocation location = new CityLocation(1, 1);
+
+  private CitySounds sounds(boolean enabled, boolean onScreen) {
+    return new CitySounds(played::add, () -> enabled, any -> onScreen);
+  }
+
+  @Test
+  void playsTheFileOfTheSound() {
+    sounds(true, true).play(Sound.BUILD, location);
+
+    assertThat(played).containsExactly(Sound.BUILD.getAudioFile());
+  }
+
+  @Test
+  void isSilentWhenSoundsAreOff() {
+    sounds(false, true).play(Sound.BUILD, location);
+
+    assertThat(played).isEmpty();
+  }
+
+  @Test
+  void dropsFogHornsOffScreen() {
+    sounds(true, false).play(Sound.HONKHONK_LOW, location);
+
+    assertThat(played).isEmpty();
+  }
+
+  @Test
+  void playsOtherSoundsOffScreen() {
+    sounds(true, false).play(Sound.UHUH, location);
+
+    assertThat(played).hasSize(1);
+  }
+}
