@@ -124,6 +124,13 @@
       <version>3.27.7</version>
       <scope>test</scope>
     </dependency>
+    <!-- architecture rules (layers, headless and deterministic simulation) checked in every build -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit</artifactId>
+      <version>1.5.1</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -203,6 +210,8 @@
             <argLine>@{jacocoArgLine} ${argLine} -Xshare:off -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
+              <!-- ArchUnit logs through SLF4J; without a provider SLF4J warns on every test run -->
+              <slf4j.internal.verbosity>ERROR</slf4j.internal.verbosity>
             </systemPropertyVariables>
           </configuration>
         </plugin>

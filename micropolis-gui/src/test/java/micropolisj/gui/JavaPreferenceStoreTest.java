@@ -102,7 +102,8 @@ class JavaPreferenceStoreTest {
 
   @Test
   void survivesAFailingBackingStore() {
-    // the store logs the failure; keep the expected warning out of the build output
+    // the store logs the failure through System.Logger, whose default backend is java.util.logging;
+    // keep the expected warning out of the build output
     Logger logger = Logger.getLogger(JavaPreferenceStore.class.getName());
     Level previous = logger.getLevel();
     logger.setLevel(Level.OFF);

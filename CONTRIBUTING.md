@@ -91,6 +91,7 @@ Good to know:
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
 2. **Code.** The architecture in one line: `micropolisj.engine` is the pure simulation and **must never** import
    `micropolisj.gui`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in `micropolisj.gui` and listens to the engine.
+   [ArchUnit](https://www.archunit.org) tests check this and the other structural rules in every build (see Test below).
    Details on style, performance, save-file compatibility and game rules: **[AGENTS.md](AGENTS.md)** – it is the project's
    rulebook, not just for AI agents. Please read at least sections 4 (Definition of Done) and 5 (style).
 3. **Test** – see below.
@@ -157,6 +158,15 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
   with the images in `micropolis-gui/src/test/resources/rendering/`. A differing image is written to `micropolis-gui/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
+- **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
+  every offending call: `SimulationArchitectureTest` (engine: headless, file access only for loading and saving, tools
+  change the city only through `ToolEffect`), `DeterminismArchitectureTest` (engine: no wall clock, randomness only
+  from the injected generator, one thread),
+  `ArchitectureTest` (whole game, in the gui module because only it sees both modules: layers, no package cycles, no
+  mutable static fields, logging through `System.Logger`, no deserialization) and `FrontEndArchitectureTest` (only the
+  adapters behind `UserPrompts`, `SoundOutput`, `PreferenceStore`, `Browser` and `Scheduler` touch the environment).
+  Package patterns are in `micropolisj.testing.GamePackages`. A new adapter is added to its rule; a rule is never
+  weakened to make a build pass.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
   build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
   finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.
