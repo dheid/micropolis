@@ -81,6 +81,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final CityFiles files;
   private final MainMenuBar menuBar;
   private final WindowPlacement placement;
+  private final CityViews views;
   private Micropolis engine;
 
   /**
@@ -101,6 +102,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     evaluationPane = new EvaluationPane(engine);
     notificationPane = new NotificationPane(engine);
     miniMap = new MiniMapPanel(engine, drawingArea, drawingAreaScroll);
+    views =
+        new CityViews(
+            drawingArea, miniMap, evaluationPane, demandInd, graphsPane, notificationPane);
 
     UnsavedChanges changes = new UnsavedChanges(InstantSource.system());
     ErrorReporter errors = new ErrorReporter(prompts, () -> System.exit(1));
@@ -366,14 +370,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         engine.addEarthquakeListener(MainWindow.this);
         simulation.cancelEarthquake();
 
-        drawingArea.setEngine(engine);
-        miniMap.setEngine(engine); // must change the mini map after the drawing area
-        evaluationPane.setEngine(engine);
-        demandInd.setEngine(engine);
-        graphsPane.setEngine(engine);
+        views.show(engine);
         status.showFunds(engine);
         reloadOptions();
-        notificationPane.setVisible(false);
       });
     }
 
