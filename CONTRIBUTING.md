@@ -187,16 +187,18 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 1. Merged PRs with `fix:` / `feat:` titles land on `main`. The **Release** workflow keeps a pull request
    *"chore(main): release x.y.z"* up to date. It contains the new version in `pom.xml` and the generated `CHANGELOG.md`.
-2. **Merging that PR is the release:** a tag `vx.y.z` and a GitHub release are created, the JAR and its
-   CycloneDX SBOM are attached,
-   and the **Package** workflow builds the installers for Windows, macOS and Linux and attaches them too,
-   together with `SHA256SUMS` of all files.
+2. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
+   CycloneDX SBOM are attached, and the **Package** workflow builds the installers for Windows, macOS and Linux
+   and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
+   (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet).
 
 Troubleshooting:
 
-- *Installers missing on a release?* Actions → **Package** → *Run workflow* → enter the tag (e.g. `v2.1.0`).
+- *Release still a draft?* A job failed. Open the **Release** run and use *Re-run failed jobs*; never publish the
+  draft or upload files by hand. If the workflow itself needed a fix: Actions → **Package** → *Run workflow* → enter
+  the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
 - *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
   personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
 
@@ -209,13 +211,13 @@ exists; otherwise it skips signing. Setup after acceptance:
   artifact configuration.
 - Add the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`
   and `SIGNPATH_SIGNING_POLICY_SLUG`.
-- Approve each signing request in SignPath within an hour of the release; after a timeout, run **Package**
-  again with the tag.
+- Approve each signing request in SignPath within an hour of the release; after a timeout, use
+  *Re-run failed jobs* on the **Release** run.
 - After the first signed release, update the README (start warning and code signing policy) and mention the
   policy in the release notes.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
-*"Allow auto-merge"* (for Dependabot), and the branch ruleset's required checks matching the `Build (…)` jobs above.
+*"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)` jobs above.
 
 ## 7. Dependencies and security
 

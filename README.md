@@ -31,7 +31,7 @@ Micropolis is played with mouse and keyboard. It works offline and collects no d
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
 whether you really trust us. The code is open, so you can also build it yourself – see below.
-To check a download, compare its SHA-256 sum with `SHA256SUMS` on the release page. How we plan to
+To check a download, see [verifying a download](SECURITY.md#verifying-a-download). How we plan to
 sign the Windows files is described in the [code signing policy](#-code-signing-policy).
 
 The game speaks English, German, French and Swedish and picks the language of your system.

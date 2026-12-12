@@ -1,10 +1,11 @@
 name: Package
 
 # Builds native installers with a bundled Java runtime (jlink/jpackage) and portable archives.
-# - called by release.yml: attaches the files to the new GitHub release
+# - called by release.yml: attaches the files to the new draft release, signs all its files and
+#   publishes it
 # - on pull requests touching packaging: verifies that packaging still works
-# - manually: builds the files as workflow artifacts; enter an existing release tag to attach
-#   them to that release
+# - manually: builds the files as workflow artifacts; enter the tag of a draft release to attach
+#   them to it, sign and publish it
 #
 # Release files for Windows are signed by SignPath when the secret SIGNPATH_API_TOKEN exists (see
 # CONTRIBUTING.md); without it (forks, pull requests) they stay unsigned.
@@ -113,23 +114,50 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "$TAG_NAME" target/dist/* --clobber
 
-  checksums:
-    name: Publish checksums
+  sign:
+    name: Sign and publish
     needs: package
     if: inputs.tag_name != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      attestations: write
       contents: write
+      id-token: write # keyless signing
     env:
       TAG_NAME: ${{ inputs.tag_name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Attach SHA-256 checksums of all release files
+      - name: Download the release files and add checksums
         run: |
+          if [ "$(gh release view "$TAG_NAME" --json isDraft --jq .isDraft)" != true ]; then
+            echo "::error::$TAG_NAME is already published; only draft releases are signed"
+            exit 1
+          fi
           gh release download "$TAG_NAME" --dir release
           cd release
-          rm -f SHA256SUMS
+          rm -f -- SHA256SUMS *.sigstore.json *.intoto.jsonl # left over from an earlier attempt
+          ls -- micropolis-*.jar # never publish a release without the JAR
           sha256sum -- * > ../SHA256SUMS
-          gh release upload "$TAG_NAME" ../SHA256SUMS --clobber
+          mv ../SHA256SUMS .
+      - name: Attest build provenance (SLSA)
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign all files (Sigstore, keyless)
+        env:
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          cd release
+          for file in *; do
+            cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
+          done
+          cp "$PROVENANCE" multiple.intoto.jsonl
+      - name: Attach to release and publish it
+        run: |
+          gh release upload "$TAG_NAME" release/SHA256SUMS release/*.sigstore.json release/multiple.intoto.jsonl --clobber
+          gh release edit "$TAG_NAME" --draft=false
