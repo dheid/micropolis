@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.3.0](https://github.com/dheid/micropolis/compare/v2.2.0...v2.3.0) (2026-12-12)
+
+
+### Features
+
+* add option to switch off screen shake and blinking ([#152](https://github.com/dheid/micropolis/issues/152)) ([7b28ba9](https://github.com/dheid/micropolis/commit/7b28ba9ae4a5f919ccded155f00d2b2a63da66df))
+
+
+### Bug Fixes
+
+* ask before overwriting an existing city file ([#201](https://github.com/dheid/micropolis/issues/201)) ([b8a5a6f](https://github.com/dheid/micropolis/commit/b8a5a6fb922ee4e2a556afebf3a011ae239b13f3))
+* reject foreign city files with a clear message ([#213](https://github.com/dheid/micropolis/issues/213)) ([b1602e6](https://github.com/dheid/micropolis/commit/b1602e634ef752b9f310b9fc59a5882533c4d63c))
+
 ## [2.2.0](https://github.com/dheid/micropolis/compare/v2.1.1...v2.2.0) (2026-12-12)
 
 
