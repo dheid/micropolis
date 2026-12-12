@@ -20,7 +20,7 @@ record GameOptions(
   GameOptions {
     Objects.requireNonNull(language, "language");
     Objects.requireNonNull(interpolation, "interpolation");
-    difficulty = Math.max(GameLevel.MIN_LEVEL, Math.min(difficulty, GameLevel.MAX_LEVEL));
+    difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
   }
 

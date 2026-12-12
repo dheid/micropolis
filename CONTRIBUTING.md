@@ -94,7 +94,7 @@ YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers 
 - **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
   widen visibility just to make something testable and never use `@VisibleForTesting`.
 - **Reuse before writing.** Use the JDK or a mature, stable library instead of own code and boilerplate
-  ([AGENTS.md section 5.7](AGENTS.md)).
+  ([AGENTS.md section 5.7](AGENTS.md)). Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
 - **Split instead of loosening.** If code is hard to test through its existing API, extract a small focused class and
   test that.
 

@@ -66,10 +66,8 @@ public class TileImages {
   public static TileImages getInstance(int size, InterpolationMode interpolationMode) {
     Objects.requireNonNull(interpolationMode, "interpolationMode");
     CacheKey key = new CacheKey(size, interpolationMode);
-    if (!savedInstances.containsKey(key)) {
-      savedInstances.put(key, new TileImages(size, interpolationMode));
-    }
-    return savedInstances.get(key);
+    return savedInstances.computeIfAbsent(
+        key, k -> new TileImages(k.size(), k.interpolationMode()));
   }
 
   /** Returns the layers of a tile in drawing order, the bottom layer first. */

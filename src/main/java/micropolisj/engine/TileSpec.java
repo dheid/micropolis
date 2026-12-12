@@ -106,34 +106,29 @@ public class TileSpec {
       return;
     }
 
-    BuildingInfo bi = new BuildingInfo();
-
     String[] p2 = tmp.split("x");
-    bi.setWidth(Integer.parseInt(p2[0]));
-    bi.setHeight(Integer.parseInt(p2[1]));
+    int width = Integer.parseInt(p2[0]);
+    int height = Integer.parseInt(p2[1]);
 
-    bi.setMembers(new short[bi.getWidth() * bi.getHeight()]);
+    short[] members = new short[width * height];
     int startTile = tileNumber;
-    if (bi.getWidth() >= 3) {
+    if (width >= 3) {
       startTile--;
     }
-    if (bi.getHeight() >= 3) {
-      startTile -= bi.getWidth();
+    if (height >= 3) {
+      startTile -= width;
     }
 
-    for (int row = 0; row < bi.getHeight(); row++) {
-      for (int col = 0; col < bi.getWidth(); col++) {
-        bi.getMembers()[row * bi.getWidth() + col] = (short) startTile;
-        startTile++;
-      }
+    for (int i = 0; i < members.length; i++) {
+      members[i] = (short) (startTile + i);
     }
 
-    buildingInfo = bi;
+    buildingInfo = new BuildingInfo(width, height, members);
   }
 
   public CityDimension getBuildingSize() {
     return buildingInfo != null
-        ? new CityDimension(buildingInfo.getWidth(), buildingInfo.getHeight())
+        ? new CityDimension(buildingInfo.width(), buildingInfo.height())
         : null;
   }
 
@@ -184,10 +179,8 @@ public class TileSpec {
         }
         in.eatChar(')');
 
-        if (attributes.containsKey(k)) {
-          attributes.put(k, v);
-        } else {
-          attributes.put(k, v);
+        // only the first occurrence of an attribute inherits the recipe entry of the same name
+        if (attributes.put(k, v) == null) {
           String sup = tilesRc.getProperty(k);
           if (sup != null) {
             load(sup, tilesRc);

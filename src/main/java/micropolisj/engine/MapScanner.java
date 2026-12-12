@@ -153,8 +153,8 @@ class MapScanner extends TileBehavior {
     BuildingInfo bi = Tiles.get(base).getBuildingInfo();
     assert bi != null;
 
-    for (int y = getYpos() - 1; y < getYpos() - 1 + bi.getHeight(); y++) {
-      for (int x = getXpos() - 1; x < getXpos() - 1 + bi.getWidth(); x++) {
+    for (int y = getYpos() - 1; y < getYpos() - 1 + bi.height(); y++) {
+      for (int x = getXpos() - 1; x < getXpos() - 1 + bi.width(); x++) {
         if (!getCity().testBounds(x, y)) {
           return;
         }
@@ -165,11 +165,11 @@ class MapScanner extends TileBehavior {
       }
     }
 
-    assert bi.getMembers().length == bi.getWidth() * bi.getHeight();
+    assert bi.members().length == bi.width() * bi.height();
     int i = 0;
-    for (int y = getYpos() - 1; y < getYpos() - 1 + bi.getHeight(); y++) {
-      for (int x = getXpos() - 1; x < getXpos() - 1 + bi.getWidth(); x++) {
-        getCity().setTile(x, y, (char) bi.getMembers()[i]);
+    for (int y = getYpos() - 1; y < getYpos() - 1 + bi.height(); y++) {
+      for (int x = getXpos() - 1; x < getXpos() - 1 + bi.width(); x++) {
+        getCity().setTile(x, y, (char) bi.members()[i]);
         i++;
       }
     }

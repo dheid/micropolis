@@ -34,6 +34,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.net.URL;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
@@ -93,6 +95,8 @@ import micropolisj.engine.ToolStroke;
 import micropolisj.engine.ZoneStatus;
 
 public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
+  private static final Logger LOG = System.getLogger(MainWindow.class.getName());
+
   static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
   static final String EXTENSION = "cty";
   private static final ImageIcon appIcon;
@@ -854,7 +858,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       addRecentCity(file);
       return true;
     } catch (Exception e) {
-      e.printStackTrace(System.err);
+      LOG.log(Level.ERROR, "openCity failed", e);
       JOptionPane.showMessageDialog(
           this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
       return false;
@@ -903,7 +907,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       makeClean();
       return true;
     } catch (IOException e) {
-      e.printStackTrace(System.err);
+      LOG.log(Level.ERROR, "onSaveCityClicked failed", e);
       JOptionPane.showMessageDialog(
           this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
       return false;
@@ -932,7 +936,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         return true;
       }
     } catch (Exception e) {
-      e.printStackTrace(System.err);
+      LOG.log(Level.ERROR, "onSaveCityAsClicked failed", e);
       JOptionPane.showMessageDialog(
           this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
     } finally {
@@ -1391,7 +1395,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         }
       });
     } catch (Exception e) {
-      e.printStackTrace(System.err);
+      LOG.log(Level.ERROR, "citySound failed", e);
     }
   }
 
