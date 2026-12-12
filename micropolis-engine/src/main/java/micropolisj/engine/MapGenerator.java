@@ -25,6 +25,9 @@ import java.util.Random;
 
 /** Contains the code for generating a random map terrain. */
 public final class MapGenerator {
+  /** Seeds the generator until the first map replaces it with the seed of that map. */
+  private static final long INITIAL_SEED = 0;
+
   private static final char[][] BIG_RIVER_MATRIX = {
     {0, 0, 0, 3, 3, 3, 0, 0, 0},
     {0, 0, 3, 2, 2, 2, 3, 0, 0},
@@ -75,7 +78,7 @@ public final class MapGenerator {
   private final Micropolis engine;
   private final char[][] map;
   private final CreateIsland createIsland = CreateIsland.SELDOM;
-  private final Random random = new Random();
+  private final Random random = new Random(INITIAL_SEED);
   private int xStart;
   private int yStart;
   private int mapX;
