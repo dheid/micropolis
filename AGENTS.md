@@ -72,6 +72,11 @@ objects. This keeps the simulation testable headless and portable to other front
 ## 3. Commands
 
 Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows `mvnw.cmd`) so everyone builds with the same Maven version.
+For fast local iterations the Maven Daemon `mvnd` 1.x may replace `./mvnw` with the same arguments (a single test
+takes about 1 s instead of 3 s); its daemon reads `.mvn/jvm.config`, so Error Prone works without extra setup. The
+check before every commit stays `./mvnw -B clean verify`, because mvnd bundles its own Maven version (mvnd 1.0.6:
+Maven 3.9.16) and CI runs the wrapper. CI and release workflows keep the wrapper. `mvnd --stop` also kills running
+builds.
 
 ```bash
 ./mvnw -B clean package                 # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
