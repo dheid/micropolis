@@ -46,12 +46,17 @@ final class SessionRun {
 
   /** Founds a city, loads one with a defect and keeps the report. */
   int recordBroken() throws IOException {
-    String load = "{\"command\":\"load\",\"seed\":1,\"file\":\"" + brokenCity() + "\"}\n";
+    String load = "{\"command\":\"load\",\"seed\":1,\"file\":" + quoted(brokenCity()) + "}\n";
     return record("{\"command\":\"new\",\"seed\":1}\n" + load);
   }
 
   int replay() {
     return run("", "--replay", report().toString());
+  }
+
+  /** The path as a JSON string, which needs the backslashes of Windows escaped. */
+  static String quoted(Path path) {
+    return Protocol.JSON.writeValueAsString(path.toString());
   }
 
   /** A city with two zone centers side by side, so that their buildings overlap. */

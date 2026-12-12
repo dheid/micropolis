@@ -24,7 +24,7 @@ class PlaytestReplayFilesTest {
   @Test
   void aReplaySavesIntoItsOwnFolder() {
     Path saved = folder.resolve("mine.cty");
-    String save = "{\"command\":\"save\",\"file\":\"" + saved + "\"}\n";
+    String save = "{\"command\":\"save\",\"file\":" + SessionRun.quoted(saved) + "}\n";
     session.record("{\"command\":\"new\",\"seed\":1}\n" + save);
 
     session.replay();
@@ -34,7 +34,7 @@ class PlaytestReplayFilesTest {
 
   @Test
   void aCityLoadedAfterSavingItIsReplayedFromTheSavedOne() {
-    String file = "\"file\":\"" + folder.resolve("mine.cty") + "\"}\n";
+    String file = "\"file\":" + SessionRun.quoted(folder.resolve("mine.cty")) + "}\n";
     session.record(
         "{\"command\":\"new\",\"seed\":1}\n{\"command\":\"save\","
             + file
