@@ -8,84 +8,35 @@
 
 package micropolisj.engine;
 
-import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * Specifies a rectangular area in the city's coordinate space. This class is functionally
  * equivalent to Java AWT's Rectangle class, but is portable to Java editions that do not contain
  * AWT.
  */
-public class CityRect {
-  private int x;
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
+public final class CityRect {
+  /** The X coordinate of the upper-left corner of the rectangle. */
+  @Getter @Setter private int x;
 
-  private int y;
+  /** The Y coordinate of the upper-left corner of the rectangle. */
+  @Getter @Setter private int y;
 
-  private int width;
+  /** The width of the rectangle. */
+  @Getter @Setter private int width;
 
-  private int height;
-
-  public CityRect() {}
-
-  public CityRect(int x, int y, int width, int height) {
-    this.x = x;
-    this.y = y;
-    this.width = width;
-    this.height = height;
-  }
-
-  @Override
-  public boolean equals(Object obj) {
-    if (obj instanceof CityRect) {
-      CityRect rhs = (CityRect) obj;
-      return x == rhs.x && y == rhs.y && width == rhs.width && height == rhs.height;
-    } else {
-      return false;
-    }
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(x, y, width, height);
-  }
+  /** The height of the rectangle. */
+  @Getter @Setter private int height;
 
   @Override
   public String toString() {
     return "[" + x + "," + y + "," + width + "x" + height + "]";
-  }
-
-  /** The X coordinate of the upper-left corner of the rectangle. */
-  public int getX() {
-    return x;
-  }
-
-  public void setX(int x) {
-    this.x = x;
-  }
-
-  /** The Y coordinate of the upper-left corner of the rectangle. */
-  public int getY() {
-    return y;
-  }
-
-  public void setY(int y) {
-    this.y = y;
-  }
-
-  /** The width of the rectangle. */
-  public int getWidth() {
-    return width;
-  }
-
-  public void setWidth(int width) {
-    this.width = width;
-  }
-
-  /** The height of the rectangle. */
-  public int getHeight() {
-    return height;
-  }
-
-  public void setHeight(int height) {
-    this.height = height;
   }
 }

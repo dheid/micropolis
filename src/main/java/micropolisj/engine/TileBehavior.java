@@ -9,17 +9,19 @@
 package micropolisj.engine;
 
 import java.util.random.RandomGenerator;
+import lombok.Getter;
+import lombok.Setter;
 
 abstract class TileBehavior {
-  private final Micropolis city;
+  @Getter private final Micropolis city;
 
-  private final RandomGenerator random;
+  @Getter private final RandomGenerator random;
 
-  private int xpos;
+  @Getter private int xpos;
 
-  private int ypos;
+  @Getter private int ypos;
 
-  private int tile;
+  @Getter @Setter private int tile;
 
   TileBehavior(Micropolis city) {
     this.city = city;
@@ -35,28 +37,4 @@ abstract class TileBehavior {
 
   /** Activate the tile identified by xpos and ypos properties. */
   protected abstract void apply();
-
-  public Micropolis getCity() {
-    return city;
-  }
-
-  public RandomGenerator getRandom() {
-    return random;
-  }
-
-  public int getXpos() {
-    return xpos;
-  }
-
-  public int getYpos() {
-    return ypos;
-  }
-
-  public int getTile() {
-    return tile;
-  }
-
-  public void setTile(int tile) {
-    this.tile = tile;
-  }
 }

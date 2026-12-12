@@ -155,6 +155,11 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.2 Modern Java, used deliberately
 
+- Use Lombok for accessors, constructors and `equals`/`hashCode` that would otherwise be written by hand
+  (`@Getter`, `@Setter`, `@RequiredArgsConstructor`, `@EqualsAndHashCode`, `@With`), with the smallest access level
+  (`@Getter(AccessLevel.PACKAGE)`); write a method only when it does more than that. Avoid `@Data`, `@Value` and
+  `@SneakyThrows`, which generate more than is asked for or hide behavior. `lombok.config` marks generated code, so
+  coverage and SpotBugs skip it.
 - Prefer `record` for immutable value types (coordinates, tool results, statistics snapshots).
 - Prefer `enum` (possibly with behavior) over int constants for closed sets of values
   (zone types, tools, speeds, disasters).

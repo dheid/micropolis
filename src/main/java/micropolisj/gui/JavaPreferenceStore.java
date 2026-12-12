@@ -4,16 +4,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /** A {@link PreferenceStore} backed by a {@link Preferences} node. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class JavaPreferenceStore implements PreferenceStore {
   private static final Logger LOGGER = Logger.getLogger(JavaPreferenceStore.class.getName());
 
   private final Preferences node;
-
-  JavaPreferenceStore(Preferences node) {
-    this.node = node;
-  }
 
   @Override
   public String get(String key, String defaultValue) {

@@ -8,11 +8,13 @@
 
 package micropolisj.engine;
 
+import lombok.Setter;
+
 /** Implements a tornado (one of the Micropolis disasters). */
 public class TornadoSprite extends Sprite {
   private static final int[] CDx = {2, 3, 2, 0, -2, -3};
   private static final int[] CDy = {-2, 0, 2, 3, 2, 0};
-  private int count;
+  @Setter private int count;
   private boolean flag;
 
   public TornadoSprite(Micropolis engine, int xpos, int ypos) {
@@ -74,9 +76,5 @@ public class TornadoSprite extends Sprite {
     }
 
     destroyTile(getX() / 16, getY() / 16);
-  }
-
-  public void setCount(int count) {
-    this.count = count;
   }
 }

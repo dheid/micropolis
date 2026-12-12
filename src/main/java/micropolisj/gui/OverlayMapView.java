@@ -39,6 +39,7 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.MapState;
 import micropolisj.engine.Micropolis;
@@ -61,7 +62,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
   private final TileImages tileImages;
   private final ArrayList<ConnectedView> views = new ArrayList<>();
   private Micropolis engine;
-  private MapState mapState = MapState.ALL;
+  @Getter private MapState mapState = MapState.ALL;
 
   public OverlayMapView(Micropolis engine) {
     assert engine != null;
@@ -156,10 +157,6 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
     repaint();
     engine.calculateCenterMass();
     dragViewToCityCenter();
-  }
-
-  public MapState getMapState() {
-    return mapState;
   }
 
   public void setMapState(MapState newState) {

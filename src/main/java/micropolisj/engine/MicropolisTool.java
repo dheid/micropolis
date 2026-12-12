@@ -8,10 +8,14 @@
 
 package micropolisj.engine;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * Enumerates the various tools that can be applied to the map by the user. Call the tool's apply()
  * method to actually use the tool on the map.
  */
+@RequiredArgsConstructor
 public enum MicropolisTool {
   BULLDOZER(1, 1),
   WIRE(1, 5), // cost=25 for underwater
@@ -30,17 +34,14 @@ public enum MicropolisTool {
   AIRPORT(6, 10000),
   QUERY(1, 0);
 
-  private final int size;
-  private final int cost;
+  @Getter private final int size;
 
-  MicropolisTool(int size, int cost) {
-    this.size = size;
-    this.cost = cost;
-  }
-
-  public int getSize() {
-    return size;
-  }
+  /**
+   * This is the cost displayed in the GUI when the tool is selected. It does not necessarily
+   * reflect the cost charged when a tool is applied, as extra may be charged for clearing land or
+   * building over or through water.
+   */
+  @Getter private final int cost;
 
   public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
     switch (this) {
@@ -64,14 +65,5 @@ public enum MicropolisTool {
       default:
         return new ToolStroke(engine, this, xpos, ypos);
     }
-  }
-
-  /**
-   * This is the cost displayed in the GUI when the tool is selected. It does not necessarily
-   * reflect the cost charged when a tool is applied, as extra may be charged for clearing land or
-   * building over or through water.
-   */
-  public int getCost() {
-    return cost;
   }
 }

@@ -18,8 +18,11 @@ import static micropolisj.engine.TileConstants.POWERBASE;
 import static micropolisj.engine.TileConstants.ROADBASE;
 
 import java.util.Stack;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 /** Contains the code for generating city traffic. */
+@RequiredArgsConstructor
 public class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
   private static final int[] PerimX = {-1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2};
@@ -28,14 +31,10 @@ public class TrafficGen {
   private static final int[] DY = {-1, 0, 1, 0};
   private final Micropolis city;
   private final Stack<CityLocation> positions = new Stack<>();
-  private int mapX;
-  private int mapY;
-  private ZoneType sourceZone;
+  @Setter private int mapX;
+  @Setter private int mapY;
+  @Setter private ZoneType sourceZone;
   private int lastdir;
-
-  public TrafficGen(Micropolis city) {
-    this.city = city;
-  }
 
   int makeTraffic() {
     if (findPerimeterRoad()) // look for road on this zone's perimeter
@@ -183,17 +182,5 @@ public class TrafficGen {
       return tile >= low && tile <= high;
     }
     return false;
-  }
-
-  public void setMapX(int mapX) {
-    this.mapX = mapX;
-  }
-
-  public void setMapY(int mapY) {
-    this.mapY = mapY;
-  }
-
-  public void setSourceZone(ZoneType sourceZone) {
-    this.sourceZone = sourceZone;
   }
 }

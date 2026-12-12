@@ -34,6 +34,7 @@ import javax.swing.SwingConstants;
 import javax.swing.Timer;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
+import lombok.Getter;
 import micropolisj.engine.CityLocation;
 import micropolisj.engine.CityRect;
 import micropolisj.engine.MapListener;
@@ -49,7 +50,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private static final int DEFAULT_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
   private final Collection<Point> unpoweredZones = new HashSet<>();
-  private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
+  @Getter private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private Micropolis m;
   private boolean blink;
   private Timer blinkTimer;
@@ -58,7 +59,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private int shakeStep;
   private boolean reducedMotion;
   private TileImages tileImages;
-  private int tileWidth;
+  @Getter private int tileWidth;
   private int tileHeight;
   private int dragX;
   private int dragY;
@@ -160,10 +161,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     revalidate();
   }
 
-  public InterpolationMode getInterpolationMode() {
-    return interpolationMode;
-  }
-
   /** Switches between smooth (bilinear) and pixel-art (nearest-neighbour) scaling. */
   public void setInterpolationMode(InterpolationMode newMode) {
     Objects.requireNonNull(newMode, "newMode");
@@ -192,10 +189,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
       if (levels[i] < currentSize) return levels[i];
     }
     return levels[0];
-  }
-
-  public int getTileWidth() {
-    return tileWidth;
   }
 
   public CityLocation getCityLocation(int x, int y) {

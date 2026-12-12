@@ -13,6 +13,7 @@ reason.
 | Command line arguments                   | nothing to replace      | The game takes no arguments, so picocli has no job.                                                                                |
 | Sound                                    | keep `javax.sound`      | The JDK already plays the WAV effects; no audio library is needed.                                                                 |
 | Collections and utilities                | JDK                     | `Math.clamp`, `Arrays.copyOf`, `Map.computeIfAbsent`; Guava would add nothing we need.                                             |
+| Accessors, constructors, equality        | Lombok (compile only)   | MIT license, actively maintained; records cannot replace mutable classes and enums.                                                |
 | City file I/O                            | JDK `java.nio.file`     | The byte format is our own contract ([SAVE_FORMAT.md](SAVE_FORMAT.md)).                                                            |
 | `CityDimension`, `BuildingInfo`          | records                 | Plain immutable values.                                                                                                            |
 | `CityLocation`, `CityRect`               | keep classes            | They are mutated by the simulation and the tools.                                                                                  |

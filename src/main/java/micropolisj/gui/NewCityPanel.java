@@ -20,6 +20,8 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.GameLevel;
 import micropolisj.engine.MapGenerator;
 import micropolisj.engine.Micropolis;
@@ -37,6 +39,9 @@ public class NewCityPanel extends JPanel {
   private final Stack<Micropolis> nextMaps = new Stack<>();
   private final OverlayMapView mapPane;
   private final Map<Integer, JRadioButton> levelBtns = new HashMap<>();
+
+  /** The map currently shown. */
+  @Getter(AccessLevel.PACKAGE)
   private Micropolis engine;
 
   /**
@@ -115,11 +120,6 @@ public class NewCityPanel extends JPanel {
   /** The button that starts the game on the shown map (the dialog's default button). */
   JButton getPlayButton() {
     return playBtn;
-  }
-
-  /** The map currently shown. */
-  Micropolis getEngine() {
-    return engine;
   }
 
   private void onPreviousMapClicked() {

@@ -17,29 +17,32 @@ import static micropolisj.engine.TileConstants.isBridge;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
+import lombok.Getter;
+import lombok.Setter;
+
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number
  * present in a city, and each one gets a chance to act on every tick of the simulation.
  */
 public abstract class Sprite {
-  private final SpriteKind kind;
+  @Getter private final SpriteKind kind;
 
   // TODO- enforce read-only nature of the following properties
   // (i.e. do not let them be modified directly by other classes)
-  private final Micropolis city;
-  private int offx;
-  private int offy;
-  private int width = 32;
-  private int height = 32;
+  @Getter private final Micropolis city;
+  @Getter @Setter private int offx;
+  @Getter @Setter private int offy;
+  @Getter @Setter private int width = 32;
+  @Getter @Setter private int height = 32;
 
-  private int frame;
-  private int x;
-  private int y;
+  @Getter @Setter private int frame;
+  @Getter @Setter private int x;
+  @Getter @Setter private int y;
 
-  private int lastX;
-  private int lastY;
+  @Getter private int lastX;
+  @Getter private int lastY;
 
-  private int dir;
+  @Getter @Setter private int dir;
 
   Sprite(Micropolis engine, SpriteKind kind) {
     city = engine;
@@ -186,85 +189,5 @@ public abstract class Sprite {
         city.setTile(xpos, ypos, TINYEXP);
       }
     }
-  }
-
-  public SpriteKind getKind() {
-    return kind;
-  }
-
-  public Micropolis getCity() {
-    return city;
-  }
-
-  public int getOffx() {
-    return offx;
-  }
-
-  public void setOffx(int offx) {
-    this.offx = offx;
-  }
-
-  public int getOffy() {
-    return offy;
-  }
-
-  public void setOffy(int offy) {
-    this.offy = offy;
-  }
-
-  public int getWidth() {
-    return width;
-  }
-
-  public void setWidth(int width) {
-    this.width = width;
-  }
-
-  public int getHeight() {
-    return height;
-  }
-
-  public void setHeight(int height) {
-    this.height = height;
-  }
-
-  public int getFrame() {
-    return frame;
-  }
-
-  public void setFrame(int frame) {
-    this.frame = frame;
-  }
-
-  public int getX() {
-    return x;
-  }
-
-  public void setX(int x) {
-    this.x = x;
-  }
-
-  public int getY() {
-    return y;
-  }
-
-  public void setY(int y) {
-    this.y = y;
-  }
-
-  public int getLastX() {
-    return lastX;
-  }
-
-  public int getLastY() {
-    return lastY;
-  }
-
-  public int getDir() {
-    return dir;
-  }
-
-  public void setDir(int dir) {
-    this.dir = dir;
   }
 }

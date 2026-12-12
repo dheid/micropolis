@@ -22,6 +22,8 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.GameLevel;
 
 /**
@@ -38,7 +40,11 @@ final class SettingsPanel extends JPanel {
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
+
+  /** The dialog's default button. */
+  @Getter(AccessLevel.PACKAGE)
   private final JButton okButton = button(new JButton(), "settings.ok");
+
   private final JPanel form = new JPanel(new GridBagLayout());
   private int rows;
 
@@ -62,11 +68,6 @@ final class SettingsPanel extends JPanel {
     add(buttons, BorderLayout.PAGE_END);
 
     show(current);
-  }
-
-  /** The dialog's default button. */
-  JButton getOkButton() {
-    return okButton;
   }
 
   private void addFields() {

@@ -64,6 +64,8 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Stack;
 import java.util.random.RandomGenerator;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -108,81 +110,108 @@ public class Micropolis {
   private static final int FIRE_STATION_MAINTENANCE = 100;
 
   private static final Sprite[] SPRITES = new Sprite[0];
-  private final CityBudget budget = new CityBudget();
-  private final CityEval evaluation;
-  private final History history = new History();
-  private final List<FinancialHistory> financialHistory = new ArrayList<>();
-  private final RandomGenerator random;
+  @Getter private final CityBudget budget = new CityBudget();
+  @Getter private final CityEval evaluation;
+  @Getter private final History history = new History();
+  @Getter private final List<FinancialHistory> financialHistory = new ArrayList<>();
+  @Getter private final RandomGenerator random;
   private final List<Sprite> sprites = new ArrayList<>();
   private final Stack<CityLocation> powerPlants = new Stack<>();
   private final Collection<CityListener> cityListeners = new ArrayList<>();
   private final Collection<MapListener> mapListeners = new ArrayList<>();
   private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
-  private int[][] pollutionMem;
-  private int[][] crimeMem;
-  private int[][] popDensity;
-  private int[][] rateOGMem; // rate of growth?
-  private int[][] fireRate; // firestations reach- used for overlay graphs
-  private int[][] policeMapEffect; // police stations reach- used for overlay graphs
-  private boolean autoBulldoze = true;
-  private boolean autoBudget;
-  private Speed simSpeed = Speed.NORMAL;
-  private boolean noDisasters;
-  private int gameLevel;
-  private int centerMassX;
-  private int centerMassY;
+
+  /**
+   * For each 2x2 section of the city, the pollution level of the city (0-255). 0 is no pollution;
+   * 255 is maximum pollution. Updated each cycle by ptlScan(); affects land value.
+   */
+  @Getter private int[][] pollutionMem;
+
+  /**
+   * For each 2x2 section of the city, the crime level of the city (0-250). 0 is no crime; 250 is
+   * maximum crime. Updated each cycle by crimeScan(); affects land value.
+   */
+  @Getter private int[][] crimeMem;
+
+  /**
+   * For each 2x2 section of the city, the population density (0-?). Used for map overlays and as a
+   * factor for crime rates.
+   */
+  @Getter private int[][] popDensity;
+
+  /**
+   * For each 8x8 section of the city, the rate of growth. Capped to a number between -200 and 200.
+   * Used for reporting purposes only; the number has no affect.
+   */
+  @Getter private int[][] rateOGMem; // rate of growth?
+
+  @Getter private int[][] fireRate; // firestations reach- used for overlay graphs
+  @Getter private int[][] policeMapEffect; // police stations reach- used for overlay graphs
+  @Getter private boolean autoBulldoze = true;
+  @Getter private boolean autoBudget;
+  @Getter private Speed simSpeed = Speed.NORMAL;
+  @Getter private boolean noDisasters;
+  @Getter private int gameLevel;
+  @Getter private int centerMassX;
+  @Getter private int centerMassY;
   //
   // budget stuff
   //
-  private int cityTax = 7;
-  private double roadPercent = 1.0;
-  private double policePercent = 1.0;
-  private double firePercent = 1.0;
-  private int cityTime; // counts "weeks" (actually, 1/48'ths years)
+  @Getter @Setter private int cityTax = 7;
+  @Getter @Setter private double roadPercent = 1.0;
+  @Getter @Setter private double policePercent = 1.0;
+  @Getter @Setter private double firePercent = 1.0;
+  @Getter private int cityTime; // counts "weeks" (actually, 1/48'ths years)
   // full size arrays
-  private char[][] map;
-  private int[][] fireStMap; // firestations- cleared and rebuilt each sim cycle
-  private int[][] policeMap; // police stations- cleared and rebuilt each sim cycle
-  private int[][] comRate;
+  @Getter private char[][] map;
+  @Getter private int[][] fireStMap; // firestations- cleared and rebuilt each sim cycle
+  @Getter private int[][] policeMap; // police stations- cleared and rebuilt each sim cycle
+
+  /**
+   * For each 8x8 section of city, this is an integer between 0 and 64, with higher numbers being
+   * closer to the center of the city.
+   */
+  @Getter private int[][] comRate;
+
   // census numbers, reset in phase 0 of each cycle, summed during map scan
-  private int poweredZoneCount;
-  private int unpoweredZoneCount;
-  private int roadTotal;
-  private int railTotal;
-  private int firePop;
-  private int resZoneCount;
-  private int comZoneCount;
-  private int indZoneCount;
-  private int resPop;
-  private int comPop;
-  private int indPop;
-  private int hospitalCount;
-  private int churchCount;
-  private int policeCount;
-  private int fireStationCount;
-  private int stadiumCount;
-  private int coalCount;
-  private int nuclearCount;
-  private int seaportCount;
-  private int airportCount;
-  private int totalPop;
-  private int needHospital; // -1 too many already, 0 just right, 1 not enough
-  private int needChurch; // -1 too many already, 0 just right, 1 not enough
-  private int crimeAverage;
-  private int pollutionAverage;
-  private int landValueAverage;
-  private int trafficAverage;
-  private int resValve; // ranges between -2000 and 2000, updated by setValves
-  private int comValve; // ranges between -1500 and 1500
-  private int indValve; // ranges between -1500 and 1500
-  private boolean resCap; // residents demand a stadium, caps resValve at 0
-  private boolean comCap; // commerce demands airport,   caps comValve at 0
-  private boolean indCap; // industry demands sea port,  caps indValve at 0
-  private int roadEffect = 32;
-  private int policeEffect = 1000;
-  private int fireEffect = 1000;
-  private int floodCnt; // number of turns the flood will last
-  private int acycle; // animation cycle (mod 960)
+  @Getter @Setter private int poweredZoneCount;
+  @Getter @Setter private int unpoweredZoneCount;
+  @Getter @Setter private int roadTotal;
+  @Getter @Setter private int railTotal;
+  @Getter @Setter private int firePop;
+  @Getter @Setter private int resZoneCount;
+  @Getter @Setter private int comZoneCount;
+  @Getter @Setter private int indZoneCount;
+  @Getter @Setter private int resPop;
+  @Getter @Setter private int comPop;
+  @Getter @Setter private int indPop;
+  @Getter @Setter private int hospitalCount;
+  @Getter @Setter private int churchCount;
+  @Getter @Setter private int policeCount;
+  @Getter @Setter private int fireStationCount;
+  @Getter @Setter private int stadiumCount;
+  @Getter @Setter private int coalCount;
+  @Getter @Setter private int nuclearCount;
+  @Getter @Setter private int seaportCount;
+  @Getter @Setter private int airportCount;
+  @Getter private int totalPop;
+  @Getter @Setter private int needHospital; // -1 too many already, 0 just right, 1 not enough
+  @Getter @Setter private int needChurch; // -1 too many already, 0 just right, 1 not enough
+  @Getter private int crimeAverage;
+  @Getter private int pollutionAverage;
+  @Getter private int landValueAverage;
+  @Getter @Setter private int trafficAverage;
+  @Getter private int resValve; // ranges between -2000 and 2000, updated by setValves
+  @Getter private int comValve; // ranges between -1500 and 1500
+  @Getter private int indValve; // ranges between -1500 and 1500
+  @Getter private boolean resCap; // residents demand a stadium, caps resValve at 0
+  @Getter private boolean comCap; // commerce demands airport,   caps comValve at 0
+  @Getter private boolean indCap; // industry demands sea port,  caps indValve at 0
+  @Getter private int roadEffect = 32;
+  @Getter private int policeEffect = 1000;
+  @Getter private int fireEffect = 1000;
+  @Getter private int floodCnt; // number of turns the flood will last
+  @Getter private int acycle; // animation cycle (mod 960)
   private boolean[][] powerMap;
 
   /**
@@ -205,7 +234,7 @@ public class Micropolis {
   private int[][] terrainMem;
 
   private boolean autoGo;
-  private int cityPopulation;
+  @Getter private int cityPopulation;
   // used in generateBudget()
   private int lastRoadTotal;
   private int lastRailTotal;
@@ -1843,10 +1872,6 @@ public class Micropolis {
     }
   }
 
-  public int getCityPopulation() {
-    return cityPopulation;
-  }
-
   void makeSound(int x, int y, Sound sound) {
     fireCitySound(sound, new CityLocation(x, y));
   }
@@ -2250,18 +2275,6 @@ public class Micropolis {
     return zs;
   }
 
-  public int getResValve() {
-    return resValve;
-  }
-
-  public int getComValve() {
-    return comValve;
-  }
-
-  public int getIndValve() {
-    return indValve;
-  }
-
   public void setGameLevel(int newLevel) {
     assert GameLevel.isValid(newLevel);
 
@@ -2271,382 +2284,6 @@ public class Micropolis {
 
   public void setFunds(int totalFunds) {
     budget.setTotalFunds(totalFunds);
-  }
-
-  /**
-   * For each 2x2 section of the city, the pollution level of the city (0-255). 0 is no pollution;
-   * 255 is maximum pollution. Updated each cycle by ptlScan(); affects land value.
-   */
-  public int[][] getPollutionMem() {
-    return pollutionMem;
-  }
-
-  /**
-   * For each 2x2 section of the city, the crime level of the city (0-250). 0 is no crime; 250 is
-   * maximum crime. Updated each cycle by crimeScan(); affects land value.
-   */
-  public int[][] getCrimeMem() {
-    return crimeMem;
-  }
-
-  /**
-   * For each 2x2 section of the city, the population density (0-?). Used for map overlays and as a
-   * factor for crime rates.
-   */
-  public int[][] getPopDensity() {
-    return popDensity;
-  }
-
-  /**
-   * For each 8x8 section of the city, the rate of growth. Capped to a number between -200 and 200.
-   * Used for reporting purposes only; the number has no affect.
-   */
-  public int[][] getRateOGMem() {
-    return rateOGMem;
-  }
-
-  public int[][] getFireRate() {
-    return fireRate;
-  }
-
-  public int[][] getPoliceMapEffect() {
-    return policeMapEffect;
-  }
-
-  public boolean isAutoBulldoze() {
-    return autoBulldoze;
-  }
-
-  public boolean isAutoBudget() {
-    return autoBudget;
-  }
-
-  public Speed getSimSpeed() {
-    return simSpeed;
-  }
-
-  public boolean isNoDisasters() {
-    return noDisasters;
-  }
-
-  public int getGameLevel() {
-    return gameLevel;
-  }
-
-  public int getCenterMassX() {
-    return centerMassX;
-  }
-
-  public int getCenterMassY() {
-    return centerMassY;
-  }
-
-  public int getCityTax() {
-    return cityTax;
-  }
-
-  public void setCityTax(int cityTax) {
-    this.cityTax = cityTax;
-  }
-
-  public double getRoadPercent() {
-    return roadPercent;
-  }
-
-  public void setRoadPercent(double roadPercent) {
-    this.roadPercent = roadPercent;
-  }
-
-  public double getPolicePercent() {
-    return policePercent;
-  }
-
-  public void setPolicePercent(double policePercent) {
-    this.policePercent = policePercent;
-  }
-
-  public double getFirePercent() {
-    return firePercent;
-  }
-
-  public void setFirePercent(double firePercent) {
-    this.firePercent = firePercent;
-  }
-
-  public int getCityTime() {
-    return cityTime;
-  }
-
-  public char[][] getMap() {
-    return map;
-  }
-
-  public int[][] getFireStMap() {
-    return fireStMap;
-  }
-
-  public int[][] getPoliceMap() {
-    return policeMap;
-  }
-
-  /**
-   * For each 8x8 section of city, this is an integer between 0 and 64, with higher numbers being
-   * closer to the center of the city.
-   */
-  public int[][] getComRate() {
-    return comRate;
-  }
-
-  public int getPoweredZoneCount() {
-    return poweredZoneCount;
-  }
-
-  public void setPoweredZoneCount(int poweredZoneCount) {
-    this.poweredZoneCount = poweredZoneCount;
-  }
-
-  public int getUnpoweredZoneCount() {
-    return unpoweredZoneCount;
-  }
-
-  public void setUnpoweredZoneCount(int unpoweredZoneCount) {
-    this.unpoweredZoneCount = unpoweredZoneCount;
-  }
-
-  public int getRoadTotal() {
-    return roadTotal;
-  }
-
-  public void setRoadTotal(int roadTotal) {
-    this.roadTotal = roadTotal;
-  }
-
-  public int getRailTotal() {
-    return railTotal;
-  }
-
-  public void setRailTotal(int railTotal) {
-    this.railTotal = railTotal;
-  }
-
-  public int getFirePop() {
-    return firePop;
-  }
-
-  public void setFirePop(int firePop) {
-    this.firePop = firePop;
-  }
-
-  public int getResZoneCount() {
-    return resZoneCount;
-  }
-
-  public void setResZoneCount(int resZoneCount) {
-    this.resZoneCount = resZoneCount;
-  }
-
-  public int getComZoneCount() {
-    return comZoneCount;
-  }
-
-  public void setComZoneCount(int comZoneCount) {
-    this.comZoneCount = comZoneCount;
-  }
-
-  public int getIndZoneCount() {
-    return indZoneCount;
-  }
-
-  public void setIndZoneCount(int indZoneCount) {
-    this.indZoneCount = indZoneCount;
-  }
-
-  public int getResPop() {
-    return resPop;
-  }
-
-  public void setResPop(int resPop) {
-    this.resPop = resPop;
-  }
-
-  public int getComPop() {
-    return comPop;
-  }
-
-  public void setComPop(int comPop) {
-    this.comPop = comPop;
-  }
-
-  public int getIndPop() {
-    return indPop;
-  }
-
-  public void setIndPop(int indPop) {
-    this.indPop = indPop;
-  }
-
-  public int getHospitalCount() {
-    return hospitalCount;
-  }
-
-  public void setHospitalCount(int hospitalCount) {
-    this.hospitalCount = hospitalCount;
-  }
-
-  public int getChurchCount() {
-    return churchCount;
-  }
-
-  public void setChurchCount(int churchCount) {
-    this.churchCount = churchCount;
-  }
-
-  public int getPoliceCount() {
-    return policeCount;
-  }
-
-  public void setPoliceCount(int policeCount) {
-    this.policeCount = policeCount;
-  }
-
-  public int getFireStationCount() {
-    return fireStationCount;
-  }
-
-  public void setFireStationCount(int fireStationCount) {
-    this.fireStationCount = fireStationCount;
-  }
-
-  public int getStadiumCount() {
-    return stadiumCount;
-  }
-
-  public void setStadiumCount(int stadiumCount) {
-    this.stadiumCount = stadiumCount;
-  }
-
-  public int getCoalCount() {
-    return coalCount;
-  }
-
-  public void setCoalCount(int coalCount) {
-    this.coalCount = coalCount;
-  }
-
-  public int getNuclearCount() {
-    return nuclearCount;
-  }
-
-  public void setNuclearCount(int nuclearCount) {
-    this.nuclearCount = nuclearCount;
-  }
-
-  public int getSeaportCount() {
-    return seaportCount;
-  }
-
-  public void setSeaportCount(int seaportCount) {
-    this.seaportCount = seaportCount;
-  }
-
-  public int getAirportCount() {
-    return airportCount;
-  }
-
-  public void setAirportCount(int airportCount) {
-    this.airportCount = airportCount;
-  }
-
-  public int getTotalPop() {
-    return totalPop;
-  }
-
-  public int getNeedHospital() {
-    return needHospital;
-  }
-
-  public void setNeedHospital(int needHospital) {
-    this.needHospital = needHospital;
-  }
-
-  public int getNeedChurch() {
-    return needChurch;
-  }
-
-  public void setNeedChurch(int needChurch) {
-    this.needChurch = needChurch;
-  }
-
-  public int getCrimeAverage() {
-    return crimeAverage;
-  }
-
-  public int getPollutionAverage() {
-    return pollutionAverage;
-  }
-
-  public int getLandValueAverage() {
-    return landValueAverage;
-  }
-
-  public int getTrafficAverage() {
-    return trafficAverage;
-  }
-
-  public void setTrafficAverage(int trafficAverage) {
-    this.trafficAverage = trafficAverage;
-  }
-
-  public boolean isResCap() {
-    return resCap;
-  }
-
-  public boolean isComCap() {
-    return comCap;
-  }
-
-  public boolean isIndCap() {
-    return indCap;
-  }
-
-  public int getRoadEffect() {
-    return roadEffect;
-  }
-
-  public int getPoliceEffect() {
-    return policeEffect;
-  }
-
-  public int getFireEffect() {
-    return fireEffect;
-  }
-
-  public int getFloodCnt() {
-    return floodCnt;
-  }
-
-  public int getAcycle() {
-    return acycle;
-  }
-
-  public CityBudget getBudget() {
-    return budget;
-  }
-
-  public CityEval getEvaluation() {
-    return evaluation;
-  }
-
-  public History getHistory() {
-    return history;
-  }
-
-  public List<FinancialHistory> getFinancialHistory() {
-    return financialHistory;
-  }
-
-  public RandomGenerator getRandom() {
-    return random;
   }
 
   public Iterable<Sprite> getSprites() {
