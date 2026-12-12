@@ -93,7 +93,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
 
     setEngine(engine);
 
-    tileImages = TileImages.getInstance(TILE_WIDTH);
+    tileImages = TileImages.getInstance(TILE_WIDTH, InterpolationMode.NEAREST_NEIGHBOR);
   }
 
   private static Color getCI(int x) {
