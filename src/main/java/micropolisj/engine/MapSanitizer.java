@@ -28,7 +28,7 @@ final class MapSanitizer {
     int top = y - 1;
     return left >= 0
         && top >= 0
-        && left + size.width <= map[y].length
-        && top + size.height <= map.length;
+        && left + size.width() <= map[y].length
+        && top + size.height() <= map.length;
   }
 }

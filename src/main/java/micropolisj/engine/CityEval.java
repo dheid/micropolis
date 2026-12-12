@@ -52,7 +52,7 @@ public class CityEval {
   }
 
   private static double clamp(double x) {
-    return Math.max(0, Math.min(1000, x));
+    return Math.clamp(x, 0.0, 1000.0);
   }
 
   /** Perform an evaluation. */

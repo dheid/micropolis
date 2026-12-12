@@ -73,8 +73,7 @@ public class ToolPreview implements ToolEffectIfc {
       short[] a = tiles[i];
       if (offsetX + dx >= a.length) {
         int newLen = offsetX + dx + 1;
-        short[] aa = new short[newLen];
-        System.arraycopy(a, 0, aa, 0, a.length);
+        short[] aa = Arrays.copyOf(a, newLen);
         Arrays.fill(aa, a.length, newLen, CLEAR);
         tiles[i] = aa;
       } else if (offsetX + dx < 0) {
@@ -95,9 +94,9 @@ public class ToolPreview implements ToolEffectIfc {
     int width = tiles[0].length;
     if (offsetY + dy >= tiles.length) {
       int newLen = offsetY + dy + 1;
-      short[][] newTiles = new short[newLen][width];
-      System.arraycopy(tiles, 0, newTiles, 0, tiles.length);
+      short[][] newTiles = Arrays.copyOf(tiles, newLen);
       for (int i = tiles.length; i < newLen; i++) {
+        newTiles[i] = new short[width];
         Arrays.fill(newTiles[i], CLEAR);
       }
       tiles = newTiles;

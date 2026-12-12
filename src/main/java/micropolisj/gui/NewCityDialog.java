@@ -12,6 +12,8 @@ import static micropolisj.gui.MainWindow.EXTENSION;
 
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.ResourceBundle;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -24,6 +26,8 @@ import micropolisj.engine.Micropolis;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 public class NewCityDialog extends JDialog {
+  private static final Logger LOG = System.getLogger(NewCityDialog.class.getName());
+
   private static final ResourceBundle strings = MainWindow.strings;
 
   public NewCityDialog(MainWindow owner, boolean showCancelOption) {
@@ -71,7 +75,7 @@ public class NewCityDialog extends JDialog {
         startPlaying(newEngine, file);
       }
     } catch (Exception e) {
-      e.printStackTrace(System.err);
+      LOG.log(Level.ERROR, "onLoadCityClicked failed", e);
       JOptionPane.showMessageDialog(
           this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
     }

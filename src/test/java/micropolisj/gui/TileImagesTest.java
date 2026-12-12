@@ -104,4 +104,10 @@ class TileImagesTest {
   private static int[] pixels(BufferedImage image) {
     return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
   }
+
+  @Test
+  void reusesTheImagesOfTheSameSizeAndInterpolation() {
+    assertThat(TileImages.getInstance(24, InterpolationMode.BILINEAR))
+        .isSameAs(TileImages.getInstance(24, InterpolationMode.BILINEAR));
+  }
 }

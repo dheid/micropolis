@@ -10,7 +10,7 @@ package micropolisj.engine;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.nio.charset.Charset;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,7 +19,6 @@ import java.util.Properties;
 /** Provides global methods for loading tile specifications. */
 class Tiles {
   static final Map<String, TileSpec> tilesByName = new HashMap<>();
-  private static final Charset UTF8 = StandardCharsets.UTF_8;
   private static TileSpec[] tiles;
 
   static {
@@ -32,8 +31,11 @@ class Tiles {
 
   private static void readTiles() throws IOException {
     Properties tilesRc = new Properties();
-    tilesRc.load(
-        new InputStreamReader(Tiles.class.getResourceAsStream("/graphics/tiles.rc"), UTF8));
+    try (Reader reader =
+        new InputStreamReader(
+            Tiles.class.getResourceAsStream("/graphics/tiles.rc"), StandardCharsets.UTF_8)) {
+      tilesRc.load(reader);
+    }
 
     String[] tileNames = TileSpec.generateTileNames(tilesRc);
     tiles = new TileSpec[tileNames.length];
@@ -55,10 +57,10 @@ class Tiles {
 
       BuildingInfo bi = tile.getBuildingInfo();
       if (bi != null) {
-        for (int j = 0; j < bi.getMembers().length; j++) {
-          int tid = bi.getMembers()[j];
-          int offx = (bi.getWidth() >= 3 ? -1 : 0) + j % bi.getWidth();
-          int offy = (bi.getHeight() >= 3 ? -1 : 0) + j / bi.getWidth();
+        for (int j = 0; j < bi.members().length; j++) {
+          int tid = bi.members()[j];
+          int offx = (bi.width() >= 3 ? -1 : 0) + j % bi.width();
+          int offy = (bi.height() >= 3 ? -1 : 0) + j / bi.width();
 
           if (tiles[tid].getOwner() == null && (offx != 0 || offy != 0)) {
             tiles[tid].setOwner(tile);

@@ -246,8 +246,8 @@ public class ToolStroke {
 
     int cost = tool.getCost();
     boolean canBuild = true;
-    for (int rowNum = 0; rowNum < bi.getHeight(); rowNum++) {
-      for (int columnNum = 0; columnNum < bi.getWidth(); columnNum++) {
+    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
+      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
         int tileValue = eff.getTile(columnNum, rowNum);
         tileValue &= LOMASK;
 
@@ -268,14 +268,14 @@ public class ToolStroke {
     eff.spend(cost);
 
     int i = 0;
-    for (int rowNum = 0; rowNum < bi.getHeight(); rowNum++) {
-      for (int columnNum = 0; columnNum < bi.getWidth(); columnNum++) {
-        eff.setTile(columnNum, rowNum, (char) bi.getMembers()[i]);
+    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
+      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
+        eff.setTile(columnNum, rowNum, (char) bi.members()[i]);
         i++;
       }
     }
 
-    fixBorder(eff, bi.getWidth(), bi.getHeight());
+    fixBorder(eff, bi.width(), bi.height());
   }
 
   static void fixBorder(ToolEffectIfc eff, int width, int height) {

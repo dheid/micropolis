@@ -15,8 +15,8 @@ class ColorParser {
 
   static Color parseColor(String str) {
     if (!str.isEmpty() && str.charAt(0) == '#' && str.length() == 7) {
-      return new Color(Integer.parseInt(str.substring(1), 16));
-    } else if (str.startsWith("rgba(") && !str.isEmpty() && str.charAt(str.length() - 1) == ')') {
+      return Color.decode(str);
+    } else if (str.startsWith("rgba(") && str.endsWith(")")) {
       String[] parts = str.substring(5, str.length() - 1).split(",");
       int r = Integer.parseInt(parts[0]);
       int g = Integer.parseInt(parts[1]);

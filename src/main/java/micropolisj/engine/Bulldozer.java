@@ -57,23 +57,23 @@ class Bulldozer extends ToolStroke {
 
     CityDimension dim = getZoneSizeFor(currTile);
     assert dim != null;
-    assert dim.width >= 3;
-    assert dim.height >= 3;
+    assert dim.width() >= 3;
+    assert dim.height() >= 3;
 
     eff.spend(1);
 
     // make explosion sound;
     // bigger zones => bigger explosions
 
-    if (dim.width * dim.height < 16) {
+    if (dim.width() * dim.height() < 16) {
       eff.makeSound(0, 0, Sound.EXPLOSION_HIGH);
-    } else if (dim.width * dim.height < 36) {
+    } else if (dim.width() * dim.height() < 36) {
       eff.makeSound(0, 0, Sound.EXPLOSION_LOW);
     } else {
       eff.makeSound(0, 0, Sound.EXPLOSION_BOTH);
     }
 
-    putRubble(new TranslatedToolEffect(eff, -1, -1), dim.width, dim.height);
+    putRubble(new TranslatedToolEffect(eff, -1, -1), dim.width(), dim.height());
   }
 
   private static void dozeField(ToolEffectIfc eff) {

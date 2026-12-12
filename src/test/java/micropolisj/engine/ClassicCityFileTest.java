@@ -1,0 +1,50 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ClassicCityFileTest {
+
+  @TempDir Path dir;
+
+  private byte[] savedTown() throws IOException {
+    Path file = dir.resolve("town.cty");
+    TestTown.town(5).save(file.toFile());
+    return Files.readAllBytes(file);
+  }
+
+  private byte[] loadAndSaveAgain(byte[] content) throws IOException {
+    Path file = dir.resolve("loaded.cty");
+    Files.write(file, content);
+    Micropolis city = new Micropolis();
+    city.load(file.toFile());
+    city.save(file.toFile());
+    return Files.readAllBytes(file);
+  }
+
+  @Test
+  void skipsTheClassic128ByteHeader() throws IOException {
+    byte[] plain = savedTown();
+    ByteArrayOutputStream withHeader = new ByteArrayOutputStream();
+    withHeader.write(new byte[128]);
+    withHeader.write(plain);
+
+    assertThat(loadAndSaveAgain(withHeader.toByteArray())).isEqualTo(loadAndSaveAgain(plain));
+  }
+
+  @Test
+  void savingReplacesALongerFile() throws IOException {
+    Path file = dir.resolve("old.cty");
+    Files.write(file, new byte[100_000]);
+
+    TestTown.town(5).save(file.toFile());
+
+    assertThat(Files.size(file)).isEqualTo(savedTown().length);
+  }
+}

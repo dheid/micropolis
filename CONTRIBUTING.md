@@ -197,6 +197,8 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
 - **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
+- **Prefer what exists** over own code: a JDK API or language feature first, then a mature library, own code last.
+  Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
 - A **new dependency** needs a justification in the PR: why the JDK isn't enough, and a GPL-3.0-compatible license.
 - **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
 

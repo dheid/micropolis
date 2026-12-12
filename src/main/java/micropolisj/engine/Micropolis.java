@@ -44,15 +44,16 @@ import static micropolisj.engine.TileConstants.isVulnerable;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -1110,7 +1111,7 @@ public class Micropolis {
     laborBase = temp != 0.0 ? history.getRes()[1] / temp : 1;
 
     // clamp laborBase to between 0.0 and 1.3
-    laborBase = Math.max(0.0, Math.min(1.3, laborBase));
+    laborBase = Math.clamp(laborBase, 0.0, 1.3);
 
     double internalMarket = (normResPop + comPop + indPop) / 3.7;
     double projectedComPop = internalMarket * laborBase;
@@ -1714,16 +1715,16 @@ public class Micropolis {
   }
 
   public void load(File filename) throws IOException {
-    try (FileInputStream fis = new FileInputStream(filename);
-        DataInputStream dis = new DataInputStream(fis)) {
-      if (fis.getChannel().size() > 27120) {
+    Path path = filename.toPath();
+    try (DataInputStream dis =
+        new DataInputStream(new BufferedInputStream(Files.newInputStream(path)))) {
+      if (Files.size(path) > 27120) {
         // some editions of the classic Simcity game
         // start the file off with a 128-byte header,
         // but otherwise use the same format as us,
-        // so read in that 128-byte header and continue
+        // so skip that 128-byte header and continue
         // as before.
-        byte[] bbHeader = new byte[128];
-        fis.read(bbHeader);
+        dis.skipNBytes(128);
       }
       load(dis);
     }
@@ -1770,11 +1771,13 @@ public class Micropolis {
   }
 
   public void save(File filename) throws IOException {
-    save(new FileOutputStream(filename));
+    try (DataOutputStream out =
+        new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(filename.toPath())))) {
+      save(out);
+    }
   }
 
-  private void save(OutputStream outStream) throws IOException {
-    DataOutputStream out = new DataOutputStream(outStream);
+  private void save(DataOutput out) throws IOException {
     writeHistoryArray(history.getRes(), out);
     writeHistoryArray(history.getCom(), out);
     writeHistoryArray(history.getInd(), out);
@@ -1783,7 +1786,6 @@ public class Micropolis {
     writeHistoryArray(history.getMoney(), out);
     writeMisc(out);
     writeMap(out);
-    out.close();
   }
 
   public void toggleAutoBudget() {
@@ -2012,8 +2014,8 @@ public class Micropolis {
     assert isZoneCenter(zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
     assert dim != null;
-    assert dim.width >= 3;
-    assert dim.height >= 3;
+    assert dim.width() >= 3;
+    assert dim.height() >= 3;
 
     // this will take care of stopping smoke animations
     shutdownZone(xpos, ypos, dim);
@@ -2026,11 +2028,11 @@ public class Micropolis {
    * @see #shutdownZone
    */
   void powerZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width >= 3;
-    assert zoneSize.height >= 3;
+    assert zoneSize.width() >= 3;
+    assert zoneSize.height() >= 3;
 
-    for (int dx = 0; dx < zoneSize.width; dx++) {
-      for (int dy = 0; dy < zoneSize.height; dy++) {
+    for (int dx = 0; dx < zoneSize.width(); dx++) {
+      for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
@@ -2050,11 +2052,11 @@ public class Micropolis {
    * @see #killZone
    */
   void shutdownZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width >= 3;
-    assert zoneSize.height >= 3;
+    assert zoneSize.width() >= 3;
+    assert zoneSize.height() >= 3;
 
-    for (int dx = 0; dx < zoneSize.width; dx++) {
-      for (int dy = 0; dy < zoneSize.height; dy++) {
+    for (int dx = 0; dx < zoneSize.width(); dx++) {
+      for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
