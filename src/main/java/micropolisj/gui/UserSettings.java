@@ -21,6 +21,7 @@ public class UserSettings {
   private static final String LEGACY_SOUND_KEY = "enable_sounds";
   private static final String LANGUAGE_KEY = "language";
   private static final String INTERPOLATION_KEY = "interpolation_mode";
+  private static final String REDUCED_MOTION_KEY = "reduced_motion";
   private static final String RECENT_COUNT_KEY = "recent.cities.count";
   private static final String RECENT_CITY_KEY_PREFIX = "recent.city.";
 
@@ -65,7 +66,8 @@ public class UserSettings {
         store.getInt(DIFFICULTY_KEY, defaults.difficulty()),
         store.get(LANGUAGE_KEY, defaults.language()),
         store.getInt(ZOOM_KEY, defaults.zoom()),
-        readInterpolationMode(defaults.interpolation()));
+        readInterpolationMode(defaults.interpolation()),
+        store.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()));
   }
 
   private InterpolationMode readInterpolationMode(InterpolationMode fallback) {
@@ -101,6 +103,7 @@ public class UserSettings {
     store.putInt(DIFFICULTY_KEY, options.difficulty());
     store.putInt(ZOOM_KEY, options.zoom());
     store.put(INTERPOLATION_KEY, options.interpolation().name());
+    store.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
     if (options.language().isEmpty()) {
       store.remove(LANGUAGE_KEY);
     } else {

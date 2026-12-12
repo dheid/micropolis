@@ -33,9 +33,9 @@ whether you really trust us. The code is open, so you can also build it yourself
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
-**Options → Settings** holds sound, smooth scaling, difficulty, zoom and language (the language
-applies after a restart). These choices and the recently used cities (**Game → Recent Cities**) are
-remembered between sessions.
+**Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, zoom
+and language (the language applies after a restart). These choices and the recently used cities
+(**Game → Recent Cities**) are remembered between sessions.
 
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
@@ -43,9 +43,9 @@ maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by
 
 ## ♿ Accessibility
 
-Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters and sound, zoom the
-map and reach the menus by keyboard. Not there yet: building with the keyboard alone, screen reader support,
-color-blind palettes, text scaling and custom keys. Our targets are in the
+Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters, sound,
+shaking and blinking, zoom the map and reach the menus by keyboard. Not there yet: building with the
+keyboard alone, screen reader support, color-blind palettes, text scaling and custom keys. Our targets are in the
 [UI and accessibility guidelines](docs/UI_GUIDELINES.md). Is something keeping you from playing?
 [Tell us](https://github.com/dheid/micropolis/issues/new/choose).
 

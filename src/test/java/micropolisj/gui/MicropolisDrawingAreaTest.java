@@ -3,7 +3,10 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class MicropolisDrawingAreaTest {
@@ -29,5 +32,44 @@ class MicropolisDrawingAreaTest {
 
     assertThatThrownBy(() -> drawingArea.setInterpolationMode(null))
         .isInstanceOf(NullPointerException.class);
+  }
+
+  private static final char RESIDENTIAL_CENTER = 244;
+
+  private static Micropolis cityWith(char tile) {
+    Micropolis city = new Micropolis();
+    city.setTile(1, 1, tile);
+    return city;
+  }
+
+  private static int[] pixels(MicropolisDrawingArea drawingArea) {
+    drawingArea.setSize(64, 64);
+    BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_RGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setClip(0, 0, 64, 64);
+    drawingArea.paint(graphics);
+    graphics.dispose();
+    return image.getRGB(0, 0, 64, 64, null, 0, 64);
+  }
+
+  @Test
+  void showsTheBoltPermanentlyWithReducedMotion() {
+    MicropolisDrawingArea unpowered = new MicropolisDrawingArea(cityWith(RESIDENTIAL_CENTER));
+
+    unpowered.setReducedMotion(true);
+
+    assertThat(pixels(unpowered))
+        .isEqualTo(pixels(new MicropolisDrawingArea(cityWith(TileConstants.LIGHTNINGBOLT))));
+  }
+
+  @Test
+  void doesNotShakeWithReducedMotion() {
+    Micropolis city = cityWith(TileConstants.LIGHTNINGBOLT);
+    MicropolisDrawingArea shaken = new MicropolisDrawingArea(city);
+    shaken.setReducedMotion(true);
+
+    shaken.shake(5);
+
+    assertThat(pixels(shaken)).isEqualTo(pixels(new MicropolisDrawingArea(city)));
   }
 }
