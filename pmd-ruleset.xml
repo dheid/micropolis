@@ -2,10 +2,12 @@
 <ruleset name="micropolis" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>
     Design, bug and performance rules that Error Prone, SpotBugs and Spotless do not cover. Code style is left to
-    google-java-format, so that category is not included.
+    google-java-format, so of that category only the rule it cannot replace is included.
   </description>
 
   <rule ref="category/java/bestpractices.xml"/>
+  <!-- the only code style rule: types are always written out, never var -->
+  <rule ref="category/java/codestyle.xml/UseExplicitTypes"/>
   <rule ref="category/java/design.xml">
     <!-- flags ordinary calls on value objects -->
     <exclude name="LawOfDemeter"/>
