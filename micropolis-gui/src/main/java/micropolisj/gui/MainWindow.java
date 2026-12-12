@@ -29,7 +29,6 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.ResourceBundle;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
@@ -53,8 +52,6 @@ import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
-  static final ResourceBundle STRINGS = ResourceBundle.getBundle("strings.GuiStrings");
-  static final String EXTENSION = "cty";
 
   private final UserSettings settings;
   private final Supplier<Micropolis> cityFactory;

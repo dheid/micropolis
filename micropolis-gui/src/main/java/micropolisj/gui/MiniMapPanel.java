@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.STRINGS;
+import static micropolisj.gui.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
 import java.awt.Color;

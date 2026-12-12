@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 public final class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
   private static final Color QUERY_COLOR = new Color(255, 165, 0);
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS =
       ResourceBundle.getBundle("strings.CityMessages");
   private static final ResourceBundle STATUS_STRINGS =

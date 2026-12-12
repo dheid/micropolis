@@ -37,7 +37,7 @@ import micropolisj.engine.Micropolis;
  * tested without a display; {@link NewCityDialog} hosts it.
  */
 public final class NewCityPanel extends JPanel {
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String DISMISS_ACTION = "dismiss";
 
   /** Spacing of the interface grid. */

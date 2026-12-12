@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.STRINGS;
+import static micropolisj.gui.GuiStrings.STRINGS;
 
 import java.io.File;
 import java.util.EnumMap;

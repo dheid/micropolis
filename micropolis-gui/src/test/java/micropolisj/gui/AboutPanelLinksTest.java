@@ -40,7 +40,7 @@ class AboutPanelLinksTest {
                 .getAccessibleName()
                 .equals(
                     MessageFormat.format(
-                        MainWindow.STRINGS.getString("about.opens_browser"),
+                        GuiStrings.STRINGS.getString("about.opens_browser"),
                         b.getText().replace(" ↗", ""))));
   }
 }

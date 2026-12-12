@@ -31,7 +31,7 @@ import javax.swing.JTextArea;
 final class AboutPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String REPOSITORY = "https://github.com/dheid/micropolis";
   private static final int GAP = 8;
   private static final float TITLE_GROWTH = 1.5f;

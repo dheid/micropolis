@@ -32,7 +32,7 @@ import micropolisj.engine.GameLevel;
  * window code, so it can be tested without a display; {@link SettingsDialog} hosts it.
  */
 final class SettingsPanel extends JPanel {
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String[] LANGUAGES = {"", "en", "de", "fr", "sv"};
 
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");

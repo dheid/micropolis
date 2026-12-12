@@ -16,7 +16,7 @@ class AboutPanelTest {
     assertThat(about.texts())
         .contains(
             MessageFormat.format(
-                MainWindow.STRINGS.getString("about.version"), "2.2.0", "69b9309"));
+                GuiStrings.STRINGS.getString("about.version"), "2.2.0", "69b9309"));
   }
 
   @Test

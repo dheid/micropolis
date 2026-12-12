@@ -13,7 +13,7 @@ final class AboutDialog extends JDialog {
 
   AboutDialog(Window owner) {
     super(owner);
-    setTitle(MainWindow.STRINGS.getString("main.about_caption"));
+    setTitle(GuiStrings.STRINGS.getString("main.about_caption"));
     setModal(true);
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

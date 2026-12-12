@@ -18,7 +18,7 @@ import javax.swing.JTextArea;
 /** The building blocks of the {@link AboutPanel}. */
 final class AboutWidgets {
 
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final int GAP = 8;
   private static final int TEXT_COLUMNS = 48;
   private static final int TAB_HEIGHT = 240;

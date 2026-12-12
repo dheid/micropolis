@@ -13,7 +13,7 @@ final class GameFormats {
   private GameFormats() {}
 
   static String funds(int funds) {
-    return MessageFormat.format(MainWindow.STRINGS.getString("funds"), funds);
+    return MessageFormat.format(GuiStrings.STRINGS.getString("funds"), funds);
   }
 
   @SuppressWarnings("PMD.ReplaceJavaUtilDate") // MessageFormat of the bundles needs a Date
@@ -26,6 +26,6 @@ final class GameFormats {
             weekOfMonth * 7 + 1);
     // the bundles format with MessageFormat, which only knows java.util.Date
     Date date = Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
-    return MessageFormat.format(MainWindow.STRINGS.getString("citytime"), date);
+    return MessageFormat.format(GuiStrings.STRINGS.getString("citytime"), date);
   }
 }

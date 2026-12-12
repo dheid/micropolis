@@ -13,7 +13,7 @@ import javax.swing.ScrollPaneConstants;
 
 /** Asks the player with dialogs on top of a window. */
 final class SwingUserPrompts implements UserPrompts {
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
 
   private final Component parent;
 

@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 public final class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle CITY_STRINGS =
       ResourceBundle.getBundle("strings.CityStrings");
-  private static final ResourceBundle GUI_STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle GUI_STRINGS = GuiStrings.STRINGS;
   private static final int SHOWN_PROBLEMS = 4;
 
   private Micropolis engine;

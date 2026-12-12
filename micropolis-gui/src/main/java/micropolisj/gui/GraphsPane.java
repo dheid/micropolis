@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Panel with the graphs of the city history. */
 public final class GraphsPane extends JPanel implements CityListener {
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final int LEFT_MARGIN = 4;
   private static final int RIGHT_MARGIN = 4;
   private static final int TOP_MARGIN = 2;

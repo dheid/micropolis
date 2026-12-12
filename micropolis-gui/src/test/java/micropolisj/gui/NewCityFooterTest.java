@@ -56,7 +56,7 @@ class NewCityFooterTest {
   }
 
   private static String text(String key) {
-    return MainWindow.STRINGS.getString(key);
+    return GuiStrings.STRINGS.getString(key);
   }
 
   @Test

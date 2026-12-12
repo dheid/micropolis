@@ -21,7 +21,7 @@ public final class BudgetDialog extends JDialog {
 
   public BudgetDialog(Window owner, Micropolis engine) {
     super(owner);
-    setTitle(MainWindow.STRINGS.getString("budgetdlg.title"));
+    setTitle(GuiStrings.STRINGS.getString("budgetdlg.title"));
     add(new BudgetPanel(engine, this::dispose), BorderLayout.CENTER);
 
     setAutoRequestFocus(false);

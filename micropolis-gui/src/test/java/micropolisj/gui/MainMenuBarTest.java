@@ -69,8 +69,8 @@ class MainMenuBarTest implements MainMenuBar.Windows {
   }
 
   private JMenuItem item(String menuKey, String itemKey) {
-    String menuLabel = MainWindow.STRINGS.getString(menuKey);
-    String itemLabel = MainWindow.STRINGS.getString(itemKey);
+    String menuLabel = GuiStrings.STRINGS.getString(menuKey);
+    String itemLabel = GuiStrings.STRINGS.getString(itemKey);
     for (int m = 0; m < bar.getMenuCount(); m++) {
       JMenu menu = bar.getMenu(m);
       for (int i = 0; menu.getText().equals(menuLabel) && i < menu.getItemCount(); i++) {

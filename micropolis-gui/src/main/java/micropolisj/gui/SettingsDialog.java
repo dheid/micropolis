@@ -14,7 +14,7 @@ final class SettingsDialog extends JDialog {
 
   SettingsDialog(MainWindow owner, GameOptions current, Consumer<GameOptions> onOk) {
     super(owner);
-    setTitle(MainWindow.STRINGS.getString("settings.title"));
+    setTitle(GuiStrings.STRINGS.getString("settings.title"));
     setModal(true);
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.EXTENSION;
+import static micropolisj.gui.CityFileNames.EXTENSION;
 
 import java.io.File;
 import java.util.Optional;
@@ -17,7 +17,7 @@ final class CityChooser {
   static Optional<File> choose(ToIntFunction<JFileChooser> dialog) {
     JFileChooser chooser = new JFileChooser();
     chooser.setFileFilter(
-        new FileNameExtensionFilter(MainWindow.STRINGS.getString("cty_file"), EXTENSION));
+        new FileNameExtensionFilter(GuiStrings.STRINGS.getString("cty_file"), EXTENSION));
     return dialog.applyAsInt(chooser) == JFileChooser.APPROVE_OPTION
         ? Optional.of(chooser.getSelectedFile())
         : Optional.empty();

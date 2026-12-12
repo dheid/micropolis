@@ -30,7 +30,7 @@ class SettingsPanelTest {
   }
 
   private static void click(SettingsPanel panel, String key) {
-    String label = MainWindow.STRINGS.getString(key);
+    String label = GuiStrings.STRINGS.getString(key);
     components(panel)
         .filter(c -> c instanceof AbstractButton b && label.equals(b.getText()))
         .map(AbstractButton.class::cast)

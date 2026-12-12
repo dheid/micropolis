@@ -13,11 +13,11 @@ final class SwingDestructionPrompts implements DestructionPrompts {
 
   @Override
   public boolean confirmDisaster(Disaster disaster) {
-    return ConfirmationPrompt.disaster(MainWindow.STRINGS, disaster).confirm(parent);
+    return ConfirmationPrompt.disaster(GuiStrings.STRINGS, disaster).confirm(parent);
   }
 
   @Override
   public boolean confirmDemolition() {
-    return ConfirmationPrompt.demolition(MainWindow.STRINGS).confirm(parent);
+    return ConfirmationPrompt.demolition(GuiStrings.STRINGS).confirm(parent);
   }
 }

@@ -39,7 +39,7 @@ final class AboutPanelFixture {
   }
 
   void click(String key) {
-    String label = MainWindow.STRINGS.getString(key);
+    String label = GuiStrings.STRINGS.getString(key);
     buttons().filter(b -> b.getText().startsWith(label)).findFirst().orElseThrow().doClick();
   }
 

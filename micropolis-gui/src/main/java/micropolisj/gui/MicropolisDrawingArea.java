@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 public final class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   static final int SHAKE_STEPS = 40;
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
-  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final int DEFAULT_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
   private final ZoneBlinker blinker;

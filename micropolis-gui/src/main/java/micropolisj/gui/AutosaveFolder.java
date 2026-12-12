@@ -21,7 +21,7 @@ final class AutosaveFolder {
   /** Adds a city and drops the oldest one; a failed write keeps all earlier ones. */
   void write(byte[] city) throws IOException {
     Files.createDirectories(directory);
-    Path incoming = directory.resolve("autosave-new." + MainWindow.EXTENSION);
+    Path incoming = directory.resolve("autosave-new." + CityFileNames.EXTENSION);
     AtomicFile.write(incoming, out -> out.write(city));
     for (int number = KEPT - 1; number >= 1; number--) {
       if (Files.exists(slot(number))) {
@@ -36,6 +36,6 @@ final class AutosaveFolder {
   }
 
   private Path slot(int number) {
-    return directory.resolve("autosave-" + number + "." + MainWindow.EXTENSION);
+    return directory.resolve("autosave-" + number + "." + CityFileNames.EXTENSION);
   }
 }
