@@ -24,8 +24,10 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
@@ -70,30 +72,31 @@ public class TileImages {
     return savedInstances.get(key);
   }
 
-  private static FrameSpec parseFrameSpec(TileSpec spec) {
-    FrameSpec result = null;
+  /** Returns the layers of a tile in drawing order, the bottom layer first. */
+  private static List<FrameSpec> parseLayers(TileSpec spec) {
+    List<FrameSpec> layers = new ArrayList<>();
 
     for (String layerStr : spec.getImages()) {
 
-      FrameSpec rv = new FrameSpec();
-      result = rv;
+      FrameSpec layer = new FrameSpec();
+      layers.add(layer);
 
       String[] parts = layerStr.split("@", 2);
-      rv.setImage(loadImage(parts[0]));
+      layer.setImage(loadImage(parts[0]));
 
       if (parts.length >= 2) {
         String offsetInfo = parts[1];
         parts = offsetInfo.split(",");
         if (parts.length >= 1) {
-          rv.setOffsetX(Integer.parseInt(parts[0]));
+          layer.setOffsetX(Integer.parseInt(parts[0]));
         }
         if (parts.length >= 2) {
-          rv.setOffsetY(Integer.parseInt(parts[1]));
+          layer.setOffsetY(Integer.parseInt(parts[1]));
         }
       } // endif something given after '@' in image specifier
     } // end foreach layer in image specification
 
-    return result;
+    return layers;
   }
 
   private static SourceImage loadImage(String fileName) {
@@ -133,24 +136,25 @@ public class TileImages {
       assert rawSpec != null;
 
       TileSpec tileSpec = TileSpec.parse(tileNumber, tileName, rawSpec, recipe);
-      FrameSpec ref = parseFrameSpec(tileSpec);
-      if (ref == null) {
+      List<FrameSpec> layers = parseLayers(tileSpec);
+      if (layers.isEmpty()) {
         // tile is defined, but it has no images
         continue;
       }
 
-      SourceImage sourceImg = ref.getImage();
-      gr.drawImage(
-          sourceImg.getImage(),
-          0,
-          0,
-          tileWidth,
-          tileHeight,
-          ref.getOffsetX(),
-          ref.getOffsetY(),
-          (ref.getOffsetX() + STD_SIZE),
-          (ref.getOffsetY() + STD_SIZE),
-          null);
+      for (FrameSpec layer : layers) {
+        gr.drawImage(
+            layer.getImage().getImage(),
+            0,
+            0,
+            tileWidth,
+            tileHeight,
+            layer.getOffsetX(),
+            layer.getOffsetY(),
+            (layer.getOffsetX() + STD_SIZE),
+            (layer.getOffsetY() + STD_SIZE),
+            null);
+      }
       gr.dispose();
 
       images[tileNumber] = bi;
