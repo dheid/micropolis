@@ -1,6 +1,6 @@
 # Own code, JDK or library?
 
-The rule is in [AGENTS.md section 5.3](../AGENTS.md). This file records the decision for every candidate from
+The rule is in [AGENTS.md section 5.7](../AGENTS.md). This file records the decision for every candidate from
 [issue #154](https://github.com/dheid/micropolis/issues/154), so that nobody has to evaluate them again without a new
 reason.
 

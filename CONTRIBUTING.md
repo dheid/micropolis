@@ -89,10 +89,12 @@ Good to know:
 
 Google Java Style is enforced by Spotless. Beyond formatting, the project follows the Clean Code principles listed in
 [AGENTS.md section 5.6](AGENTS.md) (meaningful names, small functions and classes that do one thing, SOLID, DRY, KISS,
-YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Two rules reviewers check in every PR:
+YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers check in every PR:
 
 - **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
   widen visibility just to make something testable and never use `@VisibleForTesting`.
+- **Reuse before writing.** Use the JDK or a mature, stable library instead of own code and boilerplate
+  ([AGENTS.md section 5.7](AGENTS.md)). Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
 - **Split instead of loosening.** If code is hard to test through its existing API, extract a small focused class and
   test that.
 
@@ -197,9 +199,8 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
 - **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
-- **Prefer what exists** over own code: a JDK API or language feature first, then a mature library, own code last.
-  Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
-- A **new dependency** needs a justification in the PR: why the JDK isn't enough, and a GPL-3.0-compatible license.
+- A **new dependency** needs a justification in the PR: why the JDK isn't enough, why this library is
+  mature and maintained, and a GPL-3.0-compatible license.
 - **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
 
 ## 8. Translations, docs and robots
