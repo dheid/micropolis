@@ -81,6 +81,17 @@ Good to know:
 
    These are the **only** allowed types – there is no `style:`. Formatting-only changes are `chore: reformat code`.
 
+### Code style and clean code
+
+Google Java Style is enforced by Spotless. Beyond formatting, the project follows the Clean Code principles listed in
+[AGENTS.md section 5.6](AGENTS.md) (meaningful names, small functions and classes that do one thing, SOLID, DRY, KISS,
+YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Two rules reviewers check in every PR:
+
+- **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
+  widen visibility just to make something testable and never use `@VisibleForTesting`.
+- **Split instead of loosening.** If code is hard to test through its existing API, extract a small focused class and
+  test that.
+
 ### Boy Scout Rule
 
 **Leave it cleaner than you found it** – in code, tests, build files, CI workflows and docs alike. Fix small things you
@@ -106,6 +117,10 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
+- **Never relax access for tests.** Test through the real API (same package is fine); no `@VisibleForTesting`, no
+  reflection. If you cannot test it, split the class.
+- **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
+  own test. That way a failure names exactly what broke.
 - Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
 - The build fails below the coverage thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the project,
   `jacoco.minimum.engine.line.coverage` for the engine). Added lots of tests? Raise the numbers.

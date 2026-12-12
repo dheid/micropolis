@@ -115,6 +115,9 @@ A change is done only when **all** of the following hold:
    supply-chain rules in section 8.1 – the OpenSSF Scorecard score must not drop.
 10. All text you produce – code, comments, commit messages, PR and issue text, release notes, docs – is
     in English (section 5.1a).
+11. Every declaration has the smallest possible access level and none was widened for a test; no
+    `@VisibleForTesting` (section 5.3). Logic that is hard to test was extracted into its own class.
+12. The diff passes your own review against the Clean Code principles (section 5.6).
 
 ---
 
@@ -163,6 +166,18 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
   boundaries, unmodifiable views for read access.
 - Encapsulation: fields `private`; expose behavior, not state. No new public mutable fields.
+- **Smallest possible access level** for every class, constructor, method, field and nested type:
+  start with `private`, widen to package-private only when another class of the same package needs
+  it, to `protected` only for a real extension point, and to `public` only for the API that other
+  packages (`gui` talking to `engine`) use. When you touch a declaration that is wider than needed,
+  narrow it (Boy Scout Rule, 5.5). `final` classes and methods unless designed for extension.
+- **Never loosen access for tests.** Tests exercise the same API a production caller would use
+  (tests live in the package of the class under test, which is why package-private types are
+  testable without any change). Do not make a member `public`/package-private/`protected` just so
+  a test can reach it, and **never use `@VisibleForTesting`** (or a home-made equivalent, or
+  reflection / `setAccessible` in tests). If behavior cannot be tested through the existing
+  visibility, that is a design signal: **split the class** – extract the logic into a small,
+  focused class with its own honest API (section 5.3, Single Responsibility) and test that class.
 - No new mutable `static` state. Inject collaborators (e.g. `Random`, clock, file system access)
   through constructors so they can be replaced in tests.
 - Fail fast: validate arguments at public API boundaries (`Objects.requireNonNull`,
@@ -193,12 +208,18 @@ Consequences:
 - Legacy code without tests: pin the current behavior with characterization tests first, then change it.
 - Pure formatting, documentation, build and CI changes are exempt; GUI code that cannot be tested
   headless is not: move the logic into the engine or a small testable class and test that.
+- Never widen access modifiers or add `@VisibleForTesting` to make something testable; extract a
+  class instead (section 5.3).
 - Never delete, weaken or `@Disabled` a test to make a change pass; a failing old test means the
   change altered behavior – decide deliberately.
 - JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
   unless justified – prefer hand-written fakes and small test builders.
 - Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
 - Arrange/Act/Assert structure, one behavior per test, no logic (loops/ifs) in assertions.
+- **Exactly one assertion per test**: one `assertThat(...)` chain (several checks on the same object via AssertJ
+  chaining are fine). A second `assertThat` means a second behavior, so write a second test. Reason: a failing test
+  must name the broken behavior on its own instead of hiding the remaining checks behind the first failure. Existing
+  tests with several assertions are split when touched (Boy Scout Rule, 5.5).
 - Tests are deterministic: fixed seeds, no wall-clock time, no sleeps, no shared mutable state
   between tests, no dependency on test order or the default locale (set `Locale` explicitly).
 - **Characterization tests before refactoring legacy code**: pin current behavior (including
@@ -223,6 +244,80 @@ code, tests, GUI, resources, build files, CI workflows, scripts and documentatio
   need to touch. Behavior-changing cleanups of legacy code still need characterization tests first (5.4).
 - Too big for now? File an issue (with priority and size labels, section 10) instead of ignoring it.
 - A cleanup must not lower coverage, weaken a quality gate or lower the OpenSSF Scorecard (8.1).
+
+### 5.6 Clean Code principles
+
+All of the following apply to every change – production code, tests, build scripts. They are the
+yardstick for your own review (section 10, step 6). Legacy code that violates them is improved
+incrementally when touched (5.5, with characterization tests first); do not rewrite what you do not
+need to change. The only accepted reason to deviate is a **measured** hot-path need (section 7),
+documented in a comment.
+
+**Names and readability**
+
+- Intention-revealing names, pronounceable and searchable; no abbreviations, encodings, prefixes
+  (`m_`, `I…`) or noise words (`Manager`, `Helper`, `Util`, `Data`, `Info` without meaning).
+- One word per concept, used consistently across the code base; class names are nouns, method
+  names are verbs; boolean names are predicates (5.1).
+- Code reads top-down like a newspaper article: public API and high-level steps first, details below
+  (the Stepdown Rule); declare variables close to their use, keep scopes small.
+- Self-explaining code beats comments: before you write a comment, rename or extract. Comments explain
+  *why* (5.3), never restate *what*; delete commented-out code and noise comments.
+- No magic numbers or strings; no unexplained abbreviations; no deep nesting (use guard clauses and
+  early returns).
+
+**Functions and classes**
+
+- Functions are small and do **one** thing at **one** level of abstraction; if you can name a block
+  within a function, extract it.
+- Few parameters (ideally ≤ 3); group related ones in a `record`. No flag (boolean) arguments that
+  switch behavior – write two methods. No output parameters.
+- Command–Query Separation: a method either changes state or returns information, not both.
+- No hidden side effects; a method does what its name says and nothing else. Prefer pure functions.
+- Do not return or pass `null` when an empty collection, a null object or `Optional` (return type only,
+  5.2) expresses the situation; validate at API boundaries (5.3).
+- Classes are small, **cohesive** (fields used by most methods) and have one reason to change
+  (Single Responsibility). When a class grows or a part needs separate testing, **split it**.
+- Prefer composition over inheritance; program to interfaces; keep coupling low and cohesion high.
+- Law of Demeter / *Tell, don't ask*: talk to your direct collaborators, do not chain through their
+  internals (`a.getB().getC().doIt()`); put behavior next to the data it uses (avoid anemic data
+  holders and feature envy).
+- Data abstraction: hide representation behind behavior; objects expose behavior, data structures
+  (`record`s) expose data – do not mix the two.
+
+**Design principles**
+
+- **SOLID**: Single Responsibility, Open/Closed (extend by adding types, e.g. new tools or sprites,
+  rather than editing switch chains), Liskov Substitution, Interface Segregation (small, role-based
+  interfaces such as the listener interfaces), Dependency Inversion (the engine depends on
+  abstractions it owns, never on `gui`).
+- **DRY**: every piece of knowledge has one authoritative place; but do not unify code that only looks
+  alike (wrong abstraction is worse than duplication).
+- **KISS** and **YAGNI**: the simplest design that passes the tests; no speculative generality, no
+  unused parameters, hooks or configuration "for later".
+- Separate construction from use: create collaborators in one place and inject them (5.3); no hidden
+  singletons or global state.
+- Boundaries: wrap third-party and JDK APIs that leak into many places behind one small class of
+  ours; keep the code at the boundary easy to replace and test.
+
+**Error handling**
+
+- Use exceptions, not error codes; do not use exceptions for control flow; throw specific exceptions
+  with context (5.3); never swallow; do not return `null` to signal failure.
+- Fail fast on invalid input; keep the "happy path" free of error-handling clutter by extracting it.
+
+**Formatting and structure**
+
+- Formatting comes from Spotless (5.1); do not fight it. Related code stays together vertically,
+  unrelated code is separated by a blank line.
+- One top-level type per file; keep files short enough to read in one sitting (a file that keeps
+  growing is a split candidate).
+
+**Tests are code, too (F.I.R.S.T.)**
+
+- **F**ast, **I**ndependent, **R**epeatable, **S**elf-validating, **T**imely (written first, 5.4).
+- Test code is held to the same cleanliness standard as production code: intention-revealing names,
+  no duplication (small builders and helpers), one concept and one assertion per test (5.4).
 
 ---
 
@@ -474,6 +569,7 @@ Do not:
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass;
 - change the save format, balancing constants or public behavior silently;
 - introduce GUI dependencies into the engine;
+- widen visibility or add `@VisibleForTesting` to make code testable – split the class instead (5.3);
 - add frameworks (DI containers, logging frameworks, mocking libraries) without approval;
 - leave TODOs without an explanation; prefer filing them into section 9 or 11.
 
