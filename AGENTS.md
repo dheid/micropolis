@@ -548,12 +548,12 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
   shows the same city with revised game graphics and deliberate deviations from the original, such as seasons, because
   players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)). There
   is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles, sprites,
-  animations, tool icons, mini map), not the desktop interface around the map. Classic mode keeps the simulation
+  animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map. Classic mode keeps the simulation
   results and save files of the original; the city file stores the mode and its switches.
-- **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons) and the sounds in both modes
-  keep the technical limits of the original: color palette, resolution, sound quality and style. Anything that looks
-  too modern or too smooth breaks the illusion. The graphics of the modern mode may differ in palette, resolution and
-  style, but follow one art direction of their own. The user interface around the map (windows, dialogs, menus,
+- **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
+  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks or sounds
+  too modern or too smooth breaks the illusion. The graphics and sounds of the modern mode may differ in palette,
+  resolution, sound quality and style, but follow one art direction of their own. The user interface around the map (windows, dialogs, menus,
   buttons) may be made somewhat more attractive. Accessibility (6.4) comes first where the two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.

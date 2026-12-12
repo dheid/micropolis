@@ -18,8 +18,8 @@ They decide before any framework below does.
 3. **Aesthetically consistent.** There are two modes ([#226](https://github.com/dheid/micropolis/issues/226)). The
    classic mode is the original game, graphics and rules, and is the default; the optional modern mode shows the same
    city with revised game graphics and deliberate deviations such as seasons, each of which can be switched off. For
-   now the mode covers the game graphics, not the interface around the map. The classic mode (map, tiles, sprites,
-   animations, tool icons) and the sounds in both modes follow the limits of the original:
+   now the mode covers the game graphics, sounds and music, not the interface around the map. The classic mode (map,
+   tiles, sprites, animations, tool icons, sounds and music) follows the limits of the original:
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|
@@ -28,8 +28,8 @@ They decide before any framework below does.
 | Sound quality | Sample rate, bit depth and length in the range of the existing sounds                            |
 | Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
 
-The graphics of the modern mode are not bound to the palette, resolution and style above. They follow one art direction
-of their own, so that they look like one game, and keep the map readable.
+The graphics and sounds of the modern mode are not bound to the palette, resolution, sound quality and style above.
+They follow one art direction of their own, so that they look and sound like one game, and keep the map readable.
 
 The user interface around the map (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
 spacing, colors and frames, as long as they do not compete with the map.
