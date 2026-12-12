@@ -14,8 +14,7 @@ import micropolisj.gui.MainWindow;
 import micropolisj.gui.UserSettings;
 
 class Micropolis {
-  private static void createAndShowGUI() {
-    UserSettings settings = UserSettings.load();
+  private static void createAndShowGUI(UserSettings settings) {
     settings.applyLanguage();
     MainWindow win =
         new MainWindow(settings, () -> new micropolisj.engine.Micropolis(new Random()));
@@ -24,6 +23,8 @@ class Micropolis {
   }
 
   public static void main(String[] args) {
-    SwingUtilities.invokeLater(Micropolis::createAndShowGUI);
+    UserSettings settings = UserSettings.load();
+    settings.applyUiScale();
+    SwingUtilities.invokeLater(() -> createAndShowGUI(settings));
   }
 }
