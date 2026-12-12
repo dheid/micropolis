@@ -44,6 +44,7 @@ fixtures that need the city stay in the test sources of the module that uses the
 ```
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
+├── playtest              micropolis-engine: headless session driven by text commands (docs/PLAYTESTING.md)
 ├── engine                micropolis-engine: pure simulation, requires only java.base
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
@@ -91,7 +92,7 @@ violation breaks the build instead of waiting for a review: `SimulationArchitect
 file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`,
 listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
 threads), `ArchitectureTest` (gui module, the only one that sees both:
-layers launcher → gui → engine, no package cycles, no mutable static fields, `System.Logger` only, no object
+layers launcher → gui → engine and playtest → engine, no package cycles, no mutable static fields, `System.Logger` only, no object
 deserialization or class loading by name), `PackageStructureTest` (gui module: no cycles between the subpackages of
 engine or gui, the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the
 gameplay packages) and `FrontEndArchitectureTest` (environment only through the adapters of section 5.4a). The parent
@@ -121,6 +122,7 @@ builds.
 ./mvnw -B spotless:apply                # format everything
 ./mvnw -B spotless:check                # verify formatting without changing files
 java -jar target/micropolis-*.jar    # run the game (after package)
+java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
@@ -800,7 +802,7 @@ they land, and add new ideas with a short rationale.
 - [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
 - [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
-- [ ] Headless simulation runner for playtesting and balancing analysis (#170).
+- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170).
 - [ ] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174).
 - [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings (#293), because
   nobody plays every build by hand.

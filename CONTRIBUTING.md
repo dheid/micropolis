@@ -109,6 +109,11 @@ Good to know:
 
    These are the **only** allowed types – there is no `style:`. Formatting-only changes are `chore: reformat code`.
 
+### Playtesting without a window
+
+[`docs/PLAYTESTING.md`](docs/PLAYTESTING.md) describes a headless session that plays the game from text commands, to reproduce findings or
+to try a change over many game years.
+
 ### Code style and clean code
 
 Google Java Style is enforced by Spotless. Beyond formatting, the project follows the Clean Code principles listed in
