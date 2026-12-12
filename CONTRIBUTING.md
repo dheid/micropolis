@@ -106,6 +106,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
+- **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
+  own test. That way a failure names exactly what broke.
 - Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
 - The build fails below the coverage thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the project,
   `jacoco.minimum.engine.line.coverage` for the engine). Added lots of tests? Raise the numbers.
