@@ -602,7 +602,7 @@ they land, and add new ideas with a short rationale.
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [ ] HiDPI-crisp rendering and UI scaling setting.
 - [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
-- [ ] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
+- [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
 - [ ] Rebindable keys.
 - [ ] Message history, so that news ticker messages can be read again.
 - [ ] More translations; a test that verifies all bundles contain the same keys.

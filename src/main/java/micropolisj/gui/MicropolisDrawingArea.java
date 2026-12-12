@@ -56,6 +56,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private ToolCursor toolCursor;
   private ToolPreview toolPreview;
   private int shakeStep;
+  private boolean reducedMotion;
   private TileImages tileImages;
   private int tileWidth;
   private int tileHeight;
@@ -259,7 +260,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
         boolean blinkUnpoweredZones = true;
         if (blinkUnpoweredZones && isZoneCenter(cell) && !m.isTilePowered(x, y)) {
           unpoweredZones.add(new Point(x, y));
-          if (blink) cell = LIGHTNINGBOLT;
+          if (blink || reducedMotion) cell = LIGHTNINGBOLT;
         }
 
         if (toolPreview != null) {
@@ -435,8 +436,14 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     repaint();
   }
 
+  /** Stops the earthquake shake and shows the bolt of unpowered zones without blinking. */
+  void setReducedMotion(boolean reduced) {
+    reducedMotion = reduced;
+    repaint();
+  }
+
   void shake(int i) {
-    shakeStep = i;
+    shakeStep = reducedMotion ? 0 : i;
     repaint();
   }
 

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class SettingsPanelTest {
 
   private static final GameOptions CUSTOM =
-      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR);
+      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR, true);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);

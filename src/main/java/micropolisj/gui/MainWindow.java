@@ -163,6 +163,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     drawingArea = new MicropolisDrawingArea(engine);
     drawingArea.selectTileSize(settings.options().zoom());
+    drawingArea.setReducedMotion(settings.options().reducedMotion());
     drawingAreaScroll = new JScrollPane(drawingArea);
     mainArea.add(drawingAreaScroll);
 
@@ -776,6 +777,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     Rectangle view = drawingAreaScroll.getViewport().getViewRect();
     zoomTo(options.zoom(), new Point(view.x + view.width / 2, view.y + view.height / 2));
     drawingArea.setInterpolationMode(options.interpolation());
+    drawingArea.setReducedMotion(options.reducedMotion());
     reloadOptions();
   }
 
