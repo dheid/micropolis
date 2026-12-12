@@ -521,7 +521,7 @@ public final class Micropolis {
   }
 
   public void setTilePower(int xpos, int ypos, boolean power) {
-    map[ypos][xpos] = (char) (map[ypos][xpos] & ~PWRBIT | (power ? PWRBIT : 0));
+    map[ypos][xpos] = (char) ((map[ypos][xpos] & ~PWRBIT) | (power ? PWRBIT : 0));
   }
 
   public boolean testBounds(int xpos, int ypos) {
@@ -580,48 +580,23 @@ public final class Micropolis {
     int band = getWidth() / 8;
 
     switch (mod16) {
-      case 0:
+      case 0 -> {
         scycle = (scycle + 1) % 1024;
         cityTime++;
         if (scycle % 2 == 0) {
           setValves();
         }
         clearCensus();
-        break;
-
-      case 1:
-        mapScan(0, band);
-        break;
-
-      case 2:
-        mapScan(band, 2 * band);
-        break;
-
-      case 3:
-        mapScan(2 * band, 3 * band);
-        break;
-
-      case 4:
-        mapScan(3 * band, 4 * band);
-        break;
-
-      case 5:
-        mapScan(4 * band, 5 * band);
-        break;
-
-      case 6:
-        mapScan(5 * band, 6 * band);
-        break;
-
-      case 7:
-        mapScan(6 * band, 7 * band);
-        break;
-
-      case 8:
-        mapScan(7 * band, getWidth());
-        break;
-
-      case 9:
+      }
+      case 1 -> mapScan(0, band);
+      case 2 -> mapScan(band, 2 * band);
+      case 3 -> mapScan(2 * band, 3 * band);
+      case 4 -> mapScan(3 * band, 4 * band);
+      case 5 -> mapScan(4 * band, 5 * band);
+      case 6 -> mapScan(5 * band, 6 * band);
+      case 7 -> mapScan(6 * band, 7 * band);
+      case 8 -> mapScan(7 * band, getWidth());
+      case 9 -> {
         if (cityTime % CENSUSRATE == 0) {
           takeCensus();
 
@@ -638,9 +613,8 @@ public final class Micropolis {
           collectTax();
           evaluation.cityEvaluation();
         }
-        break;
-
-      case 10:
+      }
+      case 10 -> {
         if (scycle % 5 == 0) { // every ~10 weeks
           decROGMem();
         }
@@ -652,32 +626,19 @@ public final class Micropolis {
         fireMapOverlayDataChanged(); // COMAP
         fireMapOverlayDataChanged(); // INMAP
         doMessages();
-        break;
-
-      case 11:
+      }
+      case 11 -> {
         powerScan();
         fireMapOverlayDataChanged();
-        break;
-
-      case 12:
-        ptlScan();
-        break;
-
-      case 13:
-        crimeScan();
-        break;
-
-      case 14:
-        popDenScan();
-        break;
-
-      case 15:
+      }
+      case 12 -> ptlScan();
+      case 13 -> crimeScan();
+      case 14 -> popDenScan();
+      case 15 -> {
         fireAnalysis();
         randomDisasters.strike();
-        break;
-
-      default:
-        throw new IllegalStateException("unreachable");
+      }
+      default -> throw new IllegalStateException("unreachable");
     }
   }
 
@@ -835,7 +796,7 @@ public final class Micropolis {
           crimeMem[hy][hx] = z;
 
           sum += z;
-          if (z > cmax || z == cmax && random.nextInt(4) == 0) {
+          if (z > cmax || (z == cmax && random.nextInt(4) == 0)) {
             cmax = z;
           }
         }
@@ -990,7 +951,7 @@ public final class Micropolis {
           pcount++;
           ptotal += z;
 
-          if (z > pmax || z == pmax && random.nextInt(4) == 0) {
+          if (z > pmax || (z == pmax && random.nextInt(4) == 0)) {
             pmax = z;
             pollutionMaxLocationX = 2 * x;
             pollutionMaxLocationY = 2 * y;
@@ -1033,22 +994,14 @@ public final class Micropolis {
     double internalMarket = (normResPop + comPop + indPop) / 3.7;
     double projectedComPop = internalMarket * laborBase;
 
-    int z = gameLevel;
-    temp = 1.0;
-    switch (z) {
-      case 0:
-        temp = 1.2;
-        break;
-      case 1:
-        temp = 1.1;
-        break;
-      case 2:
-        temp = 0.98;
-        break;
-      default:
-        // gameLevel is validated to 0..2; keep the neutral factor
-        break;
-    }
+    temp =
+        switch (gameLevel) {
+          case 0 -> 1.2;
+          case 1 -> 1.1;
+          case 2 -> 0.98;
+          // gameLevel is validated to 0..2; keep the neutral factor
+          default -> 1.0;
+        };
 
     double projectedIndPop = indPop * laborBase * temp;
     if (projectedIndPop < 5.0) {
@@ -1806,109 +1759,110 @@ public final class Micropolis {
 
     int z = cityTime % 64;
     switch (z) {
-      case 1:
+      case 1 -> {
         if (totalZoneCount / 4 >= resZoneCount) {
           sendMessage(MicropolisMessage.NEED_RES);
         }
-        break;
-      case 5:
+      }
+      case 5 -> {
         if (totalZoneCount / 8 >= comZoneCount) {
           sendMessage(MicropolisMessage.NEED_COM);
         }
-        break;
-      case 10:
+      }
+      case 10 -> {
         if (totalZoneCount / 8 >= indZoneCount) {
           sendMessage(MicropolisMessage.NEED_IND);
         }
-        break;
-      case 14:
+      }
+      case 14 -> {
         if (totalZoneCount > 10 && totalZoneCount * 2 > roadTotal) {
           sendMessage(MicropolisMessage.NEED_ROADS);
         }
-        break;
-      case 18:
+      }
+      case 18 -> {
         if (totalZoneCount > 50 && totalZoneCount > railTotal) {
           sendMessage(MicropolisMessage.NEED_RAILS);
         }
-        break;
-      case 22:
+      }
+      case 22 -> {
         if (totalZoneCount > 10 && powerCount == 0) {
           sendMessage(MicropolisMessage.NEED_POWER);
         }
-        break;
-      case 26:
+      }
+      case 26 -> {
         resCap = resPop > 500 && stadiumCount == 0;
         if (resCap) {
           sendMessage(MicropolisMessage.NEED_STADIUM);
         }
-        break;
-      case 28:
+      }
+      case 28 -> {
         indCap = indPop > 70 && seaportCount == 0;
         if (indCap) {
           sendMessage(MicropolisMessage.NEED_SEAPORT);
         }
-        break;
-      case 30:
+      }
+      case 30 -> {
         comCap = comPop > 100 && airportCount == 0;
         if (comCap) {
           sendMessage(MicropolisMessage.NEED_AIRPORT);
         }
-        break;
-      case 32:
+      }
+      case 32 -> {
         int tm = unpoweredZoneCount + poweredZoneCount;
         if (tm != 0) {
           if ((double) poweredZoneCount / tm < 0.7) {
             sendMessage(MicropolisMessage.BLACKOUTS);
           }
         }
-        break;
-      case 35:
+      }
+      case 35 -> {
         if (pollutionAverage > 60) { // FIXME, consider changing threshold to 80
           sendMessage(MicropolisMessage.HIGH_POLLUTION);
         }
-        break;
-      case 42:
+      }
+      case 42 -> {
         if (crimeAverage > 100) {
           sendMessage(MicropolisMessage.HIGH_CRIME);
         }
-        break;
-      case 45:
+      }
+      case 45 -> {
         if (totalPop > 60 && fireStationCount == 0) {
           sendMessage(MicropolisMessage.NEED_FIRESTATION);
         }
-        break;
-      case 48:
+      }
+      case 48 -> {
         if (totalPop > 60 && policeCount == 0) {
           sendMessage(MicropolisMessage.NEED_POLICE);
         }
-        break;
-      case 51:
+      }
+      case 51 -> {
         if (cityTax > 12) {
           sendMessage(MicropolisMessage.HIGH_TAXES);
         }
-        break;
-      case 54:
+      }
+      case 54 -> {
         if (roadEffect < 20 && roadTotal > 30) {
           sendMessage(MicropolisMessage.ROADS_NEED_FUNDING);
         }
-        break;
-      case 57:
+      }
+      case 57 -> {
         if (fireEffect < 700 && totalPop > 20) {
           sendMessage(MicropolisMessage.FIRE_NEED_FUNDING);
         }
-        break;
-      case 60:
+      }
+      case 60 -> {
         if (policeEffect < 700 && totalPop > 20) {
           sendMessage(MicropolisMessage.POLICE_NEED_FUNDING);
         }
-        break;
-      case 63:
+      }
+      case 63 -> {
         if (trafficAverage > 60) {
           sendMessage(MicropolisMessage.HIGH_TRAFFIC);
         }
-        break;
-      default:
+      }
+      default -> {
         // nothing
+      }
     }
   }
 

@@ -74,44 +74,21 @@ class MapScanner extends TileBehavior {
   @Override
   protected void apply() {
     switch (behavior) {
-      case RESIDENTIAL:
-        doResidential();
-        return;
-      case HOSPITAL_CHURCH:
-        doHospitalChurch();
-        return;
-      case COMMERCIAL:
-        doCommercial();
-        return;
-      case INDUSTRIAL:
-        doIndustrial();
-        return;
-      case COAL:
-        doCoalPower();
-        return;
-      case NUCLEAR:
-        doNuclearPower();
-        return;
-      case FIRESTATION:
-        doFireStation();
-        return;
-      case POLICESTATION:
-        doPoliceStation();
-        return;
-      case STADIUM_EMPTY:
-        doStadiumEmpty();
-        return;
-      case STADIUM_FULL:
-        doStadiumFull();
-        return;
-      case AIRPORT:
-        doAirport();
-        return;
-      case SEAPORT:
-        doSeaport();
-        return;
-      default:
+      case RESIDENTIAL -> doResidential();
+      case HOSPITAL_CHURCH -> doHospitalChurch();
+      case COMMERCIAL -> doCommercial();
+      case INDUSTRIAL -> doIndustrial();
+      case COAL -> doCoalPower();
+      case NUCLEAR -> doNuclearPower();
+      case FIRESTATION -> doFireStation();
+      case POLICESTATION -> doPoliceStation();
+      case STADIUM_EMPTY -> doStadiumEmpty();
+      case STADIUM_FULL -> doStadiumFull();
+      case AIRPORT -> doAirport();
+      case SEAPORT -> doSeaport();
+      default -> {
         assert false;
+      }
     }
   }
 

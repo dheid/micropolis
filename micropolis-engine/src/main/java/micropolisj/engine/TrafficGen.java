@@ -17,7 +17,8 @@ import static micropolisj.engine.TileConstants.PORT;
 import static micropolisj.engine.TileConstants.POWERBASE;
 import static micropolisj.engine.TileConstants.ROADBASE;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
@@ -30,7 +31,7 @@ public class TrafficGen {
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
   private final Micropolis city;
-  private final Stack<CityLocation> positions = new Stack<>();
+  private final Deque<CityLocation> positions = new ArrayDeque<>();
   @Setter private int mapX;
   @Setter private int mapY;
   private int lastdir;
@@ -154,20 +155,19 @@ public class TrafficGen {
   private boolean driveDone(ZoneType sourceZone) {
     int low, high;
     switch (sourceZone) {
-      case RESIDENTIAL:
+      case RESIDENTIAL -> {
         low = COMBASE;
         high = NUCLEAR;
-        break;
-      case COMMERCIAL:
+      }
+      case COMMERCIAL -> {
         low = LHTHR;
         high = PORT;
-        break;
-      case INDUSTRIAL:
+      }
+      case INDUSTRIAL -> {
         low = LHTHR;
         high = COMBASE;
-        break;
-      default:
-        throw new IllegalStateException("unreachable");
+      }
+      default -> throw new IllegalStateException("unreachable");
     }
 
     if (mapY > 0) {

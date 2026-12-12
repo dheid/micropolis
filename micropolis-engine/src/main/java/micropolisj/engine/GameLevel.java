@@ -21,15 +21,11 @@ public class GameLevel {
   }
 
   public static int getStartingFunds(int lev) {
-    switch (lev) {
-      case 0:
-        return 20_000;
-      case 1:
-        return 10_000;
-      case 2:
-        return 5000;
-      default:
-        throw new IllegalArgumentException("unexpected game level: " + lev);
-    }
+    return switch (lev) {
+      case 0 -> 20_000;
+      case 1 -> 10_000;
+      case 2 -> 5000;
+      default -> throw new IllegalArgumentException("unexpected game level: " + lev);
+    };
   }
 }

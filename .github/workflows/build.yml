@@ -63,7 +63,13 @@ jobs:
         # Formatting and the coverage gate (jacoco.minimum.* in pom.xml) only need to run once.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify
+        # javac fails on its own warnings; this also fails on those of Maven plugins and the JVM.
+        run: |
+          ./mvnw -B -ntp verify 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/build.log"; then
+            echo "::error::The build printed warnings, see the lines above."
+            exit 1
+          fi
       - name: Build and test
         # PMD and SpotBugs analyze the same code on every system, so they only run on Linux.
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'

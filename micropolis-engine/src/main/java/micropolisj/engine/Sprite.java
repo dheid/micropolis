@@ -145,22 +145,13 @@ public abstract class Sprite {
     int ypos = y / 16;
 
     switch (kind) {
-      case AIR:
-        city.sendMessageAt(MicropolisMessage.PLANECRASH_REPORT, xpos, ypos);
-        break;
-      case SHI:
-        city.sendMessageAt(MicropolisMessage.SHIPWRECK_REPORT, xpos, ypos);
-        break;
-      case TRA:
-      case BUS:
-        city.sendMessageAt(MicropolisMessage.TRAIN_CRASH_REPORT, xpos, ypos);
-        break;
-      case COP:
-        city.sendMessageAt(MicropolisMessage.COPTER_CRASH_REPORT, xpos, ypos);
-        break;
-      default:
+      case AIR -> city.sendMessageAt(MicropolisMessage.PLANECRASH_REPORT, xpos, ypos);
+      case SHI -> city.sendMessageAt(MicropolisMessage.SHIPWRECK_REPORT, xpos, ypos);
+      case TRA, BUS -> city.sendMessageAt(MicropolisMessage.TRAIN_CRASH_REPORT, xpos, ypos);
+      case COP -> city.sendMessageAt(MicropolisMessage.COPTER_CRASH_REPORT, xpos, ypos);
+      default -> {
         // the other kinds crash without a message
-        break;
+      }
     }
 
     city.makeSound(xpos, ypos, Sound.EXPLOSION_HIGH);

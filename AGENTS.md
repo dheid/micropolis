@@ -104,6 +104,10 @@ Notes:
   packages (JSpecify); new packages should be `@NullMarked`; `micropolisj.engine` and `micropolisj.gui` are, tests of
   these packages included.
   Never add entries to a baseline; remove them when fixing.
+- Warnings break the build, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
+  Maven plugin and JVM warnings in the Linux CI job, which searches its log (Maven 3 has no option for that). Fix the
+  cause; silence a warning only if a library causes it, with a comment.
+- Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 - Every plugin needs an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
 - Formatting must not be mixed with logic changes in unrelated files. If the formatter touches
   files you did not intend to change, revert those hunks (or commit them separately as
@@ -117,7 +121,7 @@ Notes:
 
 A change is done only when **all** of the following hold:
 
-1. `./mvnw -B clean verify` passes locally with zero test failures and zero new compiler warnings, and was run
+1. `./mvnw -B clean verify` passes locally with zero test failures and zero warnings, and was run
    **before every commit** (section 10, step 7).
 2. The change was developed **test-driven** (section 5.4): new or changed behavior is covered by
    tests that were written first, were seen failing for the right reason, and now pass.

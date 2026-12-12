@@ -27,8 +27,8 @@ class FakePreferenceStore implements PreferenceStore {
     if (value == null) {
       return defaultValue;
     }
-    if (value instanceof Boolean) {
-      return (Boolean) value;
+    if (value instanceof Boolean b) {
+      return b;
     }
     return Boolean.parseBoolean(String.valueOf(value));
   }
@@ -44,8 +44,8 @@ class FakePreferenceStore implements PreferenceStore {
     if (value == null) {
       return defaultValue;
     }
-    if (value instanceof Number) {
-      return ((Number) value).intValue();
+    if (value instanceof Number number) {
+      return number.intValue();
     }
     return Integer.parseInt(String.valueOf(value));
   }

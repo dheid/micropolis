@@ -19,9 +19,10 @@ class ReleaseProbeTest {
   void detectsARetainedObject() {
     Object retained = new Object();
 
-    boolean released = new ReleaseProbe(retained).isReleased(Duration.ofMillis(200));
-    Reference.reachabilityFence(retained);
-
-    assertThat(released).isFalse();
+    try {
+      assertThat(new ReleaseProbe(retained).isReleased(Duration.ofMillis(200))).isFalse();
+    } finally {
+      Reference.reachabilityFence(retained);
+    }
   }
 }

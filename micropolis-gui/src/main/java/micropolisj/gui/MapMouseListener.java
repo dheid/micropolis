@@ -46,7 +46,7 @@ final class MapMouseListener extends MouseAdapter {
 
   @Override
   public void mouseExited(MouseEvent event) {
-    errors.guard(() -> map.setToolCursor(null));
+    errors.guard(map::clearToolCursor);
   }
 
   @Override

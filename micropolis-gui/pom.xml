@@ -12,6 +12,7 @@
   <description>Swing front end of the game</description>
 
   <properties>
+    <spotbugs.skip>false</spotbugs.skip>
     <!-- the engine has its own, higher gate -->
     <jacoco.minimum.line.coverage>0.83</jacoco.minimum.line.coverage>
   </properties>

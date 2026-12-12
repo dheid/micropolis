@@ -147,7 +147,9 @@ public final class MapGenerator {
   }
 
   private int erand() {
-    return Math.min(random.nextInt(19), random.nextInt(19));
+    int first = random.nextInt(19);
+    int second = random.nextInt(19);
+    return Math.min(first, second);
   }
 
   private void makeNakedIsland() {
@@ -412,7 +414,7 @@ public final class MapGenerator {
           if (temp != 0) {
             if (temp != WOODS) {
               if ((mapX + mapY & 1) != 0) {
-                temp -= 8;
+                temp = (char) (temp - 8);
               }
             }
           }

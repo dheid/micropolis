@@ -264,11 +264,12 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     setToolCursor(tp);
   }
 
-  public void setToolCursor(@Nullable ToolCursor newCursor) {
-    if (toolCursor == newCursor) {
-      return;
-    }
-    if (toolCursor != null && toolCursor.equals(newCursor)) {
+  public void clearToolCursor() {
+    setToolCursor((ToolCursor) null);
+  }
+
+  private void setToolCursor(@Nullable ToolCursor newCursor) {
+    if (Objects.equals(toolCursor, newCursor)) {
       return;
     }
 

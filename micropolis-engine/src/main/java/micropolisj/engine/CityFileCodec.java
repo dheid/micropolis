@@ -17,6 +17,7 @@ import static micropolisj.engine.TileConstants.isZoneCenter;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Arrays;
 
 /** The binary layout of city files, documented in docs/SAVE_FORMAT.md. */
 final class CityFileCodec {
@@ -143,7 +144,7 @@ final class CityFileCodec {
     out.writeShort(city.autoGo() ? 1 : 0); // [54]
     out.writeShort(1); // userSoundOn
     out.writeShort(city.cityTax());
-    out.writeShort(city.simSpeed().ordinal());
+    out.writeShort(Arrays.asList(Speed.values()).indexOf(city.simSpeed()));
     out.writeInt((int) (city.policePercent() * PERCENT_SCALE)); // [58]
     out.writeInt((int) (city.firePercent() * PERCENT_SCALE));
     out.writeInt((int) (city.roadPercent() * PERCENT_SCALE));

@@ -62,7 +62,7 @@ public final class TrainSprite extends Sprite {
         }
 
         int c = getChar(getX() + C_X[d2], getY() + C_Y[d2]);
-        if (c >= RAILBASE && c <= LASTRAIL
+        if ((c >= RAILBASE && c <= LASTRAIL)
             || // track?
             c == RAILVPOWERH
             || c == RAILHPOWERV) {

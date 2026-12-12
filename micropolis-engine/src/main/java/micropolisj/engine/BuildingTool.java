@@ -33,37 +33,16 @@ public class BuildingTool extends ToolStroke {
   @Override
   void apply1(ToolEffectIfc eff) {
     switch (getTool()) {
-      case FIRE:
-        applyZone(eff, FIRESTATION);
-        return;
-
-      case POLICE:
-        applyZone(eff, POLICESTATION);
-        return;
-
-      case POWERPLANT:
-        applyZone(eff, POWERPLANT);
-        return;
-
-      case STADIUM:
-        applyZone(eff, STADIUM);
-        return;
-
-      case SEAPORT:
-        applyZone(eff, PORT);
-        return;
-
-      case NUCLEAR:
-        applyZone(eff, NUCLEAR);
-        return;
-
-      case AIRPORT:
-        applyZone(eff, AIRPORT);
-        return;
-
-      default:
-        // not expected
-        throw new IllegalStateException("unexpected tool: " + getTool());
+      case FIRE -> applyZone(eff, FIRESTATION);
+      case POLICE -> applyZone(eff, POLICESTATION);
+      case POWERPLANT -> applyZone(eff, POWERPLANT);
+      case STADIUM -> applyZone(eff, STADIUM);
+      case SEAPORT -> applyZone(eff, PORT);
+      case NUCLEAR -> applyZone(eff, NUCLEAR);
+      case AIRPORT -> applyZone(eff, AIRPORT);
+      default ->
+          // not expected
+          throw new IllegalStateException("unexpected tool: " + getTool());
     }
   }
 }

@@ -44,26 +44,12 @@ public enum MicropolisTool {
   @Getter private final int cost;
 
   public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-    switch (this) {
-      case BULLDOZER:
-        return new Bulldozer(engine, xpos, ypos);
-
-      case WIRE:
-      case ROADS:
-      case RAIL:
-        return new RoadLikeTool(engine, this, xpos, ypos);
-
-      case FIRE:
-      case POLICE:
-      case STADIUM:
-      case SEAPORT:
-      case POWERPLANT:
-      case NUCLEAR:
-      case AIRPORT:
-        return new BuildingTool(engine, this, xpos, ypos);
-
-      default:
-        return new ToolStroke(engine, this, xpos, ypos);
-    }
+    return switch (this) {
+      case BULLDOZER -> new Bulldozer(engine, xpos, ypos);
+      case WIRE, ROADS, RAIL -> new RoadLikeTool(engine, this, xpos, ypos);
+      case FIRE, POLICE, STADIUM, SEAPORT, POWERPLANT, NUCLEAR, AIRPORT ->
+          new BuildingTool(engine, this, xpos, ypos);
+      default -> new ToolStroke(engine, this, xpos, ypos);
+    };
   }
 }

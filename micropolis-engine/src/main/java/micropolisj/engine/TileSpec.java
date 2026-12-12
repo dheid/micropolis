@@ -108,7 +108,7 @@ public class TileSpec {
       return;
     }
 
-    String[] p2 = tmp.split("x");
+    String[] p2 = tmp.split("x", -1);
     int width = Integer.parseInt(p2[0]);
     int height = Integer.parseInt(p2[1]);
 
@@ -203,6 +203,7 @@ public class TileSpec {
     zone = getBooleanAttribute("zone");
   }
 
+  @Override
   public String toString() {
     return "{tile:" + name + "}";
   }
@@ -229,7 +230,7 @@ public class TileSpec {
   }
 
   private void handleBuildingPart(String text) {
-    String[] parts = text.split(",");
+    String[] parts = text.split(",", -1);
     if (parts.length != 3) {
       throw new IllegalArgumentException("Invalid building-part specification");
     }
