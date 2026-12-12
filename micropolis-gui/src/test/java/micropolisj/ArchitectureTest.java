@@ -6,7 +6,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
-import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
@@ -99,9 +98,18 @@ class ArchitectureTest {
           .should(ACCESS_STANDARD_STREAMS)
           .because("output on standard streams gets lost in a desktop game");
 
-  /** One logging API keeps log configuration and output in one place. */
+  /**
+   * One logging API keeps log configuration and output in one place. The playtest session listens
+   * to the warnings of the game, which System.Logger does not offer.
+   */
   private static final ArchRule NO_JAVA_UTIL_LOGGING =
-      NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING.because("the game logs through System.Logger");
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName("micropolisj.playtest.LogWatch")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("java.util.logging..")
+          .because("the game logs through System.Logger");
 
   /** Stack traces belong into the log or the error dialog, never onto the console. */
   private static final ArchRule NO_STACK_TRACES_ON_THE_CONSOLE =

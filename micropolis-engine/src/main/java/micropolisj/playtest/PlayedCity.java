@@ -23,6 +23,18 @@ final class PlayedCity {
     return city;
   }
 
+  /** Looks at the city, if there is one. */
+  void inspect(Inspector inspector) {
+    if (city != null) {
+      inspector.inspect(city);
+    }
+  }
+
+  /** The simulation time of the city, 0 without one. */
+  int week() {
+    return city == null ? 0 : city.getCityTime();
+  }
+
   /** Makes the given city the one being played and returns its short status. */
   ActionOutcome play(Micropolis next) {
     events.drain();

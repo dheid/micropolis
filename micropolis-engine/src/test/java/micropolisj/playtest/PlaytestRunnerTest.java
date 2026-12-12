@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // one test per behavior; the commands read best written out
 @SuppressWarnings({"PMD.TooManyMethods"})
@@ -18,11 +20,18 @@ class PlaytestRunnerTest {
   private static final String ONE_COMMAND = BUDGET + "\n";
   private static final String GAME_CLASS = "micropolisj.engine.Micropolis";
 
+  private static final Observation NEGATIVE_FUNDS =
+      Observation.ofCity(Check.FUNDS, "NEGATIVE", "funds -1");
+
   private final FakeGame game = new FakeGame();
   private final StringWriter answers = new StringWriter();
 
   private int run(int maxCommands, String commands) throws IOException {
-    return new PlaytestRunner<>(game, maxCommands, ReportFolder.open(null))
+    return run(ReportFolder.open(null), maxCommands, commands);
+  }
+
+  private int run(ReportFolder report, int maxCommands, String commands) throws IOException {
+    return new PlaytestRunner<>(game, maxCommands, report)
         .run(new BufferedReader(new StringReader(commands)), new PrintWriter(answers));
   }
 
@@ -44,9 +53,9 @@ class PlaytestRunnerTest {
 
     assertThat(answers.toString().lines())
         .containsExactly(
-            "{\"protocol\":1,\"result\":{\"command\":\"BudgetCommand\"}}",
+            "{\"protocol\":2,\"result\":{\"command\":\"BudgetCommand\"}}",
             "{\"error\":{\"title\":\"Command rejected\",\"detail\":\"no such command\"}}",
-            "{\"protocol\":1,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":1,"
+            "{\"protocol\":2,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":1,"
                 + "\"steps\":0,\"findings\":[],\"status\":{\"command\":\"summary\"}}");
   }
 
@@ -100,7 +109,68 @@ class PlaytestRunnerTest {
     run(10, ONE_COMMAND);
 
     assertThat(answers.toString())
-        .contains("\"findings\":[\"crash java.lang.IllegalStateException: boom\"]");
+        .contains(
+            "\"check\":\"EXCEPTION\",\"kind\":\"IllegalStateException\",\"severity\":\"CRASH\"");
+  }
+
+  @Test
+  void theSameCrashOfAnotherRunHasTheSameFingerprint() throws IOException {
+    game.setFailure(thrownBy(GAME_CLASS));
+    run(10, ONE_COMMAND);
+    String first = game.findings().all().getFirst().fingerprint();
+    FakeGame other = new FakeGame();
+    other.setFailure(thrownBy(GAME_CLASS));
+
+    new PlaytestRunner<>(other, 10, ReportFolder.open(null))
+        .run(
+            new BufferedReader(new StringReader(BUDGET + "\n" + BUDGET)), new PrintWriter(answers));
+
+    assertThat(other.findings().all().getFirst().fingerprint()).isEqualTo(first);
+  }
+
+  @Test
+  void keepsTheStackTraceOfACrashInAFile(@TempDir Path folder) throws IOException {
+    game.setFailure(thrownBy(GAME_CLASS));
+
+    run(ReportFolder.open(folder), 10, ONE_COMMAND);
+
+    assertThat(folder.resolve("crash.txt")).content().contains("IllegalStateException", "X.java:1");
+  }
+
+  @Test
+  void writesAllFindingsIntoTheReportFolder(@TempDir Path folder) throws IOException {
+    game.setObservation(NEGATIVE_FUNDS);
+
+    run(ReportFolder.open(folder), 10, ONE_COMMAND + ONE_COMMAND);
+
+    assertThat(folder.resolve("findings.json"))
+        .content()
+        .contains("\"id\":\"F1\"", "\"week\":3", "\"count\":2", "\"fingerprint\":");
+  }
+
+  @Test
+  void namesANewFindingInTheNextAnswerOnly() throws IOException {
+    game.setObservation(NEGATIVE_FUNDS);
+
+    run(10, ONE_COMMAND + ONE_COMMAND);
+
+    assertThat(answers.toString().lines().limit(2))
+        .extracting(line -> line.contains("\"findings\":["))
+        .containsExactly(true, false);
+  }
+
+  @Test
+  void aBrokenInvariantIsAFinding() throws IOException {
+    game.setObservation(NEGATIVE_FUNDS);
+
+    assertThat(run(10, ONE_COMMAND)).isEqualTo(1);
+  }
+
+  @Test
+  void anAnomalyAloneIsNoFailure() throws IOException {
+    game.setObservation(Observation.ofCity(Check.SLOW_STEP, "SLOW_STEP", "900 ms"));
+
+    assertThat(run(10, ONE_COMMAND)).isZero();
   }
 
   @Test

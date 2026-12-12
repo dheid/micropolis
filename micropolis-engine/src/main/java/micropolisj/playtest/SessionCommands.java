@@ -19,9 +19,11 @@ final class SessionCommands {
 
   private final PlayedCity played;
   private final int maxSteps;
+  private final Inspector inspector;
   private int remainingSteps;
 
-  SessionCommands(PlayedCity played, int maxSteps) {
+  SessionCommands(PlayedCity played, int maxSteps, Inspector inspector) {
+    this.inspector = inspector;
     this.played = played;
     this.maxSteps = maxSteps;
     this.remainingSteps = maxSteps;
@@ -68,9 +70,10 @@ final class SessionCommands {
     Range.require(wanted, 1, Integer.MAX_VALUE);
     played.getEvents().drain();
     Advance advance =
-        new CityClock(running, played.getEvents())
+        new CityClock(running, played.getEvents(), inspector)
             .advance(Math.min(wanted, remainingSteps), stops == null ? DEFAULT_STOPS : stops);
     remainingSteps -= advance.steps();
+    inspector.inspectSaveAndLoad(running);
     String stop =
         CityClock.DONE.equals(advance.stop()) && advance.steps() < wanted
             ? "STEP_LIMIT"

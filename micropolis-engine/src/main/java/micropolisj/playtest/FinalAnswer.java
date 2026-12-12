@@ -10,6 +10,6 @@ record FinalAnswer<S extends Record>(
     int commands,
     int rejected,
     int steps,
-    List<String> findings,
+    List<Finding> findings,
     @Nullable String report,
     @Nullable S status) {}

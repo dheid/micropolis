@@ -20,18 +20,23 @@ final class Playtest {
   private Playtest() {}
 
   public static void main(String[] args) {
+    // failed assertions of the game are findings; this has to happen before its classes load
+    ClassLoader.getSystemClassLoader().setPackageAssertionStatus("micropolisj.engine", true);
     System.exit(run(args, System.in, System.out));
   }
 
   static int run(String[] args, InputStream in, PrintStream out) {
     try {
       PlaytestOptions options = PlaytestOptions.parse(args);
-      PlaytestRunner runner =
+      Findings findings = new Findings();
+      PlaytestSession session =
+          new PlaytestSession(options.getMaxSteps(), findings, System::nanoTime);
+      PlaytestRunner<StatusReport> runner =
           new PlaytestRunner<>(
-              new PlaytestSession(options.getMaxSteps()),
-              options.getMaxCommands(),
-              ReportFolder.open(options.getReport()));
-      try (BufferedReader commands = commands(options, in)) {
+              session, options.getMaxCommands(), ReportFolder.open(options.getReport()));
+      LogWatch warnings = new LogWatch(findings, session::week);
+      try (warnings;
+          BufferedReader commands = commands(options, in)) {
         return runner.run(commands, new PrintWriter(out, false, UTF_8));
       }
     } catch (CommandException | IOException e) {

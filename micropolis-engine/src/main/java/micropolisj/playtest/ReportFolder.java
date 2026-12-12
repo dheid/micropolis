@@ -1,5 +1,6 @@
 package micropolisj.playtest;
 
+import com.google.common.base.Throwables;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,6 +19,8 @@ final class ReportFolder {
 
   private static final String COMMANDS_FILE = "commands.jsonl";
   private static final String RESULT_FILE = "result.json";
+  private static final String FINDINGS_FILE = "findings.json";
+  private static final String TRACE_FILE = "crash.txt";
 
   private final @Nullable Path folder;
 
@@ -41,6 +44,22 @@ final class ReportFolder {
           StandardCharsets.UTF_8,
           StandardOpenOption.APPEND);
     }
+  }
+
+  /** Replaces the list of all findings, so that it is there even if the session dies. */
+  void findings(String json) throws IOException {
+    if (folder != null) {
+      Files.writeString(folder.resolve(FINDINGS_FILE), json + "\n");
+    }
+  }
+
+  /** Keeps the stack trace of a crash and returns the name of its file, null without a folder. */
+  @Nullable String trace(Throwable failure) throws IOException {
+    if (folder == null) {
+      return null;
+    }
+    Files.writeString(folder.resolve(TRACE_FILE), Throwables.getStackTraceAsString(failure));
+    return TRACE_FILE;
   }
 
   void result(String json) throws IOException {

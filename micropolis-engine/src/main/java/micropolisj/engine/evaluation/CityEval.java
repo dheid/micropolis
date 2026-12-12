@@ -27,6 +27,9 @@ public final class CityEval {
   /** Score for various problems. */
   private final Map<CityProblem, Integer> problemTable = new EnumMap<>(CityProblem.class);
 
+  /** The score of a city that has not been judged yet. */
+  private static final int NEUTRAL_SCORE = 500;
+
   /** Percentage of population "approving" the mayor. Derived from cityScore. */
   @Getter private int cityYes;
 
@@ -37,7 +40,7 @@ public final class CityEval {
   @Getter private int cityAssValue;
 
   /** Player's score, 0-1000. */
-  @Getter @Setter private int cityScore;
+  @Getter @Setter private int cityScore = NEUTRAL_SCORE;
 
   /** Change in cityScore since last evaluation. */
   @Getter private int deltaCityScore;
@@ -88,7 +91,7 @@ public final class CityEval {
     cityNo = 0;
     cityAssValue = 0;
     cityClass = 0;
-    cityScore = 500;
+    cityScore = NEUTRAL_SCORE;
     deltaCityScore = 0;
     problemVotes.clear();
     problemOrder = NO_CITY_PROBLEMS;

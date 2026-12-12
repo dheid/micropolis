@@ -40,6 +40,19 @@ class SaveLoadTest {
   }
 
   @Test
+  void aNewlyFoundedCityLoadsAsItWasSaved(@TempDir Path folder) throws IOException {
+    Micropolis founded = new Micropolis(new Random(1));
+    Path file = folder.resolve("new.cty");
+    founded.save(file.toFile());
+    Micropolis loaded = new Micropolis(new Random(1));
+
+    loaded.load(file.toFile());
+
+    assertThat(loaded.getEvaluation().getCityScore())
+        .isEqualTo(founded.getEvaluation().getCityScore());
+  }
+
+  @Test
   void loadedCityKeepsSimulating() throws IOException {
     Micropolis original = TestTown.town(5);
     TestTown.tick(original, 1000);
