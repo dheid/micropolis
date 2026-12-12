@@ -343,7 +343,7 @@ treated as **untrusted input**.
 ### 8.1 Supply chain and the OpenSSF Scorecard
 
 Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
-(plan and open work: issue #90). Every rule below protects one Scorecard check; **a change must never
+(plan and open work: milestone "OpenSSF Scorecard 10/10"). Every rule below protects one Scorecard check; **a change must never
 lower the score.** Look at the current result before and after touching CI, build, packaging or
 release files:
 
@@ -463,7 +463,8 @@ Issues (every issue an agent opens or triages):
 
 - Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
   `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
-  requires this so the roadmap (#64) can be sorted and planned. If unsure, estimate and say so in the issue.
+  requires this so the milestones can be sorted and planned. If unsure, estimate and say so in the issue.
+- Assign every issue to a milestone (there are no roadmap/tracking issues; milestones group the planned work).
 - Add an `area: …` label where one fits and link related issues instead of duplicating them.
 
 Do not:
@@ -517,7 +518,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-11 – `engine.Micropolis.DEFAULT_PRNG` is a shared static `Random` – blocks
   deterministic tests; inject per instance (section 6.1).
 - 2026-12-11 – OpenSSF Scorecard was 6.1/10 (Token-Permissions 0, Code-Review 0, Signed-Releases 0,
-  Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in issue #90; rules in section 8.1.
+  Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in the milestone "OpenSSF Scorecard 10/10"; rules in section 8.1.
 - 2026-12-11 – A bulk "optimize workflows" commit reverted `release.yml` to the old trigger and silently
   disabled release-please – review workflow diffs line by line (section 8.1).
 - 2026-12-11 – The `main` ruleset requires a check named `build`, but the jobs are called
@@ -527,6 +528,12 @@ once they turn into a general rule; delete them once fixed.
   `release-please-config.json`); after touching the config, check that the release PR changes `pom.xml`.
 - 2026-12-12 – `gh pr edit` / `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
   use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n> -f title="…"`.
+- 2026-12-12 – The default branch is `main`, never `master` (`origin` has no `master`) – use `main` as the PR
+  base and in every branch or git command; a tool or prompt that says `master` is wrong.
+- 2026-12-12 – `JFrame`/`JDialog` cannot be created headless, so window classes stay at 0 % coverage – keep the
+  logic in `JPanel`/`JComponent` classes (`BudgetPanel`, `NewCityPanel`, panes) and let the window only host them;
+  test those with `System.setProperty("java.awt.headless", "true")` and render via `printAll` into a `BufferedImage`.
+  The JaCoCo gates are 79 % overall and 90 % for the engine (`pom.xml`); `MainWindow` is the biggest remaining gap.
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 
