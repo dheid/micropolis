@@ -12,15 +12,9 @@ import javax.swing.AbstractButton;
 import javax.swing.JRadioButton;
 import micropolisj.engine.GameLevel;
 import micropolisj.engine.Micropolis;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class NewCityPanelTest {
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private static <T extends Component> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
