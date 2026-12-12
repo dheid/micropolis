@@ -1,8 +1,24 @@
 package micropolisj.engine;
 
+import static micropolisj.engine.TileConstants.COMBASE;
+import static micropolisj.engine.TileConstants.LHTHR;
+import static micropolisj.engine.TileConstants.NUCLEAR;
+import static micropolisj.engine.TileConstants.PORT;
+
+import lombok.RequiredArgsConstructor;
+
 /** The three main types of zones found in Micropolis. */
+@RequiredArgsConstructor
 public enum ZoneType {
-  RESIDENTIAL,
-  COMMERCIAL,
-  INDUSTRIAL
+  RESIDENTIAL(COMBASE, NUCLEAR),
+  COMMERCIAL(LHTHR, PORT),
+  INDUSTRIAL(LHTHR, COMBASE);
+
+  private final int firstDestinationTile;
+  private final int lastDestinationTile;
+
+  /** Whether traffic that starts in a zone of this type has arrived when it reaches the tile. */
+  boolean isDestination(int tile) {
+    return tile >= firstDestinationTile && tile <= lastDestinationTile;
+  }
 }

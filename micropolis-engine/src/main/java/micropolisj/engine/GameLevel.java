@@ -25,7 +25,20 @@ public class GameLevel {
       case 0 -> 20_000;
       case 1 -> 10_000;
       case 2 -> 5000;
-      default -> throw new IllegalArgumentException("unexpected game level: " + lev);
+      default -> throw unexpected(lev);
     };
+  }
+
+  static double getIndustryGrowthFactor(int lev) {
+    return switch (lev) {
+      case 0 -> 1.2;
+      case 1 -> 1.1;
+      case 2 -> 0.98;
+      default -> throw unexpected(lev);
+    };
+  }
+
+  private static IllegalArgumentException unexpected(int lev) {
+    return new IllegalArgumentException("unexpected game level: " + lev);
   }
 }

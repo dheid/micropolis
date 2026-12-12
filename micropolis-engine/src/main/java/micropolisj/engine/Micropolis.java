@@ -580,53 +580,11 @@ public final class Micropolis {
     int band = getWidth() / 8;
 
     switch (mod16) {
-      case 0 -> {
-        scycle = (scycle + 1) % 1024;
-        cityTime++;
-        if (scycle % 2 == 0) {
-          setValves();
-        }
-        clearCensus();
-      }
-      case 1 -> mapScan(0, band);
-      case 2 -> mapScan(band, 2 * band);
-      case 3 -> mapScan(2 * band, 3 * band);
-      case 4 -> mapScan(3 * band, 4 * band);
-      case 5 -> mapScan(4 * band, 5 * band);
-      case 6 -> mapScan(5 * band, 6 * band);
-      case 7 -> mapScan(6 * band, 7 * band);
-      case 8 -> mapScan(7 * band, getWidth());
-      case 9 -> {
-        if (cityTime % CENSUSRATE == 0) {
-          takeCensus();
-
-          if (cityTime % (CENSUSRATE * 12) == 0) {
-            takeCensus2();
-          }
-
-          fireCensusChanged();
-        }
-
-        collectTaxPartial();
-
-        if (cityTime % TAXFREQ == 0) {
-          collectTax();
-          evaluation.cityEvaluation();
-        }
-      }
-      case 10 -> {
-        if (scycle % 5 == 0) { // every ~10 weeks
-          decROGMem();
-        }
-        decTrafficMem();
-        fireMapOverlayDataChanged(); // TDMAP
-        fireMapOverlayDataChanged(); // RDMAP
-        fireMapOverlayDataChanged(); // ALMAP
-        fireMapOverlayDataChanged(); // REMAP
-        fireMapOverlayDataChanged(); // COMAP
-        fireMapOverlayDataChanged(); // INMAP
-        doMessages();
-      }
+      case 0 -> beginCycle();
+      case 1, 2, 3, 4, 5, 6, 7 -> mapScan((mod16 - 1) * band, mod16 * band);
+      case 8 -> mapScan(7 * band, getWidth()); // the last band takes the remainder
+      case 9 -> collectStatistics();
+      case 10 -> decayAndReport();
       case 11 -> {
         powerScan();
         fireMapOverlayDataChanged();
@@ -640,6 +598,48 @@ public final class Micropolis {
       }
       default -> throw new IllegalStateException("unreachable");
     }
+  }
+
+  private void beginCycle() {
+    scycle = (scycle + 1) % 1024;
+    cityTime++;
+    if (scycle % 2 == 0) {
+      setValves();
+    }
+    clearCensus();
+  }
+
+  private void collectStatistics() {
+    if (cityTime % CENSUSRATE == 0) {
+      takeCensus();
+
+      if (cityTime % (CENSUSRATE * 12) == 0) {
+        takeCensus2();
+      }
+
+      fireCensusChanged();
+    }
+
+    collectTaxPartial();
+
+    if (cityTime % TAXFREQ == 0) {
+      collectTax();
+      evaluation.cityEvaluation();
+    }
+  }
+
+  private void decayAndReport() {
+    if (scycle % 5 == 0) { // every ~10 weeks
+      decROGMem();
+    }
+    decTrafficMem();
+    fireMapOverlayDataChanged(); // TDMAP
+    fireMapOverlayDataChanged(); // RDMAP
+    fireMapOverlayDataChanged(); // ALMAP
+    fireMapOverlayDataChanged(); // REMAP
+    fireMapOverlayDataChanged(); // COMAP
+    fireMapOverlayDataChanged(); // INMAP
+    doMessages();
   }
 
   private int computePopDen(int x, int y, char tile) {
@@ -994,16 +994,7 @@ public final class Micropolis {
     double internalMarket = (normResPop + comPop + indPop) / 3.7;
     double projectedComPop = internalMarket * laborBase;
 
-    temp =
-        switch (gameLevel) {
-          case 0 -> 1.2;
-          case 1 -> 1.1;
-          case 2 -> 0.98;
-          // gameLevel is validated to 0..2; keep the neutral factor
-          default -> 1.0;
-        };
-
-    double projectedIndPop = indPop * laborBase * temp;
+    double projectedIndPop = indPop * laborBase * GameLevel.getIndustryGrowthFactor(gameLevel);
     if (projectedIndPop < 5.0) {
       projectedIndPop = 5.0;
     }
@@ -1759,110 +1750,54 @@ public final class Micropolis {
 
     int z = cityTime % 64;
     switch (z) {
-      case 1 -> {
-        if (totalZoneCount / 4 >= resZoneCount) {
-          sendMessage(MicropolisMessage.NEED_RES);
-        }
-      }
-      case 5 -> {
-        if (totalZoneCount / 8 >= comZoneCount) {
-          sendMessage(MicropolisMessage.NEED_COM);
-        }
-      }
-      case 10 -> {
-        if (totalZoneCount / 8 >= indZoneCount) {
-          sendMessage(MicropolisMessage.NEED_IND);
-        }
-      }
-      case 14 -> {
-        if (totalZoneCount > 10 && totalZoneCount * 2 > roadTotal) {
-          sendMessage(MicropolisMessage.NEED_ROADS);
-        }
-      }
-      case 18 -> {
-        if (totalZoneCount > 50 && totalZoneCount > railTotal) {
-          sendMessage(MicropolisMessage.NEED_RAILS);
-        }
-      }
-      case 22 -> {
-        if (totalZoneCount > 10 && powerCount == 0) {
-          sendMessage(MicropolisMessage.NEED_POWER);
-        }
-      }
+      case 1 -> sendIf(totalZoneCount / 4 >= resZoneCount, MicropolisMessage.NEED_RES);
+      case 5 -> sendIf(totalZoneCount / 8 >= comZoneCount, MicropolisMessage.NEED_COM);
+      case 10 -> sendIf(totalZoneCount / 8 >= indZoneCount, MicropolisMessage.NEED_IND);
+      case 14 ->
+          sendIf(
+              totalZoneCount > 10 && totalZoneCount * 2 > roadTotal, MicropolisMessage.NEED_ROADS);
+      case 18 ->
+          sendIf(totalZoneCount > 50 && totalZoneCount > railTotal, MicropolisMessage.NEED_RAILS);
+      case 22 -> sendIf(totalZoneCount > 10 && powerCount == 0, MicropolisMessage.NEED_POWER);
       case 26 -> {
         resCap = resPop > 500 && stadiumCount == 0;
-        if (resCap) {
-          sendMessage(MicropolisMessage.NEED_STADIUM);
-        }
+        sendIf(resCap, MicropolisMessage.NEED_STADIUM);
       }
       case 28 -> {
         indCap = indPop > 70 && seaportCount == 0;
-        if (indCap) {
-          sendMessage(MicropolisMessage.NEED_SEAPORT);
-        }
+        sendIf(indCap, MicropolisMessage.NEED_SEAPORT);
       }
       case 30 -> {
         comCap = comPop > 100 && airportCount == 0;
-        if (comCap) {
-          sendMessage(MicropolisMessage.NEED_AIRPORT);
-        }
+        sendIf(comCap, MicropolisMessage.NEED_AIRPORT);
       }
-      case 32 -> {
-        int tm = unpoweredZoneCount + poweredZoneCount;
-        if (tm != 0) {
-          if ((double) poweredZoneCount / tm < 0.7) {
-            sendMessage(MicropolisMessage.BLACKOUTS);
-          }
-        }
-      }
-      case 35 -> {
-        if (pollutionAverage > 60) { // FIXME, consider changing threshold to 80
-          sendMessage(MicropolisMessage.HIGH_POLLUTION);
-        }
-      }
-      case 42 -> {
-        if (crimeAverage > 100) {
-          sendMessage(MicropolisMessage.HIGH_CRIME);
-        }
-      }
-      case 45 -> {
-        if (totalPop > 60 && fireStationCount == 0) {
-          sendMessage(MicropolisMessage.NEED_FIRESTATION);
-        }
-      }
-      case 48 -> {
-        if (totalPop > 60 && policeCount == 0) {
-          sendMessage(MicropolisMessage.NEED_POLICE);
-        }
-      }
-      case 51 -> {
-        if (cityTax > 12) {
-          sendMessage(MicropolisMessage.HIGH_TAXES);
-        }
-      }
-      case 54 -> {
-        if (roadEffect < 20 && roadTotal > 30) {
-          sendMessage(MicropolisMessage.ROADS_NEED_FUNDING);
-        }
-      }
-      case 57 -> {
-        if (fireEffect < 700 && totalPop > 20) {
-          sendMessage(MicropolisMessage.FIRE_NEED_FUNDING);
-        }
-      }
-      case 60 -> {
-        if (policeEffect < 700 && totalPop > 20) {
-          sendMessage(MicropolisMessage.POLICE_NEED_FUNDING);
-        }
-      }
-      case 63 -> {
-        if (trafficAverage > 60) {
-          sendMessage(MicropolisMessage.HIGH_TRAFFIC);
-        }
-      }
+      case 32 -> sendIf(isBlackout(), MicropolisMessage.BLACKOUTS);
+      case 35 ->
+          sendIf(
+              pollutionAverage > 60,
+              MicropolisMessage.HIGH_POLLUTION); // FIXME, consider changing threshold to 80
+      case 42 -> sendIf(crimeAverage > 100, MicropolisMessage.HIGH_CRIME);
+      case 45 -> sendIf(totalPop > 60 && fireStationCount == 0, MicropolisMessage.NEED_FIRESTATION);
+      case 48 -> sendIf(totalPop > 60 && policeCount == 0, MicropolisMessage.NEED_POLICE);
+      case 51 -> sendIf(cityTax > 12, MicropolisMessage.HIGH_TAXES);
+      case 54 -> sendIf(roadEffect < 20 && roadTotal > 30, MicropolisMessage.ROADS_NEED_FUNDING);
+      case 57 -> sendIf(fireEffect < 700 && totalPop > 20, MicropolisMessage.FIRE_NEED_FUNDING);
+      case 60 -> sendIf(policeEffect < 700 && totalPop > 20, MicropolisMessage.POLICE_NEED_FUNDING);
+      case 63 -> sendIf(trafficAverage > 60, MicropolisMessage.HIGH_TRAFFIC);
       default -> {
         // nothing
       }
+    }
+  }
+
+  private boolean isBlackout() {
+    int zones = unpoweredZoneCount + poweredZoneCount;
+    return zones != 0 && (double) poweredZoneCount / zones < 0.7;
+  }
+
+  private void sendIf(boolean condition, MicropolisMessage message) {
+    if (condition) {
+      sendMessage(message);
     }
   }
 

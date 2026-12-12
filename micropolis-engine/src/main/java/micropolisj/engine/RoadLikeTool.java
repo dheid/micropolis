@@ -8,33 +8,11 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.CHANNEL;
 import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.HBRIDGE;
-import static micropolisj.engine.TileConstants.HPOWER;
-import static micropolisj.engine.TileConstants.HRAIL;
-import static micropolisj.engine.TileConstants.HRAILROAD;
-import static micropolisj.engine.TileConstants.HROADPOWER;
-import static micropolisj.engine.TileConstants.INTERSECTION;
-import static micropolisj.engine.TileConstants.LHPOWER;
-import static micropolisj.engine.TileConstants.LHRAIL;
-import static micropolisj.engine.TileConstants.LVPOWER;
-import static micropolisj.engine.TileConstants.LVRAIL;
-import static micropolisj.engine.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.TileConstants.RAILVPOWERH;
-import static micropolisj.engine.TileConstants.REDGE;
-import static micropolisj.engine.TileConstants.RIVER;
-import static micropolisj.engine.TileConstants.ROADS2;
-import static micropolisj.engine.TileConstants.VBRIDGE;
-import static micropolisj.engine.TileConstants.VPOWER;
-import static micropolisj.engine.TileConstants.VRAIL;
-import static micropolisj.engine.TileConstants.VRAILROAD;
-import static micropolisj.engine.TileConstants.VROADPOWER;
 import static micropolisj.engine.TileConstants.canAutoBulldozeRRW;
-import static micropolisj.engine.TileConstants.isConductive;
-import static micropolisj.engine.TileConstants.neutralizeRoad;
 
-class RoadLikeTool extends ToolStroke {
+/** Stroke of a tool that draws a straight line of road, rail or wire. */
+abstract class RoadLikeTool extends ToolStroke {
   RoadLikeTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
     super(city, tool, xpos, ypos);
   }
@@ -103,306 +81,42 @@ class RoadLikeTool extends ToolStroke {
   }
 
   private boolean applySingle(ToolEffectIfc eff) {
-    return switch (getTool()) {
-      case RAIL -> applyRailTool(eff);
-      case ROADS -> applyRoadTool(eff);
-      case WIRE -> applyWireTool(eff);
-      default -> throw new IllegalStateException("Unexpected tool: " + getTool());
-    };
-  }
-
-  private boolean applyRailTool(ToolEffectIfc eff) {
-    if (layRail(eff)) {
-      fixZone(eff);
-      return true;
-    } else {
+    if (!lay(eff)) {
       return false;
     }
-  }
-
-  private boolean applyRoadTool(ToolEffectIfc eff) {
-    if (layRoad(eff)) {
-      fixZone(eff);
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  private boolean applyWireTool(ToolEffectIfc eff) {
-    if (layWire(eff)) {
-      fixZone(eff);
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  private boolean layRail(ToolEffectIfc eff) {
-    final int railCost = 20;
-    final int tunnelCost = 100;
-
-    int cost = railCost;
-
-    char tile = (char) eff.getTile(0, 0);
-    tile = neutralizeRoad(tile);
-
-    switch (tile) {
-      case RIVER, REDGE, CHANNEL -> {
-        // rail on water
-        cost = tunnelCost;
-
-        // check east
-        {
-          char eTile = neutralizeRoad(eff.getTile(1, 0));
-          if (eTile == RAILHPOWERV || eTile == HRAIL || (eTile >= LHRAIL && eTile <= HRAILROAD)) {
-            eff.setTile(0, 0, HRAIL);
-            break;
-          }
-        }
-
-        // check west
-        {
-          char wTile = neutralizeRoad(eff.getTile(-1, 0));
-          if (wTile == RAILHPOWERV || wTile == HRAIL || (wTile > VRAIL && wTile < VRAILROAD)) {
-            eff.setTile(0, 0, HRAIL);
-            break;
-          }
-        }
-
-        // check south
-        {
-          char sTile = neutralizeRoad(eff.getTile(0, 1));
-          if (sTile == RAILVPOWERH || sTile == VRAILROAD || (sTile > HRAIL && sTile < HRAILROAD)) {
-            eff.setTile(0, 0, VRAIL);
-            break;
-          }
-        }
-
-        // check north
-        {
-          char nTile = neutralizeRoad(eff.getTile(0, -1));
-          if (nTile == RAILVPOWERH || nTile == VRAILROAD || (nTile > HRAIL && nTile < HRAILROAD)) {
-            eff.setTile(0, 0, VRAIL);
-            break;
-          }
-        }
-
-        // cannot do road here
-        return false;
-      }
-      case LHPOWER ->
-          // rail on power
-          eff.setTile(0, 0, RAILVPOWERH);
-      case LVPOWER ->
-          // rail on power
-          eff.setTile(0, 0, RAILHPOWERV);
-      case TileConstants.ROADS ->
-          // rail on road (case 1)
-          eff.setTile(0, 0, VRAILROAD);
-      case ROADS2 ->
-          // rail on road (case 2)
-          eff.setTile(0, 0, HRAILROAD);
-      default -> {
-        if (tile != DIRT) {
-          if (getCity().isAutoBulldoze() && canAutoBulldozeRRW(tile)) {
-            cost += 1; // autodoze cost
-          } else {
-            // cannot do rail here
-            return false;
-          }
-        }
-
-        // rail on dirt
-        eff.setTile(0, 0, LHRAIL);
-      }
-    }
-
-    eff.spend(cost);
+    fixZone(eff);
     return true;
   }
 
-  private boolean layRoad(ToolEffectIfc eff) {
-    final int roadCost = 10;
-    final int bridgeCost = 50;
+  /**
+   * Lays one piece of this tool's line at the origin of {@code eff} and charges for it.
+   *
+   * @return whether anything could be built there
+   */
+  abstract boolean lay(ToolEffectIfc eff);
 
-    int cost = roadCost;
-
-    char tile = (char) eff.getTile(0, 0);
-    switch (tile) {
-      case RIVER, REDGE, CHANNEL -> {
-        // road on water
-        // check how to build bridges, if possible.
-        cost = bridgeCost;
-
-        // check east
-        {
-          char eTile = neutralizeRoad(eff.getTile(1, 0));
-          if (eTile == VRAILROAD
-              || eTile == HBRIDGE
-              || (eTile >= TileConstants.ROADS && eTile <= HROADPOWER)) {
-            eff.setTile(0, 0, HBRIDGE);
-            break;
-          }
-        }
-
-        // check west
-        {
-          char wTile = neutralizeRoad(eff.getTile(-1, 0));
-          if (wTile == VRAILROAD
-              || wTile == HBRIDGE
-              || (wTile >= TileConstants.ROADS && wTile <= INTERSECTION)) {
-            eff.setTile(0, 0, HBRIDGE);
-            break;
-          }
-        }
-
-        // check south
-        {
-          char sTile = neutralizeRoad(eff.getTile(0, 1));
-          if (sTile == HRAILROAD
-              || sTile == VROADPOWER
-              || (sTile >= VBRIDGE && sTile <= INTERSECTION)) {
-            eff.setTile(0, 0, VBRIDGE);
-            break;
-          }
-        }
-
-        // check north
-        {
-          char nTile = neutralizeRoad(eff.getTile(0, -1));
-          if (nTile == HRAILROAD
-              || nTile == VROADPOWER
-              || (nTile >= VBRIDGE && nTile <= INTERSECTION)) {
-            eff.setTile(0, 0, VBRIDGE);
-            break;
-          }
-        }
-
-        // cannot do road here
-        return false;
-      }
-      case LHPOWER ->
-          // road on power
-          eff.setTile(0, 0, VROADPOWER);
-      case LVPOWER ->
-          // road on power #2
-          eff.setTile(0, 0, HROADPOWER);
-      case LHRAIL ->
-          // road on rail
-          eff.setTile(0, 0, HRAILROAD);
-      case LVRAIL ->
-          // road on rail #2
-          eff.setTile(0, 0, VRAILROAD);
-      default -> {
-        if (tile != DIRT) {
-          if (getCity().isAutoBulldoze() && canAutoBulldozeRRW(tile)) {
-            cost += 1; // autodoze cost
-          } else {
-            // cannot do road here
-            return false;
-          }
-        }
-
-        // road on dirt;
-        // just build a plain road, fixZone will fix it.
-        eff.setTile(0, 0, TileConstants.ROADS);
-      }
-    }
-
-    eff.spend(cost);
-    return true;
+  /** Puts {@code newTile} at the origin of {@code eff} and charges for it. */
+  static boolean build(ToolEffectIfc eff, int newTile, int cost) {
+    eff.setTile(0, 0, newTile);
+    return charge(eff, true, cost);
   }
 
-  private boolean layWire(ToolEffectIfc eff) {
-    final int wireCost = 5;
-    final int underwaterWireCost = 25;
-
-    int cost = wireCost;
-
-    char tile = (char) eff.getTile(0, 0);
-    tile = neutralizeRoad(tile);
-
-    switch (tile) {
-      case RIVER, REDGE, CHANNEL -> {
-        // wire on water
-        cost = underwaterWireCost;
-
-        // check east
-        {
-          int tmp = eff.getTile(1, 0);
-          char tmpn = neutralizeRoad(tmp);
-
-          if (isConductive(tmp) && tmpn != HROADPOWER && tmpn != RAILHPOWERV && tmpn != HPOWER) {
-            eff.setTile(0, 0, VPOWER);
-            break;
-          }
-        }
-
-        // check west
-        {
-          int tmp = eff.getTile(-1, 0);
-          char tmpn = neutralizeRoad(tmp);
-
-          if (isConductive(tmp) && tmpn != HROADPOWER && tmpn != RAILHPOWERV && tmpn != HPOWER) {
-            eff.setTile(0, 0, VPOWER);
-            break;
-          }
-        }
-
-        // check south
-        {
-          int tmp = eff.getTile(0, 1);
-          char tmpn = neutralizeRoad(tmp);
-
-          if (isConductive(tmp) && tmpn != VROADPOWER && tmpn != RAILVPOWERH && tmpn != VPOWER) {
-            eff.setTile(0, 0, HPOWER);
-            break;
-          }
-        }
-
-        // check north
-        {
-          int tmp = eff.getTile(0, -1);
-          char tmpn = neutralizeRoad(tmp);
-
-          if (isConductive(tmp) && tmpn != VROADPOWER && tmpn != RAILVPOWERH && tmpn != VPOWER) {
-            eff.setTile(0, 0, HPOWER);
-            break;
-          }
-        }
-
-        // cannot do wire here
-        return false;
-      }
-      case TileConstants.ROADS ->
-          // wire on E/W road
-          eff.setTile(0, 0, HROADPOWER);
-      case ROADS2 ->
-          // wire on N/S road
-          eff.setTile(0, 0, VROADPOWER);
-      case LHRAIL ->
-          // wire on E/W railroad tracks
-          eff.setTile(0, 0, RAILHPOWERV);
-      case LVRAIL ->
-          // wire on N/S railroad tracks
-          eff.setTile(0, 0, RAILVPOWERH);
-      default -> {
-        if (tile != DIRT) {
-          if (getCity().isAutoBulldoze() && canAutoBulldozeRRW(tile)) {
-            cost += 1; // autodoze cost
-          } else {
-            // cannot do wire here
-            return false;
-          }
-        }
-
-        // wire on dirt
-        eff.setTile(0, 0, LHPOWER);
-      }
+  /** Charges {@code cost} if something was built. */
+  static boolean charge(ToolEffectIfc eff, boolean built, int cost) {
+    if (built) {
+      eff.spend(cost);
     }
+    return built;
+  }
 
-    eff.spend(cost);
-    return true;
+  /** Builds on ground that carries nothing to cross, bulldozing it first if that is allowed. */
+  boolean buildOnGround(ToolEffectIfc eff, char tile, int newTile, int cost) {
+    if (tile == DIRT) {
+      return build(eff, newTile, cost);
+    }
+    if (getCity().isAutoBulldoze() && canAutoBulldozeRRW(tile)) {
+      return build(eff, newTile, cost + 1); // autodoze cost
+    }
+    return false;
   }
 }

@@ -8,22 +8,12 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.COMCLR;
-import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.FOUNTAIN;
-import static micropolisj.engine.TileConstants.INDCLR;
-import static micropolisj.engine.TileConstants.LOMASK;
 import static micropolisj.engine.TileConstants.RAIL_TABLE;
-import static micropolisj.engine.TileConstants.RESCLR;
 import static micropolisj.engine.TileConstants.ROAD_TABLE;
 import static micropolisj.engine.TileConstants.WIRE_TABLE;
-import static micropolisj.engine.TileConstants.WOODS2;
-import static micropolisj.engine.TileConstants.canAutoBulldozeZ;
 import static micropolisj.engine.TileConstants.isRailDynamic;
 import static micropolisj.engine.TileConstants.isRoadDynamic;
-import static micropolisj.engine.TileConstants.isRubble;
 import static micropolisj.engine.TileConstants.isWireDynamic;
-import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.railConnectsEast;
 import static micropolisj.engine.TileConstants.railConnectsNorth;
 import static micropolisj.engine.TileConstants.railConnectsSouth;
@@ -184,16 +174,12 @@ public class ToolStroke {
     }
   }
 
+  /**
+   * Applies the tool to the single spot at the origin of {@code eff}. Every tool that changes the
+   * map overrides this or {@link #applyArea}; the query tool does neither.
+   */
   void apply1(ToolEffectIfc eff) {
-    switch (tool) {
-      case PARK -> applyParkTool(eff);
-      case RESIDENTIAL -> applyZone(eff, RESCLR);
-      case COMMERCIAL -> applyZone(eff, COMCLR);
-      case INDUSTRIAL -> applyZone(eff, INDCLR);
-      default ->
-          // not expected
-          throw new IllegalStateException("unexpected tool: " + tool);
-    }
+    throw new IllegalStateException("unexpected tool: " + tool);
   }
 
   public void dragTo(int xdest, int ydest) {
@@ -233,48 +219,6 @@ public class ToolStroke {
     return new CityLocation(xpos, ypos);
   }
 
-  void applyZone(ToolEffectIfc eff, int base) {
-    assert isZoneCenter(base);
-
-    BuildingInfo bi = Tiles.require(base).getBuildingInfo();
-    if (bi == null) {
-      throw new IllegalStateException("Cannot applyZone to #" + base);
-    }
-
-    int cost = tool.getCost();
-    boolean canBuild = true;
-    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
-      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
-        int tileValue = eff.getTile(columnNum, rowNum);
-        tileValue &= LOMASK;
-
-        if (tileValue != DIRT) {
-          if (city.isAutoBulldoze() && canAutoBulldozeZ((char) tileValue)) {
-            cost++;
-          } else {
-            canBuild = false;
-          }
-        }
-      }
-    }
-    if (!canBuild) {
-      eff.toolResult(ToolResult.UH_OH);
-      return;
-    }
-
-    eff.spend(cost);
-
-    int i = 0;
-    for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
-      for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
-        eff.setTile(columnNum, rowNum, (char) bi.member(i));
-        i++;
-      }
-    }
-
-    fixBorder(eff, bi.width(), bi.height());
-  }
-
   static void fixBorder(ToolEffectIfc eff, int width, int height) {
     for (int x = 0; x < width; x++) {
       fixZone(new TranslatedToolEffect(eff, x, 0));
@@ -284,34 +228,5 @@ public class ToolStroke {
       fixZone(new TranslatedToolEffect(eff, 0, y));
       fixZone(new TranslatedToolEffect(eff, width - 1, y));
     }
-  }
-
-  private void applyParkTool(ToolEffectIfc eff) {
-    int cost = tool.getCost();
-
-    if (eff.getTile(0, 0) != DIRT) {
-      // some sort of bulldozing is necessary
-      if (!city.isAutoBulldoze()) {
-        eff.toolResult(ToolResult.UH_OH);
-        return;
-      }
-
-      // FIXME- use a canAutoBulldoze-style function here
-      if (isRubble(eff.getTile(0, 0))) {
-        // this tile can be auto-bulldozed
-        cost++;
-      } else {
-        // cannot be auto-bulldozed
-        eff.toolResult(ToolResult.UH_OH);
-        return;
-      }
-    }
-
-    int z = inPreview ? 0 : city.getRandom().nextInt(5);
-    int tile;
-    tile = z < 4 ? WOODS2 + z : FOUNTAIN;
-
-    eff.spend(cost);
-    eff.setTile(0, 0, tile);
   }
 }

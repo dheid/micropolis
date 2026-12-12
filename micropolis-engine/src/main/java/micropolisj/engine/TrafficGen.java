@@ -8,12 +8,8 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.COMBASE;
 import static micropolisj.engine.TileConstants.LASTPOWER;
 import static micropolisj.engine.TileConstants.LASTRAIL;
-import static micropolisj.engine.TileConstants.LHTHR;
-import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.PORT;
 import static micropolisj.engine.TileConstants.POWERBASE;
 import static micropolisj.engine.TileConstants.ROADBASE;
 
@@ -153,44 +149,12 @@ public class TrafficGen {
   }
 
   private boolean driveDone(ZoneType sourceZone) {
-    int low, high;
-    switch (sourceZone) {
-      case RESIDENTIAL -> {
-        low = COMBASE;
-        high = NUCLEAR;
-      }
-      case COMMERCIAL -> {
-        low = LHTHR;
-        high = PORT;
-      }
-      case INDUSTRIAL -> {
-        low = LHTHR;
-        high = COMBASE;
-      }
-      default -> throw new IllegalStateException("unreachable");
-    }
-
-    if (mapY > 0) {
-      int tile = city.getTile(mapX, mapY - 1);
-      if (tile >= low && tile <= high) {
+    for (int direction = 0; direction < 4; direction++) {
+      int x = mapX + DX[direction];
+      int y = mapY + DY[direction];
+      if (city.testBounds(x, y) && sourceZone.isDestination(city.getTile(x, y))) {
         return true;
       }
-    }
-    if (mapX + 1 < city.getWidth()) {
-      int tile = city.getTile(mapX + 1, mapY);
-      if (tile >= low && tile <= high) {
-        return true;
-      }
-    }
-    if (mapY + 1 < city.getHeight()) {
-      int tile = city.getTile(mapX, mapY + 1);
-      if (tile >= low && tile <= high) {
-        return true;
-      }
-    }
-    if (mapX > 0) {
-      int tile = city.getTile(mapX - 1, mapY);
-      return tile >= low && tile <= high;
     }
     return false;
   }
