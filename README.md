@@ -58,7 +58,8 @@ On high-resolution screens, Windows and macOS enlarge the game as the system is 
 ## ♿ Accessibility
 
 Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters, sound,
-shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. Not there yet: building with the
+shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. The game asks before it starts a
+disaster or bulldozes a large building. Not there yet: building with the
 keyboard alone, screen reader support, color-blind palettes, scaling the text alone and custom keys. Our targets are in the
 [UI and accessibility guidelines](docs/UI_GUIDELINES.md). Is something keeping you from playing?
 [Tell us](https://github.com/dheid/micropolis/issues/new/choose).

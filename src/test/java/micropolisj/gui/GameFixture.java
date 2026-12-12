@@ -15,6 +15,7 @@ class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
   String shownCaption = "";
   final List<MicropolisMessage> messages = new ArrayList<>();
   final FakePrompts prompts = new FakePrompts();
+  final FakeDestructionPrompts destruction = new FakeDestructionPrompts();
   final FakeScheduler scheduler = new FakeScheduler();
   final MutableClock clock = new MutableClock();
   final UnsavedChanges changes = new UnsavedChanges();
@@ -50,7 +51,7 @@ class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
           simulation,
           changes);
   final GameActions actions =
-      new GameActions(() -> city, changes, simulation, settings, messages::add);
+      new GameActions(() -> city, changes, simulation, settings, messages::add, destruction);
   final SettingsActions preferences =
       new SettingsActions(() -> city, settings, map, zoom, () -> {});
 

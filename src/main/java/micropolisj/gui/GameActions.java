@@ -15,17 +15,21 @@ final class GameActions {
   private final UserSettings settings;
   private final Consumer<MicropolisMessage> messages;
 
+  private final DestructionPrompts prompts;
+
   GameActions(
       Supplier<Micropolis> city,
       UnsavedChanges changes,
       SimulationLoop simulation,
       UserSettings settings,
-      Consumer<MicropolisMessage> messages) {
+      Consumer<MicropolisMessage> messages,
+      DestructionPrompts prompts) {
     this.city = city;
     this.changes = changes;
     this.simulation = simulation;
     this.settings = settings;
     this.messages = messages;
+    this.prompts = prompts;
   }
 
   void toggleAutoBudget() {
@@ -54,7 +58,11 @@ final class GameActions {
     simulation.start();
   }
 
+  /** Starts the disaster if the player confirms it; a single click must not damage the city. */
   void invoke(Disaster disaster) {
+    if (!simulation.askPaused(() -> prompts.confirmDisaster(disaster))) {
+      return;
+    }
     changes.playerActed();
     Micropolis engine = city.get();
     switch (disaster) {

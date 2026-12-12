@@ -18,8 +18,26 @@ import static micropolisj.engine.TileConstants.isOverWater;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
 class Bulldozer extends ToolStroke {
+  /** Stadium, seaport, airport and power plants; zones and stations are three tiles wide. */
+  private static final int LARGE_BUILDING_WIDTH = 4;
+
   Bulldozer(Micropolis city, int xpos, int ypos) {
     super(city, MicropolisTool.BULLDOZER, xpos, ypos);
+  }
+
+  @Override
+  public boolean demolishesLargeBuilding() {
+    CityRect b = getBounds();
+    for (int y = b.getY(); y < b.getY() + b.getHeight(); y++) {
+      for (int x = b.getX(); x < b.getX() + b.getWidth(); x++) {
+        if (getCity().testBounds(x, y)
+            && isZoneCenter(getCity().getTile(x, y))
+            && getZoneSizeFor(getCity().getTile(x, y)).width() >= LARGE_BUILDING_WIDTH) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   @Override

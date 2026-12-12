@@ -57,7 +57,7 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public boolean confirmReplace(File existing) {
-    return new ReplaceCityPrompt(STRINGS).confirm(parent, existing);
+    return ConfirmationPrompt.replaceCity(STRINGS, existing.getName()).confirm(parent);
   }
 
   @Override

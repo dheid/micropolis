@@ -1,5 +1,6 @@
 package micropolisj.gui;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Speed;
@@ -62,10 +63,18 @@ final class SimulationLoop {
 
   /** Runs {@code action} with the simulation halted, for example while a dialog is open. */
   void whilePaused(Runnable action) {
+    askPaused(() -> {
+      action.run();
+      return true;
+    });
+  }
+
+  /** Puts a question to the player with the simulation halted. */
+  boolean askPaused(BooleanSupplier question) {
     boolean wasRunning = isRunning();
     stop();
     try {
-      action.run();
+      return question.getAsBoolean();
     } finally {
       if (wasRunning) {
         start();
