@@ -8,9 +8,10 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.RIVER;
+import static micropolisj.engine.map.TileConstants.RIVER;
 
 import java.util.random.RandomGenerator;
+import micropolisj.engine.event.MicropolisMessage;
 
 /** The disasters that wander across the city as sprites. */
 final class RoamingDisasters {

@@ -2,6 +2,8 @@ package micropolisj.gui;
 
 import java.util.Optional;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.prompt.UserPrompts;
+import micropolisj.gui.setting.UserSettings;
 
 /** What happens when the player decides in the "new city" window. */
 final class NewCityChoice {

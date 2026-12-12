@@ -1,6 +1,6 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.CHANNEL;
+import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;

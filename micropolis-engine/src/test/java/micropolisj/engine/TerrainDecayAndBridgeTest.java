@@ -1,16 +1,17 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.BRWH;
-import static micropolisj.engine.TileConstants.CHANNEL;
-import static micropolisj.engine.TileConstants.DIRT;
-import static micropolisj.engine.TileConstants.FLOOD;
-import static micropolisj.engine.TileConstants.HBRIDGE;
-import static micropolisj.engine.TileConstants.RIVER;
-import static micropolisj.engine.TileConstants.ROADS;
-import static micropolisj.engine.TileConstants.RUBBLE;
+import static micropolisj.engine.map.TileConstants.BRWH;
+import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.FLOOD;
+import static micropolisj.engine.map.TileConstants.HBRIDGE;
+import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.engine.map.TileConstants.ROADS;
+import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Objects;
+import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class TerrainDecayAndBridgeTest {

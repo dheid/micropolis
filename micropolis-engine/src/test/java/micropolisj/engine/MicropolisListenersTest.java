@@ -3,6 +3,10 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.map.TileConstants;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 

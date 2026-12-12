@@ -8,6 +8,10 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.persistence.Autosave;
+import micropolisj.gui.persistence.CityFileNames;
+import micropolisj.gui.persistence.CityReader;
+import micropolisj.gui.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */

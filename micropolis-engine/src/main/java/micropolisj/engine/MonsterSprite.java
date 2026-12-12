@@ -9,6 +9,8 @@
 package micropolisj.engine;
 
 import lombok.Setter;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /** Implements a monster (one of the Micropolis disasters). */
 public final class MonsterSprite extends Sprite {

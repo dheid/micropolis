@@ -11,7 +11,7 @@ package micropolisj;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gui.MainWindow;
-import micropolisj.gui.UserSettings;
+import micropolisj.gui.setting.UserSettings;
 
 class Micropolis {
   private static void createAndShowGUI(UserSettings settings) {

@@ -5,6 +5,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.function.BiConsumer;
+import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.render.MicropolisDrawingArea;
 
 /** Hands the mouse input on the map to the tools and the zoom. */
 final class MapMouseListener extends MouseAdapter {

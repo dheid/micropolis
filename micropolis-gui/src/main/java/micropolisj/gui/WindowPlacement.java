@@ -4,6 +4,8 @@ import java.awt.Rectangle;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import micropolisj.gui.setting.UserSettings;
+import micropolisj.gui.setting.WindowBounds;
 import org.jspecify.annotations.Nullable;
 
 /** Remembers where the main window was, across sessions. */

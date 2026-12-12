@@ -2,6 +2,8 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the commuter train. */

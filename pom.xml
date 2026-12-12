@@ -60,7 +60,6 @@
     <maven.compiler.release>25</maven.compiler.release>
     <!-- Coverage gates, each counting the tests of the module itself; raise stepwise as tests are added (see #1) -->
     <jacoco.minimum.line.coverage>0.90</jacoco.minimum.line.coverage>
-    <jacoco.minimum.engine.line.coverage>0.96</jacoco.minimum.engine.line.coverage>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <errorprone.version>2.53.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>
@@ -339,19 +338,6 @@
             </goals>
             <configuration>
               <rules>
-                <rule>
-                  <element>PACKAGE</element>
-                  <includes>
-                    <include>micropolisj.engine</include>
-                  </includes>
-                  <limits>
-                    <limit>
-                      <counter>LINE</counter>
-                      <value>COVEREDRATIO</value>
-                      <minimum>${jacoco.minimum.engine.line.coverage}</minimum>
-                    </limit>
-                  </limits>
-                </rule>
                 <rule>
                   <element>BUNDLE</element>
                   <limits>

@@ -4,4 +4,13 @@ module micropolis.engine {
   requires static org.jspecify;
 
   exports micropolisj.engine;
+  exports micropolisj.engine.economy;
+  exports micropolisj.engine.evaluation;
+  exports micropolisj.engine.event;
+  exports micropolisj.engine.generation;
+  exports micropolisj.engine.map;
+  exports micropolisj.engine.persistence;
+  exports micropolisj.engine.setting;
+  exports micropolisj.engine.statistics;
+  exports micropolisj.engine.tool;
 }

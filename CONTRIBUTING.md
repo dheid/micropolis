@@ -163,7 +163,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
   change the city only through `ToolEffect`), `DeterminismArchitectureTest` (engine: no wall clock, randomness only
   from the injected generator, one thread),
   `ArchitectureTest` (whole game, in the gui module because only it sees both modules: layers, no package cycles, no
-  mutable static fields, logging through `System.Logger`, no deserialization) and `FrontEndArchitectureTest` (only the
+  mutable static fields, logging through `System.Logger`, no deserialization), `PackageStructureTest` (no cycles
+  between subpackages, the city model does not depend on gameplay) and `FrontEndArchitectureTest` (only the
   adapters behind `UserPrompts`, `SoundOutput`, `PreferenceStore`, `Browser` and `Scheduler` touch the environment).
   Package patterns are in `micropolisj.testing.GamePackages`. A new adapter is added to its rule; a rule is never
   weakened to make a build pass.
@@ -180,8 +181,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
   with a small heap: `./mvnw test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
-- The build fails below the coverage thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the project,
-  `jacoco.minimum.engine.line.coverage` for the engine). Added lots of tests? Raise the numbers.
+- The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (`pom.xml`, overridden in
+  `micropolis-engine/pom.xml` and `micropolis-gui/pom.xml`). Added lots of tests? Raise the numbers.
 
 ## 4. Open a pull request
 

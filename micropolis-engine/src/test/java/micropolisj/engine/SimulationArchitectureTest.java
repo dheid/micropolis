@@ -8,6 +8,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
 import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
+import static micropolisj.testing.GamePackages.SAVE_FORMAT;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +24,8 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import micropolisj.engine.tool.ToolEffect;
+import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -56,14 +59,16 @@ class SimulationArchitectureTest {
 
   /**
    * City files are untrusted input and must be saved atomically, so all disk access stays in the
-   * few classes that validate and write them.
+   * save format package, which validates and writes them, and in the city's load and save methods.
    */
   private static final ArchRule ONLY_LOADING_AND_SAVING_TOUCH_FILES =
       noClasses()
           .that()
           .resideInAPackage(SIMULATION)
           .and()
-          .doNotBelongToAnyOf(Micropolis.class, CityFileBytes.class, AtomicFile.class)
+          .resideOutsideOfPackage(SAVE_FORMAT)
+          .and()
+          .doNotBelongToAnyOf(Micropolis.class)
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(
@@ -82,8 +87,7 @@ class SimulationArchitectureTest {
   private static final ArchRule SAVE_FORMAT_DEPENDS_ON_STATE_ONLY =
       noClasses()
           .that()
-          .belongToAnyOf(
-              CityFileCodec.class, CityFileBytes.class, CityRecord.class, MapSanitizer.class)
+          .resideInAPackage(SAVE_FORMAT)
           .should()
           .dependOnClassesThat(
               assignableTo(Sprite.class)

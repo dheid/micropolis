@@ -12,7 +12,12 @@ import javax.swing.JLabel;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisTool;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.panel.MiniMapPanel;
+import micropolisj.gui.panel.StatusPanel;
+import micropolisj.gui.panel.ToolPalette;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.text.GameFormats;
 import org.junit.jupiter.api.Test;
 
 class MainWindowPartsTest {

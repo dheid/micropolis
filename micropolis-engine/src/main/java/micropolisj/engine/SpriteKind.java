@@ -8,13 +8,14 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.MicropolisMessage.COPTER_CRASH_REPORT;
-import static micropolisj.engine.MicropolisMessage.PLANECRASH_REPORT;
-import static micropolisj.engine.MicropolisMessage.SHIPWRECK_REPORT;
-import static micropolisj.engine.MicropolisMessage.TRAIN_CRASH_REPORT;
+import static micropolisj.engine.event.MicropolisMessage.COPTER_CRASH_REPORT;
+import static micropolisj.engine.event.MicropolisMessage.PLANECRASH_REPORT;
+import static micropolisj.engine.event.MicropolisMessage.SHIPWRECK_REPORT;
+import static micropolisj.engine.event.MicropolisMessage.TRAIN_CRASH_REPORT;
 
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.event.MicropolisMessage;
 import org.jspecify.annotations.Nullable;
 
 /** Enumeration of the various kinds of sprites that may appear in the city. */

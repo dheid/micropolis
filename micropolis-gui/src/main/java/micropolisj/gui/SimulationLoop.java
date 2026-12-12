@@ -3,7 +3,9 @@ package micropolisj.gui;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.Speed;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.Scheduler;
+import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */

@@ -8,11 +8,12 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.FIRE;
-import static micropolisj.engine.TileConstants.isArsonable;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.isArsonable;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
+import micropolisj.engine.event.MicropolisMessage;
 
 /** Lets disasters strike by chance, more often at higher difficulty. */
 final class RandomDisasters {

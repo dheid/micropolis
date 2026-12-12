@@ -2,19 +2,20 @@ package micropolisj.gui;
 
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
+import micropolisj.gui.text.GuiStrings;
 
 /** Applies the mnemonics and shortcuts that the resource bundle defines for menus. */
-final class MenuKeys {
+public final class MenuKeys {
 
   private MenuKeys() {}
 
-  static void apply(JMenuItem item, String key) {
-    if (MainWindow.STRINGS.containsKey(key + ".key")) {
-      String mnemonic = MainWindow.STRINGS.getString(key + ".key");
+  public static void apply(JMenuItem item, String key) {
+    if (GuiStrings.STRINGS.containsKey(key + ".key")) {
+      String mnemonic = GuiStrings.STRINGS.getString(key + ".key");
       item.setMnemonic(KeyStroke.getKeyStroke(mnemonic).getKeyCode());
     }
-    if (MainWindow.STRINGS.containsKey(key + ".shortcut")) {
-      String shortcut = MainWindow.STRINGS.getString(key + ".shortcut");
+    if (GuiStrings.STRINGS.containsKey(key + ".shortcut")) {
+      String shortcut = GuiStrings.STRINGS.getString(key + ".shortcut");
       item.setAccelerator(KeyStroke.getKeyStroke(shortcut));
     }
   }

@@ -1,5 +1,7 @@
 package micropolisj.gui;
 
+import micropolisj.gui.setting.UserSettings;
+
 /** The cities the player used last, stored with the settings and shown in the menu. */
 final class RecentCities {
   private final UserSettings settings;

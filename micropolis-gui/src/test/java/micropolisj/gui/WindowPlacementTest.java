@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Rectangle;
 import java.util.List;
+import micropolisj.gui.setting.InMemorySettings;
+import micropolisj.gui.setting.UserSettings;
+import micropolisj.gui.setting.WindowBounds;
 import org.junit.jupiter.api.Test;
 
 class WindowPlacementTest {
-  private final UserSettings settings = new UserSettings(new FakePreferenceStore());
+  private final UserSettings settings = InMemorySettings.create();
   private final WindowPlacement placement =
       new WindowPlacement(settings, () -> List.of(new Rectangle(0, 0, 1000, 800)));
 

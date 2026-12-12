@@ -1,6 +1,7 @@
 package micropolisj.gui;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
+import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
@@ -36,34 +37,39 @@ class FrontEndArchitectureTest {
   private static final Set<String> SYSTEM_CLOCK_METHODS =
       Set.of("now", "system", "systemUTC", "systemDefaultZone", "currentTimeMillis", "nanoTime");
 
-  /** Modal dialogs block headless tests; logic asks the player through {@link UserPrompts}. */
+  /** Modal dialogs block headless tests; logic asks the player through {@code UserPrompts}. */
   private static final ArchRule ONLY_PROMPT_ADAPTERS_OPEN_DIALOG_BOXES =
       onlyAdaptersUse(
           "dialog boxes",
           assignableTo(JOptionPane.class).or(assignableTo(JFileChooser.class)),
-          SwingUserPrompts.class,
-          ConfirmationPrompt.class,
-          CityChooser.class);
+          "micropolisj.gui.SwingUserPrompts",
+          "micropolisj.gui.prompt.ConfirmationPrompt",
+          "micropolisj.gui.prompt.CityChooser");
 
-  /** Tests run without a sound card; logic plays sounds through {@link SoundOutput}. */
+  /** Tests run without a sound card; logic plays sounds through {@code SoundOutput}. */
   private static final ArchRule ONLY_THE_SOUND_ADAPTER_PLAYS_SOUND =
-      onlyAdaptersUse("the sound system", resideInAPackage("javax.sound.."), ClipSoundOutput.class);
+      onlyAdaptersUse(
+          "the sound system",
+          resideInAPackage("javax.sound.."),
+          "micropolisj.gui.audio.ClipSoundOutput");
 
-  /** Tests must not change the settings of the player; logic uses {@link PreferenceStore}. */
+  /** Tests must not change the settings of the player; logic uses {@code PreferenceStore}. */
   private static final ArchRule ONLY_THE_PREFERENCE_ADAPTERS_TOUCH_PREFERENCES =
       onlyAdaptersUse(
           "the preferences of the system",
           resideInAPackage("java.util.prefs.."),
-          JavaPreferenceStore.class,
-          UserSettings.class);
+          "micropolisj.gui.setting.JavaPreferenceStore",
+          "micropolisj.gui.setting.UserSettings");
 
-  /** Tests must not open a browser; logic opens links through {@link Browser}. */
+  /** Tests must not open a browser; logic opens links through {@code Browser}. */
   private static final ArchRule ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP =
-      onlyAdaptersUse("the desktop", equivalentTo(Desktop.class), DesktopBrowser.class);
+      onlyAdaptersUse(
+          "the desktop", equivalentTo(Desktop.class), "micropolisj.gui.platform.DesktopBrowser");
 
-  /** Swing timers need the event thread; logic schedules work through {@link Scheduler}. */
+  /** Swing timers need the event thread; logic schedules work through {@code Scheduler}. */
   private static final ArchRule ONLY_THE_SCHEDULER_ADAPTER_STARTS_TIMERS =
-      onlyAdaptersUse("Swing timers", equivalentTo(Timer.class), SwingScheduler.class);
+      onlyAdaptersUse(
+          "Swing timers", equivalentTo(Timer.class), "micropolisj.gui.platform.SwingScheduler");
 
   /**
    * Logic that reads the clock itself cannot be tested without waiting; {@link MainWindow} wires
@@ -98,12 +104,17 @@ class FrontEndArchitectureTest {
           .because("window classes only wire; their logic lives in testable panels and classes");
 
   private static ArchRule onlyAdaptersUse(
-      String environment, DescribedPredicate<? super JavaClass> api, Class<?>... adapters) {
+      String environment, DescribedPredicate<? super JavaClass> api, String... adapters) {
+    // by name, because most adapters are hidden in their packages; nested classes count too
+    Set<String> names = Set.of(adapters);
     return noClasses()
         .that()
         .resideInAPackage(FRONT_END)
-        .and()
-        .doNotBelongToAnyOf(adapters)
+        .and(
+            not(
+                describe(
+                    "belong to any of " + names,
+                    javaClass -> names.contains(javaClass.getName().split("\\$", 2)[0]))))
         .should()
         .dependOnClassesThat(api)
         .because(

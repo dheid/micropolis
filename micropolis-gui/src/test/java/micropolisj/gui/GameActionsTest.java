@@ -3,8 +3,9 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.Disaster;
-import micropolisj.engine.MicropolisMessage;
-import micropolisj.engine.Speed;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior

@@ -2,6 +2,10 @@ package micropolisj.gui;
 
 import java.util.function.Supplier;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.render.InterpolationMode;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.setting.GameOptions;
+import micropolisj.gui.setting.UserSettings;
 
 /** The changes the player makes to the preferences of the game. */
 final class SettingsActions {

@@ -4,8 +4,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisMessage;
-import micropolisj.engine.Speed;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.prompt.DestructionPrompts;
+import micropolisj.gui.setting.UserSettings;
 
 /** The changes the player makes to the running game through the menus. */
 final class GameActions {

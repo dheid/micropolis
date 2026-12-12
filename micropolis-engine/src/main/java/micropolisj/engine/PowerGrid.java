@@ -8,13 +8,14 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.POWERPLANT;
-import static micropolisj.engine.TileConstants.isConductive;
+import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.engine.map.TileConstants.POWERPLANT;
+import static micropolisj.engine.map.TileConstants.isConductive;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import micropolisj.engine.map.CityLocation;
 
 /** Distributes the power of the plants along the conducting tiles. */
 final class PowerGrid {

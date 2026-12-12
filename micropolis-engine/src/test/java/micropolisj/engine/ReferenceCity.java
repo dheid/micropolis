@@ -1,5 +1,8 @@
 package micropolisj.engine;
 
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
+
 /**
  * A small hand-built city in the top left corner of the map, showing what the game draws. Lives in
  * the engine package to place sprites and traffic through the engine's own methods.

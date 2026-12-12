@@ -42,14 +42,29 @@ micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
 ├── engine                micropolis-engine: pure simulation, requires only java.base
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
-│   ├── CityFileCodec, PowerGrid, BudgetCalculation, Disasters   parts of the city, tested on their own
-│   ├── MapScanner, TileBehavior, TerrainBehavior   per-tile simulation
-│   ├── *Tool, ToolStroke, ToolEffect, ToolPreview  player actions (preview → apply)
-│   ├── *Sprite           moving objects (trains, planes, monsters, tornado …)
-│   ├── CityBudget, CityEval, History, FinancialHistory  economy and statistics
-│   └── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-└── gui                   micropolis-gui: Swing front end: MainWindow and dialogs only wire; logic lives in CityFiles, SimulationLoop,
-                          ToolController, MainMenuBar …; environment behind Scheduler, SoundOutput, UserPrompts
+│   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
+│   ├── MapScanner, TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
+│   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, CityLocation)
+│   ├── economy           budget and taxes (CityBudget, BudgetCalculation)
+│   ├── statistics        History, FinancialHistory
+│   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
+│   ├── setting           Speed, GameLevel
+│   ├── persistence       save format (CityFileCodec, AtomicFile, MapSanitizer)
+│   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
+│   ├── evaluation        CityEval, CityProblem
+│   └── generation        MapGenerator
+└── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
+    │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar …)
+    ├── render            map drawing, tile images, overlays, zoom levels, scrolling
+    ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
+    ├── dialog            about, budget and new city panels and dialogs
+    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames
+    ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
+    ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
+    ├── audio             CitySounds, SoundOutput, ClipSoundOutput
+    ├── platform          Scheduler, Browser, display scaling, icon, BuildInfo
+    └── text              GuiStrings, GameFormats
 micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-gui/src/main/resources
@@ -73,8 +88,12 @@ file access only in loading and saving, save format independent of game logic, t
 listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
 threads), `ArchitectureTest` (gui module, the only one that sees both:
 layers launcher → gui → engine, no package cycles, no mutable static fields, `System.Logger` only, no object
-deserialization or class loading by name) and `FrontEndArchitectureTest` (environment only through the adapters of
-section 5.4a). Package patterns live in `micropolisj.testing.GamePackages`. Adapt a rule deliberately (new package,
+deserialization or class loading by name), `PackageStructureTest` (gui module: no cycles between the subpackages of
+engine or gui, the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the
+gameplay packages) and `FrontEndArchitectureTest` (environment only through the adapters of section 5.4a). The parent
+packages `engine` and `gui` are hubs and stay out of the cycle check. Classes that use the package-private API of
+`Micropolis` (tile behaviors, sprites, disasters) or that `MainWindow` wires stay in the parent package, because moving
+them out would make that API public. Tests live in the package of the class they test. Package patterns live in `micropolisj.testing.GamePackages`. Adapt a rule deliberately (new package,
 new adapter) in the same change; never weaken one to get a build green.
 
 ---
@@ -874,6 +893,11 @@ once they turn into a general rule; delete them once fixed.
   `isAssignableTo` for inherited methods, and check a new rule against a deliberate violation before relying on it.
 - 2026-12-12 – ArchUnit logs through SLF4J without a provider, which prints a warning per test JVM – surefire sets
   `slf4j.internal.verbosity=ERROR` (`pom.xml`).
+- 2026-12-12 – `Preferences.userNodeForPackage` ties the stored settings of players to the Java package, so moving
+  `UserSettings` would have reset them – the node is pinned to `/micropolisj/gui`; never derive storage locations
+  from package or class names.
+- 2026-12-12 – Architecture tests in another package cannot use `.class` of package-private classes – name them as
+  strings (`FrontEndArchitectureTest`) instead of widening production code for a test.
 - 2026-12-12 – PMD reports the Javadoc of `module-info.java` as `DanglingJavadoc` – describe modules in a `//` comment.
 - 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
@@ -895,7 +919,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-12 – `JFrame`/`JDialog` cannot be created headless, so window classes stay at 0 % coverage – keep the
   logic in plain or `JPanel`/`JComponent` classes and let the window only wire them; Surefire runs every test with
   `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates count the tests of
-  the module itself: 96 % for the engine (root `pom.xml`), 83 % for the GUI (`micropolis-gui/pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
+  the module itself: 96 % for the engine (`micropolis-engine/pom.xml`), 83 % for the GUI (`micropolis-gui/pom.xml`), each over all packages of the module; `MainWindow` and `SwingUserPrompts` are the untested adapters.
 - 2026-12-12 – Releases stay drafts until the `sign` job of `package.yml` has attached signatures and publishes them,
   because immutable releases accept no later uploads – attach new release files before that job.
 - 2026-12-12 – `sun.java2d.uiScale` is read once when AWT starts, and Linux Java ignores the desktop scaling except

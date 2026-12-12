@@ -14,6 +14,9 @@ import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.dialog.NewCityPanel;
+import micropolisj.gui.setting.UserSettings;
+import micropolisj.gui.text.GuiStrings;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 final class NewCityDialog extends JDialog {
@@ -25,7 +28,7 @@ final class NewCityDialog extends JDialog {
       Supplier<Micropolis> cities,
       CityFiles files) {
     super(owner);
-    setTitle(MainWindow.STRINGS.getString("welcome.caption"));
+    setTitle(GuiStrings.STRINGS.getString("welcome.caption"));
     setModal(true);
 
     NewCityChoice choice =
@@ -39,7 +42,7 @@ final class NewCityDialog extends JDialog {
             choice::load,
             showCancelOption ? this::dispose : () -> System.exit(0));
     getContentPane().add(panel);
-    getRootPane().setDefaultButton(panel.getPlayButton());
+    panel.makePlayTheDefaultButtonOf(getRootPane());
 
     pack();
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -48,7 +51,7 @@ final class NewCityDialog extends JDialog {
         new WindowAdapter() {
           @Override
           public void windowOpened(WindowEvent evt) {
-            panel.getPlayButton().requestFocusInWindow();
+            panel.focusPlayButton();
           }
 
           @Override

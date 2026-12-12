@@ -1,0 +1,100 @@
+package micropolisj.gui.render;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.Locale;
+import javax.swing.JComponent;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.ReferenceCity;
+import micropolisj.engine.map.CityRect;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.testing.GoldenImage;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/** Compares what the game draws of the reference city with stored images. */
+class RenderingTest {
+
+  private static BufferedImage render(JComponent component, int width, int height) {
+    component.setSize(component.getPreferredSize());
+    BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setClip(0, 0, width, height);
+    component.paint(graphics);
+    graphics.dispose();
+    return image;
+  }
+
+  private static MicropolisDrawingArea drawingArea(Micropolis city) {
+    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
+    // shows the bolt of unpowered zones without blinking
+    area.setReducedMotion(true);
+    return area;
+  }
+
+  private static BufferedImage renderCity(MicropolisDrawingArea area) {
+    int tileSize = area.getTileWidth();
+    return render(area, ReferenceCity.WIDTH * tileSize, ReferenceCity.HEIGHT * tileSize);
+  }
+
+  @Test
+  void drawsTiles() {
+    BufferedImage image = renderCity(drawingArea(ReferenceCity.build()));
+
+    assertThat(new GoldenImage("tiles").mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void drawsSpritesOnTopOfTiles() {
+    Micropolis city = ReferenceCity.build();
+    ReferenceCity.addSprites(city);
+
+    BufferedImage image = renderCity(drawingArea(city));
+
+    assertThat(new GoldenImage("sprites").mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void drawsZoomedPixelArt() {
+    Micropolis city = ReferenceCity.build();
+    ReferenceCity.addSprites(city);
+    MicropolisDrawingArea area = drawingArea(city);
+    area.setInterpolationMode(InterpolationMode.NEAREST_NEIGHBOR);
+    area.selectTileSize(8);
+
+    BufferedImage image = renderCity(area);
+
+    assertThat(new GoldenImage("zoomed").mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void drawsTheToolCursor() {
+    MicropolisDrawingArea area = drawingArea(ReferenceCity.build());
+    area.setToolCursor(new CityRect(5, 10, 3, 3), MicropolisTool.RESIDENTIAL);
+
+    BufferedImage image = renderCity(area);
+
+    assertThat(new GoldenImage("tool-cursor").mismatch(image)).isEmpty();
+  }
+
+  @ParameterizedTest
+  @EnumSource(MapState.class)
+  void drawsMiniMapOverlay(MapState state) {
+    Micropolis city = ReferenceCity.build();
+    if (state == MapState.LANDVALUE_OVERLAY) {
+      ReferenceCity.simulate(city);
+    }
+    OverlayMapView view = new OverlayMapView(city);
+    // after creating the view, which recalculates the population density
+    ReferenceCity.addOverlayData(city);
+    view.setMapState(state);
+
+    BufferedImage image = render(view, ReferenceCity.WIDTH * 3, ReferenceCity.HEIGHT * 3);
+
+    String name = "overlay-" + state.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    assertThat(new GoldenImage(name).mismatch(image)).isEmpty();
+  }
+}

@@ -7,11 +7,12 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.CityLocation;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.MicropolisMessage;
-import micropolisj.engine.MicropolisTool;
-import micropolisj.engine.Sound;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 // one method per behavior, and the fake records what it is told

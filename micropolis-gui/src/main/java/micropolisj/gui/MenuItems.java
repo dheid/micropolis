@@ -2,6 +2,8 @@ package micropolisj.gui;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
+import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.text.GuiStrings;
 
 /** Creates localized menu entries whose actions report their failures. */
 final class MenuItems {
@@ -12,7 +14,7 @@ final class MenuItems {
   }
 
   static JMenu menu(String key) {
-    JMenu menu = new JMenu(MainWindow.STRINGS.getString(key));
+    JMenu menu = new JMenu(GuiStrings.STRINGS.getString(key));
     MenuKeys.apply(menu, key);
     return menu;
   }
@@ -22,7 +24,7 @@ final class MenuItems {
   }
 
   JMenuItem add(JMenu menu, JMenuItem item, String key, Runnable action) {
-    item.setText(MainWindow.STRINGS.getString(key));
+    item.setText(GuiStrings.STRINGS.getString(key));
     MenuKeys.apply(item, key);
     onClick(item, action);
     menu.add(item);

@@ -8,17 +8,18 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.RIVER;
-import static micropolisj.engine.TileConstants.RZB;
-import static micropolisj.engine.TileConstants.TINYEXP;
-import static micropolisj.engine.TileConstants.TREEBASE;
-import static micropolisj.engine.TileConstants.checkWet;
-import static micropolisj.engine.TileConstants.isBridge;
-import static micropolisj.engine.TileConstants.isCombustible;
-import static micropolisj.engine.TileConstants.isZoneCenter;
+import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.engine.map.TileConstants.RZB;
+import static micropolisj.engine.map.TileConstants.TINYEXP;
+import static micropolisj.engine.map.TileConstants.TREEBASE;
+import static micropolisj.engine.map.TileConstants.checkWet;
+import static micropolisj.engine.map.TileConstants.isBridge;
+import static micropolisj.engine.map.TileConstants.isCombustible;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.engine.event.Sound;
 
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number

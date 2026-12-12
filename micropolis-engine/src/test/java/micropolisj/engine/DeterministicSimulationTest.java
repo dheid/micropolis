@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.Random;
+import micropolisj.engine.generation.MapGenerator;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolResult;
 import org.junit.jupiter.api.Test;
 
 /** Golden-master tests: the same seed must always lead to the identical city. */
