@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Baseline of known SpotBugs findings (issue #48). Fix findings and delete their entries; never add new ones. -->
+<FindBugsFilter>
+  <Match>
+    <Class name="~micropolisj\.engine\.BuildingInfo(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.BuildingInfo(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.CityEval(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.CityEval(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.CityEval(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.History(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.MapGenerator(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.MapGenerator(\$.*)?"/>
+    <Bug pattern="DMI_RANDOM_USED_ONLY_ONCE"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.MapGenerator(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="IM_AVERAGE_COMPUTATION_COULD_OVERFLOW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="RR_NOT_CHECKED"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
+    <Bug pattern="SF_SWITCH_NO_DEFAULT"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Sprite(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Sprite(\$.*)?"/>
+    <Bug pattern="SF_SWITCH_NO_DEFAULT"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.TileSpec(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.TileSpec(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.Tiles(\$.*)?"/>
+    <Bug pattern="OS_OPEN_STREAM"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.ToolPreview(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.ToolStroke(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.engine\.TrafficGen(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.BudgetDialog(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.DemandIndicator(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.DemandIndicator(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.EvaluationPane(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.EvaluationPane(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.GraphsPane(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.GraphsPane(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>
+    <Bug pattern="DM_EXIT"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.MicropolisDrawingArea(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.MicropolisDrawingArea(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.NewCityDialog(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.OverlayMapView(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.OverlayMapView(\$.*)?"/>
+    <Bug pattern="DB_DUPLICATE_BRANCHES"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.OverlayMapView(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.TileImages(\$.*)?"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.BudgetPanel(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+</FindBugsFilter>
