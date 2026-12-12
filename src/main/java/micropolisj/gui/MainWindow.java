@@ -104,7 +104,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     UnsavedChanges changes = new UnsavedChanges(InstantSource.system());
     ErrorReporter errors = new ErrorReporter(prompts, () -> System.exit(1));
     simulation =
-        new SimulationLoop(new SwingScheduler(errors), () -> engine, new LoopListener(changes));
+        new SimulationLoop(
+            new SwingScheduler(errors::guard), () -> engine, new LoopListener(changes));
     sounds =
         new CitySounds(new ClipSoundOutput(), () -> settings.options().sound(), this::isOnScreen);
     tools = new ToolController(drawingArea, () -> engine, new ToolEffects(changes));

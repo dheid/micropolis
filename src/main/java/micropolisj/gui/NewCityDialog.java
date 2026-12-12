@@ -10,7 +10,6 @@ package micropolisj.gui;
 
 import java.awt.Window;
 import java.awt.event.KeyEvent;
-import java.util.Optional;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -31,22 +30,15 @@ final class NewCityDialog extends JDialog {
     setTitle(MainWindow.strings.getString("welcome.caption"));
     setModal(true);
 
-    UserPrompts prompts = new SwingUserPrompts(this);
+    NewCityChoice choice =
+        new NewCityChoice(settings, files, new SwingUserPrompts(this), this::dispose);
     NewCityPanel panel =
         new NewCityPanel(
             showCancelOption,
             settings.options().difficulty(),
             cities,
-            city -> {
-              settings.rememberDifficulty(city.getGameLevel());
-              files.started(city, Optional.empty());
-              dispose();
-            },
-            () -> {
-              if (files.openChosen(prompts)) {
-                dispose();
-              }
-            },
+            choice::play,
+            choice::load,
             showCancelOption ? this::dispose : () -> System.exit(0));
     getContentPane().add(panel);
     getRootPane().setDefaultButton(panel.getPlayButton());

@@ -19,19 +19,15 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
-import javax.swing.Timer;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
 import lombok.Getter;
@@ -49,11 +45,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private static final ResourceBundle strings = MainWindow.strings;
   private static final int DEFAULT_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
-  private final Collection<Point> unpoweredZones = new HashSet<>();
+  private final ZoneBlinker blinker;
   @Getter private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private Micropolis m;
-  private boolean blink;
-  private Timer blinkTimer;
   private ToolCursor toolCursor;
   private ToolPreview toolPreview;
   private int shakeStep;
@@ -66,7 +60,12 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private boolean dragging;
 
   public MicropolisDrawingArea(Micropolis engine) {
+    this(engine, new SwingScheduler(Runnable::run));
+  }
+
+  MicropolisDrawingArea(Micropolis engine, Scheduler scheduler) {
     m = engine;
+    blinker = new ZoneBlinker(scheduler, zone -> repaint(getTileBounds(zone.x, zone.y)));
     selectTileSize(DEFAULT_TILE_SIZE);
     m.addMapListener(this);
 
@@ -74,38 +73,12 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
         new AncestorListener() {
           @Override
           public void ancestorAdded(AncestorEvent event) {
-            startBlinkTimer();
+            blinker.start();
           }
 
           @Override
           public void ancestorRemoved(AncestorEvent event) {
-            stopBlinkTimer();
-          }
-
-          private void startBlinkTimer() {
-            assert blinkTimer == null;
-
-            ActionListener callback = evt -> doBlink();
-
-            blinkTimer = new Timer(500, callback);
-            blinkTimer.start();
-          }
-
-          private void doBlink() {
-            if (!unpoweredZones.isEmpty()) {
-              blink = !blink;
-              for (Point loc : unpoweredZones) {
-                repaint(getTileBounds(loc.x, loc.y));
-              }
-              unpoweredZones.clear();
-            }
-          }
-
-          private void stopBlinkTimer() {
-            if (blinkTimer != null) {
-              blinkTimer.stop();
-              blinkTimer = null;
-            }
+            blinker.stop();
           }
 
           @Override
@@ -252,8 +225,8 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
         int cell = m.getTile(x, y);
         boolean blinkUnpoweredZones = true;
         if (blinkUnpoweredZones && isZoneCenter(cell) && !m.isTilePowered(x, y)) {
-          unpoweredZones.add(new Point(x, y));
-          if (blink || reducedMotion) cell = LIGHTNINGBOLT;
+          blinker.unpowered(x, y);
+          if (blinker.isOn() || reducedMotion) cell = LIGHTNINGBOLT;
         }
 
         if (toolPreview != null) {
