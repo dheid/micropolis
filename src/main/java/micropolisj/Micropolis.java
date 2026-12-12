@@ -8,7 +8,6 @@
 
 package micropolisj;
 
-import java.util.Locale;
 import javax.swing.SwingUtilities;
 import micropolisj.gui.MainWindow;
 import micropolisj.gui.UserSettings;
@@ -16,7 +15,7 @@ import micropolisj.gui.UserSettings;
 class Micropolis {
   private static void createAndShowGUI() {
     UserSettings settings = UserSettings.load();
-    Locale.setDefault(new Locale(settings.getLanguage()));
+    settings.applyLanguage();
     MainWindow win = new MainWindow(settings);
     win.setVisible(true);
     win.doNewCity(true);

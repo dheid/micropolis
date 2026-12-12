@@ -156,14 +156,13 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     setIconImage(appIcon.getImage());
 
     this.engine = engine;
-    engine.setGameLevel(settings.getDifficulty());
-    doSounds = settings.isSound();
+    doSounds = settings.options().sound();
 
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
 
     drawingArea = new MicropolisDrawingArea(engine);
-    drawingArea.selectTileSize(settings.getZoom());
+    drawingArea.selectTileSize(settings.options().zoom());
     drawingAreaScroll = new JScrollPane(drawingArea);
     mainArea.add(drawingAreaScroll);
 
@@ -298,7 +297,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     addWindowStateListener(e -> trackNormalBounds());
     addComponentListener(new WindowBoundsTracker());
 
-    drawingArea.setInterpolationMode(settings.getInterpolationMode());
+    drawingArea.setInterpolationMode(settings.options().interpolation());
 
     // start things up
     mapView.setEngine(engine);
@@ -745,7 +744,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void onSoundClicked() {
     doSounds = !doSounds;
-    settings.setSound(doSounds);
+    settings.setOptions(settings.options().withSound(doSounds));
     settings.store();
     reloadOptions();
   }
@@ -756,7 +755,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       stopTimer();
     }
     try {
-      new SettingsDialog(this, settings).setVisible(true);
+      // show what is in effect now: a loaded city brings its own difficulty
+      GameOptions current =
+          settings
+              .options()
+              .withDifficultyAndZoom(engine.getGameLevel(), drawingArea.getTileWidth());
+      new SettingsDialog(this, current, this::applyOptions).setVisible(true);
     } finally {
       if (timerEnabled) {
         startTimer();
@@ -764,11 +768,35 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
+  private void applyOptions(GameOptions options) {
+    settings.setOptions(options);
+    settings.store();
+    doSounds = options.sound();
+    engine.setGameLevel(options.difficulty());
+    Rectangle view = drawingAreaScroll.getViewport().getViewRect();
+    zoomTo(options.zoom(), new Point(view.x + view.width / 2, view.y + view.height / 2));
+    drawingArea.setInterpolationMode(options.interpolation());
+    reloadOptions();
+  }
+
+  int preferredDifficulty() {
+    return settings.options().difficulty();
+  }
+
+  void rememberDifficulty(int difficulty) {
+    GameOptions options = settings.options();
+    settings.setOptions(options.withDifficultyAndZoom(difficulty, options.zoom()));
+    settings.store();
+  }
+
+  private void rememberZoom(int zoom) {
+    GameOptions options = settings.options();
+    settings.setOptions(options.withDifficultyAndZoom(options.difficulty(), zoom));
+    settings.store();
+  }
+
   /** Records a city file as recently used and refreshes the recent-cities menu. */
-  public void addRecentCity(File file) {
-    if (file == null) {
-      return;
-    }
+  void addRecentCity(File file) {
     settings.addRecentCity(file.getPath());
     settings.store();
     rebuildRecentCitiesMenu();
@@ -804,6 +832,17 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     if (timerEnabled) {
       stopTimer();
     }
+    if (!openCity(file)) {
+      settings.removeRecentCity(file.getPath());
+      settings.store();
+      rebuildRecentCitiesMenu();
+    }
+    if (timerEnabled) {
+      startTimer();
+    }
+  }
+
+  private boolean openCity(File file) {
     try {
       Micropolis newEngine = new Micropolis();
       newEngine.load(file);
@@ -811,14 +850,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       currentFile = file;
       makeClean();
       addRecentCity(file);
+      return true;
     } catch (Exception e) {
       e.printStackTrace(System.err);
       JOptionPane.showMessageDialog(
           this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
-    } finally {
-      if (timerEnabled) {
-        startTimer();
-      }
+      return false;
     }
   }
 
@@ -833,7 +870,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         smoothScalingMenuItem.isSelected()
             ? InterpolationMode.BILINEAR
             : InterpolationMode.NEAREST_NEIGHBOR;
-    settings.setInterpolationMode(mode);
+    settings.setOptions(settings.options().withInterpolation(mode));
     settings.store();
     drawingArea.setInterpolationMode(mode);
     reloadOptions();
@@ -925,18 +962,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
       int rv = fc.showOpenDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
-        File file = fc.getSelectedFile();
-        Micropolis newEngine = new Micropolis();
-        newEngine.load(file);
-        setEngine(newEngine);
-        currentFile = file;
-        makeClean();
-        addRecentCity(file);
+        openCity(fc.getSelectedFile());
       }
-    } catch (Exception e) {
-      e.printStackTrace(System.err);
-      JOptionPane.showMessageDialog(
-          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
     } finally {
       if (timerEnabled) {
         startTimer();
@@ -1095,8 +1122,13 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private void doZoom(int dir, Point mousePt) {
+    int newZoom = MicropolisDrawingArea.nextZoomSize(drawingArea.getTileWidth(), dir);
+    zoomTo(newZoom, mousePt);
+    rememberZoom(newZoom);
+  }
+
+  private void zoomTo(int newZoom, Point mousePt) {
     int oldZoom = drawingArea.getTileWidth();
-    int newZoom = MicropolisDrawingArea.nextZoomSize(oldZoom, dir);
 
     if (oldZoom != newZoom) {
       // preserve effective mouse position in viewport when changing zoom level
@@ -1255,6 +1287,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void onDifficultyClicked(int newDifficulty) {
     engine.setGameLevel(newDifficulty);
+    rememberDifficulty(newDifficulty);
   }
 
   private void onPriorityClicked(Speed newSpeed) {

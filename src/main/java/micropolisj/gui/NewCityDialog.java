@@ -36,7 +36,11 @@ public class NewCityDialog extends JDialog {
     NewCityPanel panel =
         new NewCityPanel(
             showCancelOption,
-            engine -> startPlaying(engine, null),
+            owner.preferredDifficulty(),
+            engine -> {
+              owner.rememberDifficulty(engine.getGameLevel());
+              startPlaying(engine, null);
+            },
             this::onLoadCityClicked,
             showCancelOption ? this::dispose : () -> System.exit(0));
     getContentPane().add(panel);

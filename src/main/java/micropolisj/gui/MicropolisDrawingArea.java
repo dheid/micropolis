@@ -48,7 +48,6 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   private static final ResourceBundle strings = MainWindow.strings;
   private static final int DEFAULT_TILE_SIZE = 16;
   // Includes the non-integer scales 12 (0.75x) and 24 (1.5x) relative to the native 16px tiles.
-  private static final int[] ZOOM_LEVELS = {8, 12, 16, 24, 32};
   private final Collection<Point> unpoweredZones = new HashSet<>();
   private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private Micropolis m;
@@ -181,16 +180,17 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
    * in the requested direction.
    */
   static int nextZoomSize(int currentSize, int direction) {
+    int[] levels = ZoomLevels.all();
     if (direction > 0) {
-      for (int level : ZOOM_LEVELS) {
+      for (int level : levels) {
         if (level > currentSize) return level;
       }
-      return ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+      return levels[levels.length - 1];
     }
-    for (int i = ZOOM_LEVELS.length - 1; i >= 0; i--) {
-      if (ZOOM_LEVELS[i] < currentSize) return ZOOM_LEVELS[i];
+    for (int i = levels.length - 1; i >= 0; i--) {
+      if (levels[i] < currentSize) return levels[i];
     }
-    return ZOOM_LEVELS[0];
+    return levels[0];
   }
 
   public int getTileWidth() {

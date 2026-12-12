@@ -1,12 +1,10 @@
 package micropolisj.gui;
 
 /**
- * A small key/value store for persistent user settings.
- *
- * <p>Kept as an interface (rather than binding directly to {@link java.util.prefs.Preferences}) so
- * settings can be loaded and stored in tests without touching the real preference backing store.
+ * A small key/value store for persistent user settings, so they can be tested without touching the
+ * real {@link java.util.prefs.Preferences} backing store.
  */
-public interface PreferenceStore {
+interface PreferenceStore {
   String get(String key, String defaultValue);
 
   void put(String key, String value);
