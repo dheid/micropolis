@@ -9,19 +9,19 @@ class GameOptionsTest {
   @Test
   void changesOnlyTheSound() {
     assertThat(GameOptions.defaults().withSound(false))
-        .isEqualTo(new GameOptions(false, 0, "", 16, InterpolationMode.BILINEAR, false));
+        .isEqualTo(new GameOptions(false, 0, "", 16, InterpolationMode.BILINEAR, false, 0));
   }
 
   @Test
   void changesOnlyTheInterpolationMode() {
     assertThat(GameOptions.defaults().withInterpolation(InterpolationMode.NEAREST_NEIGHBOR))
-        .isEqualTo(new GameOptions(true, 0, "", 16, InterpolationMode.NEAREST_NEIGHBOR, false));
+        .isEqualTo(new GameOptions(true, 0, "", 16, InterpolationMode.NEAREST_NEIGHBOR, false, 0));
   }
 
   @Test
   void changesOnlyDifficultyAndZoom() {
     assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
-        .isEqualTo(new GameOptions(true, 2, "", 24, InterpolationMode.BILINEAR, false));
+        .isEqualTo(new GameOptions(true, 2, "", 24, InterpolationMode.BILINEAR, false, 0));
   }
 
   @Test

@@ -718,7 +718,8 @@ they land, and add new ideas with a short rationale.
 - [ ] Desktop conventions (6.7): shortcuts for Save As, Settings and Quit.
 - [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
-- [ ] HiDPI-crisp rendering and UI scaling setting.
+- [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
+- [ ] HiDPI-crisp rendering (#57).
 - [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
 - [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
 - [ ] Rebindable keys.
@@ -835,6 +836,8 @@ once they turn into a general rule; delete them once fixed.
   overall and 96 % for the engine (`pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
 - 2026-12-12 – Releases stay drafts until the `sign` job of `package.yml` has attached signatures and publishes them,
   because immutable releases accept no later uploads – attach new release files before that job.
+- 2026-12-12 – `sun.java2d.uiScale` is read once when AWT starts, and Linux Java ignores the desktop scaling except
+  `GDK_SCALE`, and only whole factors (1.5 becomes 1) – set the scale before the first AWT use (`DisplayScaling`).
 - 2026-12-11 – The map size is fixed by `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) and the
   save format depends on it – larger maps require a versioned format extension.
 

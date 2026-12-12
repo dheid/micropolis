@@ -5,6 +5,7 @@ import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +41,7 @@ final class SettingsPanel extends JPanel {
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
+  private final JComboBox<Integer> uiScale = new JComboBox<>();
 
   /** The dialog's default button. */
   @Getter(AccessLevel.PACKAGE)
@@ -94,6 +96,13 @@ final class SettingsPanel extends JPanel {
       zoom.addItem(size);
     }
     addRow("settings.zoom", zoom, zoom);
+
+    for (int percent : UiScale.choices(System.getProperty("os.name"))) {
+      uiScale.addItem(percent);
+    }
+    uiScale.setRenderer(new UiScaleRenderer());
+    uiScale.setEnabled(uiScale.getItemCount() > 1);
+    addRow("settings.ui_scale", uiScale, uiScale);
   }
 
   private void addRow(Component field) {
@@ -134,6 +143,7 @@ final class SettingsPanel extends JPanel {
     levels.get(options.difficulty() - GameLevel.MIN_LEVEL).setSelected(true);
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
+    uiScale.setSelectedItem(options.uiScale());
   }
 
   private GameOptions shownOptions() {
@@ -149,7 +159,23 @@ final class SettingsPanel extends JPanel {
         (String) language.getSelectedItem(),
         (Integer) zoom.getSelectedItem(),
         smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR,
-        reducedMotion.isSelected());
+        reducedMotion.isSelected(),
+        (Integer) uiScale.getSelectedItem());
+  }
+
+  private static final class UiScaleRenderer extends DefaultListCellRenderer {
+    private static final long serialVersionUID = 1L;
+
+    @Override
+    public Component getListCellRendererComponent(
+        JList<?> list, Object value, int index, boolean selected, boolean focused) {
+      int percent = (Integer) value;
+      String name =
+          percent == UiScale.AUTOMATIC
+              ? STRINGS.getString("settings.ui_scale.automatic")
+              : NumberFormat.getPercentInstance().format(percent / 100.0);
+      return super.getListCellRendererComponent(list, name, index, selected, focused);
+    }
   }
 
   /** Shows each language by its own name. */

@@ -37,19 +37,23 @@ sign the Windows files is described in the [code signing policy](#-code-signing-
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
-**Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, zoom
-and language (the language applies after a restart). These choices and the recently used cities
+**Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, zoom,
+interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
 (**Game → Recent Cities**) are remembered between sessions.
 
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
 **Options → Smooth scaling** for the blocky pixel-art look.
 
+On high-resolution screens, Windows and macOS enlarge the game as the system is set up. On Linux the automatic
+**interface size** follows the font scaling of the desktop or, without one, the resolution of the screen (200 % on
+4K). If it does not fit, choose a size in the settings: whole steps on Linux, finer ones on Windows, none on macOS.
+
 ## ♿ Accessibility
 
 Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters, sound,
-shaking and blinking, zoom the map and reach the menus by keyboard. Not there yet: building with the
-keyboard alone, screen reader support, color-blind palettes, text scaling and custom keys. Our targets are in the
+shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. Not there yet: building with the
+keyboard alone, screen reader support, color-blind palettes, scaling the text alone and custom keys. Our targets are in the
 [UI and accessibility guidelines](docs/UI_GUIDELINES.md). Is something keeping you from playing?
 [Tell us](https://github.com/dheid/micropolis/issues/new/choose).
 
