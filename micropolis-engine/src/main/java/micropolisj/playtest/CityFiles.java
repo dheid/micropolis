@@ -1,0 +1,19 @@
+package micropolisj.playtest;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+/** Where the city files of the commands {@code load} and {@code save} are. */
+interface CityFiles {
+
+  /** The file to load for the name a command gave. */
+  Path toRead(String file) throws CommandException;
+
+  /** The file to save to for the name a command gave. */
+  Path toWrite(String file) throws CommandException;
+
+  /** Called after a city was loaded from the file a command named. */
+  default void loaded(String file) throws IOException {
+    // only a recording has to keep the file
+  }
+}

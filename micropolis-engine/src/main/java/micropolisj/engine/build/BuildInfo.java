@@ -1,4 +1,4 @@
-package micropolisj.gui.platform;
+package micropolisj.engine.build;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 

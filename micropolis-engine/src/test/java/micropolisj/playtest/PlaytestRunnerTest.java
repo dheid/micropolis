@@ -53,9 +53,9 @@ class PlaytestRunnerTest {
 
     assertThat(answers.toString().lines())
         .containsExactly(
-            "{\"protocol\":3,\"result\":{\"command\":\"BudgetCommand\"}}",
+            "{\"protocol\":4,\"result\":{\"command\":\"BudgetCommand\"}}",
             "{\"error\":{\"title\":\"Command rejected\",\"detail\":\"no such command\"}}",
-            "{\"protocol\":3,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":1,"
+            "{\"protocol\":4,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":1,"
                 + "\"steps\":0,\"findings\":[],\"status\":{\"command\":\"summary\"}}");
   }
 

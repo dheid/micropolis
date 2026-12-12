@@ -1,4 +1,4 @@
-package micropolisj.gui.platform;
+package micropolisj.engine.build;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -28,6 +28,10 @@ final class Findings {
   @Setter(AccessLevel.PACKAGE)
   private Function<Finding, @Nullable String> camera = finding -> null;
 
+  /** Keeps the city as it was before a new finding. */
+  @Setter(AccessLevel.PACKAGE)
+  private Function<Finding, @Nullable String> evidence = finding -> null;
+
   void report(Observation seen, int week) {
     report(seen, week, null);
   }
@@ -52,10 +56,11 @@ final class Findings {
               fingerprint,
               Protocol.limit(seen.detail()),
               trace,
+              null,
               null));
       unreported.add(fingerprint);
       Finding added = found.get(fingerprint);
-      found.put(fingerprint, added.withPicture(camera.apply(added)));
+      found.put(fingerprint, added.withFiles(camera.apply(added), evidence.apply(added)));
     }
   }
 

@@ -16,7 +16,8 @@ camel case, dates are ISO 8601 (`1900-01`), errors use the member names of
 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (`title`, `detail`), and kinds of things are named like the enum
 constants of the engine (`ROADS`, `EARTHQUAKE`, `NEED_RES`), never numbered. Only the options of the program itself
 are command line arguments. There is no network access and no server: any agent or CI job can call the program
-through a shell. The same seed and commands give the same answers, so a saved command file replays a finding.
+through a shell. The same seed and commands give the same answers, so a [report folder](#replaying-a-report) replays a
+finding.
 
 A line holds one command object, or an array of them to carry out several in one call. After an error the rest of the
 array is skipped and counted in `skipped`, so that a step never runs on a half-built city. If any command of a line
@@ -30,6 +31,7 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 | `--max-commands N` | 10000   | Commands of the whole session                                    |
 | `--script FILE`    |         | Read the commands from a file (script mode, no model needed)     |
 | `--report FOLDER`  |         | Keep the commands, the final answer and the findings (see below) |
+| `--replay FOLDER`  |         | Play a report folder again and judge its findings                |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
@@ -106,11 +108,11 @@ changed since they were last reported. Members without a value are left out.
 The last line sums up the session:
 
 ```json
-{"protocol":3,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
+{"protocol":4,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
 ```
 
 `end` is `END_OF_INPUT`, `QUIT`, `STEP_LIMIT`, `COMMAND_LIMIT`, `CRASH` or `INTERNAL_ERROR`; `status` is left out
-after a failure, `report` without a report folder.
+after a failure. `report` is the name of the report folder, without where it is, and left out without one.
 
 | Exit code |                                Meaning                                |
 |-----------|-----------------------------------------------------------------------|
@@ -148,13 +150,43 @@ tile, the code that threw, or a log message), so that another run recognizes the
 
 A report folder holds:
 
-|       File       |                                 Content                                 |
-|------------------|-------------------------------------------------------------------------|
-| `commands.jsonl` | The commands, each written before it runs                               |
-| `findings.json`  | All findings of the session, rewritten with each new one and at the end |
-| `crash.txt`      | The stack trace of a crash, named in the member `trace` of its finding  |
-| `result.json`    | The last line of the output                                             |
-| `*.png`          | The pictures, of findings and of `screenshot` commands                  |
+|       File       |                                             Content                                             |
+|------------------|-------------------------------------------------------------------------------------------------|
+| `report.md`      | Short description: game version, the replay command and the findings, with verdicts if replayed |
+| `session.json`   | Protocol, version and commit of the game, limits of the session                                 |
+| `commands.jsonl` | The commands, each written before it runs                                                       |
+| `findings.json`  | All findings of the session, rewritten with each new one and at the end                         |
+| `before-N.cty`   | The city before command N, which raised a finding; named in the member `city`                   |
+| `cityN.cty`      | A copy of a city the session loaded                                                             |
+| `crash.txt`      | The stack trace of a crash, named in the member `trace` of its finding                          |
+| `result.json`    | The last line of the output                                                                     |
+| `*.png`          | The pictures, of findings and of `screenshot` commands                                          |
+
+The folder holds no paths of the computer: in `commands.jsonl` the files of `load` and `save` are renamed to
+`cityN.cty`. Cities are small and a session keeps at most 100 findings, so the folder fits into a CI artifact.
+
+## Replaying a report
+
+Run from the folder that holds the report, with the game version that `report.md` names:
+
+```bash
+java -cp micropolis-2.3.0.jar micropolisj.playtest.Playtest --replay report
+```
+
+A replay needs no AI. It plays the commands again in `report/replay`, the only place it writes cities to, and judges
+every recorded finding as `CONFIRMED` (same fingerprint again) or `NOT_REPRODUCED`. The answer is one line with the
+recording and the replaying version and the findings, which are also written to `verdicts.json` and `report.md`:
+
+```json
+{"protocol":4,"recorded":{…},"replayed":{…},"findings":[{"id":"F1","check":"BUILDINGS","severity":"BROKEN_INVARIANT","fingerprint":"…","verdict":"CONFIRMED"}]}
+```
+
+Only confirmed findings that are no anomalies are defects: then the exit code is 1, otherwise 0, and 2 for a folder
+that is no report.
+
+Creating an issue is never part of a session. Before you create one for a confirmed finding, search for its
+fingerprint (`gh issue list --state all --search FINGERPRINT`) and put it into the new issue. Unattended runs create
+issues only through their CI workflow ([#293](https://github.com/dheid/micropolis/issues/293)).
 
 ## Protocol version
 

@@ -11,6 +11,7 @@ final class PlaytestSession implements Game<StatusReport> {
   private final Inspector inspector;
   private final SessionCommands session;
   private final Playing playing;
+  private final BeforeCity before;
 
   PlaytestSession(int maxSteps) {
     this(maxSteps, new Findings(), System::nanoTime);
@@ -27,11 +28,23 @@ final class PlaytestSession implements Game<StatusReport> {
       LongSupplier nanos,
       @Nullable CityPainter painter,
       ReportFolder report) {
+    this(maxSteps, findings, nanos, painter, report, new RecordedCityFiles(report));
+  }
+
+  PlaytestSession(
+      int maxSteps,
+      Findings findings,
+      LongSupplier nanos,
+      @Nullable CityPainter painter,
+      ReportFolder report,
+      CityFiles files) {
     this.collected = findings;
     this.inspector = new Inspector(findings, nanos);
-    session = new SessionCommands(played, maxSteps, inspector);
+    session = new SessionCommands(played, maxSteps, inspector, files);
     Pictures pictures = new Pictures(painter, report, played, findings);
     findings.setCamera(pictures::ofFinding);
+    before = new BeforeCity(report, played);
+    findings.setEvidence(before::ofFinding);
     playing =
         new Playing(
             session,
@@ -43,6 +56,7 @@ final class PlaytestSession implements Game<StatusReport> {
 
   @Override
   public Record execute(Command<?> command) throws CommandException {
+    before.remember();
     Record result = command.execute(playing);
     played.inspect(inspector);
     return result;

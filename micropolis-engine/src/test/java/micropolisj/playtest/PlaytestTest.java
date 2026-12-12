@@ -47,7 +47,7 @@ class PlaytestTest {
   void theFirstAnswerNamesTheProtocolVersion() {
     run("{\"command\":\"status\"}\n{\"command\":\"status\"}\n");
 
-    assertThat(output().lines().findFirst().orElseThrow()).startsWith("{\"protocol\":3,");
+    assertThat(output().lines().findFirst().orElseThrow()).startsWith("{\"protocol\":4,");
   }
 
   @Test
@@ -71,7 +71,7 @@ class PlaytestTest {
 
     assertThat(output().lines().reduce((first, second) -> second).orElseThrow())
         .startsWith(
-            "{\"protocol\":3,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":0,"
+            "{\"protocol\":4,\"end\":\"END_OF_INPUT\",\"commands\":2,\"rejected\":0,"
                 + "\"steps\":10,\"findings\":[],\"status\":{\"date\":");
   }
 
@@ -92,7 +92,9 @@ class PlaytestTest {
         "--script",
         "--max-steps",
         "--max-steps x",
-        "--max-commands 0"
+        "--max-commands 0",
+        "--replay /no/such/folder",
+        "--replay a --report b"
       })
   void rejectsUnknownOptions(String options) {
     assertThat(run("", options.split(" "))).isEqualTo(2);

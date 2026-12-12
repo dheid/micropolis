@@ -1,11 +1,11 @@
 package micropolisj.playtest;
 
+import com.google.common.base.Throwables;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
-import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -18,8 +18,9 @@ final class PlaytestRunner<S extends Record> {
   static final int INTERNAL_ERROR = 2;
 
   private static final Logger LOG = System.getLogger(PlaytestRunner.class.getName());
+  private static final String RESULT_FILE = "result.json";
+  private static final String TRACE_FILE = "crash.txt";
   private static final int FIRST_COMMAND = 1;
-  private static final String GAME_PACKAGE = "micropolisj.engine.";
 
   /** New findings beyond these are only counted in an answer; the final one lists all. */
   private static final int MAX_FINDINGS_PER_ANSWER = 10;
@@ -42,34 +43,31 @@ final class PlaytestRunner<S extends Record> {
       exitCode = game.findings().hasDefect() ? FINDINGS : NO_FINDINGS;
     } catch (RuntimeException | AssertionError | StackOverflowError e) {
       LOG.log(Level.ERROR, "Command " + commandCount + " failed", e);
-      exitCode = isFromGame(e) ? FINDINGS : INTERNAL_ERROR;
+      exitCode = GameFailure.isFromGame(e) ? FINDINGS : INTERNAL_ERROR;
       end = exitCode == FINDINGS ? "CRASH" : "INTERNAL_ERROR";
       String failure = Protocol.limit(e.toString());
       if (exitCode == FINDINGS) {
-        game.findings().report(crash(e), game.week(), report.trace(e));
+        game.findings().report(GameFailure.observed(e), game.week(), trace(e));
       }
       Problem problem =
           new Problem(exitCode == FINDINGS ? "Game crashed" : "Tester failed", failure);
       write(answers, null, null, problem, null);
     }
-    report.findings(Protocol.JSON.writeValueAsString(game.findings().all()));
+    report.getSummary().findings(game.findings().all());
     String json = Protocol.JSON.writeValueAsString(finalAnswer(end));
-    report.result(json);
+    report.write(RESULT_FILE, json + "\n");
     answers.println(json);
     answers.flush();
     return exitCode;
   }
 
-  /** A crash is placed where the game code threw it. */
-  private static Observation crash(Throwable failure) {
-    String place =
-        Arrays.stream(failure.getStackTrace())
-            .filter(PlaytestRunner::isGameCode)
-            .findFirst()
-            .map(frame -> frame.getClassName() + "#" + frame.getMethodName())
-            .orElse("");
-    return new Observation(
-        Check.EXCEPTION, failure.getClass().getSimpleName(), place, null, null, failure.toString());
+  /** Keeps the stack trace of a crash and returns the name of its file, null without a folder. */
+  private @Nullable String trace(Throwable failure) throws IOException {
+    if (!report.isKept()) {
+      return null;
+    }
+    report.write(TRACE_FILE, Throwables.getStackTraceAsString(failure));
+    return TRACE_FILE;
   }
 
   private FinalAnswer<S> finalAnswer(String end) {
@@ -173,7 +171,7 @@ final class PlaytestRunner<S extends Record> {
     List<Finding> fresh = game.findings().drainNew();
     int shown = Math.min(fresh.size(), MAX_FINDINGS_PER_ANSWER);
     if (!fresh.isEmpty()) {
-      report.findings(Protocol.JSON.writeValueAsString(game.findings().all()));
+      report.getSummary().findings(game.findings().all());
     }
     Response response =
         new Response(
@@ -185,13 +183,5 @@ final class PlaytestRunner<S extends Record> {
             fresh.size() > shown ? fresh.size() - shown : null);
     answers.println(Protocol.JSON.writeValueAsString(response));
     answers.flush();
-  }
-
-  private static boolean isFromGame(Throwable failure) {
-    return Arrays.stream(failure.getStackTrace()).anyMatch(PlaytestRunner::isGameCode);
-  }
-
-  private static boolean isGameCode(StackTraceElement frame) {
-    return frame.getClassName().startsWith(GAME_PACKAGE);
   }
 }
