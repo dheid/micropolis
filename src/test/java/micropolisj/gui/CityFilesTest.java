@@ -13,6 +13,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class CityFilesTest {
+  private static final String OTHER = "other.cty";
+  private static final String OTHER_CONTENT = "another city";
+
   private final GameFixture game = new GameFixture();
   @TempDir private Path dir;
 
@@ -145,7 +148,7 @@ class CityFilesTest {
   }
 
   private File otherCity() throws IOException {
-    return Files.writeString(dir.resolve("other.cty"), "other").toFile();
+    return Files.writeString(dir.resolve(OTHER), OTHER_CONTENT).toFile();
   }
 
   @Test
@@ -162,7 +165,7 @@ class CityFilesTest {
     game.prompts.fileToSave = Optional.of(otherCity());
     game.files.saveAs();
 
-    assertThat(file("other.cty")).hasContent("other");
+    assertThat(file(OTHER)).hasContent(OTHER_CONTENT);
   }
 
   @Test
@@ -178,6 +181,6 @@ class CityFilesTest {
     game.prompts.replaceConfirmed = true;
     game.files.saveAs();
 
-    assertThat(file("other.cty")).content().isNotEqualTo("other");
+    assertThat(file(OTHER)).content().isNotEqualTo(OTHER_CONTENT);
   }
 }
