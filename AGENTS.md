@@ -199,6 +199,10 @@ Consequences:
   unless justified – prefer hand-written fakes and small test builders.
 - Test names describe behavior: `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.
 - Arrange/Act/Assert structure, one behavior per test, no logic (loops/ifs) in assertions.
+- **Exactly one assertion per test**: one `assertThat(...)` chain (several checks on the same object via AssertJ
+  chaining are fine). A second `assertThat` means a second behavior, so write a second test. Reason: a failing test
+  must name the broken behavior on its own instead of hiding the remaining checks behind the first failure. Existing
+  tests with several assertions are split when touched (Boy Scout Rule, 5.5).
 - Tests are deterministic: fixed seeds, no wall-clock time, no sleeps, no shared mutable state
   between tests, no dependency on test order or the default locale (set `Locale` explicitly).
 - **Characterization tests before refactoring legacy code**: pin current behavior (including
