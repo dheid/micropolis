@@ -181,6 +181,8 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 
 - The maintainer ([@dheid](https://github.com/dheid)) is requested automatically ([CODEOWNERS](.github/CODEOWNERS)).
   It's a hobby project – replies can take a few days. A friendly ping after a week is fine.
+- [CodeRabbit](https://www.coderabbit.ai) also comments on pull requests ([`.coderabbit.yaml`](.coderabbit.yaml)). Its
+  comments are suggestions: fix what is right, otherwise say why and resolve the thread. It never approves.
 - **Reviewers look at:** does it solve the issue, are there tests, is the engine still GUI-free, do old save files still load,
   are strings translated, is the diff minimal. Style nitpicks are the formatter's job, not the reviewer's.
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
