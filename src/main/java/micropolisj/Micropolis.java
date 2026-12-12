@@ -10,10 +10,13 @@ package micropolisj;
 
 import javax.swing.SwingUtilities;
 import micropolisj.gui.MainWindow;
+import micropolisj.gui.UserSettings;
 
 class Micropolis {
   private static void createAndShowGUI() {
-    MainWindow win = new MainWindow();
+    UserSettings settings = UserSettings.load();
+    settings.applyLanguage();
+    MainWindow win = new MainWindow(settings);
     win.setVisible(true);
     win.doNewCity(true);
   }

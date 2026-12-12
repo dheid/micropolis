@@ -12,10 +12,6 @@ import java.awt.Rectangle;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.prefs.BackingStoreException;
-import java.util.prefs.Preferences;
 
 /**
  * The normal (non-maximized) bounds of the main window plus its maximized state, persisted in the
@@ -23,15 +19,13 @@ import java.util.prefs.Preferences;
  * bounds are stored and the caller maximizes the window instead.
  *
  * <p>Stored values are untrusted input in the same sense as a preferences file edited by hand or
- * written by an older version: {@link #loadFrom(Preferences)} therefore only returns bounds with a
- * plausible size, and {@link #isVisibleOnAny(Collection)} rejects bounds that would open (almost)
- * completely off-screen, e.g. after a monitor was disconnected.
+ * written by an older version: {@link #loadFrom(PreferenceStore)} therefore only returns bounds
+ * with a plausible size, and {@link #isVisibleOnAny(Collection)} rejects bounds that would open
+ * (almost) completely off-screen, e.g. after a monitor was disconnected.
  */
 record WindowBounds(int x, int y, int width, int height, boolean maximized) {
 
-  private static final Logger LOGGER = Logger.getLogger(WindowBounds.class.getName());
-
-  // Preference keys, next to their single consumer. The naming follows "enable_sounds".
+  // Preference keys, next to their single consumer.
   private static final String X_PREF = "window_x";
   private static final String Y_PREF = "window_y";
   private static final String WIDTH_PREF = "window_width";
@@ -66,7 +60,7 @@ record WindowBounds(int x, int y, int width, int height, boolean maximized) {
    * Loads the stored bounds, or returns empty when nothing was stored yet (first start) or the
    * stored values are incomplete or implausible.
    */
-  static Optional<WindowBounds> loadFrom(Preferences prefs) {
+  static Optional<WindowBounds> loadFrom(PreferenceStore prefs) {
     Objects.requireNonNull(prefs, "prefs");
     if (prefs.get(X_PREF, null) == null
         || prefs.get(Y_PREF, null) == null
@@ -84,20 +78,24 @@ record WindowBounds(int x, int y, int width, int height, boolean maximized) {
     return bounds.hasPlausibleSize() ? Optional.of(bounds) : Optional.empty();
   }
 
-  /** Stores these bounds and flushes them to the backing store; a failure only logs a warning. */
-  void saveTo(Preferences prefs) {
+  /** Stores these bounds in the given store; the caller decides when to flush. */
+  void saveTo(PreferenceStore prefs) {
     Objects.requireNonNull(prefs, "prefs");
     prefs.putInt(X_PREF, x);
     prefs.putInt(Y_PREF, y);
     prefs.putInt(WIDTH_PREF, width);
     prefs.putInt(HEIGHT_PREF, height);
     prefs.putBoolean(MAXIMIZED_PREF, maximized);
-    try {
-      prefs.flush();
-    } catch (BackingStoreException e) {
-      // Losing the window position must never prevent the game from closing.
-      LOGGER.log(Level.WARNING, "Could not persist window bounds", e);
-    }
+  }
+
+  /** Removes any stored bounds, e.g. after the settings were reset to their defaults. */
+  static void clear(PreferenceStore prefs) {
+    Objects.requireNonNull(prefs, "prefs");
+    prefs.remove(X_PREF);
+    prefs.remove(Y_PREF);
+    prefs.remove(WIDTH_PREF);
+    prefs.remove(HEIGHT_PREF);
+    prefs.remove(MAXIMIZED_PREF);
   }
 
   boolean hasPlausibleSize() {

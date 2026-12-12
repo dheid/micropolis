@@ -33,6 +33,10 @@ whether you really trust us. The code is open, so you can also build it yourself
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
+**Options → Settings** holds sound, smooth scaling, difficulty, zoom and language (the language
+applies after a restart). These choices and the recently used cities (**Game → Recent Cities**) are
+remembered between sessions.
+
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
 **Options → Smooth scaling** for the blocky pixel-art look.

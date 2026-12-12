@@ -1,0 +1,26 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class GameOptionsTest {
+
+  @Test
+  void changesOnlyTheSound() {
+    assertThat(GameOptions.defaults().withSound(false))
+        .isEqualTo(new GameOptions(false, 0, "", 16, InterpolationMode.BILINEAR));
+  }
+
+  @Test
+  void changesOnlyTheInterpolationMode() {
+    assertThat(GameOptions.defaults().withInterpolation(InterpolationMode.NEAREST_NEIGHBOR))
+        .isEqualTo(new GameOptions(true, 0, "", 16, InterpolationMode.NEAREST_NEIGHBOR));
+  }
+
+  @Test
+  void changesOnlyDifficultyAndZoom() {
+    assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
+        .isEqualTo(new GameOptions(true, 2, "", 24, InterpolationMode.BILINEAR));
+  }
+}
