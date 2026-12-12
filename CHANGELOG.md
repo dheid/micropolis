@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.3.0](https://github.com/dheid/micropolis/compare/v2.2.0...v2.3.0) (2026-12-12)
+
+
+### Features
+
+* add option to switch off screen shake and blinking ([#152](https://github.com/dheid/micropolis/issues/152)) ([7b28ba9](https://github.com/dheid/micropolis/commit/7b28ba9ae4a5f919ccded155f00d2b2a63da66df))
+* autosave the city and save atomically ([#254](https://github.com/dheid/micropolis/issues/254)) ([30f5882](https://github.com/dheid/micropolis/commit/30f588286b08614fe4ce11a9db49601c34435b32))
+* confirm disasters and bulldozing of large buildings ([#258](https://github.com/dheid/micropolis/issues/258)) ([24e8b9b](https://github.com/dheid/micropolis/commit/24e8b9bc42aae6e2723039c64caf875d7e233b60))
+* modernize the About dialog ([#249](https://github.com/dheid/micropolis/issues/249)) ([1a78418](https://github.com/dheid/micropolis/commit/1a784180204b0d20286a024ffdf73ad8ee70555e))
+* redesign the application icon as a pixel-art skyline ([#248](https://github.com/dheid/micropolis/issues/248)) ([54fff66](https://github.com/dheid/micropolis/commit/54fff6646094ed085fac9423a922f52ba995fdd6))
+
+
+### Bug Fixes
+
+* ask before overwriting an existing city file ([#201](https://github.com/dheid/micropolis/issues/201)) ([b8a5a6f](https://github.com/dheid/micropolis/commit/b8a5a6fb922ee4e2a556afebf3a011ae239b13f3))
+* complete the de, fr and sv resource bundles ([#219](https://github.com/dheid/micropolis/issues/219)) ([b777469](https://github.com/dheid/micropolis/commit/b7774694459ab0f5f46a51f7f3ff4ab6c36194d8))
+* reject foreign city files with a clear message ([#213](https://github.com/dheid/micropolis/issues/213)) ([b1602e6](https://github.com/dheid/micropolis/commit/b1602e634ef752b9f310b9fc59a5882533c4d63c))
+* release the replaced city after loading or starting one ([#220](https://github.com/dheid/micropolis/issues/220)) ([6cc57df](https://github.com/dheid/micropolis/commit/6cc57df7583fd48d56323e0075d1ad119225494e))
+* scale the user interface on high-resolution screens ([#243](https://github.com/dheid/micropolis/issues/243)) ([0bd2611](https://github.com/dheid/micropolis/commit/0bd26112a7bfa86b7b328e6b754147d92797dd8c))
+* show the power state in the mini map and compare renderings in tests ([#225](https://github.com/dheid/micropolis/issues/225)) ([cd71f93](https://github.com/dheid/micropolis/commit/cd71f937b2d72ae54eee7566a49058c904a6bd7b))
+
 ## [2.2.0](https://github.com/dheid/micropolis/compare/v2.1.1...v2.2.0) (2026-12-12)
 
 
