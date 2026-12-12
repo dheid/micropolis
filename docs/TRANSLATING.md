@@ -22,8 +22,9 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
    `CityStrings` (budget, evaluation) and `StatusMessages`.
 4. Try it: `./mvnw package`, then `java -Duser.language=es -jar target/micropolis-*.jar`.
-5. Open a pull request titled `feat: add Spanish translation`.
-   Partial translations are welcome – untranslated keys simply stay English.
+5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
+6. Open a pull request titled `feat: add Spanish translation`.
+   Every offered language has to be complete; the build fails on a missing or empty text.
 
 ## For developers
 
