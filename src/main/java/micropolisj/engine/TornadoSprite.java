@@ -12,8 +12,8 @@ import lombok.Setter;
 
 /** Implements a tornado (one of the Micropolis disasters). */
 public class TornadoSprite extends Sprite {
-  private static final int[] CDx = {2, 3, 2, 0, -2, -3};
-  private static final int[] CDy = {-2, 0, 2, 3, 2, 0};
+  private static final int[] CD_X = {2, 3, 2, 0, -2, -3};
+  private static final int[] CD_Y = {-2, 0, 2, 3, 2, 0};
   @Setter private int count;
   private boolean flag;
 
@@ -59,9 +59,9 @@ public class TornadoSprite extends Sprite {
       }
     }
 
-    int zz = getCity().getRandom().nextInt(CDx.length);
-    setX(getX() + CDx[zz]);
-    setY(getY() + CDy[zz]);
+    int zz = getCity().getRandom().nextInt(CD_X.length);
+    setX(getX() + CD_X[zz]);
+    setY(getY() + CD_Y[zz]);
 
     if (!getCity().testBounds(getX() / 16, getY() / 16)) {
       // out of bounds

@@ -15,7 +15,7 @@ import javax.swing.text.StyledDocument;
 import micropolisj.engine.MicropolisMessage;
 
 public class MessagesPane extends JTextPane {
-  private static final ResourceBundle cityMessageStrings =
+  private static final ResourceBundle CITY_MESSAGE_STRINGS =
       ResourceBundle.getBundle("strings.CityMessages");
 
   public MessagesPane() {
@@ -23,7 +23,7 @@ public class MessagesPane extends JTextPane {
   }
 
   public void appendCityMessage(MicropolisMessage message) {
-    appendMessageText(cityMessageStrings.getString(message.name()));
+    appendMessageText(CITY_MESSAGE_STRINGS.getString(message.name()));
   }
 
   private void appendMessageText(String messageText) {

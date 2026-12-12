@@ -32,7 +32,7 @@ import micropolisj.engine.Micropolis;
  * tested without a display; {@link NewCityDialog} hosts it.
  */
 public class NewCityPanel extends JPanel {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private final Supplier<Micropolis> cities;
   private final JButton previousMapBtn;
   private final JButton playBtn;
@@ -83,7 +83,7 @@ public class NewCityPanel extends JPanel {
     levelBox.add(Box.createVerticalGlue());
     for (int lev = GameLevel.MIN_LEVEL; lev <= GameLevel.MAX_LEVEL; lev++) {
       int x = lev;
-      JRadioButton radioBtn = new JRadioButton(strings.getString("menu.difficulty." + lev));
+      JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + lev));
       radioBtn.addActionListener(evt -> setGameLevel(x));
       levelBox.add(radioBtn);
       levelBtns.put(lev, radioBtn);
@@ -94,12 +94,12 @@ public class NewCityPanel extends JPanel {
     JPanel buttonPane = new JPanel();
     add(buttonPane, BorderLayout.PAGE_END);
 
-    previousMapBtn = new JButton(strings.getString("welcome.previous_map"));
+    previousMapBtn = new JButton(STRINGS.getString("welcome.previous_map"));
     previousMapBtn.addActionListener(evt -> onPreviousMapClicked());
     previousMapBtn.setEnabled(false);
     buttonPane.add(previousMapBtn);
 
-    playBtn = new JButton(strings.getString("welcome.play_this_map"));
+    playBtn = new JButton(STRINGS.getString("welcome.play_this_map"));
     playBtn.addActionListener(evt -> {
       engine.setGameLevel(getSelectedGameLevel());
       engine.setFunds(GameLevel.getStartingFunds(engine.getGameLevel()));
@@ -107,16 +107,16 @@ public class NewCityPanel extends JPanel {
     });
     buttonPane.add(playBtn);
 
-    nextMapBtn = new JButton(strings.getString("welcome.next_map"));
+    nextMapBtn = new JButton(STRINGS.getString("welcome.next_map"));
     nextMapBtn.addActionListener(evt -> onNextMapClicked());
     buttonPane.add(nextMapBtn);
 
-    JButton loadBtn = new JButton(strings.getString("welcome.load_city"));
+    JButton loadBtn = new JButton(STRINGS.getString("welcome.load_city"));
     loadBtn.addActionListener(evt -> onLoad.run());
     buttonPane.add(loadBtn);
 
     JButton leaveBtn =
-        new JButton(strings.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
+        new JButton(STRINGS.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
     leaveBtn.addActionListener(evt -> onLeave.run());
     buttonPane.add(leaveBtn);
   }

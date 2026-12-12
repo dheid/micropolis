@@ -116,7 +116,7 @@ class MapScanner extends TileBehavior {
   }
 
   private boolean checkZonePower() {
-    boolean zonePwrFlag = setZonePower();
+    boolean zonePwrFlag = updateZonePower();
 
     if (zonePwrFlag) {
       getCity().setPoweredZoneCount(getCity().getPoweredZoneCount() + 1);
@@ -127,7 +127,7 @@ class MapScanner extends TileBehavior {
     return zonePwrFlag;
   }
 
-  private boolean setZonePower() {
+  private boolean updateZonePower() {
     boolean oldPower = getCity().isTilePowered(getXpos(), getYpos());
     boolean newPower =
         getTile() == NUCLEAR || getTile() == POWERPLANT || getCity().hasPower(getXpos(), getYpos());
@@ -178,7 +178,7 @@ class MapScanner extends TileBehavior {
     // refresh own tile property
     setTile(getCity().getTile(getXpos(), getYpos()));
 
-    setZonePower();
+    updateZonePower();
   }
 
   private void doCoalPower() {

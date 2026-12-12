@@ -17,7 +17,7 @@ final class CityChooser {
   static Optional<File> choose(ToIntFunction<JFileChooser> dialog) {
     JFileChooser chooser = new JFileChooser();
     chooser.setFileFilter(
-        new FileNameExtensionFilter(MainWindow.strings.getString("cty_file"), EXTENSION));
+        new FileNameExtensionFilter(MainWindow.STRINGS.getString("cty_file"), EXTENSION));
     return dialog.applyAsInt(chooser) == JFileChooser.APPROVE_OPTION
         ? Optional.of(chooser.getSelectedFile())
         : Optional.empty();

@@ -15,8 +15,8 @@ package micropolisj.engine;
 public class AirplaneSprite extends Sprite {
   // Note: frames 1-8 used for regular movement
   //    9-11 used for Taking off
-  private static final int[] CDx = {0, 0, 6, 8, 6, 0, -6, -8, -6, 8, 8, 8};
-  private static final int[] CDy = {0, -8, -6, 0, 6, 8, 6, 0, -6, 0, 0, 0};
+  private static final int[] CD_X = {0, 0, 6, 8, 6, 0, -6, -8, -6, 8, 8, 8};
+  private static final int[] CD_Y = {0, -8, -6, 0, 6, 8, 6, 0, -6, 0, 0, 0};
   private int destX;
   private int destY;
 
@@ -79,7 +79,7 @@ public class AirplaneSprite extends Sprite {
       }
     }
 
-    setX(getX() + CDx[z]);
-    setY(getY() + CDy[z]);
+    setX(getX() + CD_X[z]);
+    setY(getY() + CD_Y[z]);
   }
 }

@@ -36,7 +36,7 @@ import micropolisj.engine.Speed;
 
 /** The budget form: tax rate, funding levels and balance. Hosted by {@link BudgetDialog}. */
 public class BudgetPanel extends JPanel {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;
   private final int origTaxRate;
@@ -53,8 +53,8 @@ public class BudgetPanel extends JPanel {
   private final JLabel fireFundAlloc = new JLabel();
   private final JSlider fireFundEntry;
   private final JLabel taxRevenueLbl = new JLabel();
-  private final JCheckBox autoBudgetBtn = new JCheckBox(strings.getString("budgetdlg.auto_budget"));
-  private final JCheckBox pauseBtn = new JCheckBox(strings.getString("budgetdlg.pause_game"));
+  private final JCheckBox autoBudgetBtn = new JCheckBox(STRINGS.getString("budgetdlg.auto_budget"));
+  private final JCheckBox pauseBtn = new JCheckBox(STRINGS.getString("budgetdlg.pause_game"));
 
   private final Runnable onClose;
 
@@ -108,11 +108,11 @@ public class BudgetPanel extends JPanel {
     JPanel buttonPane = new JPanel();
     add(buttonPane, BorderLayout.PAGE_END);
 
-    JButton continueBtn = new JButton(strings.getString("budgetdlg.continue"));
+    JButton continueBtn = new JButton(STRINGS.getString("budgetdlg.continue"));
     continueBtn.addActionListener(ev -> onContinueClicked());
     buttonPane.add(continueBtn);
 
-    JButton resetBtn = new JButton(strings.getString("budgetdlg.reset"));
+    JButton resetBtn = new JButton(STRINGS.getString("budgetdlg.reset"));
     resetBtn.addActionListener(ev -> onResetClicked());
     buttonPane.add(resetBtn);
 
@@ -181,24 +181,24 @@ public class BudgetPanel extends JPanel {
     c3.anchor = GridBagConstraints.LINE_END;
 
     c1.gridy = c2.gridy = c3.gridy = 0;
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.funding_level_hdr")), c1);
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.requested_hdr")), c2);
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.allocation_hdr")), c3);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.funding_level_hdr")), c1);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.requested_hdr")), c2);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.allocation_hdr")), c3);
 
     c0.gridy = c1.gridy = c2.gridy = c3.gridy = 1;
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.road_fund")), c0);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.road_fund")), c0);
     fundingRatesPane.add(roadFundEntry, c1);
     fundingRatesPane.add(roadFundRequest, c2);
     fundingRatesPane.add(roadFundAlloc, c3);
 
     c0.gridy = c1.gridy = c2.gridy = c3.gridy = 2;
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.police_fund")), c0);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.police_fund")), c0);
     fundingRatesPane.add(policeFundEntry, c1);
     fundingRatesPane.add(policeFundRequest, c2);
     fundingRatesPane.add(policeFundAlloc, c3);
 
     c0.gridy = c1.gridy = c2.gridy = c3.gridy = 3;
-    fundingRatesPane.add(new JLabel(strings.getString("budgetdlg.fire_fund")), c0);
+    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.fire_fund")), c0);
     fundingRatesPane.add(fireFundEntry, c1);
     fundingRatesPane.add(fireFundRequest, c2);
     fundingRatesPane.add(fireFundAlloc, c3);
@@ -246,11 +246,11 @@ public class BudgetPanel extends JPanel {
     c2.weightx = 0.5;
 
     c0.gridy = c1.gridy = c2.gridy = 0;
-    pane.add(new JLabel(strings.getString("budgetdlg.tax_rate_hdr")), c1);
-    pane.add(new JLabel(strings.getString("budgetdlg.annual_receipts_hdr")), c2);
+    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_rate_hdr")), c1);
+    pane.add(new JLabel(STRINGS.getString("budgetdlg.annual_receipts_hdr")), c2);
 
     c0.gridy = c1.gridy = c2.gridy = 1;
-    pane.add(new JLabel(strings.getString("budgetdlg.tax_revenue")), c0);
+    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_revenue")), c0);
     pane.add(taxRateEntry, c1);
     pane.add(taxRevenueLbl, c2);
 
@@ -290,7 +290,7 @@ public class BudgetPanel extends JPanel {
     c0.gridx = 0;
     c0.gridy = 0;
 
-    JLabel thLbl = new JLabel(strings.getString("budgetdlg.period_ending"));
+    JLabel thLbl = new JLabel(STRINGS.getString("budgetdlg.period_ending"));
     Font origFont = thLbl.getFont();
     Font headFont = origFont.deriveFont(Font.ITALIC);
     thLbl.setFont(headFont);
@@ -298,15 +298,15 @@ public class BudgetPanel extends JPanel {
     balancePane.add(thLbl, c0);
 
     c0.gridy++;
-    balancePane.add(new JLabel(strings.getString("budgetdlg.cash_begin")), c0);
+    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_begin")), c0);
     c0.gridy++;
-    balancePane.add(new JLabel(strings.getString("budgetdlg.taxes_collected")), c0);
+    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.taxes_collected")), c0);
     c0.gridy++;
-    balancePane.add(new JLabel(strings.getString("budgetdlg.capital_expenses")), c0);
+    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.capital_expenses")), c0);
     c0.gridy++;
-    balancePane.add(new JLabel(strings.getString("budgetdlg.operating_expenses")), c0);
+    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.operating_expenses")), c0);
     c0.gridy++;
-    balancePane.add(new JLabel(strings.getString("budgetdlg.cash_end")), c0);
+    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_end")), c0);
 
     c1.anchor = GridBagConstraints.LINE_END;
     c1.weightx = 0.25;

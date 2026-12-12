@@ -27,9 +27,9 @@ import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
 public class DemandIndicator extends JComponent implements CityListener {
-  private static final BufferedImage backgroundImage = loadImage();
+  private static final BufferedImage BACKGROUND_IMAGE = loadImage();
   private static final Dimension MY_SIZE =
-      new Dimension(backgroundImage.getWidth(), backgroundImage.getHeight());
+      new Dimension(BACKGROUND_IMAGE.getWidth(), BACKGROUND_IMAGE.getHeight());
   private static final int UPPER_EDGE = 19;
   private static final int LOWER_EDGE = 28;
   private static final int MAX_LENGTH = 16;
@@ -83,7 +83,7 @@ public class DemandIndicator extends JComponent implements CityListener {
   @Override
   public void paintComponent(Graphics g) {
     Graphics2D gr = (Graphics2D) g;
-    gr.drawImage(backgroundImage, 0, 0, null);
+    gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
 
     if (engine == null) return;
 

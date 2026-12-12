@@ -52,12 +52,12 @@ import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
-  static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
+  static final ResourceBundle STRINGS = ResourceBundle.getBundle("strings.GuiStrings");
   static final String EXTENSION = "cty";
-  private static final ImageIcon appIcon;
+  private static final ImageIcon APP_ICON;
 
   static {
-    appIcon = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
+    APP_ICON = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
   }
 
   private final UserSettings settings;
@@ -91,7 +91,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     this.settings = settings;
     this.cityFactory = cities;
     engine = cities.get();
-    setIconImage(appIcon.getImage());
+    setIconImage(APP_ICON.getImage());
 
     drawingArea = new MicropolisDrawingArea(engine);
     drawingArea.selectTileSize(settings.options().zoom());
@@ -469,7 +469,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
               getClass().getPackage().getImplementationVersion(),
               System.getProperty("java.version"),
               System.getProperty("java.vendor")),
-          appIcon);
+          APP_ICON);
     }
 
     @Override

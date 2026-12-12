@@ -106,7 +106,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     else return VAL_VERYHIGH;
   }
 
-  private static @Nullable Color getCI_rog(int x) {
+  private static @Nullable Color getRateOfGrowthColor(int x) {
     if (x > 100) return VAL_VERYPLUS;
     else if (x > 20) return VAL_PLUS;
     else if (x < -100) return VAL_VERYMINUS;
@@ -210,7 +210,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
     for (int y = 0; y < a.length; y++) {
       for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI_rog(a[y][x]), x * 24, y * 24, 24, 24);
+        maybeDrawRect(gr, getRateOfGrowthColor(a[y][x]), x * 24, y * 24, 24, 24);
       }
     }
   }

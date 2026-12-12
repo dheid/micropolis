@@ -31,7 +31,7 @@ import micropolisj.engine.GameLevel;
  * window code, so it can be tested without a display; {@link SettingsDialog} hosts it.
  */
 final class SettingsPanel extends JPanel {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private static final String[] LANGUAGES = {"", "en", "de", "fr", "sv"};
 
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");
@@ -79,7 +79,7 @@ final class SettingsPanel extends JPanel {
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
-      JRadioButton radio = new JRadioButton(strings.getString("menu.difficulty." + level));
+      JRadioButton radio = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
       radio.setMnemonic(mnemonic("menu.difficulty." + level));
       group.add(radio);
       levelBox.add(radio);
@@ -101,7 +101,7 @@ final class SettingsPanel extends JPanel {
   }
 
   private void addRow(String key, Component field, Component focusTarget) {
-    JLabel label = new JLabel(strings.getString(key));
+    JLabel label = new JLabel(STRINGS.getString(key));
     label.setDisplayedMnemonic(mnemonic(key));
     label.setLabelFor(focusTarget);
     form.add(label, constraints(0, rows));
@@ -118,13 +118,13 @@ final class SettingsPanel extends JPanel {
   }
 
   private static <T extends AbstractButton> T button(T button, String key) {
-    button.setText(strings.getString(key));
+    button.setText(STRINGS.getString(key));
     button.setMnemonic(mnemonic(key));
     return button;
   }
 
   private static int mnemonic(String key) {
-    return KeyStroke.getKeyStroke(strings.getString(key + ".key")).getKeyCode();
+    return KeyStroke.getKeyStroke(STRINGS.getString(key + ".key")).getKeyCode();
   }
 
   private void show(GameOptions options) {
@@ -160,7 +160,7 @@ final class SettingsPanel extends JPanel {
       String code = (String) value;
       String name =
           code.isEmpty()
-              ? strings.getString("settings.language.system")
+              ? STRINGS.getString("settings.language.system")
               : Locale.of(code).getDisplayLanguage(Locale.of(code));
       return super.getListCellRendererComponent(list, name, index, selected, focused);
     }

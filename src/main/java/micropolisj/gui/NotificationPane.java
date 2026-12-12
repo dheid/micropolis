@@ -34,9 +34,10 @@ import org.jspecify.annotations.Nullable;
 public class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
   private static final Color QUERY_COLOR = new Color(255, 165, 0);
-  private static final ResourceBundle strings = MainWindow.strings;
-  private static final ResourceBundle mstrings = ResourceBundle.getBundle("strings.CityMessages");
-  private static final ResourceBundle s_strings =
+  private static final ResourceBundle STRINGS = MainWindow.STRINGS;
+  private static final ResourceBundle MESSAGE_STRINGS =
+      ResourceBundle.getBundle("strings.CityMessages");
+  private static final ResourceBundle STATUS_STRINGS =
       ResourceBundle.getBundle("strings.StatusMessages");
   private final JLabel headerLbl;
   private final JViewport mapViewport;
@@ -54,7 +55,7 @@ public class NotificationPane extends JPanel {
     headerLbl.setBorder(BorderFactory.createRaisedBevelBorder());
     add(headerLbl, BorderLayout.PAGE_START);
 
-    JButton dismissBtn = new JButton(strings.getString("notification.dismiss"));
+    JButton dismissBtn = new JButton(STRINGS.getString("notification.dismiss"));
     dismissBtn.addActionListener(evt -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
@@ -106,11 +107,11 @@ public class NotificationPane extends JPanel {
       infoPane = null;
     }
 
-    headerLbl.setText(mstrings.getString(msg.name() + ".title"));
-    headerLbl.setBackground(parseColor(mstrings.getString(msg.name() + ".color")));
+    headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
+    headerLbl.setBackground(parseColor(MESSAGE_STRINGS.getString(msg.name() + ".color")));
 
     JLabel myLabel =
-        new JLabel("<html><p>" + mstrings.getString(msg.name() + ".detail") + "</p></html>");
+        new JLabel("<html><p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p></html>");
     myLabel.setPreferredSize(new Dimension(1, 1));
 
     infoPane = myLabel;
@@ -120,16 +121,16 @@ public class NotificationPane extends JPanel {
   }
 
   public void showZoneStatus(Micropolis engine, int xpos, int ypos, ZoneStatus zone) {
-    headerLbl.setText(strings.getString("notification.query_hdr"));
+    headerLbl.setText(STRINGS.getString("notification.query_hdr"));
     headerLbl.setBackground(QUERY_COLOR);
 
     String buildingStr =
-        zone.getBuilding() == -1 ? "" : s_strings.getString("zone." + zone.getBuilding());
-    String popDensityStr = s_strings.getString("status." + zone.getPopDensity());
-    String landValueStr = s_strings.getString("status." + zone.getLandValue());
-    String crimeLevelStr = s_strings.getString("status." + zone.getCrimeLevel());
-    String pollutionStr = s_strings.getString("status." + zone.getPollution());
-    String growthRateStr = s_strings.getString("status." + zone.getGrowthRate());
+        zone.getBuilding() == -1 ? "" : STATUS_STRINGS.getString("zone." + zone.getBuilding());
+    String popDensityStr = STATUS_STRINGS.getString("status." + zone.getPopDensity());
+    String landValueStr = STATUS_STRINGS.getString("status." + zone.getLandValue());
+    String crimeLevelStr = STATUS_STRINGS.getString("status." + zone.getCrimeLevel());
+    String pollutionStr = STATUS_STRINGS.getString("status." + zone.getPollution());
+    String growthRateStr = STATUS_STRINGS.getString("status." + zone.getGrowthRate());
 
     setPicture(engine, xpos, ypos);
 
@@ -153,27 +154,27 @@ public class NotificationPane extends JPanel {
     c1.insets = new Insets(0, 0, 0, 8);
     c2.weightx = 1.0;
 
-    p.add(new JLabel(strings.getString("notification.zone_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.zone_lbl")), c1);
     p.add(new JLabel(buildingStr), c2);
 
     c1.gridy = ++c2.gridy;
-    p.add(new JLabel(strings.getString("notification.density_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.density_lbl")), c1);
     p.add(new JLabel(popDensityStr), c2);
 
     c1.gridy = ++c2.gridy;
-    p.add(new JLabel(strings.getString("notification.value_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.value_lbl")), c1);
     p.add(new JLabel(landValueStr), c2);
 
     c1.gridy = ++c2.gridy;
-    p.add(new JLabel(strings.getString("notification.crime_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.crime_lbl")), c1);
     p.add(new JLabel(crimeLevelStr), c2);
 
     c1.gridy = ++c2.gridy;
-    p.add(new JLabel(strings.getString("notification.pollution_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.pollution_lbl")), c1);
     p.add(new JLabel(pollutionStr), c2);
 
     c1.gridy = ++c2.gridy;
-    p.add(new JLabel(strings.getString("notification.growth_lbl")), c1);
+    p.add(new JLabel(STRINGS.getString("notification.growth_lbl")), c1);
     p.add(new JLabel(growthRateStr), c2);
 
     c1.gridy++;

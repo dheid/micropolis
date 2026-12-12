@@ -16,9 +16,9 @@ import lombok.Setter;
  * locations.
  */
 public class HelicopterSprite extends Sprite {
-  private static final int[] CDx = {0, 0, 3, 5, 3, 0, -3, -5, -3};
+  private static final int[] CD_X = {0, 0, 3, 5, 3, 0, -3, -5, -3};
 
-  private static final int[] CDy = {0, -5, -3, 0, 3, 5, 3, 0, -3};
+  private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
 
   private static final int SOUND_FREQ = 200;
 
@@ -95,7 +95,7 @@ public class HelicopterSprite extends Sprite {
       z = turnTo(z, d);
       setFrame(z);
     }
-    setX(getX() + CDx[z]);
-    setY(getY() + CDy[z]);
+    setX(getX() + CD_X[z]);
+    setY(getY() + CD_Y[z]);
   }
 }

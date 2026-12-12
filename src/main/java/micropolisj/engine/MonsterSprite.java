@@ -13,12 +13,12 @@ import lombok.Setter;
 /** Implements a monster (one of the Micropolis disasters). */
 public class MonsterSprite extends Sprite {
   // movement deltas
-  private static final int[] Gx = {2, 2, -2, -2, 0};
-  private static final int[] Gy = {-2, 2, 2, -2, 0};
+  private static final int[] G_X = {2, 2, -2, -2, 0};
+  private static final int[] G_Y = {-2, 2, 2, -2, 0};
   private static final int[] ND1 = {0, 1, 2, 3};
   private static final int[] ND2 = {1, 2, 3, 0};
-  private static final int[] nn1 = {2, 5, 8, 11};
-  private static final int[] nn2 = {11, 2, 5, 8};
+  private static final int[] NN_1 = {2, 5, 8, 11};
+  private static final int[] NN_2 = {11, 2, 5, 8};
   private final int origX;
   private final int origY;
 
@@ -121,7 +121,7 @@ public class MonsterSprite extends Sprite {
 
       if (getCity().getRandom().nextInt(4) == 0) {
         int newFrame;
-        newFrame = getCity().getRandom().nextInt(2) == 0 ? nn1[z2] : nn2[z2];
+        newFrame = getCity().getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
         d = (newFrame - 1) / 3;
         z = (newFrame - 1) % 3;
 
@@ -135,8 +135,8 @@ public class MonsterSprite extends Sprite {
 
     assert getFrame() >= 1 && getFrame() <= 16;
 
-    setX(getX() + Gx[d]);
-    setY(getY() + Gy[d]);
+    setX(getX() + G_X[d]);
+    setY(getY() + G_Y[d]);
 
     if (count > 0) {
       count--;

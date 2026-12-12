@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.gui.MainWindow.strings;
+import static micropolisj.gui.MainWindow.STRINGS;
 
 import java.io.File;
 import java.util.EnumMap;
@@ -44,7 +44,7 @@ final class MainMenuBar extends JMenuBar {
   private final transient CityFiles files;
   private final transient RecentCities recent;
   private final transient MenuItems items;
-  private final JMenu recentCities = new JMenu(strings.getString("menu.game.recent_cities"));
+  private final JMenu recentCities = new JMenu(STRINGS.getString("menu.game.recent_cities"));
   private final Map<Integer, JMenuItem> difficulties = new HashMap<>();
   private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
   private JMenuItem autoBudget;
@@ -90,14 +90,14 @@ final class MainMenuBar extends JMenuBar {
   void showRecentCities(List<String> paths) {
     recentCities.removeAll();
     if (paths.isEmpty()) {
-      JMenuItem none = new JMenuItem(strings.getString("menu.game.recent_cities_none"));
+      JMenuItem none = new JMenuItem(STRINGS.getString("menu.game.recent_cities_none"));
       none.setEnabled(false);
       recentCities.add(none);
       return;
     }
     paths.forEach(this::addRecentCity);
     recentCities.addSeparator();
-    JMenuItem clear = new JMenuItem(strings.getString("menu.game.recent_cities_clear"));
+    JMenuItem clear = new JMenuItem(STRINGS.getString("menu.game.recent_cities_clear"));
     items.onClick(clear, recent::clear);
     recentCities.add(clear);
   }

@@ -25,8 +25,8 @@ import lombok.Setter;
 @RequiredArgsConstructor
 public class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
-  private static final int[] PerimX = {-1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2};
-  private static final int[] PerimY = {-2, -2, -2, -1, 0, 1, 2, 2, 2, 1, 0, -1};
+  private static final int[] PERIMETER_X = {-1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2};
+  private static final int[] PERIMETER_Y = {-2, -2, -2, -1, 0, 1, 2, 2, 2, 1, 0, -1};
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
   private final Micropolis city;
@@ -69,8 +69,8 @@ public class TrafficGen {
 
   boolean findPerimeterRoad() {
     for (int z = 0; z < 12; z++) {
-      int tx = mapX + PerimX[z];
-      int ty = mapY + PerimY[z];
+      int tx = mapX + PERIMETER_X[z];
+      int ty = mapY + PERIMETER_Y[z];
 
       if (roadTest(tx, ty)) {
         mapX = tx;

@@ -18,11 +18,11 @@ import static micropolisj.engine.TileConstants.RAILVPOWERH;
  * railroad track. It wanders around the city's available track randomly.
  */
 public class TrainSprite extends Sprite {
-  private static final int[] Cx = {0, 16, 0, -16};
-  private static final int[] Cy = {-16, 0, 16, 0};
-  private static final int[] Dx = {0, 4, 0, -4, 0};
-  private static final int[] Dy = {-4, 0, 4, 0, 0};
-  private static final int[] TrainPic2 = {1, 2, 1, 2, 5};
+  private static final int[] C_X = {0, 16, 0, -16};
+  private static final int[] C_Y = {-16, 0, 16, 0};
+  private static final int[] D_X = {0, 4, 0, -4, 0};
+  private static final int[] D_Y = {-4, 0, 4, 0, 0};
+  private static final int[] TRAIN_PIC_2 = {1, 2, 1, 2, 5};
   private static final int TRA_GROOVE_X = 8;
   private static final int TRA_GROOVE_Y = 8;
 
@@ -44,10 +44,10 @@ public class TrainSprite extends Sprite {
   @Override
   public void moveImpl() {
     if (getFrame() == 3 || getFrame() == 4) {
-      setFrame(TrainPic2[getDir()]);
+      setFrame(TRAIN_PIC_2[getDir()]);
     }
-    setX(getX() + Dx[getDir()]);
-    setY(getY() + Dy[getDir()]);
+    setX(getX() + D_X[getDir()]);
+    setY(getY() + D_Y[getDir()]);
     if (getCity().getAcycle() % 4 == 0) {
       // should be at the center of a cell, if not, correct it
       setX(getX() / 16 * 16 + TRA_GROOVE_X);
@@ -59,7 +59,7 @@ public class TrainSprite extends Sprite {
           if (d2 == (getDir() + 2) % 4) continue;
         }
 
-        int c = getChar(getX() + Cx[d2], getY() + Cy[d2]);
+        int c = getChar(getX() + C_X[d2], getY() + C_Y[d2]);
         if (c >= RAILBASE && c <= LASTRAIL
             || // track?
             c == RAILVPOWERH
@@ -67,7 +67,7 @@ public class TrainSprite extends Sprite {
           if (getDir() != d2 && getDir() != DIR_NONE) {
             setFrame(getDir() + d2 == 3 ? FRAME_NW_SE : FRAME_SW_NE);
           } else {
-            setFrame(TrainPic2[d2]);
+            setFrame(TRAIN_PIC_2[d2]);
           }
 
           if (c == RAILBASE || c == RAILBASE + 1) {

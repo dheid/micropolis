@@ -21,8 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Provides global methods for loading tile specifications. */
 class Tiles {
-  static final Map<String, TileSpec> tilesByName = new HashMap<>();
-  private static final TileSpec[] tiles = loadTiles();
+  static final Map<String, TileSpec> TILES_BY_NAME = new HashMap<>();
+  private static final TileSpec[] TILES = loadTiles();
 
   private static TileSpec[] loadTiles() {
     Properties tilesRc = new Properties();
@@ -44,7 +44,7 @@ class Tiles {
           Objects.requireNonNull(tilesRc.getProperty(tileName), () -> "No tile: " + tileName);
 
       TileSpec ts = TileSpec.parse(i, tileName, rawSpec, tilesRc);
-      tilesByName.put(tileName, ts);
+      TILES_BY_NAME.put(tileName, ts);
       specs[i] = ts;
     }
 
@@ -84,6 +84,6 @@ class Tiles {
    * @return a tile specification, or null if there is no tile with the given number
    */
   public static @Nullable TileSpec get(int tileNumber) {
-    return tileNumber >= 0 && tileNumber < tiles.length ? tiles[tileNumber] : null;
+    return tileNumber >= 0 && tileNumber < TILES.length ? TILES[tileNumber] : null;
   }
 }

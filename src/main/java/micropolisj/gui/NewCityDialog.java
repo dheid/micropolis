@@ -27,7 +27,7 @@ final class NewCityDialog extends JDialog {
       Supplier<Micropolis> cities,
       CityFiles files) {
     super(owner);
-    setTitle(MainWindow.strings.getString("welcome.caption"));
+    setTitle(MainWindow.STRINGS.getString("welcome.caption"));
     setModal(true);
 
     NewCityChoice choice =
