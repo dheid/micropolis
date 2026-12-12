@@ -27,6 +27,7 @@ public class UserSettings {
   private static final String INTERPOLATION_KEY = "interpolation_mode";
   private static final String REDUCED_MOTION_KEY = "reduced_motion";
   private static final String UI_SCALE_KEY = "ui_scale";
+  private static final String AUTOSAVE_KEY = "autosave";
   private static final String RECENT_COUNT_KEY = "recent.cities.count";
   private static final String RECENT_CITY_KEY_PREFIX = "recent.city.";
 
@@ -83,7 +84,8 @@ public class UserSettings {
         store.getInt(ZOOM_KEY, defaults.zoom()),
         readInterpolationMode(defaults.interpolation()),
         store.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()),
-        store.getInt(UI_SCALE_KEY, defaults.uiScale()));
+        store.getInt(UI_SCALE_KEY, defaults.uiScale()),
+        store.getBoolean(AUTOSAVE_KEY, defaults.autosave()));
   }
 
   private InterpolationMode readInterpolationMode(InterpolationMode fallback) {
@@ -121,6 +123,7 @@ public class UserSettings {
     store.put(INTERPOLATION_KEY, options.interpolation().name());
     store.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
     store.putInt(UI_SCALE_KEY, options.uiScale());
+    store.putBoolean(AUTOSAVE_KEY, options.autosave());
     if (options.language().isEmpty()) {
       store.remove(LANGUAGE_KEY);
     } else {

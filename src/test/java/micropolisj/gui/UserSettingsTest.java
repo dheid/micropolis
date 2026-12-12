@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class UserSettingsTest {
 
   private static final GameOptions CUSTOM =
-      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR, true, 150);
+      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR, true, 150, false);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

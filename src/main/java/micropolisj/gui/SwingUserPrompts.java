@@ -3,6 +3,7 @@ package micropolisj.gui;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.io.File;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
@@ -44,6 +45,14 @@ final class SwingUserPrompts implements UserPrompts {
   @Override
   public Optional<File> chooseCityToOpen() {
     return CityChooser.choose(chooser -> chooser.showOpenDialog(parent));
+  }
+
+  @Override
+  public Optional<File> chooseAutosaveToOpen(Path directory) {
+    return CityChooser.choose(chooser -> {
+      chooser.setCurrentDirectory(directory.toFile());
+      return chooser.showOpenDialog(parent);
+    });
   }
 
   @Override

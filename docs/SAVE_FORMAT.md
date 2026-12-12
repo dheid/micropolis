@@ -18,6 +18,9 @@ upper limit allows padding to a multiple of 128 bytes).
 City files are untrusted input. The loader rejects files of any other size, reads no more than it needs, and replaces values the game can never produce: numbers out of range are reset
 or clamped, and unknown tiles or zones sticking out of the map become dirt.
 
+Saving writes a temporary file next to the target and moves it over the target when it is complete, so a failure
+never damages the previous save. Autosaves use the same format.
+
 Rules for changing it (see also [AGENTS.md](../AGENTS.md)): old files must always keep loading, and new data
 is appended in a versioned way. A versioned successor format is planned in
 [#54](https://github.com/dheid/micropolis/issues/54).

@@ -7,7 +7,6 @@ import java.lang.System.Logger.Level;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
-import micropolisj.engine.CityFileFormatException;
 import micropolisj.engine.Micropolis;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +18,8 @@ final class CityFiles {
   private final SimulationLoop simulation;
   private final UnsavedChanges changes;
   private final RecentCities recent;
-  private final Supplier<Micropolis> cities;
+  private final Autosave autosave;
+  private final CityReader reader;
   private @Nullable File currentFile;
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
 
@@ -38,19 +38,22 @@ final class CityFiles {
       SimulationLoop simulation,
       UnsavedChanges changes,
       RecentCities recent,
+      Autosave autosave,
       Supplier<Micropolis> cities) {
     this.game = game;
     this.prompts = prompts;
     this.simulation = simulation;
     this.changes = changes;
     this.recent = recent;
-    this.cities = cities;
+    this.autosave = autosave;
+    this.reader = new CityReader(cities);
   }
 
   /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */
   void started(Micropolis city, Optional<File> file) {
     game.play(city);
     currentFile = file.orElse(null);
+    autosave.restart();
     markSaved();
     file.ifPresent(each -> recent.add(each.getPath()));
   }
@@ -140,23 +143,10 @@ final class CityFiles {
     });
   }
 
-  // whatever is wrong with a foreign file, the player gets a message
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private boolean open(File file, UserPrompts errors) {
-    try {
-      Micropolis city = cities.get();
-      city.load(file);
-      started(city, Optional.of(file));
-      return true;
-    } catch (CityFileFormatException | RuntimeException e) {
-      LOG.log(Level.ERROR, "Damaged or foreign city file " + file, e);
-      errors.showError(CityFileNames.message("main.error_not_a_city", file));
-      return false;
-    } catch (IOException e) {
-      LOG.log(Level.ERROR, "Cannot open city file " + file, e);
-      errors.showError(CityFileNames.message("main.error_open_city", file));
-      return false;
-    }
+    Optional<Micropolis> city = reader.read(file, errors);
+    city.ifPresent(each -> started(each, Optional.of(file)));
+    return city.isPresent();
   }
 
   @SuppressWarnings("PMD.AvoidCatchingGenericException") // the player must learn about it
