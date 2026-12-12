@@ -183,10 +183,16 @@ public class TileImages {
     int destWidth = ii.getIconWidth() * tileWidth / 16;
     int destHeight = ii.getIconHeight() * tileHeight / 16;
 
-    GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
-    GraphicsDevice dev = env.getDefaultScreenDevice();
-    GraphicsConfiguration conf = dev.getDefaultConfiguration();
-    BufferedImage bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
+    BufferedImage bi;
+    if (GraphicsEnvironment.isHeadless()) {
+      // no screen device exists (tests, servers), so a plain ARGB image is the best fit
+      bi = new BufferedImage(destWidth, destHeight, BufferedImage.TYPE_INT_ARGB);
+    } else {
+      GraphicsDevice dev =
+          GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+      GraphicsConfiguration conf = dev.getDefaultConfiguration();
+      bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
+    }
     Graphics2D gr = bi.createGraphics();
 
     gr.drawImage(
@@ -200,6 +206,7 @@ public class TileImages {
         ii.getIconWidth(),
         ii.getIconHeight(),
         null);
+    gr.dispose();
     return bi;
   }
 

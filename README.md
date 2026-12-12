@@ -46,8 +46,8 @@ few things we need. The most helpful reports contain
 - the steps to reproduce – and, if possible, the saved city (`.cty`) that shows the problem.
 
 Search the [existing issues](https://github.com/dheid/micropolis/issues) first; a 👍 on a known bug
-helps more than a duplicate. Ideas are welcome too, the [roadmap](https://github.com/dheid/micropolis/issues/64)
-shows what is already planned. Found a **security problem**? Please don't post it publicly,
+helps more than a duplicate. Ideas are welcome too, the [milestones](https://github.com/dheid/micropolis/milestones)
+show what is already planned. Found a **security problem**? Please don't post it publicly,
 see [SECURITY.md](SECURITY.md).
 
 ## 🛠️ Hack on it
