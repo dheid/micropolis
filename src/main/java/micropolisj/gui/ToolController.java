@@ -11,6 +11,7 @@ import micropolisj.engine.MicropolisTool;
 import micropolisj.engine.Sound;
 import micropolisj.engine.ToolResult;
 import micropolisj.engine.ToolStroke;
+import org.jspecify.annotations.Nullable;
 
 /** Applies the selected tool to the map as the player uses the mouse on it. */
 final class ToolController {
@@ -30,10 +31,10 @@ final class ToolController {
   private final Supplier<Micropolis> city;
   private final Effects effects;
 
-  private MicropolisTool tool;
+  private @Nullable MicropolisTool tool;
 
-  private ToolStroke stroke;
-  private Runnable afterStroke;
+  private @Nullable ToolStroke stroke;
+  private @Nullable Runnable afterStroke;
   // where the tool was last applied during the current drag
   private int lastX;
   private int lastY;
@@ -86,7 +87,7 @@ final class ToolController {
       stroke = null;
     } else {
       stroke = tool.beginStroke(city.get(), location.getX(), location.getY());
-      preview();
+      preview(stroke, tool);
     }
     lastX = location.getX();
     lastY = location.getY();
@@ -102,7 +103,7 @@ final class ToolController {
     }
     if (stroke != null) {
       stroke.dragTo(location.getX(), location.getY());
-      preview();
+      preview(stroke, tool);
     } else if (tool == MicropolisTool.QUERY) {
       query(location);
     }
@@ -145,9 +146,9 @@ final class ToolController {
     }
   }
 
-  private void preview() {
-    map.setToolCursor(stroke.getBounds(), tool);
-    map.setToolPreview(stroke.getPreview());
+  private void preview(ToolStroke drawn, MicropolisTool used) {
+    map.setToolCursor(drawn.getBounds(), used);
+    map.setToolPreview(drawn.getPreview());
   }
 
   private void report(ToolResult result, CityLocation location) {

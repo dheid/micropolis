@@ -70,7 +70,8 @@ class HeadlessComponentsTest {
     view.tileChanged(3, 3);
     view.wholeMapChanged();
     view.mapOverlayDataChanged();
-    view.spriteMoved(null);
+    city.makeMonster();
+    view.spriteMoved(city.allSprites()[0]);
     assertThat(view.getScrollableTracksViewportWidth()).isFalse();
     assertThat(view.getScrollableTracksViewportHeight()).isFalse();
     assertThat(view.getPreferredScrollableViewportSize()).isNotNull();

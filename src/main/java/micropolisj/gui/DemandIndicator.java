@@ -24,6 +24,7 @@ import micropolisj.engine.CityLocation;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
+import org.jspecify.annotations.Nullable;
 
 public class DemandIndicator extends JComponent implements CityListener {
   private static final BufferedImage backgroundImage = loadImage();
@@ -36,7 +37,7 @@ public class DemandIndicator extends JComponent implements CityListener {
   private static final int COM_LEFT = 17;
   private static final int IND_LEFT = 26;
   private static final int BAR_WIDTH = 6;
-  private Micropolis engine;
+  private @Nullable Micropolis engine;
 
   private static BufferedImage loadImage() {
     URL iconUrl = MicropolisDrawingArea.class.getResource("/demandg.png");
@@ -136,7 +137,7 @@ public class DemandIndicator extends JComponent implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
 
   @Override
   public void citySound(Sound sound, CityLocation loc) {}

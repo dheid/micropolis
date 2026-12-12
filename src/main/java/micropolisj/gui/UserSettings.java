@@ -8,6 +8,7 @@ import java.util.prefs.Preferences;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Persistent user settings: the {@link GameOptions}, the window bounds and the recent cities.
@@ -36,7 +37,7 @@ public class UserSettings {
 
   @Getter(AccessLevel.PACKAGE)
   @Setter(AccessLevel.PACKAGE)
-  private WindowBounds windowBounds;
+  private @Nullable WindowBounds windowBounds;
 
   UserSettings(PreferenceStore store) {
     this.store = store;

@@ -44,6 +44,7 @@ import micropolisj.engine.MapListener;
 import micropolisj.engine.MapState;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
+import org.jspecify.annotations.Nullable;
 
 public final class OverlayMapView extends JComponent implements Scrollable, MapListener {
   private static final int TILE_WIDTH = 3;
@@ -97,7 +98,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     tileImages = TileImages.getInstance(TILE_WIDTH, InterpolationMode.NEAREST_NEIGHBOR);
   }
 
-  private static Color getCI(int x) {
+  private static @Nullable Color getCI(int x) {
     if (x < 50) return null;
     else if (x < 100) return VAL_LOW;
     else if (x < 150) return VAL_MEDIUM;
@@ -105,7 +106,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     else return VAL_VERYHIGH;
   }
 
-  private static Color getCI_rog(int x) {
+  private static @Nullable Color getCI_rog(int x) {
     if (x > 100) return VAL_VERYPLUS;
     else if (x > 20) return VAL_PLUS;
     else if (x < -100) return VAL_VERYMINUS;
@@ -113,7 +114,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     else return null;
   }
 
-  private static void maybeDrawRect(Graphics gr, Color col, int x, int y, int width, int height) {
+  private static void maybeDrawRect(
+      Graphics gr, @Nullable Color col, int x, int y, int width, int height) {
     if (col != null) {
       gr.setColor(col);
       gr.fillRect(x, y, width, height);

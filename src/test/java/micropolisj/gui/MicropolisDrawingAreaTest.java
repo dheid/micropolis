@@ -28,6 +28,7 @@ class MicropolisDrawingAreaTest {
   }
 
   @Test
+  @SuppressWarnings("NullAway") // passes the null that must be rejected
   void rejectsNullInterpolationMode() {
     MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis(new Random(1)));
 

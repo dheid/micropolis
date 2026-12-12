@@ -3,6 +3,7 @@ package micropolisj.gui;
 import java.util.function.Supplier;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Speed;
+import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
 final class SimulationLoop {
@@ -22,7 +23,7 @@ final class SimulationLoop {
   private final Scheduler scheduler;
   private final Supplier<Micropolis> city;
   private final Listener listener;
-  private Scheduler.Task task;
+  private Scheduler.@Nullable Task task;
   private boolean quaking;
   private int shakeStep;
 

@@ -7,6 +7,7 @@ import java.awt.Color;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
@@ -68,10 +69,14 @@ final class MiniMapPanel extends JPanel {
   }
 
   private void select(MapState state) {
-    items.get(view.getMapState()).setSelected(false);
-    items.get(state).setSelected(true);
+    itemOf(view.getMapState()).setSelected(false);
+    itemOf(state).setSelected(true);
     view.setMapState(state);
     showLegend(state);
+  }
+
+  private JMenuItem itemOf(MapState state) {
+    return Objects.requireNonNull(items.get(state), state.name());
   }
 
   private JMenu menu(String key, MapState... states) {

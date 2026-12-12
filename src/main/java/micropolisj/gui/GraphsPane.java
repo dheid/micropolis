@@ -13,7 +13,6 @@ import static micropolisj.gui.ColorParser.parseColor;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
@@ -37,6 +36,7 @@ import micropolisj.engine.CityLocation;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
+import org.jspecify.annotations.Nullable;
 
 public final class GraphsPane extends JPanel implements CityListener {
   private static final ResourceBundle strings = MainWindow.strings;
@@ -45,7 +45,6 @@ public final class GraphsPane extends JPanel implements CityListener {
   private static final int TOP_MARGIN = 2;
   private static final int BOTTOM_MARGIN = 2;
   private static final int LEGEND_PADDING = 6;
-  private static final GraphData[] NO_GRAPH_DATA = new GraphData[0];
   private final JToggleButton tenYearsBtn;
   private final JToggleButton onetwentyYearsBtn;
   private final GraphArea graphArea;
@@ -112,8 +111,6 @@ public final class GraphsPane extends JPanel implements CityListener {
     b1.add(graphArea, BorderLayout.CENTER);
 
     setTimePeriod(TimePeriod.TEN_YEARS);
-    dataBtns.get(GraphData.MONEY).setSelected(true);
-    dataBtns.get(GraphData.POLLUTION).setSelected(true);
   }
 
   public void setEngine(Micropolis newEngine) {
@@ -132,7 +129,7 @@ public final class GraphsPane extends JPanel implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
 
   @Override
   public void citySound(Sound sound, CityLocation loc) {}
@@ -166,6 +163,7 @@ public final class GraphsPane extends JPanel implements CityListener {
 
     btn.addActionListener(evt -> graphArea.repaint());
 
+    btn.setSelected(graph == GraphData.MONEY || graph == GraphData.POLLUTION);
     dataBtns.put(graph, btn);
     return btn;
   }
@@ -190,6 +188,8 @@ public final class GraphsPane extends JPanel implements CityListener {
     POLLUTION
   }
 
+  private record Curve(GraphData graph, Path2D.Double path) {}
+
   private class GraphArea extends JComponent {
     private GraphArea() {
       setBorder(BorderFactory.createLoweredBevelBorder());
@@ -198,7 +198,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     @Override
     public void paintComponent(Graphics g) {
       Graphics2D gr = (Graphics2D) g;
-      FontMetrics fm = gr.getFontMetrics();
+      var fm = gr.getFontMetrics();
 
       gr.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       gr.setColor(Color.WHITE);
@@ -255,10 +255,12 @@ public final class GraphsPane extends JPanel implements CityListener {
       }
 
       int history = isOneTwenty ? 239 : 119;
-      Map<GraphData, Path2D.Double> paths = new EnumMap(GraphData.class);
+      Curve[] curves = new Curve[dataBtns.size()];
+      int curveCount = 0;
       double scale = Math.max(256.0, getHistoryMax());
-      for (GraphData gd : GraphData.values()) {
-        if (dataBtns.get(gd).isSelected()) {
+      for (var button : dataBtns.entrySet()) {
+        if (button.getValue().isSelected()) {
+          GraphData gd = button.getKey();
 
           Path2D.Double path = new Path2D.Double();
           for (int i = 0; i < 120; i++) {
@@ -271,25 +273,28 @@ public final class GraphsPane extends JPanel implements CityListener {
               path.lineTo(xp, yp);
             }
           }
-          paths.put(gd, path);
+          curves[curveCount] = new Curve(gd, path);
+          curveCount++;
         }
       }
 
-      GraphData[] myGraphs = paths.keySet().toArray(NO_GRAPH_DATA);
       Arrays.sort(
-          myGraphs,
+          curves,
+          0,
+          curveCount,
           (a, b) -> {
-            double y0 = paths.get(a).getCurrentPoint().getY();
-            double y1 = paths.get(b).getCurrentPoint().getY();
+            double y0 = a.path().getCurrentPoint().getY();
+            double y1 = b.path().getCurrentPoint().getY();
             return Double.compare(y1, y0);
           });
 
       int lbottom = bottomEdge;
-      for (GraphData gd : myGraphs) {
+      for (int i = 0; i < curveCount; i++) {
+        GraphData gd = curves[i].graph();
         String labelStr = strings.getString("graph_label." + gd.name());
         String colStr = strings.getString("graph_color." + gd.name());
         Color col = parseColor(colStr);
-        Path2D.Double path = paths.get(gd);
+        Path2D.Double path = curves[i].path();
 
         gr.setColor(col);
         gr.setStroke(new BasicStroke(2));

@@ -35,6 +35,7 @@ import javax.swing.ImageIcon;
 import lombok.Getter;
 import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TileSpec;
+import org.jspecify.annotations.Nullable;
 
 public final class TileImages {
 
@@ -77,22 +78,22 @@ public final class TileImages {
 
     for (String layerStr : spec.getImages()) {
 
-      FrameSpec layer = new FrameSpec();
-      layers.add(layer);
-
       String[] parts = layerStr.split("@", 2);
-      layer.setImage(loadImage(parts[0]));
+      SourceImage image = loadImage(parts[0]);
+      int offsetX = 0;
+      int offsetY = 0;
 
       if (parts.length >= 2) {
         String offsetInfo = parts[1];
         parts = offsetInfo.split(",");
         if (parts.length >= 1) {
-          layer.setOffsetX(Integer.parseInt(parts[0]));
+          offsetX = Integer.parseInt(parts[0]);
         }
         if (parts.length >= 2) {
-          layer.setOffsetY(Integer.parseInt(parts[1]));
+          offsetY = Integer.parseInt(parts[1]);
         }
       } // endif something given after '@' in image specifier
+      layers.add(new FrameSpec(image, offsetX, offsetY));
     } // end foreach layer in image specification
 
     return layers;
@@ -143,15 +144,15 @@ public final class TileImages {
 
       for (FrameSpec layer : layers) {
         gr.drawImage(
-            layer.getImage().getImage(),
+            layer.image().getImage(),
             0,
             0,
             tileWidth,
             tileHeight,
-            layer.getOffsetX(),
-            layer.getOffsetY(),
-            (layer.getOffsetX() + STD_SIZE),
-            (layer.getOffsetY() + STD_SIZE),
+            layer.offsetX(),
+            layer.offsetY(),
+            (layer.offsetX() + STD_SIZE),
+            (layer.offsetY() + STD_SIZE),
             null);
       }
       gr.dispose();
@@ -161,8 +162,8 @@ public final class TileImages {
     return images;
   }
 
-  public Image getSpriteImage(SpriteKind kind, int frameNumber) {
-    return spriteImages.get(kind).get(frameNumber);
+  public @Nullable Image getSpriteImage(SpriteKind kind, int frameNumber) {
+    return Objects.requireNonNull(spriteImages.get(kind), kind.name()).get(frameNumber);
   }
 
   private void loadSpriteImages() {
@@ -179,7 +180,7 @@ public final class TileImages {
     }
   }
 
-  private Image loadSpriteImage(SpriteKind kind, int frameNo) {
+  private @Nullable Image loadSpriteImage(SpriteKind kind, int frameNo) {
     String resourceName = "/obj" + kind.objectId + "-" + frameNo;
 
     // first, try to load specific size image

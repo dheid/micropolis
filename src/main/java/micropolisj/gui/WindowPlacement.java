@@ -4,13 +4,14 @@ import java.awt.Rectangle;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 
 /** Remembers where the main window was, across sessions. */
 final class WindowPlacement {
   private final UserSettings settings;
   private final Supplier<List<Rectangle>> screens;
   // bounds of the window while it is not maximized; restored when the window is maximized
-  private Rectangle normalBounds;
+  private @Nullable Rectangle normalBounds;
 
   /**
    * @param screens supplies the usable area of every screen

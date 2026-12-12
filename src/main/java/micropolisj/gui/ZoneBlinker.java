@@ -4,6 +4,7 @@ import java.awt.Point;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 
 /** Makes the bolt on zones without power blink. */
 final class ZoneBlinker {
@@ -12,7 +13,7 @@ final class ZoneBlinker {
   private final Scheduler scheduler;
   private final Consumer<Point> repaint;
   private final Collection<Point> zones = new HashSet<>();
-  private Scheduler.Task task;
+  private Scheduler.@Nullable Task task;
   private boolean on;
 
   ZoneBlinker(Scheduler scheduler, Consumer<Point> repaint) {

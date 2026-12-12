@@ -1,10 +1,4 @@
 package micropolisj.gui;
 
-import lombok.Getter;
-import lombok.Setter;
-
-class FrameSpec {
-  @Getter @Setter private SourceImage image;
-  @Getter @Setter private int offsetX;
-  @Getter @Setter private int offsetY;
-}
+/** One image layer of a tile and its position within the source image. */
+record FrameSpec(SourceImage image, int offsetX, int offsetY) {}

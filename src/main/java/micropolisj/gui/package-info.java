@@ -5,4 +5,7 @@
  * can be tested without a display, and reach timers, sound and the player through small interfaces.
  * The MicropolisDrawingArea class provides the city renderer, OverlayMapView the mini-map.
  */
+@NullMarked
 package micropolisj.gui;
+
+import org.jspecify.annotations.NullMarked;
