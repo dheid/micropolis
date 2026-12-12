@@ -1,0 +1,63 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+/** Long simulations that push zones through growth, decline, special buildings and disasters. */
+class LongRunSimulationTest {
+
+  private static Micropolis busyTown(long seed) {
+    Micropolis city = TestTown.town(seed);
+    TestTown.buildOk(city, MicropolisTool.STADIUM, 70, 27);
+    TestTown.buildOk(city, MicropolisTool.AIRPORT, 80, 29);
+    TestTown.buildOk(city, MicropolisTool.NUCLEAR, 90, 27);
+    TestTown.buildOk(city, MicropolisTool.FIRE, 30, 28);
+    TestTown.buildOk(city, MicropolisTool.POLICE, 40, 28);
+    TestTown.buildOk(city, MicropolisTool.PARK, 45, 28);
+    for (int x = 60; x < 95; x++) {
+      TestTown.buildOk(city, MicropolisTool.WIRE, x, 25);
+    }
+    return city;
+  }
+
+  @Test
+  void townGrowsWhilePoweredAndDeclinesAfterABlackout() {
+    for (long seed = 1; seed <= 1; seed++) {
+      Micropolis city = busyTown(seed);
+      TestTown.tick(city, 30_000);
+      int grownPopulation = city.getTotalPop();
+      assertThat(grownPopulation).as("grown, seed %d", seed).isPositive();
+
+      for (int x = 20; x < 24; x++) {
+        for (int y = 24; y < 28; y++) {
+          MicropolisTool.BULLDOZER.beginStroke(city, x, y).apply();
+        }
+      }
+      for (int x = 23; x < 60; x++) {
+        MicropolisTool.BULLDOZER.beginStroke(city, x, 25).apply();
+      }
+      TestTown.tick(city, 60_000);
+
+      assertThat(city.getTotalPop())
+          .as("after blackout, seed %d", seed)
+          .isLessThan(grownPopulation);
+    }
+  }
+
+  @Test
+  void disastersDoNotBreakTheSimulation() {
+    Micropolis city = busyTown(9);
+    TestTown.tick(city, 5_000);
+
+    city.makeFire();
+    city.makeFlood();
+    city.makeTornado();
+    city.makeEarthquake();
+    city.makeMonster();
+    city.makeMeltdown();
+    TestTown.tick(city, 5_000);
+
+    assertThat(city.getTotalPop()).isNotNegative();
+  }
+}
