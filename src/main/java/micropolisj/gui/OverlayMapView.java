@@ -45,7 +45,7 @@ import micropolisj.engine.MapState;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
 
-public class OverlayMapView extends JComponent implements Scrollable, MapListener {
+public final class OverlayMapView extends JComponent implements Scrollable, MapListener {
   private static final int TILE_WIDTH = 3;
   private static final int TILE_HEIGHT = 3;
   private static final Color VAL_LOW = new Color(0xbfbfbf);
@@ -427,7 +427,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
 
   @Override
   public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-    return orientation == SwingConstants.VERTICAL ? TILE_HEIGHT : TILE_WIDTH;
+    return TILE_WIDTH; // overlay tiles are square: one unit for both directions
   }
 
   @Override

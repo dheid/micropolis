@@ -44,6 +44,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +57,7 @@ import lombok.Setter;
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
  * move the simulation forward in time.
  */
-public class Micropolis {
+public final class Micropolis {
   private static final int NORTH_EDGE = 5;
   private static final int EAST_EDGE = 7;
   private static final int SOUTH_EDGE = 1;
@@ -295,7 +296,9 @@ public class Micropolis {
           edge += omap[sy + 1][sx];
         }
         edge = edge / 4 + omap[sy][sx];
-        nmap[sy][sx] = edge / 2;
+        // unsigned shift: the average stays correct if the sum overflows (values are never
+        // negative)
+        nmap[sy][sx] = edge >>> 1;
       }
     }
     return nmap;
@@ -995,6 +998,9 @@ public class Micropolis {
         break;
       case 2:
         temp = 0.98;
+        break;
+      default:
+        // gameLevel is validated to 0..2; keep the neutral factor
         break;
     }
 
@@ -1863,7 +1869,7 @@ public class Micropolis {
   }
 
   public Iterable<Sprite> getSprites() {
-    return sprites;
+    return Collections.unmodifiableList(sprites);
   }
 
   public List<CityLocation> getPowerPlants() {

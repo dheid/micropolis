@@ -66,17 +66,17 @@ public class DemandIndicator extends JComponent implements CityListener {
 
   @Override
   public Dimension getMinimumSize() {
-    return MY_SIZE;
+    return new Dimension(MY_SIZE);
   }
 
   @Override
   public Dimension getPreferredSize() {
-    return MY_SIZE;
+    return new Dimension(MY_SIZE);
   }
 
   @Override
   public Dimension getMaximumSize() {
-    return MY_SIZE;
+    return new Dimension(MY_SIZE);
   }
 
   @Override

@@ -348,7 +348,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
 
   @Override
   public Dimension getPreferredScrollableViewportSize() {
-    return PREFERRED_VIEWPORT_SIZE;
+    return new Dimension(PREFERRED_VIEWPORT_SIZE);
   }
 
   @Override

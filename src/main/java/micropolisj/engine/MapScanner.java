@@ -165,11 +165,11 @@ class MapScanner extends TileBehavior {
       }
     }
 
-    assert bi.members().length == bi.width() * bi.height();
+    assert bi.memberCount() == bi.width() * bi.height();
     int i = 0;
     for (int y = getYpos() - 1; y < getYpos() - 1 + bi.height(); y++) {
       for (int x = getXpos() - 1; x < getXpos() - 1 + bi.width(); x++) {
-        getCity().setTile(x, y, (char) bi.members()[i]);
+        getCity().setTile(x, y, (char) bi.member(i));
         i++;
       }
     }
