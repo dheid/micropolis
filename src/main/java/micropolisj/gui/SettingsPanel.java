@@ -34,6 +34,7 @@ final class SettingsPanel extends JPanel {
 
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");
   private final JCheckBox smooth = button(new JCheckBox(), "settings.smooth_scaling");
+  private final JCheckBox reducedMotion = button(new JCheckBox(), "settings.reduce_motion");
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
@@ -72,6 +73,7 @@ final class SettingsPanel extends JPanel {
     form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     addRow(sound);
     addRow(smooth);
+    addRow(reducedMotion);
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
@@ -127,6 +129,7 @@ final class SettingsPanel extends JPanel {
   private void show(GameOptions options) {
     sound.setSelected(options.sound());
     smooth.setSelected(options.interpolation() == InterpolationMode.BILINEAR);
+    reducedMotion.setSelected(options.reducedMotion());
     levels.get(options.difficulty() - GameLevel.MIN_LEVEL).setSelected(true);
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
@@ -144,7 +147,8 @@ final class SettingsPanel extends JPanel {
         level,
         (String) language.getSelectedItem(),
         (Integer) zoom.getSelectedItem(),
-        smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR);
+        smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR,
+        reducedMotion.isSelected());
   }
 
   /** Shows each language by its own name. */

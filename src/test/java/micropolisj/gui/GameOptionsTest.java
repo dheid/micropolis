@@ -9,18 +9,23 @@ class GameOptionsTest {
   @Test
   void changesOnlyTheSound() {
     assertThat(GameOptions.defaults().withSound(false))
-        .isEqualTo(new GameOptions(false, 0, "", 16, InterpolationMode.BILINEAR));
+        .isEqualTo(new GameOptions(false, 0, "", 16, InterpolationMode.BILINEAR, false));
   }
 
   @Test
   void changesOnlyTheInterpolationMode() {
     assertThat(GameOptions.defaults().withInterpolation(InterpolationMode.NEAREST_NEIGHBOR))
-        .isEqualTo(new GameOptions(true, 0, "", 16, InterpolationMode.NEAREST_NEIGHBOR));
+        .isEqualTo(new GameOptions(true, 0, "", 16, InterpolationMode.NEAREST_NEIGHBOR, false));
   }
 
   @Test
   void changesOnlyDifficultyAndZoom() {
     assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
-        .isEqualTo(new GameOptions(true, 2, "", 24, InterpolationMode.BILINEAR));
+        .isEqualTo(new GameOptions(true, 2, "", 24, InterpolationMode.BILINEAR, false));
+  }
+
+  @Test
+  void movesByDefault() {
+    assertThat(GameOptions.defaults().reducedMotion()).isFalse();
   }
 }
