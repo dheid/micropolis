@@ -78,9 +78,4 @@ class MainWindowPartsTest {
 
     assertThat(find(menus, JLabel.class)).anyMatch(label -> label.getIcon() != null);
   }
-
-  @Test
-  void theVersionTextNamesTheJavaRuntime() {
-    assertThat(GameFormats.about("1.0", "25", "Vendor")).contains("25", "Vendor");
-  }
 }

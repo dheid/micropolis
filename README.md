@@ -64,7 +64,7 @@ keyboard alone, screen reader support, color-blind palettes, scaling the text al
 Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the
 few things we need. The most helpful reports contain
 
-- your Micropolis version (**Help → About**) and operating system,
+- your Micropolis version and operating system (**Help → About → Copy Version Info** copies both),
 - how you installed it (installer, portable archive, JAR),
 - the steps to reproduce – and, if possible, the saved city (`.cty`) that shows the problem.
 

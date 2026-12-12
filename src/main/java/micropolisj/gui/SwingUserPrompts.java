@@ -5,9 +5,6 @@ import java.awt.Dimension;
 import java.io.File;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import javax.swing.Icon;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
@@ -106,11 +103,5 @@ final class SwingUserPrompts implements UserPrompts {
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.WARNING_MESSAGE)
         == JOptionPane.OK_OPTION;
-  }
-
-  void showAbout(String version, Icon icon) {
-    JComponent[] content = {new JLabel(version), new JLabel(STRINGS.getString("main.about_text"))};
-    JOptionPane.showMessageDialog(
-        parent, content, STRINGS.getString("main.about_caption"), JOptionPane.PLAIN_MESSAGE, icon);
   }
 }

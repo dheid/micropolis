@@ -54,6 +54,7 @@ resources
 ├── graphics/             tiles (tiles.rc), sprites, zone images
 ├── sounds/               sound effects
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
+resources-filtered/       build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
 **The single most important architectural rule:** `micropolisj.engine` must never import
