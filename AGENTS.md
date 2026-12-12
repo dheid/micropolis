@@ -108,8 +108,8 @@ A change is done only when **all** of the following hold:
 5. Every user-visible string is in the ResourceBundles, with entries for **all** shipped locales
    (en, de, fr, sv). If you cannot translate reliably, add the English text to the locale file
    and mark it with a `# TODO translate` comment above the key.
-6. No new dependency without a written justification in the PR (license must be GPL-3.0
-   compatible; prefer the JDK).
+6. No home-grown code or boilerplate where the JDK or a mature library does the job (section 5.7). Every new
+   dependency has a written justification in the PR.
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings. **Existing documentation must be updated, not only new
    documentation added**: search the docs for every statement your change makes wrong or incomplete (grep for the
@@ -326,6 +326,21 @@ documented in a comment.
 - **F**ast, **I**ndependent, **R**epeatable, **S**elf-validating, **T**imely (written first, 5.4).
 - Test code is held to the same cleanliness standard as production code: intention-revealing names,
   no duplication (small builders and helpers), one concept and one assertion per test (5.4).
+
+### 5.7 Reuse before writing
+
+Use ready-made, mature and stable APIs and libraries wherever they can do the job, because solved problems need no
+code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/issues/154)). In this order:
+
+1. JDK API or language feature (collections, `java.nio.file`, `java.time`, records, switch expressions).
+2. Established library: actively maintained, stable release, widely used, GPL-3.0 compatible, few transitive
+   dependencies, no known vulnerabilities.
+3. Own code only if neither fits; the PR says why.
+
+- Remove boilerplate the same way: prefer what the language, the JDK or an existing dependency generates or provides.
+- Home-grown code you touch is replaced under the Boy Scout Rule (5.5), with characterization tests first (5.4).
+- Exceptions: a replacement must not change simulation results or the save format (6.1, 6.2); measured hot paths may
+  stay hand-written (section 7).
 
 ---
 
