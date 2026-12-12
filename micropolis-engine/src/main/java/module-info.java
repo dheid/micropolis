@@ -20,6 +20,10 @@ module micropolis.engine {
   exports micropolisj.engine.setting;
   exports micropolisj.engine.statistics;
   exports micropolisj.engine.tool;
+  // the painter of the front end implements the service of the playtest
+  exports micropolisj.playtest;
+
+  uses micropolisj.playtest.CityPainter;
 
   opens micropolisj.playtest to
       info.picocli,

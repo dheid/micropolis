@@ -1,0 +1,54 @@
+package micropolisj.painter;
+
+import com.google.common.util.concurrent.Uninterruptibles;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import javax.imageio.ImageIO;
+import javax.swing.SwingUtilities;
+import micropolisj.engine.Micropolis;
+import micropolisj.playtest.CityPainter;
+import micropolisj.playtest.PictureRequest;
+
+/**
+ * Paints pictures with the components of the game, on their UI thread. The same city gives the same
+ * picture on a machine; texts are in the Dialog font of Java, which the system provides.
+ */
+public final class SwingCityPainter implements CityPainter {
+
+  @Override
+  public byte[] paint(Micropolis city, PictureRequest request) throws IOException {
+    FutureTask<byte[]> picture = new FutureTask<>(() -> png(draw(city, request)));
+    // a warning logged while painting can ask for a picture from the UI thread itself
+    if (SwingUtilities.isEventDispatchThread()) {
+      picture.run();
+    } else {
+      SwingUtilities.invokeLater(picture);
+    }
+    try {
+      return Uninterruptibles.getUninterruptibly(picture);
+    } catch (ExecutionException e) {
+      throw new IOException("cannot paint: " + e.getCause(), e);
+    }
+  }
+
+  private static BufferedImage draw(Micropolis city, PictureRequest request) {
+    return switch (request.view()) {
+      case MAP -> MapPicture.paint(city, request);
+      case MINIMAP -> PanelPicture.miniMap(city, request);
+      case BUDGET -> PanelPicture.budget(city);
+      case EVALUATION -> PanelPicture.evaluation(city);
+      case GRAPHS -> PanelPicture.graphs(city);
+      case ZONE -> PanelPicture.zone(city, request);
+      case MESSAGES -> PanelPicture.messages(request);
+    };
+  }
+
+  private static byte[] png(BufferedImage image) throws IOException {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", bytes);
+    return bytes.toByteArray();
+  }
+}

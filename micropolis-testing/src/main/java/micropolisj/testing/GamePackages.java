@@ -27,6 +27,9 @@ public final class GamePackages {
   /** The headless playtest session: a second front end that reads commands as text. */
   public static final String PLAYTEST = "micropolisj.playtest..";
 
+  /** Draws the pictures of the playtest with the front end; the only one that knows both. */
+  public static final String PAINTER = "micropolisj.painter..";
+
   /** One slice per top-level package of the game, for the cycle check. */
   public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
 

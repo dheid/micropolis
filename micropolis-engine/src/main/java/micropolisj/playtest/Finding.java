@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One defect or anomaly of a session, seen first in the given week. {@code trace} names a file of
- * the report folder.
+ * the report folder, {@code picture} the image in it.
  */
 record Finding(
     String id,
@@ -17,10 +17,16 @@ record Finding(
     int count,
     String fingerprint,
     String detail,
-    @Nullable String trace) {
+    @Nullable String trace,
+    @Nullable String picture) {
+
+  Finding withPicture(@Nullable String file) {
+    return new Finding(
+        id, check, kind, severity, week, x, y, count, fingerprint, detail, trace, file);
+  }
 
   Finding again() {
     return new Finding(
-        id, check, kind, severity, week, x, y, count + 1, fingerprint, detail, trace);
+        id, check, kind, severity, week, x, y, count + 1, fingerprint, detail, trace, picture);
   }
 }

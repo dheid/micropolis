@@ -88,6 +88,11 @@ public final class NotificationPane extends JPanel {
     setVisible(false);
   }
 
+  /** Lets go of the city of a panel that is not used any more. */
+  public void dispose() {
+    mapView.dispose();
+  }
+
   private void onDismissClicked() {
     setVisible(false);
   }

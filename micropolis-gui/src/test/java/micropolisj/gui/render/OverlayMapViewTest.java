@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.MapState;
 import org.junit.jupiter.api.Test;
 
 class OverlayMapViewTest {

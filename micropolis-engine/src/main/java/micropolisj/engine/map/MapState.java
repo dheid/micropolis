@@ -6,7 +6,7 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.gui.render;
+package micropolisj.engine.map;
 
 /** Lists the various map overlay options that are available. */
 public enum MapState {

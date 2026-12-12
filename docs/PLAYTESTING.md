@@ -56,6 +56,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `budget`     |                                  | The current budget                                                                                                               |
 | `eval`       |                                  | Score, size class, approval, assessed value and the problems citizens voted for                                                  |
 | `map`        | `x`?, `y`?, `width`?, `height`?  | Without them an overview, one character per 4 × 4 tiles; with all four a section of at most 1600 tiles                           |
+| `screenshot` | see [Pictures](#pictures)        | Write a PNG of the map or a panel and answer with its path                                                                       |
 | `quit`       |                                  | End the session                                                                                                                  |
 
 Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `RAIL`, `PARK`, `RESIDENTIAL`,
@@ -64,6 +65,32 @@ is the command `query` instead. Whole structures are built by dragging: `WIRE`, 
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
 A map answers with `rows` of characters and a `legend` that explains them.
+
+## Pictures
+
+`screenshot` shows what is odd: it writes a PNG into the report folder (`--report` is required) and answers only with
+the file path, never with image data. It draws with the code of the game, needs no display and leaves the city as it
+is. All members may be left out:
+
+|           Member            |           Default           |                                                                     Meaning                                                                     |
+|-----------------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `view`                      | `MAP`                       | `MAP` (with sprites), `MINIMAP`, `BUDGET`, `EVALUATION`, `GRAPHS`, `ZONE` (the query window of a tile) or `MESSAGES` (the last 30 of this city) |
+| `x`, `y`, `width`, `height` | whole map                   | The section of a `MAP`, all four together; `ZONE` takes `x` and `y`                                                                             |
+| `zoom`                      | at most 640 px wide or high | Pixels per tile of a `MAP`, 2 to 16; 16 is the full resolution                                                                                  |
+| `overlay`                   | `ALL`                       | Overlay of the `MINIMAP`, such as `POWER_OVERLAY` or `CRIME_OVERLAY`                                                                            |
+| `finding`                   |                             | The id of a finding, such as `F1`: its tile is framed, and without a section the 20 × 20 tiles around it are shown                              |
+
+```json
+{"command":"screenshot","x":20,"y":22,"width":30,"height":20,"zoom":16}
+```
+
+The file is named after seed, simulation time (week), finding, view and the number of the picture, such as
+`seed42-week125-F1-map-3.png`. With a report folder, every new finding also gets a picture by itself, taken while the
+city still shows the defect and named in the member `picture`. The same input gives the same picture on a machine, and nothing is scaled by its settings. Panels are written in
+Java's `Dialog` font, so they can differ between machines and need an installed font; maps need none of that. Panels
+show the state of the city, not of a window of the game, and are in English.
+
+The painter belongs to the front end and is found as a service (`CityPainter`), so pictures need the game JAR.
 
 ## Answers and exit codes
 
@@ -79,7 +106,7 @@ changed since they were last reported. Members without a value are left out.
 The last line sums up the session:
 
 ```json
-{"protocol":2,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
+{"protocol":3,"end":"END_OF_INPUT","commands":2,"rejected":0,"steps":480,"findings":[],"status":{"date":"1900-11",…}}
 ```
 
 `end` is `END_OF_INPUT`, `QUIT`, `STEP_LIMIT`, `COMMAND_LIMIT`, `CRASH` or `INTERNAL_ERROR`; `status` is left out
@@ -127,6 +154,7 @@ A report folder holds:
 | `findings.json`  | All findings of the session, rewritten with each new one and at the end |
 | `crash.txt`      | The stack trace of a crash, named in the member `trace` of its finding  |
 | `result.json`    | The last line of the output                                             |
+| `*.png`          | The pictures, of findings and of `screenshot` commands                  |
 
 ## Protocol version
 

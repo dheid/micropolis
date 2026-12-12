@@ -6,4 +6,7 @@ module micropolis.gui {
   requires java.prefs;
   requires static lombok;
   requires static org.jspecify;
+
+  provides micropolisj.playtest.CityPainter with
+      micropolisj.painter.SwingCityPainter;
 }

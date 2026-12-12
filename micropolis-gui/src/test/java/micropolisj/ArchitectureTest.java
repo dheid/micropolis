@@ -9,6 +9,7 @@ import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_ST
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
+import static micropolisj.testing.GamePackages.PAINTER;
 import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.TOP_LEVEL_SLICES;
@@ -37,6 +38,7 @@ class ArchitectureTest {
   private static final String FRONT_END_LAYER = "Front end";
   private static final String SIMULATION_LAYER = "Simulation";
   private static final String PLAYTEST_LAYER = "Playtest";
+  private static final String PAINTER_LAYER = "Painter";
 
   /**
    * Dependencies point from the launcher to the front end to the simulation, never back, so that
@@ -53,14 +55,18 @@ class ArchitectureTest {
           .definedBy(SIMULATION)
           .layer(PLAYTEST_LAYER)
           .definedBy(PLAYTEST)
-          .whereLayer(PLAYTEST_LAYER)
+          .layer(PAINTER_LAYER)
+          .definedBy(PAINTER)
+          .whereLayer(PAINTER_LAYER)
           .mayNotBeAccessedByAnyLayer()
+          .whereLayer(PLAYTEST_LAYER)
+          .mayOnlyBeAccessedByLayers(PAINTER_LAYER)
           .whereLayer(LAUNCHER_LAYER)
           .mayNotBeAccessedByAnyLayer()
           .whereLayer(FRONT_END_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, PAINTER_LAYER)
           .whereLayer(SIMULATION_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER, PAINTER_LAYER)
           .because("the simulation knows nothing about how it is shown");
 
   /** Cycles between packages would tie them together, so that none could be split off again. */

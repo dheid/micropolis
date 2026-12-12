@@ -41,6 +41,7 @@ import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
+import micropolisj.engine.map.MapState;
 import org.jspecify.annotations.Nullable;
 
 /** Small map of the whole city with a selectable overlay. */
@@ -99,6 +100,20 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     setEngine(engine);
 
     tileImages = TileImages.getInstance(TILE_WIDTH, InterpolationMode.NEAREST_NEIGHBOR);
+  }
+
+  private OverlayMapView(Micropolis engine, TileImages images) {
+    this.engine = engine;
+    tileImages = images;
+  }
+
+  /**
+   * A map for one picture: it does not follow the city and, unlike the map of the window, does not
+   * compute its center, which would change the simulation.
+   */
+  public static OverlayMapView still(Micropolis engine) {
+    return new OverlayMapView(
+        engine, TileImages.getInstance(TILE_WIDTH, InterpolationMode.NEAREST_NEIGHBOR));
   }
 
   private static @Nullable Color getCI(int x) {

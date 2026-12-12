@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import lombok.AccessLevel;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 /** The findings of a session, each defect once. */
@@ -20,6 +23,10 @@ final class Findings {
   private final Map<String, Finding> found = new LinkedHashMap<>();
 
   private final List<String> unreported = new ArrayList<>();
+
+  /** Takes the picture of a new finding, while the city still shows it. */
+  @Setter(AccessLevel.PACKAGE)
+  private Function<Finding, @Nullable String> camera = finding -> null;
 
   void report(Observation seen, int week) {
     report(seen, week, null);
@@ -44,8 +51,11 @@ final class Findings {
               1,
               fingerprint,
               Protocol.limit(seen.detail()),
-              trace));
+              trace,
+              null));
       unreported.add(fingerprint);
+      Finding added = found.get(fingerprint);
+      found.put(fingerprint, added.withPicture(camera.apply(added)));
     }
   }
 
