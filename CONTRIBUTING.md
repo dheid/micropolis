@@ -10,8 +10,8 @@ This page is the whole manual. Players: you want the [README](README.md) instead
 
 - **Found a bug or have an idea?** [Create an issue](https://github.com/dheid/micropolis/issues/new/choose) – the forms
   guide you. Search first; duplicates only slow everyone down.
-- **Want to code something?** Take an existing issue. The [roadmap #64](https://github.com/dheid/micropolis/issues/64) lists all
-  planned work sorted by priority. Issues carry labels:
+- **Want to code something?** Take an existing issue. The [milestones](https://github.com/dheid/micropolis/milestones) group all
+  planned work. Every open issue belongs to a milestone and carries labels:
   `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`.
   Every issue gets exactly one priority and one size; maintainers set them during triage.
   Beginners: filter for [`good first issue`](https://github.com/dheid/micropolis/labels/good%20first%20issue).
@@ -183,7 +183,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
-- **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, see [#90](https://github.com/dheid/micropolis/issues/90)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
+- **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
 - A **new dependency** needs a justification in the PR: why the JDK isn't enough, and a GPL-3.0-compatible license.
 - **Vulnerability?** Don't open a public issue – see [SECURITY.md](SECURITY.md).
 
@@ -191,6 +191,9 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
+- Changing behavior, options, commands or file formats? Update the existing documentation that describes them
+  (`README.md`, `docs/`, this file) in the same pull request – search the docs for statements your change makes
+  outdated, don't only add new text.
 - Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md) (`CLAUDE.md` points there). You are responsible for what it
   writes – read the diff before you push.
 

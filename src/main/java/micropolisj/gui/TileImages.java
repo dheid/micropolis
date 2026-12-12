@@ -12,7 +12,11 @@ import static micropolisj.engine.TileConstants.LOMASK;
 import static micropolisj.engine.TileSpec.generateTileNames;
 
 import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -202,9 +206,16 @@ public class TileImages {
     int destWidth = ii.getIconWidth() * tileWidth / 16;
     int destHeight = ii.getIconHeight() * tileHeight / 16;
 
-    // A plain ARGB image (as for the tiles above) instead of a screen-compatible image, so that
-    // scaling also works headless instead of failing on getDefaultScreenDevice().
-    BufferedImage bi = new BufferedImage(destWidth, destHeight, BufferedImage.TYPE_INT_ARGB);
+    BufferedImage bi;
+    if (GraphicsEnvironment.isHeadless()) {
+      // no screen device exists (tests, servers), so a plain ARGB image is the best fit
+      bi = new BufferedImage(destWidth, destHeight, BufferedImage.TYPE_INT_ARGB);
+    } else {
+      GraphicsDevice dev =
+          GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+      GraphicsConfiguration conf = dev.getDefaultConfiguration();
+      bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
+    }
     Graphics2D gr = bi.createGraphics();
     interpolationMode.applyTo(gr, ii.getIconWidth(), destWidth);
 

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Got a great idea? Wonderful! 🚀 Have a look at the [roadmap](https://github.com/dheid/micropolis/issues/64) and the [open issues](https://github.com/dheid/micropolis/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement) first – it may already be planned (add a 👍 or your thoughts there).
+        Got a great idea? Wonderful! 🚀 Have a look at the [milestones](https://github.com/dheid/micropolis/milestones) and the [open issues](https://github.com/dheid/micropolis/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement) first – it may already be planned (add a 👍 or your thoughts there).
         Want to build it yourself? Great – say so below and read [CONTRIBUTING.md](https://github.com/dheid/micropolis/blob/main/CONTRIBUTING.md).
   - type: textarea
     id: problem
