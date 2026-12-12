@@ -17,22 +17,102 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public enum MicropolisTool {
-  BULLDOZER(1, 1),
-  WIRE(1, 5), // cost=25 for underwater
-  ROADS(1, 10), // cost=50 for over water
-  RAIL(1, 20), // cost=100 for underwater
-  RESIDENTIAL(3, 100),
-  COMMERCIAL(3, 100),
-  INDUSTRIAL(3, 100),
-  FIRE(3, 500),
-  POLICE(3, 500),
-  STADIUM(4, 5000),
-  PARK(1, 10),
-  SEAPORT(4, 3000),
-  POWERPLANT(4, 3000),
-  NUCLEAR(4, 5000),
-  AIRPORT(6, 10_000),
-  QUERY(1, 0);
+  BULLDOZER(1, 1) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new Bulldozer(engine, xpos, ypos);
+    }
+  },
+  WIRE(1, 5) { // cost=25 for underwater
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new WireTool(engine, this, xpos, ypos);
+    }
+  },
+  ROADS(1, 10) { // cost=50 for over water
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new RoadTool(engine, this, xpos, ypos);
+    }
+  },
+  RAIL(1, 20) { // cost=100 for underwater
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new RailTool(engine, this, xpos, ypos);
+    }
+  },
+  RESIDENTIAL(3, 100) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new ZoneTool(engine, this, xpos, ypos, TileConstants.RESCLR);
+    }
+  },
+  COMMERCIAL(3, 100) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new ZoneTool(engine, this, xpos, ypos, TileConstants.COMCLR);
+    }
+  },
+  INDUSTRIAL(3, 100) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new ZoneTool(engine, this, xpos, ypos, TileConstants.INDCLR);
+    }
+  },
+  FIRE(3, 500) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.FIRESTATION);
+    }
+  },
+  POLICE(3, 500) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.POLICESTATION);
+    }
+  },
+  STADIUM(4, 5000) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.STADIUM);
+    }
+  },
+  PARK(1, 10) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new ParkTool(engine, this, xpos, ypos);
+    }
+  },
+  SEAPORT(4, 3000) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.PORT);
+    }
+  },
+  POWERPLANT(4, 3000) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.POWERPLANT);
+    }
+  },
+  NUCLEAR(4, 5000) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.NUCLEAR);
+    }
+  },
+  AIRPORT(6, 10_000) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new BuildingTool(engine, this, xpos, ypos, TileConstants.AIRPORT);
+    }
+  },
+  QUERY(1, 0) {
+    @Override
+    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
+      return new ToolStroke(engine, this, xpos, ypos);
+    }
+  };
 
   @Getter private final int size;
 
@@ -43,13 +123,6 @@ public enum MicropolisTool {
    */
   @Getter private final int cost;
 
-  public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-    return switch (this) {
-      case BULLDOZER -> new Bulldozer(engine, xpos, ypos);
-      case WIRE, ROADS, RAIL -> new RoadLikeTool(engine, this, xpos, ypos);
-      case FIRE, POLICE, STADIUM, SEAPORT, POWERPLANT, NUCLEAR, AIRPORT ->
-          new BuildingTool(engine, this, xpos, ypos);
-      default -> new ToolStroke(engine, this, xpos, ypos);
-    };
-  }
+  /** Starts using this tool at the given place; drag and apply the returned stroke. */
+  public abstract ToolStroke beginStroke(Micropolis engine, int xpos, int ypos);
 }

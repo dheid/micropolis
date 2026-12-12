@@ -303,39 +303,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
     for (int y = minY; y < maxY; y++) {
       for (int x = minX; x < maxX; x++) {
-        int tile = engine.getTile(x, y);
-        switch (mapState) {
-          case RESIDENTIAL -> {
-            if (isZoneAny(tile) && !isResidentialZoneAny(tile)) {
-              tile = DIRT;
-            }
-          }
-          case COMMERCIAL -> {
-            if (isZoneAny(tile) && !isCommercialZone(tile)) {
-              tile = DIRT;
-            }
-          }
-          case INDUSTRIAL -> {
-            if (isZoneAny(tile) && !isIndustrialZone(tile)) {
-              tile = DIRT;
-            }
-          }
-          case POWER_OVERLAY -> {
-            tile = checkPower(img, x, y, engine.getTile(x, y));
-          }
-          case TRANSPORT, TRAFFIC_OVERLAY -> {
-            if (isConstructed(tile) && !isRoadAny(tile) && !isRailAny(tile)) {
-              tile = DIRT;
-            }
-            if (mapState == MapState.TRAFFIC_OVERLAY) {
-              tile = checkTrafficOverlay(img, x, y, tile);
-            }
-          }
-          case LANDVALUE_OVERLAY -> {
-            tile = checkLandValueOverlay(img, x, y, tile);
-          }
-          default -> {}
-        }
+        int tile = shownTile(img, x, y);
 
         // tile == -1 means it's already been drawn
         // in the checkPower function
@@ -358,7 +326,16 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
       case POLLUTE_OVERLAY -> drawPollutionMap(g);
       case GROWTHRATE_OVERLAY -> drawRateOfGrowth(g);
       case POPDEN_OVERLAY -> drawPopDensity(g);
-      default -> {}
+      case ALL,
+          RESIDENTIAL,
+          COMMERCIAL,
+          INDUSTRIAL,
+          TRANSPORT,
+          LANDVALUE_OVERLAY,
+          TRAFFIC_OVERLAY,
+          POWER_OVERLAY -> {
+        // drawn tile by tile
+      }
     }
 
     for (ConnectedView cv : views) {
@@ -372,6 +349,32 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
       g.setColor(Color.YELLOW);
       g.drawRect(rect.x - 1, rect.y - 1, rect.width + 2, rect.height + 2);
     }
+  }
+
+  /** The tile to paint at this place in the current map state, -1 if it is already drawn. */
+  private int shownTile(BufferedImage img, int x, int y) {
+    int tile = engine.getTile(x, y);
+    return switch (mapState) {
+      case RESIDENTIAL -> isZoneAny(tile) && !isResidentialZoneAny(tile) ? DIRT : tile;
+      case COMMERCIAL -> isZoneAny(tile) && !isCommercialZone(tile) ? DIRT : tile;
+      case INDUSTRIAL -> isZoneAny(tile) && !isIndustrialZone(tile) ? DIRT : tile;
+      case TRANSPORT -> withoutBuildings(tile);
+      case TRAFFIC_OVERLAY -> checkTrafficOverlay(img, x, y, withoutBuildings(tile));
+      case POWER_OVERLAY -> checkPower(img, x, y, engine.getTile(x, y));
+      case LANDVALUE_OVERLAY -> checkLandValueOverlay(img, x, y, tile);
+      case ALL,
+          POPDEN_OVERLAY,
+          GROWTHRATE_OVERLAY,
+          CRIME_OVERLAY,
+          POLLUTE_OVERLAY,
+          FIRE_OVERLAY,
+          POLICE_OVERLAY ->
+          tile;
+    };
+  }
+
+  private static int withoutBuildings(int tile) {
+    return isConstructed(tile) && !isRoadAny(tile) && !isRailAny(tile) ? DIRT : tile;
   }
 
   private void paintTile(BufferedImage img, int x, int y, int tile) {

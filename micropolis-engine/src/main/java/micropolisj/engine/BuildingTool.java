@@ -8,18 +8,10 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.TileConstants.AIRPORT;
-import static micropolisj.engine.TileConstants.FIRESTATION;
-import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.POLICESTATION;
-import static micropolisj.engine.TileConstants.PORT;
-import static micropolisj.engine.TileConstants.POWERPLANT;
-import static micropolisj.engine.TileConstants.STADIUM;
-
 /** Stroke of a tool that places a whole building at once. */
-public class BuildingTool extends ToolStroke {
-  public BuildingTool(Micropolis engine, MicropolisTool tool, int xpos, int ypos) {
-    super(engine, tool, xpos, ypos);
+class BuildingTool extends ZoneTool {
+  BuildingTool(Micropolis city, MicropolisTool tool, int xpos, int ypos, int base) {
+    super(city, tool, xpos, ypos, base);
   }
 
   @Override
@@ -28,21 +20,5 @@ public class BuildingTool extends ToolStroke {
     setYpos(ydest);
     this.setXdest(xdest);
     this.setYdest(ydest);
-  }
-
-  @Override
-  void apply1(ToolEffectIfc eff) {
-    switch (getTool()) {
-      case FIRE -> applyZone(eff, FIRESTATION);
-      case POLICE -> applyZone(eff, POLICESTATION);
-      case POWERPLANT -> applyZone(eff, POWERPLANT);
-      case STADIUM -> applyZone(eff, STADIUM);
-      case SEAPORT -> applyZone(eff, PORT);
-      case NUCLEAR -> applyZone(eff, NUCLEAR);
-      case AIRPORT -> applyZone(eff, AIRPORT);
-      default ->
-          // not expected
-          throw new IllegalStateException("unexpected tool: " + getTool());
-    }
   }
 }

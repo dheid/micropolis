@@ -54,9 +54,6 @@ class TerrainBehavior extends TileBehavior {
       case ROAD -> doRoad();
       case RAIL -> doRail();
       case EXPLOSION -> doExplosion();
-      default -> {
-        assert false;
-      }
     }
   }
 

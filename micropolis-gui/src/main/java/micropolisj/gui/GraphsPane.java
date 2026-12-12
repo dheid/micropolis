@@ -189,12 +189,44 @@ public final class GraphsPane extends JPanel implements CityListener {
   }
 
   enum GraphData {
-    RESPOP,
-    COMPOP,
-    INDPOP,
-    MONEY,
-    CRIME,
-    POLLUTION
+    RESPOP {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getRes();
+      }
+    },
+    COMPOP {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getCom();
+      }
+    },
+    INDPOP {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getInd();
+      }
+    },
+    MONEY {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getMoney();
+      }
+    },
+    CRIME {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getCrime();
+      }
+    },
+    POLLUTION {
+      @Override
+      int[] series(Micropolis engine) {
+        return engine.getHistory().getPollution();
+      }
+    };
+
+    abstract int[] series(Micropolis engine);
   }
 
   private record Curve(GraphData graph, Path2D.Double path) {}
@@ -275,7 +307,7 @@ public final class GraphsPane extends JPanel implements CityListener {
           for (int i = 0; i < 120; i++) {
             double xp = leftEdge + i * xInterval;
             double yp =
-                bottomEdge - getHistoryValue(gd, history - i) * (bottomEdge - topEdge) / scale;
+                bottomEdge - gd.series(engine)[history - i] * (bottomEdge - topEdge) / scale;
             if (i == 0) {
               path.moveTo(xp, yp);
             } else {
@@ -327,23 +359,10 @@ public final class GraphsPane extends JPanel implements CityListener {
       int max = 0;
       for (GraphData g : GraphData.values()) {
         for (int pos = 0; pos < 240; pos++) {
-          max = Math.max(max, getHistoryValue(g, pos));
+          max = Math.max(max, g.series(engine)[pos]);
         }
       }
       return max;
-    }
-
-    private int getHistoryValue(GraphData graph, int pos) {
-      assert pos >= 0 && pos < 240;
-      return switch (graph) {
-        case RESPOP -> engine.getHistory().getRes()[pos];
-        case COMPOP -> engine.getHistory().getCom()[pos];
-        case INDPOP -> engine.getHistory().getInd()[pos];
-        case MONEY -> engine.getHistory().getMoney()[pos];
-        case CRIME -> engine.getHistory().getCrime()[pos];
-        case POLLUTION -> engine.getHistory().getPollution()[pos];
-        default -> throw new Error("unexpected");
-      };
     }
   }
 }

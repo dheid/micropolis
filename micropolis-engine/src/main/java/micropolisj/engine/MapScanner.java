@@ -86,9 +86,6 @@ class MapScanner extends TileBehavior {
       case STADIUM_FULL -> doStadiumFull();
       case AIRPORT -> doAirport();
       case SEAPORT -> doSeaport();
-      default -> {
-        assert false;
-      }
     }
   }
 
