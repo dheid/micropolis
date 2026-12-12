@@ -132,6 +132,8 @@ A change is done only when **all** of the following hold:
 14. A change to the UI meets the accessibility and interface rules (sections 6.4 and 6.5), and the PR says how it
     was checked (keyboard only, contrast, grayscale, larger text – whatever applies).
 15. The change keeps the quality requirements from stores and platforms (section 6.6).
+16. A change to how the game plays, looks or sounds follows the game design rules (section 6.9), and the PR says which
+    experience it is meant to improve.
 
 ---
 
@@ -458,7 +460,7 @@ Existing gaps are roadmap items (section 9), not a reason to add new ones.
 - **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
   consistency, minimum workload, error prevention and recovery, flexibility.
 - **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
-  interruptions, pressure or forced effects.
+  interruptions, pressure or forced effects (more in section 6.9).
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
   artwork or layouts, because it is third-party work (section 8).
 
@@ -513,6 +515,28 @@ The game runs for hours, often paused or in the background, so idle work costs m
 - A change to the game loop or painting reports CPU load running, paused and minimized in the PR.
 - New content about ecology, economy or technology is checked against the pitfalls in the same document, and no
   problem is shown without something the player can do about it, because hopelessness makes players turn away.
+
+### 6.9 Game design and enjoyment
+
+The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, review questions and sources are in
+[`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
+
+- **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
+  behavior it produces in a running city, not only for the rule itself.
+- **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish
+  it before adding features, and vary its context instead of repeating it.
+- **Meaningful play**: every player action has a visible result now and a consequence later.
+- **Learning and flow**: the city brings new problems as it grows, challenge stays between boring and overwhelming,
+  and solved chores are not asked for again.
+- **Autonomy and competence** (SDT/PENS): several ways to succeed, understandable causes, controls that need no
+  thought, and goals the player may ignore.
+- **Game feel**: immediate and predictable response; sound and animation confirm actions and never delay or hide them.
+- **Beauty**: new graphics and sounds match the existing style and keep the map readable.
+- **Cursed problems**: when two promises to the player contradict each other, say so in the issue and decide which
+  one gives way, instead of compromising both by accident.
+- **Playtest**: a change to how the game plays is tried in a running game by playing, and the PR reports what was
+  observed, because tests cannot judge fun.
+- **No manipulation**: no habit or pressure tricks (daily rewards, waiting timers, pull-back notifications).
 
 ---
 
