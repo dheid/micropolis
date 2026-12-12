@@ -1,0 +1,123 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import org.junit.jupiter.api.Test;
+
+@SuppressWarnings("PMD.TooManyMethods") // one method per behavior
+class MainMenuBarTest implements MainMenuBar.Windows {
+  private static final String GAME = "menu.game";
+  private static final String OPTIONS = "menu.options";
+  private static final String WINDOWS = "menu.windows";
+
+  private final GameFixture game = new GameFixture();
+  private final List<String> opened = new ArrayList<>();
+  private final MainMenuBar bar =
+      new MainMenuBar(
+          game.actions,
+          game.preferences,
+          game.files,
+          game.recent,
+          game.zoom,
+          this,
+          new ErrorReporter(game.prompts, () -> {}));
+
+  @Override
+  public void newCity() {
+    opened.add("new");
+  }
+
+  @Override
+  public void settings() {
+    opened.add("settings");
+  }
+
+  @Override
+  public void budget() {
+    opened.add("budget");
+  }
+
+  @Override
+  public void evaluation() {
+    opened.add("evaluation");
+  }
+
+  @Override
+  public void graphs() {
+    opened.add("graphs");
+  }
+
+  @Override
+  public void about() {
+    opened.add("about");
+  }
+
+  @Override
+  public void exit() {
+    opened.add("exit");
+  }
+
+  private JMenuItem item(String menuKey, String itemKey) {
+    String menuLabel = MainWindow.strings.getString(menuKey);
+    String itemLabel = MainWindow.strings.getString(itemKey);
+    for (int m = 0; m < bar.getMenuCount(); m++) {
+      JMenu menu = bar.getMenu(m);
+      for (int i = 0; menu.getText().equals(menuLabel) && i < menu.getItemCount(); i++) {
+        JMenuItem item = menu.getItem(i);
+        if (item != null && item.getText().equals(itemLabel)) {
+          return item;
+        }
+      }
+    }
+    throw new AssertionError(itemKey);
+  }
+
+  @Test
+  void asksForANewCityWhenNothingIsLost() {
+    item(GAME, "menu.game.new").doClick();
+
+    assertThat(opened).containsExactly("new");
+  }
+
+  @Test
+  void keepsTheCityWhenThePlayerCancelsForANewOne() {
+    game.changes.playerActed();
+    item(GAME, "menu.game.new").doClick();
+
+    assertThat(opened).isEmpty();
+  }
+
+  @Test
+  void opensTheBudgetWindow() {
+    item(WINDOWS, "menu.windows.budget").doClick();
+
+    assertThat(opened).containsExactly("budget");
+  }
+
+  @Test
+  void ticksTheOptionsOfTheCity() {
+    bar.showOptions(game.city, true, InterpolationMode.NEAREST_NEIGHBOR);
+
+    assertThat(item(OPTIONS, "menu.options.auto_budget").isSelected())
+        .isEqualTo(game.city.isAutoBudget());
+  }
+
+  @Test
+  void listsNoRecentCitiesAsADisabledEntry() {
+    bar.showRecentCities(List.of());
+
+    assertThat(((JMenu) item(GAME, "menu.game.recent_cities")).getItem(0).isEnabled()).isFalse();
+  }
+
+  @Test
+  void listsRecentCitiesByFileName() {
+    bar.showRecentCities(List.of("/tmp/a.cty"));
+
+    assertThat(((JMenu) item(GAME, "menu.game.recent_cities")).getItem(0).getText())
+        .isEqualTo("a.cty");
+  }
+}

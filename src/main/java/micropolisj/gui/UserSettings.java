@@ -139,6 +139,12 @@ public class UserSettings {
     return Collections.unmodifiableList(recentCities);
   }
 
+  /** Stores the difficulty as the preselection for the next city. */
+  void rememberDifficulty(int difficulty) {
+    setOptions(options().withDifficultyAndZoom(difficulty, options().zoom()));
+    store();
+  }
+
   void addRecentCity(String path) {
     recentCities.remove(path);
     recentCities.add(0, path);

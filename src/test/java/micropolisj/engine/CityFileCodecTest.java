@@ -1,0 +1,77 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import org.junit.jupiter.api.Test;
+
+class CityFileCodecTest {
+  private static final CityRecord CITY =
+      new CityRecord(
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          2,
+          3,
+          500,
+          1234,
+          true,
+          false,
+          true,
+          9,
+          Speed.FAST,
+          0.5,
+          0.25,
+          1.0);
+
+  private static DataInputStream input(ByteArrayOutputStream bytes) {
+    return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+  }
+
+  private static ByteArrayOutputStream written() throws IOException {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    CityFileCodec.writeRecord(CITY, new DataOutputStream(bytes));
+    return bytes;
+  }
+
+  @Test
+  void readsBackWhatItWrites() throws IOException {
+    assertThat(CityFileCodec.readRecord(input(written()))).isEqualTo(CITY);
+  }
+
+  @Test
+  void fillsTheMiscellaneousSection() throws IOException {
+    assertThat(written().size()).isEqualTo(240);
+  }
+
+  @Test
+  void dropsTheBitsOfTheClassicGameFromTheMap() throws IOException {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    new DataOutputStream(bytes).writeShort(1024 | 2048 | 4096 | 8192 | 16384 | 5);
+    char[][] map = new char[1][1];
+    CityFileCodec.readMap(map, input(bytes));
+
+    assertThat(map[0][0]).isEqualTo((char) 5);
+  }
+
+  @Test
+  void marksBulldozableTiles() throws IOException {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    CityFileCodec.writeMap(new char[1][1], (x, y) -> true, new DataOutputStream(bytes));
+
+    assertThat(input(bytes).readShort() & 4096).isEqualTo(4096);
+  }
+}

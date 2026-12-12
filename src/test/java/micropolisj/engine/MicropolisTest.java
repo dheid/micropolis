@@ -4,11 +4,12 @@ import static micropolisj.engine.TileConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 public class MicropolisTest {
 
-  private final Micropolis micropolis = new Micropolis();
+  private final Micropolis micropolis = new Micropolis(new Random(1));
 
   @Test
   public void testInitialization() {

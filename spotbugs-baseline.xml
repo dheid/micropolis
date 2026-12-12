@@ -51,14 +51,6 @@
   </Match>
   <Match>
     <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
-    <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
-  </Match>
-  <Match>
-    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
-    <Bug pattern="RR_NOT_CHECKED"/>
-  </Match>
-  <Match>
-    <Class name="~micropolisj\.engine\.Micropolis(\$.*)?"/>
     <Bug pattern="SF_SWITCH_NO_DEFAULT"/>
   </Match>
   <Match>
@@ -124,10 +116,6 @@
   <Match>
     <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>
     <Bug pattern="CT_CONSTRUCTOR_THROW"/>
-  </Match>
-  <Match>
-    <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>
-    <Bug pattern="DM_EXIT"/>
   </Match>
   <Match>
     <Class name="~micropolisj\.gui\.MainWindow(\$.*)?"/>

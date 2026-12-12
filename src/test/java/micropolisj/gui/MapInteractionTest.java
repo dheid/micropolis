@@ -16,16 +16,10 @@ import javax.swing.event.AncestorListener;
 import micropolisj.engine.CityRect;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisTool;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** Mouse handling, tool feedback and sprites of the map views, without a display. */
 class MapInteractionTest {
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(11));

@@ -1,0 +1,76 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.engine.Disaster;
+import micropolisj.engine.MicropolisMessage;
+import micropolisj.engine.Speed;
+import org.junit.jupiter.api.Test;
+
+class GameActionsTest {
+  private final GameFixture game = new GameFixture();
+
+  @Test
+  void togglingAnOptionOfTheCityNeedsSaving() {
+    game.actions.toggleDisasters();
+
+    assertThat(game.changes.needsSaving()).isTrue();
+  }
+
+  @Test
+  void togglingSoundIsStored() {
+    boolean before = game.settings.options().sound();
+    game.preferences.toggleSound();
+
+    assertThat(game.settings.options().sound()).isNotEqualTo(before);
+  }
+
+  @Test
+  void smoothScalingChangesTheMap() {
+    game.preferences.setSmoothScaling(true);
+
+    assertThat(game.map.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
+  }
+
+  @Test
+  void theChosenDifficultyIsPreselectedNextTime() {
+    game.actions.setDifficulty(2);
+
+    assertThat(game.settings.options().difficulty()).isEqualTo(2);
+  }
+
+  @Test
+  void choosingASpeedStartsAHaltedSimulation() {
+    game.actions.setSpeed(Speed.FAST);
+
+    assertThat(game.simulation.isRunning()).isTrue();
+  }
+
+  @Test
+  void aMeltdownWithoutNuclearPlantIsExplained() {
+    game.actions.invoke(Disaster.MELTDOWN);
+
+    assertThat(game.messages).containsExactly(MicropolisMessage.NO_NUCLEAR_PLANTS);
+  }
+
+  @Test
+  void lookingAtTheBudgetNeedsSaving() {
+    game.actions.viewBudget(() -> {});
+
+    assertThat(game.changes.needsSaving()).isTrue();
+  }
+
+  @Test
+  void theSettingsShowTheDifficultyOfTheCity() {
+    game.city.setGameLevel(2);
+
+    assertThat(game.preferences.currentOptions().difficulty()).isEqualTo(2);
+  }
+
+  @Test
+  void appliedSettingsZoomTheMap() {
+    game.preferences.apply(game.preferences.currentOptions().withDifficultyAndZoom(0, 32));
+
+    assertThat(game.map.getTileWidth()).isEqualTo(32);
+  }
+}

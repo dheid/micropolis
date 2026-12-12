@@ -1,0 +1,35 @@
+package micropolisj.gui;
+
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+
+/** Creates localized menu entries whose actions report their failures. */
+final class MenuItems {
+  private final ErrorReporter errors;
+
+  MenuItems(ErrorReporter errors) {
+    this.errors = errors;
+  }
+
+  static JMenu menu(String key) {
+    JMenu menu = new JMenu(MainWindow.strings.getString(key));
+    MenuKeys.apply(menu, key);
+    return menu;
+  }
+
+  JMenuItem add(JMenu menu, String key, Runnable action) {
+    return add(menu, new JMenuItem(), key, action);
+  }
+
+  JMenuItem add(JMenu menu, JMenuItem item, String key, Runnable action) {
+    item.setText(MainWindow.strings.getString(key));
+    MenuKeys.apply(item, key);
+    onClick(item, action);
+    menu.add(item);
+    return item;
+  }
+
+  void onClick(JMenuItem item, Runnable action) {
+    item.addActionListener(evt -> errors.guard(action));
+  }
+}

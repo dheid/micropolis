@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Stack;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -32,6 +33,7 @@ import micropolisj.engine.Micropolis;
  */
 public class NewCityPanel extends JPanel {
   private static final ResourceBundle strings = MainWindow.strings;
+  private final Supplier<Micropolis> cities;
   private final JButton previousMapBtn;
   private final JButton playBtn;
   private final JButton nextMapBtn;
@@ -45,6 +47,7 @@ public class NewCityPanel extends JPanel {
   private Micropolis engine;
 
   /**
+   * @param cities creates the empty cities that the maps are generated into
    * @param initialLevel the preselected difficulty
    * @param onPlay receives the chosen map, with game level and starting funds applied
    * @param onLoad called when the player wants to load a saved city instead
@@ -53,6 +56,7 @@ public class NewCityPanel extends JPanel {
   public NewCityPanel(
       boolean showCancelOption,
       int initialLevel,
+      Supplier<Micropolis> cities,
       Consumer<Micropolis> onPlay,
       Runnable onLoad,
       Runnable onLeave) {
@@ -62,8 +66,8 @@ public class NewCityPanel extends JPanel {
     p1.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
     add(p1, BorderLayout.CENTER);
 
-    engine = new Micropolis();
-    new MapGenerator(engine).generateNewCity();
+    this.cities = cities;
+    engine = newMap();
 
     mapPane = new OverlayMapView(engine);
     mapPane.setBorder(BorderFactory.createLoweredBevelBorder());
@@ -132,11 +136,15 @@ public class NewCityPanel extends JPanel {
     previousMapBtn.setEnabled(!previousMaps.isEmpty());
   }
 
+  private Micropolis newMap() {
+    Micropolis map = cities.get();
+    new MapGenerator(map).generateNewCity();
+    return map;
+  }
+
   private void onNextMapClicked() {
     if (nextMaps.isEmpty()) {
-      Micropolis m = new Micropolis();
-      new MapGenerator(m).generateNewCity();
-      nextMaps.add(m);
+      nextMaps.add(newMap());
     }
 
     previousMaps.push(engine);
