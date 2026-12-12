@@ -31,6 +31,8 @@ Micropolis is played with mouse and keyboard. It works offline and collects no d
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
 whether you really trust us. The code is open, so you can also build it yourself – see below.
+To check a download, compare its SHA-256 sum with `SHA256SUMS` on the release page. How we plan to
+sign the Windows files is described in the [code signing policy](#-code-signing-policy).
 
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
@@ -96,6 +98,18 @@ We work **test-driven**: write the failing test first, then the code. We follow 
 everything a little cleaner than you found it) and keep the CI pipelines as fast as possible. Everything else – picking an issue, branch and commit conventions, tests, reviews, releases –
 is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. New here? Look for
 [good first issues](https://github.com/dheid/micropolis/labels/good%20first%20issue).
+
+## 🔏 Code signing policy
+
+Releases are **not signed yet**. We want to sign the Windows files through the free program for open source
+projects; once the project is accepted: free code signing provided by
+[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Only files built from this repository by its [Package workflow](.github/workflows/package.yml) on
+  GitHub-hosted runners are signed.
+- Committers, reviewers and approvers of every signing request: [Daniel Heid](https://github.com/dheid).
+- Privacy: this program will not transfer any information to other networked systems unless specifically
+  requested by the user or the person installing or operating it.
 
 ## 📜 Credits and license
 

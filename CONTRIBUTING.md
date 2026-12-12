@@ -189,7 +189,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    *"chore(main): release x.y.z"* up to date. It contains the new version in `pom.xml` and the generated `CHANGELOG.md`.
 2. **Merging that PR is the release:** a tag `vx.y.z` and a GitHub release are created, the JAR and its
    CycloneDX SBOM are attached,
-   and the **Package** workflow builds the installers for Windows, macOS and Linux and attaches them too.
+   and the **Package** workflow builds the installers for Windows, macOS and Linux and attaches them too,
+   together with `SHA256SUMS` of all files.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet).
 
@@ -198,6 +199,20 @@ Troubleshooting:
 - *Installers missing on a release?* Actions → **Package** → *Run workflow* → enter the tag (e.g. `v2.1.0`).
 - *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
   personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
+
+**Windows code signing** ([SignPath Foundation](https://signpath.org), macOS stays unsigned). The Package
+workflow signs the MSI and the launcher in the portable ZIP when the repository secret `SIGNPATH_API_TOKEN`
+exists; otherwise it skips signing. Setup after acceptance:
+
+- Install the SignPath GitHub app, create the project and signing policy, and copy
+  [`packaging/signpath-artifact-configuration.xml`](packaging/signpath-artifact-configuration.xml) into its
+  artifact configuration.
+- Add the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`
+  and `SIGNPATH_SIGNING_POLICY_SLUG`.
+- Approve each signing request in SignPath within an hour of the release; after a timeout, run **Package**
+  again with the tag.
+- After the first signed release, update the README (start warning and code signing policy) and mention the
+  policy in the release notes.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), and the branch ruleset's required checks matching the `Build (…)` jobs above.

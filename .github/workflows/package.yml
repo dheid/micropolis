@@ -5,6 +5,9 @@ name: Package
 # - on pull requests touching packaging: verifies that packaging still works
 # - manually: builds the files as workflow artifacts; enter an existing release tag to attach
 #   them to that release
+#
+# Release files for Windows are signed by SignPath when the secret SIGNPATH_API_TOKEN exists (see
+# CONTRIBUTING.md); without it (forks, pull requests) they stay unsigned.
 
 on:
   workflow_call:
@@ -13,6 +16,9 @@ on:
         description: Release tag to build and attach the files to
         type: string
         required: true
+    secrets:
+      SIGNPATH_API_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       tag_name:
@@ -35,7 +41,7 @@ jobs:
   package:
     name: Package (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false
       matrix:
@@ -47,9 +53,11 @@ jobs:
           - os: macos-latest # Apple Silicon
             types: dmg
     permissions:
+      actions: read # SignPath downloads the unsigned artifact
       contents: write
     env:
       TAG_NAME: ${{ inputs.tag_name }}
+      SIGN: ${{ matrix.os == 'windows-latest' && inputs.tag_name != '' && secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,9 +86,50 @@ jobs:
           name: installers-${{ matrix.os }}
           path: target/dist/*
           retention-days: 7
+      - name: Upload unsigned files for signing
+        if: env.SIGN == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned
+          path: target/dist/*
+          retention-days: 1
+          overwrite: true
+      - name: Sign with SignPath
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: target/dist # replaces the unsigned files
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "$TAG_NAME" target/dist/* --clobber
+
+  checksums:
+    name: Publish checksums
+    needs: package
+    if: inputs.tag_name != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG_NAME: ${{ inputs.tag_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Attach SHA-256 checksums of all release files
+        run: |
+          gh release download "$TAG_NAME" --dir release
+          cd release
+          rm -f SHA256SUMS
+          sha256sum -- * > ../SHA256SUMS
+          gh release upload "$TAG_NAME" ../SHA256SUMS --clobber
