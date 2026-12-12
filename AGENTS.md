@@ -24,23 +24,23 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                           Value                                                                                            |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                        |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), single module; enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence                                            |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7 |
-| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                             |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                       |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)    |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                                   |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                          |
+|        Item        |                                                                                                 Value                                                                                                  |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                    |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), modules `micropolis-engine` and `micropolis-gui` (both JPMS modules); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7             |
+| Tests              | JUnit Jupiter 6 + AssertJ, coverage via JaCoCo                                                                                                                                                         |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                   |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)                |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                               |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                      |
 
 ### Architecture
 
 ```
 micropolisj
-├── Micropolis            entry point, starts Swing on the EDT
-├── engine                pure simulation – NO dependency on java.awt/javax.swing
+├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
+├── engine                micropolis-engine: pure simulation, requires only java.base
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityFileCodec, PowerGrid, BudgetCalculation, Disasters   parts of the city, tested on their own
 │   ├── MapScanner, TileBehavior, TerrainBehavior   per-tile simulation
@@ -48,14 +48,19 @@ micropolisj
 │   ├── *Sprite           moving objects (trains, planes, monsters, tornado …)
 │   ├── CityBudget, CityEval, History, FinancialHistory  economy and statistics
 │   └── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-└── gui                   Swing front end: MainWindow and dialogs only wire; logic lives in CityFiles, SimulationLoop,
+└── gui                   micropolis-gui: Swing front end: MainWindow and dialogs only wire; logic lives in CityFiles, SimulationLoop,
                           ToolController, MainMenuBar …; environment behind Scheduler, SoundOutput, UserPrompts
-resources
-├── graphics/             tiles (tiles.rc), sprites, zone images
+micropolis-engine/src/main/resources
+└── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+micropolis-gui/src/main/resources
+├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
-resources-filtered/       build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
+micropolis-gui/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
+
+Both `module-info.java` files declare what each module may use; tests run on the class path (`useModulePath=false`),
+because they share packages with the code under test. Players get one JAR with both modules (`maven-shade-plugin`).
 
 **The single most important architectural rule:** `micropolisj.engine` must never import
 anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
@@ -78,7 +83,8 @@ Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows
 java -jar target/micropolis-*.jar    # run the game (after package)
 ```
 
-Coverage report (after `verify`): `target/site/jacoco/index.html`.
+Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
+`<module>/target/site/jacoco/`.
 
 Notes:
 
@@ -728,6 +734,7 @@ they land, and add new ideas with a short rationale.
 **Technical foundations**
 
 - [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
+- [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
 - [x] Extract load/save, power grid, budget and disasters out of `engine.Micropolis`.
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
 - [ ] Headless simulation runner for playtesting and balancing analysis (#170).
@@ -840,6 +847,7 @@ Rules for edits:
 Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section
 once they turn into a general rule; delete them once fixed.
 
+- 2026-12-12 – PMD reports the Javadoc of `module-info.java` as `DanglingJavadoc` – describe modules in a `//` comment.
 - 2026-12-11 – Spotless runs `apply` during every build and also formats `*.md` and `pom.xml`
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
 - 2026-12-12 – `jazzer-junit` asks for `junit-platform-launcher` 1.9, which breaks test discovery with Jupiter 6 – keep
@@ -859,8 +867,8 @@ once they turn into a general rule; delete them once fixed.
   base and in every branch or git command; a tool or prompt that says `master` is wrong.
 - 2026-12-12 – `JFrame`/`JDialog` cannot be created headless, so window classes stay at 0 % coverage – keep the
   logic in plain or `JPanel`/`JComponent` classes and let the window only wire them; Surefire runs every test with
-  `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates are 90 %
-  overall and 96 % for the engine (`pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
+  `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates count the tests of
+  the module itself: 96 % for the engine (root `pom.xml`), 83 % for the GUI (`micropolis-gui/pom.xml`); `MainWindow` and `SwingUserPrompts` are the untested adapters.
 - 2026-12-12 – Releases stay drafts until the `sign` job of `package.yml` has attached signatures and publishes them,
   because immutable releases accept no later uploads – attach new release files before that job.
 - 2026-12-12 – `sun.java2d.uiScale` is read once when AWT starts, and Linux Java ignores the desktop scaling except

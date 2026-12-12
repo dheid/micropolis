@@ -20,7 +20,7 @@ esac
 types=("$@")
 [[ ${#types[@]} -eq 0 ]] && types=("$default_type")
 
-version="$(./mvnw -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)"
+version="$(./mvnw -q -ntp -N help:evaluate -Dexpression=project.version -DforceStdout)"
 # jpackage needs a plain numeric version (no -SNAPSHOT etc.); macOS must not start with 0
 app_version="$(echo "$version" | sed -E 's/^([0-9]+(\.[0-9]+){0,2}).*/\1/')"
 [[ "$app_version" == 0.* ]] && app_version="1.${app_version#0.}"

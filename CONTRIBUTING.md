@@ -22,7 +22,7 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   it saves you a rejected PR.
 - **Write in English.** Issues, pull requests, comments, commit messages, code, code comments, release notes and
   documentation are all in English, so every contributor can follow. Only the translation files under
-  `src/main/resources/strings` contain other languages.
+  `micropolis-gui/src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
 ## 2. Set up your machine
@@ -72,7 +72,10 @@ Good to know:
   them, never add new ones. An entry hides every finding of that rule in that class, so do not rely on the build to
   catch a new one there.
   CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
-- Coverage report after `verify`: `target/site/jacoco/index.html`.
+- Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html` (both modules together).
+  Each module also has its own gate and report in `<module>/target/site/jacoco/`.
+- The project has two modules: `micropolis-engine` (the simulation, no UI) and `micropolis-gui` (the Swing front
+  end). The runnable JAR with both is written to `target/` in the repository root.
 
 ## 3. Work on it
 
@@ -143,7 +146,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
-  with the images in `src/test/resources/rendering/`. A differing image is written to `target/rendering/`. Look at it:
+  with the images in `micropolis-gui/src/test/resources/rendering/`. A differing image is written to `micropolis-gui/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
   build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
@@ -153,7 +156,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
   own test. That way a failure names exactly what broke.
 - Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
-- **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `target/java_pid*.hprof`; in CI it
+- **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/target/java_pid*.hprof`; in CI it
   is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
   with a small heap: `./mvnw test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`

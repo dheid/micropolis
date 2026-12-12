@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'pom.xml'
+      - '**/pom.xml'
       - '.mvn/wrapper/maven-wrapper.properties'
       - '.github/actions/setup-java-maven/action.yml'
   schedule:
