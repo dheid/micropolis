@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import javax.swing.ImageIcon;
+import lombok.Getter;
 import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TileSpec;
 
@@ -39,8 +40,8 @@ public class TileImages {
 
   private static final int STD_SIZE = 16;
   private static final Map<CacheKey, TileImages> savedInstances = new HashMap<>();
-  private final int tileWidth;
-  private final int tileHeight;
+  @Getter private final int tileWidth;
+  @Getter private final int tileHeight;
   private final InterpolationMode interpolationMode;
   private final BufferedImage[] images;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
@@ -226,13 +227,5 @@ public class TileImages {
         null);
     gr.dispose();
     return bi;
-  }
-
-  public int getTileWidth() {
-    return tileWidth;
-  }
-
-  public int getTileHeight() {
-    return tileHeight;
   }
 }

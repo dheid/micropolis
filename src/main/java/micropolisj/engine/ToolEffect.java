@@ -10,8 +10,10 @@ package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.CLEAR;
 
+import lombok.Getter;
+
 class ToolEffect implements ToolEffectIfc {
-  private final ToolPreview preview;
+  @Getter private final ToolPreview preview;
   private final Micropolis city;
   private final int originX;
   private final int originY;
@@ -95,9 +97,5 @@ class ToolEffect implements ToolEffectIfc {
     } else {
       return preview.getToolResult();
     }
-  }
-
-  public ToolPreview getPreview() {
-    return preview;
   }
 }

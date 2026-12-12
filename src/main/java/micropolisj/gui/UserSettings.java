@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.prefs.Preferences;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Persistent user settings: the {@link GameOptions}, the window bounds and the recent cities.
@@ -27,7 +30,12 @@ public class UserSettings {
 
   private final PreferenceStore store;
   private final List<String> recentCities = new ArrayList<>();
+
+  @Setter(AccessLevel.PACKAGE)
   private GameOptions options;
+
+  @Getter(AccessLevel.PACKAGE)
+  @Setter(AccessLevel.PACKAGE)
   private WindowBounds windowBounds;
 
   UserSettings(PreferenceStore store) {
@@ -124,18 +132,6 @@ public class UserSettings {
 
   GameOptions options() {
     return options;
-  }
-
-  void setOptions(GameOptions options) {
-    this.options = options;
-  }
-
-  WindowBounds getWindowBounds() {
-    return windowBounds;
-  }
-
-  void setWindowBounds(WindowBounds windowBounds) {
-    this.windowBounds = windowBounds;
   }
 
   /** Recently used city file paths, most recent first. Unmodifiable. */

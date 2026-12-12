@@ -8,7 +8,10 @@
 
 package micropolisj.engine;
 
+import lombok.RequiredArgsConstructor;
+
 /** Enumeration of the various kinds of sprites that may appear in the city. */
+@RequiredArgsConstructor
 public enum SpriteKind {
   TRA(1, 5),
   COP(2, 8),
@@ -21,9 +24,4 @@ public enum SpriteKind {
 
   public final int objectId;
   public final int numFrames;
-
-  SpriteKind(int objectId, int numFrames) {
-    this.objectId = objectId;
-    this.numFrames = numFrames;
-  }
 }

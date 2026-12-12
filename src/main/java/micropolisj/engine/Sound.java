@@ -9,11 +9,13 @@
 package micropolisj.engine;
 
 import java.net.URL;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Enumerates the various sounds that the city may produce. The engine is not responsible for
  * actually playing the sound. That task belongs to the front-end (i.e. the user interface).
  */
+@RequiredArgsConstructor
 public enum Sound {
   EXPLOSION_LOW("explosion-low"),
   EXPLOSION_HIGH("explosion-high"),
@@ -31,10 +33,6 @@ public enum Sound {
   MONSTER("zombie-roar-5");
 
   private final String wavName;
-
-  Sound(String wavName) {
-    this.wavName = wavName;
-  }
 
   public URL getAudioFile() {
     String n2 = "/sounds/" + wavName + ".wav";

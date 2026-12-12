@@ -1,6 +1,8 @@
 package micropolisj.gui;
 
 import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.With;
 import micropolisj.engine.GameLevel;
 
 /**
@@ -8,11 +10,11 @@ import micropolisj.engine.GameLevel;
  * they may come from a hand-edited preferences file. An empty language follows the system.
  */
 record GameOptions(
-    boolean sound,
+    @With(AccessLevel.PACKAGE) boolean sound,
     int difficulty,
     String language,
     int zoom,
-    InterpolationMode interpolation,
+    @With(AccessLevel.PACKAGE) InterpolationMode interpolation,
     boolean reducedMotion) {
 
   private static final int DEFAULT_ZOOM = 16;
@@ -27,14 +29,6 @@ record GameOptions(
   static GameOptions defaults() {
     return new GameOptions(
         true, GameLevel.MIN_LEVEL, "", DEFAULT_ZOOM, InterpolationMode.BILINEAR, false);
-  }
-
-  GameOptions withSound(boolean newSound) {
-    return new GameOptions(newSound, difficulty, language, zoom, interpolation, reducedMotion);
-  }
-
-  GameOptions withInterpolation(InterpolationMode newMode) {
-    return new GameOptions(sound, difficulty, language, zoom, newMode, reducedMotion);
   }
 
   GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {

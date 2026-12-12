@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import lombok.Setter;
+
 /** Implements a monster (one of the Micropolis disasters). */
 public class MonsterSprite extends Sprite {
   // movement deltas
@@ -29,11 +31,11 @@ public class MonsterSprite extends Sprite {
   //      14 : east
   //      15 : south
   //      16 : west
-  private int count;
-  private int soundCount;
-  private int destX;
-  private int destY;
-  private boolean flag; // true if the monster wants to return home
+  @Setter private int count;
+  @Setter private int soundCount;
+  @Setter private int destX;
+  @Setter private int destY;
+  @Setter private boolean flag; // true if the monster wants to return home
   private int step;
 
   public MonsterSprite(Micropolis engine, int xpos, int ypos) {
@@ -156,25 +158,5 @@ public class MonsterSprite extends Sprite {
     }
 
     destroyTile(getX() / 16, getY() / 16);
-  }
-
-  public void setCount(int count) {
-    this.count = count;
-  }
-
-  public void setSoundCount(int soundCount) {
-    this.soundCount = soundCount;
-  }
-
-  public void setDestX(int destX) {
-    this.destX = destX;
-  }
-
-  public void setDestY(int destY) {
-    this.destY = destY;
-  }
-
-  public void setFlag(boolean flag) {
-    this.flag = flag;
   }
 }

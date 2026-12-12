@@ -37,14 +37,17 @@ import static micropolisj.engine.TileConstants.wireConnectsNorth;
 import static micropolisj.engine.TileConstants.wireConnectsSouth;
 import static micropolisj.engine.TileConstants.wireConnectsWest;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class ToolStroke {
-  private final Micropolis city;
-  private final MicropolisTool tool;
-  private int xpos;
-  private int ypos;
-  private int xdest;
-  private int ydest;
-  private boolean inPreview;
+  @Getter private final Micropolis city;
+  @Getter private final MicropolisTool tool;
+  @Getter @Setter private int xpos;
+  @Getter @Setter private int ypos;
+  @Getter @Setter private int xdest;
+  @Getter @Setter private int ydest;
+  @Getter private boolean inPreview;
 
   ToolStroke(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
     this.city = city;
@@ -316,49 +319,5 @@ public class ToolStroke {
 
     eff.spend(cost);
     eff.setTile(0, 0, tile);
-  }
-
-  public Micropolis getCity() {
-    return city;
-  }
-
-  public MicropolisTool getTool() {
-    return tool;
-  }
-
-  public int getXpos() {
-    return xpos;
-  }
-
-  public void setXpos(int xpos) {
-    this.xpos = xpos;
-  }
-
-  public int getYpos() {
-    return ypos;
-  }
-
-  public void setYpos(int ypos) {
-    this.ypos = ypos;
-  }
-
-  public int getXdest() {
-    return xdest;
-  }
-
-  public void setXdest(int xdest) {
-    this.xdest = xdest;
-  }
-
-  public int getYdest() {
-    return ydest;
-  }
-
-  public void setYdest(int ydest) {
-    this.ydest = ydest;
-  }
-
-  public boolean isInPreview() {
-    return inPreview;
   }
 }

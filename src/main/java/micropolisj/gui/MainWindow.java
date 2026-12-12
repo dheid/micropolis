@@ -78,6 +78,7 @@ import javax.swing.SwingConstants;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import lombok.Setter;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.CityLocation;
 import micropolisj.engine.CityRect;
@@ -116,7 +117,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private final EvaluationPane evaluationPane;
   private final GraphsPane graphsPane;
   private final Map<MapState, JMenuItem> mapStateMenuItems = new EnumMap<>(MapState.class);
-  private File currentFile;
+  @Setter private File currentFile;
   private Micropolis engine;
   private JLabel dateLbl;
   private JLabel fundsLbl;
@@ -1476,10 +1477,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     JComponent[] inputs = {appNameLbl, appDetailsLbl};
     JOptionPane.showMessageDialog(
         this, inputs, strings.getString("main.about_caption"), JOptionPane.PLAIN_MESSAGE, appIcon);
-  }
-
-  public void setCurrentFile(File currentFile) {
-    this.currentFile = currentFile;
   }
 
   private class EarthquakeStepper {

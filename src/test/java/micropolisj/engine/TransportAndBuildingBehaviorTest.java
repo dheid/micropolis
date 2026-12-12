@@ -1,0 +1,70 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.EnumSet;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Airports, seaports, drawbridges, hospitals and churches over many simulation steps. */
+class TransportAndBuildingBehaviorTest {
+
+  private static Set<SpriteKind> spritesSeen(Micropolis city, int ticks) {
+    Set<SpriteKind> seen = EnumSet.noneOf(SpriteKind.class);
+    for (int i = 0; i < ticks; i++) {
+      city.animate();
+      city.getSprites().forEach(sprite -> seen.add(sprite.getKind()));
+    }
+    return seen;
+  }
+
+  private static void floodTheMapEdges(Micropolis city) {
+    for (int x = 0; x < city.getWidth(); x++) {
+      city.setTile(x, 0, TileConstants.CHANNEL);
+      city.setTile(x, city.getHeight() - 1, TileConstants.CHANNEL);
+    }
+    for (int y = 0; y < city.getHeight(); y++) {
+      city.setTile(0, y, TileConstants.CHANNEL);
+      city.setTile(city.getWidth() - 1, y, TileConstants.CHANNEL);
+    }
+  }
+
+  @Test
+  void aPoweredAirportSendsOutPlanesAndCopters() {
+    Micropolis city = TestTown.flatCity(4);
+    TestTown.buildOk(city, MicropolisTool.AIRPORT, 30, 30);
+    TestTown.buildOk(city, MicropolisTool.POWERPLANT, 36, 30);
+
+    assertThat(spritesSeen(city, 6000)).contains(SpriteKind.AIR, SpriteKind.COP);
+  }
+
+  @Test
+  void aPoweredSeaportAttractsShips() {
+    Micropolis city = TestTown.flatCity(4);
+    floodTheMapEdges(city);
+    TestTown.buildOk(city, MicropolisTool.SEAPORT, 30, 30);
+    TestTown.buildOk(city, MicropolisTool.POWERPLANT, 34, 30);
+
+    assertThat(spritesSeen(city, 6000)).contains(SpriteKind.SHI);
+  }
+
+  @ParameterizedTest
+  @ValueSource(chars = {TileConstants.BRWH, TileConstants.BRWV})
+  void anOpenDrawbridgeClosesWithoutShipsNearby(char openBridge) {
+    Micropolis city = TestTown.flatCity(4);
+    city.setTile(20, 20, openBridge);
+    TestTown.tick(city, 3000);
+
+    assertThat(city.getTile(20, 20)).isNotEqualTo(openBridge);
+  }
+
+  @Test
+  void draggingABuildingToolMovesTheBuilding() {
+    ToolStroke stroke = MicropolisTool.POWERPLANT.beginStroke(TestTown.flatCity(4), 10, 10);
+    stroke.dragTo(40, 50);
+
+    assertThat(stroke.getBounds()).isEqualTo(new CityRect(39, 49, 4, 4));
+  }
+}

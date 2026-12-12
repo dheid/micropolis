@@ -8,59 +8,29 @@
 
 package micropolisj.engine;
 
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
 /** Coordinates of a location (x,y) in the city. */
-public class CityLocation {
-  private int x;
-
-  private int y;
-
-  /** Constructs and initializes city coordinates. */
-  public CityLocation(int x, int y) {
-    this.x = x;
-    this.y = y;
-  }
-
-  @Override
-  public int hashCode() {
-    return x * 33 + y;
-  }
-
-  @Override
-  public boolean equals(Object obj) {
-    if (obj instanceof CityLocation) {
-      CityLocation rhs = (CityLocation) obj;
-      return x == rhs.x && y == rhs.y;
-    } else {
-      return false;
-    }
-  }
-
-  @Override
-  public String toString() {
-    return "(" + x + "," + y + ")";
-  }
-
+@AllArgsConstructor
+@EqualsAndHashCode
+public final class CityLocation {
   /**
    * The X coordinate of this location. Increasing X coordinates correspond to East, and decreasing
    * X coordinates correspond to West.
    */
-  public int getX() {
-    return x;
-  }
-
-  public void setX(int x) {
-    this.x = x;
-  }
+  @Getter @Setter private int x;
 
   /**
    * The Y coordinate of this location. Increasing Y coordinates correspond to South, and decreasing
    * Y coordinates correspond to North.
    */
-  public int getY() {
-    return y;
-  }
+  @Getter @Setter private int y;
 
-  public void setY(int y) {
-    this.y = y;
+  @Override
+  public String toString() {
+    return "(" + x + "," + y + ")";
   }
 }

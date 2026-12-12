@@ -12,6 +12,8 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import lombok.Getter;
+import lombok.Setter;
 
 /** Contains the code for performing a city evaluation. */
 public class CityEval {
@@ -24,25 +26,35 @@ public class CityEval {
   /** Score for various problems. */
   private final Map<CityProblem, Integer> problemTable = new EnumMap<>(CityProblem.class);
 
-  private int cityYes;
+  /** Percentage of population "approving" the mayor. Derived from cityScore. */
+  @Getter private int cityYes;
 
-  private int cityNo;
+  /** Percentage of population "disapproving" the mayor. Derived from cityScore. */
+  @Getter private int cityNo;
 
-  private int cityAssValue;
+  /** City assessment value. */
+  @Getter private int cityAssValue;
 
-  private int cityScore;
+  /** Player's score, 0-1000. */
+  @Getter @Setter private int cityScore;
 
-  private int deltaCityScore;
+  /** Change in cityScore since last evaluation. */
+  @Getter private int deltaCityScore;
 
-  private int cityPop;
+  /** City population as of current evaluation. */
+  @Getter private int cityPop;
 
-  private int deltaCityPop;
+  /** Change in cityPopulation since last evaluation. */
+  @Getter private int deltaCityPop;
 
-  private int cityClass; // 0..5
+  /** Classification of city size. 0==village, 1==town, etc. */
+  @Getter @Setter private int cityClass; // 0..5
 
-  private CityProblem[] problemOrder = NO_CITY_PROBLEMS;
+  /** City's top 4 (or fewer) problems as reported by citizens. */
+  @Getter private CityProblem[] problemOrder = NO_CITY_PROBLEMS;
 
-  private EnumMap<CityProblem, Integer> problemVotes = new EnumMap<>(CityProblem.class);
+  /** Number of votes given for the various problems identified by problemOrder[]. */
+  @Getter private EnumMap<CityProblem, Integer> problemVotes = new EnumMap<>(CityProblem.class);
 
   public CityEval(Micropolis engine) {
     this.engine = engine;
@@ -271,63 +283,5 @@ public class CityEval {
         cityNo++;
       }
     }
-  }
-
-  /** Percentage of population "approving" the mayor. Derived from cityScore. */
-  public int getCityYes() {
-    return cityYes;
-  }
-
-  /** Percentage of population "disapproving" the mayor. Derived from cityScore. */
-  public int getCityNo() {
-    return cityNo;
-  }
-
-  /** City assessment value. */
-  public int getCityAssValue() {
-    return cityAssValue;
-  }
-
-  /** Player's score, 0-1000. */
-  public int getCityScore() {
-    return cityScore;
-  }
-
-  public void setCityScore(int cityScore) {
-    this.cityScore = cityScore;
-  }
-
-  /** Change in cityScore since last evaluation. */
-  public int getDeltaCityScore() {
-    return deltaCityScore;
-  }
-
-  /** City population as of current evaluation. */
-  public int getCityPop() {
-    return cityPop;
-  }
-
-  /** Change in cityPopulation since last evaluation. */
-  public int getDeltaCityPop() {
-    return deltaCityPop;
-  }
-
-  /** Classification of city size. 0==village, 1==town, etc. */
-  public int getCityClass() {
-    return cityClass;
-  }
-
-  public void setCityClass(int cityClass) {
-    this.cityClass = cityClass;
-  }
-
-  /** City's top 4 (or fewer) problems as reported by citizens. */
-  public CityProblem[] getProblemOrder() {
-    return problemOrder;
-  }
-
-  /** Number of votes given for the various problems identified by problemOrder[]. */
-  public EnumMap<CityProblem, Integer> getProblemVotes() {
-    return problemVotes;
   }
 }

@@ -13,21 +13,22 @@ import static micropolisj.engine.TileConstants.CLEAR;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
 
 public class ToolPreview implements ToolEffectIfc {
   private static final short[][] NO_TILES = new short[0][0];
 
-  private final List<SoundInfo> sounds;
+  @Getter private final List<SoundInfo> sounds;
 
-  private int offsetX;
+  @Getter private int offsetX;
 
-  private int offsetY;
+  @Getter private int offsetY;
 
-  private short[][] tiles;
+  @Getter private short[][] tiles;
 
-  private int cost;
+  @Getter private int cost;
 
-  private ToolResult toolResult;
+  @Getter private ToolResult toolResult;
 
   ToolPreview() {
     tiles = NO_TILES;
@@ -133,29 +134,5 @@ public class ToolPreview implements ToolEffectIfc {
   @Override
   public void toolResult(ToolResult tr) {
     toolResult = tr;
-  }
-
-  public List<SoundInfo> getSounds() {
-    return sounds;
-  }
-
-  public int getOffsetX() {
-    return offsetX;
-  }
-
-  public int getOffsetY() {
-    return offsetY;
-  }
-
-  public short[][] getTiles() {
-    return tiles;
-  }
-
-  public int getCost() {
-    return cost;
-  }
-
-  public ToolResult getToolResult() {
-    return toolResult;
   }
 }

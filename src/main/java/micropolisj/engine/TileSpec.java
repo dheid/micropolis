@@ -13,11 +13,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 public class TileSpec {
   private static final String[] IMAGES = new String[0];
 
-  private final int tileNumber;
+  @Getter private final int tileNumber;
 
   private final String name;
 
@@ -25,29 +29,29 @@ public class TileSpec {
 
   private final List<String> images;
 
-  private TileSpec owner;
+  @Getter @Setter private TileSpec owner;
 
-  private int ownerOffsetX;
+  @Getter @Setter private int ownerOffsetX;
 
-  private int ownerOffsetY;
+  @Getter @Setter private int ownerOffsetY;
 
-  private TileSpec animNext;
+  @Getter private TileSpec animNext;
 
-  private TileSpec onPower;
+  @Getter private TileSpec onPower;
 
-  private TileSpec onShutdown;
+  @Getter private TileSpec onShutdown;
 
-  private boolean canBulldoze;
+  @Getter private boolean canBulldoze;
 
-  private boolean canBurn;
+  @Getter private boolean canBurn;
 
-  private boolean canConduct;
+  @Getter private boolean canConduct;
 
-  private boolean overWater;
+  @Getter private boolean overWater;
 
-  private boolean zone;
+  @Getter private boolean zone;
 
-  private BuildingInfo buildingInfo;
+  @Getter private BuildingInfo buildingInfo;
 
   private TileSpec(int tileNumber, String tileName) {
     this.tileNumber = tileNumber;
@@ -94,10 +98,6 @@ public class TileSpec {
   public boolean getBooleanAttribute(String key) {
     String v = getAttribute(key);
     return "true".equals(v);
-  }
-
-  public BuildingInfo getBuildingInfo() {
-    return buildingInfo;
   }
 
   private void resolveBuildingInfo() {
@@ -240,74 +240,11 @@ public class TileSpec {
     assert ownerOffsetX != 0 || ownerOffsetY != 0;
   }
 
-  public int getTileNumber() {
-    return tileNumber;
-  }
-
-  public TileSpec getOwner() {
-    return owner;
-  }
-
-  public void setOwner(TileSpec owner) {
-    this.owner = owner;
-  }
-
-  public int getOwnerOffsetX() {
-    return ownerOffsetX;
-  }
-
-  public void setOwnerOffsetX(int ownerOffsetX) {
-    this.ownerOffsetX = ownerOffsetX;
-  }
-
-  public int getOwnerOffsetY() {
-    return ownerOffsetY;
-  }
-
-  public void setOwnerOffsetY(int ownerOffsetY) {
-    this.ownerOffsetY = ownerOffsetY;
-  }
-
-  public TileSpec getAnimNext() {
-    return animNext;
-  }
-
-  public TileSpec getOnPower() {
-    return onPower;
-  }
-
-  public TileSpec getOnShutdown() {
-    return onShutdown;
-  }
-
-  public boolean isCanBulldoze() {
-    return canBulldoze;
-  }
-
-  public boolean isCanBurn() {
-    return canBurn;
-  }
-
-  public boolean isCanConduct() {
-    return canConduct;
-  }
-
-  public boolean isOverWater() {
-    return overWater;
-  }
-
-  public boolean isZone() {
-    return zone;
-  }
-
+  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   private static class Scanner {
     private final String str;
 
     private int off;
-
-    private Scanner(String str) {
-      this.str = str;
-    }
 
     private void skipWhitespace() {
       while (off < str.length() && Character.isWhitespace(str.charAt(off))) {

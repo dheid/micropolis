@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import lombok.Setter;
+
 /**
  * Implements the helicopter. The helicopter appears if the city contains an airport. It usually
  * flies to the location in the city with the highest traffic density, but sometimes flies to other
@@ -24,9 +26,9 @@ public class HelicopterSprite extends Sprite {
 
   private final int origY;
 
-  private int destX;
+  @Setter private int destX;
 
-  private int destY;
+  @Setter private int destY;
 
   private int count;
 
@@ -100,13 +102,5 @@ public class HelicopterSprite extends Sprite {
     }
     setX(getX() + CDx[z]);
     setY(getY() + CDy[z]);
-  }
-
-  public void setDestX(int destX) {
-    this.destX = destX;
-  }
-
-  public void setDestY(int destY) {
-    this.destY = destY;
   }
 }

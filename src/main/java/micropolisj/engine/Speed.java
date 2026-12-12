@@ -8,11 +8,14 @@
 
 package micropolisj.engine;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * Lists the simulation speeds available. Contains properties identifying how often the animation
  * timer fires, and how many animation steps are fired at each interval. Note: for every 2 animation
  * steps, one simulation step is triggered.
  */
+@RequiredArgsConstructor
 public enum Speed {
   PAUSED(999, 0),
   SLOW(625, 1), // one sim step every 1250 ms
@@ -25,9 +28,4 @@ public enum Speed {
 
   /** For faster speeds, how many simulation steps should occur for every update to the screen. */
   public final int simStepsPerUpdate;
-
-  Speed(int delay, int simSteps) {
-    animationDelay = delay;
-    simStepsPerUpdate = simSteps;
-  }
 }

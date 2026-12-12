@@ -8,16 +8,14 @@
 
 package micropolisj.engine;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class TranslatedToolEffect implements ToolEffectIfc {
   private final ToolEffectIfc base;
   private final int dx;
   private final int dy;
-
-  TranslatedToolEffect(ToolEffectIfc base, int dx, int dy) {
-    this.base = base;
-    this.dx = dx;
-    this.dy = dy;
-  }
 
   @Override
   public int getTile(int dx, int dy) {
