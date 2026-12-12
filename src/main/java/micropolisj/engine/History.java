@@ -3,6 +3,7 @@ package micropolisj.engine;
 import lombok.Getter;
 import lombok.Setter;
 
+/** Time series of the city statistics shown in the graphs. */
 public class History {
   @Getter private final int[] res = new int[240];
 

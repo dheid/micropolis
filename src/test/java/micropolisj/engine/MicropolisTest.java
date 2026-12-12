@@ -8,25 +8,25 @@ import java.util.Random;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
-public class MicropolisTest {
+class MicropolisTest {
 
   private final Micropolis micropolis = new Micropolis(new Random(1));
 
   @Test
-  public void testInitialization() {
+  void testInitialization() {
     assertThat(micropolis.getWidth()).isEqualTo(120);
     assertThat(micropolis.getHeight()).isEqualTo(100);
     assertThat(micropolis.getTile(0, 0)).isEqualTo(DIRT);
   }
 
   @Test
-  public void testSetAndGetTile() {
+  void testSetAndGetTile() {
     micropolis.setTile(5, 5, FIRE);
     assertThat(micropolis.getTile(5, 5)).isEqualTo(FIRE);
   }
 
   @Test
-  public void testTestBounds() {
+  void testTestBounds() {
     assertThat(micropolis.testBounds(0, 0)).isTrue();
     assertThat(micropolis.testBounds(119, 99)).isTrue();
     assertThat(micropolis.testBounds(-1, 0)).isFalse();
@@ -35,7 +35,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void testPower() {
+  void testPower() {
     micropolis.setTile(5, 5, POWERPLANT);
     micropolis.setTilePower(5, 5, true);
     assertThat(micropolis.isTilePowered(5, 5)).isTrue();
@@ -45,7 +45,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void testPowerScanConnectsPowerPlantToAdjacentWire() {
+  void testPowerScanConnectsPowerPlantToAdjacentWire() {
     micropolis.setTile(10, 10, POWERPLANT);
     micropolis.setTile(11, 10, POWERBASE);
 
@@ -63,14 +63,14 @@ public class MicropolisTest {
   }
 
   @Test
-  public void testSpendReducesFunds() {
+  void testSpendReducesFunds() {
     micropolis.setFunds(1000);
     micropolis.spend(300);
     assertThat(micropolis.getBudget().getTotalFunds()).isEqualTo(700);
   }
 
   @Test
-  public void testDemandValvesForEmptyCity() {
+  void testDemandValvesForEmptyCity() {
     // an empty city has no jobs: residents and industry demand growth,
     // while commerce (which needs customers) does not
     for (int i = 0; i < 64; i++) {
@@ -83,22 +83,22 @@ public class MicropolisTest {
   }
 
   @Test
-  public void testMakeFire() {
+  void testMakeFire() {
     assertThatNoException().isThrownBy(micropolis::makeFire);
   }
 
   @Test
-  public void testMakeEarthquake() {
+  void testMakeEarthquake() {
     assertThatNoException().isThrownBy(micropolis::makeEarthquake);
   }
 
   @Test
-  public void testAnimate() {
+  void testAnimate() {
     assertThatNoException().isThrownBy(micropolis::animate);
   }
 
   @Test
-  public void spendReducesTotalFundsByAmount() {
+  void spendReducesTotalFundsByAmount() {
     micropolis.setFunds(1000);
 
     micropolis.spend(300);
@@ -107,7 +107,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void spendWithZeroAmountLeavesFundsUnchanged() {
+  void spendWithZeroAmountLeavesFundsUnchanged() {
     micropolis.setFunds(500);
 
     micropolis.spend(0);
@@ -116,7 +116,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void spendWithNegativeAmountIncreasesFunds() {
+  void spendWithNegativeAmountIncreasesFunds() {
     micropolis.setFunds(500);
 
     micropolis.spend(-200);
@@ -125,7 +125,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void spendMoreThanAvailableFundsResultsInNegativeBalance() {
+  void spendMoreThanAvailableFundsResultsInNegativeBalance() {
     micropolis.setFunds(100);
 
     micropolis.spend(150);
@@ -134,7 +134,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void spendCalledMultipleTimesAccumulatesDeductions() {
+  void spendCalledMultipleTimesAccumulatesDeductions() {
     micropolis.setFunds(1000);
 
     micropolis.spend(100);
@@ -145,7 +145,7 @@ public class MicropolisTest {
   }
 
   @Test
-  public void spendNotifiesFundsChangedListener() {
+  void spendNotifiesFundsChangedListener() {
     boolean[] notified = {false};
     micropolis.addListener(fundsChangedListener(() -> notified[0] = true));
 

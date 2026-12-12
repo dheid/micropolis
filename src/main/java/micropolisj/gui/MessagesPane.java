@@ -14,7 +14,8 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.StyledDocument;
 import micropolisj.engine.MicropolisMessage;
 
-public class MessagesPane extends JTextPane {
+/** Scrolling list of the messages to the player. */
+public final class MessagesPane extends JTextPane {
   private static final ResourceBundle CITY_MESSAGE_STRINGS =
       ResourceBundle.getBundle("strings.CityMessages");
 
@@ -34,7 +35,7 @@ public class MessagesPane extends JTextPane {
       }
       doc.insertString(doc.getLength(), messageText, null);
     } catch (BadLocationException e) {
-      throw new RuntimeException("unexpected", e);
+      throw new IllegalStateException("unexpected", e);
     }
   }
 }

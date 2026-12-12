@@ -26,6 +26,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
+/** Bar chart of the demand for residential, commercial and industrial zones. */
 public class DemandIndicator extends JComponent implements CityListener {
   private static final BufferedImage BACKGROUND_IMAGE = loadImage();
   private static final Dimension MY_SIZE =
@@ -81,11 +82,13 @@ public class DemandIndicator extends JComponent implements CityListener {
   }
 
   @Override
-  public void paintComponent(Graphics g) {
+  protected void paintComponent(Graphics g) {
     Graphics2D gr = (Graphics2D) g;
     gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
 
-    if (engine == null) return;
+    if (engine == null) {
+      return;
+    }
 
     int resValve = engine.getResValve();
     int ry0 = resValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
@@ -137,14 +140,22 @@ public class DemandIndicator extends JComponent implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void citySound(Sound sound, CityLocation loc) {}
+  public void citySound(Sound sound, CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void fundsChanged() {}
+  public void fundsChanged() {
+    // nothing to do
+  }
 
   @Override
-  public void optionsChanged() {}
+  public void optionsChanged() {
+    // nothing to do
+  }
 }

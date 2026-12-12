@@ -31,7 +31,8 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.ZoneStatus;
 import org.jspecify.annotations.Nullable;
 
-public class NotificationPane extends JPanel {
+/** Panel that explains an event and shows where it happened. */
+public final class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
   private static final Color QUERY_COLOR = new Color(255, 165, 0);
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;

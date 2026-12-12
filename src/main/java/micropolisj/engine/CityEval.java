@@ -102,7 +102,7 @@ public final class CityEval {
     z += engine.getHospitalCount() * 400;
     z += engine.getStadiumCount() * 3000;
     z += engine.getSeaportCount() * 5000;
-    z += engine.getAirportCount() * 10000;
+    z += engine.getAirportCount() * 10_000;
     z += engine.getCoalCount() * 3000;
     z += engine.getNuclearCount() * 6000;
     cityAssValue = z * 1000;
@@ -114,16 +114,16 @@ public final class CityEval {
     deltaCityPop = cityPop - oldCityPop;
 
     cityClass =
-        cityPop > 500000
+        cityPop > 500_000
             ? 5
             : // megalopolis
-            cityPop > 100000
+            cityPop > 100_000
                 ? 4
                 : // metropolis
-                cityPop > 50000
+                cityPop > 50_000
                     ? 3
                     : // capital
-                    cityPop > 10000
+                    cityPop > 10_000
                         ? 2
                         : // city
                         cityPop > 2000
@@ -148,7 +148,9 @@ public final class CityEval {
     Arrays.sort(probOrder, (a, b) -> Integer.compare(votesFor(b), votesFor(a)));
 
     int c = 0;
-    while (c < probOrder.length && votesFor(probOrder[c]) != 0 && c < 4) c++;
+    while (c < probOrder.length && votesFor(probOrder[c]) != 0 && c < 4) {
+      c++;
+    }
 
     problemOrder = new CityProblem[c];
     System.arraycopy(probOrder, 0, problemOrder, 0, c);
@@ -167,7 +169,9 @@ public final class CityEval {
       if (random.nextInt(301) < probTab.getOrDefault(pp[i % pp.length], 0)) {
         votes[i % pp.length]++;
         countVotes++;
-        if (countVotes >= 100) break;
+        if (countVotes >= 100) {
+          break;
+        }
       }
     }
 
@@ -198,7 +202,9 @@ public final class CityEval {
 
   private int getUnemployment() {
     int b = (engine.getComPop() + engine.getIndPop()) * 8;
-    if (b == 0) return 0;
+    if (b == 0) {
+      return 0;
+    }
 
     double r = (double) engine.getResPop() / b;
     b = (int) Math.floor((r - 1.0) * 255);
@@ -239,10 +245,10 @@ public final class CityEval {
       z -= 32 - engine.getRoadEffect();
     }
     if (engine.getPoliceEffect() < 1000) {
-      z *= 0.9 + engine.getPoliceEffect() / 10000.1;
+      z *= 0.9 + engine.getPoliceEffect() / 10_000.1;
     }
     if (engine.getFireEffect() < 1000) {
-      z *= 0.9 + engine.getFireEffect() / 10000.1;
+      z *= 0.9 + engine.getFireEffect() / 10_000.1;
     }
     if (engine.getResValve() < -1000) {
       z *= 0.85;
@@ -269,7 +275,7 @@ public final class CityEval {
     z -= engine.getCityTax();
 
     int tm = engine.getUnpoweredZoneCount() + engine.getPoweredZoneCount();
-    sm = tm != 0 ? (double) engine.getPoweredZoneCount() / tm : 1.0;
+    sm = tm == 0 ? 1.0 : (double) engine.getPoweredZoneCount() / tm;
     z *= sm;
 
     z = clamp(z);

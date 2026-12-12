@@ -35,7 +35,7 @@ class TerrainBehaviorTest {
   @Test
   void fireIncrementsFirePopulationOncePerProcessedTile() {
     Micropolis city = TestTown.flatCity(1);
-    city.setTile(X, Y, (char) FIRE);
+    city.setTile(X, Y, FIRE);
 
     process(city, TerrainBehavior.B.FIRE, 3);
 
@@ -45,7 +45,7 @@ class TerrainBehaviorTest {
   @Test
   void fireEventuallyBurnsOutToRubble() {
     Micropolis city = TestTown.flatCity(2);
-    city.setTile(X, Y, (char) FIRE);
+    city.setTile(X, Y, FIRE);
 
     process(city, TerrainBehavior.B.FIRE, MANY_TRIES);
 
@@ -55,15 +55,15 @@ class TerrainBehaviorTest {
   @Test
   void fireSpreadsToCombustibleNeighbours() {
     Micropolis city = TestTown.flatCity(3);
-    city.setTile(X, Y, (char) FIRE);
-    city.setTile(X + 1, Y, (char) WOODS);
-    city.setTile(X - 1, Y, (char) WOODS);
-    city.setTile(X, Y + 1, (char) WOODS);
-    city.setTile(X, Y - 1, (char) WOODS);
+    city.setTile(X, Y, FIRE);
+    city.setTile(X + 1, Y, WOODS);
+    city.setTile(X - 1, Y, WOODS);
+    city.setTile(X, Y + 1, WOODS);
+    city.setTile(X, Y - 1, WOODS);
 
     TerrainBehavior behavior = new TerrainBehavior(city, TerrainBehavior.B.FIRE);
     for (int i = 0; i < MANY_TRIES; i++) {
-      city.setTile(X, Y, (char) FIRE);
+      city.setTile(X, Y, FIRE);
       behavior.processTile(X, Y);
     }
 
@@ -73,11 +73,11 @@ class TerrainBehaviorTest {
   @Test
   void floodWithoutRemainingFloodCountDriesUpToDirt() {
     Micropolis city = TestTown.flatCity(4);
-    city.setTile(X, Y, (char) FLOOD);
+    city.setTile(X, Y, FLOOD);
 
     process(city, TerrainBehavior.B.FLOOD, MANY_TRIES);
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) DIRT);
+    assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
   }
 
   @Test
@@ -87,7 +87,7 @@ class TerrainBehaviorTest {
 
     process(city, TerrainBehavior.B.RADIOACTIVE, 200_000);
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) DIRT);
+    assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
   }
 
   @Test
@@ -134,17 +134,17 @@ class TerrainBehaviorTest {
   @Test
   void roadWithoutTrafficDropsFromHeavyToLightDensityTile() {
     Micropolis city = TestTown.flatCity(8);
-    city.setTile(X, Y, (char) HTRFBASE);
+    city.setTile(X, Y, HTRFBASE);
 
     process(city, TerrainBehavior.B.ROAD, 1);
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) ROADBASE);
+    assertThat(city.getTile(X, Y)).isEqualTo(ROADBASE);
   }
 
   @Test
   void railsAreCountedInTheRailTotal() {
     Micropolis city = TestTown.flatCity(9);
-    city.setTile(X, Y, (char) TileConstants.RAILBASE);
+    city.setTile(X, Y, TileConstants.RAILBASE);
     city.setRailTotal(0);
 
     process(city, TerrainBehavior.B.RAIL, 1);

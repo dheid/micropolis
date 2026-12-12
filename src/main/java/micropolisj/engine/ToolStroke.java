@@ -40,6 +40,7 @@ import static micropolisj.engine.TileConstants.wireConnectsWest;
 import lombok.Getter;
 import lombok.Setter;
 
+/** One use of a tool, from pressing the mouse button to releasing it. */
 public class ToolStroke {
   @Getter private final Micropolis city;
   @Getter private final MicropolisTool tool;
@@ -198,7 +199,7 @@ public class ToolStroke {
 
       default:
         // not expected
-        throw new RuntimeException("unexpected tool: " + tool);
+        throw new IllegalStateException("unexpected tool: " + tool);
     }
   }
 
@@ -244,7 +245,7 @@ public class ToolStroke {
 
     BuildingInfo bi = Tiles.require(base).getBuildingInfo();
     if (bi == null) {
-      throw new RuntimeException("Cannot applyZone to #" + base);
+      throw new IllegalStateException("Cannot applyZone to #" + base);
     }
 
     int cost = tool.getCost();

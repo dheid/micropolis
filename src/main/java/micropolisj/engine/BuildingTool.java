@@ -16,6 +16,7 @@ import static micropolisj.engine.TileConstants.PORT;
 import static micropolisj.engine.TileConstants.POWERPLANT;
 import static micropolisj.engine.TileConstants.STADIUM;
 
+/** Stroke of a tool that places a whole building at once. */
 public class BuildingTool extends ToolStroke {
   public BuildingTool(Micropolis engine, MicropolisTool tool, int xpos, int ypos) {
     super(engine, tool, xpos, ypos);
@@ -62,7 +63,7 @@ public class BuildingTool extends ToolStroke {
 
       default:
         // not expected
-        throw new RuntimeException("unexpected tool: " + getTool());
+        throw new IllegalStateException("unexpected tool: " + getTool());
     }
   }
 }

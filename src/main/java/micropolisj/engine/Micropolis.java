@@ -264,12 +264,22 @@ public final class Micropolis {
     for (int y = 0; y < h; y++) {
       for (int x = 0; x < w; x++) {
         int z = tem[y][x];
-        if (x > 0) z += tem[y][x - 1];
-        if (x + 1 < w) z += tem[y][x + 1];
-        if (y > 0) z += tem[y - 1][x];
-        if (y + 1 < h) z += tem[y + 1][x];
+        if (x > 0) {
+          z += tem[y][x - 1];
+        }
+        if (x + 1 < w) {
+          z += tem[y][x + 1];
+        }
+        if (y > 0) {
+          z += tem[y - 1][x];
+        }
+        if (y + 1 < h) {
+          z += tem[y + 1][x];
+        }
         z /= 4;
-        if (z > 255) z = 255;
+        if (z > 255) {
+          z = 255;
+        }
         tem2[y][x] = z;
       }
     }
@@ -313,10 +323,18 @@ public final class Micropolis {
     for (int y = 0; y < qwy; y++) {
       for (int x = 0; x < qwx; x++) {
         int z = 0;
-        if (x > 0) z += qtem[y][x - 1];
-        if (x + 1 < qwx) z += qtem[y][x + 1];
-        if (y > 0) z += qtem[y - 1][x];
-        if (y + 1 < qwy) z += qtem[y + 1][x];
+        if (x > 0) {
+          z += qtem[y][x - 1];
+        }
+        if (x + 1 < qwx) {
+          z += qtem[y][x + 1];
+        }
+        if (y > 0) {
+          z += qtem[y - 1][x];
+        }
+        if (y + 1 < qwy) {
+          z += qtem[y + 1][x];
+        }
         mem[y][x] = z / 4 + qtem[y][x] / 2;
       }
     }
@@ -658,18 +676,26 @@ public final class Micropolis {
         break;
 
       default:
-        throw new RuntimeException("unreachable");
+        throw new IllegalStateException("unreachable");
     }
   }
 
   private int computePopDen(int x, int y, char tile) {
-    if (tile == RESCLR) return doFreePop(x, y);
+    if (tile == RESCLR) {
+      return doFreePop(x, y);
+    }
 
-    if (tile < COMBASE) return residentialZonePop(tile);
+    if (tile < COMBASE) {
+      return residentialZonePop(tile);
+    }
 
-    if (tile < INDBASE) return commercialZonePop(tile) * 8;
+    if (tile < INDBASE) {
+      return commercialZonePop(tile) * 8;
+    }
 
-    if (tile < PORTBASE) return industrialZonePop(tile) * 8;
+    if (tile < PORTBASE) {
+      return industrialZonePop(tile) * 8;
+    }
 
     return 0;
   }
@@ -691,7 +717,9 @@ public final class Micropolis {
         char tile = getTile(x, y);
         if (isZoneCenter(tile)) {
           int den = computePopDen(x, y, tile) * 8;
-          if (den > 254) den = 254;
+          if (den > 254) {
+            den = 254;
+          }
           tem[y / 2][x / 2] = den;
           xtot += x;
           ytot += y;
@@ -741,7 +769,9 @@ public final class Micropolis {
     for (int y = 0; y < rateOGMem.length; y++) {
       for (int x = 0; x < rateOGMem[y].length; x++) {
         int z = rateOGMem[y][x];
-        if (z == 0) continue;
+        if (z == 0) {
+          continue;
+        }
 
         if (z > 0) {
           rateOGMem[y][x]--;
@@ -765,9 +795,13 @@ public final class Micropolis {
       for (int x = 0; x < trfDensity[y].length; x++) {
         int z = trfDensity[y][x];
         if (z != 0) {
-          if (z > 200) trfDensity[y][x] = z - 34;
-          else if (z > 24) trfDensity[y][x] = z - 24;
-          else trfDensity[y][x] = 0;
+          if (z > 200) {
+            trfDensity[y][x] = z - 34;
+          } else if (z > 24) {
+            trfDensity[y][x] = z - 24;
+          } else {
+            trfDensity[y][x] = 0;
+          }
         }
       }
     }
@@ -807,7 +841,7 @@ public final class Micropolis {
       }
     }
 
-    crimeAverage = count != 0 ? sum / count : 0;
+    crimeAverage = count == 0 ? 0 : sum / count;
 
     fireMapOverlayDataChanged();
   }
@@ -896,14 +930,20 @@ public final class Micropolis {
                 continue;
               }
               plevel += getPollutionValue(tile);
-              if (isConstructed(tile)) lvflag++;
+              if (isConstructed(tile)) {
+                lvflag++;
+              }
             }
           }
         }
 
-        if (plevel < 0) plevel = 250; // ?
+        if (plevel < 0) {
+          plevel = 250;
+        } // ?
 
-        if (plevel > 255) plevel = 255;
+        if (plevel > 255) {
+          plevel = 255;
+        }
 
         tem[y][x] = plevel;
 
@@ -919,8 +959,12 @@ public final class Micropolis {
           if (crimeMem[y][x] > 190) {
             dis -= 20;
           }
-          if (dis > 250) dis = 250;
-          if (dis < 1) dis = 1;
+          if (dis > 250) {
+            dis = 250;
+          }
+          if (dis < 1) {
+            dis = 1;
+          }
           landValueMem[y][x] = dis;
           landValueTotal += dis;
           landValueCount++;
@@ -928,7 +972,7 @@ public final class Micropolis {
       }
     }
 
-    landValueAverage = landValueCount != 0 ? landValueTotal / landValueCount : 0;
+    landValueAverage = landValueCount == 0 ? 0 : landValueTotal / landValueCount;
 
     tem = doSmooth(tem);
     tem = doSmooth(tem);
@@ -954,7 +998,7 @@ public final class Micropolis {
       }
     }
 
-    pollutionAverage = pcount != 0 ? ptotal / pcount : 0;
+    pollutionAverage = pcount == 0 ? 0 : ptotal / pcount;
 
     terrainMem = smoothTerrain(qtem);
 
@@ -971,7 +1015,7 @@ public final class Micropolis {
     totalPop = (int) (normResPop + comPop + indPop);
 
     double employment;
-    employment = normResPop != 0.0 ? (history.getCom()[1] + history.getInd()[1]) / normResPop : 1;
+    employment = normResPop == 0.0 ? 1 : (history.getCom()[1] + history.getInd()[1]) / normResPop;
 
     double migration = normResPop * (employment - 1);
     final double birthRate = 0.02;
@@ -980,7 +1024,7 @@ public final class Micropolis {
 
     double temp = history.getCom()[1] + history.getInd()[1];
     double laborBase;
-    laborBase = temp != 0.0 ? history.getRes()[1] / temp : 1;
+    laborBase = temp == 0.0 ? 1 : history.getRes()[1] / temp;
 
     // clamp laborBase to between 0.0 and 1.3
     laborBase = Math.clamp(laborBase, 0.0, 1.3);
@@ -1006,25 +1050,35 @@ public final class Micropolis {
     }
 
     double projectedIndPop = indPop * laborBase * temp;
-    if (projectedIndPop < 5.0) projectedIndPop = 5.0;
+    if (projectedIndPop < 5.0) {
+      projectedIndPop = 5.0;
+    }
 
     double resRatio;
-    resRatio = normResPop != 0 ? projectedResPop / normResPop : 1.3;
+    resRatio = normResPop == 0 ? 1.3 : projectedResPop / normResPop;
 
     double comRatio;
-    comRatio = comPop != 0 ? projectedComPop / comPop : projectedComPop;
+    comRatio = comPop == 0 ? projectedComPop : projectedComPop / comPop;
 
     double indRatio;
-    indRatio = indPop != 0 ? projectedIndPop / indPop : projectedIndPop;
+    indRatio = indPop == 0 ? projectedIndPop : projectedIndPop / indPop;
 
-    if (resRatio > 2.0) resRatio = 2.0;
+    if (resRatio > 2.0) {
+      resRatio = 2.0;
+    }
 
-    if (comRatio > 2.0) comRatio = 2.0;
+    if (comRatio > 2.0) {
+      comRatio = 2.0;
+    }
 
-    if (indRatio > 2.0) indRatio = 2.0;
+    if (indRatio > 2.0) {
+      indRatio = 2.0;
+    }
 
     int z2 = taxEffect + gameLevel;
-    if (z2 > 20) z2 = 20;
+    if (z2 > 20) {
+      z2 = 20;
+    }
 
     resRatio = (resRatio - 1) * 600 + TAX_TABLE[z2];
     comRatio = (comRatio - 1) * 600 + TAX_TABLE[z2];
@@ -1113,7 +1167,7 @@ public final class Micropolis {
     if (b != null) {
       b.processTile(xpos, ypos);
     } else {
-      throw new RuntimeException("Unknown behavior: " + behaviorStr);
+      throw new IllegalStateException("Unknown behavior: " + behaviorStr);
     }
   }
 
@@ -1153,7 +1207,9 @@ public final class Micropolis {
 
   @Nullable Sprite getSprite(SpriteKind kind) {
     for (Sprite s : sprites) {
-      if (s.getKind() == kind) return s;
+      if (s.getKind() == kind) {
+        return s;
+      }
     }
     return null;
   }
@@ -1194,7 +1250,9 @@ public final class Micropolis {
       for (int y = ypos - 1; y <= ypos + 1; y++) {
         if (testBounds(x, y)) {
           char loc = getTile(x, y);
-          if (loc >= LHTHR && loc <= HHTHR) count++;
+          if (loc >= LHTHR && loc <= HHTHR) {
+            count++;
+          }
         }
       }
     }
@@ -1211,9 +1269,15 @@ public final class Micropolis {
     int indMax = 0;
 
     for (int i = 118; i >= 0; i--) {
-      if (history.getRes()[i] > resMax) resMax = history.getRes()[i];
-      if (history.getCom()[i] > comMax) comMax = history.getRes()[i];
-      if (history.getInd()[i] > indMax) indMax = history.getInd()[i];
+      if (history.getRes()[i] > resMax) {
+        resMax = history.getRes()[i];
+      }
+      if (history.getCom()[i] > comMax) {
+        comMax = history.getRes()[i];
+      }
+      if (history.getInd()[i] > indMax) {
+        indMax = history.getInd()[i];
+      }
 
       history.getRes()[i + 1] = history.getRes()[i];
       history.getCom()[i + 1] = history.getCom()[i];
@@ -1234,8 +1298,12 @@ public final class Micropolis {
     history.getPollution()[0] = Math.min(255, polluteRamp);
 
     int moneyScaled = cashFlow / 20 + 128;
-    if (moneyScaled < 0) moneyScaled = 0;
-    if (moneyScaled > 255) moneyScaled = 255;
+    if (moneyScaled < 0) {
+      moneyScaled = 0;
+    }
+    if (moneyScaled > 255) {
+      moneyScaled = 255;
+    }
     history.getMoney()[0] = moneyScaled;
 
     history.setCityTime(cityTime);
@@ -1252,9 +1320,15 @@ public final class Micropolis {
     int indMax = 0;
 
     for (int i = 238; i >= 120; i--) {
-      if (history.getRes()[i] > resMax) resMax = history.getRes()[i];
-      if (history.getCom()[i] > comMax) comMax = history.getRes()[i];
-      if (history.getInd()[i] > indMax) indMax = history.getInd()[i];
+      if (history.getRes()[i] > resMax) {
+        resMax = history.getRes()[i];
+      }
+      if (history.getCom()[i] > comMax) {
+        comMax = history.getRes()[i];
+      }
+      if (history.getInd()[i] > indMax) {
+        indMax = history.getInd()[i];
+      }
 
       history.getRes()[i + 1] = history.getRes()[i];
       history.getCom()[i + 1] = history.getCom()[i];
@@ -1288,17 +1362,17 @@ public final class Micropolis {
 
     taxEffect = b.getTaxRate();
     roadEffect =
-        b.getRoadRequest() != 0
-            ? (int) Math.floor(32.0 * b.getRoadFunded() / b.getRoadRequest())
-            : 32;
+        b.getRoadRequest() == 0
+            ? 32
+            : (int) Math.floor(32.0 * b.getRoadFunded() / b.getRoadRequest());
     policeEffect =
-        b.getPoliceRequest() != 0
-            ? (int) Math.floor(1000.0 * b.getPoliceFunded() / b.getPoliceRequest())
-            : 1000;
+        b.getPoliceRequest() == 0
+            ? 1000
+            : (int) Math.floor(1000.0 * b.getPoliceFunded() / b.getPoliceRequest());
     fireEffect =
-        b.getFireRequest() != 0
-            ? (int) Math.floor(1000.0 * b.getFireFunded() / b.getFireRequest())
-            : 1000;
+        b.getFireRequest() == 0
+            ? 1000
+            : (int) Math.floor(1000.0 * b.getFireFunded() / b.getFireRequest());
   }
 
   private void collectTax() {
@@ -1687,13 +1761,13 @@ public final class Micropolis {
       int newPop = (resPop + comPop * 8 + indPop * 8) * 20;
       if (cityPopulation != 0) {
         MicropolisMessage z = null;
-        if (cityPopulation < 500000 && newPop >= 500000) {
+        if (cityPopulation < 500_000 && newPop >= 500_000) {
           z = MicropolisMessage.POP_500K_REACHED;
-        } else if (cityPopulation < 100000 && newPop >= 100000) {
+        } else if (cityPopulation < 100_000 && newPop >= 100_000) {
           z = MicropolisMessage.POP_100K_REACHED;
-        } else if (cityPopulation < 50000 && newPop >= 50000) {
+        } else if (cityPopulation < 50_000 && newPop >= 50_000) {
           z = MicropolisMessage.POP_50K_REACHED;
-        } else if (cityPopulation < 10000 && newPop >= 10000) {
+        } else if (cityPopulation < 10_000 && newPop >= 10_000) {
           z = MicropolisMessage.POP_10K_REACHED;
         } else if (cityPopulation < 2000 && newPop >= 2000) {
           z = MicropolisMessage.POP_2K_REACHED;
@@ -1856,7 +1930,9 @@ public final class Micropolis {
   }
 
   public void setGameLevel(int newLevel) {
-    assert GameLevel.isValid(newLevel);
+    if (!GameLevel.isValid(newLevel)) {
+      throw new IllegalArgumentException("unknown game level: " + newLevel);
+    }
 
     gameLevel = newLevel;
     fireOptionsChanged();

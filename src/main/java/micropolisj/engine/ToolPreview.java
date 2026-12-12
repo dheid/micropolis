@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
 
+/** Effects of a tool collected before they are applied to the city. */
 public class ToolPreview implements ToolEffectIfc {
   private static final short[][] NO_TILES = new short[0][0];
 
@@ -46,7 +47,7 @@ public class ToolPreview implements ToolEffectIfc {
   }
 
   int getWidth() {
-    return tiles.length != 0 ? tiles[0].length : 0;
+    return tiles.length == 0 ? 0 : tiles[0].length;
   }
 
   int getHeight() {

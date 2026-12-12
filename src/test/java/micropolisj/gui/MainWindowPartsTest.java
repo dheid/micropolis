@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JLabel;
-import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
 import micropolisj.engine.Micropolis;
@@ -75,7 +74,7 @@ class MainWindowPartsTest {
     MicropolisDrawingArea map = new MicropolisDrawingArea(city);
     MiniMapPanel miniMap = new MiniMapPanel(city, map, new JScrollPane(map));
     JMenuBar menus = find(miniMap, JMenuBar.class).getFirst();
-    ((JMenu) menus.getMenu(1)).getItem(0).doClick();
+    menus.getMenu(1).getItem(0).doClick();
 
     assertThat(find(menus, JLabel.class)).anyMatch(label -> label.getIcon() != null);
   }

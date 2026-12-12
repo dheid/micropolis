@@ -67,7 +67,7 @@ class SaveLoadTest {
     TestTown.town(5).save(file);
     byte[] city = Files.readAllBytes(file.toPath());
     byte[] padded = new byte[size];
-    System.arraycopy(city, 0, padded, size >= 27248 ? 128 : 0, city.length);
+    System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, city.length);
     Files.write(file.toPath(), padded);
     return file;
   }

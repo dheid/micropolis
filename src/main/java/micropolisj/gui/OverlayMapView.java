@@ -33,6 +33,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Objects;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
@@ -46,6 +47,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
 import org.jspecify.annotations.Nullable;
 
+/** Small map of the whole city with a selectable overlay. */
 public final class OverlayMapView extends JComponent implements Scrollable, MapListener {
   private static final int TILE_WIDTH = 3;
   private static final int TILE_HEIGHT = 3;
@@ -66,7 +68,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   @Getter private MapState mapState = MapState.ALL;
 
   public OverlayMapView(Micropolis engine) {
-    assert engine != null;
+    Objects.requireNonNull(engine);
 
     MouseAdapter mouse =
         new MouseAdapter() {
@@ -81,11 +83,15 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
           }
 
           private void onMousePressed(MouseEvent ev) {
-            if (ev.getButton() == MouseEvent.BUTTON1) dragViewTo(ev.getPoint());
+            if (ev.getButton() == MouseEvent.BUTTON1) {
+              dragViewTo(ev.getPoint());
+            }
           }
 
           private void onMouseDragged(MouseEvent ev) {
-            if ((ev.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK) == 0) return;
+            if ((ev.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK) == 0) {
+              return;
+            }
 
             dragViewTo(ev.getPoint());
           }
@@ -99,19 +105,31 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   private static @Nullable Color getCI(int x) {
-    if (x < 50) return null;
-    else if (x < 100) return VAL_LOW;
-    else if (x < 150) return VAL_MEDIUM;
-    else if (x < 200) return VAL_HIGH;
-    else return VAL_VERYHIGH;
+    if (x < 50) {
+      return null;
+    } else if (x < 100) {
+      return VAL_LOW;
+    } else if (x < 150) {
+      return VAL_MEDIUM;
+    } else if (x < 200) {
+      return VAL_HIGH;
+    } else {
+      return VAL_VERYHIGH;
+    }
   }
 
   private static @Nullable Color getRateOfGrowthColor(int x) {
-    if (x > 100) return VAL_VERYPLUS;
-    else if (x > 20) return VAL_PLUS;
-    else if (x < -100) return VAL_VERYMINUS;
-    else if (x < -20) return VAL_MINUS;
-    else return null;
+    if (x > 100) {
+      return VAL_VERYPLUS;
+    } else if (x > 20) {
+      return VAL_PLUS;
+    } else if (x < -100) {
+      return VAL_VERYMINUS;
+    } else if (x < -20) {
+      return VAL_MINUS;
+    } else {
+      return null;
+    }
   }
 
   private static void maybeDrawRect(
@@ -129,7 +147,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
       return rawTile & LOMASK;
     } else if (isZoneCenter(rawTile)) {
       // zone
-      pix = (rawTile & PWRBIT) != 0 ? POWERED : UNPOWERED;
+      pix = (rawTile & PWRBIT) == 0 ? UNPOWERED : POWERED;
     } else if (isConductive(rawTile)) {
       pix = CONDUCTIVE;
     } else {
@@ -146,7 +164,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   public void setEngine(Micropolis newEngine) {
-    assert newEngine != null;
+    Objects.requireNonNull(newEngine);
 
     if (engine != null) { // old engine
       engine.removeMapListener(this);
@@ -162,7 +180,9 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   public void setMapState(MapState newState) {
-    if (mapState == newState) return;
+    if (mapState == newState) {
+      return;
+    }
 
     mapState = newState;
     repaint();
@@ -268,7 +288,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   @Override
-  public void paintComponent(Graphics g) {
+  protected void paintComponent(Graphics g) {
     int width = engine.getWidth();
     int height = engine.getHeight();
 
@@ -391,7 +411,9 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   private void dragViewTo(Point p) {
-    if (views.isEmpty()) return;
+    if (views.isEmpty()) {
+      return;
+    }
 
     ConnectedView cv = views.get(0);
     Dimension d = cv.scrollPane.getViewport().getExtentSize();
@@ -438,7 +460,9 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   @Override
-  public void spriteMoved(Sprite sprite) {}
+  public void spriteMoved(Sprite sprite) {
+    // nothing to do
+  }
 
   @Override
   public void tileChanged(int xpos, int ypos) {

@@ -14,6 +14,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.text.NumberFormat;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import javax.swing.Box;
@@ -32,6 +33,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
+/** Panel with the public opinion and the statistics of the city. */
 public final class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle CITY_STRINGS =
       ResourceBundle.getBundle("strings.CityStrings");
@@ -67,7 +69,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     b1.add(new JSeparator(SwingConstants.VERTICAL));
     b1.add(makeStatisticsPane());
 
-    assert engine != null;
+    Objects.requireNonNull(engine);
     setEngine(engine);
   }
 
@@ -242,16 +244,24 @@ public final class EvaluationPane extends JPanel implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void citySound(Sound sound, CityLocation loc) {}
+  public void citySound(Sound sound, CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void fundsChanged() {}
+  public void fundsChanged() {
+    // nothing to do
+  }
 
   @Override
-  public void optionsChanged() {}
+  public void optionsChanged() {
+    // nothing to do
+  }
 
   @Override
   public void evaluationChanged() {

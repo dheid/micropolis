@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class MicropolisDrawingAreaTest {
 
+  private static final char RESIDENTIAL_CENTER = 244;
+
   @Test
   void defaultsToBilinearInterpolation() {
     MicropolisDrawingArea drawingArea = new MicropolisDrawingArea(new Micropolis(new Random(1)));
@@ -35,8 +37,6 @@ class MicropolisDrawingAreaTest {
     assertThatThrownBy(() -> drawingArea.setInterpolationMode(null))
         .isInstanceOf(NullPointerException.class);
   }
-
-  private static final char RESIDENTIAL_CENTER = 244;
 
   private static Micropolis cityWith(char tile) {
     Micropolis city = new Micropolis(new Random(1));

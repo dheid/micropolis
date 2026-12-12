@@ -20,5 +20,7 @@ interface PreferenceStore {
   void remove(String key);
 
   /** Flushes pending writes to the backing store. In-memory stores need to do nothing. */
-  default void flush() {}
+  default void flush() {
+    // nothing to do
+  }
 }

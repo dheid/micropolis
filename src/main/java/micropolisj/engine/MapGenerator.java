@@ -20,6 +20,7 @@ import static micropolisj.engine.TileConstants.WOODS_LOW;
 import static micropolisj.engine.TileConstants.isTree;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Random;
 
 /** Contains the code for generating a random map terrain. */
@@ -83,7 +84,7 @@ public final class MapGenerator {
   private int lastDir;
 
   public MapGenerator(Micropolis engine) {
-    assert engine != null;
+    Objects.requireNonNull(engine);
     this.engine = engine;
     map = engine.getMap();
   }
@@ -217,8 +218,11 @@ public final class MapGenerator {
         mapX = x - 6 + random.nextInt(13);
         mapY = y - 6 + random.nextInt(13);
 
-        if (random.nextInt(5) == 0) plopBigRiver();
-        else plopSmallRiver();
+        if (random.nextInt(5) == 0) {
+          plopBigRiver();
+        } else {
+          plopSmallRiver();
+        }
       }
     }
   }
@@ -297,18 +301,26 @@ public final class MapGenerator {
   }
 
   private void putOnMap(char mapChar, int xoff, int yoff) {
-    if (mapChar == 0) return;
+    if (mapChar == 0) {
+      return;
+    }
 
     int xloc = mapX + xoff;
     int yloc = mapY + yoff;
 
-    if (!engine.testBounds(xloc, yloc)) return;
+    if (!engine.testBounds(xloc, yloc)) {
+      return;
+    }
 
     char tmp = map[yloc][xloc];
     if (tmp != DIRT) {
       tmp &= LOMASK;
-      if (tmp == RIVER && mapChar != CHANNEL) return;
-      if (tmp == CHANNEL) return;
+      if (tmp == RIVER && mapChar != CHANNEL) {
+        return;
+      }
+      if (tmp == CHANNEL) {
+        return;
+      }
     }
     map[yloc][xloc] = mapChar;
   }
@@ -332,7 +344,9 @@ public final class MapGenerator {
           }
 
           char temp = RIVER_EDGE_TABLE[bitindex & 15];
-          if (temp != RIVER && random.nextInt(2) != 0) temp++;
+          if (temp != RIVER && random.nextInt(2) != 0) {
+            temp++;
+          }
           map[mapY][mapX] = temp;
         }
       }
@@ -365,7 +379,9 @@ public final class MapGenerator {
       int dir = random.nextInt(8);
       moveMap(dir);
 
-      if (!engine.testBounds(mapX, mapY)) return;
+      if (!engine.testBounds(mapX, mapY)) {
+        return;
+      }
 
       if ((map[mapY][mapX] & LOMASK) == DIRT) {
         map[mapY][mapX] = WOODS;

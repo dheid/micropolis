@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 /** Golden-master tests: the same seed must always lead to the identical city. */
 class DeterministicSimulationTest {
 
-  private static final int TICKS = 40000;
+  private static final int TICKS = 40_000;
 
   /** Compact fingerprint of the observable city state. */
   record Snapshot(
@@ -92,6 +92,6 @@ class DeterministicSimulationTest {
   @Test
   void townSimulationMatchesGoldenMaster() {
     assertThat(run(buildTown(7), TICKS))
-        .isEqualTo(new Snapshot(1250, 8, 0, 0, 0, 995748, 681170260));
+        .isEqualTo(new Snapshot(1250, 8, 0, 0, 0, 995_748, 681_170_260));
   }
 }

@@ -35,7 +35,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.Speed;
 
 /** The budget form: tax rate, funding levels and balance. Hosted by {@link BudgetDialog}. */
-public class BudgetPanel extends JPanel {
+public final class BudgetPanel extends JPanel {
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;

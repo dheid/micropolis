@@ -60,7 +60,7 @@ class CityFileCodecTest {
   @Test
   void dropsTheBitsOfTheClassicGameFromTheMap() throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    new DataOutputStream(bytes).writeShort(1024 | 2048 | 4096 | 8192 | 16384 | 5);
+    new DataOutputStream(bytes).writeShort(1024 | 2048 | 4096 | 8192 | 16_384 | 5);
     char[][] map = new char[1][1];
     CityFileCodec.readMap(map, input(bytes));
 

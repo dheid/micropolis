@@ -47,10 +47,14 @@ class CityDynamicsTest {
     city.addListener(
         new CityListener() {
           @Override
-          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+            // nothing to do
+          }
 
           @Override
-          public void citySound(Sound sound, CityLocation loc) {}
+          public void citySound(Sound sound, CityLocation loc) {
+            // nothing to do
+          }
 
           @Override
           public void censusChanged() {
@@ -63,7 +67,9 @@ class CityDynamicsTest {
           }
 
           @Override
-          public void optionsChanged() {}
+          public void optionsChanged() {
+            // nothing to do
+          }
         });
 
     TestTown.tick(city, LONG_RUN);

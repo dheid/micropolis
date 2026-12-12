@@ -17,7 +17,7 @@ class DisastersTest {
   void floodsTheLandBesideARiver() {
     for (int x = 0; x < city.getWidth(); x++) {
       for (int y = 0; y < city.getHeight(); y += 2) {
-        city.setTile(x, y, (char) TileConstants.RIVEDGE);
+        city.setTile(x, y, TileConstants.RIVEDGE);
       }
     }
     disasters.flood();

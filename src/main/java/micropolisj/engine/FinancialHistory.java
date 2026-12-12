@@ -3,6 +3,7 @@ package micropolisj.engine;
 import lombok.Getter;
 import lombok.Setter;
 
+/** Snapshot of the finances at one tax collection. */
 public class FinancialHistory {
   @Getter @Setter private int cityTime;
 

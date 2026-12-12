@@ -37,6 +37,7 @@ import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TileSpec;
 import org.jspecify.annotations.Nullable;
 
+/** Images of the tiles, scaled to one tile size. */
 public final class TileImages {
 
   private static final int STD_SIZE = 16;
@@ -191,7 +192,9 @@ public final class TileImages {
     }
 
     iconUrl = TileImages.class.getResource(resourceName + ".png");
-    if (iconUrl == null) return null;
+    if (iconUrl == null) {
+      return null;
+    }
 
     if (tileWidth == 16 && tileHeight == 16) {
       return new ImageIcon(iconUrl).getImage();

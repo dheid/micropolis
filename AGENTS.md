@@ -85,7 +85,9 @@ Notes:
   `pom.xml` and Markdown files. Never fight the formatter; commit its output. Do not hand-format
   around it and do not disable it.
 - Static analysis runs in every build: Error Prone + NullAway inside `javac` (flags in `.mvn/jvm.config` and the
-  compiler plugin), SpotBugs and PMD (`pmd-ruleset.xml`) in `verify`; `spotbugs-baseline.xml` holds only justified
+  compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `verify`;
+  exclude a rule only when it contradicts this file, Google Java Style or the compiler checks, and state the reason,
+  because the maintainer wants every fitting rule active. `spotbugs-baseline.xml` holds only justified
   suppressions, `pmd-baseline.properties` is the PMD baseline. NullAway only checks `@NullMarked`
   packages (JSpecify); new packages should be `@NullMarked`; `micropolisj.engine` and `micropolisj.gui` are, tests of
   these packages included.

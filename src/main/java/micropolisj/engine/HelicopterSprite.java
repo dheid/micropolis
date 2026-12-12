@@ -15,7 +15,7 @@ import lombok.Setter;
  * flies to the location in the city with the highest traffic density, but sometimes flies to other
  * locations.
  */
-public class HelicopterSprite extends Sprite {
+public final class HelicopterSprite extends Sprite {
   private static final int[] CD_X = {0, 0, 3, 5, 3, 0, -3, -5, -3};
 
   private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
@@ -51,7 +51,7 @@ public class HelicopterSprite extends Sprite {
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     if (count > 0) {
       count--;
     }

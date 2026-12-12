@@ -36,7 +36,8 @@ import micropolisj.engine.Sprite;
 import micropolisj.engine.ToolPreview;
 import org.jspecify.annotations.Nullable;
 
-public class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
+/** The city map with its sprites and the preview of the current tool. */
+public final class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   static final int SHAKE_STEPS = 40;
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;
@@ -76,7 +77,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
           }
 
           @Override
-          public void ancestorMoved(AncestorEvent event) {}
+          public void ancestorMoved(AncestorEvent event) {
+            // nothing to do
+          }
         });
 
     DragPanner panner = new DragPanner(this);
@@ -84,7 +87,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     addMouseMotionListener(panner);
   }
 
-  public final void selectTileSize(int newTileSize) {
+  public void selectTileSize(int newTileSize) {
     tileImages = TileImages.getInstance(newTileSize, interpolationMode);
     tileWidth = tileImages.getTileWidth();
     tileHeight = tileImages.getTileHeight();
@@ -94,7 +97,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   /** Switches between smooth (bilinear) and pixel-art (nearest-neighbour) scaling. */
   public void setInterpolationMode(InterpolationMode newMode) {
     Objects.requireNonNull(newMode, "newMode");
-    if (interpolationMode == newMode) return;
+    if (interpolationMode == newMode) {
+      return;
+    }
     interpolationMode = newMode;
     if (tileWidth > 0) {
       selectTileSize(tileWidth);
@@ -111,12 +116,16 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     int[] levels = ZoomLevels.all();
     if (direction > 0) {
       for (int level : levels) {
-        if (level > currentSize) return level;
+        if (level > currentSize) {
+          return level;
+        }
       }
       return levels[levels.length - 1];
     }
     for (int i = levels.length - 1; i >= 0; i--) {
-      if (levels[i] < currentSize) return levels[i];
+      if (levels[i] < currentSize) {
+        return levels[i];
+      }
     }
     return levels[0];
   }
@@ -133,7 +142,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   public void setEngine(Micropolis newEngine) {
-    assert newEngine != null;
+    Objects.requireNonNull(newEngine);
 
     if (m != null) { // old engine
       m.removeMapListener(this);
@@ -167,7 +176,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   @Override
-  public void paintComponent(Graphics g) {
+  protected void paintComponent(Graphics g) {
     int width = m.getWidth();
     int height = m.getHeight();
 
@@ -183,7 +192,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
         boolean blinkUnpoweredZones = true;
         if (blinkUnpoweredZones && isZoneCenter(cell) && !m.isTilePowered(x, y)) {
           blinker.unpowered(x, y);
-          if (blinker.isOn() || reducedMotion) cell = LIGHTNINGBOLT;
+          if (blinker.isOn() || reducedMotion) {
+            cell = LIGHTNINGBOLT;
+          }
         }
 
         if (toolPreview != null) {
@@ -195,7 +206,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
 
         g.drawImage(
             tileImages.getTileImage(cell),
-            x * tileWidth + (shakeStep != 0 ? getShakeModifier(y) : 0),
+            x * tileWidth + (shakeStep == 0 ? 0 : getShakeModifier(y)),
             y * tileHeight,
             null);
       }
@@ -254,8 +265,12 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   public void setToolCursor(@Nullable ToolCursor newCursor) {
-    if (toolCursor == newCursor) return;
-    if (toolCursor != null && toolCursor.equals(newCursor)) return;
+    if (toolCursor == newCursor) {
+      return;
+    }
+    if (toolCursor != null && toolCursor.equals(newCursor)) {
+      return;
+    }
 
     if (toolCursor != null) {
       repaint(
@@ -340,7 +355,9 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   @Override
-  public void mapOverlayDataChanged() {}
+  public void mapOverlayDataChanged() {
+    // nothing to do
+  }
 
   @Override
   public void spriteMoved(Sprite sprite) {

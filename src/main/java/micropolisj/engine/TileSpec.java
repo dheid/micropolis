@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
+/** Properties of one tile as defined in the tile resources. */
 public class TileSpec {
   private static final String[] IMAGES = new String[0];
 
@@ -230,7 +231,7 @@ public class TileSpec {
   private void handleBuildingPart(String text) {
     String[] parts = text.split(",");
     if (parts.length != 3) {
-      throw new RuntimeException("Invalid building-part specification");
+      throw new IllegalArgumentException("Invalid building-part specification");
     }
 
     owner = Tiles.TILES_BY_NAME.get(parts[0]);

@@ -46,11 +46,17 @@ class GameFixture implements CityFiles.Game, SimulationLoop.Listener {
   }
 
   @Override
-  public void budgetDue() {}
+  public void budgetDue() {
+    // nothing to do
+  }
 
   @Override
-  public void stepped() {}
+  public void stepped() {
+    // nothing to do
+  }
 
   @Override
-  public void shake(int step) {}
+  public void shake(int step) {
+    // nothing to do
+  }
 }

@@ -40,7 +40,7 @@ class RoadLikeTool extends ToolStroke {
   }
 
   @Override
-  protected void applyArea(ToolEffectIfc eff) {
+  void applyArea(ToolEffectIfc eff) {
     while (true) {
       if (!applyForward(eff)) {
         break;
@@ -114,7 +114,7 @@ class RoadLikeTool extends ToolStroke {
         return applyWireTool(eff);
 
       default:
-        throw new RuntimeException("Unexpected tool: " + getTool());
+        throw new IllegalStateException("Unexpected tool: " + getTool());
     }
   }
 

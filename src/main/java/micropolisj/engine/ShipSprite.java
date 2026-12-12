@@ -19,7 +19,7 @@ import static micropolisj.engine.TileConstants.RIVER;
  * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows
  * the river "channel" that was originally generated. It frequently turns around.
  */
-public class ShipSprite extends Sprite {
+public final class ShipSprite extends Sprite {
   private static final int[] BD_X = {0, 0, 1, 1, 1, 0, -1, -1, -1};
   private static final int[] BD_Y = {0, -1, -1, 0, 1, 1, 1, 0, -1};
   private static final int[] BP_X = {0, 0, 2, 2, 2, 0, -2, -2, -2};
@@ -47,14 +47,18 @@ public class ShipSprite extends Sprite {
 
   private static boolean tryOther(int tile, int oldDir, int newDir) {
     int z = oldDir + 4;
-    if (z > 8) z -= 8;
-    if (newDir != z) return false;
+    if (z > 8) {
+      z -= 8;
+    }
+    if (newDir != z) {
+      return false;
+    }
 
     return tile == POWERBASE || tile == POWERBASE + 1 || tile == RAILBASE || tile == RAILBASE + 1;
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     int t = RIVER;
 
     soundCount--;
@@ -76,7 +80,9 @@ public class ShipSprite extends Sprite {
       int pem;
       for (pem = tem; pem < tem + 8; pem++) {
         int z = pem % 8 + 1;
-        if (z == getDir()) continue;
+        if (z == getDir()) {
+          continue;
+        }
 
         int xpos = getX() / 16 + BD_X[z];
         int ypos = getY() / 16 + BD_Y[z];

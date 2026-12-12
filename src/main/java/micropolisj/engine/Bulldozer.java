@@ -23,7 +23,7 @@ class Bulldozer extends ToolStroke {
   }
 
   @Override
-  protected void applyArea(ToolEffectIfc eff) {
+  void applyArea(ToolEffectIfc eff) {
     CityRect b = getBounds();
 
     // scan selection area for rubble, forest, etc...
@@ -94,7 +94,9 @@ class Bulldozer extends ToolStroke {
     for (int yy = 0; yy < h; yy++) {
       for (int xx = 0; xx < w; xx++) {
         int tile = eff.getTile(xx, yy);
-        if (tile == CLEAR) continue;
+        if (tile == CLEAR) {
+          continue;
+        }
 
         if (tile != RADTILE && tile != DIRT) {
           int z = isInPreview() ? 0 : getCity().getRandom().nextInt(3);

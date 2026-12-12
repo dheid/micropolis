@@ -25,7 +25,7 @@ class ColorParser {
       int a = Math.min(255, (int) Math.floor(aa * 256.0));
       return new Color(r, g, b, a);
     } else {
-      throw new RuntimeException("invalid color format: " + str);
+      throw new IllegalArgumentException("invalid color format: " + str);
     }
   }
 }

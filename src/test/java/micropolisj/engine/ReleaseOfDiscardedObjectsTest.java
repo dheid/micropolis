@@ -37,25 +37,39 @@ class ReleaseOfDiscardedObjectsTest {
     CityListener listener =
         new CityListener() {
           @Override
-          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+            // nothing to do
+          }
 
           @Override
-          public void citySound(Sound sound, CityLocation loc) {}
+          public void citySound(Sound sound, CityLocation loc) {
+            // nothing to do
+          }
 
           @Override
-          public void censusChanged() {}
+          public void censusChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void demandChanged() {}
+          public void demandChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void evaluationChanged() {}
+          public void evaluationChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void fundsChanged() {}
+          public void fundsChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void optionsChanged() {}
+          public void optionsChanged() {
+            // nothing to do
+          }
         };
     city.addListener(listener);
     city.removeListener(listener);
@@ -66,16 +80,24 @@ class ReleaseOfDiscardedObjectsTest {
     MapListener listener =
         new MapListener() {
           @Override
-          public void mapOverlayDataChanged() {}
+          public void mapOverlayDataChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void spriteMoved(Sprite sprite) {}
+          public void spriteMoved(Sprite sprite) {
+            // nothing to do
+          }
 
           @Override
-          public void tileChanged(int xpos, int ypos) {}
+          public void tileChanged(int xpos, int ypos) {
+            // nothing to do
+          }
 
           @Override
-          public void wholeMapChanged() {}
+          public void wholeMapChanged() {
+            // nothing to do
+          }
         };
     city.addMapListener(listener);
     city.removeMapListener(listener);
@@ -86,7 +108,9 @@ class ReleaseOfDiscardedObjectsTest {
     EarthquakeListener listener =
         new EarthquakeListener() {
           @Override
-          public void earthquakeStarted() {}
+          public void earthquakeStarted() {
+            // nothing to do
+          }
         };
     city.addEarthquakeListener(listener);
     city.removeEarthquakeListener(listener);

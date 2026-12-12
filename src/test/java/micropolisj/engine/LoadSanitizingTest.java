@@ -105,7 +105,7 @@ class LoadSanitizingTest {
 
   @Test
   void outOfRangeDemandIsClampedToItsLimit() throws IOException {
-    Micropolis loaded = loadWithPatchedShort(RES_VALVE_OFFSET, (short) 30000);
+    Micropolis loaded = loadWithPatchedShort(RES_VALVE_OFFSET, (short) 30_000);
 
     assertThat(loaded.getResValve()).isEqualTo(2000);
   }
@@ -124,7 +124,7 @@ class LoadSanitizingTest {
   @Test
   void fundingAboveOneHundredPercentIsCapped() throws IOException {
     Micropolis loaded =
-        loadPatched(ROAD_PERCENT_OFFSET, ByteBuffer.allocate(4).putInt(10 * 65536).array());
+        loadPatched(ROAD_PERCENT_OFFSET, ByteBuffer.allocate(4).putInt(10 * 65_536).array());
 
     assertThat(loaded.generateBudget().getRoadPercent()).isEqualTo(1.0);
   }

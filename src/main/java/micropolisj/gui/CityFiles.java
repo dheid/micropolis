@@ -13,6 +13,14 @@ import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */
 final class CityFiles {
+
+  private final Game game;
+  private final UserPrompts prompts;
+  private final SimulationLoop simulation;
+  private final UnsavedChanges changes;
+  private final RecentCities recent;
+  private final Supplier<Micropolis> cities;
+  private @Nullable File currentFile;
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
 
   /** The part of the game that shows the city being played. */
@@ -23,14 +31,6 @@ final class CityFiles {
 
     void captionChanged(String caption);
   }
-
-  private final Game game;
-  private final UserPrompts prompts;
-  private final SimulationLoop simulation;
-  private final UnsavedChanges changes;
-  private final RecentCities recent;
-  private final Supplier<Micropolis> cities;
-  private @Nullable File currentFile;
 
   CityFiles(
       Game game,

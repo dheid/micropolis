@@ -7,6 +7,13 @@ import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
 final class SimulationLoop {
+
+  private final Scheduler scheduler;
+  private final Supplier<Micropolis> city;
+  private final Listener listener;
+  private Scheduler.@Nullable Task task;
+  private boolean quaking;
+  private int shakeStep;
   private static final int EARTHQUAKE_MILLIS = 3000;
 
   /** What the loop tells the user interface. */
@@ -19,13 +26,6 @@ final class SimulationLoop {
     /** Shows frame {@code step} of the screen shake; 0 is the unshaken picture. */
     void shake(int step);
   }
-
-  private final Scheduler scheduler;
-  private final Supplier<Micropolis> city;
-  private final Listener listener;
-  private Scheduler.@Nullable Task task;
-  private boolean quaking;
-  private int shakeStep;
 
   SimulationLoop(Scheduler scheduler, Supplier<Micropolis> city, Listener listener) {
     this.scheduler = scheduler;
