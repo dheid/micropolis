@@ -1,0 +1,167 @@
+package micropolisj.gui;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
+import micropolisj.engine.Micropolis;
+
+/** Saving and loading of the current city, including the question about unsaved changes. */
+final class CityFiles {
+  private static final Logger LOG = System.getLogger(CityFiles.class.getName());
+
+  /** The part of the game that shows the city being played. */
+  interface Game {
+    Micropolis city();
+
+    void play(Micropolis city);
+
+    void captionChanged(String caption);
+  }
+
+  private final Game game;
+  private final UserPrompts prompts;
+  private final SimulationLoop simulation;
+  private final UnsavedChanges changes;
+  private final RecentCities recent;
+  private final Supplier<Micropolis> cities;
+  private File currentFile;
+
+  CityFiles(
+      Game game,
+      UserPrompts prompts,
+      SimulationLoop simulation,
+      UnsavedChanges changes,
+      RecentCities recent,
+      Supplier<Micropolis> cities) {
+    this.game = game;
+    this.prompts = prompts;
+    this.simulation = simulation;
+    this.changes = changes;
+    this.recent = recent;
+    this.cities = cities;
+  }
+
+  /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */
+  void started(Micropolis city, Optional<File> file) {
+    game.play(city);
+    currentFile = file.orElse(null);
+    markSaved();
+    file.ifPresent(each -> recent.add(each.getPath()));
+  }
+
+  /** The city shown has nothing to lose. */
+  void markSaved() {
+    changes.saved();
+    game.captionChanged(CityFileNames.caption(Optional.ofNullable(currentFile)));
+  }
+
+  /**
+   * Offers to save unsaved changes.
+   *
+   * @return whether the city may be discarded now
+   */
+  boolean mayDiscard() {
+    if (!changes.needsSaving()) {
+      return true;
+    }
+    AtomicBoolean discard = new AtomicBoolean();
+    simulation.whilePaused(() ->
+        discard.set(
+            switch (prompts.askSaveChanges()) {
+              case SAVE -> save();
+              case DISCARD -> true;
+              case CANCEL -> false;
+            }));
+    return discard.get();
+  }
+
+  /** Saves to the file the city came from, asking for one if there is none yet. */
+  boolean save() {
+    if (currentFile == null) {
+      return saveAs();
+    }
+    try {
+      game.city().save(currentFile);
+      markSaved();
+      return true;
+    } catch (IOException e) {
+      LOG.log(Level.ERROR, "Cannot save city file " + currentFile, e);
+      prompts.showError(e);
+      return false;
+    }
+  }
+
+  boolean saveAs() {
+    AtomicBoolean saved = new AtomicBoolean();
+    simulation.whilePaused(() ->
+        prompts
+            .chooseCityToSave()
+            .ifPresent(file -> saved.set(saveTo(CityFileNames.withExtension(file)))));
+    return saved.get();
+  }
+
+  /** Lets the player pick a saved city, after offering to save the current one. */
+  void load() {
+    if (mayDiscard()) {
+      openChosen(prompts);
+    }
+  }
+
+  /**
+   * Opens a city picked with the given prompts.
+   *
+   * @return whether a city was opened
+   */
+  boolean openChosen(UserPrompts chooser) {
+    AtomicBoolean opened = new AtomicBoolean();
+    simulation.whilePaused(
+        () -> chooser.chooseCityToOpen().ifPresent(file -> opened.set(open(file, chooser))));
+    return opened.get();
+  }
+
+  /** Opens a city of the recent-cities list, which drops entries that cannot be opened. */
+  void openRecent(File file) {
+    if (!mayDiscard()) {
+      return;
+    }
+    simulation.whilePaused(() -> {
+      if (!open(file, prompts)) {
+        recent.remove(file.getPath());
+      }
+    });
+  }
+
+  // whatever is wrong with a foreign file, the player gets a message
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
+  private boolean open(File file, UserPrompts errors) {
+    try {
+      Micropolis city = cities.get();
+      city.load(file);
+      started(city, Optional.of(file));
+      return true;
+    } catch (IOException | RuntimeException e) {
+      LOG.log(Level.ERROR, "Cannot open city file " + file, e);
+      errors.showError(e);
+      return false;
+    }
+  }
+
+  @SuppressWarnings("PMD.AvoidCatchingGenericException") // the player must learn about it
+  private boolean saveTo(File file) {
+    currentFile = file;
+    try {
+      game.city().save(file);
+    } catch (IOException | RuntimeException e) {
+      LOG.log(Level.ERROR, "Cannot save city file " + file, e);
+      prompts.showError(e);
+      return false;
+    }
+    markSaved();
+    recent.add(file.getPath());
+    return true;
+  }
+}

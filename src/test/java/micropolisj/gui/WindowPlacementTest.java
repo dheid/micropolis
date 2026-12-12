@@ -1,0 +1,49 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Rectangle;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class WindowPlacementTest {
+  private final UserSettings settings = new UserSettings(new FakePreferenceStore());
+  private final WindowPlacement placement =
+      new WindowPlacement(settings, () -> List.of(new Rectangle(0, 0, 1000, 800)));
+
+  @Test
+  void restoresNothingOnTheFirstStart() {
+    assertThat(placement.restorable()).isEmpty();
+  }
+
+  @Test
+  void restoresNothingThatNoScreenShows() {
+    settings.setWindowBounds(new WindowBounds(5000, 5000, 600, 400, false));
+
+    assertThat(placement.restorable()).isEmpty();
+  }
+
+  @Test
+  void persistsTheCurrentBoundsOfANormalWindow() {
+    placement.persist(new Rectangle(10, 20, 600, 400), false);
+
+    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, false));
+  }
+
+  @Test
+  void persistsTheNormalBoundsOfAMaximizedWindow() {
+    placement.track(new Rectangle(10, 20, 600, 400), false);
+    placement.persist(new Rectangle(0, 0, 1000, 800), true);
+
+    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, true));
+  }
+
+  @Test
+  void ignoresScreenFillingBoundsAsNormalOnes() {
+    placement.startFrom(new Rectangle(10, 20, 600, 400));
+    placement.track(new Rectangle(0, 0, 1000, 800), false);
+    placement.persist(new Rectangle(0, 0, 1000, 800), true);
+
+    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, true));
+  }
+}

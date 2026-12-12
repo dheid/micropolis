@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,7 +41,7 @@ class LoadSanitizingTest {
     byte[] data = Files.readAllBytes(file.toPath());
     System.arraycopy(bytes, 0, data, offset, bytes.length);
     Files.write(file.toPath(), data);
-    Micropolis loaded = new Micropolis();
+    Micropolis loaded = new Micropolis(new Random(1));
     loaded.load(file);
     return loaded;
   }

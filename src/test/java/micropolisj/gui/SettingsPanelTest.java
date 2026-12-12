@@ -7,7 +7,6 @@ import java.awt.Container;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import javax.swing.AbstractButton;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SettingsPanelTest {
@@ -17,11 +16,6 @@ class SettingsPanelTest {
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private SettingsPanel panel() {
     return new SettingsPanel(CUSTOM, accepted::set, () -> cancelled.set(true));

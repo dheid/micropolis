@@ -8,6 +8,7 @@
 
 package micropolisj;
 
+import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gui.MainWindow;
 import micropolisj.gui.UserSettings;
@@ -16,7 +17,8 @@ class Micropolis {
   private static void createAndShowGUI() {
     UserSettings settings = UserSettings.load();
     settings.applyLanguage();
-    MainWindow win = new MainWindow(settings);
+    MainWindow win =
+        new MainWindow(settings, () -> new micropolisj.engine.Micropolis(new Random()));
     win.setVisible(true);
     win.doNewCity(true);
   }

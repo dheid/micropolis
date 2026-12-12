@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,7 +23,7 @@ class ClassicCityFileTest {
   private byte[] loadAndSaveAgain(byte[] content) throws IOException {
     Path file = dir.resolve("loaded.cty");
     Files.write(file, content);
-    Micropolis city = new Micropolis();
+    Micropolis city = new Micropolis(new Random(1));
     city.load(file.toFile());
     city.save(file.toFile());
     return Files.readAllBytes(file);

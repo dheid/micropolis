@@ -13,18 +13,12 @@ import javax.swing.SwingConstants;
 import micropolisj.engine.CityRect;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisTool;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class ScrollingAndPaneTest {
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private static void clickButtons(Component c) {
     if (c instanceof AbstractButton button) {

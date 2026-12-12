@@ -14,15 +14,9 @@ import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Speed;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class BudgetPanelTest {
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   private static <T extends Component> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
