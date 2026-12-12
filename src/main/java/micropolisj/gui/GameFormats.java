@@ -28,10 +28,4 @@ final class GameFormats {
     Date date = Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
     return MessageFormat.format(MainWindow.STRINGS.getString("citytime"), date);
   }
-
-  static String about(String version, String javaVersion, String javaVendor) {
-    return MessageFormat.format(MainWindow.STRINGS.getString("main.version_string"), version)
-        .replace("%java.version%", javaVersion)
-        .replace("%java.vendor%", javaVendor);
-  }
 }

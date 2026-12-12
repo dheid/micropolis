@@ -457,12 +457,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
     @Override
     public void about() {
-      prompts.showAbout(
-          GameFormats.about(
-              getClass().getPackage().getImplementationVersion(),
-              System.getProperty("java.version"),
-              System.getProperty("java.vendor")),
-          AppIcon.dialogIcon());
+      simulation.whilePaused(() -> new AboutDialog(MainWindow.this).setVisible(true));
     }
 
     @Override
