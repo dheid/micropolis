@@ -68,6 +68,8 @@
     <lombok.version>1.18.48</lombok.version>
     <!-- options of the test JVM: JaCoCo sets jacocoArgLine (empty with -Djacoco.skip=true),
          argLine stays free for the command line (-DargLine=-Xmx512m) -->
+    <!-- the root has no classes to analyze; the modules switch SpotBugs on again -->
+    <spotbugs.skip>true</spotbugs.skip>
     <jacocoArgLine/>
     <argLine/>
   </properties>
@@ -156,6 +158,7 @@
           <version>3.16.0</version>
           <configuration>
             <showWarnings>true</showWarnings>
+            <failOnWarning>true</failOnWarning>
             <compilerArgs>
               <arg>-XDcompilePolicy=simple</arg>
               <arg>--should-stop=ifError=FLOW</arg>
@@ -195,8 +198,9 @@
           <version>3.6.1</version>
           <configuration>
             <useModulePath>false</useModulePath>
+            <!-- Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings -->
             <!-- a test JVM that runs out of memory leaves a heap dump (java_pid*.hprof) in target/ -->
-            <argLine>@{jacocoArgLine} ${argLine} -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
+            <argLine>@{jacocoArgLine} ${argLine} -Xshare:off -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
             </systemPropertyVariables>

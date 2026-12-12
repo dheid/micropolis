@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.prefs.AbstractPreferences;
 import java.util.prefs.BackingStoreException;
 import org.jspecify.annotations.Nullable;
@@ -100,6 +102,14 @@ class JavaPreferenceStoreTest {
 
   @Test
   void survivesAFailingBackingStore() {
-    assertThatCode(store::flush).doesNotThrowAnyException();
+    // the store logs the failure; keep the expected warning out of the build output
+    Logger logger = Logger.getLogger(JavaPreferenceStore.class.getName());
+    Level previous = logger.getLevel();
+    logger.setLevel(Level.OFF);
+    try {
+      assertThatCode(store::flush).doesNotThrowAnyException();
+    } finally {
+      logger.setLevel(previous);
+    }
   }
 }

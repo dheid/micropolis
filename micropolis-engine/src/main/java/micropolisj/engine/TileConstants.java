@@ -186,8 +186,8 @@ public class TileConstants {
   /** Checks whether the tile can be auto-bulldozed for placement of road, rail, or wire. */
   public static boolean canAutoBulldozeRRW(int tileValue) {
     // can we autobulldoze this tile?
-    return tileValue >= FIRSTRIVEDGE && tileValue <= LASTRUBBLE
-        || tileValue >= TINYEXP && tileValue <= LASTTINYEXP;
+    return (tileValue >= FIRSTRIVEDGE && tileValue <= LASTRUBBLE)
+        || (tileValue >= TINYEXP && tileValue <= LASTTINYEXP);
   }
 
   /** Checks whether the tile can be auto-bulldozed for placement of a zone. */
@@ -195,9 +195,9 @@ public class TileConstants {
     // FIXME- what is significance of POWERBASE+2 and POWERBASE+12 ?
 
     // can we autobulldoze this tile?
-    return tileValue >= FIRSTRIVEDGE && tileValue <= LASTRUBBLE
-        || tileValue >= POWERBASE + 2 && tileValue <= POWERBASE + 12
-        || tileValue >= TINYEXP && tileValue <= LASTTINYEXP;
+    return (tileValue >= FIRSTRIVEDGE && tileValue <= LASTRUBBLE)
+        || (tileValue >= POWERBASE + 2 && tileValue <= POWERBASE + 12)
+        || (tileValue >= TINYEXP && tileValue <= LASTTINYEXP);
   }
 
   // used by scanTile
@@ -338,7 +338,7 @@ public class TileConstants {
   static boolean isFloodable(int tile) {
     assert (tile & LOMASK) == tile;
 
-    return tile == DIRT || isDozeable(tile) && isCombustible(tile);
+    return tile == DIRT || (isDozeable(tile) && isCombustible(tile));
   }
 
   /**
@@ -355,7 +355,7 @@ public class TileConstants {
   public static boolean isRoadAny(int tile) {
     assert (tile & LOMASK) == tile;
 
-    return tile >= ROADBASE && tile < POWERBASE || tile == HRAILROAD || tile == VRAILROAD;
+    return (tile >= ROADBASE && tile < POWERBASE) || tile == HRAILROAD || tile == VRAILROAD;
   }
 
   /**
@@ -369,28 +369,28 @@ public class TileConstants {
 
   public static boolean roadConnectsEast(int tile) {
     tile = neutralizeRoad(tile);
-    return (tile == VRAILROAD || tile >= ROADBASE && tile <= VROADPOWER)
+    return (tile == VRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
         && tile != VROADPOWER
         && tile != VBRIDGE;
   }
 
   public static boolean roadConnectsNorth(int tile) {
     tile = neutralizeRoad(tile);
-    return (tile == HRAILROAD || tile >= ROADBASE && tile <= VROADPOWER)
+    return (tile == HRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
         && tile != HROADPOWER
         && tile != ROADBASE;
   }
 
   public static boolean roadConnectsSouth(int tile) {
     tile = neutralizeRoad(tile);
-    return (tile == HRAILROAD || tile >= ROADBASE && tile <= VROADPOWER)
+    return (tile == HRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
         && tile != HROADPOWER
         && tile != ROADBASE;
   }
 
   public static boolean roadConnectsWest(int tile) {
     tile = neutralizeRoad(tile);
-    return (tile == VRAILROAD || tile >= ROADBASE && tile <= VROADPOWER)
+    return (tile == VRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
         && tile != VROADPOWER
         && tile != VBRIDGE;
   }
@@ -404,7 +404,7 @@ public class TileConstants {
   public static boolean isRailAny(int tile) {
     assert (tile & LOMASK) == tile;
 
-    return tile >= RAILBASE && tile < RESBASE || tile == RAILHPOWERV || tile == RAILVPOWERH;
+    return (tile >= RAILBASE && tile < RESBASE) || tile == RAILHPOWERV || tile == RAILVPOWERH;
   }
 
   public static boolean isRailDynamic(int tile) {

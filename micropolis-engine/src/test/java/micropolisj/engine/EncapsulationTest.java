@@ -21,7 +21,7 @@ class EncapsulationTest {
 
   @Test
   void buildingFootprintCannotBeChangedThroughItsAccessor() {
-    BuildingInfo info = new BuildingInfo(2, 1, new short[] {1, 2});
+    BuildingInfo info = new BuildingInfo(2, 1, (short) 1, (short) 2);
 
     info.members()[0] = 9;
 

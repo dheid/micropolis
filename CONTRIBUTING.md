@@ -77,6 +77,7 @@ Good to know:
   Its baseline `pmd-baseline.properties` lists known findings as `class=Rule,Rule`: remove entries when you fix
   them, never add new ones. An entry hides every finding of that rule in that class, so do not rely on the build to
   catch a new one there.
+- Warnings fail the build: compiler warnings everywhere, warnings of Maven plugins and the JVM in the Linux CI job.
   CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
 - Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html` (both modules together).
   Each module also has its own gate and report in `<module>/target/site/jacoco/`.

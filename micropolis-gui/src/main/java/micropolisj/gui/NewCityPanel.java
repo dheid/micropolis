@@ -11,10 +11,11 @@ package micropolisj.gui;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.Stack;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
@@ -52,8 +53,8 @@ public final class NewCityPanel extends JPanel {
   private final JButton previousMapBtn;
   private final JButton playBtn;
   private final JButton nextMapBtn;
-  private final Stack<Micropolis> previousMaps = new Stack<>();
-  private final Stack<Micropolis> nextMaps = new Stack<>();
+  private final Deque<Micropolis> previousMaps = new ArrayDeque<>();
+  private final Deque<Micropolis> nextMaps = new ArrayDeque<>();
   private final OverlayMapView mapPane;
   private final Map<Integer, JRadioButton> levelBtns = new HashMap<>();
 
@@ -216,7 +217,7 @@ public final class NewCityPanel extends JPanel {
 
   private void onNextMapClicked() {
     if (nextMaps.isEmpty()) {
-      nextMaps.add(newMap());
+      nextMaps.push(newMap());
     }
 
     previousMaps.push(engine);

@@ -11,6 +11,10 @@
   <artifactId>micropolis-engine</artifactId>
   <description>The city simulation, without any user interface</description>
 
+  <properties>
+    <spotbugs.skip>false</spotbugs.skip>
+  </properties>
+
   <build>
     <plugins>
       <!-- the tests of the front end reuse the test tools of the engine -->
@@ -22,6 +26,13 @@
             <goals>
               <goal>test-jar</goal>
             </goals>
+            <configuration>
+              <archive>
+                <manifestEntries>
+                  <Automatic-Module-Name>micropolis.engine.tests</Automatic-Module-Name>
+                </manifestEntries>
+              </archive>
+            </configuration>
           </execution>
         </executions>
       </plugin>

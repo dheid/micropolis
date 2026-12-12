@@ -105,7 +105,7 @@ class PanesTest {
     clickAllButtons(pane);
     paint(pane, 600, 300);
     pane.setEngine(city());
-    pane.cityMessage(MicropolisMessage.values()[0], null);
+    pane.cityMessage(MicropolisMessage.NEED_RES, null);
     pane.citySound(Sound.BUILD, new CityLocation(0, 0));
     pane.fundsChanged();
     pane.optionsChanged();
@@ -116,8 +116,8 @@ class PanesTest {
   @Test
   void messagesPaneAppendsMessagesOnSeparateLines() {
     MessagesPane pane = new MessagesPane();
-    pane.appendCityMessage(MicropolisMessage.values()[0]);
-    pane.appendCityMessage(MicropolisMessage.values()[0]);
+    pane.appendCityMessage(MicropolisMessage.NEED_RES);
+    pane.appendCityMessage(MicropolisMessage.NEED_RES);
     assertThat(pane.getText()).contains("\n");
   }
 }

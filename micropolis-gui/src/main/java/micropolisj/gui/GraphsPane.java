@@ -335,22 +335,15 @@ public final class GraphsPane extends JPanel implements CityListener {
 
     private int getHistoryValue(GraphData graph, int pos) {
       assert pos >= 0 && pos < 240;
-      switch (graph) {
-        case RESPOP:
-          return engine.getHistory().getRes()[pos];
-        case COMPOP:
-          return engine.getHistory().getCom()[pos];
-        case INDPOP:
-          return engine.getHistory().getInd()[pos];
-        case MONEY:
-          return engine.getHistory().getMoney()[pos];
-        case CRIME:
-          return engine.getHistory().getCrime()[pos];
-        case POLLUTION:
-          return engine.getHistory().getPollution()[pos];
-        default:
-          throw new Error("unexpected");
-      }
+      return switch (graph) {
+        case RESPOP -> engine.getHistory().getRes()[pos];
+        case COMPOP -> engine.getHistory().getCom()[pos];
+        case INDPOP -> engine.getHistory().getInd()[pos];
+        case MONEY -> engine.getHistory().getMoney()[pos];
+        case CRIME -> engine.getHistory().getCrime()[pos];
+        case POLLUTION -> engine.getHistory().getPollution()[pos];
+        default -> throw new Error("unexpected");
+      };
     }
   }
 }

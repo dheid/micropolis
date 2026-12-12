@@ -186,25 +186,13 @@ public class ToolStroke {
 
   void apply1(ToolEffectIfc eff) {
     switch (tool) {
-      case PARK:
-        applyParkTool(eff);
-        return;
-
-      case RESIDENTIAL:
-        applyZone(eff, RESCLR);
-        return;
-
-      case COMMERCIAL:
-        applyZone(eff, COMCLR);
-        return;
-
-      case INDUSTRIAL:
-        applyZone(eff, INDCLR);
-        return;
-
-      default:
-        // not expected
-        throw new IllegalStateException("unexpected tool: " + tool);
+      case PARK -> applyParkTool(eff);
+      case RESIDENTIAL -> applyZone(eff, RESCLR);
+      case COMMERCIAL -> applyZone(eff, COMCLR);
+      case INDUSTRIAL -> applyZone(eff, INDCLR);
+      default ->
+          // not expected
+          throw new IllegalStateException("unexpected tool: " + tool);
     }
   }
 

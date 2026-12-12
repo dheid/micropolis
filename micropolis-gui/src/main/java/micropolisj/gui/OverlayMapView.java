@@ -305,39 +305,36 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
       for (int x = minX; x < maxX; x++) {
         int tile = engine.getTile(x, y);
         switch (mapState) {
-          case RESIDENTIAL:
+          case RESIDENTIAL -> {
             if (isZoneAny(tile) && !isResidentialZoneAny(tile)) {
               tile = DIRT;
             }
-            break;
-          case COMMERCIAL:
+          }
+          case COMMERCIAL -> {
             if (isZoneAny(tile) && !isCommercialZone(tile)) {
               tile = DIRT;
             }
-            break;
-          case INDUSTRIAL:
+          }
+          case INDUSTRIAL -> {
             if (isZoneAny(tile) && !isIndustrialZone(tile)) {
               tile = DIRT;
             }
-            break;
-          case POWER_OVERLAY:
+          }
+          case POWER_OVERLAY -> {
             tile = checkPower(img, x, y, engine.getTile(x, y));
-            break;
-          case TRANSPORT:
-          case TRAFFIC_OVERLAY:
+          }
+          case TRANSPORT, TRAFFIC_OVERLAY -> {
             if (isConstructed(tile) && !isRoadAny(tile) && !isRailAny(tile)) {
               tile = DIRT;
             }
             if (mapState == MapState.TRAFFIC_OVERLAY) {
               tile = checkTrafficOverlay(img, x, y, tile);
             }
-            break;
-
-          case LANDVALUE_OVERLAY:
+          }
+          case LANDVALUE_OVERLAY -> {
             tile = checkLandValueOverlay(img, x, y, tile);
-            break;
-
-          default:
+          }
+          default -> {}
         }
 
         // tile == -1 means it's already been drawn
@@ -355,25 +352,13 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     g.translate(insets.left, insets.top);
 
     switch (mapState) {
-      case POLICE_OVERLAY:
-        drawPoliceRadius(g);
-        break;
-      case FIRE_OVERLAY:
-        drawFireRadius(g);
-        break;
-      case CRIME_OVERLAY:
-        drawCrimeMap(g);
-        break;
-      case POLLUTE_OVERLAY:
-        drawPollutionMap(g);
-        break;
-      case GROWTHRATE_OVERLAY:
-        drawRateOfGrowth(g);
-        break;
-      case POPDEN_OVERLAY:
-        drawPopDensity(g);
-        break;
-      default:
+      case POLICE_OVERLAY -> drawPoliceRadius(g);
+      case FIRE_OVERLAY -> drawFireRadius(g);
+      case CRIME_OVERLAY -> drawCrimeMap(g);
+      case POLLUTE_OVERLAY -> drawPollutionMap(g);
+      case GROWTHRATE_OVERLAY -> drawRateOfGrowth(g);
+      case POPDEN_OVERLAY -> drawPopDensity(g);
+      default -> {}
     }
 
     for (ConnectedView cv : views) {

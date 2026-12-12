@@ -63,7 +63,7 @@ final class ToolController {
     }
     stroke = null;
     map.setToolPreview(null);
-    map.setToolCursor(null);
+    map.clearToolCursor();
     return true;
   }
 
@@ -116,7 +116,7 @@ final class ToolController {
 
   void hover(MouseEvent event) {
     if (tool == null || tool == MicropolisTool.QUERY) {
-      map.setToolCursor(null);
+      map.clearToolCursor();
       return;
     }
     CityLocation location = map.getCityLocation(event.getX(), event.getY());

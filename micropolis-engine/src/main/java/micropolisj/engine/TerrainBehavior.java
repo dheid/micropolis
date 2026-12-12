@@ -48,26 +48,15 @@ class TerrainBehavior extends TileBehavior {
   @Override
   protected void apply() {
     switch (behavior) {
-      case FIRE:
-        doFire();
-        return;
-      case FLOOD:
-        doFlood();
-        return;
-      case RADIOACTIVE:
-        doRadioactiveTile();
-        return;
-      case ROAD:
-        doRoad();
-        return;
-      case RAIL:
-        doRail();
-        return;
-      case EXPLOSION:
-        doExplosion();
-        return;
-      default:
+      case FIRE -> doFire();
+      case FLOOD -> doFlood();
+      case RADIOACTIVE -> doRadioactiveTile();
+      case ROAD -> doRoad();
+      case RAIL -> doRail();
+      case EXPLOSION -> doExplosion();
+      default -> {
         assert false;
+      }
     }
   }
 
@@ -127,7 +116,7 @@ class TerrainBehavior extends TileBehavior {
           int yy = getYpos() + dy[z];
           if (getCity().testBounds(xx, yy)) {
             int t = getCity().getTile(xx, yy);
-            if (isCombustible(t) || t == DIRT || t >= WOODS5 && t < FLOOD) {
+            if (isCombustible(t) || t == DIRT || (t >= WOODS5 && t < FLOOD)) {
               if (isZoneCenter(t)) {
                 getCity().killZone(xx, yy, t);
               }
