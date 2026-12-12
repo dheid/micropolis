@@ -16,6 +16,7 @@ in the release notes, unless you prefer to remain anonymous.
 
 ## Automated security checks
 
+- **Fuzzing** of the city file loader with Jazzer (seed cities replayed on every build)
 - **CodeQL** code scanning (Java and GitHub Actions) on pushes, pull requests and weekly
 - **Dependency review** blocks pull requests that add dependencies with known vulnerabilities
 - **Dependabot** security and version updates, **secret scanning** with push protection

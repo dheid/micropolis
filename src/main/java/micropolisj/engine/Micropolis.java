@@ -80,6 +80,13 @@ public class Micropolis {
   // half-size arrays
   private static final int DEFAULT_HEIGHT = 100;
   private static final int TAXFREQ = 48;
+  private static final int MAX_RES_VALVE = 2000;
+  private static final int MAX_COM_VALVE = 1500;
+  private static final int MAX_IND_VALVE = 1500;
+
+  /** Leaves enough room below {@link Integer#MAX_VALUE} for the income still to come. */
+  private static final int MAX_LOADED_FUNDS = 1_000_000_000;
+
   private static final int[] TaxTable = {
     200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
     -500, -550, -600
@@ -487,6 +494,15 @@ public class Micropolis {
     // this method
     assert (newTile & LOMASK) == newTile;
 
+    replaceTile(xpos, ypos, newTile);
+  }
+
+  /** Changes the kind of a tile but keeps its flags, such as whether it is powered. */
+  private void replaceTileKeepingFlags(int xpos, int ypos, int tileNumber) {
+    replaceTile(xpos, ypos, (char) (tileNumber | (map[ypos][xpos] & ALLBITS)));
+  }
+
+  private void replaceTile(int xpos, int ypos, char newTile) {
     if (map[ypos][xpos] != newTile) {
       map[ypos][xpos] = newTile;
       fireTileChanged(xpos, ypos);
@@ -1143,14 +1159,7 @@ public class Micropolis {
     comValve += (int) comRatio;
     indValve += (int) indRatio;
 
-    if (resValve > 2000) resValve = 2000;
-    else if (resValve < -2000) resValve = -2000;
-
-    if (comValve > 1500) comValve = 1500;
-    else if (comValve < -1500) comValve = -1500;
-
-    if (indValve > 1500) indValve = 1500;
-    else if (indValve < -1500) indValve = -1500;
+    clampValves();
 
     if (resCap && resValve > 0) {
       // residents demand stadium
@@ -1530,6 +1539,44 @@ public class Micropolis {
     sendMessageAt(MicropolisMessage.MELTDOWN_REPORT, xpos, ypos);
   }
 
+  private void clampValves() {
+    resValve = Math.clamp(resValve, -MAX_RES_VALVE, MAX_RES_VALVE);
+    comValve = Math.clamp(comValve, -MAX_COM_VALVE, MAX_COM_VALVE);
+    indValve = Math.clamp(indValve, -MAX_IND_VALVE, MAX_IND_VALVE);
+  }
+
+  /** City files are untrusted, so replace values the simulation can never produce. */
+  private void sanitizeLoadedValues() {
+    cityTime = Math.max(0, cityTime);
+    if (cityTax < 0 || cityTax > 20) {
+      cityTax = 7;
+    }
+    taxEffect = cityTax;
+    if (gameLevel < 0 || gameLevel > 2) {
+      gameLevel = 0;
+    }
+    if (evaluation.getCityClass() < 0 || evaluation.getCityClass() > 5) {
+      evaluation.setCityClass(0);
+    }
+    if (evaluation.getCityScore() < 1 || evaluation.getCityScore() > 999) {
+      evaluation.setCityScore(500);
+    }
+
+    resPop = Math.max(0, resPop);
+    comPop = Math.max(0, comPop);
+    indPop = Math.max(0, indPop);
+    clampValves();
+    crimeRamp = Math.max(0, crimeRamp);
+    polluteRamp = Math.max(0, polluteRamp);
+    landValueAverage = Math.max(0, landValueAverage);
+    crimeAverage = Math.max(0, crimeAverage);
+    pollutionAverage = Math.max(0, pollutionAverage);
+    budget.setTotalFunds(Math.clamp(budget.getTotalFunds(), 0, MAX_LOADED_FUNDS));
+    policePercent = Math.clamp(policePercent, 0.0, 1.0);
+    firePercent = Math.clamp(firePercent, 0.0, 1.0);
+    roadPercent = Math.clamp(roadPercent, 0.0, 1.0);
+  }
+
   private void loadMisc(DataInput dis) throws IOException {
     dis.readShort(); // [0]... ignored?
     dis.readShort(); // [1] externalMarket, ignored
@@ -1560,7 +1607,6 @@ public class Micropolis {
     dis.readShort(); // userSoundOn (this setting not saved to game file
     // in this edition of the game)
     cityTax = dis.readShort(); // 56
-    taxEffect = cityTax;
     int simSpeedAsInt = dis.readShort();
     simSpeed =
         simSpeedAsInt >= 0 && simSpeedAsInt <= 4 ? Speed.values()[simSpeedAsInt] : Speed.NORMAL;
@@ -1578,21 +1624,7 @@ public class Micropolis {
       dis.readShort();
     }
 
-    if (cityTime < 0) {
-      cityTime = 0;
-    }
-    if (cityTax < 0 || cityTax > 20) {
-      cityTax = 7;
-    }
-    if (gameLevel < 0 || gameLevel > 2) {
-      gameLevel = 0;
-    }
-    if (evaluation.getCityClass() < 0 || evaluation.getCityClass() > 5) {
-      evaluation.setCityClass(0);
-    }
-    if (evaluation.getCityScore() < 1 || evaluation.getCityScore() > 999) {
-      evaluation.setCityScore(500);
-    }
+    sanitizeLoadedValues();
 
     resCap = false;
     comCap = false;
@@ -1728,6 +1760,7 @@ public class Micropolis {
     loadHistoryArray(history.getMoney(), dis);
     loadMisc(dis);
     loadMap(dis);
+    MapSanitizer.sanitize(map);
 
     checkPowerMap();
 
@@ -1802,8 +1835,7 @@ public class Micropolis {
         char tilevalue = map[y][x];
         TileSpec spec = Tiles.get(tilevalue & LOMASK);
         if (spec != null && spec.getAnimNext() != null) {
-          int flags = tilevalue & ALLBITS;
-          setTile(x, y, (char) (spec.getAnimNext().getTileNumber() | flags));
+          replaceTileKeepingFlags(x, y, spec.getAnimNext().getTileNumber());
         }
       }
     }
@@ -2004,7 +2036,7 @@ public class Micropolis {
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
         if (ts != null && ts.getOnPower() != null) {
-          setTile(x, y, (char) (ts.getOnPower().getTileNumber() | tile & ALLBITS));
+          replaceTileKeepingFlags(x, y, ts.getOnPower().getTileNumber());
         }
       }
     }
@@ -2028,7 +2060,7 @@ public class Micropolis {
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
         if (ts != null && ts.getOnShutdown() != null) {
-          setTile(x, y, (char) (ts.getOnShutdown().getTileNumber() | tile & ALLBITS));
+          replaceTileKeepingFlags(x, y, ts.getOnShutdown().getTileNumber());
         }
       }
     }
