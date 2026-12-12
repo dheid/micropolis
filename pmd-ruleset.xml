@@ -1,24 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ruleset name="micropolis" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>
-    Design, bug and performance rules that Error Prone, SpotBugs and Spotless do not cover. Code style is left to
-    google-java-format, so of that category only the rules it cannot replace are included.
+    All PMD categories. A rule is only excluded when it contradicts AGENTS.md, Google Java Style or the compiler
+    checks; every exclusion states its reason.
   </description>
 
   <rule ref="category/java/bestpractices.xml"/>
-  <!-- types are always written out, never var -->
-  <rule ref="category/java/codestyle.xml/UseExplicitTypes"/>
-  <!-- common Java naming conventions; SpotBugs checks some of them too (NM_*, enabled by default) -->
-  <rule ref="category/java/codestyle.xml/ClassNamingConventions"/>
-  <rule ref="category/java/codestyle.xml/MethodNamingConventions"/>
-  <rule ref="category/java/codestyle.xml/FieldNamingConventions"/>
-  <rule ref="category/java/codestyle.xml/FormalParameterNamingConventions"/>
-  <rule ref="category/java/codestyle.xml/LocalVariableNamingConventions"/>
-  <rule ref="category/java/codestyle.xml/PackageCase"/>
-  <rule ref="category/java/codestyle.xml/GenericsNaming"/>
-  <rule ref="category/java/codestyle.xml/BooleanGetMethodName"/>
-  <rule ref="category/java/codestyle.xml/NoPackage"/>
-  <rule ref="category/java/codestyle.xml/LinguisticNaming"/>
+  <!-- types are always written out, never var (UseExplicitTypes); naming conventions; braces as in Google Style -->
+  <rule ref="category/java/codestyle.xml">
+    <!-- final locals and parameters are not a project convention; final fields are checked by ImmutableField -->
+    <exclude name="LocalVariableCouldBeFinal"/>
+    <exclude name="MethodArgumentCouldBeFinal"/>
+    <!-- length is no measure of a name: x and y are coordinates, and full words may be long -->
+    <exclude name="ShortVariable"/>
+    <exclude name="LongVariable"/>
+    <exclude name="ShortClassName"/>
+    <!-- package-private is the default the smallest possible access level asks for -->
+    <exclude name="CommentDefaultAccessModifier"/>
+    <!-- boilerplate -->
+    <exclude name="AtLeastOneConstructor"/>
+    <exclude name="CallSuperInConstructor"/>
+    <!-- contradicts guard clauses and early returns -->
+    <exclude name="OnlyOneReturn"/>
+    <!-- clarifying parentheses are fine in Google Style, which has no limit on static imports either -->
+    <exclude name="UselessParentheses"/>
+    <exclude name="TooManyStaticImports"/>
+  </rule>
+  <rule ref="category/java/documentation.xml">
+    <!-- the formatter owns the line length, long Javadoc is welcome -->
+    <exclude name="CommentSize"/>
+    <exclude name="CommentRequired"/>
+  </rule>
+  <!-- public types get Javadoc; which methods are non-trivial is left to reviews -->
+  <rule ref="category/java/documentation.xml/CommentRequired">
+    <properties>
+      <property name="fieldCommentRequirement" value="Ignored"/>
+      <property name="publicMethodCommentRequirement" value="Ignored"/>
+      <property name="protectedMethodCommentRequirement" value="Ignored"/>
+      <property name="enumCommentRequirement" value="Ignored"/>
+      <property name="accessorCommentRequirement" value="Ignored"/>
+      <property name="violationSuppressXPath" value="./self::node()[@Visibility != 'public']"/>
+    </properties>
+  </rule>
   <rule ref="category/java/design.xml">
     <!-- flags ordinary calls on value objects -->
     <exclude name="LawOfDemeter"/>
@@ -34,4 +57,5 @@
     <exclude name="UseConcurrentHashMap"/>
   </rule>
   <rule ref="category/java/performance.xml"/>
+  <rule ref="category/java/security.xml"/>
 </ruleset>

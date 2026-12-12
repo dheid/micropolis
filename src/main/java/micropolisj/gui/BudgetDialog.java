@@ -14,11 +14,10 @@ import java.awt.event.KeyEvent;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
-import javax.swing.WindowConstants;
 import micropolisj.engine.Micropolis;
 
 /** Modal-style window around the {@link BudgetPanel}. */
-public class BudgetDialog extends JDialog {
+public final class BudgetDialog extends JDialog {
 
   public BudgetDialog(Window owner, Micropolis engine) {
     super(owner);
@@ -27,7 +26,7 @@ public class BudgetDialog extends JDialog {
 
     setAutoRequestFocus(false);
     pack();
-    setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     setLocationRelativeTo(owner);
     getRootPane()
         .registerKeyboardAction(

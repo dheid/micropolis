@@ -31,13 +31,19 @@ class AdvisorMessagesTest {
           }
 
           @Override
-          public void citySound(Sound sound, CityLocation loc) {}
+          public void citySound(Sound sound, CityLocation loc) {
+            // nothing to do
+          }
 
           @Override
-          public void fundsChanged() {}
+          public void fundsChanged() {
+            // nothing to do
+          }
 
           @Override
-          public void optionsChanged() {}
+          public void optionsChanged() {
+            // nothing to do
+          }
         });
     TestTown.tick(city, 6000);
   }

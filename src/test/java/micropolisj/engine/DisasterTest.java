@@ -16,7 +16,7 @@ class DisasterTest {
     Micropolis city = TestTown.flatCity(1);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, (char) TileConstants.WOODS);
+        city.setTile(x, y, TileConstants.WOODS);
       }
     }
 
@@ -53,7 +53,7 @@ class DisasterTest {
     Micropolis city = TestTown.flatCity(3);
     for (int y = 40; y < 60; y++) {
       for (int x = 40; x < 60; x++) {
-        city.setTile(x, y, (char) TileConstants.RIVER);
+        city.setTile(x, y, TileConstants.RIVER);
       }
     }
 

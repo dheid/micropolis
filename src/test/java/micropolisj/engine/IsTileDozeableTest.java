@@ -8,30 +8,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-public class IsTileDozeableTest {
+class IsTileDozeableTest {
 
   // Top-left corner member tile of the 3x3 residential zone building rooted at RESCLR.
   // It has no "bulldozable" attribute of its own, but is owned by the zone center tile.
   private static final int ZONE_MEMBER_TILE = RESCLR - 4;
 
   @Test
-  public void isDozeableWhenTileIsMarkedBulldozable() {
+  void isDozeableWhenTileIsMarkedBulldozable() {
     assertThat(isTileDozeable(toolEffect(RUBBLE, DIRT))).isTrue();
   }
 
   @Test
-  public void isNotDozeableWhenTileIsNotBulldozableAndHasNoOwner() {
+  void isNotDozeableWhenTileIsNotBulldozableAndHasNoOwner() {
     assertThat(isTileDozeable(toolEffect(DIRT, DIRT))).isFalse();
   }
 
   @Test
-  public void isNotDozeableWhenOwnedZoneCenterIsStillIntact() {
+  void isNotDozeableWhenOwnedZoneCenterIsStillIntact() {
     // the owner tile at the expected relative position still matches the zone center tile
     assertThat(isTileDozeable(toolEffect(ZONE_MEMBER_TILE, RESCLR))).isFalse();
   }
 
   @Test
-  public void isDozeableWhenOwnedZoneCenterHasBeenDestroyed() {
+  void isDozeableWhenOwnedZoneCenterHasBeenDestroyed() {
     // the owner tile at the expected relative position no longer matches the zone center tile
     assertThat(isTileDozeable(toolEffect(ZONE_MEMBER_TILE, DIRT))).isTrue();
   }

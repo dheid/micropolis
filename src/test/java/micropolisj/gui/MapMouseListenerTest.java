@@ -32,15 +32,23 @@ class MapMouseListenerTest {
 
   private static final class SilentEffects implements ToolController.Effects {
     @Override
-    public void queried(int x, int y) {}
+    public void queried(int x, int y) {
+      // nothing to do
+    }
 
     @Override
-    public void built() {}
+    public void built() {
+      // nothing to do
+    }
 
     @Override
-    public void message(MicropolisMessage message) {}
+    public void message(MicropolisMessage message) {
+      // nothing to do
+    }
 
     @Override
-    public void sound(Sound sound, CityLocation location) {}
+    public void sound(Sound sound, CityLocation location) {
+      // nothing to do
+    }
   }
 }

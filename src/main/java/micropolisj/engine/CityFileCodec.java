@@ -21,12 +21,12 @@ import java.io.IOException;
 /** The binary layout of city files, documented in docs/SAVE_FORMAT.md. */
 final class CityFileCodec {
   private static final int HISTORY_LENGTH = 240;
-  private static final double PERCENT_SCALE = 65536.0;
+  private static final double PERCENT_SCALE = 65_536.0;
   private static final int ZONE_BIT = 1024;
   private static final int ANIMATION_BIT = 2048;
   private static final int BULLDOZABLE_BIT = 4096;
   private static final int BURNABLE_BIT = 8192;
-  private static final int CONDUCTIVE_BIT = 16384;
+  private static final int CONDUCTIVE_BIT = 16_384;
   private static final int SYNTHESIZED_BITS =
       ZONE_BIT | ANIMATION_BIT | BULLDOZABLE_BIT | BURNABLE_BIT | CONDUCTIVE_BIT;
 

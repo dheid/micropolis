@@ -236,7 +236,7 @@
         <version>4.10.5.0</version>
         <configuration>
           <effort>Max</effort>
-          <threshold>Medium</threshold>
+          <threshold>Low</threshold>
           <excludeFilterFile>spotbugs-baseline.xml</excludeFilterFile>
         </configuration>
         <executions>

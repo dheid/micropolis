@@ -31,7 +31,7 @@ import micropolisj.engine.Micropolis;
  * Map browser and difficulty selection of the "new city" window. Free of window code, so it can be
  * tested without a display; {@link NewCityDialog} hosts it.
  */
-public class NewCityPanel extends JPanel {
+public final class NewCityPanel extends JPanel {
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private final Supplier<Micropolis> cities;
   private final JButton previousMapBtn;
@@ -127,7 +127,9 @@ public class NewCityPanel extends JPanel {
   }
 
   private void onPreviousMapClicked() {
-    if (previousMaps.isEmpty()) return;
+    if (previousMaps.isEmpty()) {
+      return;
+    }
 
     nextMaps.push(engine);
     engine = previousMaps.pop();

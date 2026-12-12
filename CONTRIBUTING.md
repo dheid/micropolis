@@ -65,8 +65,10 @@ Good to know:
   `verify`; CI runs the latter two on Linux only. Fix new findings. Only packages annotated `@NullMarked` (JSpecify, `package-info.java`) are
   null-checked; `engine` and `gui` are, and new packages should be too. `spotbugs-baseline.xml` holds only deliberate suppressions, each with its reason: fix new findings instead
   of adding entries. Error Prone needs the `--add-exports` flags in `.mvn/jvm.config`; keep that file.
-  PMD uses the rules in `pmd-ruleset.xml` (design, bug and performance checks, also for tests; style is Spotless'
-  job). Its baseline `pmd-baseline.properties` lists known findings as `class=Rule,Rule`: remove entries when you fix
+  PMD runs all its Java categories from `pmd-ruleset.xml`, tests included; a rule is excluded only where it
+  contradicts `AGENTS.md`, Google Java Style or the compiler checks, with the reason next to it. SpotBugs reports
+  findings of every confidence level.
+  Its baseline `pmd-baseline.properties` lists known findings as `class=Rule,Rule`: remove entries when you fix
   them, never add new ones. An entry hides every finding of that rule in that class, so do not rely on the build to
   catch a new one there.
   CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.

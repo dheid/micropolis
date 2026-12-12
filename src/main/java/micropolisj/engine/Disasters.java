@@ -55,7 +55,9 @@ final class Disasters {
     for (int z = 0; z < 200; z++) {
       int x = xpos - 20 + random.nextInt(41);
       int y = ypos - 15 + random.nextInt(31);
-      if (!city.testBounds(x, y)) continue;
+      if (!city.testBounds(x, y)) {
+        continue;
+      }
 
       int t = city.getMap()[y][x];
       if (isZoneCenter(t)) {

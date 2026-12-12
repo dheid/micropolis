@@ -11,6 +11,7 @@ package micropolisj.engine;
 import lombok.Getter;
 import lombok.Setter;
 
+/** Money of the city and the funding levels of its departments. */
 public class CityBudget {
 
   /** The amount of cash on hand. */

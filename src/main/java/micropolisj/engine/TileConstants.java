@@ -45,8 +45,8 @@ public class TileConstants {
   //
   // status bits
   //
-  public static final char PWRBIT = 32768; // bit 15 ... currently powered
-  public static final char ALLBITS = 64512; // mask for upper 6 bits
+  public static final char PWRBIT = 32_768; // bit 15 ... currently powered
+  public static final char ALLBITS = 64_512; // mask for upper 6 bits
   public static final char LOMASK = 1023; // mask for low 10 bits
   static final char RIVER = 2;
   static final char REDGE = 3;

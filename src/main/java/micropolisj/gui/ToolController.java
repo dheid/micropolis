@@ -16,17 +16,6 @@ import org.jspecify.annotations.Nullable;
 /** Applies the selected tool to the map as the player uses the mouse on it. */
 final class ToolController {
 
-  /** What using a tool causes outside of the map. */
-  interface Effects {
-    void queried(int x, int y);
-
-    void built();
-
-    void message(MicropolisMessage message);
-
-    void sound(Sound sound, CityLocation location);
-  }
-
   private final MicropolisDrawingArea map;
   private final Supplier<Micropolis> city;
   private final Effects effects;
@@ -38,6 +27,17 @@ final class ToolController {
   // where the tool was last applied during the current drag
   private int lastX;
   private int lastY;
+
+  /** What using a tool causes outside of the map. */
+  interface Effects {
+    void queried(int x, int y);
+
+    void built();
+
+    void message(MicropolisMessage message);
+
+    void sound(Sound sound, CityLocation location);
+  }
 
   ToolController(MicropolisDrawingArea map, Supplier<Micropolis> city, Effects effects) {
     this.map = map;

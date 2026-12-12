@@ -29,7 +29,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 20_000);
 
-    assertThat(digest(city, dir)).isEqualTo(1306651426L);
+    assertThat(digest(city, dir)).isEqualTo(1_306_651_426L);
   }
 
   @Test
@@ -44,7 +44,7 @@ class EngineGoldenMasterTest {
     city.makeEarthquake();
     TestTown.tick(city, 5_000);
 
-    assertThat(digest(city, dir)).isEqualTo(3562324768L);
+    assertThat(digest(city, dir)).isEqualTo(3_562_324_768L);
   }
 
   @Test
@@ -52,7 +52,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 2_000);
 
-    assertThat(Arrays.deepHashCode(city.getMap())).isEqualTo(919743532);
+    assertThat(Arrays.deepHashCode(city.getMap())).isEqualTo(919_743_532);
   }
 
   @Test

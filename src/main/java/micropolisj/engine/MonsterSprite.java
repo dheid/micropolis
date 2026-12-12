@@ -11,7 +11,7 @@ package micropolisj.engine;
 import lombok.Setter;
 
 /** Implements a monster (one of the Micropolis disasters). */
-public class MonsterSprite extends Sprite {
+public final class MonsterSprite extends Sprite {
   // movement deltas
   private static final int[] G_X = {2, 2, -2, -2, 0};
   private static final int[] G_Y = {-2, 2, 2, -2, 0};
@@ -64,7 +64,7 @@ public class MonsterSprite extends Sprite {
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     if (getFrame() == 0) {
       return;
     }
@@ -78,8 +78,12 @@ public class MonsterSprite extends Sprite {
 
     if (d < 4) { // turn n s e w
       assert step == -1 || step == 1;
-      if (z == 2) step = -1;
-      if (z == 0) step = 1;
+      if (z == 2) {
+        step = -1;
+      }
+      if (z == 0) {
+        step = 1;
+      }
       z += step;
 
       if (getDis(getX(), getY(), destX, destY) < 60) {

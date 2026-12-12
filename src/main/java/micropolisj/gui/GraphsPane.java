@@ -39,6 +39,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 import org.jspecify.annotations.Nullable;
 
+/** Panel with the graphs of the city history. */
 public final class GraphsPane extends JPanel implements CityListener {
   private static final ResourceBundle STRINGS = MainWindow.STRINGS;
   private static final int LEFT_MARGIN = 4;
@@ -55,7 +56,6 @@ public final class GraphsPane extends JPanel implements CityListener {
   public GraphsPane(Micropolis engine) {
     super(new BorderLayout());
 
-    assert engine != null;
     this.engine = engine;
     engine.addListener(this);
 
@@ -130,16 +130,24 @@ public final class GraphsPane extends JPanel implements CityListener {
   }
 
   @Override
-  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void citySound(Sound sound, CityLocation loc) {}
+  public void citySound(Sound sound, CityLocation loc) {
+    // nothing to do
+  }
 
   @Override
-  public void fundsChanged() {}
+  public void fundsChanged() {
+    // nothing to do
+  }
 
   @Override
-  public void optionsChanged() {}
+  public void optionsChanged() {
+    // nothing to do
+  }
 
   @Override
   public void censusChanged() {
@@ -191,13 +199,13 @@ public final class GraphsPane extends JPanel implements CityListener {
 
   private record Curve(GraphData graph, Path2D.Double path) {}
 
-  private class GraphArea extends JComponent {
+  private final class GraphArea extends JComponent {
     private GraphArea() {
       setBorder(BorderFactory.createLoweredBevelBorder());
     }
 
     @Override
-    public void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g) {
       Graphics2D gr = (Graphics2D) g;
       FontMetrics fm = gr.getFontMetrics();
 

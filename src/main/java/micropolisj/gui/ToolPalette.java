@@ -17,7 +17,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
-import javax.swing.SwingConstants;
 import micropolisj.engine.MicropolisTool;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */
@@ -40,7 +39,7 @@ final class ToolPalette extends JToolBar {
   private final transient Consumer<MicropolisTool> onSelect;
 
   ToolPalette(Consumer<MicropolisTool> onSelect) {
-    super(STRINGS.getString("main.tools_caption"), SwingConstants.VERTICAL);
+    super(STRINGS.getString("main.tools_caption"), VERTICAL);
     this.onSelect = onSelect;
     setFloatable(false);
     setRollover(false);

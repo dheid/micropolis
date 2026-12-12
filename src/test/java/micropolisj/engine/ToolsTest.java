@@ -23,8 +23,8 @@ class ToolsTest {
     // seaports must touch water
     if (tool == MicropolisTool.SEAPORT) {
       for (int y = 0; y < city.getHeight(); y++) {
-        city.setTile(36, y, (char) RIVER);
-        city.setTile(37, y, (char) RIVER);
+        city.setTile(36, y, RIVER);
+        city.setTile(37, y, RIVER);
       }
     }
 
@@ -148,7 +148,7 @@ class ToolsTest {
   void roadOverWaterBuildsBridge() {
     Micropolis city = TestTown.flatCity(1);
     for (int x = 20; x < 30; x++) {
-      city.setTile(x, 30, (char) RIVER);
+      city.setTile(x, 30, RIVER);
     }
     int funds = city.getBudget().getTotalFunds();
 

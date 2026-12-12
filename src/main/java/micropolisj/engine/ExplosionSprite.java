@@ -17,7 +17,7 @@ import static micropolisj.engine.TileConstants.isZoneCenter;
  * Implements an explosion. An explosion occurs when certain sprites collide, or when a zone is
  * demolished by fire.
  */
-public class ExplosionSprite extends Sprite {
+public final class ExplosionSprite extends Sprite {
   public ExplosionSprite(Micropolis engine, int x, int y) {
     super(engine, SpriteKind.EXP);
     this.setX(x);
@@ -30,7 +30,7 @@ public class ExplosionSprite extends Sprite {
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     if (getCity().getAcycle() % 2 == 0) {
       if (getFrame() == 1) {
         getCity().makeSound(getX() / 16, getY() / 16, Sound.EXPLOSION_HIGH);
@@ -51,11 +51,17 @@ public class ExplosionSprite extends Sprite {
   }
 
   private void startFire(int xpos, int ypos) {
-    if (!getCity().testBounds(xpos, ypos)) return;
+    if (!getCity().testBounds(xpos, ypos)) {
+      return;
+    }
 
     int t = getCity().getTile(xpos, ypos);
-    if (!isCombustible(t) && t != DIRT) return;
-    if (isZoneCenter(t)) return;
+    if (!isCombustible(t) && t != DIRT) {
+      return;
+    }
+    if (isZoneCenter(t)) {
+      return;
+    }
     getCity().setTile(xpos, ypos, (char) (FIRE + getCity().getRandom().nextInt(4)));
   }
 }

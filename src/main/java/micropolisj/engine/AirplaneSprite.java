@@ -12,7 +12,7 @@ package micropolisj.engine;
  * Implements the airplane. The airplane appears if the city contains an airport. It first takes
  * off, then flies around randomly, occassionally crashing.
  */
-public class AirplaneSprite extends Sprite {
+public final class AirplaneSprite extends Sprite {
   // Note: frames 1-8 used for regular movement
   //    9-11 used for Taking off
   private static final int[] CD_X = {0, 0, 6, 8, 6, 0, -6, -8, -6, 8, 8, 8};
@@ -41,7 +41,7 @@ public class AirplaneSprite extends Sprite {
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     int z = getFrame();
 
     if (getCity().getAcycle() % 5 == 0) {

@@ -31,7 +31,7 @@ public enum MicropolisTool {
   SEAPORT(4, 3000),
   POWERPLANT(4, 3000),
   NUCLEAR(4, 5000),
-  AIRPORT(6, 10000),
+  AIRPORT(6, 10_000),
   QUERY(1, 0);
 
   @Getter private final int size;

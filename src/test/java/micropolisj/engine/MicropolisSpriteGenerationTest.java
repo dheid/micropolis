@@ -11,12 +11,12 @@ class MicropolisSpriteGenerationTest {
   private static Micropolis cityWithChannelOnAllEdges(long seed) {
     Micropolis city = TestTown.flatCity(seed);
     for (int x = 0; x < city.getWidth(); x++) {
-      city.setTile(x, 0, (char) CHANNEL);
-      city.setTile(x, city.getHeight() - 1, (char) CHANNEL);
+      city.setTile(x, 0, CHANNEL);
+      city.setTile(x, city.getHeight() - 1, CHANNEL);
     }
     for (int y = 0; y < city.getHeight(); y++) {
-      city.setTile(0, y, (char) CHANNEL);
-      city.setTile(city.getWidth() - 1, y, (char) CHANNEL);
+      city.setTile(0, y, CHANNEL);
+      city.setTile(city.getWidth() - 1, y, CHANNEL);
     }
     return city;
   }

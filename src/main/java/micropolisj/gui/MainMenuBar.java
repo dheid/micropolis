@@ -20,6 +20,22 @@ import micropolisj.engine.Speed;
 /** The menu bar of the main window. */
 final class MainMenuBar extends JMenuBar {
 
+  private static final long serialVersionUID = 1L;
+
+  private final transient GameActions game;
+  private final transient SettingsActions preferences;
+  private final transient CityFiles files;
+  private final transient RecentCities recent;
+  private final transient MenuItems items;
+  private final JMenu recentCities = new JMenu(STRINGS.getString("menu.game.recent_cities"));
+  private final Map<Integer, JMenuItem> difficulties = new HashMap<>();
+  private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
+  private JMenuItem autoBudget;
+  private JMenuItem autoBulldoze;
+  private JMenuItem disasters;
+  private JMenuItem sound;
+  private JMenuItem smoothScaling;
+
   /** The windows that menu items open or close. */
   interface Windows {
     void newCity();
@@ -36,22 +52,6 @@ final class MainMenuBar extends JMenuBar {
 
     void exit();
   }
-
-  private static final long serialVersionUID = 1L;
-
-  private final transient GameActions game;
-  private final transient SettingsActions preferences;
-  private final transient CityFiles files;
-  private final transient RecentCities recent;
-  private final transient MenuItems items;
-  private final JMenu recentCities = new JMenu(STRINGS.getString("menu.game.recent_cities"));
-  private final Map<Integer, JMenuItem> difficulties = new HashMap<>();
-  private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
-  private JMenuItem autoBudget;
-  private JMenuItem autoBulldoze;
-  private JMenuItem disasters;
-  private JMenuItem sound;
-  private JMenuItem smoothScaling;
 
   MainMenuBar(
       GameActions game,

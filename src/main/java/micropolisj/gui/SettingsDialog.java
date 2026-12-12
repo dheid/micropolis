@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
-import javax.swing.WindowConstants;
 
 /**
  * Window around the {@link SettingsPanel}. The language is applied on the next start because the
@@ -17,7 +16,7 @@ final class SettingsDialog extends JDialog {
     super(owner);
     setTitle(MainWindow.STRINGS.getString("settings.title"));
     setModal(true);
-    setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
     SettingsPanel panel = new SettingsPanel(current, onOk, this::dispose);
     getContentPane().add(panel);

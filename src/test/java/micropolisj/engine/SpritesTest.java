@@ -48,7 +48,7 @@ class SpritesTest {
     Micropolis city = TestTown.flatCity(3);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, (char) TileConstants.RIVER);
+        city.setTile(x, y, TileConstants.RIVER);
       }
     }
     ShipSprite sprite = new ShipSprite(city, 60 * 16, 50 * 16, 0);

@@ -13,10 +13,14 @@ class MicropolisListenersTest {
     final AtomicInteger tileChanges = new AtomicInteger();
 
     @Override
-    public void mapOverlayDataChanged() {}
+    public void mapOverlayDataChanged() {
+      // nothing to do
+    }
 
     @Override
-    public void spriteMoved(Sprite sprite) {}
+    public void spriteMoved(Sprite sprite) {
+      // nothing to do
+    }
 
     @Override
     public void tileChanged(int xpos, int ypos) {
@@ -24,17 +28,23 @@ class MicropolisListenersTest {
     }
 
     @Override
-    public void wholeMapChanged() {}
+    public void wholeMapChanged() {
+      // nothing to do
+    }
   }
 
   private static final class CountingCityListener implements CityListener {
     final AtomicInteger fundsChanges = new AtomicInteger();
 
     @Override
-    public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {}
+    public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+      // nothing to do
+    }
 
     @Override
-    public void citySound(Sound sound, CityLocation loc) {}
+    public void citySound(Sound sound, CityLocation loc) {
+      // nothing to do
+    }
 
     @Override
     public void fundsChanged() {
@@ -42,7 +52,9 @@ class MicropolisListenersTest {
     }
 
     @Override
-    public void optionsChanged() {}
+    public void optionsChanged() {
+      // nothing to do
+    }
   }
 
   @Test

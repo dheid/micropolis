@@ -8,6 +8,7 @@
 
 package micropolisj.engine;
 
+/** Difficulty levels and the values that depend on them. */
 public class GameLevel {
   public static final int MIN_LEVEL = 0;
   public static final int MAX_LEVEL = 2;
@@ -22,13 +23,13 @@ public class GameLevel {
   public static int getStartingFunds(int lev) {
     switch (lev) {
       case 0:
-        return 20000;
+        return 20_000;
       case 1:
-        return 10000;
+        return 10_000;
       case 2:
         return 5000;
       default:
-        throw new RuntimeException("unexpected game level: " + lev);
+        throw new IllegalArgumentException("unexpected game level: " + lev);
     }
   }
 }

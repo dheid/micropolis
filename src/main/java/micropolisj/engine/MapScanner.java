@@ -51,7 +51,7 @@ import java.util.Objects;
  */
 class MapScanner extends TileBehavior {
 
-  private static final int[] MELTDOWN_TAB = {30000, 20000, 10000};
+  private static final int[] MELTDOWN_TAB = {30_000, 20_000, 10_000};
 
   private final Behavior behavior;
   private final TrafficGen traffic;
@@ -72,7 +72,7 @@ class MapScanner extends TileBehavior {
   }
 
   @Override
-  public void apply() {
+  protected void apply() {
     switch (behavior) {
       case RESIDENTIAL:
         doResidential();
@@ -369,7 +369,9 @@ class MapScanner extends TileBehavior {
             continue;
           }
 
-          if (isAnimated(thCh)) continue;
+          if (isAnimated(thCh)) {
+            continue;
+          }
 
           if (!isIndestructible(thCh)) { // not rubble, radiactive, on fire or flooded
 
@@ -401,17 +403,19 @@ class MapScanner extends TileBehavior {
       int locValve = evalCommercial(trafficGood);
       int zscore = getCity().getComValve() + locValve;
 
-      if (!powerOn) zscore = -500;
+      if (!powerOn) {
+        zscore = -500;
+      }
 
       if (trafficGood != 0
           && zscore > -350
-          && zscore - 26380 > getRandom().nextInt(0x10000) - 0x8000) {
+          && zscore - 26_380 > getRandom().nextInt(0x10000) - 0x8000) {
         int value = getCRValue();
         doCommercialIn(tpop, value);
         return;
       }
 
-      if (zscore < 350 && zscore + 26380 < getRandom().nextInt(0x10000) - 0x8000) {
+      if (zscore < 350 && zscore + 26_380 < getRandom().nextInt(0x10000) - 0x8000) {
         int value = getCRValue();
         doCommercialOut(tpop, value);
       }
@@ -438,15 +442,17 @@ class MapScanner extends TileBehavior {
       int locValve = evalIndustrial(trafficGood);
       int zscore = getCity().getIndValve() + locValve;
 
-      if (!powerOn) zscore = -500;
+      if (!powerOn) {
+        zscore = -500;
+      }
 
-      if (zscore > -350 && zscore - 26380 > getRandom().nextInt(0x10000) - 0x8000) {
+      if (zscore > -350 && zscore - 26_380 > getRandom().nextInt(0x10000) - 0x8000) {
         int value = getRandom().nextInt(2);
         doIndustrialIn(tpop, value);
         return;
       }
 
-      if (zscore < 350 && zscore + 26380 < getRandom().nextInt(0x10000) - 0x8000) {
+      if (zscore < 350 && zscore + 26_380 < getRandom().nextInt(0x10000) - 0x8000) {
         int value = getRandom().nextInt(2);
         doIndustrialOut(tpop, value);
       }
@@ -479,9 +485,11 @@ class MapScanner extends TileBehavior {
       int locValve = evalResidential(trafficGood);
       int zscore = getCity().getResValve() + locValve;
 
-      if (!powerOn) zscore = -500;
+      if (!powerOn) {
+        zscore = -500;
+      }
 
-      if (zscore > -350 && zscore - 26380 > getRandom().nextInt(0x10000) - 0x8000) {
+      if (zscore > -350 && zscore - 26_380 > getRandom().nextInt(0x10000) - 0x8000) {
         if (tpop == 0 && getRandom().nextInt(4) == 0) {
           makeHospital();
           return;
@@ -492,7 +500,7 @@ class MapScanner extends TileBehavior {
         return;
       }
 
-      if (zscore < 350 && zscore + 26380 < getRandom().nextInt(0x10000) - 0x8000) {
+      if (zscore < 350 && zscore + 26_380 < getRandom().nextInt(0x10000) - 0x8000) {
         int value = getCRValue();
         doResidentialOut(tpop, value);
       }
@@ -575,7 +583,9 @@ class MapScanner extends TileBehavior {
 
   private void doCommercialIn(int pop, int value) {
     int z = getCity().getLandValue(getXpos(), getYpos()) / 32;
-    if (pop > z) return;
+    if (pop > z) {
+      return;
+    }
 
     if (pop < 5) {
       comPlop(pop, value);
@@ -594,7 +604,9 @@ class MapScanner extends TileBehavior {
     assert value >= 0 && value <= 3;
 
     int z = getCity().getPollutionMem()[getYpos() / 2][getXpos() / 2];
-    if (z > 128) return;
+    if (z > 128) {
+      return;
+    }
 
     if (getTile() == RESCLR) {
       if (pop < 8) {
@@ -655,9 +667,9 @@ class MapScanner extends TileBehavior {
   private void doResidentialOut(int pop, int value) {
     assert value >= 0 && value < 4;
 
-    char[] border = {0, 3, 6, 1, 4, 7, 2, 5, 8};
-
-    if (pop == 0) return;
+    if (pop == 0) {
+      return;
+    }
 
     if (pop > 16) {
       // downgrade to a lower-density full-size residential zone
@@ -691,6 +703,7 @@ class MapScanner extends TileBehavior {
 
     // remove one little house
     adjustROG(-1);
+    char[] border = {0, 3, 6, 1, 4, 7, 2, 5, 8};
     int z = 0;
 
     for (int x = getXpos() - 1; x <= getXpos() + 1; x++) {
@@ -713,7 +726,9 @@ class MapScanner extends TileBehavior {
    * @return an integer between -3000 and 3000 Same meaning as evalResidential.
    */
   private int evalCommercial(int traf) {
-    if (traf < 0) return -3000;
+    if (traf < 0) {
+      return -3000;
+    }
 
     return getCity().getComRate()[getYpos() / 8][getXpos() / 8];
   }
@@ -725,15 +740,23 @@ class MapScanner extends TileBehavior {
    *     to GROW; the lower the number, the more likely the zone is to SHRINK.
    */
   private int evalResidential(int traf) {
-    if (traf < 0) return -3000;
+    if (traf < 0) {
+      return -3000;
+    }
 
     int value = getCity().getLandValue(getXpos(), getYpos());
     value -= getCity().getPollutionMem()[getYpos() / 2][getXpos() / 2];
 
-    if (value < 0) value = 0; // cap at 0
-    else value *= 32;
+    if (value < 0) {
+      value = 0;
+    } // cap at 0
+    else {
+      value *= 32;
+    }
 
-    if (value > 6000) value = 6000; // cap at 6000
+    if (value > 6000) {
+      value = 6000;
+    } // cap at 6000
 
     return value - 3000;
   }
@@ -747,11 +770,17 @@ class MapScanner extends TileBehavior {
     int lval = getCity().getLandValue(getXpos(), getYpos());
     lval -= getCity().getPollutionMem()[getYpos() / 2][getXpos() / 2];
 
-    if (lval < 30) return 0;
+    if (lval < 30) {
+      return 0;
+    }
 
-    if (lval < 80) return 1;
+    if (lval < 80) {
+      return 1;
+    }
 
-    if (lval < 150) return 2;
+    if (lval < 150) {
+      return 2;
+    }
 
     return 3;
   }

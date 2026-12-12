@@ -90,7 +90,7 @@ class RoadLikeToolTest {
   void roadNextToARoadOverWaterBuildsAHorizontalBridgeForFiftyFunds() {
     Micropolis city = TestTown.flatCity(5);
     city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, (char) RIVER);
+    city.setTile(X, Y, RIVER);
 
     assertThat(fundsSpentBuildingAt(city, MicropolisTool.ROADS)).isEqualTo(50);
   }
@@ -99,7 +99,7 @@ class RoadLikeToolTest {
   void roadNextToARoadOverWaterTurnsTheWaterIntoABridgeTile() {
     Micropolis city = TestTown.flatCity(6);
     city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, (char) RIVER);
+    city.setTile(X, Y, RIVER);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -109,8 +109,8 @@ class RoadLikeToolTest {
   @Test
   void roadOverChannelWithRoadToTheSouthBuildsAVerticalBridge() {
     Micropolis city = TestTown.flatCity(7);
-    city.setTile(X, Y + 1, TileConstants.VBRIDGE);
-    city.setTile(X, Y, (char) CHANNEL);
+    city.setTile(X, Y + 1, VBRIDGE);
+    city.setTile(X, Y, CHANNEL);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -120,7 +120,7 @@ class RoadLikeToolTest {
   @Test
   void roadOnWaterWithoutAnAdjacentRoadIsRejected() {
     Micropolis city = TestTown.flatCity(8);
-    city.setTile(X, Y, (char) RIVER);
+    city.setTile(X, Y, RIVER);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -130,17 +130,17 @@ class RoadLikeToolTest {
   @Test
   void roadOnWaterWithoutAnAdjacentRoadLeavesTheWaterAlone() {
     Micropolis city = TestTown.flatCity(9);
-    city.setTile(X, Y, (char) RIVER);
+    city.setTile(X, Y, RIVER);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) RIVER);
+    assertThat(city.getTile(X, Y)).isEqualTo(RIVER);
   }
 
   @Test
   void autoBulldozeClearsRubbleAtOneExtraFund() {
     Micropolis city = TestTown.flatCity(10);
-    city.setTile(X, Y, (char) RUBBLE);
+    city.setTile(X, Y, RUBBLE);
 
     assertThat(fundsSpentBuildingAt(city, MicropolisTool.ROADS)).isEqualTo(11);
   }
@@ -149,7 +149,7 @@ class RoadLikeToolTest {
   void withoutAutoBulldozeRoadOnRubbleIsRejected() {
     Micropolis city = TestTown.flatCity(11);
     city.toggleAutoBulldoze();
-    city.setTile(X, Y, (char) RUBBLE);
+    city.setTile(X, Y, RUBBLE);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -160,11 +160,11 @@ class RoadLikeToolTest {
   void withoutAutoBulldozeTheRubbleStaysInPlace() {
     Micropolis city = TestTown.flatCity(12);
     city.toggleAutoBulldoze();
-    city.setTile(X, Y, (char) RUBBLE);
+    city.setTile(X, Y, RUBBLE);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) RUBBLE);
+    assertThat(city.getTile(X, Y)).isEqualTo(RUBBLE);
   }
 
   @Test

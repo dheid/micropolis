@@ -46,7 +46,7 @@ class TerrainBehavior extends TileBehavior {
   }
 
   @Override
-  public void apply() {
+  protected void apply() {
     switch (behavior) {
       case FIRE:
         doFire();
@@ -86,7 +86,9 @@ class TerrainBehavior extends TileBehavior {
       if (getRandom().nextInt(8) == 0) {
         int xtem = getXpos() + dx[dir];
         int ytem = getYpos() + dy[dir];
-        if (!getCity().testBounds(xtem, ytem)) continue;
+        if (!getCity().testBounds(xtem, ytem)) {
+          continue;
+        }
 
         int c = getCity().getTile(xtem, ytem);
         if (isCombustible(c)) {
@@ -102,7 +104,7 @@ class TerrainBehavior extends TileBehavior {
     }
 
     int cov = getCity().getFireStationCoverage(getXpos(), getYpos());
-    int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov != 0 ? 3 : 10;
+    int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
 
     if (getRandom().nextInt(rate + 1) == 0) {
       getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
@@ -154,8 +156,11 @@ class TerrainBehavior extends TileBehavior {
       if (getRandom().nextInt(512) == 0) {
         if (!isConductive(getTile())) {
           if (getCity().getRoadEffect() < getRandom().nextInt(32)) {
-            if (isOverWater(getTile())) getCity().setTile(getXpos(), getYpos(), RIVER);
-            else getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+            if (isOverWater(getTile())) {
+              getCity().setTile(getXpos(), getYpos(), RIVER);
+            } else {
+              getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+            }
             return;
           }
         }
@@ -165,13 +170,17 @@ class TerrainBehavior extends TileBehavior {
     if (!isCombustible(getTile())) // bridge
     {
       getCity().setRoadTotal(getCity().getRoadTotal() + 4);
-      if (doBridge()) return;
+      if (doBridge()) {
+        return;
+      }
     }
 
     int tden;
-    if (getTile() < LTRFBASE) tden = 0;
-    else if (getTile() < HTRFBASE) tden = 1;
-    else {
+    if (getTile() < LTRFBASE) {
+      tden = 0;
+    } else if (getTile() < HTRFBASE) {
+      tden = 1;
+    } else {
       getCity().setRoadTotal(getCity().getRoadTotal() + 1);
       tden = 2;
     }
@@ -315,7 +324,7 @@ class TerrainBehavior extends TileBehavior {
 
   /** Calculate how far away the boat currently is from the current tile. */
   private int getBoatDis() {
-    int dist = 99999;
+    int dist = 99_999;
     for (Sprite sprite : getCity().getSprites()) {
       if (sprite.isVisible() && sprite.getKind() == SpriteKind.SHI) {
         int x = sprite.getX() / 16;

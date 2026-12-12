@@ -41,7 +41,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.WindowConstants;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.CityLocation;
 import micropolisj.engine.EarthquakeListener;
@@ -129,7 +128,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
     buildLayout();
     pack();
-    setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+    setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
     restoreWindowBounds();
     bindKeys();
@@ -265,7 +264,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     // returns to this size instead of the full-screen size.
     placement.startFrom(getBounds());
     if (saved.map(WindowBounds::maximized).orElse(true)) {
-      setExtendedState(JFrame.MAXIMIZED_BOTH);
+      setExtendedState(MAXIMIZED_BOTH);
     }
   }
 
@@ -278,7 +277,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private boolean isMaximized() {
-    return (getExtendedState() & JFrame.MAXIMIZED_BOTH) == JFrame.MAXIMIZED_BOTH;
+    return (getExtendedState() & MAXIMIZED_BOTH) == MAXIMIZED_BOTH;
   }
 
   /** Usable area of every screen (without taskbar/dock insets), for validating restored bounds. */

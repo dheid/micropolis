@@ -64,8 +64,11 @@ public abstract class Sprite {
     dispX = Math.abs(dispX);
     dispY = Math.abs(dispY);
 
-    if (dispX * 2 < dispY) z++;
-    else if (dispY * 2 < dispX) z--;
+    if (dispX * 2 < dispY) {
+      z++;
+    } else if (dispY * 2 < dispX) {
+      z--;
+    }
 
     return gdtab[z];
   }
@@ -83,16 +86,28 @@ public abstract class Sprite {
    * @return the new attitude
    */
   static int turnTo(int p, int d) {
-    if (p == d) return p;
-    if (p < d) {
-      if (d - p < 4) p++;
-      else p--;
-    } else {
-      if (p - d < 4) p--;
-      else p++;
+    if (p == d) {
+      return p;
     }
-    if (p > 8) return 1;
-    if (p < 1) return 8;
+    if (p < d) {
+      if (d - p < 4) {
+        p++;
+      } else {
+        p--;
+      }
+    } else {
+      if (p - d < 4) {
+        p--;
+      } else {
+        p++;
+      }
+    }
+    if (p > 8) {
+      return 1;
+    }
+    if (p < 1) {
+      return 8;
+    }
     return p;
   }
 
@@ -157,8 +172,12 @@ public abstract class Sprite {
    * @return true iff the sprite is in collision range
    */
   boolean checkSpriteCollision(Sprite otherSprite) {
-    if (!isVisible()) return false;
-    if (!otherSprite.isVisible()) return false;
+    if (!isVisible()) {
+      return false;
+    }
+    if (!otherSprite.isVisible()) {
+      return false;
+    }
 
     return getDis(x, y, otherSprite.x, otherSprite.y) < 30;
   }
@@ -168,7 +187,9 @@ public abstract class Sprite {
    * appropriate.
    */
   void destroyTile(int xpos, int ypos) {
-    if (!city.testBounds(xpos, ypos)) return;
+    if (!city.testBounds(xpos, ypos)) {
+      return;
+    }
 
     int t = city.getTile(xpos, ypos);
 

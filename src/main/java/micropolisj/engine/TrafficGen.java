@@ -88,9 +88,13 @@ public class TrafficGen {
 
     char c = city.getTile(tx, ty);
 
-    if (c < ROADBASE) return false;
-    else if (c > LASTRAIL) return false;
-    else return c < POWERBASE || c >= LASTPOWER;
+    if (c < ROADBASE) {
+      return false;
+    } else if (c > LASTRAIL) {
+      return false;
+    } else {
+      return c < POWERBASE || c >= LASTPOWER;
+    }
   }
 
   private boolean tryDrive(ZoneType sourceZone) {
@@ -126,7 +130,9 @@ public class TrafficGen {
 
     for (int d = rdir; d < rdir + 4; d++) {
       int realdir = d % 4;
-      if (realdir == lastdir) continue;
+      if (realdir == lastdir) {
+        continue;
+      }
 
       if (roadTest(mapX + DX[realdir], mapY + DY[realdir])) {
         mapX += DX[realdir];
@@ -161,20 +167,26 @@ public class TrafficGen {
         high = COMBASE;
         break;
       default:
-        throw new RuntimeException("unreachable");
+        throw new IllegalStateException("unreachable");
     }
 
     if (mapY > 0) {
       int tile = city.getTile(mapX, mapY - 1);
-      if (tile >= low && tile <= high) return true;
+      if (tile >= low && tile <= high) {
+        return true;
+      }
     }
     if (mapX + 1 < city.getWidth()) {
       int tile = city.getTile(mapX + 1, mapY);
-      if (tile >= low && tile <= high) return true;
+      if (tile >= low && tile <= high) {
+        return true;
+      }
     }
     if (mapY + 1 < city.getHeight()) {
       int tile = city.getTile(mapX, mapY + 1);
-      if (tile >= low && tile <= high) return true;
+      if (tile >= low && tile <= high) {
+        return true;
+      }
     }
     if (mapX > 0) {
       int tile = city.getTile(mapX - 1, mapY);

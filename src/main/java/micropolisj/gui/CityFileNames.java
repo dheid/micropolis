@@ -18,7 +18,7 @@ final class CityFileNames {
 
   /** The window title for the city saved in {@code file}, or for a new one. */
   static String caption(Optional<File> file) {
-    return file.map(each -> each.getName())
+    return file.map(File::getName)
         .map(name ->
             name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name)
         .map(name ->

@@ -20,4 +20,31 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Field name="toolPreview"/>
   </Match>
+  <!-- Swing types are Serializable, but the project never uses Java serialization (AGENTS.md section 8). -->
+  <Match>
+    <Bug pattern="SE_BAD_FIELD,SE_NO_SERIALVERSIONID,SE_TRANSIENT_FIELD_NOT_RESTORED"/>
+  </Match>
+  <!-- Tile lookups are called for every tile; their arguments are programmer errors, checked by assert. -->
+  <Match>
+    <Class name="micropolisj.engine.TileConstants"/>
+    <Bug pattern="AA_ASSERTION_OF_ARGUMENTS"/>
+  </Match>
+  <Match>
+    <Class name="micropolisj.engine.Micropolis"/>
+    <Method name="setTile"/>
+    <Bug pattern="AA_ASSERTION_OF_ARGUMENTS"/>
+  </Match>
+  <!-- Swing guarantees these types: paintComponent gets a Graphics2D, the parents and panes are our own. -->
+  <Match>
+    <Bug pattern="BC_UNCONFIRMED_CAST,BC_UNCONFIRMED_CAST_OF_RETURN_VALUE"/>
+    <Package name="micropolisj.gui"/>
+  </Match>
+  <!-- Deliberate ends of the program: after an unrecoverable error and on leaving the first dialog. -->
+  <Match>
+    <Bug pattern="DM_EXIT"/>
+    <Or>
+      <Class name="micropolisj.gui.MainWindow"/>
+      <Class name="micropolisj.gui.NewCityDialog"/>
+    </Or>
+  </Match>
 </FindBugsFilter>

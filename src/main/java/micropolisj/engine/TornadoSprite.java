@@ -11,7 +11,7 @@ package micropolisj.engine;
 import lombok.Setter;
 
 /** Implements a tornado (one of the Micropolis disasters). */
-public class TornadoSprite extends Sprite {
+public final class TornadoSprite extends Sprite {
   private static final int[] CD_X = {2, 3, 2, 0, -2, -3};
   private static final int[] CD_Y = {-2, 0, 2, 3, 2, 0};
   @Setter private int count;
@@ -31,7 +31,7 @@ public class TornadoSprite extends Sprite {
   }
 
   @Override
-  public void moveImpl() {
+  protected void moveImpl() {
     int z = getFrame();
 
     if (z == 2) {

@@ -14,7 +14,7 @@ class ShipSpriteTest {
     Micropolis city = TestTown.flatCity(seed);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, (char) CHANNEL);
+        city.setTile(x, y, CHANNEL);
       }
     }
     return city;

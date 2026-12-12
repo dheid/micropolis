@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class JavaPreferenceStoreTest {
 
+  private final JavaPreferenceStore store = new JavaPreferenceStore(new UnwritableNode());
+
   /** An in-memory node whose flush always fails. */
   private static final class UnwritableNode extends AbstractPreferences {
     private final Map<String, String> values = new HashMap<>();
@@ -36,7 +38,9 @@ class JavaPreferenceStoreTest {
     }
 
     @Override
-    protected void removeNodeSpi() {}
+    protected void removeNodeSpi() {
+      // nothing to do
+    }
 
     @Override
     protected String[] keysSpi() {
@@ -54,15 +58,15 @@ class JavaPreferenceStoreTest {
     }
 
     @Override
-    protected void syncSpi() {}
+    protected void syncSpi() {
+      // nothing to do
+    }
 
     @Override
     protected void flushSpi() throws BackingStoreException {
       throw new BackingStoreException("read only");
     }
   }
-
-  private final JavaPreferenceStore store = new JavaPreferenceStore(new UnwritableNode());
 
   @Test
   void readsBackText() {
