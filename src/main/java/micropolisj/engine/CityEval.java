@@ -16,7 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /** Contains the code for performing a city evaluation. */
-public class CityEval {
+public final class CityEval {
   private static final CityProblem[] NO_CITY_PROBLEMS = new CityProblem[0];
 
   private final Micropolis engine;

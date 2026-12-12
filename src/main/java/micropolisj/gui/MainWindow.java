@@ -50,7 +50,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 
 /** The main window: builds the parts of the user interface and connects them. */
-public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
+public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
   static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
   static final String EXTENSION = "cty";
   private static final ImageIcon appIcon;

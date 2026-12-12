@@ -143,6 +143,9 @@ public abstract class Sprite {
       case COP:
         city.sendMessageAt(MicropolisMessage.COPTER_CRASH_REPORT, xpos, ypos);
         break;
+      default:
+        // the other kinds crash without a message
+        break;
     }
 
     city.makeSound(xpos, ypos, Sound.EXPLOSION_HIGH);

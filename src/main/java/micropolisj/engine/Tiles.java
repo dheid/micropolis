@@ -57,8 +57,8 @@ class Tiles {
 
       BuildingInfo bi = tile.getBuildingInfo();
       if (bi != null) {
-        for (int j = 0; j < bi.members().length; j++) {
-          int tid = bi.members()[j];
+        for (int j = 0; j < bi.memberCount(); j++) {
+          int tid = bi.member(j);
           int offx = (bi.width() >= 3 ? -1 : 0) + j % bi.width();
           int offy = (bi.height() >= 3 ? -1 : 0) + j / bi.width();
 

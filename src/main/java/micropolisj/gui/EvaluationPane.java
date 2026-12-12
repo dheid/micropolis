@@ -30,7 +30,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 
-public class EvaluationPane extends JPanel implements CityListener {
+public final class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle cstrings = ResourceBundle.getBundle("strings.CityStrings");
   private static final ResourceBundle gstrings = MainWindow.strings;
   private Micropolis engine;

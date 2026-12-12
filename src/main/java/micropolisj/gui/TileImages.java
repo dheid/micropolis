@@ -36,7 +36,7 @@ import lombok.Getter;
 import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TileSpec;
 
-public class TileImages {
+public final class TileImages {
 
   private static final int STD_SIZE = 16;
   private static final Map<CacheKey, TileImages> savedInstances = new HashMap<>();

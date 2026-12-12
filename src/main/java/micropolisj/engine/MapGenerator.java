@@ -23,7 +23,7 @@ import java.util.Arrays;
 import java.util.Random;
 
 /** Contains the code for generating a random map terrain. */
-public class MapGenerator {
+public final class MapGenerator {
   private static final char[][] BRMatrix = {
     {0, 0, 0, 3, 3, 3, 0, 0, 0},
     {0, 0, 3, 2, 2, 2, 3, 0, 0},
@@ -74,7 +74,7 @@ public class MapGenerator {
   private final Micropolis engine;
   private final char[][] map;
   private final CreateIsland createIsland = CreateIsland.SELDOM;
-  private Random random;
+  private final Random random = new Random();
   private int xStart;
   private int yStart;
   private int mapX;
@@ -112,7 +112,7 @@ public class MapGenerator {
   }
 
   private void generateMap(long r) {
-    random = new Random(r);
+    random.setSeed(r); // same sequence as new Random(r)
 
     if (createIsland == CreateIsland.SELDOM) {
       if (random.nextInt(100) < 10) // chance that island is generated
