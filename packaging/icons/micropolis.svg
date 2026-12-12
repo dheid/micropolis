@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Micropolis application icon. Original artwork of the Micropolis project, GPL-3.0.
+     Master file on a 16x16 pixel grid; run generate.sh after editing. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Micropolis</title>
+  <!-- background with stepped corners -->
+  <path fill="#f2b134" d="M2 0H14V1H15V2H16V14H15V15H14V16H2V15H1V14H0V2H1V1H2Z"/>
+  <!-- skyline -->
+  <g fill="#14213d">
+    <rect x="7" y="2" width="2" height="2"/>
+    <rect x="6" y="4" width="4" height="1"/>
+    <rect x="5" y="5" width="6" height="9"/>
+    <rect x="2" y="8" width="3" height="6"/>
+    <rect x="11" y="6" width="3" height="8"/>
+  </g>
+  <!-- lit windows and door -->
+  <g fill="#f2b134">
+    <rect x="6" y="6" width="1" height="1"/>
+    <rect x="9" y="6" width="1" height="1"/>
+    <rect x="6" y="8" width="1" height="1"/>
+    <rect x="9" y="8" width="1" height="1"/>
+    <rect x="6" y="10" width="1" height="1"/>
+    <rect x="9" y="10" width="1" height="1"/>
+    <rect x="3" y="9" width="1" height="1"/>
+    <rect x="3" y="11" width="1" height="1"/>
+    <rect x="12" y="7" width="1" height="1"/>
+    <rect x="12" y="9" width="1" height="1"/>
+    <rect x="12" y="11" width="1" height="1"/>
+    <rect x="7" y="12" width="2" height="2"/>
+  </g>
+</svg>

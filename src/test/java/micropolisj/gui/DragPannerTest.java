@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Point;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
+import java.lang.reflect.InvocationTargetException;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import micropolisj.engine.Micropolis;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
@@ -17,21 +19,27 @@ class DragPannerTest {
   private final JScrollPane scrollPane = new JScrollPane(area);
 
   @Test
-  void draggingWithTheMiddleButtonScrollsTheMap() {
-    layOut();
-
-    drag(MouseEvent.BUTTON2);
+  void draggingWithTheMiddleButtonScrollsTheMap()
+      throws InterruptedException, InvocationTargetException {
+    layOutAndDrag(MouseEvent.BUTTON2);
 
     assertThat(scrollPane.getViewport().getViewPosition()).isEqualTo(new Point(30, 20));
   }
 
   @Test
-  void draggingWithTheLeftButtonKeepsTheMapInPlace() {
-    layOut();
-
-    drag(MouseEvent.BUTTON1);
+  void draggingWithTheLeftButtonKeepsTheMapInPlace()
+      throws InterruptedException, InvocationTargetException {
+    layOutAndDrag(MouseEvent.BUTTON1);
 
     assertThat(scrollPane.getViewport().getViewPosition()).isEqualTo(new Point(0, 0));
+  }
+
+  /** Runs on the event dispatch thread, which otherwise races with the scroll pane updates. */
+  private void layOutAndDrag(int button) throws InterruptedException, InvocationTargetException {
+    SwingUtilities.invokeAndWait(() -> {
+      layOut();
+      drag(button);
+    });
   }
 
   private void layOut() {

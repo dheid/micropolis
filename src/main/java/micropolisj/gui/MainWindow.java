@@ -33,7 +33,6 @@ import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -53,11 +52,6 @@ import org.jspecify.annotations.Nullable;
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
   static final ResourceBundle STRINGS = ResourceBundle.getBundle("strings.GuiStrings");
   static final String EXTENSION = "cty";
-  private static final ImageIcon APP_ICON;
-
-  static {
-    APP_ICON = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
-  }
 
   private final UserSettings settings;
   private final Supplier<Micropolis> cityFactory;
@@ -90,7 +84,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     this.settings = settings;
     this.cityFactory = cities;
     engine = cities.get();
-    setIconImage(APP_ICON.getImage());
+    setIconImages(AppIcon.windowImages());
 
     drawingArea = new MicropolisDrawingArea(engine);
     drawingArea.selectTileSize(settings.options().zoom());
@@ -468,7 +462,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
               getClass().getPackage().getImplementationVersion(),
               System.getProperty("java.version"),
               System.getProperty("java.vendor")),
-          APP_ICON);
+          AppIcon.dialogIcon());
     }
 
     @Override
