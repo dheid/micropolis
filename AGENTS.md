@@ -521,6 +521,13 @@ The game runs for hours, often paused or in the background, so idle work costs m
 The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, review questions and sources are in
 [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
+- **No feature creep**: every change to the game answers one question with yes: *does it make the same moment more
+  fluid or more exciting?* "Modern games do it this way" is not a reason.
+- **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
+  behavior, so that the original feel is always one click away.
+- **Aesthetic consistency**: new pixels, sounds and UI elements keep the technical limits of the original – color
+  palette, resolution, sound quality and style. Anything that looks too modern or too smooth breaks the illusion.
+  Accessibility (6.4) comes first where the two conflict; such a deviation is optional wherever possible.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.
 - **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish
@@ -531,7 +538,7 @@ The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, 
 - **Autonomy and competence** (SDT/PENS): several ways to succeed, understandable causes, controls that need no
   thought, and goals the player may ignore.
 - **Game feel**: immediate and predictable response; sound and animation confirm actions and never delay or hide them.
-- **Beauty**: new graphics and sounds match the existing style and keep the map readable.
+- **Beauty**: new graphics and sounds keep the map readable.
 - **Cursed problems**: when two promises to the player contradict each other, say so in the issue and decide which
   one gives way, instead of compromising both by accident.
 - **Playtest**: a change to how the game plays is tried in a running game by playing, and the PR reports what was

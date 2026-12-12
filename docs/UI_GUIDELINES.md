@@ -187,6 +187,8 @@ Never give one of these keys another meaning. Shortcuts stay in the resource bun
 
 Keep colors in one place, so that a dark or high-contrast palette can be added without searching the code. Vendor
 accent colors, translucency, elevation shadows and motion systems are not used.
+New graphics, sounds and controls stay within the palette, resolution and style of the original
+([GAME_DESIGN.md](GAME_DESIGN.md#three-principles-first)).
 
 ## Quality requirements from stores
 
