@@ -34,10 +34,10 @@ import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.prefs.Preferences;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
@@ -90,7 +90,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   static final String EXTENSION = "cty";
   private static final ImageIcon appIcon;
   private static final String PRODUCT_NAME = strings.getString("PRODUCT");
-  private static final String SOUNDS_PREF = "enable_sounds";
 
   static {
     appIcon = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
@@ -124,8 +123,10 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private JMenuItem autoBulldozeMenuItem;
   private JMenuItem disastersMenuItem;
   private JMenuItem soundsMenuItem;
+  private JMenu recentCitiesMenu;
   private Map<Speed, JMenuItem> priorityMenuItems;
   private Map<Integer, JMenuItem> difficultyMenuItems;
+  private final UserSettings settings;
   // used when a tool is being pressed
   private ToolStroke toolStroke;
   // where the tool was last applied during the current drag
@@ -135,19 +136,24 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private Timer shakeTimer;
   private EarthquakeStepper currentEarthquake;
 
-  public MainWindow() {
-    this(new Micropolis());
+  public MainWindow(UserSettings settings) {
+    this(new Micropolis(), settings);
   }
 
-  private MainWindow(Micropolis engine) {
+  private MainWindow(Micropolis engine, UserSettings settings) {
+    this.settings = settings;
+
     setIconImage(appIcon.getImage());
 
     this.engine = engine;
+    engine.setGameLevel(settings.getDifficulty());
+    doSounds = settings.isSound();
 
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
 
     drawingArea = new MicropolisDrawingArea(engine);
+    drawingArea.selectTileSize(settings.getZoom());
     drawingAreaScroll = new JScrollPane(drawingArea);
     mainArea.add(drawingAreaScroll);
 
@@ -258,7 +264,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     pack();
     setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-    setLocationRelativeTo(null);
+    applyWindowBounds();
 
     InputMap inputMap =
         ((JComponent) getContentPane()).getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
@@ -280,9 +286,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
     addWindowListener(new MainWindowAdapter());
 
-    Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
-    doSounds = prefs.getBoolean(SOUNDS_PREF, true);
-
     // start things up
     mapView.setEngine(engine);
     engine.addListener(this);
@@ -291,6 +294,15 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     reloadOptions();
     startTimer();
     makeClean();
+  }
+
+  private void applyWindowBounds() {
+    Rectangle bounds = settings.getWindowBounds();
+    if (bounds != null) {
+      setBounds(bounds);
+    } else {
+      setLocationRelativeTo(null);
+    }
   }
 
   private static void setupKeys(JMenu menu, String prefix) {
@@ -468,6 +480,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     menuItem.addActionListener(wrapActionListener(ev -> onSaveCityAsClicked()));
     gameMenu.add(menuItem);
 
+    gameMenu.addSeparator();
+    recentCitiesMenu = new JMenu(strings.getString("menu.game.recent_cities"));
+    setupKeys(recentCitiesMenu, "menu.game.recent_cities");
+    rebuildRecentCitiesMenu();
+    gameMenu.add(recentCitiesMenu);
+
     menuItem = new JMenuItem(strings.getString("menu.game.exit"));
     setupKeys(menuItem, "menu.game.exit");
     menuItem.addActionListener(wrapActionListener(ev -> closeWindow()));
@@ -510,6 +528,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     setupKeys(soundsMenuItem, "menu.options.sound");
     soundsMenuItem.addActionListener(wrapActionListener(ev -> onSoundClicked()));
     optionsMenu.add(soundsMenuItem);
+
+    optionsMenu.addSeparator();
+    JMenuItem settingsMenuItem = new JMenuItem(strings.getString("menu.options.settings"));
+    setupKeys(settingsMenuItem, "menu.options.settings");
+    settingsMenuItem.addActionListener(wrapActionListener(ev -> onSettingsClicked()));
+    optionsMenu.add(settingsMenuItem);
 
     menuItem = new JMenuItem(strings.getString("menu.options.zoom_in"));
     setupKeys(menuItem, "menu.options.zoom_in");
@@ -640,9 +664,87 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void onSoundClicked() {
     doSounds = !doSounds;
-    Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
-    prefs.putBoolean(SOUNDS_PREF, doSounds);
+    settings.setSound(doSounds);
+    settings.store();
     reloadOptions();
+  }
+
+  private void onSettingsClicked() {
+    boolean timerEnabled = isTimerActive();
+    if (timerEnabled) {
+      stopTimer();
+    }
+    try {
+      new SettingsDialog(this, settings).setVisible(true);
+    } finally {
+      if (timerEnabled) {
+        startTimer();
+      }
+    }
+  }
+
+  /** Records a city file as recently used and refreshes the recent-cities menu. */
+  public void addRecentCity(File file) {
+    if (file == null) {
+      return;
+    }
+    settings.addRecentCity(file.getPath());
+    settings.store();
+    rebuildRecentCitiesMenu();
+  }
+
+  private void rebuildRecentCitiesMenu() {
+    recentCitiesMenu.removeAll();
+    List<String> recent = settings.getRecentCities();
+    if (recent.isEmpty()) {
+      JMenuItem none = new JMenuItem(strings.getString("menu.game.recent_cities_none"));
+      none.setEnabled(false);
+      recentCitiesMenu.add(none);
+      return;
+    }
+    for (String path : recent) {
+      File file = new File(path);
+      JMenuItem item = new JMenuItem(file.getName());
+      item.setToolTipText(path);
+      item.addActionListener(wrapActionListener(ev -> onRecentCityClicked(file)));
+      recentCitiesMenu.add(item);
+    }
+    recentCitiesMenu.addSeparator();
+    JMenuItem clear = new JMenuItem(strings.getString("menu.game.recent_cities_clear"));
+    clear.addActionListener(wrapActionListener(ev -> onClearRecentCitiesClicked()));
+    recentCitiesMenu.add(clear);
+  }
+
+  private void onRecentCityClicked(File file) {
+    if (!maybeSaveCity()) {
+      return;
+    }
+    boolean timerEnabled = isTimerActive();
+    if (timerEnabled) {
+      stopTimer();
+    }
+    try {
+      Micropolis newEngine = new Micropolis();
+      newEngine.load(file);
+      setEngine(newEngine);
+      currentFile = file;
+      makeClean();
+      addRecentCity(file);
+    } catch (Exception e) {
+      e.printStackTrace(System.err);
+      JOptionPane.showMessageDialog(
+          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
+    } finally {
+      if (timerEnabled) {
+        startTimer();
+      }
+    }
+  }
+
+  private void onClearRecentCitiesClicked() {
+    settings.clearRecentCities();
+    settings.store();
+    rebuildRecentCitiesMenu();
   }
 
   void makeClean() {
@@ -695,6 +797,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         }
         engine.save(currentFile);
         makeClean();
+        addRecentCity(currentFile);
         return true;
       }
     } catch (Exception e) {
@@ -736,6 +839,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         setEngine(newEngine);
         currentFile = file;
         makeClean();
+        addRecentCity(file);
       }
     } catch (Exception e) {
       e.printStackTrace(System.err);
@@ -1499,6 +1603,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       if (isTimerActive()) {
         stopTimer();
       }
+      settings.setWindowBounds(getBounds());
+      settings.store();
     }
   }
 }

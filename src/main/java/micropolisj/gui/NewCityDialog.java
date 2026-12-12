@@ -176,6 +176,9 @@ public class NewCityDialog extends JDialog {
     win.setEngine(newEngine);
     win.setCurrentFile(file);
     win.makeClean();
+    if (file != null) {
+      win.addRecentCity(file);
+    }
     dispose();
   }
 
