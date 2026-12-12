@@ -5,7 +5,6 @@ import static micropolisj.engine.TileConstants.FIRE;
 import static micropolisj.engine.TileConstants.FLOOD;
 import static micropolisj.engine.TileConstants.HBRIDGE;
 import static micropolisj.engine.TileConstants.HTRFBASE;
-import static micropolisj.engine.TileConstants.LTRFBASE;
 import static micropolisj.engine.TileConstants.RADTILE;
 import static micropolisj.engine.TileConstants.ROADBASE;
 import static micropolisj.engine.TileConstants.ROADS;
@@ -120,6 +119,15 @@ class TerrainBehaviorTest {
     process(city, TerrainBehavior.B.ROAD, 1);
 
     assertThat(city.getRoadTotal()).isEqualTo(5);
+  }
+
+  @Test
+  void closedBridgeWithoutBoatStaysClosed() {
+    Micropolis city = TestTown.flatCity(11);
+    city.setTile(X, Y, HBRIDGE);
+
+    process(city, TerrainBehavior.B.ROAD, 1);
+
     assertThat(city.getTile(X, Y)).isEqualTo(HBRIDGE);
   }
 
@@ -131,7 +139,6 @@ class TerrainBehaviorTest {
     process(city, TerrainBehavior.B.ROAD, 1);
 
     assertThat(city.getTile(X, Y)).isEqualTo((char) ROADBASE);
-    assertThat(city.getTile(X, Y)).isLessThan((char) LTRFBASE);
   }
 
   @Test

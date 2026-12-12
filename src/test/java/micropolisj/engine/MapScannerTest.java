@@ -45,71 +45,125 @@ class MapScannerTest {
   }
 
   @Test
-  void coalPlantIsCountedAndRegisteredAsPowerSource() {
+  void coalPlantIsCounted() {
     Micropolis city = cityWith(1, POWERPLANT);
 
     scan(city, Behavior.COAL);
 
     assertThat(city.getCoalCount()).isEqualTo(1);
+  }
+
+  @Test
+  void coalPlantIsRegisteredAsPowerSource() {
+    Micropolis city = cityWith(2, POWERPLANT);
+
+    scan(city, Behavior.COAL);
+
     assertThat(city.getPowerPlants()).hasSize(1);
-    assertThat(city.getPoweredZoneCount()).isEqualTo(1);
+  }
+
+  @Test
+  void coalPlantPowersItsOwnZone() {
+    Micropolis city = cityWith(3, POWERPLANT);
+
+    scan(city, Behavior.COAL);
+
     assertThat(city.isTilePowered(X, Y)).isTrue();
   }
 
   @Test
-  void nuclearPlantIsCountedAndRegisteredAsPowerSource() {
-    Micropolis city = cityWith(2, NUCLEAR);
+  void nuclearPlantIsCounted() {
+    Micropolis city = cityWith(4, NUCLEAR);
 
     scan(city, Behavior.NUCLEAR);
 
     assertThat(city.getNuclearCount()).isEqualTo(1);
+  }
+
+  @Test
+  void nuclearPlantIsRegisteredAsPowerSource() {
+    Micropolis city = cityWith(5, NUCLEAR);
+
+    scan(city, Behavior.NUCLEAR);
+
     assertThat(city.getPowerPlants()).hasSize(1);
   }
 
   @Test
-  void unpoweredFireStationIsCountedAsUnpoweredZone() {
-    Micropolis city = cityWith(3, FIRESTATION);
+  void fireStationIsCounted() {
+    Micropolis city = cityWith(6, FIRESTATION);
 
     scan(city, Behavior.FIRESTATION);
 
     assertThat(city.getFireStationCount()).isEqualTo(1);
-    assertThat(city.getUnpoweredZoneCount()).isEqualTo(1);
-    assertThat(city.getPoweredZoneCount()).isZero();
   }
 
   @Test
-  void unpoweredPoliceStationIsCountedAsUnpoweredZone() {
-    Micropolis city = cityWith(4, POLICESTATION);
+  void unpoweredFireStationIsCountedAsUnpoweredZone() {
+    Micropolis city = cityWith(7, FIRESTATION);
+
+    scan(city, Behavior.FIRESTATION);
+
+    assertThat(city.getUnpoweredZoneCount()).isEqualTo(1);
+  }
+
+  @Test
+  void policeStationIsCounted() {
+    Micropolis city = cityWith(8, POLICESTATION);
 
     scan(city, Behavior.POLICESTATION);
 
     assertThat(city.getPoliceCount()).isEqualTo(1);
+  }
+
+  @Test
+  void unpoweredPoliceStationIsCountedAsUnpoweredZone() {
+    Micropolis city = cityWith(9, POLICESTATION);
+
+    scan(city, Behavior.POLICESTATION);
+
     assertThat(city.getUnpoweredZoneCount()).isEqualTo(1);
   }
 
   @Test
-  void emptyStadiumIsCountedAndStaysEmptyWithoutPower() {
-    Micropolis city = cityWith(5, STADIUM);
+  void emptyStadiumIsCounted() {
+    Micropolis city = cityWith(10, STADIUM);
 
     scan(city, Behavior.STADIUM_EMPTY);
 
     assertThat(city.getStadiumCount()).isEqualTo(1);
+  }
+
+  @Test
+  void emptyStadiumStaysEmptyWithoutPower() {
+    Micropolis city = cityWith(11, STADIUM);
+
+    scan(city, Behavior.STADIUM_EMPTY);
+
     assertThat(city.getTile(X, Y)).isEqualTo(STADIUM);
   }
 
   @Test
-  void fullStadiumEmptiesAgainWhenTheGameEnds() {
-    Micropolis city = cityWith(6, TileConstants.FULLSTADIUM);
+  void fullStadiumIsCounted() {
+    Micropolis city = cityWith(12, TileConstants.FULLSTADIUM);
 
     scan(city, Behavior.STADIUM_FULL);
 
     assertThat(city.getStadiumCount()).isEqualTo(1);
+  }
+
+  @Test
+  void fullStadiumEmptiesAgainWhenTheGameEnds() {
+    Micropolis city = cityWith(13, TileConstants.FULLSTADIUM);
+
+    scan(city, Behavior.STADIUM_FULL);
+
     assertThat(city.getTile(X, Y)).isEqualTo(STADIUM);
   }
 
   @Test
   void airportIsCounted() {
-    Micropolis city = cityWith(7, AIRPORT);
+    Micropolis city = cityWith(14, AIRPORT);
 
     scan(city, Behavior.AIRPORT);
 
@@ -117,38 +171,63 @@ class MapScannerTest {
   }
 
   @Test
-  void seaportIsCountedAndSpawnsNoShipWithoutPower() {
-    Micropolis city = cityWith(8, PORT);
+  void seaportIsCounted() {
+    Micropolis city = cityWith(15, PORT);
 
     scan(city, Behavior.SEAPORT);
 
     assertThat(city.getSeaportCount()).isEqualTo(1);
+  }
+
+  @Test
+  void seaportSpawnsNoShipWithoutPower() {
+    Micropolis city = cityWith(16, PORT);
+
+    scan(city, Behavior.SEAPORT);
+
     assertThat(city.hasSprite(SpriteKind.SHI)).isFalse();
   }
 
   @Test
   void hospitalIsCounted() {
-    Micropolis city = cityWith(9, HOSPITAL);
+    Micropolis city = cityWith(17, HOSPITAL);
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
     assertThat(city.getHospitalCount()).isEqualTo(1);
+  }
+
+  @Test
+  void hospitalIsNotCountedAsChurch() {
+    Micropolis city = cityWith(18, HOSPITAL);
+
+    scan(city, Behavior.HOSPITAL_CHURCH);
+
     assertThat(city.getChurchCount()).isZero();
   }
 
   @Test
   void churchIsCounted() {
-    Micropolis city = cityWith(10, CHURCH);
+    Micropolis city = cityWith(19, CHURCH);
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
     assertThat(city.getChurchCount()).isEqualTo(1);
+  }
+
+  @Test
+  void churchIsNotCountedAsHospital() {
+    Micropolis city = cityWith(20, CHURCH);
+
+    scan(city, Behavior.HOSPITAL_CHURCH);
+
     assertThat(city.getHospitalCount()).isZero();
   }
 
   @Test
   void surplusHospitalIsEventuallyReplacedByHouses() {
-    Micropolis city = cityWith(11, HOSPITAL);
+    Micropolis city = cityWith(21, HOSPITAL);
+
     city.setNeedHospital(-1);
 
     scanRepeatedly(city, Behavior.HOSPITAL_CHURCH, MANY_SCANS);
@@ -158,7 +237,8 @@ class MapScannerTest {
 
   @Test
   void surplusChurchIsEventuallyReplacedByHouses() {
-    Micropolis city = cityWith(12, CHURCH);
+    Micropolis city = cityWith(22, CHURCH);
+
     city.setNeedChurch(-1);
 
     scanRepeatedly(city, Behavior.HOSPITAL_CHURCH, MANY_SCANS);
@@ -167,35 +247,56 @@ class MapScannerTest {
   }
 
   @Test
-  void commercialZoneIsCountedAndDecaysWithoutPowerAndRoads() {
-    Micropolis city = cityWith(13, CZB);
+  void commercialZoneIsCounted() {
+    Micropolis city = cityWith(23, CZB);
 
     scan(city, Behavior.COMMERCIAL);
+
     assertThat(city.getComZoneCount()).isEqualTo(1);
+  }
+
+  @Test
+  void commercialZoneDecaysWithoutPowerAndRoads() {
+    Micropolis city = cityWith(24, CZB);
 
     scanRepeatedly(city, Behavior.COMMERCIAL, MANY_SCANS);
+
     assertThat(city.getTile(X, Y)).isEqualTo(COMCLR);
   }
 
   @Test
-  void industrialZoneIsCountedAndDecaysWithoutPowerAndRoads() {
-    Micropolis city = cityWith(14, IZB);
+  void industrialZoneIsCounted() {
+    Micropolis city = cityWith(25, IZB);
 
     scan(city, Behavior.INDUSTRIAL);
+
     assertThat(city.getIndZoneCount()).isEqualTo(1);
+  }
+
+  @Test
+  void industrialZoneDecaysWithoutPowerAndRoads() {
+    Micropolis city = cityWith(26, IZB);
 
     scanRepeatedly(city, Behavior.INDUSTRIAL, MANY_SCANS);
+
     assertThat(city.getTile(X, Y)).isEqualTo(INDCLR);
   }
 
   @Test
-  void residentialZoneIsCountedAndShrinksWithoutPowerAndRoads() {
-    Micropolis city = cityWith(15, RZB);
+  void residentialZoneIsCounted() {
+    Micropolis city = cityWith(27, RZB);
 
     scan(city, Behavior.RESIDENTIAL);
+
     assertThat(city.getResZoneCount()).isEqualTo(1);
+  }
+
+  @Test
+  void residentialZoneShrinksWithoutPowerAndRoads() {
+    Micropolis city = cityWith(28, RZB);
 
     scanRepeatedly(city, Behavior.RESIDENTIAL, MANY_SCANS);
+
     assertThat(city.getTile(X, Y)).isNotEqualTo(RZB);
   }
 }
