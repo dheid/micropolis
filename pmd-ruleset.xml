@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="micropolis" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>
+    Design, bug and performance rules that Error Prone, SpotBugs and Spotless do not cover. Code style is left to
+    google-java-format, so that category is not included.
+  </description>
+
+  <rule ref="category/java/bestpractices.xml"/>
+  <rule ref="category/java/design.xml">
+    <!-- flags ordinary calls on value objects -->
+    <exclude name="LawOfDemeter"/>
+    <!-- does nothing without a package list -->
+    <exclude name="LoosePackageCoupling"/>
+  </rule>
+  <rule ref="category/java/errorprone.xml">
+    <!-- NullAway checks nullness; stopping a timer by clearing the field is intended -->
+    <exclude name="NullAssignment"/>
+  </rule>
+  <rule ref="category/java/multithreading.xml">
+    <!-- the engine is single-threaded and the GUI stays on the event dispatch thread -->
+    <exclude name="UseConcurrentHashMap"/>
+  </rule>
+  <rule ref="category/java/performance.xml"/>
+</ruleset>
