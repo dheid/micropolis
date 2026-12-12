@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SignPath artifact configuration for the Windows release files. SignPath does not read it from the
+  repository: paste it into the artifact configuration of the SignPath project after changing it.
+  Input is the GitHub artifact "windows-unsigned": the MSI and the portable ZIP with its launcher.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <msi-file path="Micropolis-*.msi">
+      <authenticode-sign/>
+    </msi-file>
+    <zip-file path="micropolis-*-windows-portable.zip">
+      <pe-file path="Micropolis/Micropolis.exe" product-name="Micropolis">
+        <authenticode-sign/>
+      </pe-file>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>

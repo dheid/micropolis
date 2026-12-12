@@ -61,10 +61,14 @@ jobs:
           fail_on_unmatched_files: true
 
   publish-installers:
-    needs: release-please
+    # after the JAR, so that the checksums cover it too
+    needs: [release-please, publish-jar]
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     permissions:
+      actions: read
       contents: write
     uses: ./.github/workflows/package.yml
     with:
       tag_name: ${{ needs.release-please.outputs.tag_name }}
+    secrets:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
