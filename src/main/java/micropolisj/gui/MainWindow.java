@@ -464,8 +464,11 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private void trackNormalBounds() {
-    if (!isMaximized()) {
-      lastNormalBounds = getBounds();
+    // On some window managers (e.g. X11) the resize event for maximizing arrives before the
+    // window state changes, so isMaximized() alone would record the maximized size as "normal".
+    Rectangle bounds = getBounds();
+    if (!isMaximized() && !WindowBounds.coversAny(bounds, screenBounds())) {
+      lastNormalBounds = bounds;
     }
   }
 

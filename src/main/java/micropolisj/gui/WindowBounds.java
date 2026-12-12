@@ -126,4 +126,19 @@ record WindowBounds(int x, int y, int width, int height, boolean maximized) {
     }
     return false;
   }
+
+  /**
+   * Returns true when the given bounds cover the whole usable area of one of the screens, i.e. look
+   * like a maximized window.
+   */
+  static boolean coversAny(Rectangle bounds, Collection<Rectangle> screens) {
+    Objects.requireNonNull(bounds, "bounds");
+    Objects.requireNonNull(screens, "screens");
+    for (Rectangle screen : screens) {
+      if (bounds.contains(screen)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

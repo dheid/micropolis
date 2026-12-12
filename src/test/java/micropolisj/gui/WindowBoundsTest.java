@@ -133,4 +133,20 @@ class WindowBoundsTest {
 
     assertThat(bounds.isVisibleOnAny(List.of(SCREEN, secondScreen))).isTrue();
   }
+
+  @Test
+  void boundsCoveringTheWholeScreenLookMaximized() {
+    assertThat(WindowBounds.coversAny(new Rectangle(0, 0, 1920, 1080), List.of(SCREEN))).isTrue();
+  }
+
+  @Test
+  void boundsSmallerThanTheScreenDoNotLookMaximized() {
+    assertThat(WindowBounds.coversAny(new Rectangle(100, 50, 1200, 800), List.of(SCREEN)))
+        .isFalse();
+  }
+
+  @Test
+  void boundsDoNotLookMaximizedWithoutAnyScreen() {
+    assertThat(WindowBounds.coversAny(new Rectangle(0, 0, 1920, 1080), List.of())).isFalse();
+  }
 }

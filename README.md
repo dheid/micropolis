@@ -33,6 +33,9 @@ whether you really trust us. The code is open, so you can also build it yourself
 The game speaks English, German, French and Swedish and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
+The first start opens a maximized window; afterwards the game remembers the size, position and
+maximized state of its window.
+
 ## 🐛 Something wrong with your city?
 
 Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the
