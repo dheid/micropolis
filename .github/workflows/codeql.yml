@@ -3,6 +3,8 @@ name: CodeQL
 # Static security analysis of the Java code and the GitHub Actions workflows; results appear in
 # the Security tab. Requires the repository's CodeQL "default setup" to be disabled, otherwise
 # GitHub rejects the uploaded results of this advanced configuration.
+# Pull requests only analyze a language whose sources or build changed; the job still reports its
+# required check. Pushes to main and scheduled runs always analyze, so the baseline stays complete.
 
 on:
   push:
@@ -27,6 +29,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      pull-requests: read
       security-events: write
     strategy:
       fail-fast: false
@@ -34,27 +37,52 @@ jobs:
         include:
           - language: java-kotlin
             build-mode: manual
+            relevant: >-
+              \.(java|kt|kts)$|(^|/)pom\.xml$|^\.mvn/|^mvnw(\.cmd)?$|^lombok\.config$|^\.github/(workflows/codeql\.yml$|actions/setup-java-maven/)
           - language: actions
             build-mode: none
+            relevant: ^\.github/(workflows|actions)/
     steps:
+      - name: Detect relevant changes
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RELEVANT: ${{ matrix.relevant }}
+        run: |
+          # Analyze unless the changed files are known and none of them matters (also when the lookup
+          # fails). A rename counts with its old and new name.
+          analyze=true
+          if [ -n "$PR_NUMBER" ] && files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate \
+            --jq '.[] | .filename, .previous_filename // empty'); then
+            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qE "$RELEVANT"; then
+              analyze=false
+            fi
+          fi
+          echo "analyze=$analyze" >> "$GITHUB_OUTPUT"
+          echo "Analyze: $analyze"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.scope.outputs.analyze == 'true'
         with:
           persist-credentials: false
       - name: Set up JDK 25 and caches
-        if: matrix.build-mode == 'manual'
+        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         uses: ./.github/actions/setup-java-maven
       - name: Initialize CodeQL
+        if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
       - name: Build with Maven
-        if: matrix.build-mode == 'manual'
+        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         run: >-
           ./mvnw -B -ntp clean package -DskipTests -Djacoco.skip=true
           -Dspotless.apply.skip=true
       - name: Perform CodeQL analysis
+        if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
