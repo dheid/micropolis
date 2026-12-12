@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,7 +24,7 @@ class SaveLoadTest {
     File file = dir.resolve("town.cty").toFile();
 
     original.save(file);
-    Micropolis loaded = new Micropolis();
+    Micropolis loaded = new Micropolis(new Random(1));
     loaded.load(file);
 
     assertThat(Arrays.deepEquals(loaded.getMap(), original.getMap())).isTrue();
@@ -41,7 +42,7 @@ class SaveLoadTest {
     File file = dir.resolve("town.cty").toFile();
     original.save(file);
 
-    Micropolis loaded = new Micropolis();
+    Micropolis loaded = new Micropolis(new Random(1));
     loaded.load(file);
     int time = loaded.getCityTime();
     TestTown.tick(loaded, 2000);
@@ -54,13 +55,15 @@ class SaveLoadTest {
     Path file = dir.resolve("broken.cty");
     Files.write(file, new byte[100]);
 
-    assertThatThrownBy(() -> new Micropolis().load(file.toFile())).isInstanceOf(IOException.class);
+    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(file.toFile()))
+        .isInstanceOf(IOException.class);
   }
 
   @Test
   void missingFileIsRejected() {
     File missing = dir.resolve("missing.cty").toFile();
 
-    assertThatThrownBy(() -> new Micropolis().load(missing)).isInstanceOf(IOException.class);
+    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(missing))
+        .isInstanceOf(IOException.class);
   }
 }

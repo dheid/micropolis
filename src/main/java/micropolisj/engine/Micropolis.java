@@ -61,7 +61,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
 import java.util.Stack;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
@@ -77,7 +76,6 @@ public class Micropolis {
   private static final int SOUTH_EDGE = 1;
 
   public static final int CENSUSRATE = 4;
-  static final Random DEFAULT_PRNG = new Random();
   private static final int DEFAULT_WIDTH = 120;
 
   // half-size arrays
@@ -250,10 +248,6 @@ public class Micropolis {
   private int scycle; // same as cityTime, except mod 1024
   private int fcycle; // counts simulation steps (mod 1024)
   private Map<String, TileBehavior> tileBehaviors;
-
-  public Micropolis() {
-    this(DEFAULT_PRNG);
-  }
 
   /**
    * Creates a city using the given source of randomness. Pass a seeded generator (e.g. {@code new

@@ -41,6 +41,7 @@ public class NewCityDialog extends JDialog {
         new NewCityPanel(
             showCancelOption,
             owner.preferredDifficulty(),
+            owner.cities(),
             engine -> {
               owner.rememberDifficulty(engine.getGameLevel());
               startPlaying(engine, null);
@@ -70,7 +71,7 @@ public class NewCityDialog extends JDialog {
       int rv = fc.showOpenDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
         File file = fc.getSelectedFile();
-        Micropolis newEngine = new Micropolis();
+        Micropolis newEngine = ((MainWindow) getOwner()).cities().get();
         newEngine.load(file);
         startPlaying(newEngine, file);
       }

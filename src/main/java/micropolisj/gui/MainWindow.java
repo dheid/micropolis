@@ -47,6 +47,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.function.Supplier;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
@@ -140,6 +141,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private Map<Speed, JMenuItem> priorityMenuItems;
   private Map<Integer, JMenuItem> difficultyMenuItems;
   private final UserSettings settings;
+  private final Supplier<Micropolis> cityFactory;
   // used when a tool is being pressed
   private ToolStroke toolStroke;
   // where the tool was last applied during the current drag
@@ -151,12 +153,13 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   // bounds of the window while it is not maximized; restored when the window is maximized
   private Rectangle lastNormalBounds;
 
-  public MainWindow(UserSettings settings) {
-    this(new Micropolis(), settings);
-  }
-
-  private MainWindow(Micropolis engine, UserSettings settings) {
+  /**
+   * @param cities creates the empty cities that are played, generated or loaded into
+   */
+  public MainWindow(UserSettings settings, Supplier<Micropolis> cities) {
     this.settings = settings;
+    this.cityFactory = cities;
+    Micropolis engine = cities.get();
 
     setIconImage(appIcon.getImage());
 
@@ -786,6 +789,10 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     reloadOptions();
   }
 
+  Supplier<Micropolis> cities() {
+    return cityFactory;
+  }
+
   int preferredDifficulty() {
     return settings.options().difficulty();
   }
@@ -851,7 +858,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private boolean openCity(File file) {
     try {
-      Micropolis newEngine = new Micropolis();
+      Micropolis newEngine = cityFactory.get();
       newEngine.load(file);
       setEngine(newEngine);
       currentFile = file;
