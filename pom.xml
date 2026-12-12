@@ -56,6 +56,10 @@
     <nullaway.version>0.14.4</nullaway.version>
     <jspecify.version>1.0.1</jspecify.version>
     <lombok.version>1.18.48</lombok.version>
+    <!-- options of the test JVM: JaCoCo sets jacocoArgLine (empty with -Djacoco.skip=true),
+         argLine stays free for the command line (-DargLine=-Xmx512m) -->
+    <jacocoArgLine/>
+    <argLine/>
   </properties>
 
   <dependencies>
@@ -187,6 +191,8 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.6.1</version>
           <configuration>
+            <!-- a test JVM that runs out of memory leaves a heap dump (java_pid*.hprof) in target/ -->
+            <argLine>@{jacocoArgLine} ${argLine} -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
             </systemPropertyVariables>
@@ -312,6 +318,9 @@
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>0.8.16</version>
+        <configuration>
+          <propertyName>jacocoArgLine</propertyName>
+        </configuration>
         <executions>
           <execution>
             <goals>

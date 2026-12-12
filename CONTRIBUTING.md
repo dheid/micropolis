@@ -151,6 +151,11 @@ JUnit Jupiter + AssertJ, same package as the class under test.
 - **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
   own test. That way a failure names exactly what broke.
 - Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
+- **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `target/java_pid*.hprof`; in CI it
+  is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
+  [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
+  with a small heap: `./mvnw test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
+  in the project directory instead.
 - The build fails below the coverage thresholds in `pom.xml` (`jacoco.minimum.line.coverage` for the project,
   `jacoco.minimum.engine.line.coverage` for the engine). Added lots of tests? Raise the numbers.
 
