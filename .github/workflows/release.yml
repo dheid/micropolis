@@ -2,7 +2,7 @@ name: Release
 
 # Conventional Commits on main drive a release pull request (version bump in pom.xml and
 # CHANGELOG.md). Merging that pull request tags the release and publishes it on GitHub; the
-# jobs below then attach the JAR and the native installers to it.
+# jobs below then attach the JAR, its CycloneDX SBOM and the native installers to it.
 
 on:
   push:
@@ -50,12 +50,15 @@ jobs:
         uses: ./.github/actions/setup-java-maven
       - name: Build with Maven
         # the tree was already tested in its pull request, so skip tests and coverage here
-        run: ./mvnw -B -ntp package -DskipTests -Djacoco.skip=true
-      - name: Upload JAR to Release
+        run: ./mvnw -B -ntp package cyclonedx:makeBom -DskipTests -Djacoco.skip=true
+      - name: Upload JAR and SBOM to Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: ${{ needs.release-please.outputs.tag_name }}
-          files: target/*.jar
+          files: |
+            target/*.jar
+            target/*.cdx.json
+          fail_on_unmatched_files: true
 
   publish-installers:
     needs: release-please

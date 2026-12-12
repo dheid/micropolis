@@ -178,6 +178,18 @@
           <artifactId>maven-site-plugin</artifactId>
           <version>3.22.0</version>
         </plugin>
+        <!-- not bound to a phase, so ordinary builds stay fast: the release workflow calls cyclonedx:makeBom -->
+        <plugin>
+          <groupId>org.cyclonedx</groupId>
+          <artifactId>cyclonedx-maven-plugin</artifactId>
+          <version>2.9.3</version>
+          <configuration>
+            <projectType>application</projectType>
+            <includeProvidedScope>false</includeProvidedScope>
+            <outputFormat>json</outputFormat>
+            <outputName>${project.artifactId}-${project.version}.cdx</outputName>
+          </configuration>
+        </plugin>
       </plugins>
     </pluginManagement>
     <plugins>
