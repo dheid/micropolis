@@ -351,13 +351,14 @@ class PlaytestSessionTest {
         session,
         "{'command':'new','seed':42}",
         "{'command':'step','steps':100,'stops':[]}",
-        "{'command':'save','file':'" + file + "'}");
+        // a Windows path needs the escaping of JSON
+        Protocol.JSON.writeValueAsString(new SaveCommand(file.toString())));
     String saved = run(session, "{'command':'status','full':true}");
 
     assertThat(
             run(
                 new PlaytestSession(10),
-                "{'command':'load','seed':1,'file':'" + file + "'}",
+                Protocol.JSON.writeValueAsString(new LoadCommand(1, file.toString())),
                 "{'command':'status','full':true}"))
         .isEqualTo(saved);
   }
