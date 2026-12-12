@@ -54,7 +54,10 @@ public final class NewCityPanel extends JPanel {
   private final Runnable onLeave;
   private final Supplier<Micropolis> cities;
   private final JButton previousMapBtn;
-  private final JButton playBtn;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final JButton playButton;
+
   private final JButton nextMapBtn;
   private final Deque<Micropolis> previousMaps = new ArrayDeque<>();
   private final Deque<Micropolis> nextMaps = new ArrayDeque<>();
@@ -129,8 +132,8 @@ public final class NewCityPanel extends JPanel {
     nextMapBtn.addActionListener(evt -> onNextMapClicked());
     navigationPane.add(nextMapBtn);
 
-    playBtn = new JButton(STRINGS.getString("welcome.play_this_map"));
-    playBtn.addActionListener(evt -> play());
+    playButton = new JButton(STRINGS.getString("welcome.play_this_map"));
+    playButton.addActionListener(evt -> play());
 
     JButton loadBtn = new JButton(STRINGS.getString("welcome.load_city"));
     loadBtn.addActionListener(evt -> onLoad.run());
@@ -153,7 +156,7 @@ public final class NewCityPanel extends JPanel {
       footer.add(Box.createHorizontalStrut(QUIT_GAP));
     }
     footer.add(Box.createHorizontalGlue());
-    footer.add(playBtn);
+    footer.add(playButton);
     footer.add(Box.createHorizontalStrut(SPACING));
     footer.add(loadBtn);
     if (showCancelOption) {
@@ -195,19 +198,14 @@ public final class NewCityPanel extends JPanel {
     onPlay.accept(engine);
   }
 
-  /** The button that starts the game on the shown map (the dialog's default button). */
-  JButton getPlayButton() {
-    return playBtn;
-  }
-
   /** Makes Play the default button of {@code rootPane}, so that Enter starts the game. */
   public void makePlayTheDefaultButtonOf(JRootPane rootPane) {
-    rootPane.setDefaultButton(playBtn);
+    rootPane.setDefaultButton(playButton);
   }
 
   /** Moves the keyboard focus to Play, so that the first key press acts on it. */
   public void focusPlayButton() {
-    playBtn.requestFocusInWindow();
+    playButton.requestFocusInWindow();
   }
 
   private void onPreviousMapClicked() {

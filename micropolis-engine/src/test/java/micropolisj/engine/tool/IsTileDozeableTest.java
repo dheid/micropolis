@@ -37,11 +37,11 @@ class IsTileDozeableTest {
   }
 
   /**
-   * Builds a {@link ToolEffectIfc} stub returning {@code myTile} for the tile itself (0,0), and
+   * Builds a {@link ToolContext} stub returning {@code myTile} for the tile itself (0,0), and
    * {@code baseTile} for any other queried position (used by the owner-tile check).
    */
-  private static ToolEffectIfc toolEffect(int myTile, int baseTile) {
-    return new ToolEffectIfc() {
+  private static ToolContext toolEffect(int myTile, int baseTile) {
+    return new ToolContext() {
       @Override
       public int getTile(int dx, int dy) {
         return dx == 0 && dy == 0 ? myTile : baseTile;

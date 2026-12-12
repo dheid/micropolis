@@ -30,7 +30,7 @@ class LoadSanitizingTest {
   private static final int CITY_SCORE_OFFSET = MISC_OFFSET + 34;
   private static final int CITY_TAX_OFFSET = MISC_OFFSET + 112;
 
-  @TempDir Path dir;
+  @TempDir private Path dir;
 
   private Micropolis loadWithPatchedShort(int offset, short value) throws IOException {
     return loadPatched(offset, ByteBuffer.allocate(2).putShort(value).array());

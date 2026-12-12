@@ -41,7 +41,7 @@ public class UserSettings {
   private final PreferenceStore store;
   private final List<String> recentCities = new ArrayList<>();
 
-  @Setter private GameOptions options;
+  @Getter @Setter private GameOptions options;
 
   @Getter @Setter private @Nullable WindowBounds windowBounds;
 
@@ -145,10 +145,6 @@ public class UserSettings {
     }
   }
 
-  public GameOptions options() {
-    return options;
-  }
-
   /** Recently used city file paths, most recent first. Unmodifiable. */
   public List<String> getRecentCities() {
     return Collections.unmodifiableList(recentCities);
@@ -156,7 +152,7 @@ public class UserSettings {
 
   /** Stores the difficulty as the preselection for the next city. */
   public void rememberDifficulty(int difficulty) {
-    setOptions(options().withDifficultyAndZoom(difficulty, options().zoom()));
+    setOptions(options.withDifficultyAndZoom(difficulty, options.zoom()));
     store();
   }
 

@@ -10,8 +10,8 @@ import java.util.regex.Pattern;
 /** Evaluates architecture rules against the production classes of the game on the class path. */
 public final class ProductionClasses {
 
-  /** The engine's test-jar, which the front end tests use; ArchUnit only knows test folders. */
-  private static final Pattern TEST_JAR = Pattern.compile(".*-tests\\.jar!/.*");
+  /** The shared test tools, which are a JAR here and therefore not recognized as tests. */
+  private static final Pattern TEST_TOOLS = Pattern.compile(".*/micropolis-testing[-/].*");
 
   /**
    * Imported once per test run. Test classes are left out, because they share the packages of the
@@ -21,7 +21,7 @@ public final class ProductionClasses {
   private static final JavaClasses GAME_CLASSES =
       new ClassFileImporter()
           .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-          .withImportOption(location -> !location.matches(TEST_JAR))
+          .withImportOption(location -> !location.matches(TEST_TOOLS))
           .importPackages(GamePackages.GAME);
 
   private ProductionClasses() {}

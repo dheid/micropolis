@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import javax.imageio.ImageIO;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -16,13 +17,10 @@ import org.jspecify.annotations.NullMarked;
  * wanted, copy that file over the expected one.
  */
 @NullMarked
+@RequiredArgsConstructor
 public final class GoldenImage {
   private static final Path ACTUAL_DIRECTORY = Path.of("target", "rendering");
   private final String name;
-
-  public GoldenImage(String name) {
-    this.name = name;
-  }
 
   /** Describes how the rendering differs from the expected image, empty if it does not. */
   public Optional<String> mismatch(BufferedImage actual) {

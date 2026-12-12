@@ -46,14 +46,14 @@ class Bulldozer extends ToolStroke {
   }
 
   @Override
-  void applyArea(ToolEffectIfc eff) {
+  void applyArea(ToolContext eff) {
     CityRect b = getBounds();
 
     // scan selection area for rubble, forest, etc...
     for (int y = 0; y < b.getHeight(); y++) {
       for (int x = 0; x < b.getWidth(); x++) {
 
-        ToolEffectIfc subEff = new TranslatedToolEffect(eff, b.getX() + x, b.getY() + y);
+        ToolContext subEff = new TranslatedToolEffect(eff, b.getX() + x, b.getY() + y);
         if (subEff.isTileDozeable()) {
 
           dozeField(subEff);
@@ -72,7 +72,7 @@ class Bulldozer extends ToolStroke {
     }
   }
 
-  private void dozeZone(ToolEffectIfc eff) {
+  private void dozeZone(ToolContext eff) {
     int currTile = eff.getTile(0, 0);
 
     // zone center bit is set
@@ -98,7 +98,7 @@ class Bulldozer extends ToolStroke {
     putRubble(new TranslatedToolEffect(eff, -1, -1), dim.width(), dim.height());
   }
 
-  private static void dozeField(ToolEffectIfc eff) {
+  private static void dozeField(ToolContext eff) {
     int tile = eff.getTile(0, 0);
 
     if (isOverWater(tile)) {
@@ -113,7 +113,7 @@ class Bulldozer extends ToolStroke {
     eff.spend(1);
   }
 
-  private void putRubble(ToolEffectIfc eff, int w, int h) {
+  private void putRubble(ToolContext eff, int w, int h) {
     for (int yy = 0; yy < h; yy++) {
       for (int xx = 0; xx < w; xx++) {
         int tile = eff.getTile(xx, yy);

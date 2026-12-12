@@ -5,11 +5,5 @@ package micropolisj.gui.platform;
 public interface Scheduler {
 
   /** Runs {@code action} every {@code delayMillis} until the returned task is cancelled. */
-  Task repeat(int delayMillis, Runnable action);
-
-  /** A repeating piece of work. */
-  @FunctionalInterface
-  interface Task {
-    void cancel();
-  }
+  ScheduledTask repeat(int delayMillis, Runnable action);
 }

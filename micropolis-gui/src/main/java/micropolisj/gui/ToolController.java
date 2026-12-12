@@ -3,6 +3,9 @@ package micropolisj.gui;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
@@ -15,12 +18,14 @@ import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Applies the selected tool to the map as the player uses the mouse on it. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ToolController {
 
   private final MicropolisDrawingArea map;
   private final Supplier<Micropolis> city;
-  private final Effects effects;
+  private final ToolFeedback effects;
 
+  @Setter(AccessLevel.PACKAGE)
   private @Nullable MicropolisTool tool;
 
   private @Nullable ToolStroke stroke;
@@ -28,30 +33,6 @@ final class ToolController {
   // where the tool was last applied during the current drag
   private int lastX;
   private int lastY;
-
-  /** What using a tool causes outside of the map. */
-  interface Effects {
-    void queried(int x, int y);
-
-    /** Whether the player wants to bulldoze a large building. */
-    boolean confirmDemolition();
-
-    void built();
-
-    void message(MicropolisMessage message);
-
-    void sound(Sound sound, CityLocation location);
-  }
-
-  ToolController(MicropolisDrawingArea map, Supplier<Micropolis> city, Effects effects) {
-    this.map = map;
-    this.city = city;
-    this.effects = effects;
-  }
-
-  void select(MicropolisTool newTool) {
-    tool = newTool;
-  }
 
   /**
    * Aborts the stroke being drawn.

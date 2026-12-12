@@ -3,63 +3,11 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.TileConstants;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** Observer registration on the engine. */
 class MicropolisListenersTest {
-
-  private static final class CountingMapListener implements MapListener {
-    final AtomicInteger tileChanges = new AtomicInteger();
-
-    @Override
-    public void mapOverlayDataChanged() {
-      // nothing to do
-    }
-
-    @Override
-    public void spriteMoved(Sprite sprite) {
-      // nothing to do
-    }
-
-    @Override
-    public void tileChanged(int xpos, int ypos) {
-      tileChanges.incrementAndGet();
-    }
-
-    @Override
-    public void wholeMapChanged() {
-      // nothing to do
-    }
-  }
-
-  private static final class CountingCityListener implements CityListener {
-    final AtomicInteger fundsChanges = new AtomicInteger();
-
-    @Override
-    public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-      // nothing to do
-    }
-
-    @Override
-    public void citySound(Sound sound, CityLocation loc) {
-      // nothing to do
-    }
-
-    @Override
-    public void fundsChanged() {
-      fundsChanges.incrementAndGet();
-    }
-
-    @Override
-    public void optionsChanged() {
-      // nothing to do
-    }
-  }
 
   @Test
   void mapListenerIsToldAboutTileChanges() {
@@ -69,7 +17,7 @@ class MicropolisListenersTest {
 
     city.setTile(10, 10, TileConstants.RIVER);
 
-    assertThat(listener.tileChanges).hasValue(1);
+    assertThat(listener.getTileChanges()).hasValue(1);
   }
 
   @Test
@@ -81,7 +29,7 @@ class MicropolisListenersTest {
 
     city.setTile(10, 10, TileConstants.RIVER);
 
-    assertThat(listener.tileChanges).hasValue(0);
+    assertThat(listener.getTileChanges()).hasValue(0);
   }
 
   @Test
@@ -92,7 +40,7 @@ class MicropolisListenersTest {
 
     city.spend(5);
 
-    assertThat(listener.fundsChanges.get()).isPositive();
+    assertThat(listener.getFundsChanges().get()).isPositive();
   }
 
   @Test
@@ -104,7 +52,7 @@ class MicropolisListenersTest {
 
     city.spend(5);
 
-    assertThat(listener.fundsChanges).hasValue(0);
+    assertThat(listener.getFundsChanges()).hasValue(0);
   }
 
   @Test

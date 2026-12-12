@@ -14,7 +14,7 @@ class PowerGridTest {
     for (int x = 10; x < 15; x++) {
       TestTown.buildOk(city, MicropolisTool.WIRE, x, 10);
     }
-    grid.plants().add(new CityLocation(10, 10));
+    grid.getPlants().add(new CityLocation(10, 10));
   }
 
   @Test

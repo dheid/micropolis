@@ -2,16 +2,13 @@ package micropolisj.gui.prompt;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import lombok.RequiredArgsConstructor;
 
 /** Shows unexpected errors to the player, who may quit the game then. */
+@RequiredArgsConstructor
 public final class ErrorReporter {
   private final UserPrompts prompts;
   private final Runnable shutdown;
-
-  public ErrorReporter(UserPrompts prompts, Runnable shutdown) {
-    this.prompts = prompts;
-    this.shutdown = shutdown;
-  }
 
   /** Runs {@code action} and reports anything it throws instead of letting it get lost. */
   @SuppressWarnings("PMD.AvoidCatchingGenericException") // the last line of defense

@@ -18,7 +18,7 @@ class TerrainDecayAndBridgeTest {
 
   private static final int TRIES = 50_000;
 
-  private static void process(Micropolis city, TerrainBehavior.B kind, int x, int y, int times) {
+  private static void process(Micropolis city, TerrainKind kind, int x, int y, int times) {
     TerrainBehavior behavior = new TerrainBehavior(city, kind);
     for (int i = 0; i < times; i++) {
       behavior.processTile(x, y);
@@ -43,7 +43,7 @@ class TerrainDecayAndBridgeTest {
     Micropolis city = townWithUnfundedRoads(1);
     city.setTile(70, 70, ROADS);
 
-    process(city, TerrainBehavior.B.ROAD, 70, 70, TRIES);
+    process(city, TerrainKind.ROAD, 70, 70, TRIES);
 
     assertThat(isRubble(city.getTile(70, 70))).isTrue();
   }
@@ -53,7 +53,7 @@ class TerrainDecayAndBridgeTest {
     Micropolis city = townWithUnfundedRoads(3);
     city.setTile(70, 70, (char) (TileConstants.RAILBASE + 2));
 
-    process(city, TerrainBehavior.B.RAIL, 70, 70, TRIES);
+    process(city, TerrainKind.RAIL, 70, 70, TRIES);
 
     assertThat(isRubble(city.getTile(70, 70)) || city.getTile(70, 70) == RIVER).isTrue();
   }
@@ -69,7 +69,7 @@ class TerrainDecayAndBridgeTest {
     city.setTile(50, 50, FLOOD);
     city.setTile(51, 50, DIRT);
 
-    process(city, TerrainBehavior.B.FLOOD, 50, 50, 2000);
+    process(city, TerrainKind.FLOOD, 50, 50, 2000);
 
     assertThat(TestTown.countTiles(city, FLOOD, FLOOD + 2)).isGreaterThan(1);
   }
@@ -88,7 +88,7 @@ class TerrainDecayAndBridgeTest {
     city.setTile(x, 4, CHANNEL);
     city.setTile(x, 5, HBRIDGE);
 
-    process(city, TerrainBehavior.B.ROAD, x, 5, 2000);
+    process(city, TerrainKind.ROAD, x, 5, 2000);
 
     assertThat(city.getTile(x, 5)).isEqualTo(BRWH);
   }
@@ -99,7 +99,7 @@ class TerrainDecayAndBridgeTest {
     city.setTile(50, 50, BRWH);
     city.setTile(50, 49, CHANNEL);
 
-    process(city, TerrainBehavior.B.ROAD, 50, 50, 2000);
+    process(city, TerrainKind.ROAD, 50, 50, 2000);
 
     assertThat(city.getTile(50, 50)).isEqualTo(HBRIDGE);
   }

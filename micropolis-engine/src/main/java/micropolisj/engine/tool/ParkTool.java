@@ -22,7 +22,7 @@ class ParkTool extends ToolStroke {
   }
 
   @Override
-  void apply1(ToolEffectIfc eff) {
+  void apply1(ToolContext eff) {
     int cost = getTool().getCost();
 
     if (eff.getTile(0, 0) != DIRT) {

@@ -43,7 +43,7 @@ class WindowPlacementTest {
 
   @Test
   void ignoresScreenFillingBoundsAsNormalOnes() {
-    placement.startFrom(new Rectangle(10, 20, 600, 400));
+    placement.setNormalBounds(new Rectangle(10, 20, 600, 400));
     placement.track(new Rectangle(0, 0, 1000, 800), false);
     placement.persist(new Rectangle(0, 0, 1000, 800), true);
 

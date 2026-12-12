@@ -19,21 +19,21 @@ class ErrorReporterTest {
   void tellsThePlayerAboutAFailure() {
     errors.guard(ErrorReporterTest::fail);
 
-    assertThat(prompts.shown).containsExactly("unexpected boom");
+    assertThat(prompts.getShown()).containsExactly("unexpected boom");
   }
 
   @Test
   void showsTheStackTraceOnRequest() {
-    prompts.errorChoice = UserPrompts.ErrorChoice.SHOW_DETAILS;
+    prompts.setErrorChoice(ErrorChoice.SHOW_DETAILS);
     errors.guard(ErrorReporterTest::fail);
 
-    assertThat(prompts.shown).last().asString().contains("IllegalStateException: boom");
+    assertThat(prompts.getShown()).last().asString().contains("IllegalStateException: boom");
   }
 
   @Test
   void shutsDownWhenConfirmed() {
-    prompts.errorChoice = UserPrompts.ErrorChoice.SHUT_DOWN;
-    prompts.shutdownConfirmed = true;
+    prompts.setErrorChoice(ErrorChoice.SHUT_DOWN);
+    prompts.setShutdownConfirmed(true);
     errors.guard(ErrorReporterTest::fail);
 
     assertThat(shutdowns).hasSize(1);
@@ -41,7 +41,7 @@ class ErrorReporterTest {
 
   @Test
   void keepsRunningWhenShutdownIsNotConfirmed() {
-    prompts.errorChoice = UserPrompts.ErrorChoice.SHUT_DOWN;
+    prompts.setErrorChoice(ErrorChoice.SHUT_DOWN);
     errors.guard(ErrorReporterTest::fail);
 
     assertThat(shutdowns).isEmpty();

@@ -21,7 +21,7 @@ abstract class RoadLikeTool extends ToolStroke {
   }
 
   @Override
-  void applyArea(ToolEffectIfc eff) {
+  void applyArea(ToolContext eff) {
     while (true) {
       if (!applyForward(eff)) {
         break;
@@ -32,26 +32,26 @@ abstract class RoadLikeTool extends ToolStroke {
     }
   }
 
-  private boolean applyBackward(ToolEffectIfc eff) {
+  private boolean applyBackward(ToolContext eff) {
     boolean anyChange = false;
 
     CityRect b = getBounds();
     for (int i = b.getHeight() - 1; i >= 0; i--) {
       for (int j = b.getWidth() - 1; j >= 0; j--) {
-        ToolEffectIfc tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
+        ToolContext tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
         anyChange = anyChange || applySingle(tte);
       }
     }
     return anyChange;
   }
 
-  private boolean applyForward(ToolEffectIfc eff) {
+  private boolean applyForward(ToolContext eff) {
     boolean anyChange = false;
 
     CityRect b = getBounds();
     for (int i = 0; i < b.getHeight(); i++) {
       for (int j = 0; j < b.getWidth(); j++) {
-        ToolEffectIfc tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
+        ToolContext tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
         anyChange = anyChange || applySingle(tte);
       }
     }
@@ -83,7 +83,7 @@ abstract class RoadLikeTool extends ToolStroke {
     }
   }
 
-  private boolean applySingle(ToolEffectIfc eff) {
+  private boolean applySingle(ToolContext eff) {
     if (!lay(eff)) {
       return false;
     }
@@ -96,16 +96,16 @@ abstract class RoadLikeTool extends ToolStroke {
    *
    * @return whether anything could be built there
    */
-  abstract boolean lay(ToolEffectIfc eff);
+  abstract boolean lay(ToolContext eff);
 
   /** Puts {@code newTile} at the origin of {@code eff} and charges for it. */
-  static boolean build(ToolEffectIfc eff, int newTile, int cost) {
+  static boolean build(ToolContext eff, int newTile, int cost) {
     eff.setTile(0, 0, newTile);
     return charge(eff, true, cost);
   }
 
   /** Charges {@code cost} if something was built. */
-  static boolean charge(ToolEffectIfc eff, boolean built, int cost) {
+  static boolean charge(ToolContext eff, boolean built, int cost) {
     if (built) {
       eff.spend(cost);
     }
@@ -113,7 +113,7 @@ abstract class RoadLikeTool extends ToolStroke {
   }
 
   /** Builds on ground that carries nothing to cross, bulldozing it first if that is allowed. */
-  boolean buildOnGround(ToolEffectIfc eff, char tile, int newTile, int cost) {
+  boolean buildOnGround(ToolContext eff, char tile, int newTile, int cost) {
     if (tile == DIRT) {
       return build(eff, newTile, cost);
     }

@@ -15,6 +15,8 @@ import static micropolisj.engine.map.TileConstants.isConductive;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.map.CityLocation;
 
 /** Distributes the power of the plants along the conducting tiles. */
@@ -32,16 +34,13 @@ final class PowerGrid {
 
   private final Micropolis city;
   private final boolean[][] powered;
-  private final List<CityLocation> pending = new ArrayList<>();
+
+  @Getter(AccessLevel.PACKAGE)
+  private final List<CityLocation> plants = new ArrayList<>();
 
   PowerGrid(Micropolis city, int width, int height) {
     this.city = city;
     this.powered = new boolean[height][width];
-  }
-
-  /** The power plants that the next {@link #distribute} starts from. */
-  List<CityLocation> plants() {
-    return pending;
   }
 
   boolean isPowered(int x, int y) {
@@ -64,8 +63,8 @@ final class PowerGrid {
 
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
-    while (left >= 0 && !pending.isEmpty()) {
-      left = follow(pending.removeLast(), left);
+    while (left >= 0 && !plants.isEmpty()) {
+      left = follow(plants.removeLast(), left);
     }
     return left >= 0;
   }
@@ -95,7 +94,7 @@ final class PowerGrid {
         }
       }
       if (connections == BRANCHING) {
-        pending.add(new CityLocation(loc.getX(), loc.getY()));
+        plants.add(new CityLocation(loc.getX(), loc.getY()));
       }
     } while (connections != 0);
     return left;

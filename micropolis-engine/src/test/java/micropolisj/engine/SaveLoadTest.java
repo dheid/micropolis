@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class SaveLoadTest {
 
-  @TempDir Path dir;
+  @TempDir private Path dir;
 
   @Test
   void savedCityLoadsIdentically() throws IOException {

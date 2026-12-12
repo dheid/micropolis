@@ -8,6 +8,7 @@
 
 package micropolisj.engine.setting;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -24,8 +25,8 @@ public enum Speed {
   SUPER_FAST(25, 5); // one sim step every 10 ms
 
   /** The animation speed, expressed as an interval in milliseconds. */
-  public final int animationDelay;
+  @Getter private final int animationDelay;
 
   /** For faster speeds, how many simulation steps should occur for every update to the screen. */
-  public final int simStepsPerUpdate;
+  @Getter private final int simStepsPerUpdate;
 }

@@ -34,7 +34,7 @@ class WireTool extends RoadLikeTool {
   }
 
   @Override
-  boolean lay(ToolEffectIfc eff) {
+  boolean lay(ToolContext eff) {
     final int wireCost = 5;
     final int underwaterWireCost = 25;
 
@@ -50,7 +50,7 @@ class WireTool extends RoadLikeTool {
   }
 
   /** Lays a cable if there is a power line next to the water for it to continue. */
-  private boolean layUnderwaterWire(ToolEffectIfc eff) {
+  private static boolean layUnderwaterWire(ToolContext eff) {
     if (feedsHorizontally(eff.getTile(1, 0)) || feedsHorizontally(eff.getTile(-1, 0))) {
       eff.setTile(0, 0, VPOWER);
       return true;

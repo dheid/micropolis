@@ -13,6 +13,8 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -20,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * which is why the screen is asked through the X11 tools instead. Windows and macOS scale Java
  * programs themselves; on Linux Java only does so if {@code GDK_SCALE} is set.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class DisplayScaling {
   private static final String SCALE_PROPERTY = "sun.java2d.uiScale";
   private static final Pattern DPI = Pattern.compile("(?m)^Xft\\.dpi:\\s*(\\d{2,4})\\b");
@@ -32,17 +35,6 @@ public final class DisplayScaling {
   private final UnaryOperator<@Nullable String> environment;
   private final Function<List<String>, Optional<String>> command;
   private final BiConsumer<String, String> setProperty;
-
-  DisplayScaling(
-      Function<String, @Nullable String> property,
-      UnaryOperator<@Nullable String> environment,
-      Function<List<String>, Optional<String>> command,
-      BiConsumer<String, String> setProperty) {
-    this.property = property;
-    this.environment = environment;
-    this.command = command;
-    this.setProperty = setProperty;
-  }
 
   /** The scaling of the running Java program. */
   public static DisplayScaling system() {

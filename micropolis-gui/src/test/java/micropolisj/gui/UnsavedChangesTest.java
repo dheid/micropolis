@@ -9,21 +9,21 @@ class UnsavedChangesTest {
 
   @Test
   void aFreshCityNeedsNoSaving() {
-    assertThat(changes.needsSaving()).isFalse();
+    assertThat(changes.isDirty()).isFalse();
   }
 
   @Test
   void anActionOfThePlayerNeedsSavingAtOnce() {
     changes.playerActed();
 
-    assertThat(changes.needsSaving()).isTrue();
+    assertThat(changes.isDirty()).isTrue();
   }
 
   @Test
   void aSimulationStepNeedsSavingAtOnce() {
     changes.simulationStepped();
 
-    assertThat(changes.needsSaving()).isTrue();
+    assertThat(changes.isDirty()).isTrue();
   }
 
   @Test
@@ -31,6 +31,6 @@ class UnsavedChangesTest {
     changes.playerActed();
     changes.saved();
 
-    assertThat(changes.needsSaving()).isFalse();
+    assertThat(changes.isDirty()).isFalse();
   }
 }

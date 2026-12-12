@@ -13,7 +13,7 @@ import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
 
 /** What a tool sees of and does to the city, relative to the tile it is applied to. */
-public interface ToolEffectIfc {
+public interface ToolContext {
   /**
    * Gets the tile at a relative location.
    *

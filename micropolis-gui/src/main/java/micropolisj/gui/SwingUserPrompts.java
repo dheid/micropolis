@@ -10,20 +10,21 @@ import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.ScrollPaneConstants;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.gui.prompt.CityChooser;
 import micropolisj.gui.prompt.ConfirmationPrompt;
+import micropolisj.gui.prompt.ErrorChoice;
+import micropolisj.gui.prompt.SaveChoice;
 import micropolisj.gui.prompt.UserPrompts;
 import micropolisj.gui.text.GuiStrings;
 
 /** Asks the player with dialogs on top of a window. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class SwingUserPrompts implements UserPrompts {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
 
   private final Component parent;
-
-  SwingUserPrompts(Component parent) {
-    this.parent = parent;
-  }
 
   @Override
   public SaveChoice askSaveChanges() {

@@ -36,7 +36,7 @@ final class NewCityDialog extends JDialog {
     NewCityPanel panel =
         new NewCityPanel(
             showCancelOption,
-            settings.options().difficulty(),
+            settings.getOptions().difficulty(),
             cities,
             choice::play,
             choice::load,

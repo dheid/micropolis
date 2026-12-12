@@ -22,8 +22,6 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class CityViewsTest {
 
-  private record Shown(CityViews views, ReleaseProbe city) {}
-
   private static CityViews viewsOf(Micropolis city) {
     MicropolisDrawingArea map = new MicropolisDrawingArea(city);
     CityViews views =
@@ -38,16 +36,16 @@ class CityViewsTest {
     return views;
   }
 
-  private static Shown showFirstCity() {
+  private static ShownViews showFirstCity() {
     Micropolis city = new Micropolis(new Random(1));
-    return new Shown(viewsOf(city), new ReleaseProbe(city));
+    return new ShownViews(viewsOf(city), new ReleaseProbe(city));
   }
 
-  private static Shown showFirstCityWithAMessage() {
+  private static ShownViews showFirstCityWithAMessage() {
     Micropolis city = new Micropolis(new Random(1));
     CityViews views = viewsOf(city);
     views.notification().showMessage(city, MicropolisMessage.MONSTER_REPORT, 10, 10);
-    return new Shown(views, new ReleaseProbe(city));
+    return new ShownViews(views, new ReleaseProbe(city));
   }
 
   private static void showAnotherCity(CityViews views) {
@@ -56,7 +54,7 @@ class CityViewsTest {
 
   @Test
   void releasesTheCityItWasStartedWith() {
-    Shown shown = showFirstCity();
+    ShownViews shown = showFirstCity();
 
     showAnotherCity(shown.views());
 
@@ -65,7 +63,7 @@ class CityViewsTest {
 
   @Test
   void releasesACityAfterAMessageAboutItWasShown() {
-    Shown shown = showFirstCityWithAMessage();
+    ShownViews shown = showFirstCityWithAMessage();
 
     showAnotherCity(shown.views());
 

@@ -22,7 +22,7 @@ class UserSettingsTest {
 
   @Test
   void emptyStoreYieldsDefaultOptions() {
-    assertThat(new UserSettings(store).options()).isEqualTo(GameOptions.defaults());
+    assertThat(new UserSettings(store).getOptions()).isEqualTo(GameOptions.defaults());
   }
 
   @Test
@@ -31,7 +31,7 @@ class UserSettingsTest {
 
     settings.setOptions(CUSTOM);
 
-    assertThat(reloaded(settings).options()).isEqualTo(CUSTOM);
+    assertThat(reloaded(settings).getOptions()).isEqualTo(CUSTOM);
   }
 
   @Test
@@ -48,7 +48,7 @@ class UserSettingsTest {
   void keepsSoundDisabledByAnEarlierVersion() {
     store.putBoolean("enable_sounds", false);
 
-    assertThat(new UserSettings(store).options().sound()).isFalse();
+    assertThat(new UserSettings(store).getOptions().sound()).isFalse();
   }
 
   @Test
@@ -84,21 +84,21 @@ class UserSettingsTest {
   void snapsStoredZoomToASupportedSize() {
     store.putInt("zoom", 1000);
 
-    assertThat(new UserSettings(store).options().zoom()).isEqualTo(32);
+    assertThat(new UserSettings(store).getOptions().zoom()).isEqualTo(32);
   }
 
   @Test
   void clampsStoredDifficulty() {
     store.putInt("difficulty", 9);
 
-    assertThat(new UserSettings(store).options().difficulty()).isEqualTo(2);
+    assertThat(new UserSettings(store).getOptions().difficulty()).isEqualTo(2);
   }
 
   @Test
   void fallsBackToDefaultForAnUnknownInterpolationMode() {
     store.put("interpolation_mode", "BOGUS");
 
-    assertThat(new UserSettings(store).options().interpolation())
+    assertThat(new UserSettings(store).getOptions().interpolation())
         .isEqualTo(InterpolationMode.BILINEAR);
   }
 

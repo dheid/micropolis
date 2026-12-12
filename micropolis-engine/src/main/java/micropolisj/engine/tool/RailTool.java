@@ -33,7 +33,7 @@ class RailTool extends RoadLikeTool {
   }
 
   @Override
-  boolean lay(ToolEffectIfc eff) {
+  boolean lay(ToolContext eff) {
     final int railCost = 20;
     final int tunnelCost = 100;
 
@@ -49,7 +49,7 @@ class RailTool extends RoadLikeTool {
   }
 
   /** Lays a tunnel if there is track next to the water for it to continue. */
-  private boolean layTunnel(ToolEffectIfc eff) {
+  private static boolean layTunnel(ToolContext eff) {
     char east = neutralizeRoad(eff.getTile(1, 0));
     char west = neutralizeRoad(eff.getTile(-1, 0));
     if (continuesFromEast(east) || continuesFromWest(west)) {

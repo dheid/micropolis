@@ -1,5 +1,6 @@
 package micropolisj.engine;
 
+import java.util.Random;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
 
@@ -17,7 +18,7 @@ public final class ReferenceCity {
 
   /** Land, water, roads, rails, power lines and zones; one zone is unpowered. */
   public static Micropolis build() {
-    Micropolis city = TestTown.flatCity(1);
+    Micropolis city = flatCity();
     for (int x = 0; x < WIDTH; x++) {
       city.setTile(x, 0, TileConstants.RIVER);
       city.setTile(x, 1, TileConstants.REDGE);
@@ -92,7 +93,9 @@ public final class ReferenceCity {
   /** Runs one simulation cycle, which is the only way to get land values. */
   public static void simulate(Micropolis city) {
     city.calculateCenterMass();
-    TestTown.tick(city, 32);
+    for (int i = 0; i < 32; i++) {
+      city.animate();
+    }
   }
 
   private static void fill(int[][] values, int columns, int rows, int step, int start) {
@@ -104,7 +107,19 @@ public final class ReferenceCity {
   }
 
   private static void zone(Micropolis city, MicropolisTool tool, int x, int y, boolean powered) {
-    TestTown.build(city, tool, x, y);
+    tool.beginStroke(city, x, y).apply();
     city.setTilePower(x, y, powered);
+  }
+
+  /** An empty, flat city (all dirt) with plenty of money and a seeded random generator. */
+  private static Micropolis flatCity() {
+    Micropolis city = new Micropolis(new Random(1));
+    for (int y = 0; y < city.getHeight(); y++) {
+      for (int x = 0; x < city.getWidth(); x++) {
+        city.setTile(x, y, TileConstants.DIRT);
+      }
+    }
+    city.setFunds(1_000_000);
+    return city;
   }
 }

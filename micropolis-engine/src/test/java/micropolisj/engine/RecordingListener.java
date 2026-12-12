@@ -1,0 +1,71 @@
+package micropolisj.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+import org.jspecify.annotations.Nullable;
+
+@SuppressWarnings("PMD.TooManyMethods") // one method per event of both listeners
+@Getter(AccessLevel.PACKAGE)
+final class RecordingListener implements MapListener, CityListener {
+  private final List<String> events = new ArrayList<>();
+
+  @Override
+  public void mapOverlayDataChanged() {
+    events.add("overlay");
+  }
+
+  @Override
+  public void spriteMoved(Sprite sprite) {
+    events.add("sprite");
+  }
+
+  @Override
+  public void tileChanged(int xpos, int ypos) {
+    events.add("tile");
+  }
+
+  @Override
+  public void wholeMapChanged() {
+    events.add("map");
+  }
+
+  @Override
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+    events.add("message");
+  }
+
+  @Override
+  public void citySound(Sound sound, CityLocation loc) {
+    events.add("sound");
+  }
+
+  @Override
+  public void optionsChanged() {
+    events.add("options");
+  }
+
+  @Override
+  public void demandChanged() {
+    events.add("demand");
+  }
+
+  @Override
+  public void evaluationChanged() {
+    events.add("evaluation");
+  }
+
+  @Override
+  public void censusChanged() {
+    events.add("census");
+  }
+
+  @Override
+  public void fundsChanged() {
+    events.add("funds");
+  }
+}

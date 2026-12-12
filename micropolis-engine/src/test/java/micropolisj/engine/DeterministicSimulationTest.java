@@ -15,10 +15,6 @@ class DeterministicSimulationTest {
 
   private static final int TICKS = 40_000;
 
-  /** Compact fingerprint of the observable city state. */
-  record Snapshot(
-      int cityTime, int totalPop, int resPop, int comPop, int indPop, int funds, int mapHash) {}
-
   private static Micropolis buildCity(long seed) {
     Micropolis city = new Micropolis(new Random(seed));
     new MapGenerator(city).generateNewCity(seed);
@@ -55,11 +51,11 @@ class DeterministicSimulationTest {
     return city;
   }
 
-  private static Snapshot run(Micropolis city, int ticks) {
+  private static SimulationSnapshot run(Micropolis city, int ticks) {
     for (int i = 0; i < ticks; i++) {
       city.animate();
     }
-    return new Snapshot(
+    return new SimulationSnapshot(
         city.getCityTime(),
         city.getTotalPop(),
         city.getResPop(),
@@ -96,6 +92,6 @@ class DeterministicSimulationTest {
   @Test
   void townSimulationMatchesGoldenMaster() {
     assertThat(run(buildTown(7), TICKS))
-        .isEqualTo(new Snapshot(1250, 8, 0, 0, 0, 995_748, 681_170_260));
+        .isEqualTo(new SimulationSnapshot(1250, 8, 0, 0, 0, 995_748, 681_170_260));
   }
 }

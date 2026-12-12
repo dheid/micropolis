@@ -20,8 +20,8 @@ class SpritesTest {
   @Test
   void spriteKindsHaveFrames() {
     for (SpriteKind kind : SpriteKind.values()) {
-      assertThat(kind.numFrames).isPositive();
-      assertThat(kind.objectId).isPositive();
+      assertThat(kind.getNumFrames()).isPositive();
+      assertThat(kind.getObjectId()).isPositive();
     }
   }
 

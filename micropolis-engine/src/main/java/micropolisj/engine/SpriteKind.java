@@ -14,6 +14,7 @@ import static micropolisj.engine.event.MicropolisMessage.SHIPWRECK_REPORT;
 import static micropolisj.engine.event.MicropolisMessage.TRAIN_CRASH_REPORT;
 
 import java.util.Optional;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.event.MicropolisMessage;
 import org.jspecify.annotations.Nullable;
@@ -30,8 +31,8 @@ public enum SpriteKind {
   EXP(7, 6, null),
   BUS(8, 4, TRAIN_CRASH_REPORT);
 
-  public final int objectId;
-  public final int numFrames;
+  @Getter private final int objectId;
+  @Getter private final int numFrames;
   private final @Nullable MicropolisMessage crashMessage;
 
   /** What the player is told when a sprite of this kind crashes, if anything. */

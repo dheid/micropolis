@@ -83,7 +83,9 @@ Good to know:
   CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
 - Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html` (both modules together).
   Each module also has its own gate and report in `<module>/target/site/jacoco/`.
-- The project has two modules: `micropolis-engine` (the simulation, no UI) and `micropolis-gui` (the Swing front
+- Test tools shared by both modules live in `micropolis-testing`. The code rules the build enforces are listed in
+  [AGENTS.md](AGENTS.md), section 5.3a.
+- The game has two modules: `micropolis-engine` (the simulation, no UI) and `micropolis-gui` (the Swing front
   end). The runnable JAR with both is written to `target/` in the repository root.
 
 ## 3. Work on it

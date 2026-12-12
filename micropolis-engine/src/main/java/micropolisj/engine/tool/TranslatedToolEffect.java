@@ -13,8 +13,8 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.engine.event.Sound;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-class TranslatedToolEffect implements ToolEffectIfc {
-  private final ToolEffectIfc base;
+class TranslatedToolEffect implements ToolContext {
+  private final ToolContext base;
   private final int dx;
   private final int dy;
 

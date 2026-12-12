@@ -11,13 +11,8 @@ import static micropolisj.gui.text.GuiStrings.STRINGS;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
-import java.util.Objects;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -26,6 +21,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.Browser;
 import micropolisj.gui.platform.BuildInfo;
@@ -42,7 +39,10 @@ final class AboutPanel extends JPanel {
   private final String report;
   private final Browser browser;
   private final Consumer<String> clipboard;
+
+  @Getter(AccessLevel.PACKAGE)
   private final JButton closeButton;
+
   private final JLabel copied = new JLabel(" ");
   private final JTextArea address = text("");
 
@@ -66,11 +66,6 @@ final class AboutPanel extends JPanel {
     add(header(build, runtime), BorderLayout.PAGE_START);
     add(tabs(), BorderLayout.CENTER);
     add(footer, BorderLayout.PAGE_END);
-  }
-
-  /** The dialog's default button. */
-  JButton getCloseButton() {
-    return closeButton;
   }
 
   private JComponent header(BuildInfo build, RuntimeInfo runtime) {
@@ -108,7 +103,7 @@ final class AboutPanel extends JPanel {
     addTab(
         tabs,
         "about.tab.licenses",
-        text(STRINGS.getString("about.license_notice") + "\n\n" + license()));
+        text(STRINGS.getString("about.license_notice") + "\n\n" + LicenseText.read()));
     return tabs;
   }
 
@@ -171,15 +166,6 @@ final class AboutPanel extends JPanel {
 
   private static String shown(String value) {
     return BuildInfo.UNKNOWN.equals(value) ? STRINGS.getString("about.unknown") : value;
-  }
-
-  private static String license() {
-    try (InputStream in =
-        Objects.requireNonNull(AboutPanel.class.getResourceAsStream("/LICENSE"), "/LICENSE")) {
-      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the license text", e);
-    }
   }
 
   private static String format(String key, Object... arguments) {

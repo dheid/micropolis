@@ -8,19 +8,23 @@ import java.util.List;
 import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.text.JTextComponent;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import micropolisj.gui.platform.BuildInfo;
 import micropolisj.gui.platform.RuntimeInfo;
 import micropolisj.gui.text.GuiStrings;
 
 /** An About panel with a browser and a clipboard that only remember what they were given. */
+@Getter(AccessLevel.PACKAGE)
 final class AboutPanelFixture {
 
-  final List<URI> opened = new ArrayList<>();
-  final List<String> copied = new ArrayList<>();
-  boolean browserWorks = true;
-  boolean closed;
+  private final List<URI> opened = new ArrayList<>();
+  private final List<String> copied = new ArrayList<>();
+  @Setter private boolean browserWorks = true;
+  private boolean closed;
 
-  final AboutPanel panel =
+  private final AboutPanel panel =
       new AboutPanel(
           new BuildInfo("2.2.0", "69b9309"),
           new RuntimeInfo("25.0.1", "Vendor", "Linux 6.1 (amd64)"),

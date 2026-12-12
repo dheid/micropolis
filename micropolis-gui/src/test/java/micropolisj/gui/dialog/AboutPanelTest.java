@@ -24,7 +24,7 @@ class AboutPanelTest {
   void copyPutsVersionBuildJavaAndSystemOnTheClipboard() {
     about.click("about.copy");
 
-    assertThat(about.copied)
+    assertThat(about.getCopied())
         .containsExactly(
             "MicropolisJ 2.2.0 (build 69b9309)\nJava 25.0.1, Vendor\nLinux 6.1 (amd64)");
   }
@@ -46,7 +46,7 @@ class AboutPanelTest {
   void closeButtonCloses() {
     about.click("about.close");
 
-    assertThat(about.closed).isTrue();
+    assertThat(about.isClosed()).isTrue();
   }
 
   @Test
@@ -58,7 +58,7 @@ class AboutPanelTest {
 
   @Test
   void fitsOnTheSmallestSupportedScreen() {
-    Dimension size = about.panel.getPreferredSize();
+    Dimension size = about.getPanel().getPreferredSize();
 
     assertThat(size.width <= 1280 && size.height <= 700).isTrue();
   }

@@ -569,7 +569,7 @@ public final class Micropolis {
     nuclearCount = 0;
     seaportCount = 0;
     airportCount = 0;
-    powerGrid.plants().clear();
+    powerGrid.getPlants().clear();
 
     for (int y = 0; y < fireStMap.length; y++) {
       for (int x = 0; x < fireStMap[y].length; x++) {
@@ -1074,12 +1074,12 @@ public final class Micropolis {
     Map<String, TileBehavior> bb;
     bb = new HashMap<>();
 
-    bb.put("FIRE", new TerrainBehavior(this, TerrainBehavior.B.FIRE));
-    bb.put("FLOOD", new TerrainBehavior(this, TerrainBehavior.B.FLOOD));
-    bb.put("RADIOACTIVE", new TerrainBehavior(this, TerrainBehavior.B.RADIOACTIVE));
-    bb.put("ROAD", new TerrainBehavior(this, TerrainBehavior.B.ROAD));
-    bb.put("RAIL", new TerrainBehavior(this, TerrainBehavior.B.RAIL));
-    bb.put("EXPLOSION", new TerrainBehavior(this, TerrainBehavior.B.EXPLOSION));
+    bb.put("FIRE", new TerrainBehavior(this, TerrainKind.FIRE));
+    bb.put("FLOOD", new TerrainBehavior(this, TerrainKind.FLOOD));
+    bb.put("RADIOACTIVE", new TerrainBehavior(this, TerrainKind.RADIOACTIVE));
+    bb.put("ROAD", new TerrainBehavior(this, TerrainKind.ROAD));
+    bb.put("RAIL", new TerrainBehavior(this, TerrainKind.RAIL));
+    bb.put("EXPLOSION", new TerrainBehavior(this, TerrainKind.EXPLOSION));
     bb.put("RESIDENTIAL", new MapScanner(this, Behavior.RESIDENTIAL));
     bb.put("HOSPITAL_CHURCH", new MapScanner(this, Behavior.HOSPITAL_CHURCH));
     bb.put("COMMERCIAL", new MapScanner(this, Behavior.COMMERCIAL));
@@ -1486,16 +1486,16 @@ public final class Micropolis {
     coalCount = 0;
     nuclearCount = 0;
 
-    powerGrid.plants().clear();
+    powerGrid.getPlants().clear();
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         int tile = getTile(x, y);
         if (tile == NUCLEAR) {
           nuclearCount++;
-          powerGrid.plants().add(new CityLocation(x, y));
+          powerGrid.getPlants().add(new CityLocation(x, y));
         } else if (tile == POWERPLANT) {
           coalCount++;
-          powerGrid.plants().add(new CityLocation(x, y));
+          powerGrid.getPlants().add(new CityLocation(x, y));
         }
       }
     }
@@ -1855,6 +1855,6 @@ public final class Micropolis {
   }
 
   List<CityLocation> getPowerPlants() {
-    return powerGrid.plants();
+    return powerGrid.getPlants();
   }
 }

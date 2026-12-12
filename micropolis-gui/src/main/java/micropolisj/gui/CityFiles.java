@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 /** Saving and loading of the current city, including the question about unsaved changes. */
 final class CityFiles {
 
-  private final Game game;
+  private final CityHost game;
   private final UserPrompts prompts;
   private final SimulationLoop simulation;
   private final UnsavedChanges changes;
@@ -27,17 +27,8 @@ final class CityFiles {
   private @Nullable File currentFile;
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
 
-  /** The part of the game that shows the city being played. */
-  interface Game {
-    Micropolis city();
-
-    void play(Micropolis city);
-
-    void captionChanged(String caption);
-  }
-
   CityFiles(
-      Game game,
+      CityHost game,
       UserPrompts prompts,
       SimulationLoop simulation,
       UnsavedChanges changes,
@@ -74,7 +65,7 @@ final class CityFiles {
    * @return whether the city may be discarded now
    */
   boolean mayDiscard() {
-    if (!changes.needsSaving()) {
+    if (!changes.isDirty()) {
       return true;
     }
     AtomicBoolean discard = new AtomicBoolean();

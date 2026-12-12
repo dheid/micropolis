@@ -28,7 +28,7 @@ class ZoneTool extends ToolStroke {
   }
 
   @Override
-  void apply1(ToolEffectIfc eff) {
+  void apply1(ToolContext eff) {
     assert isZoneCenter(base);
 
     BuildingInfo bi = Tiles.require(base).getBuildingInfo();
@@ -48,7 +48,7 @@ class ZoneTool extends ToolStroke {
   }
 
   /** The price including clearing the site, empty if something there cannot be cleared. */
-  private OptionalInt constructionCost(ToolEffectIfc eff, BuildingInfo bi) {
+  private OptionalInt constructionCost(ToolContext eff, BuildingInfo bi) {
     int cost = getTool().getCost();
     for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
@@ -64,7 +64,7 @@ class ZoneTool extends ToolStroke {
     return OptionalInt.of(cost);
   }
 
-  private static void place(ToolEffectIfc eff, BuildingInfo bi) {
+  private static void place(ToolContext eff, BuildingInfo bi) {
     int i = 0;
     for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {

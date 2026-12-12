@@ -24,18 +24,22 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                                 Value                                                                                                  |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                    |
-| Build              | Maven via wrapper `./mvnw` (`pom.xml`), modules `micropolis-engine` and `micropolis-gui` (both JPMS modules); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7             |
-| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, coverage via JaCoCo                                                                                                                                               |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                   |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)                |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                                               |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                      |
+|        Item        |                                                                                                                        Value                                                                                                                        |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                                                                 |
+| Build              | Maven via wrapper `./mvnw` (`pom.xml`), modules `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7                                                          |
+| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, coverage via JaCoCo                                                                                                                                                                                            |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                                                                |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (see CONTRIBUTING.md)                                                             |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                                                                            |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                                                                   |
 
 ### Architecture
+
+`micropolis-testing` holds the test tools both modules use (`micropolisj.testing`: `ProductionClasses`, `GamePackages`,
+`ReleaseProbe`). It is a test-scoped dependency and depends on neither module, because that would be a Maven cycle;
+fixtures that need the city stay in the test sources of the module that uses them.
 
 ```
 micropolisj
@@ -265,6 +269,24 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Resources: always `try-with-resources` for streams, readers, audio lines.
 - Comments explain **why**, not what. Public types and non-trivial public methods get Javadoc.
   Simulation formulas taken over from the original get a comment naming their purpose.
+
+### 5.3a Code rules the build enforces
+
+A violation breaks `./mvnw -B verify`, so that reviews do not have to catch it. The PMD rules are XPath rules at the
+end of `pmd-ruleset.xml`; they cover production and test code. Check a new or changed rule against a deliberate
+violation.
+
+|                                              Rule                                              |                                  Checked by                                  |
+|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| One class, interface, enum, record or annotation per file, no member or local types            | PMD `OneTypePerFile`                                                         |
+| Interfaces do not end with `Interface` or `Ifc`, abstract classes do not start with `Abstract` | PMD `NoInterfaceSuffix`, `NoAbstractPrefix`                                  |
+| Instance fields are private                                                                    | PMD `PrivateInstanceFields`                                                  |
+| Methods that only read or assign a field are named `get`/`is`/`has`/`can`/`should` or `set`    | PMD `AccessorNaming`                                                         |
+| Lombok for plain getters, setters, field-assigning constructors, `equals` and `hashCode`       | PMD `UseLombokAccessor`, `UseLombokConstructor`, `UseLombokEquality`         |
+| Methods that do not use their instance are static                                              | Error Prone `MethodCanBeStatic` (private), PMD `NonPrivateMethodCanBeStatic` |
+| Assertions with AssertJ only                                                                   | PMD `UseAssertJ`                                                             |
+
+`NonPrivateMethodCanBeStatic` cannot see subclasses: suppress it with a reason on a method that subclasses override.
 
 ### 5.4 Tests
 

@@ -37,14 +37,12 @@ import org.jspecify.annotations.Nullable;
 public final class TileImages {
 
   private static final int STD_SIZE = 16;
-  private static final Map<CacheKey, TileImages> SAVED_INSTANCES = new HashMap<>();
+  private static final Map<TileCacheKey, TileImages> SAVED_INSTANCES = new HashMap<>();
   @Getter private final int tileWidth;
   @Getter private final int tileHeight;
   private final InterpolationMode interpolationMode;
   private final BufferedImage[] images;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
-
-  private record CacheKey(int size, InterpolationMode interpolationMode) {}
 
   private TileImages(int size, InterpolationMode interpolationMode) {
     tileWidth = size;
@@ -64,7 +62,7 @@ public final class TileImages {
    */
   public static TileImages getInstance(int size, InterpolationMode interpolationMode) {
     Objects.requireNonNull(interpolationMode, "interpolationMode");
-    CacheKey key = new CacheKey(size, interpolationMode);
+    TileCacheKey key = new TileCacheKey(size, interpolationMode);
     return SAVED_INSTANCES.computeIfAbsent(
         key, k -> new TileImages(k.size(), k.interpolationMode()));
   }
@@ -162,7 +160,7 @@ public final class TileImages {
     spriteImages = new EnumMap<>(SpriteKind.class);
     for (SpriteKind kind : SpriteKind.values()) {
       Map<Integer, Image> imgs = new HashMap<>();
-      for (int i = 0; i < kind.numFrames; i++) {
+      for (int i = 0; i < kind.getNumFrames(); i++) {
         Image img = loadSpriteImage(kind, i);
         if (img != null) {
           imgs.put(i, img);
@@ -173,7 +171,7 @@ public final class TileImages {
   }
 
   private @Nullable Image loadSpriteImage(SpriteKind kind, int frameNo) {
-    String resourceName = "/obj" + kind.objectId + "-" + frameNo;
+    String resourceName = "/obj" + kind.getObjectId() + "-" + frameNo;
 
     // first, try to load specific size image
     URL iconUrl =

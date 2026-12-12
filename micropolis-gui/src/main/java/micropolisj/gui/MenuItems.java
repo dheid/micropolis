@@ -2,16 +2,15 @@ package micropolisj.gui;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.text.GuiStrings;
 
 /** Creates localized menu entries whose actions report their failures. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MenuItems {
   private final ErrorReporter errors;
-
-  MenuItems(ErrorReporter errors) {
-    this.errors = errors;
-  }
 
   static JMenu menu(String key) {
     JMenu menu = new JMenu(GuiStrings.STRINGS.getString(key));

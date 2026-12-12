@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 // one method per behavior, and the fake records what it is told
 @SuppressWarnings({"PMD.TooManyMethods", "PMD.AvoidFieldNameMatchingMethodName"})
-class ToolControllerTest implements ToolController.Effects {
+class ToolControllerTest implements ToolFeedback {
   private static final String LATER = "later";
   private static final String QUERIED = "query";
 
@@ -84,7 +84,7 @@ class ToolControllerTest implements ToolController.Effects {
   @Test
   void buildingPlaysASound() {
     flatLand();
-    tools.select(MicropolisTool.ROADS);
+    tools.setTool(MicropolisTool.ROADS);
     click(MouseEvent.BUTTON1);
 
     assertThat(events).containsExactly("BUILD", "built");
@@ -94,7 +94,7 @@ class ToolControllerTest implements ToolController.Effects {
   void missingFundsAreExplained() {
     flatLand();
     city.setFunds(0);
-    tools.select(MicropolisTool.ROADS);
+    tools.setTool(MicropolisTool.ROADS);
     click(MouseEvent.BUTTON1);
 
     assertThat(events).containsExactly("INSUFFICIENT_FUNDS", "SORRY");
@@ -103,7 +103,7 @@ class ToolControllerTest implements ToolController.Effects {
   @Test
   void aCancelledStrokeBuildsNothing() {
     flatLand();
-    tools.select(MicropolisTool.ROADS);
+    tools.setTool(MicropolisTool.ROADS);
     tools.press(mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 10));
     tools.cancelStroke();
     tools.release(mouse(MouseEvent.MOUSE_RELEASED, MouseEvent.BUTTON1, 10));
@@ -118,7 +118,7 @@ class ToolControllerTest implements ToolController.Effects {
 
   @Test
   void postponesWorkUntilTheStrokeIsFinished() {
-    tools.select(MicropolisTool.ROADS);
+    tools.setTool(MicropolisTool.ROADS);
     tools.press(mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 10));
     tools.whenIdle(() -> events.add(LATER));
 
@@ -127,7 +127,7 @@ class ToolControllerTest implements ToolController.Effects {
 
   @Test
   void runsPostponedWorkAfterTheStroke() {
-    tools.select(MicropolisTool.ROADS);
+    tools.setTool(MicropolisTool.ROADS);
     tools.press(mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 10));
     tools.whenIdle(() -> events.add(LATER));
     tools.release(mouse(MouseEvent.MOUSE_RELEASED, MouseEvent.BUTTON1, 10));
@@ -137,7 +137,7 @@ class ToolControllerTest implements ToolController.Effects {
 
   @Test
   void draggingTheQueryToolQueriesEveryNewTile() {
-    tools.select(MicropolisTool.QUERY);
+    tools.setTool(MicropolisTool.QUERY);
     tools.press(mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 10));
     tools.drag(mouse(MouseEvent.MOUSE_DRAGGED, MouseEvent.BUTTON1, 11));
 
@@ -147,7 +147,7 @@ class ToolControllerTest implements ToolController.Effects {
   private void bulldozePowerPlant() {
     flatLand();
     MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
-    tools.select(MicropolisTool.BULLDOZER);
+    tools.setTool(MicropolisTool.BULLDOZER);
     click(MouseEvent.BUTTON1);
   }
 

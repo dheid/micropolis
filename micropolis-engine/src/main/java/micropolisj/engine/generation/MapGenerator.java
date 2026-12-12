@@ -78,7 +78,7 @@ public final class MapGenerator {
   };
   private final Micropolis engine;
   private final char[][] map;
-  private final CreateIsland createIsland = CreateIsland.SELDOM;
+  private final IslandCreation createIsland = IslandCreation.SELDOM;
   private final Random random = new Random(INITIAL_SEED);
   private int xStart;
   private int yStart;
@@ -119,7 +119,7 @@ public final class MapGenerator {
   private void generateMap(long r) {
     random.setSeed(r); // same sequence as new Random(r)
 
-    if (createIsland == CreateIsland.SELDOM) {
+    if (createIsland == IslandCreation.SELDOM) {
       if (random.nextInt(100) < 10) // chance that island is generated
       {
         makeIsland();
@@ -127,7 +127,7 @@ public final class MapGenerator {
       }
     }
 
-    if (createIsland == CreateIsland.ALWAYS) {
+    if (createIsland == IslandCreation.ALWAYS) {
       makeNakedIsland();
     } else {
       clearMap();
@@ -426,11 +426,5 @@ public final class MapGenerator {
         }
       }
     }
-  }
-
-  /** Three settings on whether to generate a new map as an island. */
-  enum CreateIsland {
-    ALWAYS,
-    SELDOM // seldom == 10% of the time
   }
 }

@@ -37,8 +37,6 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
@@ -388,13 +386,13 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     }
   }
 
-  private Rectangle getViewRect(ConnectedView cv) {
-    Rectangle rawRect = cv.scrollPane.getViewport().getViewRect();
+  private static Rectangle getViewRect(ConnectedView cv) {
+    Rectangle rawRect = cv.getScrollPane().getViewport().getViewRect();
     return new Rectangle(
-        rawRect.x * 3 / cv.view.getTileWidth(),
-        rawRect.y * 3 / cv.view.getTileWidth(),
-        rawRect.width * 3 / cv.view.getTileWidth(),
-        rawRect.height * 3 / cv.view.getTileWidth());
+        rawRect.x * 3 / cv.getView().getTileWidth(),
+        rawRect.y * 3 / cv.getView().getTileWidth(),
+        rawRect.width * 3 / cv.getView().getTileWidth(),
+        rawRect.height * 3 / cv.getView().getTileWidth());
   }
 
   private void dragViewTo(Point p) {
@@ -403,17 +401,17 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     }
 
     ConnectedView cv = views.get(0);
-    Dimension d = cv.scrollPane.getViewport().getExtentSize();
-    Dimension mapSize = cv.scrollPane.getViewport().getViewSize();
+    Dimension d = cv.getScrollPane().getViewport().getExtentSize();
+    Dimension mapSize = cv.getScrollPane().getViewport().getViewSize();
 
     Point np =
         new Point(
-            p.x * cv.view.getTileWidth() / 3 - d.width / 2,
-            p.y * cv.view.getTileWidth() / 3 - d.height / 2);
+            p.x * cv.getView().getTileWidth() / 3 - d.width / 2,
+            p.y * cv.getView().getTileWidth() / 3 - d.height / 2);
     np.x = Math.max(0, Math.min(np.x, mapSize.width - d.width));
     np.y = Math.max(0, Math.min(np.y, mapSize.height - d.height));
 
-    cv.scrollPane.getViewport().setViewPosition(np);
+    cv.getScrollPane().getViewport().setViewPosition(np);
   }
 
   @Override
@@ -471,24 +469,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   public void connectView(MicropolisDrawingArea view, JScrollPane scrollPane) {
-    ConnectedView cv = new ConnectedView(view, scrollPane);
+    ConnectedView cv = new ConnectedView(view, scrollPane, this::repaint);
     views.add(cv);
     repaint();
-  }
-
-  private class ConnectedView implements ChangeListener {
-    private final MicropolisDrawingArea view;
-    private final JScrollPane scrollPane;
-
-    private ConnectedView(MicropolisDrawingArea view, JScrollPane scrollPane) {
-      this.view = view;
-      this.scrollPane = scrollPane;
-      scrollPane.getViewport().addChangeListener(this);
-    }
-
-    @Override
-    public void stateChanged(ChangeEvent e) {
-      repaint();
-    }
   }
 }

@@ -36,12 +36,6 @@ public final class CityFileCodec {
   private static final int SYNTHESIZED_BITS =
       ZONE_BIT | ANIMATION_BIT | BULLDOZABLE_BIT | BURNABLE_BIT | CONDUCTIVE_BIT;
 
-  /** Whether the tile at a location may be bulldozed, which depends on its surroundings. */
-  @FunctionalInterface
-  public interface Dozeable {
-    boolean test(int x, int y);
-  }
-
   private CityFileCodec() {}
 
   public static void readHistory(History history, DataInput in) throws IOException {
