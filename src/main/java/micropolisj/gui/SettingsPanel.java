@@ -38,6 +38,7 @@ final class SettingsPanel extends JPanel {
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");
   private final JCheckBox smooth = button(new JCheckBox(), "settings.smooth_scaling");
   private final JCheckBox reducedMotion = button(new JCheckBox(), "settings.reduce_motion");
+  private final JCheckBox autosave = button(new JCheckBox(), "settings.autosave");
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
@@ -77,6 +78,7 @@ final class SettingsPanel extends JPanel {
     addRow(sound);
     addRow(smooth);
     addRow(reducedMotion);
+    addRow(autosave);
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
@@ -140,6 +142,7 @@ final class SettingsPanel extends JPanel {
     sound.setSelected(options.sound());
     smooth.setSelected(options.interpolation() == InterpolationMode.BILINEAR);
     reducedMotion.setSelected(options.reducedMotion());
+    autosave.setSelected(options.autosave());
     levels.get(options.difficulty() - GameLevel.MIN_LEVEL).setSelected(true);
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
@@ -160,7 +163,8 @@ final class SettingsPanel extends JPanel {
         (Integer) zoom.getSelectedItem(),
         smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR,
         reducedMotion.isSelected(),
-        (Integer) uiScale.getSelectedItem());
+        (Integer) uiScale.getSelectedItem(),
+        autosave.isSelected());
   }
 
   private static final class UiScaleRenderer extends DefaultListCellRenderer {

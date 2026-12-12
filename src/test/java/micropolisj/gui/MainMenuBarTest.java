@@ -2,11 +2,17 @@ package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class MainMenuBarTest implements MainMenuBar.Windows {
@@ -21,6 +27,7 @@ class MainMenuBarTest implements MainMenuBar.Windows {
           game.actions,
           game.preferences,
           game.files,
+          game.restore,
           game.recent,
           game.zoom,
           this,
@@ -89,6 +96,31 @@ class MainMenuBarTest implements MainMenuBar.Windows {
     item(GAME, "menu.game.new").doClick();
 
     assertThat(opened).isEmpty();
+  }
+
+  private JMenuItem openGameMenuItem(String key) {
+    JMenuItem item = item(GAME, key);
+    JMenu menu = (JMenu) ((JPopupMenu) item.getParent()).getInvoker();
+    MenuEvent selection = new MenuEvent(menu);
+    for (MenuListener listener : menu.getMenuListeners()) {
+      listener.menuSelected(selection);
+    }
+    return item;
+  }
+
+  @Test
+  void disablesRestoringWithoutAnAutosave(@TempDir Path dir) {
+    game.autosaveDirectory = dir;
+
+    assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isFalse();
+  }
+
+  @Test
+  void offersRestoringAnAutosave(@TempDir Path dir) throws IOException {
+    game.autosaveDirectory = dir;
+    new AutosaveFolder(dir).write(game.city.toBytes());
+
+    assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
   }
 
   @Test

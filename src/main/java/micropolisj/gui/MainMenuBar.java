@@ -12,6 +12,8 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JRadioButtonMenuItem;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.GameLevel;
 import micropolisj.engine.Micropolis;
@@ -57,6 +59,7 @@ final class MainMenuBar extends JMenuBar {
       GameActions game,
       SettingsActions preferences,
       CityFiles files,
+      AutosaveRestore autosaves,
       RecentCities recent,
       ZoomController zoom,
       Windows windows,
@@ -66,7 +69,7 @@ final class MainMenuBar extends JMenuBar {
     this.files = files;
     this.recent = recent;
     this.items = new MenuItems(errors);
-    addGameMenu(windows);
+    addGameMenu(windows, autosaves);
     addOptionsMenu(zoom, windows);
     addDisastersMenu();
     addSpeedMenu();
@@ -110,7 +113,7 @@ final class MainMenuBar extends JMenuBar {
     recentCities.add(item);
   }
 
-  private void addGameMenu(Windows windows) {
+  private void addGameMenu(Windows windows, AutosaveRestore autosaves) {
     JMenu menu = MenuItems.menu("menu.game");
     items.add(
         menu,
@@ -123,6 +126,24 @@ final class MainMenuBar extends JMenuBar {
     items.add(menu, "menu.game.load", files::load);
     items.add(menu, "menu.game.save", files::save);
     items.add(menu, "menu.game.save_as", files::saveAs);
+    JMenuItem restore = items.add(menu, "menu.game.restore_autosave", autosaves::choose);
+    menu.addMenuListener(
+        new MenuListener() {
+          @Override
+          public void menuSelected(MenuEvent e) {
+            restore.setEnabled(autosaves.isPossible());
+          }
+
+          @Override
+          public void menuDeselected(MenuEvent e) {
+            // nothing to undo
+          }
+
+          @Override
+          public void menuCanceled(MenuEvent e) {
+            // nothing to undo
+          }
+        });
     menu.addSeparator();
     MenuKeys.apply(recentCities, "menu.game.recent_cities");
     menu.add(recentCities);

@@ -214,4 +214,36 @@ class CityFilesTest {
 
     assertThat(file(OTHER)).content().isNotEqualTo(OTHER_CONTENT);
   }
+
+  private File autosaved() {
+    File saved = savedCity();
+    game.prompts.autosaveToOpen = Optional.of(saved);
+    return saved;
+  }
+
+  @Test
+  void restoresAnAutosaveAsAnUnnamedCity() {
+    autosaved();
+    game.restore.choose();
+
+    assertThat(game.shownCaption)
+        .isEqualTo(MainWindow.STRINGS.getString("main.caption_unnamed_city"));
+  }
+
+  @Test
+  void asksToSaveARestoredCityBeforeDiscardingIt() {
+    autosaved();
+    game.restore.choose();
+
+    assertThat(game.files.mayDiscard()).isFalse();
+  }
+
+  @Test
+  void doesNotListAnAutosaveAsRecentCity() {
+    autosaved();
+    game.recent.clear();
+    game.restore.choose();
+
+    assertThat(game.settings.getRecentCities()).isEmpty();
+  }
 }

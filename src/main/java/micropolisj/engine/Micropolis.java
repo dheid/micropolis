@@ -32,15 +32,16 @@ import static micropolisj.engine.TileConstants.isConstructed;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
-import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -1568,11 +1569,26 @@ public final class Micropolis {
     fireFundsChanged();
   }
 
+  /** Saves the city; a failure leaves an existing file as it was. */
   public void save(File filename) throws IOException {
-    try (DataOutputStream out =
-        new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(filename.toPath())))) {
-      save(out);
+    AtomicFile.write(filename.toPath(), this::save);
+  }
+
+  /** The city as it is written to a file. */
+  public byte[] toBytes() {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try {
+      save(bytes);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot write the city to memory", e);
     }
+    return bytes.toByteArray();
+  }
+
+  private void save(OutputStream out) throws IOException {
+    DataOutputStream data = new DataOutputStream(out);
+    save((DataOutput) data);
+    data.flush();
   }
 
   private void save(DataOutput out) throws IOException {

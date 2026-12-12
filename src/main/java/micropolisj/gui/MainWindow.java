@@ -24,11 +24,14 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.Box;
@@ -75,6 +78,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MainMenuBar menuBar;
   private final WindowPlacement placement;
   private final CityViews views;
+  private final Autosave autosave;
   private Micropolis engine;
 
   /**
@@ -99,7 +103,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         new CityViews(
             drawingArea, miniMap, evaluationPane, demandInd, graphsPane, notificationPane);
 
-    UnsavedChanges changes = new UnsavedChanges(InstantSource.system());
+    UnsavedChanges changes = new UnsavedChanges();
+    autosave =
+        new Autosave(
+            () -> new AutosaveFolder(autosaveDirectory()),
+            InstantSource.system(),
+            backgroundWriter(),
+            () -> engine,
+            () -> settings.options().autosave());
     ErrorReporter errors = new ErrorReporter(prompts, () -> System.exit(1));
     simulation =
         new SimulationLoop(
@@ -114,9 +125,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     preferences =
         new SettingsActions(() -> engine, settings, drawingArea, zoom, this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
-    files = new CityFiles(new ShownCity(), prompts, simulation, changes, recent, cities);
+    files = new CityFiles(new ShownCity(), prompts, simulation, changes, recent, autosave, cities);
+    AutosaveRestore restore =
+        new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     menuBar =
-        new MainMenuBar(actions, preferences, files, recent, zoom, new OpenedWindows(), errors);
+        new MainMenuBar(
+            actions, preferences, files, restore, recent, zoom, new OpenedWindows(), errors);
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
@@ -142,6 +156,16 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     reloadOptions();
     simulation.start();
     files.markSaved();
+  }
+
+  // a daemon, so that it never keeps the game running; an interrupted write damages nothing
+  @SuppressWarnings("PMD.DoNotUseThreads") // file access must stay off the event dispatch thread
+  private static Executor backgroundWriter() {
+    return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
+  }
+
+  private static Path autosaveDirectory() {
+    return Path.of(System.getProperty("user.home"), ".micropolis", "autosave");
   }
 
   private void buildLayout() {
@@ -391,6 +415,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     public void stepped() {
       status.showCensus(engine);
       changes.simulationStepped();
+      autosave.cityChanged();
     }
 
     @Override
@@ -414,6 +439,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     @Override
     public void built() {
       changes.playerActed();
+      autosave.cityChanged();
     }
 
     @Override

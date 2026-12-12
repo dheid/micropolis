@@ -16,7 +16,8 @@ record GameOptions(
     int zoom,
     @With(AccessLevel.PACKAGE) InterpolationMode interpolation,
     boolean reducedMotion,
-    int uiScale) {
+    int uiScale,
+    boolean autosave) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -36,11 +37,12 @@ record GameOptions(
         DEFAULT_ZOOM,
         InterpolationMode.BILINEAR,
         false,
-        UiScale.AUTOMATIC);
+        UiScale.AUTOMATIC,
+        true);
   }
 
   GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
     return new GameOptions(
-        sound, newDifficulty, language, newZoom, interpolation, reducedMotion, uiScale);
+        sound, newDifficulty, language, newZoom, interpolation, reducedMotion, uiScale, autosave);
   }
 }

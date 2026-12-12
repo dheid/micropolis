@@ -686,7 +686,7 @@ they land, and add new ideas with a short rationale.
 
 **Reliability and comfort**
 
-- [ ] Atomic saving and periodic autosave with rotation (e.g. last 3 autosaves).
+- [x] Atomic saving (`AtomicFile`) and periodic autosave with rotation (`Autosave`, last 3 autosaves).
 - [ ] Robust, validated loader with friendly error messages for corrupt/foreign files.
 - [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
 - [ ] "Unsaved changes" detection on every exit path.
@@ -816,8 +816,6 @@ once they turn into a general rule; delete them once fixed.
   – expect formatter changes after `./mvnw package`; keep them out of unrelated commits.
 - 2026-12-12 – `jazzer-junit` asks for `junit-platform-launcher` 1.9, which breaks test discovery with Jupiter 6 – keep
   the launcher pinned to `junit.jupiter.version` in `pom.xml`.
-- 2026-12-11 – `engine.Micropolis.save(File)` writes directly to the target file – replace with atomic saving
-  (section 6.2).
 - 2026-12-11 – OpenSSF Scorecard was 6.1/10 (Token-Permissions 0, Code-Review 0, Signed-Releases 0,
   Fuzzing 0, CII 0, Pinned-Dependencies 6, Branch-Protection 4) – plan in the milestone "OpenSSF Scorecard 10/10"; rules in section 8.1.
 - 2026-12-11 – A bulk "optimize workflows" commit reverted `release.yml` to the old trigger and silently

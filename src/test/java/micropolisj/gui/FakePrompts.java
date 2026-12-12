@@ -1,6 +1,7 @@
 package micropolisj.gui;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ class FakePrompts implements UserPrompts {
   ErrorChoice errorChoice = ErrorChoice.CLOSE;
   Optional<File> fileToSave = Optional.empty();
   Optional<File> fileToOpen = Optional.empty();
+  Optional<File> autosaveToOpen = Optional.empty();
   boolean shutdownConfirmed;
   boolean replaceConfirmed;
   final List<String> shown = new ArrayList<>();
@@ -30,6 +32,11 @@ class FakePrompts implements UserPrompts {
   @Override
   public Optional<File> chooseCityToOpen() {
     return fileToOpen;
+  }
+
+  @Override
+  public Optional<File> chooseAutosaveToOpen(Path directory) {
+    return autosaveToOpen;
   }
 
   @Override
