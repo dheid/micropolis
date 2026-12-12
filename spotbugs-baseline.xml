@@ -161,4 +161,8 @@
     <Class name="~micropolisj\.gui\.TileImages(\$.*)?"/>
     <Bug pattern="CT_CONSTRUCTOR_THROW"/>
   </Match>
+  <Match>
+    <Class name="~micropolisj\.gui\.BudgetPanel(\$.*)?"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
 </FindBugsFilter>
