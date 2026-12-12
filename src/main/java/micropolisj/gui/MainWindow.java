@@ -44,9 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.prefs.Preferences;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
@@ -99,8 +97,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   static final String EXTENSION = "cty";
   private static final ImageIcon appIcon;
   private static final String PRODUCT_NAME = strings.getString("PRODUCT");
-  private static final String SOUNDS_PREF = "enable_sounds";
-  private static final String INTERPOLATION_PREF = "interpolation_mode";
 
   static {
     appIcon = new ImageIcon(MainWindow.class.getResource("/micropolism.png"));
@@ -134,9 +130,11 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private JMenuItem autoBulldozeMenuItem;
   private JMenuItem disastersMenuItem;
   private JMenuItem soundsMenuItem;
+  private JMenu recentCitiesMenu;
   private JMenuItem smoothScalingMenuItem;
   private Map<Speed, JMenuItem> priorityMenuItems;
   private Map<Integer, JMenuItem> difficultyMenuItems;
+  private final UserSettings settings;
   // used when a tool is being pressed
   private ToolStroke toolStroke;
   // where the tool was last applied during the current drag
@@ -145,23 +143,26 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private Timer simTimer;
   private Timer shakeTimer;
   private EarthquakeStepper currentEarthquake;
-  private final Preferences preferences = Preferences.userNodeForPackage(MainWindow.class);
   // bounds of the window while it is not maximized; restored when the window is maximized
   private Rectangle lastNormalBounds;
 
-  public MainWindow() {
-    this(new Micropolis());
+  public MainWindow(UserSettings settings) {
+    this(new Micropolis(), settings);
   }
 
-  private MainWindow(Micropolis engine) {
+  private MainWindow(Micropolis engine, UserSettings settings) {
+    this.settings = settings;
+
     setIconImage(appIcon.getImage());
 
     this.engine = engine;
+    doSounds = settings.options().sound();
 
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
 
     drawingArea = new MicropolisDrawingArea(engine);
+    drawingArea.selectTileSize(settings.options().zoom());
     drawingAreaScroll = new JScrollPane(drawingArea);
     mainArea.add(drawingAreaScroll);
 
@@ -296,8 +297,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     addWindowStateListener(e -> trackNormalBounds());
     addComponentListener(new WindowBoundsTracker());
 
-    doSounds = preferences.getBoolean(SOUNDS_PREF, true);
-    drawingArea.setInterpolationMode(readInterpolationMode(preferences));
+    drawingArea.setInterpolationMode(settings.options().interpolation());
 
     // start things up
     mapView.setEngine(engine);
@@ -431,14 +431,13 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
    * monitor), the window starts maximized.
    */
   private void restoreWindowBounds() {
-    Optional<WindowBounds> saved = WindowBounds.loadFrom(preferences);
-    boolean usable = saved.isPresent() && saved.get().isVisibleOnAny(screenBounds());
+    WindowBounds saved = settings.getWindowBounds();
+    boolean usable = saved != null && saved.isVisibleOnAny(screenBounds());
     boolean startMaximized = !usable;
 
     if (usable) {
-      WindowBounds bounds = saved.get();
-      setBounds(bounds.x(), bounds.y(), bounds.width(), bounds.height());
-      startMaximized = bounds.maximized();
+      setBounds(saved.x(), saved.y(), saved.width(), saved.height());
+      startMaximized = saved.maximized();
     } else {
       setLocationRelativeTo(null);
     }
@@ -452,7 +451,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private void persistWindowBounds() {
-    currentWindowBounds().saveTo(preferences);
+    settings.setWindowBounds(currentWindowBounds());
+    settings.store();
   }
 
   private WindowBounds currentWindowBounds() {
@@ -555,6 +555,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     menuItem.addActionListener(wrapActionListener(ev -> onSaveCityAsClicked()));
     gameMenu.add(menuItem);
 
+    gameMenu.addSeparator();
+    recentCitiesMenu = new JMenu(strings.getString("menu.game.recent_cities"));
+    setupKeys(recentCitiesMenu, "menu.game.recent_cities");
+    rebuildRecentCitiesMenu();
+    gameMenu.add(recentCitiesMenu);
+
     menuItem = new JMenuItem(strings.getString("menu.game.exit"));
     setupKeys(menuItem, "menu.game.exit");
     menuItem.addActionListener(wrapActionListener(ev -> closeWindow()));
@@ -597,6 +603,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     setupKeys(soundsMenuItem, "menu.options.sound");
     soundsMenuItem.addActionListener(wrapActionListener(ev -> onSoundClicked()));
     optionsMenu.add(soundsMenuItem);
+
+    optionsMenu.addSeparator();
+    JMenuItem settingsMenuItem = new JMenuItem(strings.getString("menu.options.settings"));
+    setupKeys(settingsMenuItem, "menu.options.settings");
+    settingsMenuItem.addActionListener(wrapActionListener(ev -> onSettingsClicked()));
+    optionsMenu.add(settingsMenuItem);
 
     smoothScalingMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.smooth_scaling"));
     setupKeys(smoothScalingMenuItem, "menu.options.smooth_scaling");
@@ -732,8 +744,125 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void onSoundClicked() {
     doSounds = !doSounds;
-    preferences.putBoolean(SOUNDS_PREF, doSounds);
+    settings.setOptions(settings.options().withSound(doSounds));
+    settings.store();
     reloadOptions();
+  }
+
+  private void onSettingsClicked() {
+    boolean timerEnabled = isTimerActive();
+    if (timerEnabled) {
+      stopTimer();
+    }
+    try {
+      // show what is in effect now: a loaded city brings its own difficulty
+      GameOptions current =
+          settings
+              .options()
+              .withDifficultyAndZoom(engine.getGameLevel(), drawingArea.getTileWidth());
+      new SettingsDialog(this, current, this::applyOptions).setVisible(true);
+    } finally {
+      if (timerEnabled) {
+        startTimer();
+      }
+    }
+  }
+
+  private void applyOptions(GameOptions options) {
+    settings.setOptions(options);
+    settings.store();
+    doSounds = options.sound();
+    engine.setGameLevel(options.difficulty());
+    Rectangle view = drawingAreaScroll.getViewport().getViewRect();
+    zoomTo(options.zoom(), new Point(view.x + view.width / 2, view.y + view.height / 2));
+    drawingArea.setInterpolationMode(options.interpolation());
+    reloadOptions();
+  }
+
+  int preferredDifficulty() {
+    return settings.options().difficulty();
+  }
+
+  void rememberDifficulty(int difficulty) {
+    GameOptions options = settings.options();
+    settings.setOptions(options.withDifficultyAndZoom(difficulty, options.zoom()));
+    settings.store();
+  }
+
+  private void rememberZoom(int zoom) {
+    GameOptions options = settings.options();
+    settings.setOptions(options.withDifficultyAndZoom(options.difficulty(), zoom));
+    settings.store();
+  }
+
+  /** Records a city file as recently used and refreshes the recent-cities menu. */
+  void addRecentCity(File file) {
+    settings.addRecentCity(file.getPath());
+    settings.store();
+    rebuildRecentCitiesMenu();
+  }
+
+  private void rebuildRecentCitiesMenu() {
+    recentCitiesMenu.removeAll();
+    List<String> recent = settings.getRecentCities();
+    if (recent.isEmpty()) {
+      JMenuItem none = new JMenuItem(strings.getString("menu.game.recent_cities_none"));
+      none.setEnabled(false);
+      recentCitiesMenu.add(none);
+      return;
+    }
+    for (String path : recent) {
+      File file = new File(path);
+      JMenuItem item = new JMenuItem(file.getName());
+      item.setToolTipText(path);
+      item.addActionListener(wrapActionListener(ev -> onRecentCityClicked(file)));
+      recentCitiesMenu.add(item);
+    }
+    recentCitiesMenu.addSeparator();
+    JMenuItem clear = new JMenuItem(strings.getString("menu.game.recent_cities_clear"));
+    clear.addActionListener(wrapActionListener(ev -> onClearRecentCitiesClicked()));
+    recentCitiesMenu.add(clear);
+  }
+
+  private void onRecentCityClicked(File file) {
+    if (!maybeSaveCity()) {
+      return;
+    }
+    boolean timerEnabled = isTimerActive();
+    if (timerEnabled) {
+      stopTimer();
+    }
+    if (!openCity(file)) {
+      settings.removeRecentCity(file.getPath());
+      settings.store();
+      rebuildRecentCitiesMenu();
+    }
+    if (timerEnabled) {
+      startTimer();
+    }
+  }
+
+  private boolean openCity(File file) {
+    try {
+      Micropolis newEngine = new Micropolis();
+      newEngine.load(file);
+      setEngine(newEngine);
+      currentFile = file;
+      makeClean();
+      addRecentCity(file);
+      return true;
+    } catch (Exception e) {
+      e.printStackTrace(System.err);
+      JOptionPane.showMessageDialog(
+          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
+      return false;
+    }
+  }
+
+  private void onClearRecentCitiesClicked() {
+    settings.clearRecentCities();
+    settings.store();
+    rebuildRecentCitiesMenu();
   }
 
   private void onSmoothScalingClicked() {
@@ -741,18 +870,10 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         smoothScalingMenuItem.isSelected()
             ? InterpolationMode.BILINEAR
             : InterpolationMode.NEAREST_NEIGHBOR;
-    preferences.put(INTERPOLATION_PREF, mode.name());
+    settings.setOptions(settings.options().withInterpolation(mode));
+    settings.store();
     drawingArea.setInterpolationMode(mode);
     reloadOptions();
-  }
-
-  static InterpolationMode readInterpolationMode(Preferences prefs) {
-    try {
-      return InterpolationMode.valueOf(
-          prefs.get(INTERPOLATION_PREF, InterpolationMode.BILINEAR.name()));
-    } catch (IllegalArgumentException e) {
-      return InterpolationMode.BILINEAR;
-    }
   }
 
   void makeClean() {
@@ -805,6 +926,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         }
         engine.save(currentFile);
         makeClean();
+        addRecentCity(currentFile);
         return true;
       }
     } catch (Exception e) {
@@ -840,17 +962,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
       int rv = fc.showOpenDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
-        File file = fc.getSelectedFile();
-        Micropolis newEngine = new Micropolis();
-        newEngine.load(file);
-        setEngine(newEngine);
-        currentFile = file;
-        makeClean();
+        openCity(fc.getSelectedFile());
       }
-    } catch (Exception e) {
-      e.printStackTrace(System.err);
-      JOptionPane.showMessageDialog(
-          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
     } finally {
       if (timerEnabled) {
         startTimer();
@@ -1009,8 +1122,13 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private void doZoom(int dir, Point mousePt) {
+    int newZoom = MicropolisDrawingArea.nextZoomSize(drawingArea.getTileWidth(), dir);
+    zoomTo(newZoom, mousePt);
+    rememberZoom(newZoom);
+  }
+
+  private void zoomTo(int newZoom, Point mousePt) {
     int oldZoom = drawingArea.getTileWidth();
-    int newZoom = MicropolisDrawingArea.nextZoomSize(oldZoom, dir);
 
     if (oldZoom != newZoom) {
       // preserve effective mouse position in viewport when changing zoom level
@@ -1169,6 +1287,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   private void onDifficultyClicked(int newDifficulty) {
     engine.setGameLevel(newDifficulty);
+    rememberDifficulty(newDifficulty);
   }
 
   private void onPriorityClicked(Speed newSpeed) {

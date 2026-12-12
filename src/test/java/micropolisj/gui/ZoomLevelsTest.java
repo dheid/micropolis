@@ -40,4 +40,9 @@ class ZoomLevelsTest {
   void zoomOutFromCustomSizeGoesToNextLevelBelow() {
     assertThat(MicropolisDrawingArea.nextZoomSize(20, -1)).isEqualTo(16);
   }
+
+  @Test
+  void snapsAnUnsupportedSizeToTheNearestLevel() {
+    assertThat(ZoomLevels.nearest(23)).isEqualTo(24);
+  }
 }
