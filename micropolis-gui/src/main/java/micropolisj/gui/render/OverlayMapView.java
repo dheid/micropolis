@@ -68,6 +68,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   public OverlayMapView(Micropolis engine) {
     checkNotNull(engine);
+    // JComponent has no accessible context of its own; one lets screen readers name the map.
+    accessibleContext = new AccessibleJComponent() {};
 
     MouseAdapter mouse =
         new MouseAdapter() {

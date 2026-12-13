@@ -22,6 +22,7 @@ import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
@@ -98,6 +99,7 @@ public final class NewCityPanel extends JPanel {
 
     mapPane = new OverlayMapView(engine);
     mapPane.setBorder(BorderFactory.createLoweredBevelBorder());
+    mapPane.getAccessibleContext().setAccessibleName(STRINGS.getString("welcome.map_preview"));
 
     JPanel previewPane = new JPanel(new BorderLayout());
     previewPane.add(mapPane, BorderLayout.CENTER);
@@ -108,13 +110,16 @@ public final class NewCityPanel extends JPanel {
 
     Box levelBox = new Box(BoxLayout.PAGE_AXIS);
     levelBox.setBorder(Spacing.border(0, 10, 0, 10));
+    levelBox.getAccessibleContext().setAccessibleName(STRINGS.getString("menu.difficulty"));
     p2.add(levelBox, BorderLayout.CENTER);
 
+    ButtonGroup levelGroup = new ButtonGroup();
     levelBox.add(Box.createVerticalGlue());
     for (int lev = GameLevel.MIN_LEVEL; lev <= GameLevel.MAX_LEVEL; lev++) {
       int x = lev;
       JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + lev));
       radioBtn.addActionListener(evt -> setGameLevel(x));
+      levelGroup.add(radioBtn);
       levelBox.add(radioBtn);
       levelBtns.put(lev, radioBtn);
     }
