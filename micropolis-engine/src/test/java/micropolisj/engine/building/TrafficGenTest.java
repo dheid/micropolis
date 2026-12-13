@@ -1,0 +1,27 @@
+package micropolisj.engine.building;
+
+import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
+import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.engine.CityParts;
+import micropolisj.engine.TestTown;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class TrafficGenTest {
+
+  private static final int ZONE_X = 30;
+  private static final int ZONE_Y = 30;
+
+  @ParameterizedTest
+  @ValueSource(ints = {RAILHPOWERV, RAILVPOWERH})
+  void railCrossingAPowerLineCountsAsRoadAccess(int crossing) {
+    CityParts parts = TestTown.flatParts(1);
+    parts.getMap().setTile(ZONE_X - 1, ZONE_Y - 2, (char) crossing);
+
+    boolean found = new TrafficGen(parts).findPerimeterRoad(ZONE_X, ZONE_Y);
+
+    assertThat(found).isTrue();
+  }
+}
