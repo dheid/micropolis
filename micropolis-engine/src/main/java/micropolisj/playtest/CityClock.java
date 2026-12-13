@@ -3,6 +3,9 @@ package micropolisj.playtest;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.playtest.answer.Advance;
+import micropolisj.playtest.answer.StopReason;
+import micropolisj.playtest.check.Inspector;
 import org.jspecify.annotations.Nullable;
 
 /** Advances a city the way the game loop does, but without waiting. */

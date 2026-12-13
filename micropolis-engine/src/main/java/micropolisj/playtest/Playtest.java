@@ -16,10 +16,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.ServiceLoader;
+import micropolisj.playtest.answer.StatusReport;
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.check.Inspector;
+import micropolisj.playtest.command.Scenario;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.report.Replay;
+import micropolisj.playtest.report.ReportFolder;
+import micropolisj.playtest.report.SessionRecord;
 import org.jspecify.annotations.Nullable;
 
 /** Entry point of the headless playtest session: commands on the input, answers on the output. */
-final class Playtest {
+public final class Playtest {
   private static final Logger LOG = System.getLogger(Playtest.class.getName());
 
   private Playtest() {}
@@ -60,7 +69,7 @@ final class Playtest {
   }
 
   /** Plays the commands in a session with the limits of the record. */
-  static int play(
+  public static int play(
       SessionRecord limits,
       Inspector inspector,
       ReportFolder report,

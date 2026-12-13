@@ -6,9 +6,9 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.playtest.PictureRequest;
-import micropolisj.playtest.Tile;
-import micropolisj.playtest.TileArea;
+import micropolisj.playtest.picture.PictureRequest;
+import micropolisj.playtest.picture.Tile;
+import micropolisj.playtest.picture.TileArea;
 
 /** A section of the map with its sprites, drawn like in the game. */
 final class MapPicture {

@@ -5,6 +5,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 import static micropolisj.testing.GamePackages.CITY_MODEL;
 import static micropolisj.testing.GamePackages.FRONT_END_SLICES;
 import static micropolisj.testing.GamePackages.GAMEPLAY;
+import static micropolisj.testing.GamePackages.PLAYTEST_SLICES;
 import static micropolisj.testing.GamePackages.SIMULATION_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,6 +40,14 @@ class PackageStructureTest {
           .beFreeOfCycles()
           .because("a part of the front end must remain replaceable and testable on its own");
 
+  /** Subpackages of the playtest depend on each other in one direction only. */
+  private static final ArchRule PLAYTEST_SUBPACKAGES_ARE_FREE_OF_CYCLES =
+      slices()
+          .matching(PLAYTEST_SLICES)
+          .should()
+          .beFreeOfCycles()
+          .because("commands, checks, answers and reports must remain understandable on their own");
+
   /**
    * The city model knows nothing of the rules that change it, so that it can be saved, loaded and
    * shown without running the simulation, for example by a replay or a simulation runner.
@@ -63,6 +72,13 @@ class PackageStructureTest {
   void frontEndSubpackagesAreFreeOfCycles() {
     assertThat(violationsOf(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES))
         .as(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void playtestSubpackagesAreFreeOfCycles() {
+    assertThat(violationsOf(PLAYTEST_SUBPACKAGES_ARE_FREE_OF_CYCLES))
+        .as(PLAYTEST_SUBPACKAGES_ARE_FREE_OF_CYCLES.getDescription())
         .isEmpty();
   }
 

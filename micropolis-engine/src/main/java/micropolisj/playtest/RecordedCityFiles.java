@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import micropolisj.playtest.report.ReportFolder;
 
 /**
  * The files as the commands name them. A city that was loaded and not written by the session is

@@ -3,6 +3,13 @@ package micropolisj.playtest;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.Micropolis;
+import micropolisj.playtest.answer.ActionOutcome;
+import micropolisj.playtest.answer.CityReport;
+import micropolisj.playtest.answer.DrainedEvents;
+import micropolisj.playtest.answer.ShortStatus;
+import micropolisj.playtest.answer.StatusReport;
+import micropolisj.playtest.check.Inspector;
+import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
 /** The city of the session and what the answers about it remember. */

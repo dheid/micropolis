@@ -6,11 +6,23 @@ import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
+import micropolisj.playtest.answer.PictureOutcome;
+import micropolisj.playtest.check.Finding;
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.command.CityCamera;
+import micropolisj.playtest.command.ScreenshotCommand;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.picture.PictureRequest;
+import micropolisj.playtest.picture.PictureView;
+import micropolisj.playtest.picture.Tile;
+import micropolisj.playtest.picture.TileArea;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
 
 /** The pictures of a session, which go into its report folder. */
 @RequiredArgsConstructor
-final class Pictures {
+final class Pictures implements CityCamera {
 
   private static final System.Logger LOG = System.getLogger(Pictures.class.getName());
 
@@ -32,7 +44,8 @@ final class Pictures {
   private int count;
 
   /** Takes the picture a command asks for. */
-  PictureOutcome take(ScreenshotCommand command) throws CommandException {
+  @Override
+  public PictureOutcome take(ScreenshotCommand command) throws CommandException {
     Micropolis city = played.current();
     if (!report.isKept()) {
       throw new CommandException("pictures need the option --report");

@@ -21,7 +21,14 @@ in the repository root.
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
 ├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
-│                         findings and replays their report folders (docs/PLAYTESTING.md)
+│   │                     findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
+│   │                     session, its city and the classes that carry out the commands
+│   ├── command           the commands, how they are read, and the small interfaces (`Playing`) they act through
+│   ├── answer            the records the session answers with
+│   ├── check             checks that watch the city, and their findings
+│   ├── report            the report folder and its replay
+│   ├── picture           what the painter is asked to draw (`CityPainter`), the only exported playtest package
+│   └── protocol          the JSON mapper and `CommandException`
 ├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        facade for the front end: read-only views, tools, load and save
@@ -74,11 +81,11 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
-- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
+- `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
 
-The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Package patterns live in
+The parent packages `engine`, `gui` and `playtest` are hubs and stay out of the cycle check. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is
 exactly `Owner` – use `callMethodWhere` with `isAssignableTo` for inherited methods, and check every new rule against a
 deliberate violation. Architecture tests in another package name package-private classes as strings

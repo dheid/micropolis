@@ -8,10 +8,21 @@ import java.util.Set;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.playtest.answer.ActionOutcome;
+import micropolisj.playtest.answer.Advance;
+import micropolisj.playtest.answer.CityReport;
+import micropolisj.playtest.answer.Difficulty;
+import micropolisj.playtest.answer.DrainedEvents;
+import micropolisj.playtest.answer.SaveOutcome;
+import micropolisj.playtest.answer.StepOutcome;
+import micropolisj.playtest.answer.StopReason;
+import micropolisj.playtest.check.Inspector;
+import micropolisj.playtest.command.SessionControl;
+import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
 /** The commands that start, keep and advance a city. */
-final class SessionCommands {
+final class SessionCommands implements SessionControl {
 
   private static final Set<StopReason> DEFAULT_STOPS =
       Collections.unmodifiableSet(EnumSet.complementOf(EnumSet.of(StopReason.MILESTONE)));
@@ -38,7 +49,8 @@ final class SessionCommands {
     return maxSteps - remainingSteps;
   }
 
-  ActionOutcome found(long seed, @Nullable Difficulty chosen) {
+  @Override
+  public ActionOutcome found(long seed, @Nullable Difficulty chosen) {
     int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
     Micropolis founded = new Micropolis(new Random(seed));
     new MapGenerator(founded).generateNewCity(seed);
@@ -47,7 +59,8 @@ final class SessionCommands {
     return played.play(founded, seed);
   }
 
-  ActionOutcome load(long seed, String file) throws CommandException {
+  @Override
+  public ActionOutcome load(long seed, String file) throws CommandException {
     Micropolis loaded = new Micropolis(new Random(seed));
     try {
       loaded.load(files.toRead(file).toFile());
@@ -58,7 +71,8 @@ final class SessionCommands {
     return played.play(loaded, seed);
   }
 
-  SaveOutcome save(String file) throws CommandException {
+  @Override
+  public SaveOutcome save(String file) throws CommandException {
     try {
       played.current().save(files.toWrite(file).toFile());
     } catch (IOException e) {
@@ -67,7 +81,8 @@ final class SessionCommands {
     return new SaveOutcome(file);
   }
 
-  StepOutcome step(int wanted, @Nullable Set<StopReason> stops) throws CommandException {
+  @Override
+  public StepOutcome step(int wanted, @Nullable Set<StopReason> stops) throws CommandException {
     Micropolis running = played.current();
     Range.require(wanted, 1, Integer.MAX_VALUE);
     played.getEvents().drain();

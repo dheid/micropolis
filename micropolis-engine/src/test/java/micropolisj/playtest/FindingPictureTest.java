@@ -6,6 +6,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicLong;
+import micropolisj.playtest.check.Check;
+import micropolisj.playtest.check.Finding;
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.check.Observation;
+import micropolisj.playtest.command.Command;
+import micropolisj.playtest.command.CommandReader;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.picture.PictureRequest;
+import micropolisj.playtest.picture.Tile;
+import micropolisj.playtest.picture.TileArea;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.protocol.Protocol;
+import micropolisj.playtest.report.ReportFolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -97,7 +110,7 @@ class FindingPictureTest {
     run(played, NEW);
 
     findings.report(
-        new Observation(Check.BUILDINGS, "OVERLAP", "3,4", 3, 4, "overlap"), played.week());
+        new Observation(Check.BUILDINGS, "OVERLAP", "3,4", 3, 4, "overlap"), played.week(), null);
 
     assertThat(painted())
         .extracting(PictureRequest::area, PictureRequest::mark)

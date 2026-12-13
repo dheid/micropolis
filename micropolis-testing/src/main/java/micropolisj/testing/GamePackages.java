@@ -39,6 +39,9 @@ public final class GamePackages {
   /** One slice per subpackage of the simulation; the city itself in the parent is in none. */
   public static final String SIMULATION_SLICES = "micropolisj.engine.(*)..";
 
+  /** One slice per subpackage of the playtest; the session in the parent is in none. */
+  public static final String PLAYTEST_SLICES = "micropolisj.playtest.(*)..";
+
   /** One slice per subpackage of the front end; the window and its controllers are in none. */
   public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
 

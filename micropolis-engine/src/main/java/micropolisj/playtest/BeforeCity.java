@@ -3,6 +3,9 @@ package micropolisj.playtest;
 import java.io.IOException;
 import java.lang.System.Logger.Level;
 import lombok.RequiredArgsConstructor;
+import micropolisj.playtest.check.Finding;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
 
 /**

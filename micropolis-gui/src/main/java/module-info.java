@@ -12,6 +12,6 @@ module micropolis.gui {
   opens micropolisj.gui.platform to
       com.formdev.flatlaf;
 
-  provides micropolisj.playtest.CityPainter with
+  provides micropolisj.playtest.picture.CityPainter with
       micropolisj.painter.SwingCityPainter;
 }

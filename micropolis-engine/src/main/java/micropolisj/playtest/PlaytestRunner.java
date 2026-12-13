@@ -8,14 +8,25 @@ import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import micropolisj.playtest.answer.FinalAnswer;
+import micropolisj.playtest.answer.Problem;
+import micropolisj.playtest.answer.Response;
+import micropolisj.playtest.check.Finding;
+import micropolisj.playtest.check.GameFailure;
+import micropolisj.playtest.command.Command;
+import micropolisj.playtest.command.CommandReader;
+import micropolisj.playtest.command.QuitCommand;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.protocol.Protocol;
+import micropolisj.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
 
 /** Reads commands, answers each one and ends with a final status and an exit code. */
 @RequiredArgsConstructor
-final class PlaytestRunner<S extends Record> {
-  static final int NO_FINDINGS = 0;
-  static final int FINDINGS = 1;
-  static final int INTERNAL_ERROR = 2;
+public final class PlaytestRunner<S extends Record> {
+  public static final int NO_FINDINGS = 0;
+  public static final int FINDINGS = 1;
+  public static final int INTERNAL_ERROR = 2;
 
   private static final Logger LOG = System.getLogger(PlaytestRunner.class.getName());
   private static final String RESULT_FILE = "result.json";

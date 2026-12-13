@@ -22,11 +22,19 @@ module micropolis.engine {
   exports micropolisj.engine.statistics;
   exports micropolisj.engine.tool;
   // the painter of the front end implements the service of the playtest
-  exports micropolisj.playtest;
+  exports micropolisj.playtest.picture;
 
-  uses micropolisj.playtest.CityPainter;
+  uses micropolisj.playtest.picture.CityPainter;
 
   opens micropolisj.playtest to
       info.picocli,
+      tools.jackson.databind;
+  opens micropolisj.playtest.answer to
+      tools.jackson.databind;
+  opens micropolisj.playtest.check to
+      tools.jackson.databind;
+  opens micropolisj.playtest.command to
+      tools.jackson.databind;
+  opens micropolisj.playtest.report to
       tools.jackson.databind;
 }

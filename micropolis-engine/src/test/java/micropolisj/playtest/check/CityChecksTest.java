@@ -1,0 +1,33 @@
+package micropolisj.playtest.check;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.engine.Micropolis;
+import micropolisj.playtest.BrokenCities;
+import org.junit.jupiter.api.Test;
+
+class CityChecksTest {
+
+  private final Micropolis city = BrokenCities.empty();
+
+  @Test
+  void findsNothingInAnEmptyCity() {
+    assertThat(CityChecks.inspect(city)).isEmpty();
+  }
+
+  @Test
+  void findsNegativeFunds() {
+    city.setFunds(-1);
+
+    assertThat(CityChecks.inspect(city))
+        .extracting(Observation::check)
+        .containsExactly(Check.FUNDS);
+  }
+
+  @Test
+  void findsANegativePopulation() {
+    assertThat(CityChecks.negativePopulation(5, -1, 0))
+        .map(Observation::check)
+        .contains(Check.POPULATION);
+  }
+}
