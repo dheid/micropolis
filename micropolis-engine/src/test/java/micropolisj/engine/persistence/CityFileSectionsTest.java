@@ -3,6 +3,7 @@ package micropolisj.engine.persistence;
 import static micropolisj.engine.persistence.SectionedCity.CLASSIC_LENGTH;
 import static micropolisj.engine.persistence.SectionedCity.HEIGHT;
 import static micropolisj.engine.persistence.SectionedCity.WIDTH;
+import static micropolisj.engine.persistence.SectionedCity.budgetSection;
 import static micropolisj.engine.persistence.SectionedCity.classicBytes;
 import static micropolisj.engine.persistence.SectionedCity.savedBytes;
 import static micropolisj.engine.persistence.SectionedCity.section;
@@ -33,11 +34,9 @@ class CityFileSectionsTest {
   }
 
   @Test
-  void writesTheFormatVersionAfterTheClassicLayout() {
-    byte[] bytes = savedBytes();
-
-    assertThat(Arrays.copyOfRange(bytes, CLASSIC_LENGTH, bytes.length))
-        .isEqualTo("SECTIONS\0\1".getBytes(StandardCharsets.US_ASCII));
+  void writesTheFormatVersionAndTheBudgetAfterTheClassicLayout() throws IOException {
+    assertThat(savedBytes())
+        .isEqualTo(sectioned(1, budgetSection(36, 0, 0, 0, 0, 0, 9, 32, 1000, 1000)));
   }
 
   @Test

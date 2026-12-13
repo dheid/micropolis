@@ -19,12 +19,6 @@ public final class TaxCollector {
   /** Weeks between two settlements. */
   public static final int TAXFREQ = 48;
 
-  /** How well the roads are maintained at full funding. */
-  private static final int FULL_ROAD_EFFECT = 32;
-
-  /** How well police and fire stations work at full funding. */
-  private static final int FULL_STATION_EFFECT = 1000;
-
   private final CityBudget budget;
 
   /** Books one week of the given yearly numbers. */
@@ -36,11 +30,12 @@ public final class TaxCollector {
 
     budget.setTaxEffect(numbers.getTaxRate());
     budget.setRoadEffect(
-        effect(FULL_ROAD_EFFECT, numbers.getRoadFunded(), numbers.getRoadRequest()));
+        effect(CityBudget.FULL_ROAD_EFFECT, numbers.getRoadFunded(), numbers.getRoadRequest()));
     budget.setPoliceEffect(
-        effect(FULL_STATION_EFFECT, numbers.getPoliceFunded(), numbers.getPoliceRequest()));
+        effect(
+            CityBudget.FULL_STATION_EFFECT, numbers.getPoliceFunded(), numbers.getPoliceRequest()));
     budget.setFireEffect(
-        effect(FULL_STATION_EFFECT, numbers.getFireFunded(), numbers.getFireRequest()));
+        effect(CityBudget.FULL_STATION_EFFECT, numbers.getFireFunded(), numbers.getFireRequest()));
   }
 
   private static int effect(int full, int funded, int requested) {

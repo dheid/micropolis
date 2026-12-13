@@ -29,13 +29,32 @@ The classic layout has no room for new data, so it is followed by sections:
 | Version |                          Content                           |
 |---------|------------------------------------------------------------|
 | 0       | Classic layout only: files of the original game and before |
-| 1       | Signature and version, no sections yet                     |
+| 1       | Signature and version, followed by the sections below      |
 
 The game reads every version up to its own and rejects newer ones with a message that asks the player to update.
 It skips sections whose tag it does not know, so a new section that older games may ignore keeps the version; a
 change that they must not ignore raises it. The sections may take at most 64 KiB. Releases before version 1
 reject files with sections, because they only accept the classic sizes; sections must therefore never make a file
 27,248 to 27,264 bytes long, which those releases would take for a classic file with a header.
+
+### `BDGT`: the running tax year
+
+The budget books taxes and expenses every week and settles them once a year. The classic layout keeps only the
+funds, so a city saved in the middle of a year would lose the bookings of that year. The section holds nine 32-bit
+integers:
+
+|            Value             |                              Content                               |
+|------------------------------|--------------------------------------------------------------------|
+| Tax fund                     | Taxes collected so far, 48 times the yearly amount at most         |
+| Road, fire and police escrow | Maintenance booked so far, three negative values in this order     |
+| Cash flow                    | Net change of the funds in the last year                           |
+| Tax effect                   | Tax rate the demand reacts to, 0 to 20                             |
+| Road effect                  | Condition of the roads after the latest funding, 0 to 32           |
+| Police and fire effect       | Strength of the stations after the latest funding, 0 to 1,000 each |
+
+A file without the section starts with nothing booked, full effects and the tax effect of the tax rate, as the
+classic game loads a city. The loader clamps values out of range and ignores values that a newer game appends to the
+section.
 
 ## Loading and saving
 

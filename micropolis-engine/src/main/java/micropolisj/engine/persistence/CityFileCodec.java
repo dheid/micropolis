@@ -18,6 +18,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.setting.Speed;
 import micropolisj.engine.statistics.History;
 
@@ -116,7 +117,8 @@ public final class CityFileCodec {
         speed >= 0 && speed < speeds.length ? speeds[speed] : Speed.NORMAL,
         policePercent,
         firePercent,
-        roadPercent);
+        roadPercent,
+        TaxYear.unbooked(cityTax));
   }
 
   public static void writeRecord(CityRecord city, DataOutput out) throws IOException {

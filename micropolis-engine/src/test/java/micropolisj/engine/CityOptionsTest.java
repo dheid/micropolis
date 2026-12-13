@@ -3,6 +3,7 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.persistence.CityRecord;
 import micropolisj.engine.setting.Speed;
 import org.junit.jupiter.api.Test;
@@ -48,7 +49,8 @@ class CityOptionsTest {
             Speed.FAST,
             1,
             1,
-            1);
+            1,
+            TaxYear.unbooked(7));
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))
         .isEqualTo(new CityOptions(false, true, true, Speed.FAST, true, 0));

@@ -54,7 +54,8 @@ final class CityRecords {
         options.simSpeed(),
         budget.getPolicePercent(),
         budget.getFirePercent(),
-        budget.getRoadPercent());
+        budget.getRoadPercent(),
+        budget.getTaxYear());
   }
 
   /** Takes over the values of a loaded city. */
@@ -79,6 +80,7 @@ final class CityRecords {
     budget.setPolicePercent(city.policePercent());
     budget.setFirePercent(city.firePercent());
     budget.setRoadPercent(city.roadPercent());
+    budget.restore(city.taxYear());
     budget.sanitizeLoaded();
   }
 }

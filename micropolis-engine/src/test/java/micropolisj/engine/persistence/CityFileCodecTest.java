@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.setting.Speed;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,8 @@ class CityFileCodecTest {
           Speed.FAST,
           0.5,
           0.25,
-          1.0);
+          1.0,
+          TaxYear.unbooked(9));
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {
     return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
