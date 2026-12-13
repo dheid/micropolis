@@ -61,7 +61,8 @@ public enum MicropolisMessage {
   RIOTING_REPORT(false),
 
   // added by Jason
-  NO_NUCLEAR_PLANTS(false);
+  NO_NUCLEAR_PLANTS(false),
+  NO_AIRPLANE(false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

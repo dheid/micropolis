@@ -57,6 +57,14 @@ class GameActionsTest {
   }
 
   @Test
+  void anAirCrashWithoutAirplaneIsExplained() {
+    game.getDestruction().setDisasterConfirmed(true);
+    game.getActions().invoke(Disaster.AIR_CRASH);
+
+    assertThat(game.getMessages()).containsExactly(MicropolisMessage.NO_AIRPLANE);
+  }
+
+  @Test
   void lookingAtTheBudgetNeedsSaving() {
     game.getActions().viewBudget(() -> {});
 

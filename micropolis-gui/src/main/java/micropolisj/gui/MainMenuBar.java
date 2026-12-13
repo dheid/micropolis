@@ -188,7 +188,8 @@ final class MainMenuBar extends JMenuBar {
             Disaster.FLOOD,
             Disaster.MELTDOWN,
             Disaster.TORNADO,
-            Disaster.EARTHQUAKE)) {
+            Disaster.EARTHQUAKE,
+            Disaster.AIR_CRASH)) {
       items.add(menu, "menu.disasters." + disaster.name(), () -> game.invoke(disaster));
     }
     add(menu);
