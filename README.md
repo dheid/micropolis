@@ -55,7 +55,9 @@ maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by
 
 On high-resolution screens, Windows and macOS enlarge the game as the system is set up. On Linux the automatic
 **interface size** follows the font scaling of the desktop or, without one, the resolution of the screen (200 % on
-4K). If it does not fit, choose a size in the settings: whole steps on Linux, finer ones on Windows, none on macOS.
+4K). If it does not fit, choose a size from 100 to 300 % in the settings; it takes effect after a restart. The map is
+only enlarged by whole factors, so that it stays sharp; the steps in between enlarge text and controls. On macOS a
+chosen size comes on top of the scaling of the screen.
 
 ## ♿ Accessibility
 

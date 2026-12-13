@@ -67,9 +67,13 @@ public class UserSettings {
     Locale.setDefault(locale(Locale.getDefault()));
   }
 
-  /** Scales the user interface. Must be called before the first use of AWT. */
-  public void applyUiScale() {
-    DisplayScaling.system().apply(options.uiScale());
+  /**
+   * Scales the user interface. Must be called before the first use of AWT.
+   *
+   * @return the zoom the look and feel has to add, see {@code InterfaceLook#zoom}
+   */
+  public float applyUiScale() {
+    return DisplayScaling.system().apply(options.uiScale());
   }
 
   Locale locale(Locale system) {

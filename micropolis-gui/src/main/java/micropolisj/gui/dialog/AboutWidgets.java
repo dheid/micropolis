@@ -5,7 +5,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.KeyEvent;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -14,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GuiStrings;
 
 /** The building blocks of the {@link AboutPanel}. */
@@ -29,8 +29,8 @@ final class AboutWidgets {
   static void addTab(JTabbedPane tabs, String key, JComponent content) {
     JScrollPane scroll = new JScrollPane(content);
     scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-    scroll.getVerticalScrollBar().setUnitIncrement(2 * GAP);
-    scroll.setPreferredSize(new Dimension(textWidth(), TAB_HEIGHT));
+    scroll.getVerticalScrollBar().setUnitIncrement(Spacing.length(2 * GAP));
+    scroll.setPreferredSize(new Dimension(textWidth(), Spacing.length(TAB_HEIGHT)));
     tabs.addTab(STRINGS.getString(key), scroll);
     tabs.setMnemonicAt(tabs.getTabCount() - 1, mnemonic(key));
   }
@@ -42,7 +42,7 @@ final class AboutWidgets {
     text.setLineWrap(true);
     text.setWrapStyleWord(true);
     text.setFont(new JLabel().getFont());
-    text.setBorder(BorderFactory.createEmptyBorder(GAP / 2, GAP / 2, GAP / 2, GAP / 2));
+    text.setBorder(Spacing.border(GAP / 2, GAP / 2, GAP / 2, GAP / 2));
     text.setCaretPosition(0);
     // gives the wrapped height before the first layout
     text.setSize(textWidth(), Short.MAX_VALUE);
@@ -60,7 +60,9 @@ final class AboutWidgets {
   }
 
   static JComponent row(JComponent... parts) {
-    JPanel row = new JPanel(new FlowLayout(FlowLayout.LEADING, GAP / 2, GAP / 2));
+    JPanel row =
+        new JPanel(
+            new FlowLayout(FlowLayout.LEADING, Spacing.length(GAP / 2), Spacing.length(GAP / 2)));
     for (JComponent part : parts) {
       row.add(part);
     }

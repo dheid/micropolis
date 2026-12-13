@@ -12,6 +12,7 @@ import javax.swing.JTextPane;
 import javax.swing.ScrollPaneConstants;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.prompt.CityChooser;
 import micropolisj.gui.prompt.ConfirmationPrompt;
 import micropolisj.gui.prompt.ErrorChoice;
@@ -102,7 +103,7 @@ final class SwingUserPrompts implements UserPrompts {
 
     JScrollPane details = new JScrollPane(text);
     details.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-    details.setPreferredSize(new Dimension(480, 240));
+    details.setPreferredSize(Spacing.size(480, 240));
     details.setMinimumSize(new Dimension(0, 0));
     JOptionPane.showMessageDialog(
         parent, details, STRINGS.getString("main.error_unexpected"), JOptionPane.ERROR_MESSAGE);

@@ -20,7 +20,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Tells Java how much to scale the user interface. It has to happen before the first use of AWT,
  * which is why the screen is asked through the X11 tools instead. Windows and macOS scale Java
- * programs themselves; on Linux Java only does so if {@code GDK_SCALE} is set.
+ * programs themselves; on Linux Java only does so if {@code GDK_SCALE} is set. A chosen size is
+ * split into a whole factor for Java2D and the rest for the look and feel.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class DisplayScaling {
@@ -42,16 +43,30 @@ public final class DisplayScaling {
         System::getProperty, System::getenv, DisplayScaling::run, System::setProperty);
   }
 
-  /** Applies the chosen scale; a scale given on the command line wins. */
-  public void apply(int percent) {
+  /**
+   * Applies the chosen scale; a scale given on the command line wins.
+   *
+   * @return the factor the look and feel still has to enlarge text and controls by, see {@link
+   *     InterfaceLook#zoom}
+   */
+  public float apply(int percent) {
     if (property.apply(SCALE_PROPERTY) != null) {
-      return;
-    }
-    if (percent != UiScale.AUTOMATIC) {
-      set(percent);
-      return;
+      return 1;
     }
     String os = property.apply("os.name");
+    if (percent == UiScale.AUTOMATIC) {
+      applyAutomatic(os);
+      return 1;
+    }
+    // Java on macOS ignores the property and follows the screen
+    if (os != null && os.startsWith("Mac")) {
+      return (float) percent / UNSCALED;
+    }
+    set(UiScale.wholeFactor(percent) * UNSCALED);
+    return UiScale.zoomOnTopOfWholeFactor(percent);
+  }
+
+  private void applyAutomatic(@Nullable String os) {
     if (os == null || !os.startsWith("Linux") || environment.apply("GDK_SCALE") != null) {
       return;
     }

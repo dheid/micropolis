@@ -17,18 +17,22 @@ public final class UiScale {
 
   private UiScale() {}
 
-  /**
-   * The sizes that can be chosen on a system. Java on Linux cuts scales down to whole factors, and
-   * on macOS it cannot be told a scale at all.
-   */
-  public static List<Integer> choices(String osName) {
-    if (osName.startsWith("Mac")) {
-      return List.of(AUTOMATIC);
-    }
-    if (osName.startsWith("Linux")) {
-      return SIZES.stream().filter(size -> size % UNSCALED == 0).toList();
-    }
+  /** The sizes that can be chosen, on every system. */
+  public static List<Integer> choices() {
     return SIZES;
+  }
+
+  /**
+   * The part of a size Java2D enlarges by. It stays whole, so that the map and its tiles stay
+   * sharp, and Java on Linux cuts other factors down anyway.
+   */
+  static int wholeFactor(int percent) {
+    return percent / UNSCALED;
+  }
+
+  /** What the look and feel adds to text and controls on top of the {@link #wholeFactor}. */
+  static float zoomOnTopOfWholeFactor(int percent) {
+    return (float) percent / (wholeFactor(percent) * UNSCALED);
   }
 
   /** The supported choice closest to the given one, e.g. for a hand-edited preference. */

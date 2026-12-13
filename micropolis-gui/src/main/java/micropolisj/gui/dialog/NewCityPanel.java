@@ -32,6 +32,7 @@ import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
 
@@ -86,7 +87,7 @@ public final class NewCityPanel extends JPanel {
     super(new BorderLayout());
 
     JPanel p1 = new JPanel(new BorderLayout());
-    p1.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+    p1.setBorder(Spacing.border(10, 20, 10, 20));
     add(p1, BorderLayout.CENTER);
 
     this.showCancelOption = showCancelOption;
@@ -106,7 +107,7 @@ public final class NewCityPanel extends JPanel {
     p1.add(p2, BorderLayout.CENTER);
 
     Box levelBox = new Box(BoxLayout.PAGE_AXIS);
-    levelBox.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+    levelBox.setBorder(Spacing.border(0, 10, 0, 10));
     p2.add(levelBox, BorderLayout.CENTER);
 
     levelBox.add(Box.createVerticalGlue());
@@ -149,18 +150,18 @@ public final class NewCityPanel extends JPanel {
     leaveBtn.addActionListener(evt -> onLeave.run());
 
     Box footer = new Box(BoxLayout.LINE_AXIS);
-    footer.setBorder(BorderFactory.createEmptyBorder(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
+    footer.setBorder(Spacing.border(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
     if (!showCancelOption) {
       leaveBtn.setContentAreaFilled(false);
       footer.add(leaveBtn);
-      footer.add(Box.createHorizontalStrut(QUIT_GAP));
+      footer.add(Box.createHorizontalStrut(Spacing.length(QUIT_GAP)));
     }
     footer.add(Box.createHorizontalGlue());
     footer.add(playButton);
-    footer.add(Box.createHorizontalStrut(SPACING));
+    footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
     footer.add(loadBtn);
     if (showCancelOption) {
-      footer.add(Box.createHorizontalStrut(SPACING));
+      footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
       footer.add(leaveBtn);
     }
     return footer;

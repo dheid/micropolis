@@ -529,9 +529,9 @@ For every interface that programs or models talk to (maintainer requirement):
   use `SwingWorker` for long work, Swing `Timer` for periodic UI work, and marshal engine events with
   `SwingUtilities.invokeLater` if they can originate off the EDT.
 - Pause the simulation timer around modal dialogs and file operations (`SimulationLoop.whilePaused`).
-- Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly. `sun.java2d.uiScale`
-  is read once when AWT starts, and Linux Java ignores the desktop scaling except `GDK_SCALE`, and only whole factors –
-  set the scale before the first AWT use (`DisplayScaling`).
+- Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly. Fixed distances and
+  sizes of controls go through `Spacing` (ArchUnit rejects plain `Insets` and empty borders); the interface size is
+  split between Java2D and FlatLaf ([interface size](docs/UI_GUIDELINES.md#interface-size)).
 - Feedback within 100 ms for every input; confirm destructive actions (bulldozing landmarks,
   new city without saving, quitting with unsaved changes).
 - Messages to the player are short, actionable and localized (`MessageFormat` for parameters,

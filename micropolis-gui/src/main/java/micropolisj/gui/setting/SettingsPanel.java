@@ -6,12 +6,10 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
-import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -24,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
@@ -77,7 +76,7 @@ final class SettingsPanel extends JPanel {
   }
 
   private void addFields() {
-    form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+    form.setBorder(Spacing.border(12, 12, 12, 12));
     addRow(sound);
     addRow(smooth);
     addRow(reducedMotion);
@@ -105,7 +104,7 @@ final class SettingsPanel extends JPanel {
     }
     addRow("settings.zoom", zoom, zoom);
 
-    for (int percent : UiScale.choices(System.getProperty("os.name"))) {
+    for (int percent : UiScale.choices()) {
       uiScale.addItem(percent);
     }
     uiScale.setRenderer(new UiScaleRenderer());
@@ -129,7 +128,7 @@ final class SettingsPanel extends JPanel {
     GridBagConstraints c = new GridBagConstraints();
     c.gridx = column;
     c.gridy = row;
-    c.insets = new Insets(6, 6, 6, 6);
+    c.insets = Spacing.insets(6, 6, 6, 6);
     c.anchor = GridBagConstraints.LINE_START;
     return c;
   }

@@ -14,7 +14,6 @@ import java.awt.Font;
 import java.net.URI;
 import java.text.MessageFormat;
 import java.util.function.Consumer;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -27,6 +26,7 @@ import micropolisj.engine.build.BuildInfo;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.Browser;
 import micropolisj.gui.platform.RuntimeInfo;
+import micropolisj.gui.platform.Spacing;
 
 /** The content of the About dialog: version, links, credits and licenses. */
 final class AboutPanel extends JPanel {
@@ -52,11 +52,11 @@ final class AboutPanel extends JPanel {
       Browser browser,
       Consumer<String> clipboard,
       Runnable onClose) {
-    super(new BorderLayout(GAP, GAP));
+    super(new BorderLayout(Spacing.length(GAP), Spacing.length(GAP)));
     report = describe(build, runtime);
     this.browser = browser;
     this.clipboard = clipboard;
-    setBorder(BorderFactory.createEmptyBorder(2 * GAP, 2 * GAP, GAP, 2 * GAP));
+    setBorder(Spacing.border(2 * GAP, 2 * GAP, GAP, 2 * GAP));
 
     closeButton = button("about.close");
     closeButton.addActionListener(evt -> onClose.run());
@@ -88,7 +88,7 @@ final class AboutPanel extends JPanel {
     JPanel details = column();
     stack(details, title, version, row(copy, copied), text(STRINGS.getString("about.copyright")));
 
-    JPanel header = new JPanel(new BorderLayout(2 * GAP, 0));
+    JPanel header = new JPanel(new BorderLayout(Spacing.length(2 * GAP), 0));
     JLabel icon = new JLabel(AppIcon.dialogIcon());
     icon.setVerticalAlignment(JLabel.TOP);
     header.add(icon, BorderLayout.LINE_START);
