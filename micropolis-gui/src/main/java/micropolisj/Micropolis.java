@@ -11,11 +11,13 @@ package micropolisj;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gui.MainWindow;
+import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.setting.UserSettings;
 
 class Micropolis {
   private static void createAndShowGUI(UserSettings settings) {
     settings.applyLanguage();
+    InterfaceLook.install();
     MainWindow win =
         new MainWindow(settings, () -> new micropolisj.engine.Micropolis(new Random()));
     win.setVisible(true);

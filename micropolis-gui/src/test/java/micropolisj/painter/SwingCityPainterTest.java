@@ -2,6 +2,7 @@ package micropolisj.painter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -10,6 +11,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.ServiceLoader;
 import javax.imageio.ImageIO;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.generation.MapGenerator;
@@ -78,6 +82,16 @@ class SwingCityPainterTest {
     PictureRequest request = request(view, new Tile(12, 13));
 
     assertThat(painter.paint(city, request)).isEqualTo(painter.paint(city, request));
+  }
+
+  // the playtest runs without the launcher of the game
+  @Test
+  void paintsWithTheLookOfTheGame() throws IOException, UnsupportedLookAndFeelException {
+    UIManager.setLookAndFeel(new MetalLookAndFeel());
+
+    painter.paint(city(), request(PictureView.BUDGET, null));
+
+    assertThat(UIManager.getLookAndFeel()).isInstanceOf(FlatLightLaf.class);
   }
 
   @Test

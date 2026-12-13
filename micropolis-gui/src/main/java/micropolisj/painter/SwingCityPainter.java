@@ -9,6 +9,7 @@ import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.playtest.CityPainter;
 import micropolisj.playtest.PictureRequest;
 
@@ -20,7 +21,11 @@ public final class SwingCityPainter implements CityPainter {
 
   @Override
   public byte[] paint(Micropolis city, PictureRequest request) throws IOException {
-    FutureTask<byte[]> picture = new FutureTask<>(() -> png(draw(city, request)));
+    FutureTask<byte[]> picture =
+        new FutureTask<>(() -> {
+          InterfaceLook.install();
+          return png(draw(city, request));
+        });
     // a warning logged while painting can ask for a picture from the UI thread itself
     if (SwingUtilities.isEventDispatchThread()) {
       picture.run();
