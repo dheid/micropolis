@@ -9,6 +9,7 @@
 package micropolisj.gui.render;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileSpec.generateTileNames;
 
@@ -106,50 +107,44 @@ public final class TileImages {
   }
 
   private BufferedImage[] loadTileImages() {
-
     Properties recipe = TileRecipe.load();
-
     String[] tileNames = generateTileNames(recipe);
-    int ntiles = tileNames.length;
-    BufferedImage[] images = new BufferedImage[ntiles];
-
-    for (int tileNumber = 0; tileNumber < ntiles; tileNumber++) {
-
-      // ARGB keeps the alpha channel of the source tiles; an opaque image renders
-      // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
-      BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
-      Graphics2D gr = bi.createGraphics();
-      interpolationMode.applyTo(gr, STD_SIZE, tileWidth);
-
-      String tileName = tileNames[tileNumber];
-      String rawSpec = recipe.getProperty(tileName);
-      assert rawSpec != null;
-
-      TileSpec tileSpec = TileSpec.parse(tileNumber, tileName, rawSpec, recipe);
-      List<FrameSpec> layers = parseLayers(tileSpec);
-      if (layers.isEmpty()) {
-        // tile is defined, but it has no images
-        continue;
-      }
-
-      for (FrameSpec layer : layers) {
-        gr.drawImage(
-            layer.image().getImage(),
-            0,
-            0,
-            tileWidth,
-            tileHeight,
-            layer.offsetX(),
-            layer.offsetY(),
-            (layer.offsetX() + STD_SIZE),
-            (layer.offsetY() + STD_SIZE),
-            null);
-      }
-      gr.dispose();
-
-      images[tileNumber] = bi;
+    List<FrameSpec> dirt = parseLayers(tileSpec(DIRT, tileNames, recipe));
+    BufferedImage[] images = new BufferedImage[tileNames.length];
+    for (int tileNumber = 0; tileNumber < tileNames.length; tileNumber++) {
+      List<FrameSpec> layers = parseLayers(tileSpec(tileNumber, tileNames, recipe));
+      // some tiles are defined without an image; the simulation can still create them
+      images[tileNumber] = drawLayers(layers.isEmpty() ? dirt : layers);
     }
     return images;
+  }
+
+  private static TileSpec tileSpec(int tileNumber, String[] tileNames, Properties recipe) {
+    String tileName = tileNames[tileNumber];
+    return TileSpec.parse(tileNumber, tileName, checkNotNull(recipe.getProperty(tileName)), recipe);
+  }
+
+  private BufferedImage drawLayers(List<FrameSpec> layers) {
+    // ARGB keeps the alpha channel of the source tiles; an opaque image renders
+    // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
+    BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D gr = bi.createGraphics();
+    interpolationMode.applyTo(gr, STD_SIZE, tileWidth);
+    for (FrameSpec layer : layers) {
+      gr.drawImage(
+          layer.image().getImage(),
+          0,
+          0,
+          tileWidth,
+          tileHeight,
+          layer.offsetX(),
+          layer.offsetY(),
+          (layer.offsetX() + STD_SIZE),
+          (layer.offsetY() + STD_SIZE),
+          null);
+    }
+    gr.dispose();
+    return bi;
   }
 
   public @Nullable Image getSpriteImage(SpriteKind kind, int frameNumber) {

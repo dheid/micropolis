@@ -18,12 +18,20 @@ class TileImagesTest {
 
     IntStream tilesWithHoles =
         IntStream.range(0, 1024)
-            .filter(tile -> tileImages.getTileImage(tile) != null)
             .filter(tile ->
                 Arrays.stream(pixels(tileImages.getTileImage(tile)))
                     .anyMatch(argb -> argb >>> 24 != 0xFF));
 
     assertThat(tilesWithHoles.boxed()).isEmpty();
+  }
+
+  @Test
+  void drawsTilesWithoutImageAsDirt() {
+    TileImages tileImages = nativeTiles();
+
+    BufferedImage withoutImage = tileImages.getTileImage(111);
+
+    assertThat(pixels(withoutImage)).isEqualTo(pixels(tileImages.getTileImage(0)));
   }
 
   @Test
@@ -47,9 +55,6 @@ class TileImagesTest {
     for (int tile = 0; tile < 1024 && !foundDifferentPixel; tile++) {
       BufferedImage smooth = bilinear.getTileImage(tile);
       BufferedImage blocky = nearest.getTileImage(tile);
-      if (smooth == null || blocky == null) {
-        continue;
-      }
       for (int y = 0; y < smooth.getHeight() && !foundDifferentPixel; y++) {
         for (int x = 0; x < smooth.getWidth(); x++) {
           if (smooth.getRGB(x, y) != blocky.getRGB(x, y)) {
