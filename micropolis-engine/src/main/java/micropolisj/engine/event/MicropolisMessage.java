@@ -26,7 +26,7 @@ public enum MicropolisMessage {
   NEED_AIRPORT(false), //   9            Advice
   HIGH_POLLUTION(true), //  10            Advice               1/20
   HIGH_CRIME(true), //  11            Advice               1/19
-  HIGH_TRAFFIC(false), //  12            Advice               1/20
+  HIGH_TRAFFIC(true), //  12            Advice               1/20
   NEED_FIRESTATION(false), //  13            Advice               1/19
   NEED_POLICE(false), //  14            Advice               1/19
   BLACKOUTS(false), //  15            Advice               1/19

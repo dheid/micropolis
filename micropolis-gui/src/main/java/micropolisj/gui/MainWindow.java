@@ -362,9 +362,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     messagesPane.appendCityMessage(message);
 
-    if (message.isUseNotificationPane() && loc != null) {
-      notificationPane.showMessage(engine, message, loc.getX(), loc.getY());
-    }
+    notificationPane.cityMessage(engine, message, loc);
   }
 
   @Override
