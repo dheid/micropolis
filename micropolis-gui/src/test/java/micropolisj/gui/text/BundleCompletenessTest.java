@@ -11,9 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** Every offered language is complete: no text falls back to English. */
 class BundleCompletenessTest {
@@ -32,25 +35,21 @@ class BundleCompletenessTest {
       Set.of(
           "PRODUCT", "main.caption_unnamed_city", "main.caption_named_city", "citytime", "funds");
 
+  private static final List<String> BUNDLES =
+      List.of("CityMessages", "CityStrings", "GuiStrings", "StatusMessages");
+
+  private static final List<String> LANGUAGES =
+      List.of("bn", "de", "es", "fr", "hi", "ja", "pt_BR", "sv", "zh_CN");
+
+  private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\d+|<[^>]*>");
+
+  private static Stream<Arguments> translations() {
+    return BUNDLES.stream()
+        .flatMap(bundle -> LANGUAGES.stream().map(language -> Arguments.of(bundle, language)));
+  }
+
   @ParameterizedTest
-  @CsvSource({
-    "CityMessages, de",
-    "CityMessages, fr",
-    "CityMessages, ja",
-    "CityMessages, sv",
-    "CityStrings, de",
-    "CityStrings, fr",
-    "CityStrings, ja",
-    "CityStrings, sv",
-    "GuiStrings, de",
-    "GuiStrings, fr",
-    "GuiStrings, ja",
-    "GuiStrings, sv",
-    "StatusMessages, de",
-    "StatusMessages, fr",
-    "StatusMessages, ja",
-    "StatusMessages, sv"
-  })
+  @MethodSource("translations")
   void translatesEveryText(String bundle, String language) throws IOException {
     Properties english = load(bundle);
     Properties translated = load(bundle + "_" + language);
@@ -65,6 +64,27 @@ class BundleCompletenessTest {
             .toList();
 
     assertThat(missing).as("untranslated keys of %s_%s", bundle, language).isEmpty();
+  }
+
+  @ParameterizedTest
+  @MethodSource("translations")
+  void keepsPlaceholdersAndMarkup(String bundle, String language) throws IOException {
+    Properties english = load(bundle);
+    Properties translated = load(bundle + "_" + language);
+
+    List<String> changed =
+        translated.stringPropertyNames().stream()
+            .filter(key ->
+                !placeholders(translated.getProperty(key))
+                    .equals(placeholders(english.getProperty(key, ""))))
+            .sorted()
+            .toList();
+
+    assertThat(changed).as("changed placeholders of %s_%s", bundle, language).isEmpty();
+  }
+
+  private static List<String> placeholders(String text) {
+    return PLACEHOLDER.matcher(text).results().map(MatchResult::group).sorted().toList();
   }
 
   private static Properties load(String name) throws IOException {

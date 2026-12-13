@@ -64,10 +64,11 @@ class ConfirmationPromptTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"de", "fr", "ja", "sv"})
+  @ValueSource(strings = {"bn", "de", "es", "fr", "hi", "ja", "pt-BR", "sv", "zh-CN"})
   void isTranslated(String language) {
     ConfirmationPrompt translated =
-        ConfirmationPrompt.replaceCity(ResourceBundle.getBundle(BUNDLE, Locale.of(language)), FILE);
+        ConfirmationPrompt.replaceCity(
+            ResourceBundle.getBundle(BUNDLE, Locale.forLanguageTag(language)), FILE);
 
     assertThat(translated.pane().getOptions()).doesNotContain(REPLACE, CANCEL);
   }

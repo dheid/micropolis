@@ -98,6 +98,22 @@ class UserSettingsTest {
   }
 
   @Test
+  void usesTheChosenRegionalVariant() {
+    store.put("language", "pt-BR");
+
+    assertThat(new UserSettings(store).locale(Locale.of("pt", "PT")))
+        .isEqualTo(Locale.of("pt", "BR"));
+  }
+
+  @Test
+  void keepsTheSystemLocaleOfTheChosenVariant() {
+    store.put("language", "zh-CN");
+    Locale system = Locale.forLanguageTag("zh-Hans-CN");
+
+    assertThat(new UserSettings(store).locale(system)).isEqualTo(system);
+  }
+
+  @Test
   void snapsStoredZoomToASupportedSize() {
     store.putInt("zoom", 1000);
 

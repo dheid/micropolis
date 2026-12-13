@@ -36,7 +36,8 @@ whether you really trust us. The code is open, so you can also build it yourself
 To check a download, see [verifying a download](SECURITY.md#verifying-a-download). How we plan to
 sign the Windows files is described in the [code signing policy](#-code-signing-policy).
 
-The game speaks English, German, French, Japanese and Swedish and picks the language of your system.
+The game speaks English, German, Spanish, French, Brazilian Portuguese, Swedish, Japanese, Simplified Chinese, Hindi
+and Bengali and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
 While the city changes, the game saves it automatically every 5 minutes and keeps the last three of these

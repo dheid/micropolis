@@ -67,7 +67,7 @@ micropolis-engine/src/main/resources
 micropolis-gui/src/main/resources
 ├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
-└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, ja, sv)
+└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), SwingStrings (hi, bn)
 micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
