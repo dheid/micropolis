@@ -1,6 +1,6 @@
 # 🌍 Translating Micropolis
 
-Currently available: English (default), German (`de`), French (`fr`) and Swedish (`sv`).
+Currently available: English (default), German (`de`), French (`fr`), Japanese (`ja`) and Swedish (`sv`).
 The game picks the language of the operating system, falls back to English, and can be switched in
 **Options → Settings**.
 
