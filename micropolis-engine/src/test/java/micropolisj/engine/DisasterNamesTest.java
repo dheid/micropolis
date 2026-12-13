@@ -10,6 +10,7 @@ class DisasterNamesTest {
   void offersTheDisastersInTheOrderOfTheClassicMenu() {
     assertThat(Disaster.values())
         .extracting(Disaster::name)
-        .containsExactly("MONSTER", "FIRE", "FLOOD", "MELTDOWN", "TORNADO", "EARTHQUAKE");
+        .containsExactly(
+            "MONSTER", "FIRE", "FLOOD", "MELTDOWN", "TORNADO", "EARTHQUAKE", "AIR_CRASH");
   }
 }

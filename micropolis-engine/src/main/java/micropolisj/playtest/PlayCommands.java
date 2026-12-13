@@ -48,13 +48,16 @@ final class PlayCommands implements PlayerActions {
       case FLOOD -> city.getDisasters().flood();
       case TORNADO -> city.getDisasters().tornado();
       case EARTHQUAKE -> city.getDisasters().earthquake();
-      case MELTDOWN -> {
-        if (!city.getDisasters().meltdown()) {
-          throw new CommandException("no nuclear power plant");
-        }
-      }
+      case MELTDOWN -> requireStarted(city.getDisasters().meltdown(), "no nuclear power plant");
+      case AIR_CRASH -> requireStarted(city.getDisasters().airCrash(), "no airplane in the air");
     }
     return played.outcome(null, city);
+  }
+
+  private static void requireStarted(boolean started, String reason) throws CommandException {
+    if (!started) {
+      throw new CommandException(reason);
+    }
   }
 
   private static int column(Micropolis city, int x) throws CommandException {

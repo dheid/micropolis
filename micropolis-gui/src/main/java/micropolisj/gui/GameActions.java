@@ -59,13 +59,20 @@ final class GameActions {
       case FIRE -> engine.getDisasters().fire();
       case FLOOD -> engine.getDisasters().flood();
       case MONSTER -> engine.getDisasters().monster();
-      case MELTDOWN -> {
-        if (!engine.getDisasters().meltdown()) {
-          messages.accept(MicropolisMessage.NO_NUCLEAR_PLANTS);
-        }
-      }
+      case MELTDOWN ->
+          explainIfNotStarted(
+              engine.getDisasters().meltdown(), MicropolisMessage.NO_NUCLEAR_PLANTS);
       case TORNADO -> engine.getDisasters().tornado();
       case EARTHQUAKE -> engine.getDisasters().earthquake();
+      case AIR_CRASH ->
+          explainIfNotStarted(engine.getDisasters().airCrash(), MicropolisMessage.NO_AIRPLANE);
+    }
+  }
+
+  /** Tells the player why a disaster that found no target did not happen. */
+  private void explainIfNotStarted(boolean started, MicropolisMessage explanation) {
+    if (!started) {
+      messages.accept(explanation);
     }
   }
 

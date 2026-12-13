@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
+import micropolisj.engine.disaster.AirCrash;
 import micropolisj.engine.disaster.RoamingDisasters;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
@@ -31,6 +32,8 @@ public final class Disasters {
   private final OverlayScans scans;
   private final RoamingDisasters roaming;
 
+  private final AirCrash airplaneCrash;
+
   /** The number of turns the flood will last. */
   @Getter private int floodCnt;
 
@@ -40,6 +43,7 @@ public final class Disasters {
     events = parts.getCityEvents();
     mapEvents = parts.getMapEvents();
     spawner = parts.getSpawner();
+    airplaneCrash = new AirCrash(parts.getSprites());
     scans = parts.getScans();
     roaming = new RoamingDisasters(parts);
   }
@@ -149,6 +153,15 @@ public final class Disasters {
     return true;
   }
 
+  /**
+   * Crashes the first airplane in the air.
+   *
+   * @return true if an airplane was found and crashed.
+   */
+  public boolean airCrash() {
+    return airplaneCrash.crash();
+  }
+
   /** Lets a monster appear near the most polluted place. */
   public void monster() {
     roaming.monster();
@@ -161,32 +174,28 @@ public final class Disasters {
 
   /** Floods the land next to a random river or coast tile. */
   public void flood() {
+    // the water spills over to the first floodable neighbor, north, east, south or west
+    int[] dx = {0, 1, 0, -1};
+    int[] dy = {-1, 0, 1, 0};
     for (int z = 0; z < 300; z++) {
       int x = random.nextInt(map.getWidth());
       int y = random.nextInt(map.getHeight());
-      if (isRiverEdge(map.getTile(x, y)) && floodNeighborOf(x, y)) {
-        return;
+      if (!isRiverEdge(map.getTile(x, y))) {
+        continue;
+      }
+      for (int t = 0; t < dx.length; t++) {
+        int xx = x + dx[t];
+        int yy = y + dy[t];
+        if (map.testBounds(xx, yy)
+            && !map.isTilePowered(xx, yy)
+            && isFloodable(map.getTile(xx, yy))) {
+          map.setTile(xx, yy, FLOOD);
+          floodCnt = 30;
+          reportAt(MicropolisMessage.FLOOD_REPORT, xx, yy);
+          return;
+        }
       }
     }
-  }
-
-  /** Lets the water spill over to the first floodable neighbor, north, east, south or west. */
-  private boolean floodNeighborOf(int x, int y) {
-    int[] dx = {0, 1, 0, -1};
-    int[] dy = {-1, 0, 1, 0};
-    for (int t = 0; t < dx.length; t++) {
-      int xx = x + dx[t];
-      int yy = y + dy[t];
-      if (map.testBounds(xx, yy)
-          && !map.isTilePowered(xx, yy)
-          && isFloodable(map.getTile(xx, yy))) {
-        map.setTile(xx, yy, FLOOD);
-        floodCnt = 30;
-        reportAt(MicropolisMessage.FLOOD_REPORT, xx, yy);
-        return true;
-      }
-    }
-    return false;
   }
 
   private void reportAt(MicropolisMessage message, int x, int y) {

@@ -99,7 +99,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                    |
 | `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE` or `DISASTERS`                                                                               |
 | `difficulty` | `difficulty`                     | Change the difficulty                                                                                                            |
-| `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO` or `EARTHQUAKE`                                                                |
+| `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO`, `EARTHQUAKE` or `AIR_CRASH`                                                   |
 | `status`     | `full`?                          | What changed since the last answer; `full` gives everything, including a digest of the map                                       |
 | `budget`     |                                  | The current budget                                                                                                               |
 | `eval`       |                                  | Score, size class, approval, assessed value and the problems citizens voted for                                                  |
