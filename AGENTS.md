@@ -29,7 +29,7 @@ safer or faster – never worse in any of these dimensions.
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
   `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer
   requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
-- **UI toolkit**: Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and
+- **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
@@ -363,8 +363,8 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   itself. Tests use hand-written fakes (as `FakePreferenceStore`).
 - **Leak checks**: whatever holds on to a city, sprite or listener gets a test with `ReleaseProbe`
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
-  the city joins `CityViews`, so that replacing the city reaches it. The Swing look and feel holds on to the buttons and
-  sliders it painted last, and through their listeners to the panel and its city: a panel painted off screen detaches
+  the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
+  painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
   its listeners when discarded (`BudgetPanel.dispose`), and `ReleaseProbe` tests paint another city before they probe.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
