@@ -977,18 +977,18 @@ public final class Micropolis {
     bb.put("ROAD", new TerrainBehavior(this, TerrainKind.ROAD));
     bb.put("RAIL", new TerrainBehavior(this, TerrainKind.RAIL));
     bb.put("EXPLOSION", new TerrainBehavior(this, TerrainKind.EXPLOSION));
-    bb.put("RESIDENTIAL", new MapScanner(this, Behavior.RESIDENTIAL));
-    bb.put("HOSPITAL_CHURCH", new MapScanner(this, Behavior.HOSPITAL_CHURCH));
-    bb.put("COMMERCIAL", new MapScanner(this, Behavior.COMMERCIAL));
-    bb.put("INDUSTRIAL", new MapScanner(this, Behavior.INDUSTRIAL));
-    bb.put("COAL", new MapScanner(this, Behavior.COAL));
-    bb.put("NUCLEAR", new MapScanner(this, Behavior.NUCLEAR));
-    bb.put("FIRESTATION", new MapScanner(this, Behavior.FIRESTATION));
-    bb.put("POLICESTATION", new MapScanner(this, Behavior.POLICESTATION));
-    bb.put("STADIUM_EMPTY", new MapScanner(this, Behavior.STADIUM_EMPTY));
-    bb.put("STADIUM_FULL", new MapScanner(this, Behavior.STADIUM_FULL));
-    bb.put("AIRPORT", new MapScanner(this, Behavior.AIRPORT));
-    bb.put("SEAPORT", new MapScanner(this, Behavior.SEAPORT));
+    bb.put("RESIDENTIAL", new ResidentialZone(this));
+    bb.put("HOSPITAL_CHURCH", new HospitalChurch(this));
+    bb.put("COMMERCIAL", new CommercialZone(this));
+    bb.put("INDUSTRIAL", new IndustrialZone(this));
+    bb.put("COAL", new PowerPlant(this));
+    bb.put("NUCLEAR", new NuclearPowerPlant(this));
+    bb.put("FIRESTATION", new FireStation(this));
+    bb.put("POLICESTATION", new PoliceStation(this));
+    bb.put("STADIUM_EMPTY", new EmptyStadium(this));
+    bb.put("STADIUM_FULL", new FullStadium(this));
+    bb.put("AIRPORT", new Airport(this));
+    bb.put("SEAPORT", new Seaport(this));
 
     tileBehaviors = bb;
   }
