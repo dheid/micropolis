@@ -990,7 +990,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-12 – `JFrame`/`JDialog` cannot be created headless, so window classes stay at 0 % coverage – keep the
   logic in plain or `JPanel`/`JComponent` classes and let the window only wire them; Surefire runs every test with
   `java.awt.headless=true`, and `printAll` into a `BufferedImage` renders components. The JaCoCo gates count the tests of
-  the module itself: 96 % for the engine (`micropolis-engine/pom.xml`), 83 % for the GUI (`micropolis-gui/pom.xml`), each over all packages of the module; `MainWindow` and `SwingUserPrompts` are the untested adapters.
+  the module itself: 97.5 % for the engine (`micropolis-engine/pom.xml`), 83.5 % for the GUI (`micropolis-gui/pom.xml`), each over all packages of the module; `MainWindow` and `SwingUserPrompts` are the untested adapters.
 - 2026-12-12 – Releases stay drafts until the `sign` job of `package.yml` has attached signatures and publishes them,
   because immutable releases accept no later uploads – attach new release files before that job.
 - 2026-12-12 – `sun.java2d.uiScale` is read once when AWT starts, and Linux Java ignores the desktop scaling except
