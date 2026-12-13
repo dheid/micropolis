@@ -211,7 +211,7 @@ in the package of the class under test. Practical help:
   are strings translated, is the diff minimal. Style nitpicks are the formatter's job, not the reviewer's.
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
   resolve each thread once it is addressed – unresolved threads block merging.
-- Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes, branch must be up to date,
+- Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes,
   required checks green. Everyone can review; you are welcome to review other people's PRs!
 
 ## 6. Releases (maintainers)
