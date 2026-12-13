@@ -40,87 +40,21 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-`micropolis-testing` holds the test tools both modules use (`micropolisj.testing`: `ProductionClasses`, `GamePackages`,
-`ReleaseProbe`). It is a test-scoped dependency and depends on neither module, because that would be a Maven cycle;
-fixtures that need the city stay in the test sources of the module that uses them.
-
-```
-micropolisj
-├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
-├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
-│                         findings and replays their report folders (docs/PLAYTESTING.md)
-├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
-├── engine                micropolis-engine: pure simulation, no desktop modules
-│   ├── Micropolis        facade for the front end: read-only views, tools, load and save
-│   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
-│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, OverlayScans, HistoryRecorder, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (tiles, listeners, options, money, overlays, graphs, time, counters, zone tiles, moving objects)
-│   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
-│   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation; behaviors, sprites and disasters get `CityParts`, never `Micropolis`
-│   ├── PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap   overlays of the city; scale and values in OverlayGrid, read through OverlayView
-│   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
-│   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
-│   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, TileRecipe, CityLocation)
-│   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
-│   ├── statistics        History, FinancialHistory
-│   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
-│   ├── setting           Speed, GameLevel
-│   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
-│   ├── build             version and commit of the game (BuildInfo)
-│   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
-│   ├── evaluation        CityEval, CityProblem
-│   └── generation        MapGenerator
-└── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
-    │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
-    ├── render            map drawing, tile images, overlays, zoom levels, scrolling
-    ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
-    ├── dialog            about, budget and new city panels and dialogs
-    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames
-    ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
-    ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
-    ├── audio             CitySounds, SoundOutput, ClipSoundOutput
-    ├── platform          Scheduler, Browser, DisplayScaling, icon
-    └── text              GuiStrings, GameFormats
-micropolis-engine/src/main/resources
-└── graphics/tiles.rc     tile definitions, read through `TileRecipe`
-micropolis-gui/src/main/resources
-├── graphics/             tiles, sprites, zone images
-├── sounds/               sound effects
-└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
-micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
-```
-
-Both `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
-reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
-packages with the code under test. Players get one JAR with both modules (`maven-shade-plugin`), written to `target/`
-in the repository root.
+Three Maven modules: `micropolis-engine` (simulation, playtest), `micropolis-gui` (Swing front end, painter, launcher)
+and `micropolis-testing` (shared test tools). The package map, the module rules and the list of architecture tests are
+in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
+when unsure where a class belongs.
 
 **The single most important architectural rule:** `micropolisj.engine` must never import
 anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends.
 
-**Architecture tests** (ArchUnit) enforce this and the other structural rules of this file in every build, so that a
-violation breaks the build instead of waiting for a review:
-
-- `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
-  game logic, tools only through `ToolEffect`, listener and sprite conventions, behaviors, sprites and disasters
-  never depend on `Micropolis`
-- `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
-- `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
-  painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
-  deserialization or class loading by name
-- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
-  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages
-- `FrontEndArchitectureTest` (gui): the environment only through the adapters of 5.4a
-
-The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Classes that use the package-private
-parts of the city (`CityParts`: tile behaviors, sprites, disasters) or that `MainWindow` wires stay in the parent package, because
-moving them out would make that API public. Package patterns live in `micropolisj.testing.GamePackages`. Adapt a rule
-deliberately (new package, new adapter) in the same change; never weaken one to get a build green. ArchUnit's
-`callMethod(Owner.class, name)` matches only calls whose target type is exactly `Owner` – use `callMethodWhere` with
-`isAssignableTo` for inherited methods, and check every new rule against a deliberate violation. Architecture tests in
-another package name package-private classes as strings (`FrontEndArchitectureTest`) instead of widening them.
+**Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
+structural rules of this file in every build, so that a violation breaks the build instead of waiting for a review.
+Classes that use the package-private parts of the city (`CityParts`: tile behaviors, sprites, disasters) or that `MainWindow`
+wires stay in the parent package, because moving them out would make that API public. Adapt a rule deliberately (new
+package, new adapter) in the same change; never weaken one to get a build green.
 
 ---
 
@@ -621,32 +555,9 @@ The ones that shape most decisions:
 
 ## 7. Performance
 
-The default map is 120 × 100 tiles; the simulation must stay smooth at the fastest speed on a
-low-end laptop. Targets:
-
-|                     Budget                     |                 Target                  |
-|------------------------------------------------|-----------------------------------------|
-| One simulation step (full city, fastest speed) | ≤ 2 ms average on a mid-range CPU       |
-| Frame time while scrolling / animating         | ≤ 16 ms (60 fps)                        |
-| Startup to playable window                     | ≤ 2 s                                   |
-| Steady-state allocation in the simulation loop | ~0 bytes per step (no garbage per tile) |
-
-Rules:
-
-- **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
-  `jcmd`, or a JMH benchmark in a dedicated source set. Put numbers before/after into the PR.
-- Hot paths (map scan, `TileBehavior` and its subclasses, power scan, traffic generation, `animate()`, tile
-  painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
-  string concatenation, no logging, no exceptions for control flow.
-- Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
-  maintaining incremental state (dirty flags, counters) – but keep it testable.
-- Rendering: repaint only dirty regions (`repaint(Rectangle)`), cache tile images as
-  compatible/accelerated images, never decode or scale images inside `paintComponent`, never
-  allocate large objects per frame.
-- Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
-  playback.
-- Big-O matters: no O(n²) scans over the whole map inside per-tile processing.
-- Do not trade readability for micro-optimizations that were not measured to matter.
+Measure before optimizing, and keep hot paths free of allocation per tile and per frame. The budgets and the other
+rules are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md); read it before changing a hot path (map scan, `TileBehavior`
+and its subclasses, power scan, traffic generation, `animate()`, tile painting) or optimizing anything.
 
 ---
 
@@ -738,20 +649,8 @@ milestones.
 GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
 use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n> -f title="…"`.
 
-Issues (every issue an agent opens or triages):
-
-- Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
-  `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
-  requires this so the milestones can be sorted and planned. If unsure, estimate and say so in the issue.
-- Assign every issue to a milestone (there are no roadmap/tracking issues; milestones group the planned work).
-- Add an `area: …` label where one fits and link related issues instead of duplicating them.
-- Add `area: checks` to every issue that introduces an automatic check in the build, because the maintainer filters
-  these issues by that label.
-- Add `bug prevention` to every issue that prevents defects or finds them before players do (tests, invariant checks,
-  replays, playtesting, stricter compiler, build or review rules), so this work can be planned and prioritized
-  together.
-- Add `original parity` to every issue about a feature or look of the original game that Micropolis still lacks, so
-  that the remaining gap to the original can be listed at once.
+Issues an agent opens or triages need labels and a milestone as described in
+[CONTRIBUTING.md section 1](CONTRIBUTING.md#1-start-with-an-issue).
 
 Do not:
 
