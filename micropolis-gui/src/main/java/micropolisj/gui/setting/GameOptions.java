@@ -19,7 +19,7 @@ public record GameOptions(
     String language,
     int zoom,
     @With InterpolationMode interpolation,
-    boolean reducedMotion,
+    @With boolean reducedMotion,
     int uiScale,
     boolean autosave,
     InterfaceTheme theme) {

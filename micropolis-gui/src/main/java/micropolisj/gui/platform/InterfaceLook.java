@@ -46,6 +46,12 @@ public final class InterfaceLook {
     UIScale.setZoomFactor(factor);
   }
 
+  /** Switches the animations of the look and feel off, or back on. */
+  public static void reduceMotion(boolean reduced) {
+    // FlatLaf asks this property before every animation
+    System.setProperty(FlatSystemProperties.ANIMATION, Boolean.toString(!reduced));
+  }
+
   /** Switches the theme of all open windows. */
   public static void apply(InterfaceTheme theme) {
     install(theme);

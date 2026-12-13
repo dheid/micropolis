@@ -48,6 +48,7 @@ final class SettingsActions {
     zoom.zoomTo(options.zoom());
     map.setInterpolationMode(options.interpolation());
     map.setReducedMotion(options.reducedMotion());
+    InterfaceLook.reduceMotion(options.reducedMotion());
     InterfaceLook.apply(options.theme());
     optionsChanged.run();
   }
