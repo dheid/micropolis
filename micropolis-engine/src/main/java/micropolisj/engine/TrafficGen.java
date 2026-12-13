@@ -15,23 +15,32 @@ import static micropolisj.engine.map.TileConstants.ROADBASE;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import lombok.RequiredArgsConstructor;
+import java.util.random.RandomGenerator;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.ZoneType;
 
 /** Contains the code for generating city traffic. */
-@RequiredArgsConstructor
-public class TrafficGen {
+final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
   private static final int[] PERIMETER_X = {-1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2};
   private static final int[] PERIMETER_Y = {-2, -2, -2, -1, 0, 1, 2, 2, 2, 1, 0, -1};
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
-  private final Micropolis city;
+  private final CityMap map;
+  private final RandomGenerator random;
+  private final TrafficMap traffic;
+  private final Sprites sprites;
   private final Deque<CityLocation> positions = new ArrayDeque<>();
   private int mapX;
   private int mapY;
   private int lastdir;
+
+  TrafficGen(CityParts parts) {
+    map = parts.getMap();
+    random = parts.getRandom();
+    traffic = parts.getScans().getTraffic();
+    sprites = parts.getSprites();
+  }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
     if (findPerimeterRoad(xpos, ypos)) // look for road on this zone's perimeter
@@ -55,13 +64,20 @@ public class TrafficGen {
       CityLocation pos = positions.pop();
       mapX = pos.getX();
       mapY = pos.getY();
-      assert city.testBounds(mapX, mapY);
+      assert map.testBounds(mapX, mapY);
 
       // check for road/rail
-      int tile = city.getTile(mapX, mapY);
+      int tile = map.getTile(mapX, mapY);
       if (tile >= ROADBASE && tile < POWERBASE) {
-        city.addTraffic(mapX, mapY);
+        addTrip();
       }
+    }
+  }
+
+  /** Counts a trip at the current position; a jam calls the police helicopter. */
+  private void addTrip() {
+    if (traffic.addTrip(mapX, mapY, random)) {
+      sprites.sendCopterTo(mapX, mapY);
     }
   }
 
@@ -83,11 +99,11 @@ public class TrafficGen {
   }
 
   private boolean roadTest(int tx, int ty) {
-    if (!city.testBounds(tx, ty)) {
+    if (!map.testBounds(tx, ty)) {
       return false;
     }
 
-    char c = city.getTile(tx, ty);
+    char c = map.getTile(tx, ty);
 
     if (c < ROADBASE) {
       return false;
@@ -127,7 +143,7 @@ public class TrafficGen {
 
   private boolean tryGo(int z) {
     // random starting direction
-    int rdir = city.getRandom().nextInt(4);
+    int rdir = random.nextInt(4);
 
     for (int d = rdir; d < rdir + 4; d++) {
       int realdir = d % 4;
@@ -156,7 +172,7 @@ public class TrafficGen {
     for (int direction = 0; direction < 4; direction++) {
       int x = mapX + DX[direction];
       int y = mapY + DY[direction];
-      if (city.testBounds(x, y) && sourceZone.isDestination(city.getTile(x, y))) {
+      if (map.testBounds(x, y) && sourceZone.isDestination(map.getTile(x, y))) {
         return true;
       }
     }

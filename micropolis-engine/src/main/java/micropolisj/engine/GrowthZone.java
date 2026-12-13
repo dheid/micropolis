@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.map.ZoneType;
 
 /** Base of the residential, commercial and industrial zones, which grow and shrink. */
@@ -32,9 +34,17 @@ abstract class GrowthZone extends BuildingBehavior {
 
   private final TrafficGen traffic;
 
-  GrowthZone(Micropolis city) {
-    super(city);
-    traffic = new TrafficGen(city);
+  @Getter(AccessLevel.PACKAGE)
+  private final OverlayScans scans;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final Demand demand;
+
+  GrowthZone(CityParts parts) {
+    super(parts);
+    traffic = new TrafficGen(parts);
+    scans = parts.getScans();
+    demand = parts.getDemand();
   }
 
   /**
@@ -62,11 +72,11 @@ abstract class GrowthZone extends BuildingBehavior {
   }
 
   final int pollution() {
-    return getCity().getOverlays().pollution().valueAt(getXpos(), getYpos());
+    return scans.getViews().pollution().valueAt(getXpos(), getYpos());
   }
 
   final int landValue() {
-    return getCity().getLandValue(getXpos(), getYpos());
+    return scans.getLandValue(getXpos(), getYpos());
   }
 
   final int landValueClass() {
@@ -78,6 +88,6 @@ abstract class GrowthZone extends BuildingBehavior {
    * full-size zone.
    */
   final void recordGrowth(int amount) {
-    getCity().recordGrowth(getXpos(), getYpos(), GROWTH_RATE_SCALE * amount);
+    scans.getGrowthRate().add(getXpos(), getYpos(), GROWTH_RATE_SCALE * amount);
   }
 }

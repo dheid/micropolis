@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
 
 /** Distributes the power of the plants along the conducting tiles. */
@@ -32,15 +33,54 @@ final class PowerGrid {
   /** A line continues in one direction and may branch off in a second one. */
   private static final int BRANCHING = 2;
 
-  private final Micropolis city;
+  /** Tiles that a coal and a nuclear power plant can supply. */
+  private static final int COAL_PLANT_CAPACITY = 700;
+
+  private static final int NUCLEAR_PLANT_CAPACITY = 2000;
+
+  private final CityMap map;
+  private final Census census;
+  private final CityEvents events;
   private final boolean[][] powered;
 
   @Getter(AccessLevel.PACKAGE)
   private final List<CityLocation> plants = new ArrayList<>();
 
-  PowerGrid(Micropolis city, int width, int height) {
-    this.city = city;
-    this.powered = new boolean[height][width];
+  PowerGrid(CityMap map, Census census, CityEvents events) {
+    this.map = map;
+    this.census = census;
+    this.events = events;
+    powered = new boolean[map.getHeight()][map.getWidth()];
+  }
+
+  /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
+  void scan() {
+    int capacity =
+        census.get(CensusCounter.COAL_PLANT) * COAL_PLANT_CAPACITY
+            + census.get(CensusCounter.NUCLEAR_PLANT) * NUCLEAR_PLANT_CAPACITY;
+    if (!distribute(capacity)) {
+      events.cityMessage(MicropolisMessage.BROWNOUTS_REPORT, null);
+    }
+  }
+
+  /** Finds and counts the plants of a loaded map and distributes their power. */
+  void restore() {
+    census.clear(CensusCounter.COAL_PLANT);
+    census.clear(CensusCounter.NUCLEAR_PLANT);
+    plants.clear();
+    for (int y = 0; y < map.getHeight(); y++) {
+      for (int x = 0; x < map.getWidth(); x++) {
+        int tile = map.getTile(x, y);
+        if (tile == NUCLEAR) {
+          census.count(CensusCounter.NUCLEAR_PLANT);
+          plants.add(new CityLocation(x, y));
+        } else if (tile == POWERPLANT) {
+          census.count(CensusCounter.COAL_PLANT);
+          plants.add(new CityLocation(x, y));
+        }
+      }
+    }
+    scan();
   }
 
   boolean isPowered(int x, int y) {
@@ -58,7 +98,7 @@ final class PowerGrid {
     }
 
     // Note: brownouts are based on total number of power plants, not the number
-    // of powerplants connected to your city.
+    // of powerplants connected to your map.
     int left = capacity;
 
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
@@ -107,7 +147,7 @@ final class PowerGrid {
 
     boolean needed = false;
     if (move(loc, direction)) {
-      char tile = city.getTile(loc.getX(), loc.getY());
+      char tile = map.getTile(loc.getX(), loc.getY());
       needed =
           isConductive(tile)
               && tile != NUCLEAR
@@ -124,7 +164,7 @@ final class PowerGrid {
   private boolean move(CityLocation loc, int direction) {
     int x = loc.getX() + DX[direction];
     int y = loc.getY() + DY[direction];
-    if (!city.testBounds(x, y)) {
+    if (!map.testBounds(x, y)) {
       return false;
     }
     loc.setX(x);

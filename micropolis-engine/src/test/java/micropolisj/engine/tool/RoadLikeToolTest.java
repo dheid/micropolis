@@ -150,7 +150,7 @@ class RoadLikeToolTest {
   @Test
   void withoutAutoBulldozeRoadOnRubbleIsRejected() {
     Micropolis city = TestTown.flatCity(11);
-    city.toggleAutoBulldoze();
+    city.getSettings().toggleAutoBulldoze();
     city.setTile(X, Y, RUBBLE);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
@@ -161,7 +161,7 @@ class RoadLikeToolTest {
   @Test
   void withoutAutoBulldozeTheRubbleStaysInPlace() {
     Micropolis city = TestTown.flatCity(12);
-    city.toggleAutoBulldoze();
+    city.getSettings().toggleAutoBulldoze();
     city.setTile(X, Y, RUBBLE);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();

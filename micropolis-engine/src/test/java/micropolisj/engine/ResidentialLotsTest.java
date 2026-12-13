@@ -13,61 +13,61 @@ class ResidentialLotsTest {
   private static final int X = 32;
   private static final int Y = 32;
 
-  private static Micropolis emptyZone(long seed) {
-    Micropolis city = TestTown.flatCity(seed);
-    ZoneTown.set(city, X, Y, RESCLR);
-    return city;
+  private static CityParts emptyZone(long seed) {
+    CityParts parts = TestTown.flatParts(seed);
+    ZoneTown.set(parts.getMap(), X, Y, RESCLR);
+    return parts;
   }
 
   @Test
   void buildsAHouseOfTheValueClass() {
-    Micropolis city = emptyZone(1);
+    CityParts parts = emptyZone(1);
 
-    new ResidentialLots(city).buildHouse(X, Y, 2);
+    new ResidentialLots(parts.getMap(), parts.getRandom()).buildHouse(X, Y, 2);
 
-    assertThat(TestTown.countTiles(city, HOUSE + 6, HOUSE + 8)).isEqualTo(1);
+    assertThat(TestTown.countTiles(parts.getMap().getTiles(), HOUSE + 6, HOUSE + 8)).isEqualTo(1);
   }
 
   @Test
   void prefersTheLotWithTheMostRoadsAround() {
-    Micropolis city = emptyZone(2);
-    city.setTile(X + 2, Y + 1, ROADS);
-    city.setTile(X + 1, Y + 2, ROADS);
+    CityParts parts = emptyZone(2);
+    parts.getMap().setTile(X + 2, Y + 1, ROADS);
+    parts.getMap().setTile(X + 1, Y + 2, ROADS);
 
-    new ResidentialLots(city).buildHouse(X, Y, 0);
+    new ResidentialLots(parts.getMap(), parts.getRandom()).buildHouse(X, Y, 0);
 
-    assertThat((int) city.getTile(X + 1, Y + 1)).isBetween(HOUSE + 0, HOUSE + 2);
+    assertThat((int) parts.getMap().getTile(X + 1, Y + 1)).isBetween(HOUSE + 0, HOUSE + 2);
   }
 
   @Test
   void splitsAFullZoneIntoEightHouses() {
-    Micropolis city = TestTown.flatCity(3);
-    ZoneTown.set(city, X, Y, RZB);
+    CityParts parts = TestTown.flatParts(3);
+    ZoneTown.set(parts.getMap(), X, Y, RZB);
 
-    new ResidentialLots(city).splitIntoHouses(X, Y, 0);
+    new ResidentialLots(parts.getMap(), parts.getRandom()).splitIntoHouses(X, Y, 0);
 
-    assertThat(city.doFreePop(X, Y)).isEqualTo(8);
+    assertThat(parts.getZones().countHouses(X, Y)).isEqualTo(8);
   }
 
   @Test
   void keepsThePowerOfASplitZone() {
-    Micropolis city = TestTown.flatCity(4);
-    ZoneTown.set(city, X, Y, RZB);
-    city.setTilePower(X, Y, true);
+    CityParts parts = TestTown.flatParts(4);
+    ZoneTown.set(parts.getMap(), X, Y, RZB);
+    parts.getMap().setTilePower(X, Y, true);
 
-    new ResidentialLots(city).splitIntoHouses(X, Y, 0);
+    new ResidentialLots(parts.getMap(), parts.getRandom()).splitIntoHouses(X, Y, 0);
 
-    assertThat(city.isTilePowered(X, Y)).isTrue();
+    assertThat(parts.getMap().isTilePowered(X, Y)).isTrue();
   }
 
   @Test
   void removesOneHouse() {
-    Micropolis city = emptyZone(5);
-    city.setTile(X - 1, Y - 1, HOUSE);
-    city.setTile(X + 1, Y + 1, HOUSE);
+    CityParts parts = emptyZone(5);
+    parts.getMap().setTile(X - 1, Y - 1, HOUSE);
+    parts.getMap().setTile(X + 1, Y + 1, HOUSE);
 
-    new ResidentialLots(city).removeHouse(X, Y);
+    new ResidentialLots(parts.getMap(), parts.getRandom()).removeHouse(X, Y);
 
-    assertThat(city.doFreePop(X, Y)).isEqualTo(1);
+    assertThat(parts.getZones().countHouses(X, Y)).isEqualTo(1);
   }
 }

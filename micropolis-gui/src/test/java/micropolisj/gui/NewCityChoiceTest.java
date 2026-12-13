@@ -22,7 +22,7 @@ class NewCityChoiceTest {
 
   @Test
   void playingPreselectsTheDifficultyNextTime() {
-    game.getCity().setGameLevel(2);
+    game.getCity().getSettings().setGameLevel(2);
     choice.play(game.getCity());
 
     assertThat(game.getSettings().getOptions().difficulty()).isEqualTo(2);

@@ -25,8 +25,8 @@ final class CommercialZone extends GrowthZone {
   private static final int LAND_VALUE_PER_DENSITY = 32;
   private static final int MAX_DENSITY = 5;
 
-  CommercialZone(Micropolis city) {
-    super(city);
+  CommercialZone(CityParts parts) {
+    super(parts);
   }
 
   @Override
@@ -41,9 +41,9 @@ final class CommercialZone extends GrowthZone {
     if (drive == -1) {
       shrink(population, landValueClass());
     } else if (isEvaluationDue()) {
-      int rate = getCity().getCommercialRate(getXpos(), getYpos());
+      int rate = getScans().getCommercialRate(getXpos(), getYpos());
       int location = ZoneEvaluation.commercial(drive, rate);
-      switch (decide(getCity().getDemand().getComValve(), location, powered, drive != 0)) {
+      switch (decide(getDemand().getComValve(), location, powered, drive != 0)) {
         case GROW -> grow(population, landValueClass());
         case SHRINK -> shrink(population, landValueClass());
         case STAY -> {}

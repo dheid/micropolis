@@ -22,7 +22,7 @@ class OverlayReportTest {
 
   @Test
   void reportsChangedOverlaysAtMostOncePerStep() {
-    city.addMapListener(listener);
+    city.getMapEvents().addListener(listener);
 
     assertThat(IntStream.range(0, FRAMES_PER_CYCLE).map(i -> overlayReportsOfNextFrame()))
         .containsOnly(0, 1);
@@ -30,7 +30,7 @@ class OverlayReportTest {
 
   @Test
   void reportsTheOverlaysOnceWhenTheCenterOfTheCityIsCalculated() {
-    city.addMapListener(listener);
+    city.getMapEvents().addListener(listener);
 
     city.calculateCenterMass();
 

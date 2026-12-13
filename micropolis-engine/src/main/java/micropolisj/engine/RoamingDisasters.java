@@ -12,35 +12,44 @@ import static micropolisj.engine.map.TileConstants.RIVER;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.map.CityLocation;
 
 /** The disasters that wander across the city as sprites. */
 final class RoamingDisasters {
-  private final Micropolis city;
+  private final CityParts parts;
+  private final CityMap map;
   private final RandomGenerator random;
+  private final Sprites sprites;
+  private final CityEvents events;
+  private final OverlayScans scans;
 
-  RoamingDisasters(Micropolis city) {
-    this.city = city;
-    this.random = city.getRandom();
+  RoamingDisasters(CityParts parts) {
+    this.parts = parts;
+    map = parts.getMap();
+    random = parts.getRandom();
+    sprites = parts.getSprites();
+    events = parts.getCityEvents();
+    scans = parts.getScans();
   }
 
   void monster() {
-    MonsterSprite monster = (MonsterSprite) city.getSprite(SpriteKind.GOD);
+    MonsterSprite monster = (MonsterSprite) sprites.find(SpriteKind.GOD);
     if (monster != null) {
       // already have a monster in town
       monster.setSoundCount(1);
       monster.setCount(1000);
       monster.setFlag(false);
-      monster.setDestX(city.getLocationOfMaxPollution().getX());
-      monster.setDestY(city.getLocationOfMaxPollution().getY());
+      monster.setDestX(scans.getLocationOfMaxPollution().getX());
+      monster.setDestY(scans.getLocationOfMaxPollution().getY());
       return;
     }
 
     // try to find a suitable starting spot for monster
 
     for (int i = 0; i < 300; i++) {
-      int x = random.nextInt(city.getWidth() - 19) + 10;
-      int y = random.nextInt(city.getHeight() - 9) + 5;
-      int t = city.getTile(x, y);
+      int x = random.nextInt(map.getWidth() - 19) + 10;
+      int y = random.nextInt(map.getHeight() - 9) + 5;
+      int t = map.getTile(x, y);
       if (t == RIVER) {
         monsterAt(x, y);
         return;
@@ -48,17 +57,17 @@ final class RoamingDisasters {
     }
 
     // no "nice" location found, just start in center of map then
-    monsterAt(city.getWidth() / 2, city.getHeight() / 2);
+    monsterAt(map.getWidth() / 2, map.getHeight() / 2);
   }
 
   private void monsterAt(int xpos, int ypos) {
-    assert !city.hasSprite(SpriteKind.GOD);
-    city.addSprite(new MonsterSprite(city, xpos, ypos));
-    city.sendMessageAt(MicropolisMessage.MONSTER_REPORT, xpos, ypos);
+    assert !sprites.has(SpriteKind.GOD);
+    sprites.add(new MonsterSprite(parts, xpos, ypos));
+    events.cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(xpos, ypos));
   }
 
   void tornado() {
-    TornadoSprite tornado = (TornadoSprite) city.getSprite(SpriteKind.TOR);
+    TornadoSprite tornado = (TornadoSprite) sprites.find(SpriteKind.TOR);
     if (tornado != null) {
       // already have a tornado, so extend the length of the
       // existing tornado
@@ -67,9 +76,9 @@ final class RoamingDisasters {
     }
 
     // FIXME- this is not exactly like the original code
-    int xpos = random.nextInt(city.getWidth() - 19) + 10;
-    int ypos = random.nextInt(city.getHeight() - 19) + 10;
-    city.addSprite(new TornadoSprite(city, xpos, ypos));
-    city.sendMessageAt(MicropolisMessage.TORNADO_REPORT, xpos, ypos);
+    int xpos = random.nextInt(map.getWidth() - 19) + 10;
+    int ypos = random.nextInt(map.getHeight() - 19) + 10;
+    sprites.add(new TornadoSprite(parts, xpos, ypos));
+    events.cityMessage(MicropolisMessage.TORNADO_REPORT, new CityLocation(xpos, ypos));
   }
 }

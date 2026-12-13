@@ -8,15 +8,15 @@ import micropolisj.engine.map.CityLocation;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the {@link CityListener}s what happens in the city. */
-final class CityEvents {
+public final class CityEvents {
 
   private final Collection<CityListener> listeners = new ArrayList<>();
 
-  void add(CityListener listener) {
+  public void addListener(CityListener listener) {
     listeners.add(listener);
   }
 
-  void remove(CityListener listener) {
+  public void removeListener(CityListener listener) {
     listeners.remove(listener);
   }
 
@@ -32,7 +32,8 @@ final class CityEvents {
     }
   }
 
-  void citySound(Sound sound, CityLocation loc) {
+  /** Tells the listeners that a sound was caused at the given place. */
+  public void citySound(Sound sound, CityLocation loc) {
     for (CityListener l : listeners) {
       l.citySound(sound, loc);
     }
@@ -44,7 +45,8 @@ final class CityEvents {
     }
   }
 
-  void evaluationChanged() {
+  /** Tells the listeners that the evaluation of the city has changed. */
+  public void evaluationChanged() {
     for (CityListener l : listeners) {
       l.evaluationChanged();
     }

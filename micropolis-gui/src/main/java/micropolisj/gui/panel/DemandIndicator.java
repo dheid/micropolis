@@ -56,13 +56,13 @@ public class DemandIndicator extends JComponent implements CityListener {
 
   public void setEngine(Micropolis newEngine) {
     if (engine != null) { // old engine
-      engine.removeListener(this);
+      engine.getCityEvents().removeListener(this);
     }
 
     engine = newEngine;
 
     if (engine != null) { // new engine
-      engine.addListener(this);
+      engine.getCityEvents().addListener(this);
     }
     repaint();
   }

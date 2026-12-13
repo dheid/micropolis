@@ -18,7 +18,7 @@ class AdvisorTest {
 
   @BeforeEach
   void listen() {
-    events.add(recorder);
+    events.addListener(recorder);
   }
 
   private void advise(int cityTime) {

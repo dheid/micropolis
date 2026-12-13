@@ -65,7 +65,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     m = engine;
     blinker = new ZoneBlinker(scheduler, zone -> repaint(getTileBounds(zone.x, zone.y)));
     selectTileSize(DEFAULT_TILE_SIZE);
-    m.addMapListener(this);
+    m.getMapEvents().addListener(this);
 
     addAncestorListener(
         new AncestorListener() {
@@ -92,7 +92,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   /** Lets go of the city of a view that is not used any more. */
   public void dispose() {
-    m.removeMapListener(this);
+    m.getMapEvents().removeListener(this);
   }
 
   public void selectTileSize(int newTileSize) {
@@ -153,11 +153,11 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     checkNotNull(newEngine);
 
     if (m != null) { // old engine
-      m.removeMapListener(this);
+      m.getMapEvents().removeListener(this);
     }
     m = newEngine;
     // new engine
-    m.addMapListener(this);
+    m.getMapEvents().addListener(this);
 
     // size may have changed
     invalidate();
@@ -220,7 +220,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
       }
     }
 
-    for (Sprite sprite : m.allSprites()) {
+    for (Sprite sprite : m.getSprites()) {
       if (sprite.isVisible()) {
         drawSprite(g, sprite);
       }

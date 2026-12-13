@@ -15,12 +15,12 @@ class EngineEventsAndBudgetTest {
   void listenersHearAboutTilesSpritesAndOptions() {
     Micropolis city = TestTown.town(1);
     RecordingListener recorder = new RecordingListener();
-    city.addMapListener(recorder);
-    city.addListener(recorder);
+    city.getMapEvents().addListener(recorder);
+    city.getCityEvents().addListener(recorder);
 
     city.setTile(5, 5, TileConstants.WOODS);
-    city.setGameLevel(1);
-    city.makeMonster();
+    city.getSettings().setGameLevel(1);
+    city.getDisasters().monster();
     TestTown.tick(city, 1500);
 
     assertThat(recorder.getEvents())
@@ -31,13 +31,13 @@ class EngineEventsAndBudgetTest {
   void removedListenersAreNotNotifiedAnymore() {
     Micropolis city = TestTown.flatCity(2);
     RecordingListener recorder = new RecordingListener();
-    city.addMapListener(recorder);
-    city.addListener(recorder);
-    city.removeMapListener(recorder);
-    city.removeListener(recorder);
+    city.getMapEvents().addListener(recorder);
+    city.getCityEvents().addListener(recorder);
+    city.getMapEvents().removeListener(recorder);
+    city.getCityEvents().removeListener(recorder);
 
     city.setTile(5, 5, TileConstants.WOODS);
-    city.setGameLevel(1);
+    city.getSettings().setGameLevel(1);
 
     assertThat(recorder.getEvents()).isEmpty();
   }
@@ -62,7 +62,7 @@ class EngineEventsAndBudgetTest {
     Micropolis city = TestTown.flatCity(4);
     for (int tile = 0; tile < 1024; tile++) {
       city.setTile(10, 10, (char) tile);
-      ZoneStatus status = city.queryZoneStatus(10, 10);
+      ZoneStatus status = city.getZoneStatus(10, 10);
       assertThat(status.getBuilding()).as("tile %d", tile).isBetween(-1, 60);
     }
   }

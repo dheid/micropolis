@@ -19,7 +19,9 @@ class TransportAndBuildingBehaviorTest {
     Set<SpriteKind> seen = EnumSet.noneOf(SpriteKind.class);
     for (int i = 0; i < ticks; i++) {
       city.animate();
-      city.getSprites().forEach(sprite -> seen.add(sprite.getKind()));
+      for (Sprite sprite : city.getSprites()) {
+        seen.add(sprite.getKind());
+      }
     }
     return seen;
   }

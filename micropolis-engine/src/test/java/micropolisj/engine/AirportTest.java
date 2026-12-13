@@ -11,18 +11,18 @@ class AirportTest {
   private static final int X = 32;
   private static final int Y = 32;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   @Test
   void airportIsCounted() {
-    Micropolis city = cityWith(14, AIRPORT);
+    CityParts parts = cityWith(14, AIRPORT);
 
-    new Airport(city).processTile(X, Y);
+    new Airport(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.AIRPORT)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.AIRPORT)).isEqualTo(1);
   }
 }

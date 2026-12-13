@@ -8,65 +8,65 @@ import org.junit.jupiter.api.Test;
 /** Creation rules for sprites that the engine spawns on its own. */
 class MicropolisSpriteGenerationTest {
 
-  private static Micropolis cityWithChannelOnAllEdges(long seed) {
-    Micropolis city = TestTown.flatCity(seed);
-    for (int x = 0; x < city.getWidth(); x++) {
-      city.setTile(x, 0, CHANNEL);
-      city.setTile(x, city.getHeight() - 1, CHANNEL);
+  private static CityParts cityWithChannelOnAllEdges(long seed) {
+    CityParts parts = TestTown.flatParts(seed);
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      parts.getMap().setTile(x, 0, CHANNEL);
+      parts.getMap().setTile(x, parts.getMap().getHeight() - 1, CHANNEL);
     }
-    for (int y = 0; y < city.getHeight(); y++) {
-      city.setTile(0, y, CHANNEL);
-      city.setTile(city.getWidth() - 1, y, CHANNEL);
+    for (int y = 0; y < parts.getMap().getHeight(); y++) {
+      parts.getMap().setTile(0, y, CHANNEL);
+      parts.getMap().setTile(parts.getMap().getWidth() - 1, y, CHANNEL);
     }
-    return city;
+    return parts;
   }
 
   @Test
   void shipAppearsWhereAChannelReachesTheMapEdge() {
-    Micropolis city = cityWithChannelOnAllEdges(1);
+    CityParts parts = cityWithChannelOnAllEdges(1);
 
-    city.generateShip();
+    parts.getSpawner().generateShip();
 
-    assertThat(city.hasSprite(SpriteKind.SHI)).isTrue();
+    assertThat(parts.getSprites().has(SpriteKind.SHI)).isTrue();
   }
 
   @Test
   void noShipAppearsWithoutAChannel() {
-    Micropolis city = TestTown.flatCity(2);
+    CityParts parts = TestTown.flatParts(2);
 
-    city.generateShip();
+    parts.getSpawner().generateShip();
 
-    assertThat(city.hasSprite(SpriteKind.SHI)).isFalse();
+    assertThat(parts.getSprites().has(SpriteKind.SHI)).isFalse();
   }
 
   @Test
   void onlyOneHelicopterExistsAtATime() {
-    Micropolis city = TestTown.flatCity(3);
+    CityParts parts = TestTown.flatParts(3);
 
-    city.generateCopter(10, 10);
-    city.generateCopter(20, 20);
+    parts.getSpawner().generateCopter(10, 10);
+    parts.getSpawner().generateCopter(20, 20);
 
-    assertThat(city.getSprites()).hasSize(1);
+    assertThat(parts.getSprites().view()).hasSize(1);
   }
 
   @Test
   void onlyOneAirplaneExistsAtATime() {
-    Micropolis city = TestTown.flatCity(4);
+    CityParts parts = TestTown.flatParts(4);
 
-    city.generatePlane(10, 10);
-    city.generatePlane(20, 20);
+    parts.getSpawner().generatePlane(10, 10);
+    parts.getSpawner().generatePlane(20, 20);
 
-    assertThat(city.getSprites()).hasSize(1);
+    assertThat(parts.getSprites().view()).hasSize(1);
   }
 
   @Test
   void noTrainAppearsInATownWithoutPopulation() {
-    Micropolis city = TestTown.flatCity(5);
+    CityParts parts = TestTown.flatParts(5);
 
     for (int i = 0; i < 500; i++) {
-      city.generateTrain(10, 10);
+      parts.getSpawner().generateTrain(10, 10);
     }
 
-    assertThat(city.hasSprite(SpriteKind.TRA)).isFalse();
+    assertThat(parts.getSprites().has(SpriteKind.TRA)).isFalse();
   }
 }

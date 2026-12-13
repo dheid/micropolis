@@ -35,21 +35,21 @@ final class PanelPicture {
   static BufferedImage evaluation(Micropolis city) {
     EvaluationPane panel = new EvaluationPane(city);
     BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
-    city.removeListener(panel);
+    city.getCityEvents().removeListener(panel);
     return image;
   }
 
   static BufferedImage graphs(Micropolis city) {
     GraphsPane panel = new GraphsPane(city);
     BufferedImage image = Canvas.paint(panel, GRAPHS_SIZE);
-    city.removeListener(panel);
+    city.getCityEvents().removeListener(panel);
     return image;
   }
 
   static BufferedImage zone(Micropolis city, PictureRequest request) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
     NotificationPane panel = new NotificationPane(city);
-    panel.showZoneStatus(city, tile.x(), tile.y(), city.queryZoneStatus(tile.x(), tile.y()));
+    panel.showZoneStatus(city, tile.x(), tile.y(), city.getZoneStatus(tile.x(), tile.y()));
     BufferedImage image = Canvas.paint(panel, ZONE_SIZE);
     panel.dispose();
     return image;

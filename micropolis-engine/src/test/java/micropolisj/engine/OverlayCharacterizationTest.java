@@ -18,11 +18,12 @@ class OverlayCharacterizationTest {
     return Arrays.deepHashCode(cells);
   }
 
-  private static int commercialRates(Micropolis city) {
-    int[][] cells = new int[(city.getHeight() + 7) / 8][(city.getWidth() + 7) / 8];
+  private static int commercialRates(CityParts parts) {
+    int[][] cells =
+        new int[(parts.getMap().getHeight() + 7) / 8][(parts.getMap().getWidth() + 7) / 8];
     for (int row = 0; row < cells.length; row++) {
       for (int column = 0; column < cells[row].length; column++) {
-        cells[row][column] = city.getCommercialRate(column * 8, row * 8);
+        cells[row][column] = parts.getScans().getCommercialRate(column * 8, row * 8);
       }
     }
     return Arrays.deepHashCode(cells);
@@ -30,11 +31,12 @@ class OverlayCharacterizationTest {
 
   @Test
   void overlaysOfATownAreUnchanged() {
-    Micropolis city = TestTown.town(7);
+    CityParts parts = TestTown.flatParts(7);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
     TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.FIRE, 30, 30);
     TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.POLICE, 40, 30);
     TestTown.tick(city, 5_000);
-    city.makeFire();
+    city.getDisasters().fire();
     TestTown.tick(city, 3_000);
 
     int[] land = new int[city.getWidth() * city.getHeight()];
@@ -54,7 +56,7 @@ class OverlayCharacterizationTest {
                 hash(city.getOverlays().growthRate()),
                 hash(city.getOverlays().fireCoverage()),
                 hash(city.getOverlays().policeCoverage()),
-                commercialRates(city),
+                commercialRates(parts),
                 Arrays.hashCode(land),
                 Arrays.hashCode(traffic),
                 city.getCenterMassX(),

@@ -15,14 +15,15 @@ import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /**
  * Implements an explosion. An explosion occurs when certain sprites collide, or when a zone is
  * demolished by fire.
  */
 public final class ExplosionSprite extends Sprite {
-  public ExplosionSprite(Micropolis engine, int x, int y) {
-    super(engine, SpriteKind.EXP);
+  ExplosionSprite(CityParts parts, int x, int y) {
+    super(parts, SpriteKind.EXP);
     this.setX(x);
     this.setY(y);
     setWidth(48);
@@ -34,10 +35,12 @@ public final class ExplosionSprite extends Sprite {
 
   @Override
   protected void moveImpl() {
-    if (getCity().getAcycle() % 2 == 0) {
+    if (getClock().getAcycle() % 2 == 0) {
       if (getFrame() == 1) {
-        getCity().makeSound(getX() / 16, getY() / 16, Sound.EXPLOSION_HIGH);
-        getCity().sendMessageAt(MicropolisMessage.EXPLOSION_REPORT, getX() / 16, getY() / 16);
+        getEvents().citySound(Sound.EXPLOSION_HIGH, new CityLocation(getX() / 16, getY() / 16));
+        getEvents()
+            .cityMessage(
+                MicropolisMessage.EXPLOSION_REPORT, new CityLocation(getX() / 16, getY() / 16));
       }
       setFrame(getFrame() + 1);
     }
@@ -54,17 +57,17 @@ public final class ExplosionSprite extends Sprite {
   }
 
   private void startFire(int xpos, int ypos) {
-    if (!getCity().testBounds(xpos, ypos)) {
+    if (!getMap().testBounds(xpos, ypos)) {
       return;
     }
 
-    int t = getCity().getTile(xpos, ypos);
+    int t = getMap().getTile(xpos, ypos);
     if (!isCombustible(t) && t != DIRT) {
       return;
     }
     if (isZoneCenter(t)) {
       return;
     }
-    getCity().setTile(xpos, ypos, (char) (FIRE + getCity().getRandom().nextInt(4)));
+    getMap().setTile(xpos, ypos, (char) (FIRE + getRandom().nextInt(4)));
   }
 }

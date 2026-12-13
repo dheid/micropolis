@@ -73,7 +73,7 @@ class ToolGoldenMasterTest {
   void toolsChangeMapAndFundsAsRecorded() {
     for (boolean autoBulldoze : new boolean[] {true, false}) {
       if (city.getOptions().autoBulldoze() != autoBulldoze) {
-        city.toggleAutoBulldoze();
+        city.getSettings().toggleAutoBulldoze();
       }
       for (MicropolisTool tool : MicropolisTool.values()) {
         if (tool != MicropolisTool.QUERY) {

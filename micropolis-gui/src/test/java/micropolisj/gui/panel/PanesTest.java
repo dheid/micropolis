@@ -88,7 +88,7 @@ class PanesTest {
   void notificationPaneShowsZoneStatusAndCanBeDismissed() {
     Micropolis city = city();
     NotificationPane pane = new NotificationPane(city);
-    ZoneStatus status = city.queryZoneStatus(30, 24);
+    ZoneStatus status = city.getZoneStatus(30, 24);
     pane.showZoneStatus(city, 30, 24, status);
     assertThat(pane.isVisible()).isTrue();
     paint(pane, 400, 250);

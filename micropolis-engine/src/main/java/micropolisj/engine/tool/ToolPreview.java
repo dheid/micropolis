@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
 import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 
 /** Effects of a tool collected before they are applied to the city. */
@@ -120,7 +121,7 @@ public class ToolPreview implements ToolContext {
 
   @Override
   public void makeSound(int dx, int dy, Sound sound) {
-    sounds.add(new SoundInfo(dx, dy, sound));
+    sounds.add(new SoundInfo(new CityLocation(dx, dy), sound));
   }
 
   @Override

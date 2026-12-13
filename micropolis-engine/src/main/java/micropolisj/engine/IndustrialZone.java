@@ -25,8 +25,8 @@ final class IndustrialZone extends GrowthZone {
   private static final int VALUE_CLASSES = 2;
   private static final int MAX_DENSITY = 4;
 
-  IndustrialZone(Micropolis city) {
-    super(city);
+  IndustrialZone(CityParts parts) {
+    super(parts);
   }
 
   @Override
@@ -42,7 +42,7 @@ final class IndustrialZone extends GrowthZone {
       shrink(population, randomValueClass());
     } else if (isEvaluationDue()) {
       int location = ZoneEvaluation.industrial(drive);
-      switch (decide(getCity().getDemand().getIndValve(), location, powered, true)) {
+      switch (decide(getDemand().getIndValve(), location, powered, true)) {
         case GROW -> grow(population, randomValueClass());
         case SHRINK -> shrink(population, randomValueClass());
         case STAY -> {}

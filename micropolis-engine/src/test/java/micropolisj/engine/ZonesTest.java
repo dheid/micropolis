@@ -16,8 +16,9 @@ class ZonesTest {
   private static final char COAL_PLANT_CENTER = 750;
   private static final char HOUSE = 249;
 
-  private final Micropolis city = TestTown.flatCity(1);
-  private final Zones zones = new Zones(city);
+  private final CityParts parts = TestTown.flatParts(1);
+  private final Micropolis city = new Micropolis(parts);
+  private final Zones zones = parts.getZones();
 
   @Test
   void showsThePoweredImageOfAPoweredZone() {

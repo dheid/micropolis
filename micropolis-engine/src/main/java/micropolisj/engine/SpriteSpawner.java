@@ -10,10 +10,9 @@ package micropolisj.engine;
 
 import static micropolisj.engine.map.TileConstants.CHANNEL;
 
-import lombok.RequiredArgsConstructor;
+import java.util.random.RandomGenerator;
 
-/** Brings new moving objects into a city. */
-@RequiredArgsConstructor
+/** Brings new moving objects into a map. */
 final class SpriteSpawner {
 
   /** Directions in which a new ship leaves the map edge. */
@@ -35,8 +34,19 @@ final class SpriteSpawner {
   /** A train starts in one of this many occasions. */
   private static final int TRAIN_ODDS = 26;
 
-  private final Micropolis city;
+  private final CityParts parts;
+  private final CityMap map;
+  private final RandomGenerator random;
   private final Sprites sprites;
+  private final Demand demand;
+
+  SpriteSpawner(CityParts parts) {
+    this.parts = parts;
+    map = parts.getMap();
+    random = parts.getRandom();
+    sprites = parts.getSprites();
+    demand = parts.getDemand();
+  }
 
   void explode(int xpos, int ypos) {
     explodeAt(
@@ -45,22 +55,22 @@ final class SpriteSpawner {
 
   /** Uses x,y coordinates as 1/16th-length tiles. */
   void explodeAt(int x, int y) {
-    sprites.add(new ExplosionSprite(city, x, y));
+    sprites.add(new ExplosionSprite(parts, x, y));
   }
 
   /** Launches a ship where a channel reaches a randomly chosen map edge, if it does. */
   void generateShip() {
-    switch (city.getRandom().nextInt(MAP_EDGES)) {
+    switch (random.nextInt(MAP_EDGES)) {
       case 0 -> launchFromRow(0, NORTH_EDGE);
       case 1 -> launchFromColumn(0, EAST_EDGE);
-      case 2 -> launchFromRow(city.getHeight() - 1, SOUTH_EDGE);
-      default -> launchFromColumn(city.getWidth() - 1, EAST_EDGE);
+      case 2 -> launchFromRow(map.getHeight() - 1, SOUTH_EDGE);
+      default -> launchFromColumn(map.getWidth() - 1, EAST_EDGE);
     }
   }
 
   private void launchFromRow(int y, int direction) {
-    for (int x = FIRST_COLUMN; x < city.getWidth() - 2; x++) {
-      if (city.getTile(x, y) == CHANNEL) {
+    for (int x = FIRST_COLUMN; x < map.getWidth() - 2; x++) {
+      if (map.getTile(x, y) == CHANNEL) {
         launch(x, y, direction);
         return;
       }
@@ -68,8 +78,8 @@ final class SpriteSpawner {
   }
 
   private void launchFromColumn(int x, int direction) {
-    for (int y = 1; y < city.getHeight() - 2; y++) {
-      if (city.getTile(x, y) == CHANNEL) {
+    for (int y = 1; y < map.getHeight() - 2; y++) {
+      if (map.getTile(x, y) == CHANNEL) {
         launch(x, y, direction);
         return;
       }
@@ -79,26 +89,26 @@ final class SpriteSpawner {
   private void launch(int x, int y, int direction) {
     assert !sprites.has(SpriteKind.SHI);
 
-    sprites.add(new ShipSprite(city, x, y, direction));
+    sprites.add(new ShipSprite(parts, x, y, direction));
   }
 
   void generateCopter(int xpos, int ypos) {
     if (!sprites.has(SpriteKind.COP)) {
-      sprites.add(new HelicopterSprite(city, xpos, ypos));
+      sprites.add(new HelicopterSprite(parts, xpos, ypos));
     }
   }
 
   void generatePlane(int xpos, int ypos) {
     if (!sprites.has(SpriteKind.AIR)) {
-      sprites.add(new AirplaneSprite(city, xpos, ypos));
+      sprites.add(new AirplaneSprite(parts, xpos, ypos));
     }
   }
 
   void generateTrain(int xpos, int ypos) {
-    if (city.getTotalPop() > POPULATION_WITHOUT_TRAINS
+    if (demand.getTotalPopulation() > POPULATION_WITHOUT_TRAINS
         && !sprites.has(SpriteKind.TRA)
-        && city.getRandom().nextInt(TRAIN_ODDS) == 0) {
-      sprites.add(new TrainSprite(city, xpos, ypos));
+        && random.nextInt(TRAIN_ODDS) == 0) {
+      sprites.add(new TrainSprite(parts, xpos, ypos));
     }
   }
 }

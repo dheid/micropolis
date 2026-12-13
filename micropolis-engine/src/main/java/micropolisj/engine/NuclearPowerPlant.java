@@ -16,13 +16,16 @@ final class NuclearPowerPlant extends PowerPlant {
   /** One chance in this many per step, by game level from easy to hard. */
   private static final int[] MELTDOWN_ODDS = {30_000, 20_000, 10_000};
 
-  NuclearPowerPlant(Micropolis city) {
-    super(city, CensusCounter.NUCLEAR_PLANT, NUCLEAR);
+  private final CitySettings settings;
+
+  NuclearPowerPlant(CityParts parts) {
+    super(parts, CensusCounter.NUCLEAR_PLANT, NUCLEAR);
+    settings = parts.getSettings();
   }
 
   @Override
   boolean meltsDown() {
-    return !getCity().getOptions().noDisasters()
-        && getRandom().nextInt(MELTDOWN_ODDS[getCity().getOptions().gameLevel()] + 1) == 0;
+    return !settings.getOptions().noDisasters()
+        && getRandom().nextInt(MELTDOWN_ODDS[settings.getOptions().gameLevel()] + 1) == 0;
   }
 }

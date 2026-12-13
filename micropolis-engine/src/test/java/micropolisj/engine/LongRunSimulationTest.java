@@ -51,12 +51,12 @@ class LongRunSimulationTest {
     Micropolis city = busyTown(9);
     TestTown.tick(city, 5_000);
 
-    city.makeFire();
-    city.makeFlood();
-    city.makeTornado();
-    city.makeEarthquake();
-    city.makeMonster();
-    city.makeMeltdown();
+    city.getDisasters().fire();
+    city.getDisasters().flood();
+    city.getDisasters().tornado();
+    city.getDisasters().earthquake();
+    city.getDisasters().monster();
+    city.getDisasters().meltdown();
     TestTown.tick(city, 5_000);
 
     assertThat(city.getTotalPop()).isNotNegative();

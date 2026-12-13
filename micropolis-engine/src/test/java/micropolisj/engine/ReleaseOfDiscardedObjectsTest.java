@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 /** The engine must not keep alive what was removed from it, or a long session grows memory. */
 @NullMarked
 class ReleaseOfDiscardedObjectsTest {
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final CityParts parts = new CityParts(new Random(1));
+  private final Micropolis city = new Micropolis(parts);
 
   @Test
   void releasesARemovedCityListener() {
@@ -74,8 +75,8 @@ class ReleaseOfDiscardedObjectsTest {
             // nothing to do
           }
         };
-    city.addListener(listener);
-    city.removeListener(listener);
+    city.getCityEvents().addListener(listener);
+    city.getCityEvents().removeListener(listener);
     return new ReleaseProbe(listener);
   }
 
@@ -102,8 +103,8 @@ class ReleaseOfDiscardedObjectsTest {
             // nothing to do
           }
         };
-    city.addMapListener(listener);
-    city.removeMapListener(listener);
+    city.getMapEvents().addListener(listener);
+    city.getMapEvents().removeListener(listener);
     return new ReleaseProbe(listener);
   }
 
@@ -115,15 +116,15 @@ class ReleaseOfDiscardedObjectsTest {
             // nothing to do
           }
         };
-    city.addEarthquakeListener(listener);
-    city.removeEarthquakeListener(listener);
+    city.getMapEvents().addEarthquakeListener(listener);
+    city.getMapEvents().removeEarthquakeListener(listener);
     return new ReleaseProbe(listener);
   }
 
   private ReleaseProbe finishedExplosion() {
-    city.makeExplosionAt(50, 50);
-    Sprite explosion = city.allSprites()[0];
-    while (city.allSprites().length > 0) {
+    parts.getSpawner().explodeAt(50, 50);
+    Sprite explosion = city.getSprites()[0];
+    while (city.getSprites().length > 0) {
       city.animate();
     }
     return new ReleaseProbe(explosion);

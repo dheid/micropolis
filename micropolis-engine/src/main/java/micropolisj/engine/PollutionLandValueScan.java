@@ -32,7 +32,7 @@ final class PollutionLandValueScan {
   private static final int CRIME_PENALTY = 20;
   private static final int MAX_LAND_VALUE = 250;
 
-  private final Micropolis city;
+  private final CityMap map;
   private final PopulationDensityScan population;
   private final RandomGenerator random;
 
@@ -52,18 +52,24 @@ final class PollutionLandValueScan {
   private int worstX;
   private int worstY;
 
-  PollutionLandValueScan(Micropolis city, PopulationDensityScan population) {
-    this.city = city;
+  PollutionLandValueScan(CityMap map, PopulationDensityScan population, RandomGenerator random) {
+    this.map = map;
     this.population = population;
-    random = city.getRandom();
-    int width = city.getWidth();
-    int height = city.getHeight();
+    this.random = random;
+    int width = map.getWidth();
+    int height = map.getHeight();
     pollution = new OverlayGrid(width, height, OverlayGrid.HALF);
     landValue = new OverlayGrid(width, height, OverlayGrid.HALF);
     terrain = new OverlayGrid(width, height, OverlayGrid.QUARTER);
     features = new OverlayGrid(width, height, OverlayGrid.QUARTER);
     emitted = new OverlayGrid(width, height, OverlayGrid.HALF);
     smoothed = new OverlayGrid(width, height, OverlayGrid.HALF);
+  }
+
+  /** Takes over the averages of a city file until the next scan. */
+  void restore(int landValueAverage, int pollutionAverage) {
+    this.landValueAverage = landValueAverage;
+    this.pollutionAverage = pollutionAverage;
   }
 
   CityLocation locationOfMaxPollution() {
@@ -114,7 +120,7 @@ final class PollutionLandValueScan {
 
     for (int x = left; x < left + size; x++) {
       for (int y = top; y < top + size; y++) {
-        int tile = city.getTile(x, y);
+        int tile = map.getTile(x, y);
         if (tile == DIRT) {
           continue;
         }

@@ -1,0 +1,38 @@
+package micropolisj.engine;
+
+import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
+
+import lombok.RequiredArgsConstructor;
+
+/** Answers the query tool: what stands on a tile and how its surroundings rate. */
+@RequiredArgsConstructor
+final class ZoneStatusQuery {
+  private final CityMap map;
+  private final OverlayScans scans;
+
+  ZoneStatus statusAt(int xpos, int ypos) {
+    ZoneStatus zs = new ZoneStatus();
+    zs.setBuilding(getDescriptionNumber(map.getTile(xpos, ypos)));
+
+    int z;
+    z = scans.getPopulationDensity(xpos, ypos) / 64 % 4;
+    zs.setPopDensity(z + 1);
+
+    z = scans.getLandValue(xpos, ypos);
+    z = z < 30 ? 4 : z < 80 ? 5 : z < 150 ? 6 : 7;
+    zs.setLandValue(z + 1);
+
+    CityOverlays overlays = scans.getViews();
+    z = overlays.crime().valueAt(xpos, ypos) / 64 % 4 + 8;
+    zs.setCrimeLevel(z + 1);
+
+    z = Math.max(13, overlays.pollution().valueAt(xpos, ypos) / 64 % 4 + 12);
+    zs.setPollution(z + 1);
+
+    z = overlays.growthRate().valueAt(xpos, ypos);
+    z = z < 0 ? 16 : z == 0 ? 17 : z <= 100 ? 18 : 19;
+    zs.setGrowthRate(z + 1);
+
+    return zs;
+  }
+}

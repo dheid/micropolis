@@ -36,13 +36,29 @@ import static micropolisj.engine.map.TileConstants.isConductive;
 import static micropolisj.engine.map.TileConstants.isOverWater;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
+import micropolisj.engine.economy.CityBudget;
+
 class TerrainBehavior extends TileBehavior {
   private static final int[] TRAFFIC_DENSITY_TAB = {ROADBASE, LTRFBASE, HTRFBASE};
   private final TerrainKind behavior;
+  private final Census census;
+  private final CityBudget budget;
+  private final OverlayScans scans;
+  private final Disasters disasters;
+  private final Sprites sprites;
+  private final Zones zones;
+  private final SpriteSpawner spawner;
 
-  TerrainBehavior(Micropolis city, TerrainKind behavior) {
-    super(city);
+  TerrainBehavior(CityParts parts, TerrainKind behavior) {
+    super(parts);
     this.behavior = behavior;
+    census = parts.getCensus();
+    budget = parts.getFinances().getBudget();
+    scans = parts.getScans();
+    disasters = parts.getDisasters();
+    sprites = parts.getSprites();
+    zones = parts.getZones();
+    spawner = parts.getSpawner();
   }
 
   @Override
@@ -58,7 +74,7 @@ class TerrainBehavior extends TileBehavior {
   }
 
   private void doFire() {
-    getCity().getCounting().count(CensusCounter.FIRE);
+    census.count(CensusCounter.FIRE);
 
     // one in four times
     if (getRandom().nextInt(4) != 0) {
@@ -72,28 +88,28 @@ class TerrainBehavior extends TileBehavior {
       if (getRandom().nextInt(8) == 0) {
         int xtem = getXpos() + dx[dir];
         int ytem = getYpos() + dy[dir];
-        if (!getCity().testBounds(xtem, ytem)) {
+        if (!getMap().testBounds(xtem, ytem)) {
           continue;
         }
 
-        int c = getCity().getTile(xtem, ytem);
+        int c = getMap().getTile(xtem, ytem);
         if (isCombustible(c)) {
           if (isZoneCenter(c)) {
-            getCity().killZone(xtem, ytem, c);
+            zones.kill(xtem, ytem, c);
             if (c > IZB) { // explode
-              getCity().makeExplosion(xtem, ytem);
+              spawner.explode(xtem, ytem);
             }
           }
-          getCity().setTile(xtem, ytem, (char) (FIRE + getRandom().nextInt(4)));
+          getMap().setTile(xtem, ytem, (char) (FIRE + getRandom().nextInt(4)));
         }
       }
     }
 
-    int cov = getCity().getFireStationCoverage(getXpos(), getYpos());
+    int cov = scans.getFireCoverage().getCoverage().valueAt(getXpos(), getYpos());
     int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
 
     if (getRandom().nextInt(rate + 1) == 0) {
-      getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+      getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
     }
   }
 
@@ -102,22 +118,22 @@ class TerrainBehavior extends TileBehavior {
     int[] dx = {0, 1, 0, -1};
     int[] dy = {-1, 0, 1, 0};
 
-    if (getCity().getFloodCnt() == 0) {
+    if (disasters.getFloodCnt() == 0) {
       if (getRandom().nextInt(16) == 0) {
-        getCity().setTile(getXpos(), getYpos(), DIRT);
+        getMap().setTile(getXpos(), getYpos(), DIRT);
       }
     } else {
       for (int z = 0; z < 4; z++) {
         if (getRandom().nextInt(8) == 0) {
           int xx = getXpos() + dx[z];
           int yy = getYpos() + dy[z];
-          if (getCity().testBounds(xx, yy)) {
-            int t = getCity().getTile(xx, yy);
+          if (getMap().testBounds(xx, yy)) {
+            int t = getMap().getTile(xx, yy);
             if (isCombustible(t) || t == DIRT || (t >= WOODS5 && t < FLOOD)) {
               if (isZoneCenter(t)) {
-                getCity().killZone(xx, yy, t);
+                zones.kill(xx, yy, t);
               }
-              getCity().setTile(xx, yy, (char) (FLOOD + getRandom().nextInt(3)));
+              getMap().setTile(xx, yy, (char) (FLOOD + getRandom().nextInt(3)));
             }
           }
         }
@@ -129,23 +145,23 @@ class TerrainBehavior extends TileBehavior {
   private void doRadioactiveTile() {
     if (getRandom().nextInt(4096) == 0) {
       // radioactive decay
-      getCity().setTile(getXpos(), getYpos(), DIRT);
+      getMap().setTile(getXpos(), getYpos(), DIRT);
     }
   }
 
   /** Called when the current tile is a road tile. */
   private void doRoad() {
-    getCity().getCounting().count(CensusCounter.ROAD);
+    census.count(CensusCounter.ROAD);
 
-    if (getCity().getBudget().getRoadEffect() < 30) {
+    if (budget.getRoadEffect() < 30) {
       // deteriorating roads
       if (getRandom().nextInt(512) == 0) {
         if (!isConductive(getTile())) {
-          if (getCity().getBudget().getRoadEffect() < getRandom().nextInt(32)) {
+          if (budget.getRoadEffect() < getRandom().nextInt(32)) {
             if (isOverWater(getTile())) {
-              getCity().setTile(getXpos(), getYpos(), RIVER);
+              getMap().setTile(getXpos(), getYpos(), RIVER);
             } else {
-              getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+              getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
             }
             return;
           }
@@ -155,7 +171,7 @@ class TerrainBehavior extends TileBehavior {
 
     if (!isCombustible(getTile())) // bridge
     {
-      getCity().getCounting().add(CensusCounter.ROAD, 4);
+      census.add(CensusCounter.ROAD, 4);
       if (doBridge()) {
         return;
       }
@@ -167,32 +183,32 @@ class TerrainBehavior extends TileBehavior {
     } else if (getTile() < HTRFBASE) {
       tden = 1;
     } else {
-      getCity().getCounting().count(CensusCounter.ROAD);
+      census.count(CensusCounter.ROAD);
       tden = 2;
     }
 
-    int trafficDensity = getCity().getTrafficDensity(getXpos(), getYpos());
+    int trafficDensity = scans.getTrafficDensity(getXpos(), getYpos());
     int newLevel = trafficDensity < 64 ? 0 : trafficDensity < 192 ? 1 : 2;
 
     if (tden != newLevel) {
       int z = (getTile() - ROADBASE & 15) + TRAFFIC_DENSITY_TAB[newLevel];
-      getCity().setTile(getXpos(), getYpos(), (char) z);
+      getMap().setTile(getXpos(), getYpos(), (char) z);
     }
   }
 
   /** Called when the current tile is railroad. */
   private void doRail() {
-    getCity().getCounting().count(CensusCounter.RAIL);
-    getCity().generateTrain(getXpos(), getYpos());
+    census.count(CensusCounter.RAIL);
+    spawner.generateTrain(getXpos(), getYpos());
 
-    if (getCity().getBudget().getRoadEffect() < 30) { // deteriorating rail
+    if (budget.getRoadEffect() < 30) { // deteriorating rail
       if (getRandom().nextInt(512) == 0) {
         if (!isConductive(getTile())) {
-          if (getCity().getBudget().getRoadEffect() < getRandom().nextInt(32)) {
+          if (budget.getRoadEffect() < getRandom().nextInt(32)) {
             if (isOverWater(getTile())) {
-              getCity().setTile(getXpos(), getYpos(), RIVER);
+              getMap().setTile(getXpos(), getYpos(), RIVER);
             } else {
-              getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+              getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
             }
           }
         }
@@ -264,7 +280,7 @@ class TerrainBehavior extends TileBehavior {
           // bridge. the CHANNEL tiles are only
           // found in the very center of the
           // river
-          if (getCity().getTile(getXpos(), getYpos() - 1) == CHANNEL) {
+          if (getMap().getTile(getXpos(), getYpos() - 1) == CHANNEL) {
             // open it up
             applyBridgeChange(hdx, hdy, hbrtab2, hbrtab);
             return true;
@@ -272,12 +288,12 @@ class TerrainBehavior extends TileBehavior {
         }
       } else {
         // vertical bridge
-        if (getXpos() < getCity().getWidth() - 1) {
+        if (getXpos() < getMap().getWidth() - 1) {
           // look for CHANNEL tile to right of
           // bridge. the CHANNEL tiles are only
           // found in the very center of the
           // river
-          if (getCity().getTile(getXpos() + 1, getYpos()) == CHANNEL) {
+          if (getMap().getTile(getXpos() + 1, getYpos()) == CHANNEL) {
             // vertical bridge, open it up
             applyBridgeChange(vdx, vdy, vbrtab2, vbrtab);
             return true;
@@ -300,9 +316,9 @@ class TerrainBehavior extends TileBehavior {
     for (int z = 0; z < 7; z++) {
       int x = getXpos() + dx[z];
       int y = getYpos() + dy[z];
-      if (getCity().testBounds(x, y)) {
-        if (getCity().getTile(x, y) == fromTab[z] || getCity().getTile(x, y) == CHANNEL) {
-          getCity().setTile(x, y, toTab[z]);
+      if (getMap().testBounds(x, y)) {
+        if (getMap().getTile(x, y) == fromTab[z] || getMap().getTile(x, y) == CHANNEL) {
+          getMap().setTile(x, y, toTab[z]);
         }
       }
     }
@@ -311,7 +327,7 @@ class TerrainBehavior extends TileBehavior {
   /** Calculate how far away the boat currently is from the current tile. */
   private int getBoatDis() {
     int dist = 99_999;
-    for (Sprite sprite : getCity().getSprites()) {
+    for (Sprite sprite : sprites.view()) {
       if (sprite.isVisible() && sprite.getKind() == SpriteKind.SHI) {
         int x = sprite.getX() / 16;
         int y = sprite.getY() / 16;
@@ -324,6 +340,6 @@ class TerrainBehavior extends TileBehavior {
 
   private void doExplosion() {
     // clear AniRubble
-    getCity().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
+    getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
   }
 }
