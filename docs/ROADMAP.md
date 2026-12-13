@@ -64,5 +64,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [ ] Message history, so that news ticker messages can be read again.
 - [x] A test that verifies every locale translates every text (`BundleCompletenessTest`; keys that need no translation
   are listed there).
+- [ ] Own tile sets for the modern mode or as mods
+  ([#181](https://github.com/dheid/micropolis/issues/181)) with the themes ancient Asia, medieval, wild west, future
+  and moon colony, because a new setting keeps the same simulation fresh. Draw them from scratch; the sets of
+  MicropolisCore are not free ([LIBRARIES.md](LIBRARIES.md#assets-of-other-projects)).
 - [ ] More translations.
 
