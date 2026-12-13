@@ -1,0 +1,8 @@
+package micropolisj.playtest.answer;
+
+/** What the player can switch on and off. */
+public enum CityOption {
+  AUTOBUDGET,
+  AUTOBULLDOZE,
+  DISASTERS
+}

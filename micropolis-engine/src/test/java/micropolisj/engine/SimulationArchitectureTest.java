@@ -11,6 +11,7 @@ import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
 import static micropolisj.testing.GamePackages.SAVE_FORMAT;
 import static micropolisj.testing.GamePackages.SIMULATION;
+import static micropolisj.testing.GamePackages.SIMULATION_INTERNALS;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,6 +26,7 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import micropolisj.engine.building.TileBehavior;
 import micropolisj.engine.tool.ToolEffect;
 import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;
@@ -150,23 +152,23 @@ class SimulationArchitectureTest {
           .because("trains, planes, monsters and disasters share one recognizable kind of name");
 
   /**
-   * Tile behaviors, sprites and disasters get only the parts of the city they need, so that they
-   * can move into packages of their own without widening the API of the city.
+   * The internal parts of the simulation, sprites and disasters get only the parts of the city they
+   * need, never the whole city, which would hide what they depend on.
    */
   private static final ArchRule BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS =
       noClasses()
           .that()
-          .areAssignableTo(TileBehavior.class)
+          .resideInAnyPackage(SIMULATION_INTERNALS.toArray(String[]::new))
           .or()
           .areAssignableTo(Sprite.class)
           .or()
-          .belongToAnyOf(Disasters.class, RandomDisasters.class, RoamingDisasters.class)
+          .belongToAnyOf(Disasters.class)
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(Micropolis.class)
           .because(
-              "the whole city as collaborator hides what a part of the simulation needs and keeps"
-                  + " it in the package of the city");
+              "the whole city as collaborator hides what a part of the simulation needs and couples"
+                  + " it to everything");
 
   private static DescribedPredicate<JavaMethodCall> changesTheCity() {
     return describe(

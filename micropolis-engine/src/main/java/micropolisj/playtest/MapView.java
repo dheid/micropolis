@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.playtest.answer.MapSection;
 
 /** The map as rows of text, one character per tile. */
 final class MapView {

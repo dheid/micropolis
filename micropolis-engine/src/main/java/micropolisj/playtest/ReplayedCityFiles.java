@@ -4,13 +4,14 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import micropolisj.playtest.protocol.CommandException;
 
 /**
  * The files of a replay: a command names a file without folders, which is read from the report
  * folder and written only into the folder of the replay, because a report may come from anyone.
  */
 @RequiredArgsConstructor
-final class ReplayedCityFiles implements CityFiles {
+public final class ReplayedCityFiles implements CityFiles {
 
   private final Path source;
   private final Path target;

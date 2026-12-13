@@ -9,10 +9,11 @@ import java.io.PrintStream;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.playtest.protocol.Protocol;
 
 /** Runs the program in a folder of a test and keeps what it answered. */
 @RequiredArgsConstructor
-final class SessionRun {
+public final class SessionRun {
 
   /** The center of an empty residential zone. */
   private static final char EMPTY_ZONE = 244;
@@ -35,7 +36,7 @@ final class SessionRun {
     return out.toString(UTF_8);
   }
 
-  Path report() {
+  public Path report() {
     return folder.resolve("report");
   }
 
@@ -45,12 +46,12 @@ final class SessionRun {
   }
 
   /** Founds a city, loads one with a defect and keeps the report. */
-  int recordBroken() throws IOException {
+  public int recordBroken() throws IOException {
     String load = "{\"command\":\"load\",\"seed\":1,\"file\":" + quoted(brokenCity()) + "}\n";
     return record("{\"command\":\"new\",\"seed\":1}\n" + load);
   }
 
-  int replay() {
+  public int replay() {
     return run("", "--replay", report().toString());
   }
 

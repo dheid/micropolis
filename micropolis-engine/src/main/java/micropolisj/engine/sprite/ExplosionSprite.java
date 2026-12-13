@@ -1,0 +1,76 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine.sprite;
+
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.isCombustible;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
+
+import micropolisj.engine.CityParts;
+import micropolisj.engine.Sprite;
+import micropolisj.engine.SpriteKind;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
+
+/**
+ * Implements an explosion. An explosion occurs when certain sprites collide, or when a zone is
+ * demolished by fire.
+ */
+public final class ExplosionSprite extends Sprite {
+  public ExplosionSprite(CityParts parts, int x, int y) {
+    super(parts, SpriteKind.EXP);
+    this.setX(x);
+    this.setY(y);
+    setWidth(48);
+    setHeight(48);
+    setOffx(-24);
+    setOffy(-24);
+    setFrame(1);
+  }
+
+  @Override
+  protected void moveImpl() {
+    if (getClock().getAcycle() % 2 == 0) {
+      if (getFrame() == 1) {
+        getEvents().citySound(Sound.EXPLOSION_HIGH, new CityLocation(getX() / 16, getY() / 16));
+        getEvents()
+            .cityMessage(
+                MicropolisMessage.EXPLOSION_REPORT, new CityLocation(getX() / 16, getY() / 16));
+      }
+      setFrame(getFrame() + 1);
+    }
+
+    if (getFrame() > 6) {
+      setFrame(0);
+
+      startFire(getX() / 16, getY() / 16);
+      startFire(getX() / 16 - 1, getY() / 16 - 1);
+      startFire(getX() / 16 + 1, getY() / 16 - 1);
+      startFire(getX() / 16 - 1, getY() / 16 + 1);
+      startFire(getX() / 16 + 1, getY() / 16 + 1);
+    }
+  }
+
+  private void startFire(int xpos, int ypos) {
+    if (!getMap().testBounds(xpos, ypos)) {
+      return;
+    }
+
+    int t = getMap().getTile(xpos, ypos);
+    if (!isCombustible(t) && t != DIRT) {
+      return;
+    }
+    if (isZoneCenter(t)) {
+      return;
+    }
+    getMap().setTile(xpos, ypos, (char) (FIRE + getRandom().nextInt(4)));
+  }
+}

@@ -1,6 +1,14 @@
 package micropolisj.playtest;
 
 import java.util.function.LongSupplier;
+import micropolisj.playtest.answer.StatusReport;
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.check.Inspector;
+import micropolisj.playtest.command.Command;
+import micropolisj.playtest.command.Playing;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.protocol.CommandException;
+import micropolisj.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
 
 /** A game played by commands. */
@@ -46,7 +54,7 @@ final class PlaytestSession implements Game<StatusReport> {
     before = new BeforeCity(report, played);
     findings.setEvidence(before::ofFinding);
     playing =
-        new Playing(
+        new CommandHandlers(
             session,
             new PlayCommands(played),
             new OptionCommands(played),

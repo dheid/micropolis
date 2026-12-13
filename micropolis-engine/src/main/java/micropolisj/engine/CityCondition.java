@@ -9,5 +9,5 @@
 package micropolisj.engine;
 
 /** What the advisor needs to know about a city besides its census and budget. */
-record CityCondition(
+public record CityCondition(
     int cityTime, int totalPop, int pollutionAverage, int crimeAverage, int trafficAverage) {}

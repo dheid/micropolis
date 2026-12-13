@@ -1,5 +1,8 @@
 package micropolisj.playtest;
 
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.command.Command;
+import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
 /** The game as the runner sees it: it takes commands and answers with data. */

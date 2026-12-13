@@ -9,6 +9,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.Micropolis;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.picture.PictureRequest;
 
 /** Remembers what it was asked to paint. */
 final class FakePainter implements CityPainter {

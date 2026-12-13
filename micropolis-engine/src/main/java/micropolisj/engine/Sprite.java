@@ -23,6 +23,8 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.sprite.SpriteSpawner;
+import micropolisj.engine.sprite.Sprites;
 
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number
@@ -47,26 +49,26 @@ public abstract class Sprite {
 
   @Getter @Setter private int dir;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PROTECTED)
   private final CityMap map;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PROTECTED)
   private final RandomGenerator random;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PROTECTED)
   private final SimulationClock clock;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PROTECTED)
   private final CityEvents events;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PROTECTED)
   private final Sprites sprites;
 
   private final MapEvents mapEvents;
   private final SpriteSpawner spawner;
   private final Zones zones;
 
-  Sprite(CityParts parts, SpriteKind kind) {
+  public Sprite(CityParts parts, SpriteKind kind) {
     map = parts.getMap();
     random = parts.getRandom();
     clock = parts.getClock();
@@ -83,7 +85,7 @@ public abstract class Sprite {
    *
    * @return integer between 1 and 8, with 1 == north, 3 == east, 5 == south, 7 == west.
    */
-  static int getDir(int orgX, int orgY, int desX, int desY) {
+  protected static int getDir(int orgX, int orgY, int desX, int desY) {
     int[] gdtab = {0, 3, 2, 1, 3, 4, 5, 7, 6, 5, 7, 8, 1};
     int dispX = desX - orgX;
     int dispY = desY - orgY;
@@ -103,7 +105,7 @@ public abstract class Sprite {
   }
 
   /** Computes manhatten distance between two points. */
-  static int getDis(int x0, int y0, int x1, int y1) {
+  protected static int getDis(int x0, int y0, int x1, int y1) {
     return Math.abs(x0 - x1) + Math.abs(y0 - y1);
   }
 
@@ -114,7 +116,7 @@ public abstract class Sprite {
    * @param d the desired attitude (1-8)
    * @return the new attitude
    */
-  static int turnTo(int p, int d) {
+  protected static int turnTo(int p, int d) {
     if (p == d) {
       return p;
     }
@@ -140,7 +142,7 @@ public abstract class Sprite {
     return p;
   }
 
-  int getChar(int x, int y) {
+  protected int getChar(int x, int y) {
     int xpos = x / 16;
     int ypos = y / 16;
     return map.testBounds(xpos, ypos) ? map.getTile(xpos, ypos) : -1;
@@ -166,7 +168,7 @@ public abstract class Sprite {
   }
 
   /** Replaces this sprite with an exploding sprite. */
-  void explodeSprite() {
+  public void explodeSprite() {
     frame = 0;
 
     spawner.explodeAt(x, y);
@@ -184,7 +186,7 @@ public abstract class Sprite {
    *
    * @return true iff the sprite is in collision range
    */
-  boolean checkSpriteCollision(Sprite otherSprite) {
+  protected boolean checkSpriteCollision(Sprite otherSprite) {
     if (!isVisible()) {
       return false;
     }
@@ -199,7 +201,7 @@ public abstract class Sprite {
    * Destroys whatever is at the specified location, replacing it with fire, rubble, or water as
    * appropriate.
    */
-  void destroyTile(int xpos, int ypos) {
+  protected void destroyTile(int xpos, int ypos) {
     if (!map.testBounds(xpos, ypos)) {
       return;
     }

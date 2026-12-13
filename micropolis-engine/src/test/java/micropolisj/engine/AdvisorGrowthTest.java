@@ -2,6 +2,9 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.census.Advisor;
+import micropolisj.engine.census.Census;
+import micropolisj.engine.census.Demand;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;

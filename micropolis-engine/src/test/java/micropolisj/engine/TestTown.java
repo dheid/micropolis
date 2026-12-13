@@ -18,7 +18,7 @@ public final class TestTown {
   }
 
   /** The parts of a city as {@link #flatCity} makes it. */
-  static CityParts flatParts(long seed) {
+  public static CityParts flatParts(long seed) {
     CityParts parts = new CityParts(new Random(seed));
     CityMap map = parts.getMap();
     for (int y = 0; y < map.getHeight(); y++) {
@@ -51,7 +51,7 @@ public final class TestTown {
   }
 
   /** Builds the town of {@link #town} on a flat city. */
-  static Micropolis buildTown(Micropolis city) {
+  public static Micropolis buildTown(Micropolis city) {
     buildOk(city, MicropolisTool.POWERPLANT, 20, 24);
     for (int x = 23; x < 60; x++) {
       buildOk(city, MicropolisTool.WIRE, x, 25);
@@ -78,7 +78,7 @@ public final class TestTown {
     return countTiles(city.getMap(), fromTile, toTile);
   }
 
-  static int countTiles(char[][] tiles, int fromTile, int toTile) {
+  public static int countTiles(char[][] tiles, int fromTile, int toTile) {
     int n = 0;
     for (char[] row : tiles) {
       for (char tile : row) {

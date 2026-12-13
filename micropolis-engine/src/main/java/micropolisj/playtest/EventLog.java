@@ -12,6 +12,9 @@ import micropolisj.engine.CityListener;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.playtest.answer.CityEvent;
+import micropolisj.playtest.answer.DrainedEvents;
+import micropolisj.playtest.answer.StopReason;
 import org.jspecify.annotations.Nullable;
 
 /** Collects the messages of the city until the next answer reports them. */

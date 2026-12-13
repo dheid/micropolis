@@ -3,6 +3,11 @@ package micropolisj.playtest;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Setter;
+import micropolisj.playtest.check.Findings;
+import micropolisj.playtest.check.Observation;
+import micropolisj.playtest.command.Command;
+import micropolisj.playtest.command.QueryCommand;
+import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
 /** Echoes commands, rejects queries, or fails the way a test asks for. */

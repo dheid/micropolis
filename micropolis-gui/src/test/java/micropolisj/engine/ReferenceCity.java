@@ -4,6 +4,14 @@ import java.util.Random;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.overlay.OverlayGrid;
+import micropolisj.engine.sprite.AirplaneSprite;
+import micropolisj.engine.sprite.ExplosionSprite;
+import micropolisj.engine.sprite.HelicopterSprite;
+import micropolisj.engine.sprite.MonsterSprite;
+import micropolisj.engine.sprite.ShipSprite;
+import micropolisj.engine.sprite.TornadoSprite;
+import micropolisj.engine.sprite.TrainSprite;
 import micropolisj.engine.tool.MicropolisTool;
 
 /**

@@ -26,7 +26,7 @@ public final class CityEvents {
     }
   }
 
-  void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     for (CityListener l : listeners) {
       l.cityMessage(message, loc);
     }

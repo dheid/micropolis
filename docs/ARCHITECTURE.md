@@ -21,18 +21,26 @@ in the repository root.
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
 ├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
-│                         findings and replays their report folders (docs/PLAYTESTING.md)
+│   │                     findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
+│   │                     session, its city and the classes that carry out the commands
+│   ├── command           the commands, how they are read, and the small interfaces (`Playing`) they act through
+│   ├── answer            the records the session answers with
+│   ├── check             checks that watch the city, and their findings
+│   ├── report            the report folder and its replay
+│   ├── picture           what the painter is asked to draw (`CityPainter`), the only exported playtest package
+│   └── protocol          the JSON mapper and `CommandException`
 ├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        facade for the front end: read-only views, tools, load and save
 │   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
-│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, OverlayScans, HistoryRecorder, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (tiles, listeners, options, money, overlays, graphs, time, counters, zone tiles, moving objects)
-│   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
+│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, CityOverlays, HistoryRecorder, SimulationClock, Zones, PowerGrid   parts of the city (tiles, listeners, options, money, overlays, graphs, time, zone tiles, power)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation; behaviors, sprites and disasters get `CityParts`, never `Micropolis`
-│   ├── PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap   overlays of the city; scale and values in OverlayGrid, read through OverlayView
-│   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
-│   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
+│   ├── CensusView, DemandView, OverlayView, Sprite, SpriteKind, Disaster   read-only views and types the front end sees
+│   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
+│   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap; values in OverlayGrid)
+│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
+│   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
+│   ├── disaster          internal: random and roaming disasters
 │   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
 │   ├── statistics        History, FinancialHistory
@@ -68,17 +76,18 @@ micropolis-engine/src/main/resources-filtered/  build.properties: version and co
 ArchUnit tests check the structural rules of AGENTS.md in every build:
 
 - `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
-  game logic, tools only through `ToolEffect`, listener and sprite conventions, behaviors, sprites and disasters
-  never depend on `Micropolis`
+  game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites and
+  disasters never depend on `Micropolis`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
-- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
-  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages
+- `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
+  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
+  uses its internal packages and `CityParts`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
 
-The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Package patterns live in
+The parent packages `engine`, `gui` and `playtest` are hubs and stay out of the cycle check. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is
 exactly `Owner` – use `callMethodWhere` with `isAssignableTo` for inherited methods, and check every new rule against a
 deliberate violation. Architecture tests in another package name package-private classes as strings

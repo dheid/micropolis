@@ -34,7 +34,7 @@ public final class MapEvents {
   }
 
   /** Remembers that overlays have changed, until {@link #reportOverlayChanges}. */
-  void overlaysChanged() {
+  public void overlaysChanged() {
     overlaysDirty = true;
   }
 

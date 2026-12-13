@@ -8,8 +8,11 @@
 
 package micropolisj.engine;
 
+import micropolisj.engine.building.MapScan;
+import micropolisj.engine.disaster.RandomDisasters;
 import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.overlay.OverlayScans;
 
 /**
  * The sixteen phases of a simulated week, one for each simulation step. The table of phases is

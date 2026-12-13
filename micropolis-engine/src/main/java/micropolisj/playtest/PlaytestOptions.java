@@ -3,6 +3,8 @@ package micropolisj.playtest;
 import java.nio.file.Path;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.playtest.command.Scenario;
+import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;

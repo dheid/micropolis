@@ -3,31 +3,45 @@ package micropolisj.playtest;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.ZoneStatus;
+import micropolisj.playtest.answer.ActionOutcome;
+import micropolisj.playtest.answer.BudgetReport;
+import micropolisj.playtest.answer.CityReport;
+import micropolisj.playtest.answer.EvaluationReport;
+import micropolisj.playtest.answer.MapSection;
+import micropolisj.playtest.answer.TileReport;
+import micropolisj.playtest.answer.Words;
+import micropolisj.playtest.command.CityQuestions;
+import micropolisj.playtest.command.MapCommand;
+import micropolisj.playtest.protocol.CommandException;
 
 /** What the player only looks at. */
 @RequiredArgsConstructor
-final class ViewCommands {
+final class ViewCommands implements CityQuestions {
 
   private static final int MAX_TILES = 1600;
 
   private final PlayedCity played;
 
-  Record status(boolean full) throws CommandException {
+  @Override
+  public Record status(boolean full) throws CommandException {
     Micropolis city = played.current();
     ActionOutcome changes =
         new ActionOutcome(null, played.getShortStatus().changes(city), null, null);
     return full ? CityReport.status(city) : changes;
   }
 
-  BudgetReport budget() throws CommandException {
+  @Override
+  public BudgetReport budget() throws CommandException {
     return CityReport.budget(played.current());
   }
 
-  EvaluationReport eval() throws CommandException {
+  @Override
+  public EvaluationReport eval() throws CommandException {
     return CityReport.evaluation(played.current());
   }
 
-  TileReport query(int x, int y) throws CommandException {
+  @Override
+  public TileReport query(int x, int y) throws CommandException {
     Micropolis city = played.current();
     Range.require(x, 0, city.getWidth() - 1);
     Range.require(y, 0, city.getHeight() - 1);
@@ -44,7 +58,8 @@ final class ViewCommands {
         city.isTilePowered(x, y));
   }
 
-  MapSection map(MapCommand section) throws CommandException {
+  @Override
+  public MapSection map(MapCommand section) throws CommandException {
     Micropolis city = played.current();
     Integer x = section.x();
     Integer y = section.y();

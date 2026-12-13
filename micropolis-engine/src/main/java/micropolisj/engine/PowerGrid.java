@@ -15,13 +15,13 @@ import static micropolisj.engine.map.TileConstants.isConductive;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.census.Census;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
 
 /** Distributes the power of the plants along the conducting tiles. */
-final class PowerGrid {
+public final class PowerGrid {
   private static final int NORTH = 0;
   private static final int STAY = 4;
 
@@ -43,8 +43,7 @@ final class PowerGrid {
   private final CityEvents events;
   private final boolean[][] powered;
 
-  @Getter(AccessLevel.PACKAGE)
-  private final List<CityLocation> plants = new ArrayList<>();
+  @Getter private final List<CityLocation> plants = new ArrayList<>();
 
   PowerGrid(CityMap map, Census census, CityEvents events) {
     this.map = map;

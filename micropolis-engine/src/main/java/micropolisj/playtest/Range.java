@@ -1,5 +1,7 @@
 package micropolisj.playtest;
 
+import micropolisj.playtest.protocol.CommandException;
+
 /** Validates numbers of a command, which picocli only converts. */
 final class Range {
 

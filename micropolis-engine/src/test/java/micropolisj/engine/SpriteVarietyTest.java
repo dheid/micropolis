@@ -3,6 +3,12 @@ package micropolisj.engine;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.sprite.AirplaneSprite;
+import micropolisj.engine.sprite.HelicopterSprite;
+import micropolisj.engine.sprite.MonsterSprite;
+import micropolisj.engine.sprite.ShipSprite;
+import micropolisj.engine.sprite.TornadoSprite;
+import micropolisj.engine.sprite.TrainSprite;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

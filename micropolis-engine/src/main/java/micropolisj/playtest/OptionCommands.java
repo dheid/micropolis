@@ -2,23 +2,34 @@ package micropolisj.playtest;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.playtest.answer.BudgetReport;
+import micropolisj.playtest.answer.CityOption;
+import micropolisj.playtest.answer.CityReport;
+import micropolisj.playtest.answer.Department;
+import micropolisj.playtest.answer.Difficulty;
+import micropolisj.playtest.answer.DifficultyChange;
+import micropolisj.playtest.answer.SettingChange;
+import micropolisj.playtest.command.CityDecisions;
+import micropolisj.playtest.protocol.CommandException;
 
 /** What the player decides in menus and the budget window. */
 @RequiredArgsConstructor
-final class OptionCommands {
+final class OptionCommands implements CityDecisions {
 
   private static final int MAX_PERCENT = 100;
   private static final int MAX_TAX = 20;
 
   private final PlayedCity played;
 
-  BudgetReport tax(int rate) throws CommandException {
+  @Override
+  public BudgetReport tax(int rate) throws CommandException {
     Micropolis city = played.current();
     city.getBudget().setCityTax(Range.require(rate, 0, MAX_TAX));
     return CityReport.budget(city);
   }
 
-  BudgetReport funding(Department department, int percent) throws CommandException {
+  @Override
+  public BudgetReport funding(Department department, int percent) throws CommandException {
     Micropolis city = played.current();
     double share = Range.require(percent, 0, MAX_PERCENT) / (double) MAX_PERCENT;
     switch (department) {
@@ -29,7 +40,8 @@ final class OptionCommands {
     return CityReport.budget(city);
   }
 
-  SettingChange set(CityOption option, boolean on) throws CommandException {
+  @Override
+  public SettingChange switchOption(CityOption option, boolean on) throws CommandException {
     Micropolis city = played.current();
     switch (option) {
       case AUTOBUDGET -> {
@@ -51,7 +63,8 @@ final class OptionCommands {
     return new SettingChange(option, on);
   }
 
-  DifficultyChange difficulty(Difficulty difficulty) throws CommandException {
+  @Override
+  public DifficultyChange difficulty(Difficulty difficulty) throws CommandException {
     played.current().getSettings().setGameLevel(difficulty.getLevel());
     return new DifficultyChange(difficulty);
   }

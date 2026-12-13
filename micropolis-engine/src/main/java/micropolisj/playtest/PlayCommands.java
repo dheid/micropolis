@@ -6,14 +6,19 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolResult;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.playtest.answer.ActionOutcome;
+import micropolisj.playtest.command.PlayerActions;
+import micropolisj.playtest.command.ToolCommand;
+import micropolisj.playtest.protocol.CommandException;
 
 /** What the player does on the map, along the same code paths as the game window. */
 @RequiredArgsConstructor
-final class PlayCommands {
+final class PlayCommands implements PlayerActions {
 
   private final PlayedCity played;
 
-  ActionOutcome tool(ToolCommand command) throws CommandException {
+  @Override
+  public ActionOutcome tool(ToolCommand command) throws CommandException {
     MicropolisTool tool = command.tool();
     Integer toX = command.toX();
     Integer toY = command.toY();
@@ -33,7 +38,8 @@ final class PlayCommands {
     return played.outcome(result.name(), city);
   }
 
-  ActionOutcome disaster(Disaster disaster) throws CommandException {
+  @Override
+  public ActionOutcome disaster(Disaster disaster) throws CommandException {
     Micropolis city = played.current();
     played.getEvents().drain();
     switch (disaster) {

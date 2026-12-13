@@ -8,6 +8,10 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.file.Path;
+import micropolisj.playtest.check.Check;
+import micropolisj.playtest.check.Observation;
+import micropolisj.playtest.command.BudgetCommand;
+import micropolisj.playtest.report.ReportFolder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

@@ -8,8 +8,11 @@
 
 package micropolisj.engine;
 
+import micropolisj.engine.census.Census;
+import micropolisj.engine.census.Demand;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.persistence.CityRecord;
 
 /**

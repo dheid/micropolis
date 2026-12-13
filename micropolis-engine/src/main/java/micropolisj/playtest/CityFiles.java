@@ -2,6 +2,7 @@ package micropolisj.playtest;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import micropolisj.playtest.protocol.CommandException;
 
 /** Where the city files of the commands {@code load} and {@code save} are. */
 interface CityFiles {

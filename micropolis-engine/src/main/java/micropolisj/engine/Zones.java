@@ -8,6 +8,7 @@
 
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.HHTHR;
 import static micropolisj.engine.map.TileConstants.LHTHR;
@@ -25,13 +26,14 @@ import micropolisj.engine.map.BuildingInfo;
 import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
+import micropolisj.engine.overlay.GrowthRateMap;
 import org.jspecify.annotations.Nullable;
 
 /** Operations on the zones of a city, which cover several tiles around their center. */
 @RequiredArgsConstructor
-final class Zones {
+public final class Zones {
 
-  static final int STADIUM_SIZE = 4;
+  public static final int STADIUM_SIZE = 4;
 
   private static final int MIN_SIZE = 3;
 
@@ -47,10 +49,10 @@ final class Zones {
    * a zone is destroyed, since otherwise the user would no longer have a way of destroying the
    * zone.
    */
-  void kill(int xpos, int ypos, int zoneTile) {
+  public void kill(int xpos, int ypos, int zoneTile) {
     growthRate.add(xpos, ypos, -DESTRUCTION_PENALTY);
 
-    assert isZoneCenter(zoneTile);
+    checkArgument(isZoneCenter(zoneTile), "not the center of a zone: %s", zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
 
     // this will take care of stopping smoke animations
@@ -100,7 +102,7 @@ final class Zones {
    *
    * @return whether the zone has power; power plants always have
    */
-  boolean updatePower(int xpos, int ypos, int zoneTile) {
+  public boolean updatePower(int xpos, int ypos, int zoneTile) {
     boolean wasPowered = map.isTilePowered(xpos, ypos);
     boolean powered =
         zoneTile == NUCLEAR || zoneTile == POWERPLANT || powerGrid.isPowered(xpos, ypos);
@@ -122,8 +124,8 @@ final class Zones {
    *
    * @return whether the zone was placed
    */
-  boolean plop(int xpos, int ypos, int base) {
-    assert isZoneCenter(base);
+  public boolean plop(int xpos, int ypos, int base) {
+    checkArgument(isZoneCenter(base), "not the center of a zone: %s", base);
     BuildingInfo info = checkNotNull(Tiles.require(base).getBuildingInfo());
     assert info.memberCount() == info.width() * info.height();
 
@@ -156,7 +158,7 @@ final class Zones {
    * Regenerates the tiles of a zone, repairing damage from fire and the like. Rubble, radioactive,
    * flooded, burning and animated tiles stay, as do zone centers.
    */
-  void repair(int xpos, int ypos, char zoneCenter, int zoneSize) {
+  public void repair(int xpos, int ypos, char zoneCenter, int zoneSize) {
     // the tiles of a zone are numbered row by row, the center being in the second row and column
     int tile = zoneCenter - 1 - zoneSize;
 
@@ -176,7 +178,7 @@ final class Zones {
   }
 
   /** Draws the tiles of a full or empty stadium, which stays powered. */
-  void drawStadium(int xpos, int ypos, int zoneCenter) {
+  public void drawStadium(int xpos, int ypos, int zoneCenter) {
     int tile = zoneCenter - 1 - STADIUM_SIZE;
 
     for (int y = 0; y < STADIUM_SIZE; y++) {
@@ -189,7 +191,7 @@ final class Zones {
   }
 
   /** Counts the single houses that make up the population of an empty residential zone. */
-  int countHouses(int xpos, int ypos) {
+  public int countHouses(int xpos, int ypos) {
     int count = 0;
 
     for (int x = xpos - 1; x <= xpos + 1; x++) {
