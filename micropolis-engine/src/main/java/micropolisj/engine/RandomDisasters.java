@@ -49,7 +49,8 @@ final class RandomDisasters {
 
   void strike() {
     disasters.recede();
-    if (city.isNoDisasters() || random.nextInt(CHANCE_BY_LEVEL[city.getGameLevel()] + 1) != 0) {
+    if (city.getOptions().noDisasters()
+        || random.nextInt(CHANCE_BY_LEVEL[city.getOptions().gameLevel()] + 1) != 0) {
       return;
     }
     outcomes.get(random.nextInt(outcomes.size())).run();

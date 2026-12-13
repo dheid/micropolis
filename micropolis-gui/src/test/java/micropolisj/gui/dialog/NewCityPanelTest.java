@@ -73,7 +73,7 @@ class NewCityPanelTest {
     panel.getPlayButton().doClick();
 
     assertThat(played.get()).isSameAs(panel.getEngine());
-    assertThat(played.get().getGameLevel()).isEqualTo(GameLevel.MIN_LEVEL + 1);
+    assertThat(played.get().getOptions().gameLevel()).isEqualTo(GameLevel.MIN_LEVEL + 1);
     assertThat(played.get().getBudget().getTotalFunds())
         .isEqualTo(GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1));
   }
@@ -153,7 +153,7 @@ class NewCityPanelTest {
 
     panel.getPlayButton().doClick();
 
-    assertThat(played.get().getGameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
+    assertThat(played.get().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
   }
 
   @Test

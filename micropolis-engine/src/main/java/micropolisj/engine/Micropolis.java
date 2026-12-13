@@ -8,7 +8,6 @@
 
 package micropolisj.engine;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.ALLBITS;
 import static micropolisj.engine.map.TileConstants.CHANNEL;
@@ -45,12 +44,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.economy.BudgetBasis;
@@ -113,9 +112,17 @@ public final class Micropolis {
   @Getter private final List<FinancialHistory> financialHistory = new ArrayList<>();
   @Getter private final RandomGenerator random;
   private final List<Sprite> sprites = new ArrayList<>();
-  private final Collection<CityListener> cityListeners = new ArrayList<>();
-  private final Collection<MapListener> mapListeners = new ArrayList<>();
-  private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
+  private final CityEvents cityEvents = new CityEvents();
+  private final MapEvents mapEvents = new MapEvents();
+  private final SimulationClock clock = new SimulationClock();
+  @Getter private CityOptions options = CityOptions.initial();
+
+  /** Counts during the map scan; the tile behaviors add to it. */
+  @Getter(AccessLevel.PACKAGE)
+  private final Census counting = new Census();
+
+  /** The numbers of the last map scan. */
+  @Getter private final CensusView census = new ReadOnlyCensus(counting);
 
   /**
    * For each 2x2 section of the city, the pollution level of the city (0-255). 0 is no pollution;
@@ -143,11 +150,6 @@ public final class Micropolis {
 
   @Getter private int[][] fireRate; // firestations reach- used for overlay graphs
   @Getter private int[][] policeMapEffect; // police stations reach- used for overlay graphs
-  @Getter private boolean autoBulldoze = true;
-  @Getter private boolean autoBudget;
-  @Getter private Speed simSpeed = Speed.NORMAL;
-  @Getter private boolean noDisasters;
-  @Getter private int gameLevel;
   @Getter private int centerMassX;
   @Getter private int centerMassY;
   //
@@ -157,7 +159,6 @@ public final class Micropolis {
   @Getter @Setter private double roadPercent = 1.0;
   @Getter @Setter private double policePercent = 1.0;
   @Getter @Setter private double firePercent = 1.0;
-  @Getter private int cityTime; // counts "weeks" (actually, 1/48'ths years)
   // full size arrays
   @Getter private char[][] map;
   @Getter private int[][] fireStMap; // firestations- cleared and rebuilt each sim cycle
@@ -169,30 +170,7 @@ public final class Micropolis {
    */
   @Getter private int[][] comRate;
 
-  // census numbers, reset in phase 0 of each cycle, summed during map scan
-  @Getter @Setter private int poweredZoneCount;
-  @Getter @Setter private int unpoweredZoneCount;
-  @Getter @Setter private int roadTotal;
-  @Getter @Setter private int railTotal;
-  @Getter @Setter private int firePop;
-  @Getter @Setter private int resZoneCount;
-  @Getter @Setter private int comZoneCount;
-  @Getter @Setter private int indZoneCount;
-  @Getter @Setter private int resPop;
-  @Getter @Setter private int comPop;
-  @Getter @Setter private int indPop;
-  @Getter @Setter private int hospitalCount;
-  @Getter @Setter private int churchCount;
-  @Getter @Setter private int policeCount;
-  @Getter @Setter private int fireStationCount;
-  @Getter @Setter private int stadiumCount;
-  @Getter @Setter private int coalCount;
-  @Getter @Setter private int nuclearCount;
-  @Getter @Setter private int seaportCount;
-  @Getter @Setter private int airportCount;
   @Getter private int totalPop;
-  @Getter @Setter private int needHospital; // -1 too many already, 0 just right, 1 not enough
-  @Getter @Setter private int needChurch; // -1 too many already, 0 just right, 1 not enough
   @Getter private int crimeAverage;
   @Getter private int pollutionAverage;
   @Getter private int landValueAverage;
@@ -208,7 +186,6 @@ public final class Micropolis {
   @Getter private int fireEffect = 1000;
   private final Disasters disasters;
   private final RandomDisasters randomDisasters;
-  @Getter private int acycle; // animation cycle (mod 960)
   private PowerGrid powerGrid;
 
   /**
@@ -230,22 +207,13 @@ public final class Micropolis {
    */
   private int[][] terrainMem;
 
-  private boolean autoGo;
   @Getter private int cityPopulation;
-  // used in generateBudget()
-  private int lastRoadTotal;
-  private int lastRailTotal;
-  private int lastTotalPop;
-  private int lastFireStationCount;
-  private int lastPoliceCount;
   private int pollutionMaxLocationX;
   private int pollutionMaxLocationY;
   private int crimeRamp;
   private int polluteRamp;
   private int taxEffect = 7;
   private int cashFlow; // net change in totalFunds in previous year
-  private int scycle; // same as cityTime, except mod 1024
-  private int fcycle; // counts simulation steps (mod 1024)
   private Map<String, TileBehavior> tileBehaviors;
 
   /**
@@ -348,7 +316,7 @@ public final class Micropolis {
 
   public void spend(int amount) {
     budget.setTotalFunds(budget.getTotalFunds() - amount);
-    fireFundsChanged();
+    cityEvents.fundsChanged();
   }
 
   private void init(int width, int height) {
@@ -383,100 +351,44 @@ public final class Micropolis {
     centerMassY = hY;
   }
 
-  private void fireCensusChanged() {
-    for (CityListener l : cityListeners) {
-      l.censusChanged();
-    }
-  }
-
-  private void fireCityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-    for (CityListener l : cityListeners) {
-      l.cityMessage(message, loc);
-    }
-  }
-
-  private void fireCitySound(Sound sound, CityLocation loc) {
-    for (CityListener l : cityListeners) {
-      l.citySound(sound, loc);
-    }
-  }
-
-  private void fireDemandChanged() {
-    for (CityListener l : cityListeners) {
-      l.demandChanged();
-    }
-  }
-
   void fireEarthquakeStarted() {
-    for (EarthquakeListener l : earthquakeListeners) {
-      l.earthquakeStarted();
-    }
+    mapEvents.earthquakeStarted();
   }
 
   public void fireEvaluationChanged() {
-    for (CityListener l : cityListeners) {
-      l.evaluationChanged();
-    }
-  }
-
-  private void fireFundsChanged() {
-    for (CityListener l : cityListeners) {
-      l.fundsChanged();
-    }
-  }
-
-  void fireMapOverlayDataChanged() {
-    for (MapListener l : mapListeners) {
-      l.mapOverlayDataChanged();
-    }
-  }
-
-  private void fireOptionsChanged() {
-    for (CityListener l : cityListeners) {
-      l.optionsChanged();
-    }
+    cityEvents.evaluationChanged();
   }
 
   void fireSpriteMoved(Sprite sprite) {
-    for (MapListener l : mapListeners) {
-      l.spriteMoved(sprite);
-    }
-  }
-
-  private void fireTileChanged(int xpos, int ypos) {
-    for (MapListener l : mapListeners) {
-      l.tileChanged(xpos, ypos);
-    }
+    mapEvents.spriteMoved(sprite);
   }
 
   public void fireWholeMapChanged() {
-    for (MapListener l : mapListeners) {
-      l.wholeMapChanged();
-    }
+    mapEvents.wholeMapChanged();
   }
 
   public void addListener(CityListener l) {
-    cityListeners.add(l);
+    cityEvents.add(l);
   }
 
   public void removeListener(CityListener l) {
-    cityListeners.remove(l);
+    cityEvents.remove(l);
   }
 
   public void addEarthquakeListener(EarthquakeListener l) {
-    earthquakeListeners.add(l);
+    mapEvents.add(l);
   }
 
   public void removeEarthquakeListener(EarthquakeListener l) {
-    earthquakeListeners.remove(l);
+    mapEvents.remove(l);
   }
 
   public void addMapListener(MapListener l) {
-    mapListeners.add(l);
+    mapEvents.add(l);
   }
 
   public void removeMapListener(MapListener l) {
-    mapListeners.remove(l);
+    mapEvents.remove(l);
   }
 
   public int getWidth() {
@@ -520,7 +432,7 @@ public final class Micropolis {
   private void replaceTile(int xpos, int ypos, char newTile) {
     if (map[ypos][xpos] != newTile) {
       map[ypos][xpos] = newTile;
-      fireTileChanged(xpos, ypos);
+      mapEvents.tileChanged(xpos, ypos);
     }
   }
 
@@ -538,38 +450,15 @@ public final class Micropolis {
 
   /** Checks whether the next call to animate() will collect taxes and process the budget. */
   public boolean isBudgetTime() {
-    return cityTime != 0
-        && cityTime % TAXFREQ == 0
-        && (fcycle + 1) % 16 == 10
-        && (acycle + 1) % 2 == 0;
+    return clock.isBudgetTime(TAXFREQ);
   }
 
   private void step() {
-    fcycle = (fcycle + 1) % 1024;
-    simulate(fcycle % 16);
+    simulate(clock.step());
   }
 
   private void clearCensus() {
-    poweredZoneCount = 0;
-    unpoweredZoneCount = 0;
-    firePop = 0;
-    roadTotal = 0;
-    railTotal = 0;
-    resPop = 0;
-    comPop = 0;
-    indPop = 0;
-    resZoneCount = 0;
-    comZoneCount = 0;
-    indZoneCount = 0;
-    hospitalCount = 0;
-    churchCount = 0;
-    policeCount = 0;
-    fireStationCount = 0;
-    stadiumCount = 0;
-    coalCount = 0;
-    nuclearCount = 0;
-    seaportCount = 0;
-    airportCount = 0;
+    counting.clear();
     powerGrid.getPlants().clear();
 
     for (int y = 0; y < fireStMap.length; y++) {
@@ -591,7 +480,7 @@ public final class Micropolis {
       case 10 -> decayAndReport();
       case 11 -> {
         powerScan();
-        fireMapOverlayDataChanged();
+        mapEvents.overlaysChanged();
       }
       case 12 -> ptlScan();
       case 13 -> crimeScan();
@@ -605,44 +494,43 @@ public final class Micropolis {
   }
 
   private void beginCycle() {
-    scycle = (scycle + 1) % 1024;
-    cityTime++;
-    if (scycle % 2 == 0) {
+    clock.beginWeek();
+    if (clock.getScycle() % 2 == 0) {
       setValves();
     }
     clearCensus();
   }
 
   private void collectStatistics() {
-    if (cityTime % CENSUSRATE == 0) {
+    if (clock.getCityTime() % CENSUSRATE == 0) {
       takeCensus();
 
-      if (cityTime % (CENSUSRATE * 12) == 0) {
+      if (clock.getCityTime() % (CENSUSRATE * 12) == 0) {
         takeCensus2();
       }
 
-      fireCensusChanged();
+      cityEvents.censusChanged();
     }
 
     collectTaxPartial();
 
-    if (cityTime % TAXFREQ == 0) {
+    if (clock.getCityTime() % TAXFREQ == 0) {
       collectTax();
       evaluation.cityEvaluation();
     }
   }
 
   private void decayAndReport() {
-    if (scycle % 5 == 0) { // every ~10 weeks
+    if (clock.getScycle() % 5 == 0) { // every ~10 weeks
       decROGMem();
     }
     decTrafficMem();
-    fireMapOverlayDataChanged(); // TDMAP
-    fireMapOverlayDataChanged(); // RDMAP
-    fireMapOverlayDataChanged(); // ALMAP
-    fireMapOverlayDataChanged(); // REMAP
-    fireMapOverlayDataChanged(); // COMAP
-    fireMapOverlayDataChanged(); // INMAP
+    mapEvents.overlaysChanged(); // TDMAP
+    mapEvents.overlaysChanged(); // RDMAP
+    mapEvents.overlaysChanged(); // ALMAP
+    mapEvents.overlaysChanged(); // REMAP
+    mapEvents.overlaysChanged(); // COMAP
+    mapEvents.overlaysChanged(); // INMAP
     doMessages();
   }
 
@@ -715,8 +603,8 @@ public final class Micropolis {
       centerMassY = ytot / zoneCount;
     }
 
-    fireMapOverlayDataChanged(); // PDMAP
-    fireMapOverlayDataChanged(); // RGMAP
+    mapEvents.overlaysChanged(); // PDMAP
+    mapEvents.overlaysChanged(); // RGMAP
   }
 
   private void distIntMarket() {
@@ -809,7 +697,7 @@ public final class Micropolis {
 
     crimeAverage = count == 0 ? 0 : sum / count;
 
-    fireMapOverlayDataChanged();
+    mapEvents.overlaysChanged();
   }
 
   private void fireAnalysis() {
@@ -820,11 +708,13 @@ public final class Micropolis {
       System.arraycopy(fireStMap[sy], 0, fireRate[sy], 0, fireStMap[sy].length);
     }
 
-    fireMapOverlayDataChanged();
+    mapEvents.overlaysChanged();
   }
 
   private void powerScan() {
-    if (!powerGrid.distribute(coalCount * 700 + nuclearCount * 2000)) {
+    if (!powerGrid.distribute(
+        counting.get(CensusCounter.COAL_PLANT) * 700
+            + counting.get(CensusCounter.NUCLEAR_PLANT) * 2000)) {
       // trigger notification
       sendMessage(MicropolisMessage.BROWNOUTS_REPORT);
     }
@@ -968,8 +858,8 @@ public final class Micropolis {
 
     terrainMem = smoothTerrain(qtem);
 
-    fireMapOverlayDataChanged(); // PLMAP
-    fireMapOverlayDataChanged(); // LVMAP
+    mapEvents.overlaysChanged(); // PLMAP
+    mapEvents.overlaysChanged(); // LVMAP
   }
 
   CityLocation getLocationOfMaxPollution() {
@@ -977,8 +867,12 @@ public final class Micropolis {
   }
 
   private void setValves() {
-    double normResPop = resPop / 8.0;
-    totalPop = (int) (normResPop + comPop + indPop);
+    double normResPop = counting.get(CensusCounter.RESIDENTIAL_POPULATION) / 8.0;
+    totalPop =
+        (int)
+            (normResPop
+                + counting.get(CensusCounter.COMMERCIAL_POPULATION)
+                + counting.get(CensusCounter.INDUSTRIAL_POPULATION));
 
     double employment;
     employment = normResPop == 0.0 ? 1 : (history.getCom()[1] + history.getInd()[1]) / normResPop;
@@ -995,10 +889,17 @@ public final class Micropolis {
     // clamp laborBase to between 0.0 and 1.3
     laborBase = Math.clamp(laborBase, 0.0, 1.3);
 
-    double internalMarket = (normResPop + comPop + indPop) / 3.7;
+    double internalMarket =
+        (normResPop
+                + counting.get(CensusCounter.COMMERCIAL_POPULATION)
+                + counting.get(CensusCounter.INDUSTRIAL_POPULATION))
+            / 3.7;
     double projectedComPop = internalMarket * laborBase;
 
-    double projectedIndPop = indPop * laborBase * GameLevel.getIndustryGrowthFactor(gameLevel);
+    double projectedIndPop =
+        counting.get(CensusCounter.INDUSTRIAL_POPULATION)
+            * laborBase
+            * GameLevel.getIndustryGrowthFactor(options.gameLevel());
     if (projectedIndPop < 5.0) {
       projectedIndPop = 5.0;
     }
@@ -1007,10 +908,16 @@ public final class Micropolis {
     resRatio = normResPop == 0 ? 1.3 : projectedResPop / normResPop;
 
     double comRatio;
-    comRatio = comPop == 0 ? projectedComPop : projectedComPop / comPop;
+    comRatio =
+        counting.get(CensusCounter.COMMERCIAL_POPULATION) == 0
+            ? projectedComPop
+            : projectedComPop / counting.get(CensusCounter.COMMERCIAL_POPULATION);
 
     double indRatio;
-    indRatio = indPop == 0 ? projectedIndPop : projectedIndPop / indPop;
+    indRatio =
+        counting.get(CensusCounter.INDUSTRIAL_POPULATION) == 0
+            ? projectedIndPop
+            : projectedIndPop / counting.get(CensusCounter.INDUSTRIAL_POPULATION);
 
     if (resRatio > 2.0) {
       resRatio = 2.0;
@@ -1024,7 +931,7 @@ public final class Micropolis {
       indRatio = 2.0;
     }
 
-    int z2 = taxEffect + gameLevel;
+    int z2 = taxEffect + options.gameLevel();
     if (z2 > 20) {
       z2 = 20;
     }
@@ -1055,7 +962,7 @@ public final class Micropolis {
       indValve = 0;
     }
 
-    fireDemandChanged();
+    cityEvents.demandChanged();
   }
 
   // calculate manhatten distance (in 2-units) from center of city
@@ -1236,9 +1143,9 @@ public final class Micropolis {
       history.getMoney()[i + 1] = history.getMoney()[i];
     }
 
-    history.getRes()[0] = resPop / 8;
-    history.getCom()[0] = comPop;
-    history.getInd()[0] = indPop;
+    history.getRes()[0] = counting.get(CensusCounter.RESIDENTIAL_POPULATION) / 8;
+    history.getCom()[0] = counting.get(CensusCounter.COMMERCIAL_POPULATION);
+    history.getInd()[0] = counting.get(CensusCounter.INDUSTRIAL_POPULATION);
 
     crimeRamp += (crimeAverage - crimeRamp) / 4;
     history.getCrime()[0] = Math.min(255, crimeRamp);
@@ -1255,11 +1162,9 @@ public final class Micropolis {
     }
     history.getMoney()[0] = moneyScaled;
 
-    history.setCityTime(cityTime);
+    history.setCityTime(clock.getCityTime());
 
-    needHospital = Integer.compare(resPop / 256, hospitalCount);
-
-    needChurch = Integer.compare(resPop / 256, churchCount);
+    counting.assessNeeds();
   }
 
   private void takeCensus2() {
@@ -1287,20 +1192,16 @@ public final class Micropolis {
       history.getMoney()[i + 1] = history.getMoney()[i];
     }
 
-    history.getRes()[120] = resPop / 8;
-    history.getCom()[120] = comPop;
-    history.getInd()[120] = indPop;
+    history.getRes()[120] = counting.get(CensusCounter.RESIDENTIAL_POPULATION) / 8;
+    history.getCom()[120] = counting.get(CensusCounter.COMMERCIAL_POPULATION);
+    history.getInd()[120] = counting.get(CensusCounter.INDUSTRIAL_POPULATION);
     history.getCrime()[120] = history.getCrime()[0];
     history.getPollution()[120] = history.getPollution()[0];
     history.getMoney()[120] = history.getMoney()[0];
   }
 
   private void collectTaxPartial() {
-    lastRoadTotal = roadTotal;
-    lastRailTotal = railTotal;
-    lastTotalPop = totalPop;
-    lastFireStationCount = fireStationCount;
-    lastPoliceCount = policeCount;
+    counting.rememberForBudget(totalPop);
 
     BudgetNumbers b = generateBudget();
 
@@ -1331,7 +1232,7 @@ public final class Micropolis {
             / TAXFREQ;
 
     FinancialHistory hist = new FinancialHistory();
-    hist.setCityTime(cityTime);
+    hist.setCityTime(clock.getCityTime());
     hist.setTaxIncome(revenue);
     hist.setOperatingExpenses(expenses);
 
@@ -1349,19 +1250,20 @@ public final class Micropolis {
 
   /** Calculate the current budget numbers. */
   public BudgetNumbers generateBudget() {
+    BudgetCensus counted = counting.getBudgetCensus();
     return BudgetCalculation.calculate(
         new BudgetBasis(
             cityTax,
             roadPercent,
             firePercent,
             policePercent,
-            lastTotalPop,
+            counted.totalPop(),
             landValueAverage,
-            gameLevel,
-            lastRoadTotal,
-            lastRailTotal,
-            lastFireStationCount,
-            lastPoliceCount,
+            options.gameLevel(),
+            counted.roadTotal(),
+            counted.railTotal(),
+            counted.fireStationCount(),
+            counted.policeCount(),
             budget.getTotalFunds()));
   }
 
@@ -1381,14 +1283,11 @@ public final class Micropolis {
 
   /** City files are untrusted, so replace values the simulation can never produce. */
   private void sanitizeLoadedValues() {
-    cityTime = Math.max(0, cityTime);
+    clock.setCityTime(Math.max(0, clock.getCityTime()));
     if (cityTax < 0 || cityTax > 20) {
       cityTax = 7;
     }
     taxEffect = cityTax;
-    if (gameLevel < 0 || gameLevel > 2) {
-      gameLevel = 0;
-    }
     if (evaluation.getCityClass() < 0 || evaluation.getCityClass() > 5) {
       evaluation.setCityClass(0);
     }
@@ -1396,9 +1295,6 @@ public final class Micropolis {
       evaluation.setCityScore(500);
     }
 
-    resPop = Math.max(0, resPop);
-    comPop = Math.max(0, comPop);
-    indPop = Math.max(0, indPop);
     clampValves();
     crimeRamp = Math.max(0, crimeRamp);
     polluteRamp = Math.max(0, polluteRamp);
@@ -1412,27 +1308,23 @@ public final class Micropolis {
   }
 
   private void apply(CityRecord city) {
-    resPop = city.resPop();
-    comPop = city.comPop();
-    indPop = city.indPop();
+    counting.restore(CensusCounter.RESIDENTIAL_POPULATION, city.resPop());
+    counting.restore(CensusCounter.COMMERCIAL_POPULATION, city.comPop());
+    counting.restore(CensusCounter.INDUSTRIAL_POPULATION, city.indPop());
     resValve = city.resValve();
     comValve = city.comValve();
     indValve = city.indValve();
-    cityTime = city.cityTime();
+    clock.setCityTime(city.cityTime());
     crimeRamp = city.crimeRamp();
     polluteRamp = city.polluteRamp();
     landValueAverage = city.landValueAverage();
     crimeAverage = city.crimeAverage();
     pollutionAverage = city.pollutionAverage();
-    gameLevel = city.gameLevel();
     evaluation.setCityClass(city.cityClass());
     evaluation.setCityScore(city.cityScore());
     budget.setTotalFunds(city.totalFunds());
-    autoBulldoze = city.autoBulldoze();
-    autoBudget = city.autoBudget();
-    autoGo = city.autoGo();
+    options = options.restoredFrom(city);
     cityTax = city.cityTax();
-    simSpeed = city.simSpeed();
     policePercent = city.policePercent();
     firePercent = city.firePercent();
     roadPercent = city.roadPercent();
@@ -1446,27 +1338,27 @@ public final class Micropolis {
 
   private CityRecord toRecord() {
     return new CityRecord(
-        resPop,
-        comPop,
-        indPop,
+        counting.get(CensusCounter.RESIDENTIAL_POPULATION),
+        counting.get(CensusCounter.COMMERCIAL_POPULATION),
+        counting.get(CensusCounter.INDUSTRIAL_POPULATION),
         resValve,
         comValve,
         indValve,
-        cityTime,
+        clock.getCityTime(),
         crimeRamp,
         polluteRamp,
         landValueAverage,
         crimeAverage,
         pollutionAverage,
-        gameLevel,
+        options.gameLevel(),
         evaluation.getCityClass(),
         evaluation.getCityScore(),
         budget.getTotalFunds(),
-        autoBulldoze,
-        autoBudget,
-        autoGo,
+        options.autoBulldoze(),
+        options.autoBudget(),
+        options.autoGo(),
         cityTax,
-        simSpeed,
+        options.simSpeed(),
         policePercent,
         firePercent,
         roadPercent);
@@ -1484,18 +1376,18 @@ public final class Micropolis {
   }
 
   private void checkPowerMap() {
-    coalCount = 0;
-    nuclearCount = 0;
+    counting.clear(CensusCounter.COAL_PLANT);
+    counting.clear(CensusCounter.NUCLEAR_PLANT);
 
     powerGrid.getPlants().clear();
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         int tile = getTile(x, y);
         if (tile == NUCLEAR) {
-          nuclearCount++;
+          counting.count(CensusCounter.NUCLEAR_PLANT);
           powerGrid.getPlants().add(new CityLocation(x, y));
         } else if (tile == POWERPLANT) {
-          coalCount++;
+          counting.count(CensusCounter.COAL_PLANT);
           powerGrid.getPlants().add(new CityLocation(x, y));
         }
       }
@@ -1513,8 +1405,8 @@ public final class Micropolis {
     checkPowerMap();
 
     fireWholeMapChanged();
-    fireDemandChanged();
-    fireFundsChanged();
+    cityEvents.demandChanged();
+    cityEvents.fundsChanged();
   }
 
   /** Saves the city; a failure leaves an existing file as it was. */
@@ -1545,29 +1437,36 @@ public final class Micropolis {
     CityFileCodec.writeMap(map, this::isTileDozeable, out);
   }
 
+  public int getCityTime() {
+    return clock.getCityTime();
+  }
+
+  public int getAcycle() {
+    return clock.getAcycle();
+  }
+
   public void toggleAutoBudget() {
-    autoBudget = !autoBudget;
-    fireOptionsChanged();
+    options = options.withAutoBudget(!options.autoBudget());
+    cityEvents.optionsChanged();
   }
 
   public void toggleAutoBulldoze() {
-    autoBulldoze = !autoBulldoze;
-    fireOptionsChanged();
+    options = options.withAutoBulldoze(!options.autoBulldoze());
+    cityEvents.optionsChanged();
   }
 
   public void toggleDisasters() {
-    noDisasters = !noDisasters;
-    fireOptionsChanged();
+    options = options.withNoDisasters(!options.noDisasters());
+    cityEvents.optionsChanged();
   }
 
   public void setSpeed(Speed newSpeed) {
-    simSpeed = newSpeed;
-    fireOptionsChanged();
+    options = options.withSimSpeed(newSpeed);
+    cityEvents.optionsChanged();
   }
 
   public void animate() {
-    acycle = (acycle + 1) % 960;
-    if (acycle % 2 == 0) {
+    if (clock.animate()) {
       step();
     }
     moveObjects();
@@ -1606,7 +1505,7 @@ public final class Micropolis {
   }
 
   public void makeSound(int x, int y, Sound sound) {
-    fireCitySound(sound, new CityLocation(x, y));
+    cityEvents.citySound(sound, new CityLocation(x, y));
   }
 
   public void makeEarthquake() {
@@ -1728,8 +1627,12 @@ public final class Micropolis {
   }
 
   private void checkGrowth() {
-    if (cityTime % 4 == 0) {
-      int newPop = (resPop + comPop * 8 + indPop * 8) * 20;
+    if (clock.getCityTime() % 4 == 0) {
+      int newPop =
+          (counting.get(CensusCounter.RESIDENTIAL_POPULATION)
+                  + counting.get(CensusCounter.COMMERCIAL_POPULATION) * 8
+                  + counting.get(CensusCounter.INDUSTRIAL_POPULATION) * 8)
+              * 20;
       if (cityPopulation != 0) {
         MicropolisMessage z = null;
         if (cityPopulation < 500_000 && newPop >= 500_000) {
@@ -1756,30 +1659,52 @@ public final class Micropolis {
 
     checkGrowth();
 
-    int totalZoneCount = resZoneCount + comZoneCount + indZoneCount;
-    int powerCount = nuclearCount + coalCount;
+    int totalZoneCount =
+        counting.get(CensusCounter.RESIDENTIAL_ZONE)
+            + counting.get(CensusCounter.COMMERCIAL_ZONE)
+            + counting.get(CensusCounter.INDUSTRIAL_ZONE);
+    int powerCount =
+        counting.get(CensusCounter.NUCLEAR_PLANT) + counting.get(CensusCounter.COAL_PLANT);
 
-    int z = cityTime % 64;
+    int z = clock.getCityTime() % 64;
     switch (z) {
-      case 1 -> sendIf(totalZoneCount / 4 >= resZoneCount, MicropolisMessage.NEED_RES);
-      case 5 -> sendIf(totalZoneCount / 8 >= comZoneCount, MicropolisMessage.NEED_COM);
-      case 10 -> sendIf(totalZoneCount / 8 >= indZoneCount, MicropolisMessage.NEED_IND);
+      case 1 ->
+          sendIf(
+              totalZoneCount / 4 >= counting.get(CensusCounter.RESIDENTIAL_ZONE),
+              MicropolisMessage.NEED_RES);
+      case 5 ->
+          sendIf(
+              totalZoneCount / 8 >= counting.get(CensusCounter.COMMERCIAL_ZONE),
+              MicropolisMessage.NEED_COM);
+      case 10 ->
+          sendIf(
+              totalZoneCount / 8 >= counting.get(CensusCounter.INDUSTRIAL_ZONE),
+              MicropolisMessage.NEED_IND);
       case 14 ->
           sendIf(
-              totalZoneCount > 10 && totalZoneCount * 2 > roadTotal, MicropolisMessage.NEED_ROADS);
+              totalZoneCount > 10 && totalZoneCount * 2 > counting.get(CensusCounter.ROAD),
+              MicropolisMessage.NEED_ROADS);
       case 18 ->
-          sendIf(totalZoneCount > 50 && totalZoneCount > railTotal, MicropolisMessage.NEED_RAILS);
+          sendIf(
+              totalZoneCount > 50 && totalZoneCount > counting.get(CensusCounter.RAIL),
+              MicropolisMessage.NEED_RAILS);
       case 22 -> sendIf(totalZoneCount > 10 && powerCount == 0, MicropolisMessage.NEED_POWER);
       case 26 -> {
-        resCap = resPop > 500 && stadiumCount == 0;
+        resCap =
+            counting.get(CensusCounter.RESIDENTIAL_POPULATION) > 500
+                && counting.get(CensusCounter.STADIUM) == 0;
         sendIf(resCap, MicropolisMessage.NEED_STADIUM);
       }
       case 28 -> {
-        indCap = indPop > 70 && seaportCount == 0;
+        indCap =
+            counting.get(CensusCounter.INDUSTRIAL_POPULATION) > 70
+                && counting.get(CensusCounter.SEAPORT) == 0;
         sendIf(indCap, MicropolisMessage.NEED_SEAPORT);
       }
       case 30 -> {
-        comCap = comPop > 100 && airportCount == 0;
+        comCap =
+            counting.get(CensusCounter.COMMERCIAL_POPULATION) > 100
+                && counting.get(CensusCounter.AIRPORT) == 0;
         sendIf(comCap, MicropolisMessage.NEED_AIRPORT);
       }
       case 32 -> sendIf(isBlackout(), MicropolisMessage.BLACKOUTS);
@@ -1788,10 +1713,19 @@ public final class Micropolis {
               pollutionAverage > 60,
               MicropolisMessage.HIGH_POLLUTION); // FIXME, consider changing threshold to 80
       case 42 -> sendIf(crimeAverage > 100, MicropolisMessage.HIGH_CRIME);
-      case 45 -> sendIf(totalPop > 60 && fireStationCount == 0, MicropolisMessage.NEED_FIRESTATION);
-      case 48 -> sendIf(totalPop > 60 && policeCount == 0, MicropolisMessage.NEED_POLICE);
+      case 45 ->
+          sendIf(
+              totalPop > 60 && counting.get(CensusCounter.FIRE_STATION) == 0,
+              MicropolisMessage.NEED_FIRESTATION);
+      case 48 ->
+          sendIf(
+              totalPop > 60 && counting.get(CensusCounter.POLICE_STATION) == 0,
+              MicropolisMessage.NEED_POLICE);
       case 51 -> sendIf(cityTax > 12, MicropolisMessage.HIGH_TAXES);
-      case 54 -> sendIf(roadEffect < 20 && roadTotal > 30, MicropolisMessage.ROADS_NEED_FUNDING);
+      case 54 ->
+          sendIf(
+              roadEffect < 20 && counting.get(CensusCounter.ROAD) > 30,
+              MicropolisMessage.ROADS_NEED_FUNDING);
       case 57 -> sendIf(fireEffect < 700 && totalPop > 20, MicropolisMessage.FIRE_NEED_FUNDING);
       case 60 -> sendIf(policeEffect < 700 && totalPop > 20, MicropolisMessage.POLICE_NEED_FUNDING);
       case 63 -> sendIf(trafficAverage > 60, MicropolisMessage.HIGH_TRAFFIC);
@@ -1802,8 +1736,9 @@ public final class Micropolis {
   }
 
   private boolean isBlackout() {
-    int zones = unpoweredZoneCount + poweredZoneCount;
-    return zones != 0 && (double) poweredZoneCount / zones < 0.7;
+    int zones =
+        counting.get(CensusCounter.UNPOWERED_ZONE) + counting.get(CensusCounter.POWERED_ZONE);
+    return zones != 0 && (double) counting.get(CensusCounter.POWERED_ZONE) / zones < 0.7;
   }
 
   private void sendIf(boolean condition, MicropolisMessage message) {
@@ -1813,11 +1748,11 @@ public final class Micropolis {
   }
 
   private void sendMessage(MicropolisMessage message) {
-    fireCityMessage(message, null);
+    cityEvents.cityMessage(message, null);
   }
 
   void sendMessageAt(MicropolisMessage message, int x, int y) {
-    fireCityMessage(message, new CityLocation(x, y));
+    cityEvents.cityMessage(message, new CityLocation(x, y));
   }
 
   public ZoneStatus queryZoneStatus(int xpos, int ypos) {
@@ -1846,10 +1781,8 @@ public final class Micropolis {
   }
 
   public void setGameLevel(int newLevel) {
-    checkArgument(GameLevel.isValid(newLevel), "unknown game level: %s", newLevel);
-
-    gameLevel = newLevel;
-    fireOptionsChanged();
+    options = options.withGameLevel(newLevel);
+    cityEvents.optionsChanged();
   }
 
   public void setFunds(int totalFunds) {

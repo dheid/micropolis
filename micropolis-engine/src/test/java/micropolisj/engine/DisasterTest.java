@@ -96,7 +96,7 @@ class DisasterTest {
     assertThat(city.makeMeltdown()).isFalse();
 
     TestTown.buildOk(city, MicropolisTool.NUCLEAR, 30, 30);
-    city.setNuclearCount(1);
+    city.getCounting().count(CensusCounter.NUCLEAR_PLANT);
     city.getPowerPlants();
 
     assertThatNoException().isThrownBy(city::makeMeltdown);
@@ -105,10 +105,10 @@ class DisasterTest {
   @Test
   void disastersCanBeDisabled() {
     Micropolis city = TestTown.town(8);
-    boolean before = city.isNoDisasters();
+    boolean before = city.getOptions().noDisasters();
 
     city.toggleDisasters();
 
-    assertThat(city.isNoDisasters()).isNotEqualTo(before);
+    assertThat(city.getOptions().noDisasters()).isNotEqualTo(before);
   }
 }

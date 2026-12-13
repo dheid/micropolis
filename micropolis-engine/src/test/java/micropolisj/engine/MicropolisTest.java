@@ -58,7 +58,7 @@ class MicropolisTest {
       micropolis.animate();
     }
 
-    assertThat(micropolis.getCoalCount()).isEqualTo(1);
+    assertThat(micropolis.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
     assertThat(micropolis.isTilePowered(10, 10)).isTrue();
     assertThat(micropolis.hasPower(11, 10)).isTrue();
     // an unconnected, far away wire tile stays unpowered

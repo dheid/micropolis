@@ -194,7 +194,7 @@ public final class NewCityPanel extends JPanel {
 
   private void play() {
     engine.setGameLevel(getSelectedGameLevel());
-    engine.setFunds(GameLevel.getStartingFunds(engine.getGameLevel()));
+    engine.setFunds(GameLevel.getStartingFunds(engine.getOptions().gameLevel()));
     onPlay.accept(engine);
   }
 

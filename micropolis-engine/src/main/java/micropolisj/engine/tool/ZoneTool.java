@@ -53,7 +53,7 @@ class ZoneTool extends ToolStroke {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
         int tileValue = eff.getTile(columnNum, rowNum) & LOMASK;
         if (tileValue != DIRT) {
-          if (!getCity().isAutoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
+          if (!getCity().getOptions().autoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
             return OptionalInt.empty();
           }
           cost++;

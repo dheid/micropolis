@@ -65,7 +65,7 @@ class LoadSanitizingTest {
   void outOfRangeGameLevelBecomesEasy() throws IOException {
     Micropolis loaded = loadWithPatchedShort(GAME_LEVEL_OFFSET, (short) 9);
 
-    assertThat(loaded.getGameLevel()).isZero();
+    assertThat(loaded.getOptions().gameLevel()).isZero();
   }
 
   @Test
@@ -101,7 +101,7 @@ class LoadSanitizingTest {
   void negativePopulationBecomesZero() throws IOException {
     Micropolis loaded = loadWithPatchedShort(RES_POP_OFFSET, (short) -8);
 
-    assertThat(loaded.getResPop()).isZero();
+    assertThat(loaded.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION)).isZero();
   }
 
   @Test

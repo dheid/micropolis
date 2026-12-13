@@ -40,7 +40,7 @@ class TerrainBehaviorTest {
 
     process(city, TerrainKind.FIRE, 3);
 
-    assertThat(city.getFirePop()).isEqualTo(3);
+    assertThat(city.getCensus().get(CensusCounter.FIRE)).isEqualTo(3);
   }
 
   @Test
@@ -104,22 +104,22 @@ class TerrainBehaviorTest {
   void roadsAreCountedInTheRoadTotal() {
     Micropolis city = TestTown.flatCity(7);
     city.setTile(X, Y, ROADS);
-    city.setRoadTotal(0);
+    city.getCounting().clear(CensusCounter.ROAD);
 
     process(city, TerrainKind.ROAD, 1);
 
-    assertThat(city.getRoadTotal()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.ROAD)).isEqualTo(1);
   }
 
   @Test
   void closedBridgeWithoutBoatCountsExtraInTheRoadTotal() {
     Micropolis city = TestTown.flatCity(10);
     city.setTile(X, Y, HBRIDGE);
-    city.setRoadTotal(0);
+    city.getCounting().clear(CensusCounter.ROAD);
 
     process(city, TerrainKind.ROAD, 1);
 
-    assertThat(city.getRoadTotal()).isEqualTo(5);
+    assertThat(city.getCensus().get(CensusCounter.ROAD)).isEqualTo(5);
   }
 
   @Test
@@ -146,10 +146,10 @@ class TerrainBehaviorTest {
   void railsAreCountedInTheRailTotal() {
     Micropolis city = TestTown.flatCity(9);
     city.setTile(X, Y, TileConstants.RAILBASE);
-    city.setRailTotal(0);
+    city.getCounting().clear(CensusCounter.RAIL);
 
     process(city, TerrainKind.RAIL, 1);
 
-    assertThat(city.getRailTotal()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.RAIL)).isEqualTo(1);
   }
 }

@@ -51,7 +51,7 @@ class MapScannerTest {
 
     scan(city, Behavior.COAL);
 
-    assertThat(city.getCoalCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
   }
 
   @Test
@@ -78,7 +78,7 @@ class MapScannerTest {
 
     scan(city, Behavior.NUCLEAR);
 
-    assertThat(city.getNuclearCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.NUCLEAR_PLANT)).isEqualTo(1);
   }
 
   @Test
@@ -96,7 +96,7 @@ class MapScannerTest {
 
     scan(city, Behavior.FIRESTATION);
 
-    assertThat(city.getFireStationCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.FIRE_STATION)).isEqualTo(1);
   }
 
   @Test
@@ -105,7 +105,7 @@ class MapScannerTest {
 
     scan(city, Behavior.FIRESTATION);
 
-    assertThat(city.getUnpoweredZoneCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.UNPOWERED_ZONE)).isEqualTo(1);
   }
 
   @Test
@@ -114,7 +114,7 @@ class MapScannerTest {
 
     scan(city, Behavior.POLICESTATION);
 
-    assertThat(city.getPoliceCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.POLICE_STATION)).isEqualTo(1);
   }
 
   @Test
@@ -123,7 +123,7 @@ class MapScannerTest {
 
     scan(city, Behavior.POLICESTATION);
 
-    assertThat(city.getUnpoweredZoneCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.UNPOWERED_ZONE)).isEqualTo(1);
   }
 
   @Test
@@ -132,7 +132,7 @@ class MapScannerTest {
 
     scan(city, Behavior.STADIUM_EMPTY);
 
-    assertThat(city.getStadiumCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.STADIUM)).isEqualTo(1);
   }
 
   @Test
@@ -150,7 +150,7 @@ class MapScannerTest {
 
     scan(city, Behavior.STADIUM_FULL);
 
-    assertThat(city.getStadiumCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.STADIUM)).isEqualTo(1);
   }
 
   @Test
@@ -168,7 +168,7 @@ class MapScannerTest {
 
     scan(city, Behavior.AIRPORT);
 
-    assertThat(city.getAirportCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.AIRPORT)).isEqualTo(1);
   }
 
   @Test
@@ -177,7 +177,7 @@ class MapScannerTest {
 
     scan(city, Behavior.SEAPORT);
 
-    assertThat(city.getSeaportCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.SEAPORT)).isEqualTo(1);
   }
 
   @Test
@@ -195,7 +195,7 @@ class MapScannerTest {
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
-    assertThat(city.getHospitalCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.HOSPITAL)).isEqualTo(1);
   }
 
   @Test
@@ -204,7 +204,7 @@ class MapScannerTest {
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
-    assertThat(city.getChurchCount()).isZero();
+    assertThat(city.getCensus().get(CensusCounter.CHURCH)).isZero();
   }
 
   @Test
@@ -213,7 +213,7 @@ class MapScannerTest {
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
-    assertThat(city.getChurchCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.CHURCH)).isEqualTo(1);
   }
 
   @Test
@@ -222,14 +222,15 @@ class MapScannerTest {
 
     scan(city, Behavior.HOSPITAL_CHURCH);
 
-    assertThat(city.getHospitalCount()).isZero();
+    assertThat(city.getCensus().get(CensusCounter.HOSPITAL)).isZero();
   }
 
   @Test
   void surplusHospitalIsEventuallyReplacedByHouses() {
     Micropolis city = cityWith(21, HOSPITAL);
 
-    city.setNeedHospital(-1);
+    city.getCounting().count(CensusCounter.HOSPITAL);
+    city.getCounting().assessNeeds();
 
     scanRepeatedly(city, Behavior.HOSPITAL_CHURCH, MANY_SCANS);
 
@@ -240,7 +241,8 @@ class MapScannerTest {
   void surplusChurchIsEventuallyReplacedByHouses() {
     Micropolis city = cityWith(22, CHURCH);
 
-    city.setNeedChurch(-1);
+    city.getCounting().count(CensusCounter.CHURCH);
+    city.getCounting().assessNeeds();
 
     scanRepeatedly(city, Behavior.HOSPITAL_CHURCH, MANY_SCANS);
 
@@ -253,7 +255,7 @@ class MapScannerTest {
 
     scan(city, Behavior.COMMERCIAL);
 
-    assertThat(city.getComZoneCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.COMMERCIAL_ZONE)).isEqualTo(1);
   }
 
   @Test
@@ -271,7 +273,7 @@ class MapScannerTest {
 
     scan(city, Behavior.INDUSTRIAL);
 
-    assertThat(city.getIndZoneCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.INDUSTRIAL_ZONE)).isEqualTo(1);
   }
 
   @Test
@@ -289,7 +291,7 @@ class MapScannerTest {
 
     scan(city, Behavior.RESIDENTIAL);
 
-    assertThat(city.getResZoneCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.RESIDENTIAL_ZONE)).isEqualTo(1);
   }
 
   @Test

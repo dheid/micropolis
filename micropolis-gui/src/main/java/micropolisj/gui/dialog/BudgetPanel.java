@@ -240,8 +240,8 @@ public final class BudgetPanel extends JPanel {
     optionsPane.add(autoBudgetBtn, c0);
     optionsPane.add(pauseBtn, c1);
 
-    autoBudgetBtn.setSelected(engine.isAutoBudget());
-    pauseBtn.setSelected(engine.getSimSpeed() == Speed.PAUSED);
+    autoBudgetBtn.setSelected(engine.getOptions().autoBudget());
+    pauseBtn.setSelected(engine.getOptions().simSpeed() == Speed.PAUSED);
 
     return optionsPane;
   }
@@ -277,12 +277,12 @@ public final class BudgetPanel extends JPanel {
   }
 
   private void onContinueClicked() {
-    if (autoBudgetBtn.isSelected() != engine.isAutoBudget()) {
+    if (autoBudgetBtn.isSelected() != engine.getOptions().autoBudget()) {
       engine.toggleAutoBudget();
     }
-    if (pauseBtn.isSelected() && engine.getSimSpeed() != Speed.PAUSED) {
+    if (pauseBtn.isSelected() && engine.getOptions().simSpeed() != Speed.PAUSED) {
       engine.setSpeed(Speed.PAUSED);
-    } else if (!pauseBtn.isSelected() && engine.getSimSpeed() == Speed.PAUSED) {
+    } else if (!pauseBtn.isSelected() && engine.getOptions().simSpeed() == Speed.PAUSED) {
       engine.setSpeed(Speed.NORMAL);
     }
 

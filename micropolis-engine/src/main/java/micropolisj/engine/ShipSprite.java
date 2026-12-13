@@ -128,7 +128,7 @@ public final class ShipSprite extends Sprite {
       }
     }
     if (!found) {
-      if (!getCity().isNoDisasters()) {
+      if (!getCity().getOptions().noDisasters()) {
         explodeSprite();
         destroyTile(getX() / 16, getY() / 16);
       }

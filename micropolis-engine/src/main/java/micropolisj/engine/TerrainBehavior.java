@@ -58,7 +58,7 @@ class TerrainBehavior extends TileBehavior {
   }
 
   private void doFire() {
-    getCity().setFirePop(getCity().getFirePop() + 1);
+    getCity().getCounting().count(CensusCounter.FIRE);
 
     // one in four times
     if (getRandom().nextInt(4) != 0) {
@@ -135,7 +135,7 @@ class TerrainBehavior extends TileBehavior {
 
   /** Called when the current tile is a road tile. */
   private void doRoad() {
-    getCity().setRoadTotal(getCity().getRoadTotal() + 1);
+    getCity().getCounting().count(CensusCounter.ROAD);
 
     if (getCity().getRoadEffect() < 30) {
       // deteriorating roads
@@ -155,7 +155,7 @@ class TerrainBehavior extends TileBehavior {
 
     if (!isCombustible(getTile())) // bridge
     {
-      getCity().setRoadTotal(getCity().getRoadTotal() + 4);
+      getCity().getCounting().add(CensusCounter.ROAD, 4);
       if (doBridge()) {
         return;
       }
@@ -167,7 +167,7 @@ class TerrainBehavior extends TileBehavior {
     } else if (getTile() < HTRFBASE) {
       tden = 1;
     } else {
-      getCity().setRoadTotal(getCity().getRoadTotal() + 1);
+      getCity().getCounting().count(CensusCounter.ROAD);
       tden = 2;
     }
 
@@ -182,7 +182,7 @@ class TerrainBehavior extends TileBehavior {
 
   /** Called when the current tile is railroad. */
   private void doRail() {
-    getCity().setRailTotal(getCity().getRailTotal() + 1);
+    getCity().getCounting().count(CensusCounter.RAIL);
     getCity().generateTrain(getXpos(), getYpos());
 
     if (getCity().getRoadEffect() < 30) { // deteriorating rail

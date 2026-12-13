@@ -104,18 +104,18 @@ class BudgetPanelTest {
     AtomicInteger closed = new AtomicInteger();
     BudgetPanel panel = new BudgetPanel(city, closed::incrementAndGet);
     List<JCheckBox> boxes = find(panel, JCheckBox.class);
-    boolean autoBudget = city.isAutoBudget();
+    boolean autoBudget = city.getOptions().autoBudget();
     boxes.get(0).setSelected(!autoBudget);
     boxes.get(1).setSelected(true);
 
     button(panel, "budgetdlg.continue").doClick();
 
-    assertThat(city.isAutoBudget()).isEqualTo(!autoBudget);
-    assertThat(city.getSimSpeed()).isEqualTo(Speed.PAUSED);
+    assertThat(city.getOptions().autoBudget()).isEqualTo(!autoBudget);
+    assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.PAUSED);
     assertThat(closed).hasValue(1);
 
     boxes.get(1).setSelected(false);
     button(panel, "budgetdlg.continue").doClick();
-    assertThat(city.getSimSpeed()).isEqualTo(Speed.NORMAL);
+    assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
   }
 }

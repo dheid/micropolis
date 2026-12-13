@@ -66,13 +66,13 @@ final class MainMenuBar extends JMenuBar {
 
   /** Ticks the items that describe the given state. */
   void showOptions(Micropolis city, boolean soundOn, InterpolationMode interpolation) {
-    autoBudget.setSelected(city.isAutoBudget());
-    autoBulldoze.setSelected(city.isAutoBulldoze());
-    disasters.setSelected(!city.isNoDisasters());
+    autoBudget.setSelected(city.getOptions().autoBudget());
+    autoBulldoze.setSelected(city.getOptions().autoBulldoze());
+    disasters.setSelected(!city.getOptions().noDisasters());
     sound.setSelected(soundOn);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
-    speeds.forEach((speed, item) -> item.setSelected(city.getSimSpeed() == speed));
-    difficulties.forEach((level, item) -> item.setSelected(city.getGameLevel() == level));
+    speeds.forEach((speed, item) -> item.setSelected(city.getOptions().simSpeed() == speed));
+    difficulties.forEach((level, item) -> item.setSelected(city.getOptions().gameLevel() == level));
   }
 
   void showRecentCities(List<String> paths) {

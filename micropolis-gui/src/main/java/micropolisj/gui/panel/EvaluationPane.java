@@ -299,7 +299,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     deltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityPop()));
     assessLbl.setText(GameFormats.funds(engine.getEvaluation().getCityAssValue()));
     cityClassLbl.setText(getCityClassName(engine.getEvaluation().getCityClass()));
-    gameLevelLbl.setText(getGameLevelName(engine.getGameLevel()));
+    gameLevelLbl.setText(getGameLevelName(engine.getOptions().gameLevel()));
     scoreLbl.setText(nf.format(engine.getEvaluation().getCityScore()));
     scoreDeltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityScore()));
   }
