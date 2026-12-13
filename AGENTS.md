@@ -749,4 +749,7 @@ once they turn into a general rule; delete them once fixed.
 
 - 2026-12-12 – On a Linux machine without installed fonts Java draws no text, so panel pictures of the playtest fail
   there – install a font (maintainer decision: no font dependency).
+- 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
+  matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
+  a plain JAR start cannot show the icon without writing files.
 

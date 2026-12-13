@@ -1,0 +1,12 @@
+# Desktop entry of the Linux packages: the jpackage template (jpackage --resource-dir) plus
+# StartupWMClass, by which GNOME and other desktops give the game's windows this icon and name.
+[Desktop Entry]
+Name=APPLICATION_NAME
+Comment=APPLICATION_DESCRIPTION
+Exec=APPLICATION_LAUNCHER
+Icon=APPLICATION_ICON
+Terminal=false
+Type=Application
+Categories=DEPLOY_BUNDLE_CATEGORY
+StartupWMClass=micropolisj-Micropolis
+DESKTOP_MIMES
