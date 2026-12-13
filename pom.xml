@@ -317,6 +317,8 @@
           </rulesets>
           <excludeFromFailureFile>${root.dir}/pmd-baseline.properties</excludeFromFailureFile>
           <includeTests>true</includeTests>
+          <!-- incremental analysis: target/pmd/pmd.cache survives, because builds run without clean -->
+          <analysisCache>true</analysisCache>
           <linkXRef>false</linkXRef>
           <printFailingErrors>true</printFailingErrors>
         </configuration>

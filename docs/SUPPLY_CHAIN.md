@@ -1,0 +1,79 @@
+# Supply chain and the OpenSSF Scorecard
+
+The binding rules for every change to `.github/`, the Maven plugins, `packaging/` or the release configuration;
+[AGENTS.md](../AGENTS.md) section 8.1 points here and lists the ones broken most easily.
+
+Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
+(plan and open work: milestone "OpenSSF Scorecard 10/10"; 7.3 on 2026-12-12, with Code-Review, CII-Best-Practices,
+Signed-Releases, Fuzzing and Branch-Protection still low). Every rule below protects one Scorecard check; **a change
+must never lower the score.** Look at the current result before and after touching CI, build, packaging or release
+files:
+
+```bash
+curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis \
+  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['score']);[print(c['score'],c['name'],c['reason']) for c in d['checks']]"
+```
+
+- **Token-Permissions**: Each workflow starts with top-level `permissions: contents: read` (or `{}`). Grant write
+  scopes **per job**, only the scopes that job needs. Never `write-all`, never write permissions at top level.
+- **Pinned-Dependencies**: Pin every `uses:` (first- and third-party) to the full 40-character commit SHA with the
+  version as trailing comment: `uses: actions/checkout@<sha> # v7.0.1`. Look the SHA up with `gh api
+  repos/OWNER/REPO/commits/TAG --jq .sha`. No `curl \
+- **Dangerous-Workflow**: No `pull_request_target`/`workflow_run` workflow that checks out or runs pull request code.
+  Never put `${{ github.event.* }}` values (titles, branch names, comment text) into `run:` – pass them through
+  `env:`.
+- **SAST**: CodeQL stays a required check, without workflow path filters: pull requests skip the analysis steps of a
+  language whose sources or build did not change (`relevant` patterns in `codeql.yml`; extend them with new kinds of
+  sources), pushes to `main` and the weekly run always analyze. Do not add the ruleset rule "Require code scanning
+  results" again: it blocks pull requests whose analysis was skipped. Fix alerts; dismiss only under AGENTS.md 5.3b,
+  with a written reason; never delete the workflow to get green.
+- **Vulnerabilities**: No dependency with a known vulnerability (`dependency-review` blocks it, `osv-scanner.yml`
+  checks weekly). Handle Dependabot **security** PRs before anything else.
+- **Binary-Artifacts**: Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives,
+  installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). Images and
+  sounds are fine.
+- **Security-Policy**: Keep `SECURITY.md` accurate (contact, supported versions, automated checks).
+- **License**: `LICENSE` stays untouched; new files must be GPL-3.0 compatible.
+- **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Maven and GitHub Actions.
+- **CI-Tests**: Every pull request that changes code is built and tested on all three systems; never merge with CI red.
+- **Branch-Protection**: Everything reaches `main` through a pull request. Never push to `main`, never bypass or
+  weaken the ruleset (pull request with resolved threads, required checks on an up-to-date branch, linear history, no
+  force pushes or deletion). If a required check is renamed, update the ruleset in the same change and tell the
+  maintainer (it requires `Build (<os>-latest)`, `semantic-title` and `Analyze (…)`).
+- **Code-Review**: Agents never approve or merge their own pull requests. Each change is reviewed by a human other
+  than its author; keep `.github/CODEOWNERS` current.
+- **Signed-Releases**: Releases are built **only** by the release workflow (release-please → Package). Signatures and
+  provenance files are attached to the release; never upload hand-built artifacts and never edit a published release.
+- **Fuzzing**: Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its
+  unit tests.
+- **CII-Best-Practices**: Keep README, CONTRIBUTING, SECURITY and the test/CI setup truthful; they back the answers of
+  the OpenSSF Best Practices badge.
+- **Maintained, Contributors**: Triage issues, keep `good first issue` / `help wanted` labels meaningful, answer
+  contributors – activity and community are scored.
+
+Workflow hygiene:
+
+- Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: a bulk cleanup once
+  reverted `release.yml` to the old trigger and silently disabled release-please.
+- New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
+- **Minimize pipeline run times – this is a standing goal, not a one-off.** Every change to a workflow, the
+  build or the test suite must keep the wall-clock time of the pull-request pipeline equal or lower, and
+  the Boy Scout Rule (AGENTS.md 5.5) applies: if you see a slow or redundant step, speed it up. Concretely: run independent
+  jobs in parallel, avoid duplicate work across jobs and OSes, keep tests fast and free of sleeps, build
+  only what a job needs, and fail early. Check the run time of the affected workflows before and after
+  (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
+- Keep pipelines cheap: set up JDK and caches only through the composite action `.github/actions/setup-java-maven`,
+  whose `restore-keys` fallback keeps a `pom.xml` change from downloading everything again (Maven Central rate-limits
+  with HTTP 429); `cache-warm.yml` fills the Windows/macOS caches that pull requests read. Cancel superseded runs
+  (`concurrency`), set `timeout-minutes`, run coverage/formatting once (Linux) and skip tests in release builds that
+  already passed in the PR.
+- Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
+  unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
+  documentation-only pull requests).
+- Secrets only as repository secrets, never echoed, never available to pull requests from forks.
+- release-please: the XML updater for `pom.xml` must use `local-name()` in its xpath (`release-please-config.json`),
+  because the POM has a default namespace – v2.1.0 once shipped with 2.0.0 artifacts. After touching the config, check
+  that the release PR changes `pom.xml`.
+- Releases stay drafts until the `sign` job of `package.yml` has attached the signatures and publishes them, because
+  immutable releases accept no later uploads – attach new release files before that job.
+

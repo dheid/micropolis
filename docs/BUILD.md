@@ -1,0 +1,47 @@
+# Build notes
+
+Background for the build rules in [AGENTS.md](../AGENTS.md) section 3: how to measure a build, what was measured, and
+the settings that look removable but are not.
+
+## Measuring a build
+
+Run the build with `-Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS
+-Dorg.slf4j.simpleLogger.showThreadName=true`; the time between two `--- plugin:goal @ module ---` lines of the same
+thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, because a German locale reads `17.86` as
+1786.
+
+## Measured so far (2026-12-13)
+
+- Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class
+  (`CityDynamicsTest`, about 18 s) sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed
+  the engine tests down – keep `forkCount` and split long test classes instead.
+- `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
+  JIT.
+- Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder and the
+  build cache extension are the candidates if the build must get faster.
+- Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
+  about 60 s, SpotBugs about 17 s) is not incremental. PMD's analysis cache (`analysisCache`, `target/pmd/pmd.cache`)
+  analyzes only changed files again and cuts PMD from about 2 s to 0.6 s locally; in CI it is empty.
+
+## Maven Daemon
+
+`mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's version from
+`.mvn/wrapper/maven-wrapper.properties`, so plugin or Maven warnings and enforcer results can differ. mvnd does not read
+a project's `.mvn/mvnd.properties`; daemon options of the project go into `.mvn/maven.config`, where plain Maven ignores
+them.
+
+## Settings that look removable but are not
+
+Each is explained next to it in `pom.xml`:
+
+- `-Xshare:off` in the Surefire `argLine`: Jazzer appends to the bootstrap class path, and with class data sharing
+  the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
+- JaCoCo writes its agent to `jacocoArgLine`, and the Surefire `argLine` combines both, because Surefire's late
+  `@{argLine}` reads only POM properties and a POM default for `argLine` would hide `-DargLine=…`.
+- `junit-platform-launcher` is pinned to `junit.jupiter.version`, because `jazzer-junit` asks for 1.9, which breaks
+  test discovery with Jupiter 6.
+- Surefire sets `slf4j.internal.verbosity=ERROR`, because ArchUnit logs through SLF4J without a provider.
+
+Spotless keeps its index of formatted files in `.cache/spotless` instead of `target/`, so that `clean` does not make it
+check every file again. Excluding `.claude/worktrees/**` from every glob saved 13 s per build, and kept
+`spotless:apply` from reformatting other checkouts.

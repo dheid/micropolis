@@ -12,14 +12,14 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 
 ## Checklist
 
-- [ ] `mvnd -B clean verify` passes locally (tests, formatting, PMD, SpotBugs, coverage gates)
+- [ ] `mvnd -B verify` passes locally (or the PR changes only Markdown) (tests, formatting, PMD, SpotBugs, coverage gates)
 - [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …), one assertion per test
 - [ ] Smallest possible access levels; nothing widened for tests, no `@VisibleForTesting` (split the class instead); Clean Code principles respected (AGENTS.md 5.6)
 - [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt`, `javax.swing` or another UI toolkit
 - [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
-- [ ] UI changes: keyboard, contrast, not color or sound alone (AGENTS.md 6.4); one primary action, consistent margins, labeled groups, short labels (AGENTS.md 6.7) – or no UI change
-- [ ] Gameplay, look or sound: makes the same moment more fluid or exciting, can be switched off where it is an aid or new rule, keeps the classic mode (graphics, sounds and music) in the original style (AGENTS.md 6.9) – or no such change
+- [ ] UI changes: keyboard, contrast, not color or sound alone; one primary action, consistent margins, labeled groups, short labels ([UI rules](../docs/UI_GUIDELINES.md#rules)) – or no UI change
+- [ ] Gameplay, look or sound: makes the same moment more fluid or exciting, can be switched off where it is an aid or new rule, keeps the classic mode (graphics, sounds and music) in the original style ([game design rules](../docs/GAME_DESIGN.md#rules)) – or no such change
 - [ ] New dependencies are justified here (license GPL-3.0 compatible)
 - [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
 - [ ] Boy Scout Rule: small cleanups on the way are in their own commit; CI run time did not get longer (or why)

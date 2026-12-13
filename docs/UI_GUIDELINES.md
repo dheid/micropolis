@@ -1,11 +1,100 @@
 # UI and accessibility guidelines
 
 What Micropolis takes from established game UX, accessibility and store quality guidelines. The binding rules are in
-[AGENTS.md](../AGENTS.md) sections 6.3 to 6.7; this guide gives the background, the thresholds and the sources.
+[Rules](#rules); the other sections give the background, the thresholds and the sources.
 
 Micropolis is an offline desktop game for mouse and keyboard. Parts of a guide that only concern consoles, touch,
 online play, voice chat, subtitled dialogue or purchases are left out. Nothing here claims certification or
 compliance. Guidelines change, so check the source before relying on a number.
+
+## Rules
+
+The binding rules for every new or changed piece of UI; [AGENTS.md](../AGENTS.md) sections 6.4 to 6.7 point here, and
+section 6.3 there holds the basics of the GUI thread and player feedback. Existing gaps are roadmap items
+([ROADMAP.md](ROADMAP.md)), not a reason to add new ones.
+
+### Accessibility rules
+
+Required for every new or changed piece of UI, so that more people can play; thresholds, background and sources
+(Xbox, Game Accessibility Guidelines, AbleGamers APX) are in the sections below.
+
+- **Text**: body height ≥ 18 px at 1080p, scalable to 200 %; no text in images; layouts grow with longer
+  translations.
+- **Contrast**: text ≥ 4.5:1, large text and inactive elements ≥ 3:1, meaningful icons and lines ≥ 3:1. Test
+  color constants for contrast in unit tests.
+- **Color and sound** are never the only channel: add a label, shape or pattern (overlays, graphs and the demand
+  indicator need legends or patterns usable for color-blind players), and show every audible warning.
+- **Input**: everything works with keyboard only and mouse only, without held or simultaneous keys where
+  avoidable; menus have mnemonics and accelerators, focus order is logical; new shortcuts are defined in the bundles
+  like existing ones, never hard-coded.
+- **Focus** is visible, moves into opened dialogs and returns afterwards; Esc closes every dialog.
+- **Screen readers**: every control, icon-only buttons included, has a localized accessible name.
+- **Motion**: no more than 3 flashes per second; new blinking, shaking or moving effects can be switched off.
+- **Time**: nothing the player must read or act on disappears on a timer without a way to read it again.
+- **Settings** are persisted; assistance never locks a player out of content.
+
+### Interface rules
+
+- **Place information by the four-level model** (Fagerholt & Lorentzon): the state of one place belongs on the map
+  (diegetic or spatial), city-wide numbers in panels (non-diegetic), meta screen effects only as an optional extra.
+- **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
+  consistency, minimum workload, error prevention and recovery, flexibility.
+- **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
+  interruptions, pressure or forced effects (more in [GAME_DESIGN.md](GAME_DESIGN.md#rules)).
+- **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
+  artwork or layouts, because it is third-party work (AGENTS.md section 8).
+
+### Store quality rules
+
+Micropolis will not be published in any store (maintainer decision). The quality requirements of stores and console
+certification that make sense for a desktop game still apply to every change, because they describe what players may
+expect; sources are in [Quality requirements from stores](#quality-requirements-from-stores).
+
+- **Start**: a fresh installation starts on a clean machine without further downloads; an unsupported system gets a
+  message that says so.
+- **Stability**: the game never crashes or freezes, also not after the computer sleeps and resumes; it stays
+  responsive and handles exceptions.
+- **Saves**: a save is never lost or damaged, and overwriting one needs the player's consent.
+- **Exit**: the player can quit from a menu, the game shuts down cleanly, and nothing keeps running afterwards.
+- **System**: no auto-start, no change to operating system settings without consent, no self-updater, and
+  uninstalling removes the program cleanly.
+- **Errors**: messages say in the player's language what happened and what to do; stack traces are optional details.
+- **Honesty**: README, release notes and screenshots match the build; only features and accessibility support that
+  really work are claimed; supported input devices and system requirements are named.
+- **Languages**: every language offered is complete (`BundleCompletenessTest`).
+- **Display**: windows and dialogs fit on 1280 × 800.
+- **Privacy**: no data collection, no advertisements, no rating prompts (network rules in AGENTS.md section 8). Sharing that the
+  player explicitly starts or opts into (highscores, problem reports, update checks) is allowed; README says so as soon
+  as such a feature exists.
+
+Do not add store SDKs, store packaging or requirements that only serve a listing (age ratings, achievements,
+controller certification, sandboxing), because no store release will happen.
+
+### Desktop convention rules
+
+From the Apple HIG, Microsoft Fluent / Windows, GNOME HIG and Material Design, so that the game behaves as players
+expect; details, the shortcut table and a worked example are in [Desktop style guides](#desktop-style-guides). One
+behavior on all operating systems, without platform variants, so there is only one interface to build and test. Vendor
+visual styles, icons and fonts are not copied (AGENTS.md section 8). These rules apply to new and changed UI.
+
+- **Shortcuts**: the standard keys for standard commands (Ctrl-based); never reassign them.
+- **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…) only when more input is needed.
+- **Dialogs**: buttons name the action instead of Yes/No/OK; primary action at the far right, secondary actions to
+  its left, Cancel/Quit or a destructive alternative at the far left, set apart; Esc cancels; Enter never confirms
+  something destructive; no dialog only to inform and no stacked dialogs.
+- **Visual hierarchy**: exactly one primary action per dialog, set as default button (Enter) and filled with the
+  palette's accent color; all other buttons plain and alike, so the next step is obvious at a glance.
+- **Layout**: the same window margin on all sides (16 px), 8 px between related controls, 16 px between groups, from
+  shared constants; window sized from its content, no large empty areas; controls sit next to what they act on
+  (preview navigation under the preview), and every group of options has a label naming the setting.
+- **Controls**: radio buttons (2–5 options) left-aligned under their label, or a segmented control; compact arrow
+  buttons with tooltip and accessible name for stepping through items; generous button padding; previews in a
+  hairline frame with slightly rounded corners instead of bevel borders.
+- **Wording**: in English, title case for menu items, buttons, titles and tooltips, sentence case for other labels
+  and messages; labels short and action-oriented (*Play*, *Next*), without words the context already gives; never
+  assemble sentences from fragments.
+- **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
+  icon-only control.
 
 ## Sources
 
@@ -258,7 +347,7 @@ stay within the palette, resolution and style of the original; the modern mode h
 ## Quality requirements from stores
 
 Micropolis will not be published in any store. The store rules are still a useful checklist of what players may
-expect from a program. The binding list is in AGENTS.md section 6.6; this is where it comes from.
+expect from a program. The binding list is in [Store quality rules](#store-quality-rules); this is where it comes from.
 
 |                                                       Source                                                        |                                                           Taken over                                                            |
 |---------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|

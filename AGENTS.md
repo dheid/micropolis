@@ -25,16 +25,18 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                                                                                   Value                                                                                                                                                    |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                                                                                                                        |
-| Build              | Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7                                                                                                                 |
-| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo                                                                                                                                                                                                                                           |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                                                                                                                       |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)                                                                                                                |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                                                                                                                                                   |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                                                                                                                          |
+- **Language / runtime**: Java 25 (`maven.compiler.release`), OpenJDK/Temurin
+- **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
+  `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer
+  requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
+- **UI toolkit**: Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and
+  the look of the classic mode stay the same; native libraries under the condition in 5.7
+- **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
+- **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
+- **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on
+  `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
+- **Main class**: `micropolisj.Micropolis`
+- **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
 ### Architecture
 
@@ -100,13 +102,15 @@ objects. This keeps the simulation testable headless and portable to other front
 **Architecture tests** (ArchUnit) enforce this and the other structural rules of this file in every build, so that a
 violation breaks the build instead of waiting for a review:
 
-|             Test              |                Module                |                                                                                                    Checks                                                                                                    |
-|-------------------------------|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `SimulationArchitectureTest`  | engine                               | headless, file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`, listener and sprite conventions                                                    |
-| `DeterminismArchitectureTest` | engine                               | no wall clock, no hidden randomness, no threads                                                                                                                                                              |
-| `ArchitectureTest`            | gui (the only module that sees both) | layers launcher → gui → engine, playtest → engine and painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object deserialization or class loading by name |
-| `PackageStructureTest`        | gui                                  | no cycles between the subpackages of engine or gui; the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages                                     |
-| `FrontEndArchitectureTest`    | gui                                  | the environment only through the adapters of 5.4a                                                                                                                                                            |
+- `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
+  game logic, tools only through `ToolEffect`, listener and sprite conventions
+- `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
+- `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
+  painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
+  deserialization or class loading by name
+- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
+  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages
+- `FrontEndArchitectureTest` (gui): the environment only through the adapters of 5.4a
 
 The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Classes that use the package-private
 API of `Micropolis` (tile behaviors, sprites, disasters) or that `MainWindow` wires stay in the parent package, because
@@ -121,22 +125,31 @@ another package name package-private classes as strings (`FrontEndArchitectureTe
 ## 3. Commands
 
 Run from the repository root. **Every local build uses the Maven Daemon `mvnd`** (1.x), for agents and humans alike,
-the check before a commit included, because its warm JVM makes builds much faster (a single test takes about 1 s
-instead of 3 s; maintainer decision). It reads `.mvn/jvm.config`, so Error Prone works without extra setup. If `mvnd`
-is missing (`command -v mvnd`), install it (CONTRIBUTING.md, section 2) instead of building another way. Only the CI
-and release workflows (and `packaging/package.sh`, which they run) use the Maven Wrapper `./mvnw`, so that CI does not
-depend on an installed Maven.
+because its warm JVM makes builds much faster (maintainer decision). If `mvnd` is missing (`command -v mvnd`), install
+it (CONTRIBUTING.md, section 2) instead of building another way. Only the CI and release workflows (and
+`packaging/package.sh`, which they run) use the Maven Wrapper `./mvnw`, so that CI does not depend on an installed
+Maven.
 
 ```bash
-mvnd -B clean verify                    # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
-mvnd -B clean package                   # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
-mvnd -B test                            # tests only
+mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
+mvnd -B package                         # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
-mvnd -B spotless:apply                  # format everything
-mvnd -B spotless:check                  # verify formatting without changing files
+mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 60 s)
+mvnd -B test -pl micropolis-gui -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
+mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
+
+**No `clean` before a build** (maintainer decision), because it only costs time: the compiler recompiles a module
+whose sources changed and removes the classes of deleted sources itself. Add `clean` only after deleting or moving
+resources or other files that are not Java sources, because those stay in `target/` otherwise, or when a build behaves
+inexplicably.
+
+**Module builds** speed up work in progress: `-pl` names the module, `-am` adds the modules it needs. Never leave out
+`-am`, because Maven then takes the other modules from `~/.m2/repository`, which may be outdated or come from another
+checkout. A module build does not replace the full `verify` before a commit, because the architecture tests that
+cover both modules run in gui.
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
@@ -144,11 +157,9 @@ all its packages: 97.5 % for the engine (`micropolis-engine/pom.xml`), 83.5 % fo
 
 **Formatting.** Spotless is bound to `process-sources` with goal `apply`, so **every build reformats** Java, `pom.xml`
 and Markdown files. Never fight the formatter, do not hand-format around it and do not disable it; commit its output.
-Formatting must not be mixed with logic changes in unrelated files: if the formatter touches files you did not intend
-to change, revert those hunks (or commit them separately as `chore: reformat code`). Spotless keeps its index of
-formatted files in `.cache/spotless` instead of `target/`, so that `clean` does not make it check every file again.
-Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because agent worktrees are
-other checkouts (they once cost 13 s per build and were reformatted by `spotless:apply`).
+If the formatter touches files you did not intend to change, revert those hunks (or commit them separately as
+`chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
+agent worktrees are other checkouts.
 
 **Static analysis** runs in every build: Error Prone + NullAway inside `javac` (flags in `.mvn/jvm.config` and the
 compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `verify`; CI
@@ -165,38 +176,19 @@ Maven plugin and JVM warnings in the Linux CI job, which searches its log (Maven
 cause; silence a warning only if a library causes it and it cannot be fixed, with a comment (5.3b). Every plugin needs
 an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
 
-**Speed.** Builds are parallel by default (`.mvn/maven.config`: one thread per core), so new plugins must be
-thread-safe, because Maven warns otherwise. Surefire runs the test classes of a module in four JVMs at once
-(`forkCount` in `pom.xml`, `-DforkCount=1` for one), so a test must not rely on files or other state that a test class
-in another JVM changes. The modules run one after another (gui waits for all of engine, tests included), so only work
-on that path shortens a build. Measure a build before tuning it, because guesses about JVM flags were wrong before:
-run it with `-Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS
--Dorg.slf4j.simpleLogger.showThreadName=true`; the time between two `--- plugin:goal @ module ---` lines of the same
-thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, because a German locale reads `17.86` as
-1786. Measured so far (2026-12-13):
+**Speed.** Builds run in parallel (`.mvn/maven.config`: one thread per core), so new plugins must be thread-safe.
+Surefire runs the test classes of a module in four JVMs at once (`-DforkCount=1` for one), so a test must not rely on
+files or other state that a test class in another JVM changes. Measure a build before tuning it, because guesses were
+wrong before; how to measure and what was measured is in [docs/BUILD.md](docs/BUILD.md).
 
-- Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class
-  (`CityDynamicsTest`, about 18 s) sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed
-  the engine tests down – keep `forkCount` and split long test classes instead.
-- `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
-  JIT.
-- Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder and the
-  build cache extension are the candidates if the build must get faster.
+**Maven Daemon.** `mvnd` bundles its own Maven version, while CI uses the wrapper's; if CI fails where `mvnd` passed,
+reproduce it with `./mvnw -B verify` before changing anything. `mvnd --stop` also kills the builds of other sessions,
+so use it only when no other build runs. `.mvn/maven.config` switches the daemon's model cache off
+(`-Dmvnd.noModelCache=true`), because one daemon serves all checkouts and its cache handed worktree builds the parent
+POM of another checkout.
 
-**Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's
-version from `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
-reproduce it with `./mvnw -B clean verify` before changing anything. `mvnd --stop` also kills running builds, those
-of other sessions included, so use it only when no other build runs.
-
-**Settings that look removable but are not** (each is explained next to it in `pom.xml`):
-
-- `-Xshare:off` in the Surefire `argLine`: Jazzer appends to the bootstrap class path, and with class data sharing
-  the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
-- JaCoCo writes its agent to `jacocoArgLine`, and the Surefire `argLine` combines both, because Surefire's late
-  `@{argLine}` reads only POM properties and a POM default for `argLine` would hide `-DargLine=…`.
-- `junit-platform-launcher` is pinned to `junit.jupiter.version`, because `jazzer-junit` asks for 1.9, which breaks
-  test discovery with Jupiter 6.
-- Surefire sets `slf4j.internal.verbosity=ERROR`, because ArchUnit logs through SLF4J without a provider.
+Settings in `pom.xml` with an explaining comment are needed even where they look removable; read the comment (and
+[docs/BUILD.md](docs/BUILD.md)) before removing one.
 
 The game needs a display, the tests do not: cover engine and GUI logic with headless tests (5.4a) and start the jar
 locally only for what they cannot show (look and feel, real input).
@@ -207,8 +199,8 @@ locally only for what they cannot show (look and feel, real input).
 
 A change is done only when **all** of the following hold:
 
-1. `mvnd -B clean verify` passes locally with zero test failures and zero warnings, and was run
-   **before every commit** (section 10, step 7).
+1. `mvnd -B verify` passes locally with zero test failures and zero warnings, and was run
+   **before every commit** that changes more than documentation (section 10, step 7).
 2. The change was developed **test-driven** (5.4): new or changed behavior is covered by tests that were written
    first, were seen failing for the right reason, and now pass.
 3. Engine changes keep the engine free of GUI dependencies.
@@ -329,17 +321,18 @@ A violation breaks `verify`, so that reviews do not have to catch it. The PMD ru
 end of `pmd-ruleset.xml`; they cover production and test code. Check a new or changed rule against a deliberate
 violation.
 
-|                                              Rule                                              |                                  Checked by                                  |
-|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| One class, interface, enum, record or annotation per file, no member or local types            | PMD `OneTypePerFile`                                                         |
-| Interfaces do not end with `Interface` or `Ifc`, abstract classes do not start with `Abstract` | PMD `NoInterfaceSuffix`, `NoAbstractPrefix`                                  |
-| Instance fields are private                                                                    | PMD `PrivateInstanceFields`                                                  |
-| Methods that only read or assign a field are named `get`/`is`/`has`/`can`/`should` or `set`    | PMD `AccessorNaming`                                                         |
-| Lombok for plain getters, setters, field-assigning constructors, `equals` and `hashCode`       | PMD `UseLombokAccessor`, `UseLombokConstructor`, `UseLombokEquality`         |
-| Methods that do not use their instance are static                                              | Error Prone `MethodCanBeStatic` (private), PMD `NonPrivateMethodCanBeStatic` |
-| Assertions with AssertJ only                                                                   | PMD `UseAssertJ`                                                             |
-| No `var`                                                                                       | PMD `UseExplicitTypes`                                                       |
-| Preconditions with Guava                                                                       | PMD `UsePreconditions`                                                       |
+- One class, interface, enum, record or annotation per file, no member or local types: PMD `OneTypePerFile`
+- Interfaces do not end with `Interface` or `Ifc`, abstract classes do not start with `Abstract`: PMD
+  `NoInterfaceSuffix`, `NoAbstractPrefix`
+- Instance fields are private: PMD `PrivateInstanceFields`
+- Methods that only read or assign a field are named `get`/`is`/`has`/`can`/`should` or `set`: PMD `AccessorNaming`
+- Lombok for plain getters, setters, field-assigning constructors, `equals` and `hashCode`: PMD `UseLombokAccessor`,
+  `UseLombokConstructor`, `UseLombokEquality`
+- Methods that do not use their instance are static: Error Prone `MethodCanBeStatic` (private), PMD
+  `NonPrivateMethodCanBeStatic`
+- Assertions with AssertJ only: PMD `UseAssertJ`
+- No `var`: PMD `UseExplicitTypes`
+- Preconditions with Guava: PMD `UsePreconditions`
 
 `NonPrivateMethodCanBeStatic` cannot see subclasses: only for a method that
 subclasses override, this false positive may be suppressed with a reason (5.3b).
@@ -581,143 +574,45 @@ For every interface that programs or models talk to (maintainer requirement):
 
 ### 6.4 Accessibility
 
-Required for every new or changed piece of UI, so that more people can play; thresholds, background and sources
-(Xbox, Game Accessibility Guidelines, AbleGamers APX) are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
-Existing gaps are roadmap items (section 9), not a reason to add new ones.
-
-- **Text**: body height ≥ 18 px at 1080p, scalable to 200 %; no text in images; layouts grow with longer
-  translations.
-- **Contrast**: text ≥ 4.5:1, large text and inactive elements ≥ 3:1, meaningful icons and lines ≥ 3:1. Test
-  color constants for contrast in unit tests.
-- **Color and sound** are never the only channel: add a label, shape or pattern (overlays, graphs and the demand
-  indicator need legends or patterns usable for color-blind players), and show every audible warning.
-- **Input**: everything works with keyboard only and mouse only, without held or simultaneous keys where
-  avoidable; menus have mnemonics and accelerators, focus order is logical; new shortcuts are defined in the bundles
-  like existing ones, never hard-coded.
-- **Focus** is visible, moves into opened dialogs and returns afterwards; Esc closes every dialog.
-- **Screen readers**: every control, icon-only buttons included, has a localized accessible name.
-- **Motion**: no more than 3 flashes per second; new blinking, shaking or moving effects can be switched off.
-- **Time**: nothing the player must read or act on disappears on a timer without a way to read it again.
-- **Settings** are persisted; assistance never locks a player out of content.
+Every new or changed piece of UI follows the [accessibility rules](docs/UI_GUIDELINES.md#accessibility-rules)
+(text size, contrast, never color or sound alone, keyboard only and mouse only, focus, screen readers, motion, time,
+persisted settings), so that more people can play. Read them before a UI change.
 
 ### 6.5 Interface design and player experience
 
-- **Place information by the four-level model** (Fagerholt & Lorentzon): the state of one place belongs on the map
-  (diegetic or spatial), city-wide numbers in panels (non-diegetic), meta screen effects only as an optional extra.
-- **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
-  consistency, minimum workload, error prevention and recovery, flexibility.
-- **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
-  interruptions, pressure or forced effects (more in 6.9).
-- **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
-  artwork or layouts, because it is third-party work (section 8).
+Information is placed by the four-level model and UI changes are reviewed against Hodent's usability pillars
+([interface rules](docs/UI_GUIDELINES.md#interface-rules)).
 
 ### 6.6 Quality requirements from stores and platforms
 
-Micropolis will not be published in any store (maintainer decision). The quality requirements of stores and console
-certification that make sense for a desktop game still apply to every change, because they describe what players may
-expect; sources are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md).
-
-- **Start**: a fresh installation starts on a clean machine without further downloads; an unsupported system gets a
-  message that says so.
-- **Stability**: the game never crashes or freezes, also not after the computer sleeps and resumes; it stays
-  responsive and handles exceptions.
-- **Saves**: a save is never lost or damaged, and overwriting one needs the player's consent.
-- **Exit**: the player can quit from a menu, the game shuts down cleanly, and nothing keeps running afterwards.
-- **System**: no auto-start, no change to operating system settings without consent, no self-updater, and
-  uninstalling removes the program cleanly.
-- **Errors**: messages say in the player's language what happened and what to do; stack traces are optional details.
-- **Honesty**: README, release notes and screenshots match the build; only features and accessibility support that
-  really work are claimed; supported input devices and system requirements are named.
-- **Languages**: every language offered is complete (`BundleCompletenessTest`).
-- **Display**: windows and dialogs fit on 1280 × 800.
-- **Privacy**: no data collection, no advertisements, no rating prompts (network rules in section 8). Sharing that the
-  player explicitly starts or opts into (highscores, problem reports, update checks) is allowed; README says so as soon
-  as such a feature exists.
-
-Do not add store SDKs, store packaging or requirements that only serve a listing (age ratings, achievements,
-controller certification, sandboxing), because no store release will happen.
+Micropolis will not be published in any store (maintainer decision), but the store requirements that make sense
+for a desktop game apply to every change: start, stability, saves, exit, system, errors, honesty, languages, display
+and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules)). No store SDKs, store packaging or
+listing-only requirements.
 
 ### 6.7 Desktop conventions
 
-From the Apple HIG, Microsoft Fluent / Windows, GNOME HIG and Material Design, so that the game behaves as players
-expect; details, the shortcut table and a worked example are in [`docs/UI_GUIDELINES.md`](docs/UI_GUIDELINES.md). One
-behavior on all operating systems, without platform variants, so there is only one interface to build and test. Vendor
-visual styles, icons and fonts are not copied (section 8). These rules apply to new and changed UI.
-
-- **Shortcuts**: the standard keys for standard commands (Ctrl-based); never reassign them.
-- **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…) only when more input is needed.
-- **Dialogs**: buttons name the action instead of Yes/No/OK; primary action at the far right, secondary actions to
-  its left, Cancel/Quit or a destructive alternative at the far left, set apart; Esc cancels; Enter never confirms
-  something destructive; no dialog only to inform and no stacked dialogs.
-- **Visual hierarchy**: exactly one primary action per dialog, set as default button (Enter) and filled with the
-  palette's accent color; all other buttons plain and alike, so the next step is obvious at a glance.
-- **Layout**: the same window margin on all sides (16 px), 8 px between related controls, 16 px between groups, from
-  shared constants; window sized from its content, no large empty areas; controls sit next to what they act on
-  (preview navigation under the preview), and every group of options has a label naming the setting.
-- **Controls**: radio buttons (2–5 options) left-aligned under their label, or a segmented control; compact arrow
-  buttons with tooltip and accessible name for stepping through items; generous button padding; previews in a
-  hairline frame with slightly rounded corners instead of bevel borders.
-- **Wording**: in English, title case for menu items, buttons, titles and tooltips, sentence case for other labels
-  and messages; labels short and action-oriented (*Play*, *Next*), without words the context already gives; never
-  assemble sentences from fragments.
-- **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
-  icon-only control.
+New and changed UI follows the desktop conventions for shortcuts, menus, dialogs, visual hierarchy, layout,
+controls, wording and targets, one behavior on all systems
+([desktop convention rules](docs/UI_GUIDELINES.md#desktop-convention-rules)).
 
 ### 6.8 Energy and sustainability
 
-The game runs for hours, often paused or in the background, so idle work costs most; background and sources are in
-[`docs/SUSTAINABILITY.md`](docs/SUSTAINABILITY.md).
-
-- No new periodic timer, animation or repaint that runs while nothing changes, the game is paused or the window is
-  minimized.
-- Saving energy that the player can notice, such as pausing in the background, is a persisted option.
-- A change to the game loop or painting reports CPU load running, paused and minimized in the PR.
-- New content about ecology, economy or technology is checked against the pitfalls in the same document, and no
-  problem is shown without something the player can do about it, because hopelessness makes players turn away.
+No new periodic timer, animation or repaint while nothing changes, the game is paused or the window is minimized;
+the other rules are in [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md#rules).
 
 ### 6.9 Game design and enjoyment
 
-The game must stay engaging, exciting, fun, pleasant and beautiful; frameworks, review questions and sources are in
-[`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
+Every change to how the game plays, looks or sounds follows the [game design rules](docs/GAME_DESIGN.md#rules).
+The ones that shape most decisions:
 
-- **No feature creep**: every change to the game answers one question with yes: *does it make the same moment more
-  fluid or more exciting?* "Modern games do it this way" is not a reason. Features the maintainer has decided on
-  (recorded as issues) and changes that make the game faster or more efficient without essentially changing its
-  graphics are not feature creep.
-- **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
-  mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
-  because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).
-  There is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles,
-  sprites, animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map.
-  Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
-  switches. The modern mode is a superset: everything the classic mode offers is also available in it, unchanged or
-  optionally adapted (for example to its art direction), so that choosing the modern mode never costs a feature.
-- **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
-  behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
-  own, documented in the PR.
-- **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
-  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks or sounds
-  too modern or too smooth breaks the illusion. The graphics and sounds of the modern mode may differ in palette,
-  resolution, sound quality and style, but follow one art direction of their own. The user interface around the map
-  (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility (6.4) comes first where the
-  two conflict.
-- **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
-  behavior it produces in a running city, not only for the rule itself.
-- **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish
-  it before adding features, and vary its context instead of repeating it.
-- **Meaningful play**: every player action has a visible result now and a consequence later.
-- **Learning and flow**: the city brings new problems as it grows, challenge stays between boring and overwhelming,
-  and solved chores are not asked for again.
-- **Autonomy and competence** (SDT/PENS): several ways to succeed, understandable causes, controls that need no
-  thought, and goals the player may ignore.
-- **Game feel**: immediate and predictable response; sound and animation confirm actions and never delay or hide them.
-- **Beauty**: new graphics and sounds keep the map readable.
-- **Cursed problems**: when two promises to the player contradict each other, say so in the issue and decide which
-  one gives way, instead of compromising both by accident.
-- **Playtest**: a change to how the game plays is tried in a running game by playing, and the PR reports what was
-  observed, because tests cannot judge fun. The headless playtest ([`docs/PLAYTESTING.md`](docs/PLAYTESTING.md))
-  helps to reproduce and measure, not to judge fun.
-- **No manipulation**: no habit or pressure tricks (daily rewards, waiting timers, pull-back notifications).
+- **No feature creep**: a change must make the same moment more fluid or more exciting; features the maintainer has
+  decided on (issues) and speed-ups that keep the graphics are exempt.
+- **Two modes** (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)): the classic mode is the
+  original game, graphics and rules, and the default; the optional modern mode is a superset with revised game
+  graphics and sounds and deliberate deviations, each a switch of its own. The city file stores the mode.
+- **Toggles and consistency**: aids and changed rules can be switched off and start with the classic behavior; the
+  classic mode keeps the technical limits of the original.
 
 ---
 
@@ -781,129 +676,28 @@ treated as **untrusted input**.
 
 ### 8.1 Supply chain and the OpenSSF Scorecard
 
-Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
-(plan and open work: milestone "OpenSSF Scorecard 10/10"; 7.3 on 2026-12-12, with Code-Review, CII-Best-Practices,
-Signed-Releases, Fuzzing and Branch-Protection still low). Every rule below protects one Scorecard check; **a change
-must never lower the score.** Look at the current result before and after touching CI, build, packaging or release
-files:
+Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis);
+**a change must never lower the score.** Before touching `.github/`, Maven plugins, `packaging/` or release
+configuration, read [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md): the rule for every Scorecard check, the workflow
+hygiene and how to check the score. The rules broken most easily:
 
-```bash
-curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis \
-  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['score']);[print(c['score'],c['name'],c['reason']) for c in d['checks']]"
-```
-
-|          Check           |                                                                                                                                                                                                                                                Rule for every change                                                                                                                                                                                                                                                 |
-|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Token-Permissions        | Each workflow starts with top-level `permissions: contents: read` (or `{}`). Grant write scopes **per job**, only the scopes that job needs. Never `write-all`, never write permissions at top level.                                                                                                                                                                                                                                                                                                                |
-| Pinned-Dependencies      | Pin every `uses:` (first- and third-party) to the full 40-character commit SHA with the version as trailing comment: `uses: actions/checkout@<sha> # v7.0.1`. Look the SHA up with `gh api repos/OWNER/REPO/commits/TAG --jq .sha`. No `curl \| sh`, no unpinned `pip`/`npm` installs in workflows or scripts. Dependabot keeps SHA pins current. Maven plugins keep explicit versions (enforcer).                                                                                                                   |
-| Dangerous-Workflow       | No `pull_request_target`/`workflow_run` workflow that checks out or runs pull request code. Never put `${{ github.event.* }}` values (titles, branch names, comment text) into `run:` – pass them through `env:`.                                                                                                                                                                                                                                                                                                    |
-| SAST                     | CodeQL stays a required check, without workflow path filters: pull requests skip the analysis steps of a language whose sources or build did not change (`relevant` patterns in `codeql.yml`; extend them with new kinds of sources), pushes to `main` and the weekly run always analyze. Do not add the ruleset rule "Require code scanning results" again: it blocks pull requests whose analysis was skipped. Fix alerts; dismiss only under 5.3b, with a written reason; never delete the workflow to get green. |
-| Vulnerabilities          | No dependency with a known vulnerability (`dependency-review` blocks it, `osv-scanner.yml` checks weekly). Handle Dependabot **security** PRs before anything else.                                                                                                                                                                                                                                                                                                                                                  |
-| Binary-Artifacts         | Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives, installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). Images and sounds are fine.                                                                                                                                                                                                                                                                                         |
-| Security-Policy          | Keep `SECURITY.md` accurate (contact, supported versions, automated checks).                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| License                  | `LICENSE` stays untouched; new files must be GPL-3.0 compatible.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Dependency-Update-Tool   | Keep `.github/dependabot.yml` covering Maven and GitHub Actions.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| CI-Tests                 | Every pull request that changes code is built and tested on all three systems; never merge with CI red.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Branch-Protection        | Everything reaches `main` through a pull request. Never push to `main`, never bypass or weaken the ruleset (pull request with resolved threads, required checks on an up-to-date branch, linear history, no force pushes or deletion). If a required check is renamed, update the ruleset in the same change and tell the maintainer (it requires `Build (<os>-latest)`, `semantic-title` and `Analyze (…)`).                                                                                                        |
-| Code-Review              | Agents never approve or merge their own pull requests. Each change is reviewed by a human other than its author; keep `.github/CODEOWNERS` current.                                                                                                                                                                                                                                                                                                                                                                  |
-| Signed-Releases          | Releases are built **only** by the release workflow (release-please → Package). Signatures and provenance files are attached to the release; never upload hand-built artifacts and never edit a published release.                                                                                                                                                                                                                                                                                                   |
-| Fuzzing                  | Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its unit tests.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| CII-Best-Practices       | Keep README, CONTRIBUTING, SECURITY and the test/CI setup truthful; they back the answers of the OpenSSF Best Practices badge.                                                                                                                                                                                                                                                                                                                                                                                       |
-| Maintained, Contributors | Triage issues, keep `good first issue` / `help wanted` labels meaningful, answer contributors – activity and community are scored.                                                                                                                                                                                                                                                                                                                                                                                   |
-
-Workflow hygiene:
-
-- Never "optimize" or restructure workflows wholesale. Review workflow diffs line by line: a bulk cleanup once
-  reverted `release.yml` to the old trigger and silently disabled release-please.
-- New action or tool → justify it in the PR, pin it, and set minimal permissions in the same change.
-- **Minimize pipeline run times – this is a standing goal, not a one-off.** Every change to a workflow, the
-  build or the test suite must keep the wall-clock time of the pull-request pipeline equal or lower, and
-  the Boy Scout Rule (5.5) applies: if you see a slow or redundant step, speed it up. Concretely: run independent
-  jobs in parallel, avoid duplicate work across jobs and OSes, keep tests fast and free of sleeps, build
-  only what a job needs, and fail early. Check the run time of the affected workflows before and after
-  (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
-- Keep pipelines cheap: set up JDK and caches only through the composite action `.github/actions/setup-java-maven`,
-  whose `restore-keys` fallback keeps a `pom.xml` change from downloading everything again (Maven Central rate-limits
-  with HTTP 429); `cache-warm.yml` fills the Windows/macOS caches that pull requests read. Cancel superseded runs
-  (`concurrency`), set `timeout-minutes`, run coverage/formatting once (Linux) and skip tests in release builds that
-  already passed in the PR.
-- Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
-  unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
-  documentation-only pull requests).
-- Secrets only as repository secrets, never echoed, never available to pull requests from forks.
-- release-please: the XML updater for `pom.xml` must use `local-name()` in its xpath (`release-please-config.json`),
-  because the POM has a default namespace – v2.1.0 once shipped with 2.0.0 artifacts. After touching the config, check
-  that the release PR changes `pom.xml`.
-- Releases stay drafts until the `sign` job of `package.yml` has attached the signatures and publishes them, because
-  immutable releases accept no later uploads – attach new release files before that job.
+- Pin every `uses:` to the full commit SHA with the version as comment; workflows start with `permissions: contents:
+  read` and grant write scopes per job.
+- Never put `${{ github.event.* }}` values into `run:`, and never check out pull request code in
+  `pull_request_target` or `workflow_run` workflows.
+- Everything reaches `main` through a pull request; agents never approve or merge their own pull requests, and each
+  change is reviewed by a human other than its author.
+- No `paths` filter or job-level `if` on a required check; skip work with step conditions.
+- No committed binaries; releases are built only by the release workflow.
+- The pull-request pipeline must not get slower; report run times before and after.
 
 ---
 
 ## 9. Product roadmap toward an excellent Micropolis
 
-Agents may pick items from this list when asked for improvements. Each item must follow every
-rule above (tests, determinism, save compatibility, localization). Mark items as done here when
-they land, and add new ideas with a short rationale. Planned work is tracked in the GitHub milestones.
-
-**Reliability and comfort**
-
-- [x] Atomic saving (`AtomicFile`) and periodic autosave with rotation (`Autosave`, last 3 autosaves).
-- [x] Validated loader: out-of-range values are clamped, any byte sequence loads or is rejected
-  (`LoadSanitizingTest`, `LoadFuzzTest`).
-- [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
-- [x] "Unsaved changes" detection on every exit path (`UnsavedChanges`, `CityFiles.mayDiscard`).
-- [x] Persisted preferences: sound, difficulty, zoom, smooth scaling, reduced motion, interface size, autosave,
-  language, window bounds and recent cities (`UserSettings`).
-- [ ] Persist the simulation speed.
-- [ ] Localized, actionable message for unexpected errors and failed loading or saving; today the dialog shows the
-  exception text (6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
-- [ ] Option to pause while the window is minimized or in the background (6.8).
-- [ ] Stop the blink timer of the map while paused or minimized (6.8).
-
-**Gameplay depth (classic-compatible, switchable)**
-
-- [ ] Scenario mode with goals and time limits, defined in data files.
-- [ ] Advisors that explain the top city problems with concrete, clickable suggestions
-  (based on `CityEval`/`CityProblem`).
-- [ ] Query tool tooltips showing why a zone does not grow (power, traffic, pollution, crime,
-  land value).
-- [ ] Additional overlays and graph ranges; exportable statistics (CSV).
-- [ ] Optional larger map sizes (without breaking the classic 120 × 100 save format).
-
-**Technical foundations**
-
-- [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
-- [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
-- [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
-  `engine.Micropolis`.
-- [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
-- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact
-  versioned protocol, #171).
-- [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
-- [x] The playtest takes pictures of the map and the panels without a display, and of every finding (#173).
-- [x] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174); so far for playtest
-  sessions, not for games played in the window.
-- [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings
-  ([#293](https://github.com/dheid/micropolis/issues/293)), because nobody plays every build by hand.
-- [ ] JMH benchmarks for simulation step and rendering.
-- [x] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
-
-**Accessibility, i18n and presentation**
-
-- [ ] Desktop conventions (6.7): shortcuts for Save As, Settings and Quit.
-- [ ] Bring the existing dialogs in line with the dialog layout rules (6.7, `docs/UI_GUIDELINES.md`), starting with
-  the start dialog (worked example there).
-- [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
-- [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
-- [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
-- [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).
-- [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
-- [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
-- [ ] Rebindable keys.
-- [ ] Message history, so that news ticker messages can be read again.
-- [x] A test that verifies every locale translates every text (`BundleCompletenessTest`; keys that need no translation
-  are listed there).
-- [ ] More translations.
+The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md). Agents may pick items from it when asked for improvements,
+mark items done when they land and add new ideas with a short rationale; planned work is tracked in the GitHub
+milestones.
 
 ---
 
@@ -916,13 +710,15 @@ they land, and add new ideas with a short rationale. Planned work is tracked in 
 3. **Test first** (5.4): write the failing test, run it and see it fail for the right reason, then implement the
    minimum, then refactor.
 4. **Implement** following sections 5–8.
-5. **Verify** with `mvnd -B clean verify` (section 3); for GUI changes also start the game and exercise the
+5. **Verify** with `mvnd -B verify` (section 3); for GUI changes also start the game and exercise the
    affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
-7. **Run all checks before every commit**: `mvnd -B clean verify` must pass, merge commits and small fixes
-   included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI turns red.
+7. **Run all checks before every commit**: `mvnd -B verify` must pass, merge commits and small fixes
+   included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI turns red. A commit
+   that changes only Markdown files (`*.md`, `docs/`) needs no `verify`, only `mvnd -B spotless:apply` (maintainer
+   decision), because no other check reads them; CI skips the build for such pull requests too.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
    body explaining why. Releases and the changelog are generated from these (release-please); a
@@ -960,7 +756,7 @@ Do not:
 - disable, skip or weaken tests, Spotless, compiler checks or CI to make a build pass, or suppress, exclude or
   baseline a finding instead of fixing it (5.3b);
 - add frameworks (DI containers, logging frameworks, mocking libraries) without approval;
-- leave TODOs without an explanation; prefer filing them into section 9 or as an issue.
+- leave TODOs without an explanation; prefer filing them into `docs/ROADMAP.md` or as an issue.
 
 ---
 
@@ -973,12 +769,15 @@ it on their own** when they:
 - receive a correction or new requirement from the maintainer that applies beyond the current
   task (record it as a rule, with the reason);
 - introduce a new convention, module, command, quality gate or data format;
-- finish or add a roadmap item (section 9).
+- finish or add a roadmap item (`docs/ROADMAP.md`).
 
 Rules for edits:
 
 - Put the information where it belongs (the matching section); use section 12 only for
   learnings that do not fit elsewhere yet.
+- Keep this file to what every session needs, because it is loaded into every agent session and its size costs time
+  in each of them (maintainer decision). Rules for one area (UI, game design, energy, supply chain) and background
+  belong in the topic guide under `docs/`, with a short pointer here that says when to read it.
 - Keep entries short, concrete and verifiable (name classes, commands, files). Each rule states
   its reason in one clause. State each rule once and refer to it by section number elsewhere.
 - Remove or correct entries that have become wrong – stale guidance is worse than none.

@@ -4,7 +4,7 @@ Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic 
 This page is the whole manual. Players: you want the [README](README.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
-> `mvnd clean verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
+> `mvnd verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
 ## 1. Start with an issue
 
@@ -45,19 +45,20 @@ reads `.mvn/jvm.config`.
 ```bash
 git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
-mvnd clean verify                      # format, build, test, all checks (a few minutes the first time)
+mvnd verify                            # format, build, test, all checks (a few minutes the first time)
 java -jar target/micropolis-*.jar      # play what you built
 ```
 
 Useful commands:
 
-|           Command            |                                   What it does                                    |
-|------------------------------|-----------------------------------------------------------------------------------|
-| `mvnd clean verify`          | The full check – what CI runs. Do this before every commit.                       |
-| `mvnd test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
-| `mvnd spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
-| `packaging/package.sh`       | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
-| `packaging/smoke-test.sh`    | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
+|                 Command                 |                                        What it does                                         |
+|-----------------------------------------|---------------------------------------------------------------------------------------------|
+| `mvnd verify`                           | The full check – what CI runs. Do this before every commit that changes more than Markdown. |
+| `mvnd verify -pl micropolis-engine -am` | One module and the modules it needs (always with `-am`)                                     |
+| `mvnd test -Dtest=ToolsTest`            | One test class (`#method` for a single test)                                                |
+| `mvnd spotless:check`                   | Is everything formatted? (`spotless:apply` fixes it)                                        |
+| `packaging/package.sh`                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                     |
+| `packaging/smoke-test.sh`               | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)           |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -66,12 +67,14 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
   `verify`, compiler warnings everywhere. Fix new findings; suppressing one is a last resort
   ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
+- Builds need no `clean`; it is only needed after deleting or moving resources
+  ([AGENTS.md section 3](AGENTS.md#3-commands)).
 - Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
   (`-DforkCount=1` runs them one after another). Spotless remembers formatted files in `.cache/spotless`; delete that
   folder if you ever doubt it.
 - Builds use the Maven Daemon `mvnd`, which keeps a warm JVM between builds, so a single test runs in about a second
   instead of three. Only CI uses the Maven Wrapper `./mvnw`. `mvnd` brings its own Maven version; if CI fails where
-  your local build passed, try `./mvnw clean verify`. `mvnd --stop` ends the daemons, and with them any build that is
+  your local build passed, try `./mvnw verify`. `mvnd --stop` ends the daemons, and with them any build that is
   still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
@@ -116,10 +119,10 @@ Reviewers check the rules of [AGENTS.md](AGENTS.md); the ones newcomers trip ove
 access level (never widened for a test, no `@VisibleForTesting` – split the class instead), a library instead of own
 code for solved problems ([section 5.7](AGENTS.md#57-reuse-before-writing), earlier decisions in
 [docs/LIBRARIES.md](docs/LIBRARIES.md)) and one assertion per test. Changing anything players see or operate? Follow
-[sections 6.3 to 6.7](AGENTS.md#63-gui-and-player-experience) (background and a worked example in
-[docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md)) and say in the PR how you checked it. Changing how the game plays,
-looks or sounds? Follow [section 6.9](AGENTS.md#69-game-design-and-enjoyment) and
-[docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
+[AGENTS.md section 6.3](AGENTS.md#63-gui-and-player-experience) and the [rules in
+docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md#rules) (background and a worked example there too) and say in the PR how
+you checked it. Changing how the game plays, looks or sounds? Follow the
+[rules in docs/GAME_DESIGN.md](docs/GAME_DESIGN.md#rules).
 
 ### Writing tests
 
@@ -162,7 +165,7 @@ in the package of the class under test. Practical help:
 - Visible change? Add a screenshot or GIF. Say on which OS you tried it.
 - Draft PRs are fine for early feedback.
 - **Keep the pipelines fast.** A change to a workflow, the build or the tests must not make the pull-request pipeline
-  slower ([AGENTS.md section 8.1](AGENTS.md#81-supply-chain-and-the-openssf-scorecard)); mention before/after run times
+  slower ([docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md)); mention before/after run times
   in the PR.
 
 **What CI checks** (all must be green before merging):
@@ -231,7 +234,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
-- **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [AGENTS.md §8.1](AGENTS.md).
+- **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md).
 - **Runtime dependencies are welcome** where a mature library replaces own code. A new dependency needs a
   justification in the PR: what it does that the JDK doesn't, why it is mature and maintained, and a
   GPL-3.0-compatible license.

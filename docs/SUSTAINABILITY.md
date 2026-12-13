@@ -1,7 +1,18 @@
 # Energy and sustainability
 
 What Micropolis takes from game industry guidance on energy use and environmental design. The binding rules are in
-[AGENTS.md](../AGENTS.md) section 6.8. Nothing here claims a measured saving or compliance with a program.
+[Rules](#rules). Nothing here claims a measured saving or compliance with a program.
+
+## Rules
+
+The game runs for hours, often paused or in the background, so idle work costs most. AGENTS.md section 6.8 points here.
+
+- No new periodic timer, animation or repaint that runs while nothing changes, the game is paused or the window is
+  minimized.
+- Saving energy that the player can notice, such as pausing in the background, is a persisted option.
+- A change to the game loop or painting reports CPU load running, paused and minimized in the PR.
+- New content about ecology, economy or technology is checked against the [pitfalls](#pitfalls-to-check-new-content-against-guide) below, and no
+  problem is shown without something the player can do about it, because hopelessness makes players turn away.
 
 ## Sources
 
@@ -23,7 +34,7 @@ needs to change on screen:
 - Faster simulation speeds are the player's choice; the default stays moderate.
 
 State today: **Paused** stops the simulation timer, but the game keeps simulating when the window is minimized or
-loses focus, and the blink timer of the map keeps firing while paused. These are roadmap items (AGENTS.md section 9).
+loses focus, and the blink timer of the map keeps firing while paused. These are roadmap items ([ROADMAP.md](ROADMAP.md)).
 
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.
@@ -35,7 +46,7 @@ operating system's power tools, in three states: running, paused and minimized. 
 
 ## Project footprint
 
-Short CI pipelines, cached dependencies, cancelled superseded runs (AGENTS.md section 8.1) save
+Short CI pipelines, cached dependencies, cancelled superseded runs ([SUPPLY_CHAIN.md](SUPPLY_CHAIN.md)) save
 energy as well as time. The size of the JAR is not a concern in general, so it
 is no reason against a library or an asset.
 
@@ -51,8 +62,8 @@ The Playbook names four predictors of pro-environmental behavior: knowledge, att
 hope. What that means for a city builder:
 
 - Show causes: a player should be able to see why a place is polluted and what follows from it (planned query tool
-  and advisors, AGENTS.md section 9).
-- Never present a problem without something the player can do about it (AGENTS.md section 6.8).
+  and advisors, [ROADMAP.md](ROADMAP.md)).
+- Never present a problem without something the player can do about it ([Rules](#rules)).
 - Let trade-offs come from the rules and conflicting goals rather than from lecturing text.
 - Important information belongs in the game itself, not in a text overlay that is easy to skip.
 - Rewards must not be exploitative. Deliberate discomfort and scenarios that cannot be won need special care; we use
