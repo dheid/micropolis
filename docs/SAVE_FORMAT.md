@@ -1,7 +1,7 @@
 # 💾 Save file format (`.cty`)
 
 For the curious and for tool builders. A city is a binary file of 27,120 bytes with **big-endian 16-bit integers**.
-Some classic SimCity editions prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
+Some editions of the original game prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
 upper limit allows padding to a multiple of 128 bytes).
 
 | Offset |                         Content                          |
