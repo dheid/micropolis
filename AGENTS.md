@@ -99,8 +99,9 @@ with zero failures and zero warnings – the compiler with Error Prone and NullA
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
 coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
 often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `verify`
-of the changed modules with `-am` covers their gates; `verify` of all modules is only for changes to `pom.xml` or the
-build itself, and for the last check before a pull request.
+of the changed modules with `-am` covers their gates, before a pull request too; `verify` of all modules is only for
+changes to `pom.xml`, the build itself or what another module uses (exported API, `module-info.java`), because CI runs
+it for every pull request anyway (maintainer decision).
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
