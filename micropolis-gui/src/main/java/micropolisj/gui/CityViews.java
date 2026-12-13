@@ -4,6 +4,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
+import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -15,7 +16,8 @@ record CityViews(
     EvaluationPane evaluation,
     DemandIndicator demand,
     GraphsPane graphs,
-    NotificationPane notification) {
+    NotificationPane notification,
+    MessagesPane messages) {
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(Micropolis city) {
@@ -25,5 +27,6 @@ record CityViews(
     demand.setEngine(city);
     graphs.setEngine(city);
     notification.showCity(city);
+    messages.clear();
   }
 }

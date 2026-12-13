@@ -124,7 +124,13 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     miniMap = new MiniMapPanel(engine, drawingArea, drawingAreaScroll);
     views =
         new CityViews(
-            drawingArea, miniMap, evaluationPane, demandInd, graphsPane, notificationPane);
+            drawingArea,
+            miniMap,
+            evaluationPane,
+            demandInd,
+            graphsPane,
+            notificationPane,
+            messagesPane);
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
