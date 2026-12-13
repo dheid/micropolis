@@ -24,14 +24,14 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.gui.platform.PixelArt;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Bar chart of the demand for residential, commercial and industrial zones. */
 public class DemandIndicator extends JComponent implements CityListener {
   private static final BufferedImage BACKGROUND_IMAGE = loadImage();
-  private static final Dimension MY_SIZE =
-      new Dimension(BACKGROUND_IMAGE.getWidth(), BACKGROUND_IMAGE.getHeight());
   private static final int UPPER_EDGE = 19;
   private static final int LOWER_EDGE = 28;
   private static final int MAX_LENGTH = 16;
@@ -67,24 +67,33 @@ public class DemandIndicator extends JComponent implements CityListener {
     repaint();
   }
 
+  private static Dimension enlargedSize() {
+    return Spacing.size(BACKGROUND_IMAGE.getWidth(), BACKGROUND_IMAGE.getHeight());
+  }
+
   @Override
   public Dimension getMinimumSize() {
-    return new Dimension(MY_SIZE);
+    return enlargedSize();
   }
 
   @Override
   public Dimension getPreferredSize() {
-    return new Dimension(MY_SIZE);
+    return enlargedSize();
   }
 
   @Override
   public Dimension getMaximumSize() {
-    return new Dimension(MY_SIZE);
+    return enlargedSize();
   }
 
   @Override
   protected void paintComponent(Graphics g) {
-    Graphics2D gr = (Graphics2D) g;
+    Graphics2D gr = PixelArt.graphics(g);
+    paintChart(gr);
+    gr.dispose();
+  }
+
+  private void paintChart(Graphics2D gr) {
     gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
 
     if (engine == null) {

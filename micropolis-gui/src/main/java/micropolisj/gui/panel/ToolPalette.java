@@ -11,12 +11,14 @@ import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 
@@ -83,9 +85,8 @@ public final class ToolPalette extends JToolBar {
     String icon =
         text(key + ".icon", "/graphics/tools/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png");
     JToggleButton button = new JToggleButton();
-    button.setIcon(new ImageIcon(ToolPalette.class.getResource(icon)));
-    button.setSelectedIcon(
-        new ImageIcon(ToolPalette.class.getResource(text(key + ".selected_icon", icon))));
+    button.setIcon(icon(icon));
+    button.setSelectedIcon(icon(text(key + ".selected_icon", icon)));
     button.setToolTipText(text(key + ".tip", tool.name()));
     button.getAccessibleContext().setAccessibleName(text(key + ".name", tool.name()));
     button.setMargin(Spacing.insets(0, 0, 0, 0));
@@ -93,6 +94,10 @@ public final class ToolPalette extends JToolBar {
     button.addActionListener(evt -> select(tool));
     buttons.put(tool, button);
     return button;
+  }
+
+  private static Icon icon(String resource) {
+    return PixelArt.icon(new ImageIcon(ToolPalette.class.getResource(resource)));
   }
 
   private void select(MicropolisTool tool) {
