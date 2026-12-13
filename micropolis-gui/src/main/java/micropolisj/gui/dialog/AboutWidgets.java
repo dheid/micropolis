@@ -21,8 +21,11 @@ final class AboutWidgets {
 
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final int GAP = 8;
-  private static final int TEXT_COLUMNS = 48;
-  private static final int TAB_HEIGHT = 240;
+  private static final int TEXT_COLUMNS = 40;
+  private static final int TAB_HEIGHT = 220;
+
+  /** Keeps the dialog on 1280 x 800 at the largest zoom, where the tabs scroll instead. */
+  private static final int MAX_TAB_PIXELS = 270;
 
   private AboutWidgets() {}
 
@@ -30,7 +33,8 @@ final class AboutWidgets {
     JScrollPane scroll = new JScrollPane(content);
     scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
     scroll.getVerticalScrollBar().setUnitIncrement(Spacing.length(2 * GAP));
-    scroll.setPreferredSize(new Dimension(textWidth(), Spacing.length(TAB_HEIGHT)));
+    int height = Math.min(Spacing.length(TAB_HEIGHT), MAX_TAB_PIXELS);
+    scroll.setPreferredSize(new Dimension(textWidth(), height));
     tabs.addTab(STRINGS.getString(key), scroll);
     tabs.setMnemonicAt(tabs.getTabCount() - 1, mnemonic(key));
   }

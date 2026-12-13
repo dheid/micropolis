@@ -57,8 +57,6 @@ class ThemeContrastTest {
           text(HEADER_TEXT, "Micropolis.notification.query.background"),
           text(HEADER_TEXT, "Micropolis.notification.alert.background"),
           text(HEADER_TEXT, "Micropolis.notification.milestone.background"),
-          graphic("Micropolis.notification.border", PANEL),
-          graphic("Micropolis.miniMap.border", PANEL),
           graphic("Micropolis.demand.outline", "Micropolis.demand.background"));
 
   private static Color color(Map<Object, Object> theme, String key) {

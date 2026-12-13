@@ -10,10 +10,13 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.AbstractButton;
 import javax.swing.JCheckBox;
+import javax.swing.JLabel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
+import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
@@ -57,12 +60,11 @@ class BudgetPanelTest {
     assertThat(city.getFinancialHistory().size()).isGreaterThanOrEqualTo(3);
 
     int labelsWithoutHistory =
-        find(new BudgetPanel(new Micropolis(new Random(5)), () -> {}), javax.swing.JLabel.class)
-            .size();
+        find(new BudgetPanel(new Micropolis(new Random(5)), () -> {}), JLabel.class).size();
 
     BudgetPanel panel = new BudgetPanel(city, () -> {});
 
-    assertThat(find(panel, javax.swing.JLabel.class)).hasSizeGreaterThan(labelsWithoutHistory);
+    assertThat(find(panel, JLabel.class)).hasSizeGreaterThan(labelsWithoutHistory);
   }
 
   @Test
@@ -117,5 +119,19 @@ class BudgetPanelTest {
     boxes.get(1).setSelected(false);
     button(panel, "budgetdlg.continue").doClick();
     assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
+  }
+
+  @Test
+  void columnHeadersAreFourthLevelHeadings() {
+    String text = GuiStrings.STRINGS.getString("budgetdlg.period_ending");
+    BudgetPanel panel = new BudgetPanel(new Micropolis(new Random(5)), () -> {});
+
+    assertThat(
+            Snapshot.parts(panel, JLabel.class)
+                .filter(label -> text.equals(label.getText()))
+                .findFirst()
+                .orElseThrow()
+                .getFont())
+        .isEqualTo(UIManager.getFont("h4.font"));
   }
 }

@@ -76,11 +76,11 @@ final class SettingsPanel extends JPanel {
   }
 
   private void addFields() {
-    form.setBorder(Spacing.border(12, 12, 12, 12));
-    addRow(sound);
-    addRow(smooth);
-    addRow(reducedMotion);
-    addRow(autosave);
+    form.setBorder(Spacing.border(16, 16, 16, 16));
+    addCheckBox(sound);
+    addCheckBox(smooth);
+    addCheckBox(reducedMotion);
+    addCheckBox(autosave);
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
@@ -116,6 +116,13 @@ final class SettingsPanel extends JPanel {
     form.add(field, constraints(1, rows++));
   }
 
+  /** A check box names itself, so it may use the column of the labels too. */
+  private void addCheckBox(JCheckBox box) {
+    GridBagConstraints c = constraints(0, rows++);
+    c.gridwidth = 2;
+    form.add(box, c);
+  }
+
   private void addRow(String key, Component field, Component focusTarget) {
     JLabel label = new JLabel(STRINGS.getString(key));
     label.setDisplayedMnemonic(mnemonic(key));
@@ -128,7 +135,7 @@ final class SettingsPanel extends JPanel {
     GridBagConstraints c = new GridBagConstraints();
     c.gridx = column;
     c.gridy = row;
-    c.insets = Spacing.insets(6, 6, 6, 6);
+    c.insets = Spacing.insets(4, 4, 4, 4);
     c.anchor = GridBagConstraints.LINE_START;
     return c;
   }
