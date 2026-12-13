@@ -32,6 +32,21 @@ class AdvisorGrowthTest {
   }
 
   @Test
+  void doesNotRepeatAMilestoneAfterThePopulationRecovers() {
+    events.addListener(recorder);
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
+    advise(4);
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
+    advise(8);
+    census.restore(CensusCounter.RESIDENTIAL_POPULATION, 50);
+    advise(12);
+    census.restore(CensusCounter.RESIDENTIAL_POPULATION, 100);
+    advise(16);
+
+    assertThat(recorder.getMessages()).containsExactly(MicropolisMessage.POP_2K_REACHED);
+  }
+
+  @Test
   void remembersTheCityPopulation() {
     census.add(CensusCounter.COMMERCIAL_POPULATION, 2);
     advise(4);
