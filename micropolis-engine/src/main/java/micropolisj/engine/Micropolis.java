@@ -17,16 +17,8 @@ import static micropolisj.engine.map.TileConstants.PWRBIT;
 import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.map.TileConstants.getTileBehavior;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInput;
-import java.io.DataInputStream;
-import java.io.DataOutput;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,12 +38,9 @@ import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
-import micropolisj.engine.persistence.AtomicFile;
-import micropolisj.engine.persistence.CityFileBytes;
-import micropolisj.engine.persistence.CityFileCodec;
+import micropolisj.engine.persistence.CityFile;
 import micropolisj.engine.persistence.CityFileFormatException;
 import micropolisj.engine.persistence.CityRecord;
-import micropolisj.engine.persistence.MapSanitizer;
 import micropolisj.engine.setting.Speed;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.engine.statistics.History;
@@ -635,25 +624,8 @@ public final class Micropolis {
     disasters.meltdownAt(xpos, ypos);
   }
 
-  /** City files are untrusted, so replace values the simulation can never produce. */
-  private void sanitizeLoadedValues() {
-    clock.setCityTime(Math.max(0, clock.getCityTime()));
-    if (evaluation.getCityClass() < 0 || evaluation.getCityClass() > 5) {
-      evaluation.setCityClass(0);
-    }
-    if (evaluation.getCityScore() < 1 || evaluation.getCityScore() > 999) {
-      evaluation.setCityScore(500);
-    }
-
-    crimeRamp = Math.max(0, crimeRamp);
-    polluteRamp = Math.max(0, polluteRamp);
-    landValueAverage = Math.max(0, landValueAverage);
-    crimeAverage = Math.max(0, crimeAverage);
-    pollutionAverage = Math.max(0, pollutionAverage);
-    budget.sanitizeLoaded();
-  }
-
-  private void apply(CityRecord city) {
+  /** Takes over the values of a loaded city; the parts check the values they own. */
+  private void restore(CityRecord city) {
     counting.restore(CensusCounter.RESIDENTIAL_POPULATION, city.resPop());
     counting.restore(CensusCounter.COMMERCIAL_POPULATION, city.comPop());
     counting.restore(CensusCounter.INDUSTRIAL_POPULATION, city.indPop());
@@ -672,8 +644,7 @@ public final class Micropolis {
     budget.setPolicePercent(city.policePercent());
     budget.setFirePercent(city.firePercent());
     budget.setRoadPercent(city.roadPercent());
-
-    sanitizeLoadedValues();
+    budget.sanitizeLoaded();
   }
 
   private CityRecord toRecord() {
@@ -711,8 +682,12 @@ public final class Micropolis {
    * @throws IOException if the file cannot be read
    */
   public void load(File filename) throws IOException {
-    byte[] city = CityFileBytes.read(filename.toPath());
-    load(new DataInputStream(new ByteArrayInputStream(city)));
+    restore(CityFile.read(filename.toPath(), map, history));
+    checkPowerMap();
+
+    fireWholeMapChanged();
+    cityEvents.demandChanged();
+    cityEvents.fundsChanged();
   }
 
   private void checkPowerMap() {
@@ -736,45 +711,14 @@ public final class Micropolis {
     powerScan();
   }
 
-  private void load(DataInput dis) throws IOException {
-    CityFileCodec.readHistory(history, dis);
-    apply(CityFileCodec.readRecord(dis));
-    CityFileCodec.readMap(map, dis);
-    MapSanitizer.sanitize(map);
-
-    checkPowerMap();
-
-    fireWholeMapChanged();
-    cityEvents.demandChanged();
-    cityEvents.fundsChanged();
-  }
-
   /** Saves the city; a failure leaves an existing file as it was. */
   public void save(File filename) throws IOException {
-    AtomicFile.write(filename.toPath(), this::save);
+    CityFile.write(filename.toPath(), toRecord(), history, map, this::isTileDozeable);
   }
 
   /** The city as it is written to a file. */
   public byte[] toBytes() {
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try {
-      save(bytes);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot write the city to memory", e);
-    }
-    return bytes.toByteArray();
-  }
-
-  private void save(OutputStream out) throws IOException {
-    DataOutputStream data = new DataOutputStream(out);
-    save((DataOutput) data);
-    data.flush();
-  }
-
-  private void save(DataOutput out) throws IOException {
-    CityFileCodec.writeHistory(history, out);
-    CityFileCodec.writeRecord(toRecord(), out);
-    CityFileCodec.writeMap(map, this::isTileDozeable, out);
+    return CityFile.toBytes(toRecord(), history, map, this::isTileDozeable);
   }
 
   public int getCityTime() {
