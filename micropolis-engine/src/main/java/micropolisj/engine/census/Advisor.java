@@ -29,6 +29,12 @@ public final class Advisor {
   /** The population as of the last check for a milestone. */
   @Getter private int cityPopulation;
 
+  /**
+   * The milestone reported last, so that it is not repeated when the population drops and recovers.
+   * As in the original, the city file does not keep it.
+   */
+  private @Nullable MicropolisMessage lastMilestone;
+
   public void advise(CityCondition city) {
     if (city.cityTime() % 4 == 0) {
       checkGrowth();
@@ -64,7 +70,8 @@ public final class Advisor {
             * 20;
     if (cityPopulation != 0) {
       MicropolisMessage milestone = milestone(cityPopulation, population);
-      if (milestone != null) {
+      if (milestone != null && milestone != lastMilestone) {
+        lastMilestone = milestone;
         report(milestone);
       }
     }
