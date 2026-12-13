@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.engine.CensusCounter;
 import micropolisj.engine.Micropolis;
 
 /** Contains the code for performing a city evaluation. */
@@ -99,16 +100,16 @@ public final class CityEval {
 
   private void calculateAssValue() {
     int z = 0;
-    z += engine.getRoadTotal() * 5;
-    z += engine.getRailTotal() * 10;
-    z += engine.getPoliceCount() * 1000;
-    z += engine.getFireStationCount() * 1000;
-    z += engine.getHospitalCount() * 400;
-    z += engine.getStadiumCount() * 3000;
-    z += engine.getSeaportCount() * 5000;
-    z += engine.getAirportCount() * 10_000;
-    z += engine.getCoalCount() * 3000;
-    z += engine.getNuclearCount() * 6000;
+    z += engine.getCensus().get(CensusCounter.ROAD) * 5;
+    z += engine.getCensus().get(CensusCounter.RAIL) * 10;
+    z += engine.getCensus().get(CensusCounter.POLICE_STATION) * 1000;
+    z += engine.getCensus().get(CensusCounter.FIRE_STATION) * 1000;
+    z += engine.getCensus().get(CensusCounter.HOSPITAL) * 400;
+    z += engine.getCensus().get(CensusCounter.STADIUM) * 3000;
+    z += engine.getCensus().get(CensusCounter.SEAPORT) * 5000;
+    z += engine.getCensus().get(CensusCounter.AIRPORT) * 10_000;
+    z += engine.getCensus().get(CensusCounter.COAL_PLANT) * 3000;
+    z += engine.getCensus().get(CensusCounter.NUCLEAR_PLANT) * 6000;
     cityAssValue = z * 1000;
   }
 
@@ -205,12 +206,15 @@ public final class CityEval {
   }
 
   private int getUnemployment() {
-    int b = (engine.getComPop() + engine.getIndPop()) * 8;
+    int b =
+        (engine.getCensus().get(CensusCounter.COMMERCIAL_POPULATION)
+                + engine.getCensus().get(CensusCounter.INDUSTRIAL_POPULATION))
+            * 8;
     if (b == 0) {
       return 0;
     }
 
-    double r = (double) engine.getResPop() / b;
+    double r = (double) engine.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION) / b;
     b = (int) Math.floor((r - 1.0) * 255);
     if (b > 255) {
       b = 255;
@@ -219,7 +223,7 @@ public final class CityEval {
   }
 
   private int getFire() {
-    int z = engine.getFirePop() * 5;
+    int z = engine.getCensus().get(CensusCounter.FIRE) * 5;
     return Math.min(255, z);
   }
 
@@ -278,8 +282,10 @@ public final class CityEval {
     z -= getFire();
     z -= engine.getCityTax();
 
-    int tm = engine.getUnpoweredZoneCount() + engine.getPoweredZoneCount();
-    sm = tm == 0 ? 1.0 : (double) engine.getPoweredZoneCount() / tm;
+    int tm =
+        engine.getCensus().get(CensusCounter.UNPOWERED_ZONE)
+            + engine.getCensus().get(CensusCounter.POWERED_ZONE);
+    sm = tm == 0 ? 1.0 : (double) engine.getCensus().get(CensusCounter.POWERED_ZONE) / tm;
     z *= sm;
 
     z = clamp(z);

@@ -41,7 +41,8 @@ class SimulationLoopTest implements SimulationListener {
   void ticksAtTheDelayOfTheSpeed() {
     loop.start();
 
-    assertThat(scheduler.getRequestedDelay()).isEqualTo(city.getSimSpeed().getAnimationDelay());
+    assertThat(scheduler.getRequestedDelay())
+        .isEqualTo(city.getOptions().simSpeed().getAnimationDelay());
   }
 
   @Test

@@ -97,9 +97,9 @@ class MapScanner extends TileBehavior {
     boolean zonePwrFlag = updateZonePower();
 
     if (zonePwrFlag) {
-      getCity().setPoweredZoneCount(getCity().getPoweredZoneCount() + 1);
+      getCity().getCounting().count(CensusCounter.POWERED_ZONE);
     } else {
-      getCity().setUnpoweredZoneCount(getCity().getUnpoweredZoneCount() + 1);
+      getCity().getCounting().count(CensusCounter.UNPOWERED_ZONE);
     }
 
     return zonePwrFlag;
@@ -161,7 +161,7 @@ class MapScanner extends TileBehavior {
 
   private void doCoalPower() {
     checkZonePower();
-    getCity().setCoalCount(getCity().getCoalCount() + 1);
+    getCity().getCounting().count(CensusCounter.COAL_PLANT);
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(POWERPLANT, 4);
     }
@@ -171,13 +171,13 @@ class MapScanner extends TileBehavior {
 
   private void doNuclearPower() {
     checkZonePower();
-    if (!getCity().isNoDisasters()
-        && getRandom().nextInt(MELTDOWN_TAB[getCity().getGameLevel()] + 1) == 0) {
+    if (!getCity().getOptions().noDisasters()
+        && getRandom().nextInt(MELTDOWN_TAB[getCity().getOptions().gameLevel()] + 1) == 0) {
       getCity().doMeltdown(getXpos(), getYpos());
       return;
     }
 
-    getCity().setNuclearCount(getCity().getNuclearCount() + 1);
+    getCity().getCounting().count(CensusCounter.NUCLEAR_PLANT);
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(NUCLEAR, 4);
     }
@@ -187,7 +187,7 @@ class MapScanner extends TileBehavior {
 
   private void doFireStation() {
     boolean powerOn = checkZonePower();
-    getCity().setFireStationCount(getCity().getFireStationCount() + 1);
+    getCity().getCounting().count(CensusCounter.FIRE_STATION);
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(FIRESTATION, 3);
     }
@@ -208,7 +208,7 @@ class MapScanner extends TileBehavior {
 
   private void doPoliceStation() {
     boolean powerOn = checkZonePower();
-    getCity().setPoliceCount(getCity().getPoliceCount() + 1);
+    getCity().getCounting().count(CensusCounter.POLICE_STATION);
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(POLICESTATION, 3);
     }
@@ -227,7 +227,7 @@ class MapScanner extends TileBehavior {
 
   private void doStadiumEmpty() {
     boolean powerOn = checkZonePower();
-    getCity().setStadiumCount(getCity().getStadiumCount() + 1);
+    getCity().getCounting().count(CensusCounter.STADIUM);
     if (getCity().getCityTime() % 16 == 0) {
       repairZone(STADIUM, 4);
     }
@@ -243,7 +243,7 @@ class MapScanner extends TileBehavior {
 
   private void doStadiumFull() {
     checkZonePower();
-    getCity().setStadiumCount(getCity().getStadiumCount() + 1);
+    getCity().getCounting().count(CensusCounter.STADIUM);
     if ((getCity().getCityTime() + getXpos() + getYpos()) % 8 == 0) {
       drawStadium(STADIUM);
     }
@@ -251,7 +251,7 @@ class MapScanner extends TileBehavior {
 
   private void doAirport() {
     boolean powerOn = checkZonePower();
-    getCity().setAirportCount(getCity().getAirportCount() + 1);
+    getCity().getCounting().count(CensusCounter.AIRPORT);
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(AIRPORT, 6);
     }
@@ -270,7 +270,7 @@ class MapScanner extends TileBehavior {
 
   private void doSeaport() {
     boolean powerOn = checkZonePower();
-    getCity().setSeaportCount(getCity().getSeaportCount() + 1);
+    getCity().getCounting().count(CensusCounter.SEAPORT);
     if (getCity().getCityTime() % 16 == 0) {
       repairZone(PORT, 4);
     }
@@ -282,15 +282,15 @@ class MapScanner extends TileBehavior {
 
   /** Place hospital or church if needed. */
   private void makeHospital() {
-    if (getCity().getNeedHospital() > 0) {
+    if (getCity().getCounting().getNeedHospital() > 0) {
       zonePlop(HOSPITAL);
-      getCity().setNeedHospital(0);
+      getCity().getCounting().setNeedHospital(0);
     }
 
     // FIXME- should be 'else if'
-    if (getCity().getNeedChurch() > 0) {
+    if (getCity().getCounting().getNeedChurch() > 0) {
       zonePlop(CHURCH);
-      getCity().setNeedChurch(0);
+      getCity().getCounting().setNeedChurch(0);
     }
   }
 
@@ -298,24 +298,24 @@ class MapScanner extends TileBehavior {
   private void doHospitalChurch() {
     checkZonePower();
     if (getTile() == HOSPITAL) {
-      getCity().setHospitalCount(getCity().getHospitalCount() + 1);
+      getCity().getCounting().count(CensusCounter.HOSPITAL);
 
       if (getCity().getCityTime() % 16 == 0) {
         repairZone(HOSPITAL, 3);
       }
-      if (getCity().getNeedHospital() == -1) // too many hospitals
+      if (getCity().getCounting().getNeedHospital() == -1) // too many hospitals
       {
         if (getRandom().nextInt(21) == 0) {
           zonePlop(RESCLR);
         }
       }
     } else if (getTile() == CHURCH) {
-      getCity().setChurchCount(getCity().getChurchCount() + 1);
+      getCity().getCounting().count(CensusCounter.CHURCH);
 
       if (getCity().getCityTime() % 16 == 0) {
         repairZone(CHURCH, 3);
       }
-      if (getCity().getNeedChurch() == -1) // too many churches
+      if (getCity().getCounting().getNeedChurch() == -1) // too many churches
       {
         if (getRandom().nextInt(21) == 0) {
           zonePlop(RESCLR);
@@ -363,10 +363,10 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of a commercial zone. */
   private void doCommercial() {
     boolean powerOn = checkZonePower();
-    getCity().setComZoneCount(getCity().getComZoneCount() + 1);
+    getCity().getCounting().count(CensusCounter.COMMERCIAL_ZONE);
 
     int tpop = commercialZonePop(getTile());
-    getCity().setComPop(getCity().getComPop() + tpop);
+    getCity().getCounting().add(CensusCounter.COMMERCIAL_POPULATION, tpop);
 
     int trafficGood;
     trafficGood = tpop > getRandom().nextInt(6) ? makeTraffic(ZoneType.COMMERCIAL) : 1;
@@ -403,10 +403,10 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of an industrial zone. */
   private void doIndustrial() {
     boolean powerOn = checkZonePower();
-    getCity().setIndZoneCount(getCity().getIndZoneCount() + 1);
+    getCity().getCounting().count(CensusCounter.INDUSTRIAL_ZONE);
 
     int tpop = industrialZonePop(getTile());
-    getCity().setIndPop(getCity().getIndPop() + tpop);
+    getCity().getCounting().add(CensusCounter.INDUSTRIAL_POPULATION, tpop);
 
     int trafficGood;
     trafficGood = tpop > getRandom().nextInt(6) ? makeTraffic(ZoneType.INDUSTRIAL) : 1;
@@ -440,7 +440,7 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of a residential zone. */
   private void doResidential() {
     boolean powerOn = checkZonePower();
-    getCity().setResZoneCount(getCity().getResZoneCount() + 1);
+    getCity().getCounting().count(CensusCounter.RESIDENTIAL_ZONE);
 
     int tpop; // population of this zone
     tpop =
@@ -448,7 +448,7 @@ class MapScanner extends TileBehavior {
             ? getCity().doFreePop(getXpos(), getYpos())
             : residentialZonePop(getTile());
 
-    getCity().setResPop(getCity().getResPop() + tpop);
+    getCity().getCounting().add(CensusCounter.RESIDENTIAL_POPULATION, tpop);
 
     int trafficGood;
     trafficGood = tpop > getRandom().nextInt(36) ? makeTraffic(ZoneType.RESIDENTIAL) : 1;

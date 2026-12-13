@@ -63,7 +63,7 @@ public final class AirplaneSprite extends Sprite {
       destY = getCity().getRandom().nextInt(getCity().getHeight()) * 16 + 8;
     }
 
-    if (!getCity().isNoDisasters()) {
+    if (!getCity().getOptions().noDisasters()) {
       boolean explode = false;
 
       for (Sprite s : getCity().allSprites()) {

@@ -1,0 +1,56 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.setting.Speed;
+import org.junit.jupiter.api.Test;
+
+class CityOptionsTest {
+
+  private final CityOptions options = CityOptions.initial();
+
+  @Test
+  void aNewCityBulldozesAutomaticallyAtNormalSpeed() {
+    assertThat(options).isEqualTo(new CityOptions(true, false, false, Speed.NORMAL, false, 0));
+  }
+
+  @Test
+  void rejectsAnUnknownGameLevel() {
+    assertThatIllegalArgumentException().isThrownBy(() -> options.withGameLevel(3));
+  }
+
+  @Test
+  void restoringReplacesAnUnknownGameLevelByTheEasiestOne() {
+    CityRecord file =
+        new CityRecord(
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            7,
+            0,
+            500,
+            0,
+            false,
+            true,
+            true,
+            7,
+            Speed.FAST,
+            1,
+            1,
+            1);
+
+    assertThat(options.withNoDisasters(true).restoredFrom(file))
+        .isEqualTo(new CityOptions(false, true, true, Speed.FAST, true, 0));
+  }
+}

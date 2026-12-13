@@ -49,6 +49,7 @@ micropolisj
 ├── painter               micropolis-gui: draws the pictures of the playtest (`CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
+│   ├── CityEvents, MapEvents, CityOptions, SimulationClock, Census   parts of the city (listeners, options, time, counters)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── MapScanner, TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
 │   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters

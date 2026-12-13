@@ -35,7 +35,7 @@ class SaveLoadTest {
     assertThat(loaded.getCityTime()).isEqualTo(original.getCityTime());
     assertThat(loaded.getCityTax()).isEqualTo(11);
     assertThat(loaded.getBudget().getTotalFunds()).isEqualTo(original.getBudget().getTotalFunds());
-    assertThat(loaded.getGameLevel()).isEqualTo(original.getGameLevel());
+    assertThat(loaded.getOptions().gameLevel()).isEqualTo(original.getOptions().gameLevel());
     assertThat(loaded.getHistory().getRes()).isEqualTo(original.getHistory().getRes());
   }
 

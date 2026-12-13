@@ -1,0 +1,43 @@
+package micropolisj.engine;
+
+import static com.google.common.base.Preconditions.checkArgument;
+
+import lombok.With;
+import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.setting.GameLevel;
+import micropolisj.engine.setting.Speed;
+
+/**
+ * The choices of the player for a city; all but the disasters are saved with it.
+ *
+ * @param autoGo read from and written to city files of the original, without effect here
+ */
+@With
+public record CityOptions(
+    boolean autoBulldoze,
+    boolean autoBudget,
+    boolean autoGo,
+    Speed simSpeed,
+    boolean noDisasters,
+    int gameLevel) {
+
+  public CityOptions {
+    checkArgument(GameLevel.isValid(gameLevel), "unknown game level: %s", gameLevel);
+  }
+
+  /** The options of a new city. */
+  static CityOptions initial() {
+    return new CityOptions(true, false, false, Speed.NORMAL, false, 0);
+  }
+
+  /** These options with those of a city file, which is untrusted. */
+  CityOptions restoredFrom(CityRecord city) {
+    return new CityOptions(
+        city.autoBulldoze(),
+        city.autoBudget(),
+        city.autoGo(),
+        city.simSpeed(),
+        noDisasters,
+        GameLevel.isValid(city.gameLevel()) ? city.gameLevel() : 0);
+  }
+}

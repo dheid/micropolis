@@ -26,7 +26,7 @@ class CityDynamicsTest {
     TestTown.tick(city, 200);
 
     assertThat(city.getPowerPlants()).isNotEmpty();
-    assertThat(city.getCoalCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
   }
 
   @Test
@@ -34,7 +34,7 @@ class CityDynamicsTest {
     Micropolis city = TestTown.town(1);
     TestTown.tick(city, 400);
 
-    assertThat(city.getPoweredZoneCount()).isPositive();
+    assertThat(city.getCensus().get(CensusCounter.POWERED_ZONE)).isPositive();
   }
 
   @Test
@@ -43,8 +43,8 @@ class CityDynamicsTest {
     TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
     TestTown.tick(city, 400);
 
-    assertThat(city.getPoweredZoneCount()).isZero();
-    assertThat(city.getUnpoweredZoneCount()).isPositive();
+    assertThat(city.getCensus().get(CensusCounter.POWERED_ZONE)).isZero();
+    assertThat(city.getCensus().get(CensusCounter.UNPOWERED_ZONE)).isPositive();
   }
 
   @Test
@@ -147,8 +147,8 @@ class CityDynamicsTest {
     TestTown.buildOk(city, MicropolisTool.POLICE, 44, 29);
     TestTown.tick(city, 2000);
 
-    assertThat(city.getFireStationCount()).isEqualTo(1);
-    assertThat(city.getPoliceCount()).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.FIRE_STATION)).isEqualTo(1);
+    assertThat(city.getCensus().get(CensusCounter.POLICE_STATION)).isEqualTo(1);
     assertThat(city.getFireStationCoverage(40, 29)).isGreaterThanOrEqualTo(0);
   }
 
@@ -160,22 +160,22 @@ class CityDynamicsTest {
       city.setSpeed(Speed.FAST);
       TestTown.tick(city, 2000);
 
-      assertThat(city.getGameLevel()).isEqualTo(level);
-      assertThat(city.getSimSpeed()).isEqualTo(Speed.FAST);
+      assertThat(city.getOptions().gameLevel()).isEqualTo(level);
+      assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.FAST);
     }
   }
 
   @Test
   void autoBulldozeAndAutoBudgetToggle() {
     Micropolis city = TestTown.town(8);
-    boolean bulldoze = city.isAutoBulldoze();
-    boolean budget = city.isAutoBudget();
+    boolean bulldoze = city.getOptions().autoBulldoze();
+    boolean budget = city.getOptions().autoBudget();
 
     city.toggleAutoBulldoze();
     city.toggleAutoBudget();
 
-    assertThat(city.isAutoBulldoze()).isNotEqualTo(bulldoze);
-    assertThat(city.isAutoBudget()).isNotEqualTo(budget);
+    assertThat(city.getOptions().autoBulldoze()).isNotEqualTo(bulldoze);
+    assertThat(city.getOptions().autoBudget()).isNotEqualTo(budget);
   }
 
   @Test

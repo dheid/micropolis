@@ -1,6 +1,7 @@
 package micropolisj.playtest;
 
 import java.util.Objects;
+import micropolisj.engine.CensusCounter;
 import micropolisj.engine.Micropolis;
 import org.jspecify.annotations.Nullable;
 
@@ -22,7 +23,7 @@ final class ShortStatus {
             city.getCityPopulation(),
             CityReport.demand(city),
             CityReport.problems(city),
-            city.getUnpoweredZoneCount());
+            city.getCensus().get(CensusCounter.UNPOWERED_ZONE));
     StatusChanges previous = reported;
     reported = current;
     return previous == null

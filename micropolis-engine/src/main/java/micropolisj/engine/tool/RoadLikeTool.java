@@ -117,7 +117,7 @@ abstract class RoadLikeTool extends ToolStroke {
     if (tile == DIRT) {
       return build(eff, newTile, cost);
     }
-    if (getCity().isAutoBulldoze() && canAutoBulldozeRRW(tile)) {
+    if (getCity().getOptions().autoBulldoze() && canAutoBulldozeRRW(tile)) {
       return build(eff, newTile, cost + 1); // autodoze cost
     }
     return false;

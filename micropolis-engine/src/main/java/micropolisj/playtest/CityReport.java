@@ -3,6 +3,7 @@ package micropolisj.playtest;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import micropolisj.engine.CensusCounter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.evaluation.CityEval;
@@ -55,17 +56,17 @@ final class CityReport {
     return new StatusReport(
         date(city),
         city.getCityTime(),
-        Difficulty.forLevel(city.getGameLevel()),
+        Difficulty.forLevel(city.getOptions().gameLevel()),
         city.getBudget().getTotalFunds(),
         city.getCityPopulation(),
         demand(city),
         city.getCityTax(),
         city.getEvaluation().getCityScore(),
         problems(city),
-        city.getUnpoweredZoneCount(),
-        city.isAutoBudget(),
-        city.isAutoBulldoze(),
-        !city.isNoDisasters(),
+        city.getCensus().get(CensusCounter.UNPOWERED_ZONE),
+        city.getOptions().autoBudget(),
+        city.getOptions().autoBulldoze(),
+        !city.getOptions().noDisasters(),
         String.format(Locale.ROOT, "%08x", Arrays.deepHashCode(city.getMap())));
   }
 

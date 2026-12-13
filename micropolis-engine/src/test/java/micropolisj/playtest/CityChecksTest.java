@@ -25,10 +25,8 @@ class CityChecksTest {
 
   @Test
   void findsANegativePopulation() {
-    city.setComPop(-1);
-
-    assertThat(CityChecks.inspect(city))
-        .extracting(Observation::check)
-        .containsExactly(Check.POPULATION);
+    assertThat(CityChecks.negativePopulation(5, -1, 0))
+        .map(Observation::check)
+        .contains(Check.POPULATION);
   }
 }

@@ -139,7 +139,7 @@ class MainMenuBarTest implements MenuWindows {
     bar.showOptions(game.getCity(), true, InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(item(OPTIONS, "menu.options.auto_budget").isSelected())
-        .isEqualTo(game.getCity().isAutoBudget());
+        .isEqualTo(game.getCity().getOptions().autoBudget());
   }
 
   @Test
