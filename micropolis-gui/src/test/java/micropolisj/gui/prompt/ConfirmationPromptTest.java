@@ -64,7 +64,7 @@ class ConfirmationPromptTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"de", "fr", "sv"})
+  @ValueSource(strings = {"de", "fr", "ja", "sv"})
   void isTranslated(String language) {
     ConfirmationPrompt translated =
         ConfirmationPrompt.replaceCity(ResourceBundle.getBundle(BUNDLE, Locale.of(language)), FILE);

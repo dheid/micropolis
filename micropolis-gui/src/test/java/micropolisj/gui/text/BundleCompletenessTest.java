@@ -34,10 +34,22 @@ class BundleCompletenessTest {
 
   @ParameterizedTest
   @CsvSource({
-    "CityMessages, de", "CityMessages, fr", "CityMessages, sv",
-    "CityStrings, de", "CityStrings, fr", "CityStrings, sv",
-    "GuiStrings, de", "GuiStrings, fr", "GuiStrings, sv",
-    "StatusMessages, de", "StatusMessages, fr", "StatusMessages, sv"
+    "CityMessages, de",
+    "CityMessages, fr",
+    "CityMessages, ja",
+    "CityMessages, sv",
+    "CityStrings, de",
+    "CityStrings, fr",
+    "CityStrings, ja",
+    "CityStrings, sv",
+    "GuiStrings, de",
+    "GuiStrings, fr",
+    "GuiStrings, ja",
+    "GuiStrings, sv",
+    "StatusMessages, de",
+    "StatusMessages, fr",
+    "StatusMessages, ja",
+    "StatusMessages, sv"
   })
   void translatesEveryText(String bundle, String language) throws IOException {
     Properties english = load(bundle);

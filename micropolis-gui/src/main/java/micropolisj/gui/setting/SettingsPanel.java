@@ -33,7 +33,7 @@ import micropolisj.gui.render.ZoomLevels;
  * window code, so it can be tested without a display; {@link SettingsDialog} hosts it.
  */
 final class SettingsPanel extends JPanel {
-  private static final String[] LANGUAGES = {"", "en", "de", "fr", "sv"};
+  private static final String[] LANGUAGES = {"", "en", "de", "fr", "ja", "sv"};
 
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");
   private final JCheckBox smooth = button(new JCheckBox(), "settings.smooth_scaling");

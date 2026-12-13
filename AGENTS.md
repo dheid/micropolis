@@ -167,7 +167,7 @@ A change is done only when **all** of the following hold:
 4. Save files written before the change still load, and the simulation still produces the same
    results for the same input – unless the change is a deliberate, documented gameplay change.
 5. Every user-visible string is in the ResourceBundles, with entries for **all** shipped locales
-   (en, de, fr, sv). If you cannot translate reliably, add the English text to the locale file
+   (en, de, fr, ja, sv). If you cannot translate reliably, add the English text to the locale file
    and mark it with a `# TODO translate` comment above the key.
 6. No home-grown code or boilerplate where the JDK or a mature library does the job (5.7). Every new
    dependency, at runtime too, is welcome if it does such a job, and has a written justification in the PR.
@@ -219,7 +219,7 @@ A change is done only when **all** of the following hold:
 the maintainer uses: source code (identifiers, string literals that are not localized), code comments and Javadoc,
 commit messages, pull request titles and descriptions, issues and all GitHub comments/reviews, release notes and
 changelog entries, and every document (`README.md`, `CONTRIBUTING.md`, `docs/`, this file). Only the localized
-ResourceBundle files (`*_de`, `*_fr`, `*_sv` …) contain other languages, because they are the product. If you find
+ResourceBundle files (`*_de`, `*_fr`, `*_ja`, `*_sv` …) contain other languages, because they are the product. If you find
 non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.2 Modern Java, used deliberately
