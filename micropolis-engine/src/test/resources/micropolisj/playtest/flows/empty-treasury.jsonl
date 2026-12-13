@@ -1,0 +1,6 @@
+{"command":"new","seed":7,"difficulty":"HARD"}
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"tool","tool":"AIRPORT","x":30,"y":20}
+{"command":"tool","tool":"POWERPLANT","x":2,"y":2}
+{"command":"tool","tool":"STADIUM","x":20,"y":20}
+{"command":"status","full":true}

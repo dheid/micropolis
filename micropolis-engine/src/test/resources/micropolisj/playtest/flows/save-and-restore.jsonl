@@ -1,0 +1,14 @@
+{"command":"new","seed":7,"difficulty":"MEDIUM"}
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"set","option":"AUTOBUDGET","enabled":true}
+{"command":"tax","percent":12}
+{"command":"tool","tool":"POWERPLANT","x":2,"y":2}
+{"command":"tool","tool":"RESIDENTIAL","x":6,"y":5}
+{"command":"save","file":"town.cty"}
+{"command":"difficulty","difficulty":"HARD"}
+{"command":"tax","percent":3}
+{"command":"set","option":"AUTOBUDGET","enabled":false}
+{"command":"tool","tool":"STADIUM","x":20,"y":20}
+{"command":"load","seed":7,"file":"town.cty"}
+{"command":"status","full":true}
+{"command":"query","x":6,"y":5}
