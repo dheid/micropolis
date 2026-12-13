@@ -44,10 +44,9 @@ public final class Demand implements DemandView {
   @Getter private boolean indCap;
 
   static int countPopulation(CensusView census) {
-    return (int)
-        (DemandForecast.normalizedResidents(census)
-            + census.get(CensusCounter.COMMERCIAL_POPULATION)
-            + census.get(CensusCounter.INDUSTRIAL_POPULATION));
+    return DemandForecast.normalizedResidents(census)
+        + census.get(CensusCounter.COMMERCIAL_POPULATION)
+        + census.get(CensusCounter.INDUSTRIAL_POPULATION);
   }
 
   /** Moves the valves towards the population the job and housing market would support. */
@@ -56,16 +55,17 @@ public final class Demand implements DemandView {
     DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel);
     int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
 
-    resValve += velocity(forecast.residential(), taxBonus);
-    comValve += velocity(forecast.commercial(), taxBonus);
-    indValve += velocity(forecast.industrial(), taxBonus);
+    resValve = moved(resValve, forecast.residential(), taxBonus);
+    comValve = moved(comValve, forecast.commercial(), taxBonus);
+    indValve = moved(indValve, forecast.industrial(), taxBonus);
 
     clampValves();
     applyCaps();
   }
 
-  private static int velocity(double ratio, int taxBonus) {
-    return (int) ((Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus);
+  /** The fraction is cut off from the new valve, not from its change, as in the original. */
+  private static int moved(int valve, double ratio, int taxBonus) {
+    return (int) (valve + (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus);
   }
 
   private void clampValves() {
