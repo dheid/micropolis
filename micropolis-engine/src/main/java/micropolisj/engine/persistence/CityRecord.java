@@ -9,9 +9,13 @@
 package micropolisj.engine.persistence;
 
 import lombok.With;
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.setting.Speed;
 
-/** The values of a city file besides the history and the map. */
+/**
+ * The values of a city file besides the history and the map. The tax year is kept in a section
+ * after the classic layout; a file without it starts an unbooked year.
+ */
 @With
 public record CityRecord(
     int resPop,
@@ -37,4 +41,5 @@ public record CityRecord(
     Speed simSpeed,
     double policePercent,
     double firePercent,
-    double roadPercent) {}
+    double roadPercent,
+    TaxYear taxYear) {}

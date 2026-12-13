@@ -31,9 +31,9 @@ public final class CityFile {
     CityFileCodec.readHistory(history, in);
     CityRecord city = CityFileCodec.readRecord(in);
     CityFileCodec.readMap(map, in);
-    CityFileSections.read(in);
+    CityRecord withSections = CityFileSections.read(in).map(city::withTaxYear).orElse(city);
     MapSanitizer.sanitize(map);
-    return RecordSanitizer.sanitize(city);
+    return RecordSanitizer.sanitize(withSections);
   }
 
   /** Writes a city file; a failure leaves an existing file as it was. */
@@ -61,7 +61,7 @@ public final class CityFile {
     CityFileCodec.writeHistory(history, out);
     CityFileCodec.writeRecord(city, out);
     CityFileCodec.writeMap(map, dozeable, out);
-    CityFileSections.write(out);
+    CityFileSections.write(out, city.taxYear());
     out.flush();
   }
 }

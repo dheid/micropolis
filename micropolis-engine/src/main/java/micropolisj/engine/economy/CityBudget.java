@@ -17,8 +17,17 @@ public class CityBudget {
   private static final int DEFAULT_TAX = 7;
   private static final int MAX_TAX = 20;
 
+  /** How well the roads are maintained at full funding. */
+  static final int FULL_ROAD_EFFECT = 32;
+
+  /** How well police and fire stations work at full funding. */
+  static final int FULL_STATION_EFFECT = 1000;
+
   /** Leaves enough room below {@link Integer#MAX_VALUE} for the income still to come. */
   private static final int MAX_LOADED_FUNDS = 1_000_000_000;
+
+  /** Keeps the sum of the three escrows of a loaded city within the range of an int. */
+  private static final int MAX_LOADED_ESCROW = MAX_LOADED_FUNDS / 3;
 
   /** The tax rate the player chose, in percent. */
   @Getter @Setter private int cityTax = DEFAULT_TAX;
@@ -40,17 +49,17 @@ public class CityBudget {
   /** Condition of the roads and rails, up to 32. */
   @Getter
   @Setter(AccessLevel.PACKAGE)
-  private int roadEffect = 32;
+  private int roadEffect = FULL_ROAD_EFFECT;
 
   /** Strength of the police, up to 1000. */
   @Getter
   @Setter(AccessLevel.PACKAGE)
-  private int policeEffect = 1000;
+  private int policeEffect = FULL_STATION_EFFECT;
 
   /** Strength of the fire department, up to 1000. */
   @Getter
   @Setter(AccessLevel.PACKAGE)
-  private int fireEffect = 1000;
+  private int fireEffect = FULL_STATION_EFFECT;
 
   /** Net change of the funds in the last year. */
   @Getter
@@ -72,15 +81,56 @@ public class CityBudget {
   /** Amount of prepaid police station maintenance (in 1/TAXFREQ's). */
   @Getter @Setter private int policeFundEscrow;
 
+  /** The running tax year, as a city file keeps it. */
+  public TaxYear getTaxYear() {
+    return new TaxYear(
+        taxFund,
+        roadFundEscrow,
+        fireFundEscrow,
+        policeFundEscrow,
+        cashFlow,
+        taxEffect,
+        roadEffect,
+        policeEffect,
+        fireEffect);
+  }
+
+  /** Takes over the running tax year of a loaded city; {@link #sanitizeLoaded} checks it. */
+  public void restore(TaxYear year) {
+    taxFund = year.taxFund();
+    roadFundEscrow = year.roadFundEscrow();
+    fireFundEscrow = year.fireFundEscrow();
+    policeFundEscrow = year.policeFundEscrow();
+    cashFlow = year.cashFlow();
+    taxEffect = year.taxEffect();
+    roadEffect = year.roadEffect();
+    policeEffect = year.policeEffect();
+    fireEffect = year.fireEffect();
+  }
+
   /** City files are untrusted, so replace values the simulation can never produce. */
   public void sanitizeLoaded() {
     if (cityTax < 0 || cityTax > MAX_TAX) {
       cityTax = DEFAULT_TAX;
     }
-    taxEffect = cityTax;
+    if (taxEffect < 0 || taxEffect > MAX_TAX) {
+      taxEffect = cityTax;
+    }
     totalFunds = Math.clamp(totalFunds, 0, MAX_LOADED_FUNDS);
     roadPercent = Math.clamp(roadPercent, 0.0, 1.0);
     firePercent = Math.clamp(firePercent, 0.0, 1.0);
     policePercent = Math.clamp(policePercent, 0.0, 1.0);
+    sanitizeTaxYear();
+  }
+
+  private void sanitizeTaxYear() {
+    taxFund = Math.clamp(taxFund, 0, MAX_LOADED_FUNDS);
+    roadFundEscrow = Math.clamp(roadFundEscrow, -MAX_LOADED_ESCROW, 0);
+    fireFundEscrow = Math.clamp(fireFundEscrow, -MAX_LOADED_ESCROW, 0);
+    policeFundEscrow = Math.clamp(policeFundEscrow, -MAX_LOADED_ESCROW, 0);
+    cashFlow = Math.clamp(cashFlow, -MAX_LOADED_FUNDS, MAX_LOADED_FUNDS);
+    roadEffect = Math.clamp(roadEffect, 0, FULL_ROAD_EFFECT);
+    policeEffect = Math.clamp(policeEffect, 0, FULL_STATION_EFFECT);
+    fireEffect = Math.clamp(fireEffect, 0, FULL_STATION_EFFECT);
   }
 }

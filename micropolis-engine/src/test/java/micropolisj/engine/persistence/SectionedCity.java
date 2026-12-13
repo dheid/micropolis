@@ -41,6 +41,16 @@ final class SectionedCity {
     return bytes.toByteArray();
   }
 
+  /** A budget section that claims the given length and holds the given values. */
+  static byte[] budgetSection(int length, int... values) throws IOException {
+    ByteArrayOutputStream content = new ByteArrayOutputStream();
+    DataOutputStream out = new DataOutputStream(content);
+    for (int value : values) {
+      out.writeInt(value);
+    }
+    return section("BDGT", length, content.toByteArray());
+  }
+
   /** A section with a tag, the length it claims and its content. */
   static byte[] section(String tag, int length, byte[] content) throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();

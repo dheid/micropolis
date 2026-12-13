@@ -6,11 +6,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ClassicCityFileTest {
+  /** The length of a city in the classic layout, without the sections that follow it. */
+  private static final int CLASSIC_LENGTH = 27_120;
 
   @TempDir private Path dir;
 
@@ -31,7 +34,7 @@ class ClassicCityFileTest {
 
   @Test
   void skipsTheClassic128ByteHeader() throws IOException {
-    byte[] plain = savedTown();
+    byte[] plain = Arrays.copyOf(savedTown(), CLASSIC_LENGTH);
     ByteArrayOutputStream withHeader = new ByteArrayOutputStream();
     withHeader.write(new byte[128]);
     withHeader.write(plain);

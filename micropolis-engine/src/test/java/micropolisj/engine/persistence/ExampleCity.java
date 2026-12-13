@@ -1,5 +1,6 @@
 package micropolisj.engine.persistence;
 
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.setting.Speed;
 
 /** The values of a city whose every value is in range, for tests of loading and saving. */
@@ -30,7 +31,8 @@ final class ExampleCity {
           Speed.FAST,
           0.5,
           0.75,
-          1.0);
+          1.0,
+          TaxYear.unbooked(9));
 
   private ExampleCity() {}
 }
