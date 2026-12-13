@@ -1664,7 +1664,8 @@ public final class Micropolis {
 
   /**
    * If a zone has a different image (animation) for when it is powered, switch to that different
-   * image here. Note: pollution is not accumulated here; see ptlScan() instead.
+   * image here. Note: pollution is not accumulated here; see ptlScan() instead. A zone at the map
+   * border may reach beyond it; those cells are skipped.
    *
    * @see #shutdownZone
    */
@@ -1676,6 +1677,9 @@ public final class Micropolis {
       for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
+        if (!testBounds(x, y)) {
+          continue;
+        }
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
         TileSpec powered = ts != null ? ts.getOnPower() : null;
@@ -1688,7 +1692,7 @@ public final class Micropolis {
 
   /**
    * If a zone has a different image (animation) for when it is powered, switch back to the original
-   * image.
+   * image. Cells beyond the map border are skipped.
    *
    * @see #powerZone
    * @see #killZone
@@ -1701,6 +1705,9 @@ public final class Micropolis {
       for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
+        if (!testBounds(x, y)) {
+          continue;
+        }
         int tile = getTileRaw(x, y);
         TileSpec ts = Tiles.get(tile & LOMASK);
         TileSpec shutdown = ts != null ? ts.getOnShutdown() : null;
