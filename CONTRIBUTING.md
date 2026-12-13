@@ -29,6 +29,8 @@ Rules for every issue a maintainer or an agent opens or triages:
 - Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
   `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
   requires this so the milestones can be sorted and planned. If unsure, estimate and say so in the issue.
+- Always set exactly one `model:` and one `effort:` label with the recommended Claude model and effort level, as
+  listed in [AGENTS.md section 10](AGENTS.md#10-agent-workflow).
 - Assign every issue to a milestone (there are no roadmap/tracking issues; milestones group the planned work).
 - Add an `area: …` label where one fits and link related issues instead of duplicating them.
 - Add `area: checks` to every issue that introduces an automatic check in the build, because the maintainer filters

@@ -112,6 +112,10 @@ Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `R
 is the command `query` instead. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
+`load` and `save` resolve a relative `file` against the working directory. Save the cities of a manual session under
+`target/` (for example `{"command":"save","file":"target/town.cty"}`), so that they stay out of the sources, where one
+was committed by mistake before (#386).
+
 A map answers with `rows` of characters and a `legend` that explains them.
 
 ## Pictures
