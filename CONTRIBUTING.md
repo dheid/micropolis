@@ -12,8 +12,7 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   guide you. Search first; duplicates only slow everyone down.
 - **Want to code something?** Take an existing issue. The [milestones](https://github.com/dheid/micropolis/milestones) group all
   planned work. Every open issue belongs to a milestone and carries labels:
-  `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`.
-  Every issue gets exactly one priority and one size; maintainers set them during triage.
+  `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`. Maintainers set them during triage (rules below).
   Beginners: filter for [`good first issue`](https://github.com/dheid/micropolis/labels/good%20first%20issue).
 - **New issues are assigned to the maintainer automatically** (`assign-issues.yml`). That is triage, not a claim: the
   assignee does not mean the work is taken.
@@ -24,6 +23,21 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   documentation are all in English, so every contributor can follow. Only the translation files under
   `micropolis-gui/src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
+
+Rules for every issue a maintainer or an agent opens or triages:
+
+- Always set exactly one `priority: P0–P3` label **and** exactly one T-shirt size label
+  `size: XXS|XS|S|M|L|XL|XXL` for the estimated effort – an issue without both is incomplete. The maintainer
+  requires this so the milestones can be sorted and planned. If unsure, estimate and say so in the issue.
+- Assign every issue to a milestone (there are no roadmap/tracking issues; milestones group the planned work).
+- Add an `area: …` label where one fits and link related issues instead of duplicating them.
+- Add `area: checks` to every issue that introduces an automatic check in the build, because the maintainer filters
+  these issues by that label.
+- Add `bug prevention` to every issue that prevents defects or finds them before players do (tests, invariant checks,
+  replays, playtesting, stricter compiler, build or review rules), so this work can be planned and prioritized
+  together.
+- Add `original parity` to every issue about a feature or look of the original game that Micropolis still lacks, so
+  that the remaining gap to the original can be listed at once.
 
 ## 2. Set up your machine
 
@@ -141,7 +155,7 @@ in the package of the class under test. Practical help:
   with the images in `micropolis-gui/src/test/resources/rendering/`. A differing image is written to `micropolis-gui/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
-  every offending call; the list of rules is in [AGENTS.md section 2](AGENTS.md#architecture). A new adapter or
+  every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or
   package is added to its rule; a rule is never weakened to make a build pass.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
   build only replays its seed cities; `JAZZER_FUZZ=1 mvnd test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
@@ -246,6 +260,8 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
+- Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change

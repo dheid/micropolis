@@ -1,0 +1,83 @@
+# Architecture
+
+How the code is organized and which structural rules the build checks. The rules every change must keep are in
+[AGENTS.md section 2](../AGENTS.md#architecture); read this page before adding a package, a module or an architecture
+rule, or when unsure where a class belongs.
+
+## Modules
+
+`micropolis-testing` holds the test tools both modules use (`micropolisj.testing`: `ProductionClasses`, `GamePackages`,
+`ReleaseProbe`). It is a test-scoped dependency and depends on neither module, because that would be a Maven cycle;
+fixtures that need the city stay in the test sources of the module that uses them.
+
+Both `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
+reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
+packages with the code under test. Players get one JAR with both modules (`maven-shade-plugin`), written to `target/`
+in the repository root.
+
+## Packages
+
+```
+micropolisj
+├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
+├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
+│                         findings and replays their report folders (docs/PLAYTESTING.md)
+├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
+├── engine                micropolis-engine: pure simulation, no desktop modules
+│   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
+│   ├── CityEvents, MapEvents, CityOptions, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (listeners, options, time, counters, zone tiles, moving objects)
+│   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
+│   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
+│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap   overlays of the city; scale and values in OverlayGrid, read through OverlayView
+│   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
+│   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
+│   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, TileRecipe, CityLocation)
+│   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
+│   ├── statistics        History, FinancialHistory
+│   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
+│   ├── setting           Speed, GameLevel
+│   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
+│   ├── build             version and commit of the game (BuildInfo)
+│   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
+│   ├── evaluation        CityEval, CityProblem
+│   └── generation        MapGenerator
+└── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
+    │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
+    ├── render            map drawing, tile images, overlays, zoom levels, scrolling
+    ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
+    ├── dialog            about, budget and new city panels and dialogs
+    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames
+    ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
+    ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
+    ├── audio             CitySounds, SoundOutput, ClipSoundOutput
+    ├── platform          Scheduler, Browser, DisplayScaling, icon
+    └── text              GuiStrings, GameFormats
+micropolis-engine/src/main/resources
+└── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+micropolis-gui/src/main/resources
+├── graphics/             tiles, sprites, zone images
+├── sounds/               sound effects
+└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, de, fr, sv)
+micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
+```
+
+## Architecture tests
+
+ArchUnit tests check the structural rules of AGENTS.md in every build:
+
+- `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
+  game logic, tools only through `ToolEffect`, listener and sprite conventions
+- `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
+- `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
+  painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
+  deserialization or class loading by name
+- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
+  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages
+- `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
+
+The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Package patterns live in
+`micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is
+exactly `Owner` – use `callMethodWhere` with `isAssignableTo` for inherited methods, and check every new rule against a
+deliberate violation. Architecture tests in another package name package-private classes as strings
+(`FrontEndArchitectureTest`) instead of widening them.
