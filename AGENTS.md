@@ -161,6 +161,12 @@ Notes:
   `chore: reformat code`).
 - The game needs a display, the tests do not: cover engine and GUI logic with headless tests (section 5.4a) and start
   the jar locally only for what they cannot show (look and feel, real input).
+- Measure a build before tuning it, because guesses about JVM flags were wrong before (section 12): run it with
+  `-Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS
+  -Dorg.slf4j.simpleLogger.showThreadName=true`; the time between two `--- plugin:goal @ module ---` lines of the same
+  thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, because a German locale reads `17.86` as
+  1786. The modules run one after another (gui waits for all of engine, tests included), so only work on that path
+  shortens a build.
 
 ---
 
@@ -965,6 +971,22 @@ Rules for edits:
 
 Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section
 once they turn into a general rule; delete them once fixed.
+
+- 2026-12-13 – The Spotless configuration of the root module matched `**/*.java`, `**/pom.xml` and `**/*.md` in
+  `.claude/worktrees` too: 2861 files of other checkouts, 13 s at the start of every build, and `spotless:apply` wrote
+  into them – every plugin or script that globs the repository must exclude `.claude/worktrees/**`.
+- 2026-12-13 – `-XX:TieredStopAtLevel=1` in `.mvn/jvm.config` made the build slower, not faster: Error Prone, PMD and
+  Spotless run long enough to profit from the C2 compiler – keep the Maven JVM on the default JIT.
+- 2026-12-13 – `-Xshare:off` in the Surefire `argLine` is needed, not a speed setting: Jazzer appends to the bootstrap
+  class path, and with class data sharing the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that
+  fails CI; `-XX:-PrintWarnings` would hide every JVM warning (5.3b) – keep `-Xshare:off`.
+- 2026-12-13 – Four Surefire forks halved the test time (2:00 → 1:12 min for `clean verify` on 16 cores together with
+  the changes above); 8 or 16 forks were slower, because the forks compete for the CPU and `CityDynamicsTest` (about
+  18 s) sets the lower bound. JUnit's parallel mode in one JVM broke 16 GUI tests and made the engine tests five times
+  slower – keep `forkCount` and split long test classes instead.
+- 2026-12-13 – Gradle would save only 10–20 s of a cold `clean verify` (tasks instead of whole modules in parallel)
+  for a large migration – stay with Maven; Maven 4's concurrent builder and the build cache extension are the
+  candidates if the build needs to get faster.
 
 - 2026-12-12 – ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is exactly `Owner`, so
   `new IllegalStateException().printStackTrace()` passes a rule on `Throwable` – use `callMethodWhere` with
