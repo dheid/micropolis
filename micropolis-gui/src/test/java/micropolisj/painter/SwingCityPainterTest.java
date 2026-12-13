@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.ServiceLoader;
 import javax.imageio.ImageIO;
@@ -45,7 +46,8 @@ class SwingCityPainterTest {
         8,
         MapState.ALL,
         mark,
-        List.of(MicropolisMessage.MONSTER_REPORT));
+        List.of(MicropolisMessage.MONSTER_REPORT),
+        Locale.US);
   }
 
   private BufferedImage paint(Micropolis city, PictureRequest request) throws IOException {

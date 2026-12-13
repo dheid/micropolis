@@ -30,16 +30,16 @@ import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.gui.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
 /** Panel that explains an event and shows where it happened. */
 public final class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
-  private static final ResourceBundle MESSAGE_STRINGS =
-      ResourceBundle.getBundle("strings.CityMessages");
+  private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
   private static final ResourceBundle STATUS_STRINGS =
-      ResourceBundle.getBundle("strings.StatusMessages");
+      new LocalizedBundle("strings.StatusMessages");
   private final JLabel headerLbl;
   private final JViewport mapViewport;
   private final MicropolisDrawingArea mapView;

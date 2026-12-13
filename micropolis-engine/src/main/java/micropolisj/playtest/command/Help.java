@@ -51,10 +51,11 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 new MapCommand(0, 0, 40, 20),
                 "a section of 1600 tiles at most; without the four members the whole map"),
             new HelpEntry(
-                new ScreenshotCommand(PictureView.MAP, null, null, null, null, null, null, null),
+                new ScreenshotCommand(
+                    PictureView.MAP, null, null, null, null, null, null, null, null),
                 names(PictureView.values())
                     + "; needs --report, answers with the file; x y width height for a MAP"
-                    + " section, x y for ZONE, zoom 2-16, overlay for MINIMAP, finding F1"),
+                    + " section, x y for ZONE, zoom 2-16, overlay for MINIMAP, finding F1, locale of the texts such as de"),
             new HelpEntry(new QuitCommand(), "end the session")));
   }
 

@@ -13,11 +13,12 @@ import javax.swing.JTextPane;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.StyledDocument;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gui.text.LocalizedBundle;
 
 /** Scrolling list of the messages to the player. */
 public final class MessagesPane extends JTextPane {
   private static final ResourceBundle CITY_MESSAGE_STRINGS =
-      ResourceBundle.getBundle("strings.CityMessages");
+      new LocalizedBundle("strings.CityMessages");
 
   public MessagesPane() {
     setEditable(false);

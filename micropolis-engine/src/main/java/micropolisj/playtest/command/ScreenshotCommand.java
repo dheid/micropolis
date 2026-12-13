@@ -1,5 +1,6 @@
 package micropolisj.playtest.command;
 
+import java.util.Locale;
 import micropolisj.engine.map.MapState;
 import micropolisj.playtest.answer.PictureOutcome;
 import micropolisj.playtest.picture.PictureView;
@@ -15,7 +16,8 @@ public record ScreenshotCommand(
     @Nullable Integer height,
     @Nullable Integer zoom,
     @Nullable MapState overlay,
-    @Nullable String finding)
+    @Nullable String finding,
+    @Nullable Locale locale)
     implements Command<PictureOutcome> {
 
   @Override

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
@@ -38,7 +39,8 @@ class PaintedCityTest {
         8,
         MapState.ALL,
         mark,
-        List.of(MicropolisMessage.MONSTER_REPORT));
+        List.of(MicropolisMessage.MONSTER_REPORT),
+        Locale.US);
   }
 
   private ReleaseProbe paintedAndDiscarded(PictureRequest request) throws IOException {

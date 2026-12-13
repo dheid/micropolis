@@ -1,0 +1,50 @@
+package micropolisj.painter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.generation.MapGenerator;
+import micropolisj.engine.map.MapState;
+import micropolisj.playtest.picture.CityPainter;
+import micropolisj.playtest.picture.PictureRequest;
+import micropolisj.playtest.picture.PictureView;
+import micropolisj.playtest.picture.TileArea;
+import org.junit.jupiter.api.Test;
+
+/** The language of the texts in pictures of panels. */
+class LocalizedPictureTest {
+
+  private final CityPainter painter = new SwingCityPainter();
+
+  private static Micropolis city() {
+    Micropolis city = new Micropolis(new Random(42));
+    new MapGenerator(city).generateNewCity(42);
+    return city;
+  }
+
+  private static PictureRequest budgetIn(Locale locale) {
+    return new PictureRequest(
+        PictureView.BUDGET, new TileArea(0, 0, 1, 1), 8, MapState.ALL, null, List.of(), locale);
+  }
+
+  @Test
+  void writesThePanelsInTheWantedLocale() throws IOException {
+    Micropolis city = city();
+
+    assertThat(painter.paint(city, budgetIn(Locale.GERMANY)))
+        .isNotEqualTo(painter.paint(city, budgetIn(Locale.US)));
+  }
+
+  @Test
+  void leavesTheDefaultLocaleAsItWas() throws IOException {
+    Locale before = Locale.getDefault();
+
+    painter.paint(city(), budgetIn(Locale.GERMANY.equals(before) ? Locale.FRANCE : Locale.GERMANY));
+
+    assertThat(Locale.getDefault()).isEqualTo(before);
+  }
+}
