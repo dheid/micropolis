@@ -29,3 +29,28 @@ reason.
 | Font of playtest pictures (#173)         | Java's `Dialog`, no library    | Chosen by the maintainer: no dependency for a font. Panel pictures therefore differ between machines and need an installed font.                                                                                                                                                                                                                 |
 | Look and feel (#289)                     | FlatLaf                        | Apache 2.0, actively maintained, widely used, no dependencies. Metal (Swing's default) looks dated; Nimbus is no longer developed and hard to theme; the system look and feel differs on each system and on Linux is Metal or an incomplete GTK imitation. Its native libraries work on Linux, macOS and Windows, and FlatLaf runs without them. |
 
+## Assets of other projects
+
+Assets are taken over only with a proven GPL-compatible licence ([AGENTS.md section 8](../AGENTS.md)).
+
+### Tile sets of MicropolisCore ([#382](https://github.com/dheid/micropolis/issues/382), checked 2026-12-13)
+
+[`content/micropolis/tilesets/`](https://github.com/SimHacker/MicropolisCore/tree/main/content/micropolis/tilesets)
+in MicropolisCore holds Windows resources of eight sets (tiles, sprites, tool bar images, scenario pictures, icons).
+
+|                                          Set                                          |                     Licence                     |  Decision   |
+|---------------------------------------------------------------------------------------|-------------------------------------------------|-------------|
+| `classic`, `classic95`                                                                | none proven for the files in this folder        | do not take |
+| `ancientasia`, `medievaltimes`, `wildwest`, `futureusa`, `futureeurope`, `mooncolony` | none; graphics sets of the publisher of SimCity | do not take |
+
+- Origin: added in commit `ee9e1b1` (February 2024) without a note on source or licence. The MicropolisCore
+  maintainer calls them "Maxis" packs from their own archives
+  ([SimHacker/MicropolisCore#9](https://github.com/SimHacker/MicropolisCore/issues/9)). Maxis published SimCity.
+- The GPL release by Electronic Arts is the source code of the Unix version; these Windows files are not part of it,
+  so the licence of the MicropolisCore repository does not show that they are free.
+- The classic graphics of this game do not come from this folder.
+- The PNG tile sets of [SimHacker/MicropolisCore#3](https://github.com/SimHacker/MicropolisCore/pull/3) mostly carry the
+  same themes and no licence of their own either: do not take them.
+
+The themes (ancient Asia, medieval, wild west, future, moon colony) are free to use as ideas for own graphics, see
+[ROADMAP.md](ROADMAP.md).
