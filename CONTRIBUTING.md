@@ -129,8 +129,8 @@ to try a change over many game years. Its scenarios (`--scenario NAME`) give a p
 
 ### Code style, UI and game design
 
-Reviewers check the rules of [AGENTS.md](AGENTS.md); the ones newcomers trip over most: no `var`, the smallest possible
-access level (never widened for a test, no `@VisibleForTesting` – split the class instead), a library instead of own
+Reviewers check the rules of [AGENTS.md](AGENTS.md); the ones newcomers trip over most: no `var`, encapsulated state and
+cohesive packages (no `@VisibleForTesting` – split the class instead), a library instead of own
 code for solved problems ([section 5.7](AGENTS.md#57-reuse-before-writing), earlier decisions in
 [docs/LIBRARIES.md](docs/LIBRARIES.md)) and one assertion per test. Changing anything players see or operate? Follow
 [AGENTS.md section 6.3](AGENTS.md#63-gui-and-player-experience) and the [rules in

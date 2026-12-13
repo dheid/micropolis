@@ -167,7 +167,8 @@ A change is done only when **all** of the following hold:
 9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
    supply-chain rules in 8.1 – the OpenSSF Scorecard score must not drop.
 10. All text you produce is in English (5.1a).
-11. Every declaration has the smallest possible access level and none was widened for a test (5.3). Logic that is
+11. State and implementation details are encapsulated, every package is cohesive, coupling between classes is as low
+    as possible, and only the packages other modules need are exported (5.3). Logic that is
     hard to test was extracted into its own class and is testable headless (5.4a).
 12. The diff passes your own review against the Clean Code principles (5.6).
 13. A change to the UI meets the accessibility, interface and desktop rules (6.4, 6.5 and 6.7), and the PR says how
@@ -208,7 +209,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 ### 5.2 Modern Java, used deliberately
 
 - Use Lombok for accessors, constructors and `equals`/`hashCode` that would otherwise be written by hand
-  (`@Getter`, `@Setter`, `@RequiredArgsConstructor`, `@EqualsAndHashCode`, `@With`), with the smallest access level
+  (`@Getter`, `@Setter`, `@RequiredArgsConstructor`, `@EqualsAndHashCode`, `@With`), with the access level that keeps the state encapsulated
   (`@Getter(AccessLevel.PACKAGE)`); write a method only when it does more than that. Avoid `@Data`, `@Value` and
   `@SneakyThrows`, which generate more than is asked for or hide behavior. `lombok.config` marks generated code, so
   coverage and SpotBugs skip it. An IDE needs Lombok support with annotation processing.
@@ -234,18 +235,18 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
   boundaries, unmodifiable views for read access.
 - Encapsulation: fields `private`; expose behavior, not state. No new public mutable fields.
-- **Smallest possible access level** for every class, constructor, method, field and nested type:
-  start with `private`, widen to package-private only when another class of the same package needs
-  it, to `protected` only for a real extension point, and to `public` only for the API that other
-  packages (`gui` talking to `engine`) use. When you touch a declaration that is wider than needed,
-  narrow it (5.5). `final` classes and methods unless designed for extension.
-- **Never loosen access for tests.** Tests exercise the same API a production caller would use
-  (tests live in the package of the class under test, which is why package-private types are
-  testable without any change). Do not make a member `public`/package-private/`protected` just so
-  a test can reach it, and **never use `@VisibleForTesting`** (or a home-made equivalent, or
-  reflection / `setAccessible` in tests). If behavior cannot be tested through the existing
-  visibility, that is a design signal: **split the class** – extract the logic into a small,
-  focused class with its own honest API and test that class.
+- **Access levels serve encapsulation, cohesion and loose coupling** (maintainer decision): hide state
+  and implementation details (`private` fields and helpers), give each package one topic, and let classes
+  and packages depend on as few others as possible – on small interfaces rather than on concrete classes
+  that do more than the caller needs. A class or
+  method may be `public` so that packages stay small and cohesive; the API boundary to other modules
+  is `module-info.java`, whose `exports` list only the packages other modules use (`gui` talking to
+  `engine`), and ArchUnit keeps other modules out of internal packages. `protected` only for a real
+  extension point; `final` classes and methods unless designed for extension.
+- **Tests use honest APIs.** Tests exercise the API a production caller would use; **never use
+  `@VisibleForTesting`** (or a home-made equivalent, or reflection / `setAccessible` in tests). If
+  behavior cannot be tested through the existing API, that is a design signal: **split the class** –
+  extract the logic into a small, focused class with its own honest API and test that class.
 - No new mutable `static` state. Inject collaborators (e.g. `Random`, clock, file system access)
   through constructors so they can be replaced in tests.
 - Fail fast: validate arguments at public API boundaries. Check preconditions with Guava `Preconditions`
@@ -372,7 +373,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   behavior as far as it can be reached, extract the class, add the tests, then change the behavior (5.4). Do it in its
   own commit and keep it as small as the change needs; larger restructurings get an issue. This is not a drive-by
   change in the sense of section 4.
-- Testability never justifies wider access levels, `@VisibleForTesting` or reflection (5.3).
+- Testability never justifies `@VisibleForTesting` or reflection (5.3).
 
 ### 5.5 Boy Scout Rule
 
