@@ -77,6 +77,9 @@
     <spotbugs.skip>true</spotbugs.skip>
     <jacocoArgLine/>
     <argLine/>
+    <!-- Surefire runs the test classes of a module in this many JVMs at once; more did not help on 16 cores,
+         because the forks then compete for the CPU and the longest test class sets the pace (-DforkCount=…) -->
+    <forkCount>4</forkCount>
   </properties>
 
   <dependencies>
@@ -369,6 +372,12 @@
              in .claude/worktrees are other checkouts of the repository, so formatting them would cost time
              and change their files -->
         <configuration>
+          <!-- the index of already formatted files lives outside of target, so that it survives mvn clean; one
+               per module and checkout, because it holds paths and modification times -->
+          <upToDateChecking>
+            <enabled>true</enabled>
+            <indexFile>${root.dir}/.cache/spotless/${project.artifactId}.index</indexFile>
+          </upToDateChecking>
           <java>
             <includes>
               <include>**/*.java</include>

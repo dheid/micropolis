@@ -54,7 +54,9 @@ Useful commands:
 | `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
 | `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
-Builds run in parallel by default, one thread per CPU core (`.mvn/maven.config`); `-T1` switches that off.
+Builds run in parallel by default, one thread per CPU core (`.mvn/maven.config`); `-T1` switches that off. The tests of
+a module run in four JVMs at once; `-DforkCount=1` runs them one after another. Spotless remembers in `.cache/spotless`
+which files are already formatted; delete that folder if you ever doubt it.
 
 Faster local builds: the [Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` (1.x) takes the same
 arguments as `./mvnw` and keeps a warm JVM between builds, so a single test runs in about a second instead of three.
