@@ -73,10 +73,7 @@ final class Playtest {
         new PlaytestSession(limits.maxSteps(), findings, System::nanoTime, painter, report, files);
     PlaytestRunner<StatusReport> runner =
         new PlaytestRunner<>(session, limits.maxCommands(), report);
-    LogWatch warnings = new LogWatch(findings, session::week);
-    try (warnings) {
-      return runner.run(commands, answers);
-    }
+    return runner.run(commands, answers);
   }
 
   /** The moves of the scenario, then the commands of the script or the input. */

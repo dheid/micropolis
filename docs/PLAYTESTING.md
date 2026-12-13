@@ -179,7 +179,6 @@ answer names the findings that are new since the last one in `findings` (at most
 | `FUNDS`           | `BROKEN_INVARIANT` | The funds are negative                                                                  |
 | `POPULATION`      | `BROKEN_INVARIANT` | A population is negative                                                                |
 | `SAVE_AND_LOAD`   | `BROKEN_INVARIANT` | After a `step` command, the city saved and loaded again differs from the one played     |
-| `LOG_WARNING`     | `ANOMALY`          | The game logs a warning or an error                                                     |
 | `FUNDS_JUMP`      | `ANOMALY`          | Within one step the funds change by 10000 or more and by more than half                 |
 | `POPULATION_JUMP` | `ANOMALY`          | Within one step the population changes by 2000 or more and by more than half            |
 | `SLOW_STEP`       | `ANOMALY`          | One step takes more than 500 ms; anomalies never fail a run, as runners differ in speed |

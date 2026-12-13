@@ -173,8 +173,7 @@ JUnit Jupiter + AssertJ, same package as the class under test.
   change the city only through `ToolEffect`), `DeterminismArchitectureTest` (engine: no wall clock, randomness only
   from the injected generator, one thread),
   `ArchitectureTest` (whole game, in the gui module because only it sees both modules: layers, no package cycles, no
-  mutable static fields, logging through `System.Logger`, no deserialization; only the playtest's `LogWatch` uses `java.util.logging`, to
-  listen to warnings), `PackageStructureTest` (no cycles
+  mutable static fields, logging through `System.Logger`, no deserialization), `PackageStructureTest` (no cycles
   between subpackages, the city model does not depend on gameplay) and `FrontEndArchitectureTest` (only the
   adapters behind `UserPrompts`, `SoundOutput`, `PreferenceStore`, `Browser` and `Scheduler` touch the environment).
   Package patterns are in `micropolisj.testing.GamePackages`. A new adapter is added to its rule; a rule is never

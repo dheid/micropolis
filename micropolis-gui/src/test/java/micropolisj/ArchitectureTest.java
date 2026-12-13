@@ -104,14 +104,9 @@ class ArchitectureTest {
           .should(ACCESS_STANDARD_STREAMS)
           .because("output on standard streams gets lost in a desktop game");
 
-  /**
-   * One logging API keeps log configuration and output in one place. The playtest session listens
-   * to the warnings of the game, which System.Logger does not offer.
-   */
+  /** One logging API keeps log configuration and output in one place. */
   private static final ArchRule NO_JAVA_UTIL_LOGGING =
       noClasses()
-          .that()
-          .doNotHaveFullyQualifiedName("micropolisj.playtest.LogWatch")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("java.util.logging..")
