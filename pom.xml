@@ -7,7 +7,7 @@
   <version>2.3.0</version>
   <packaging>pom</packaging>
 
-  <description>Open Source Release of the original SimCity source code</description>
+  <description>Open source city simulation, based on the GPL release of the classic city-building game</description>
   <url>https://github.com/dheid/micropolis</url>
 
   <inceptionYear>2020</inceptionYear>
