@@ -73,11 +73,14 @@ public class UserSettings {
   }
 
   Locale locale(Locale system) {
-    String language = options.language();
-    if (language.isEmpty() || language.equals(system.getLanguage())) {
+    Locale chosen = Locale.forLanguageTag(options.language());
+    boolean sameLanguage = chosen.getLanguage().equals(system.getLanguage());
+    boolean sameCountry =
+        chosen.getCountry().isEmpty() || chosen.getCountry().equals(system.getCountry());
+    if (options.language().isEmpty() || (sameLanguage && sameCountry)) {
       return system;
     }
-    return Locale.of(language);
+    return chosen;
   }
 
   private GameOptions readOptions() {

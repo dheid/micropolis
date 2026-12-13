@@ -16,7 +16,7 @@ final class LanguageRenderer extends DefaultListCellRenderer {
     String name =
         code.isEmpty()
             ? STRINGS.getString("settings.language.system")
-            : Locale.of(code).getDisplayLanguage(Locale.of(code));
+            : Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code));
     return super.getListCellRendererComponent(list, name, index, selected, focused);
   }
 }
