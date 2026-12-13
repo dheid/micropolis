@@ -4,7 +4,7 @@ Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic 
 This page is the whole manual. Players: you want the [README](README.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
-> `mvnd clean verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
+> `mvnd verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
 ## 1. Start with an issue
 
@@ -45,7 +45,7 @@ reads `.mvn/jvm.config`.
 ```bash
 git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
-mvnd clean verify                      # format, build, test, all checks (a few minutes the first time)
+mvnd verify                            # format, build, test, all checks (a few minutes the first time)
 java -jar target/micropolis-*.jar      # play what you built
 ```
 
@@ -53,7 +53,7 @@ Useful commands:
 
 |           Command            |                                   What it does                                    |
 |------------------------------|-----------------------------------------------------------------------------------|
-| `mvnd clean verify`          | The full check – what CI runs. Do this before every commit.                       |
+| `mvnd verify`                | The full check – what CI runs. Do this before every commit.                       |
 | `mvnd test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
 | `mvnd spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
 | `packaging/package.sh`       | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
@@ -66,12 +66,14 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
   `verify`, compiler warnings everywhere. Fix new findings; suppressing one is a last resort
   ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
+- Builds need no `clean`; it is only needed after deleting or moving resources
+  ([AGENTS.md section 3](AGENTS.md#3-commands)).
 - Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
   (`-DforkCount=1` runs them one after another). Spotless remembers formatted files in `.cache/spotless`; delete that
   folder if you ever doubt it.
 - Builds use the Maven Daemon `mvnd`, which keeps a warm JVM between builds, so a single test runs in about a second
   instead of three. Only CI uses the Maven Wrapper `./mvnw`. `mvnd` brings its own Maven version; if CI fails where
-  your local build passed, try `./mvnw clean verify`. `mvnd --stop` ends the daemons, and with them any build that is
+  your local build passed, try `./mvnw verify`. `mvnd --stop` ends the daemons, and with them any build that is
   still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).

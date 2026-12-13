@@ -128,8 +128,8 @@ and release workflows (and `packaging/package.sh`, which they run) use the Maven
 depend on an installed Maven.
 
 ```bash
-mvnd -B clean verify                    # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
-mvnd -B clean package                   # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
+mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
+mvnd -B package                         # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
 mvnd -B test                            # tests only
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
 mvnd -B spotless:apply                  # format everything
@@ -137,6 +137,11 @@ mvnd -B spotless:check                  # verify formatting without changing fil
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
+
+**No `clean` before a build** (maintainer decision), because it only costs time: the compiler recompiles a module
+whose sources changed and removes the classes of deleted sources itself. Add `clean` only after deleting or moving
+resources or other files that are not Java sources, because those stay in `target/` otherwise, or when a build behaves
+inexplicably.
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
@@ -185,7 +190,7 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 
 **Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's
 version from `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
-reproduce it with `./mvnw -B clean verify` before changing anything. `mvnd --stop` also kills running builds, those
+reproduce it with `./mvnw -B verify` before changing anything. `mvnd --stop` also kills running builds, those
 of other sessions included, so use it only when no other build runs.
 
 **Settings that look removable but are not** (each is explained next to it in `pom.xml`):
@@ -207,7 +212,7 @@ locally only for what they cannot show (look and feel, real input).
 
 A change is done only when **all** of the following hold:
 
-1. `mvnd -B clean verify` passes locally with zero test failures and zero warnings, and was run
+1. `mvnd -B verify` passes locally with zero test failures and zero warnings, and was run
    **before every commit** (section 10, step 7).
 2. The change was developed **test-driven** (5.4): new or changed behavior is covered by tests that were written
    first, were seen failing for the right reason, and now pass.
@@ -916,12 +921,12 @@ they land, and add new ideas with a short rationale. Planned work is tracked in 
 3. **Test first** (5.4): write the failing test, run it and see it fail for the right reason, then implement the
    minimum, then refactor.
 4. **Implement** following sections 5–8.
-5. **Verify** with `mvnd -B clean verify` (section 3); for GUI changes also start the game and exercise the
+5. **Verify** with `mvnd -B verify` (section 3); for GUI changes also start the game and exercise the
    affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
-7. **Run all checks before every commit**: `mvnd -B clean verify` must pass, merge commits and small fixes
+7. **Run all checks before every commit**: `mvnd -B verify` must pass, merge commits and small fixes
    included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI turns red.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),

@@ -96,7 +96,7 @@ You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)), Git and t
    downloads the dependencies, so it needs an internet connection.
 
    ```bash
-   mvnd clean package
+   mvnd package
    ```
 3. Start the game you just built:
 
