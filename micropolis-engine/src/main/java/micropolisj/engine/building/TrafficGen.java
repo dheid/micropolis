@@ -8,9 +8,9 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.LASTPOWER;
 import static micropolisj.engine.map.TileConstants.LASTRAIL;
 import static micropolisj.engine.map.TileConstants.POWERBASE;
+import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
 import static micropolisj.engine.map.TileConstants.ROADBASE;
 
 import java.util.ArrayDeque;
@@ -114,7 +114,7 @@ final class TrafficGen {
     } else if (c > LASTRAIL) {
       return false;
     } else {
-      return c < POWERBASE || c >= LASTPOWER;
+      return c < POWERBASE || c >= RAILHPOWERV;
     }
   }
 
