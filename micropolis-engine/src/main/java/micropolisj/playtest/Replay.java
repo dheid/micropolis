@@ -37,7 +37,7 @@ final class Replay {
       int exitCode =
           Playtest.play(
               replayed,
-              seen,
+              new Inspector(seen, System::nanoTime),
               report,
               new ReplayedCityFiles(folder, output),
               commands,

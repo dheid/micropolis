@@ -47,7 +47,7 @@ final class Playtest {
       try (BufferedReader commands = commands(options, in)) {
         return play(
             session,
-            new Findings(),
+            new Inspector(new Findings(), System::nanoTime, options.getMapCheckInterval()),
             report,
             new RecordedCityFiles(report),
             commands,
@@ -62,7 +62,7 @@ final class Playtest {
   /** Plays the commands in a session with the limits of the record. */
   static int play(
       SessionRecord limits,
-      Findings findings,
+      Inspector inspector,
       ReportFolder report,
       CityFiles files,
       BufferedReader commands,
@@ -70,7 +70,7 @@ final class Playtest {
       throws IOException {
     CityPainter painter = ServiceLoader.load(CityPainter.class).findFirst().orElse(null);
     PlaytestSession session =
-        new PlaytestSession(limits.maxSteps(), findings, System::nanoTime, painter, report, files);
+        new PlaytestSession(limits.maxSteps(), inspector, painter, report, files);
     PlaytestRunner<StatusReport> runner =
         new PlaytestRunner<>(session, limits.maxCommands(), report);
     return runner.run(commands, answers);

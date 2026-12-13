@@ -28,18 +28,18 @@ final class PlaytestSession implements Game<StatusReport> {
       LongSupplier nanos,
       @Nullable CityPainter painter,
       ReportFolder report) {
-    this(maxSteps, findings, nanos, painter, report, new RecordedCityFiles(report));
+    this(maxSteps, new Inspector(findings, nanos), painter, report, new RecordedCityFiles(report));
   }
 
   PlaytestSession(
       int maxSteps,
-      Findings findings,
-      LongSupplier nanos,
+      Inspector inspector,
       @Nullable CityPainter painter,
       ReportFolder report,
       CityFiles files) {
+    Findings findings = inspector.getFindings();
     this.collected = findings;
-    this.inspector = new Inspector(findings, nanos);
+    this.inspector = inspector;
     session = new SessionCommands(played, maxSteps, inspector, files);
     Pictures pictures = new Pictures(painter, report, played, findings);
     findings.setCamera(pictures::ofFinding);

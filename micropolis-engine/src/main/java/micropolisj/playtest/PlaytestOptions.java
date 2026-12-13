@@ -34,6 +34,10 @@ final class PlaytestOptions {
   @Option(names = "--replay")
   private @Nullable Path replay;
 
+  /** Simulation steps between two checks of the map. */
+  @Option(names = "--map-check-interval", defaultValue = "1")
+  private int mapCheckInterval;
+
   private PlaytestOptions() {}
 
   static PlaytestOptions parse(String... arguments) throws CommandException {
@@ -52,6 +56,7 @@ final class PlaytestOptions {
     }
     requirePositive("--max-steps", options.getMaxSteps());
     requirePositive("--max-commands", options.getMaxCommands());
+    requirePositive("--map-check-interval", options.mapCheckInterval);
     return options;
   }
 

@@ -27,14 +27,15 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 
 ## Options
 
-|       Option       | Default |                             Meaning                              |
-|--------------------|---------|------------------------------------------------------------------|
-| `--max-steps N`    | 1000000 | Simulation steps of the whole session                            |
-| `--max-commands N` | 10000   | Commands of the whole session                                    |
-| `--script FILE`    |         | Read the commands from a file (script mode, no model needed)     |
-| `--scenario NAME`  |         | Play a [scenario](#scenarios), then the commands of the input    |
-| `--report FOLDER`  |         | Keep the commands, the final answer and the findings (see below) |
-| `--replay FOLDER`  |         | Play a report folder again and judge its findings                |
+|          Option          | Default |                                  Meaning                                   |
+|--------------------------|---------|----------------------------------------------------------------------------|
+| `--max-steps N`          | 1000000 | Simulation steps of the whole session                                      |
+| `--max-commands N`       | 10000   | Commands of the whole session                                              |
+| `--script FILE`          |         | Read the commands from a file (script mode, no model needed)               |
+| `--map-check-interval N` | 1       | Simulation steps between two checks of the map (see [Findings](#findings)) |
+| `--scenario NAME`        |         | Play a [scenario](#scenarios), then the commands of the input              |
+| `--report FOLDER`        |         | Keep the commands, the final answer and the findings (see below)           |
+| `--replay FOLDER`        |         | Play a report folder again and judge its findings                          |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
@@ -164,7 +165,9 @@ after a failure. `report` is the name of the report folder, without where it is,
 
 The program looks for suspicious states itself, so that a model only has to look when there is something to see. An
 answer names the findings that are new since the last one in `findings` (at most 10, the rest is counted in
-`moreFindings`), and the last line lists all of them. The city is checked after every step and every command.
+`moreFindings`), and the last line lists all of them. The city is checked after every step and every command; `--map-check-interval 16` checks the
+map (`TILE_VALUES`, `BUILDINGS`, `POWER`), which takes much longer, only once a week of the city and after every
+command, for scripted tests that have to be fast. A tester that looks for defects keeps the default.
 
 ```json
 {"id":"F1","check":"FUNDS","kind":"NEGATIVE","severity":"BROKEN_INVARIANT","week":48,"count":1,"fingerprint":"…","detail":"funds -2"}
