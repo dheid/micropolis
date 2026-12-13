@@ -123,6 +123,24 @@ The vendor style guides are listed under [Desktop style guides](#desktop-style-g
 - Translations are often much longer than English: size components from their content, never from the English string.
 - Resizable windows and panels, and a windowed mode (GAG intermediate, APX *Flexible Displays*).
 
+## Interface size
+
+The size chosen in the settings is split, because Java2D enlarges everything, the map included, while FlatLaf enlarges
+only text, controls and `Spacing`:
+
+|     System     | Java2D (`sun.java2d.uiScale`)  |             FlatLaf (`UIScale.setZoomFactor`)              |
+|----------------|--------------------------------|------------------------------------------------------------|
+| Windows, Linux | whole part of the size (1 – 3) | the rest, e.g. 1.5 for 150 % and 1.25 for 250 %            |
+| macOS          | set by the system              | the whole chosen size, on top of the scaling of the screen |
+
+- The map, its tiles and sprites and the tool icons are enlarged by Java2D only, so they stay sharp.
+- "Automatic" leaves FlatLaf at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
+  (`DisplayScaling`).
+- A change takes effect after a restart: Java reads its factor once at startup, and applying only the FlatLaf part at
+  once would make some steps live and others not.
+- FlatLaf's own scale detection stays off (`flatlaf.uiScale.enabled=false`), because it would enlarge a second time.
+- On Linux Java ignores the desktop scaling except `GDK_SCALE`, so the factor is set before the first use of AWT.
+
 ## Color, contrast and motion
 
 The colors of the desktop interface live in one properties file per theme, next to its class in

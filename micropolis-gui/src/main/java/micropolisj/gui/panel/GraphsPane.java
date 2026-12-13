@@ -13,7 +13,6 @@ import static micropolisj.gui.text.GuiStrings.STRINGS;
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.Icon;
@@ -26,6 +25,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.gui.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** Panel with the graphs of the city history. */
@@ -56,15 +56,15 @@ public final class GraphsPane extends JPanel implements CityListener {
     c.gridx = c.gridy = 0;
     c.gridwidth = 2;
     c.fill = GridBagConstraints.BOTH;
-    c.insets = new Insets(1, 1, 1, 1);
+    c.insets = Spacing.insets(1, 1, 1, 1);
     tenYearsBtn = new JToggleButton(STRINGS.getString("ten_years"));
-    tenYearsBtn.setMargin(new Insets(0, 0, 0, 0));
+    tenYearsBtn.setMargin(Spacing.insets(0, 0, 0, 0));
     tenYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.TEN_YEARS));
     toolsPane.add(tenYearsBtn, c);
 
     c.gridy++;
     onetwentyYearsBtn = new JToggleButton(STRINGS.getString("onetwenty_years"));
-    onetwentyYearsBtn.setMargin(new Insets(0, 0, 0, 0));
+    onetwentyYearsBtn.setMargin(Spacing.insets(0, 0, 0, 0));
     onetwentyYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.ONETWENTY_YEARS));
     toolsPane.add(onetwentyYearsBtn, c);
 
@@ -151,7 +151,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     btn.setBorderPainted(false);
     btn.setFocusPainted(false);
     btn.setContentAreaFilled(false);
-    btn.setMargin(new Insets(0, 0, 0, 0));
+    btn.setMargin(Spacing.insets(0, 0, 0, 0));
 
     btn.addActionListener(evt -> graphArea.repaint());
 

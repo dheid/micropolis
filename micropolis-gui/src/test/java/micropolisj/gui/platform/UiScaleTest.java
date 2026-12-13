@@ -35,17 +35,20 @@ class UiScaleTest {
   }
 
   @Test
-  void linuxOffersWholeFactorsOnlyAsJavaCannotScaleInBetween() {
-    assertThat(UiScale.choices("Linux")).containsExactly(UiScale.AUTOMATIC, 100, 200, 300);
+  void offersTheStepsInBetweenOnEverySystem() {
+    assertThat(UiScale.choices())
+        .containsExactly(UiScale.AUTOMATIC, 100, 125, 150, 175, 200, 250, 300);
   }
 
-  @Test
-  void windowsOffersStepsInBetween() {
-    assertThat(UiScale.choices("Windows 11")).contains(125, 150, 175);
+  @ParameterizedTest
+  @CsvSource({"100, 1", "125, 1", "175, 1", "200, 2", "250, 2", "300, 3"})
+  void java2dEnlargesByWholeFactorsOnly(int percent, int expected) {
+    assertThat(UiScale.wholeFactor(percent)).isEqualTo(expected);
   }
 
-  @Test
-  void macOsAlwaysFollowsTheSystem() {
-    assertThat(UiScale.choices("Mac OS X")).containsExactly(UiScale.AUTOMATIC);
+  @ParameterizedTest
+  @CsvSource({"100, 1", "125, 1.25", "175, 1.75", "200, 1", "250, 1.25", "300, 1"})
+  void theLookAndFeelAddsTheRest(int percent, float expected) {
+    assertThat(UiScale.zoomOnTopOfWholeFactor(percent)).isEqualTo(expected);
   }
 }

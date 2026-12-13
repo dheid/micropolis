@@ -13,7 +13,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ResourceBundle;
@@ -27,6 +26,7 @@ import javax.swing.SwingConstants;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.text.GuiStrings;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Panel that explains an event and shows where it happened. */
 public final class NotificationPane extends JPanel {
-  private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
+  private static final int VIEWPORT_EDGE = 160;
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
   private static final ResourceBundle STATUS_STRINGS =
@@ -66,14 +66,14 @@ public final class NotificationPane extends JPanel {
     JPanel viewportContainer = new JPanel(new BorderLayout());
     viewportContainer.setBorder(
         BorderFactory.createCompoundBorder(
-            BorderFactory.createEmptyBorder(8, 4, 8, 4),
-            new ThemeLineBorder("Micropolis.notification.border")));
+            Spacing.border(8, 4, 8, 4), new ThemeLineBorder("Micropolis.notification.border")));
     mainPane.add(viewportContainer, BorderLayout.LINE_START);
 
     mapViewport = new JViewport();
-    mapViewport.setPreferredSize(VIEWPORT_SIZE);
-    mapViewport.setMaximumSize(VIEWPORT_SIZE);
-    mapViewport.setMinimumSize(VIEWPORT_SIZE);
+    Dimension viewportSize = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
+    mapViewport.setPreferredSize(viewportSize);
+    mapViewport.setMaximumSize(viewportSize);
+    mapViewport.setMinimumSize(viewportSize);
     viewportContainer.add(mapViewport, BorderLayout.CENTER);
 
     mapView = new MicropolisDrawingArea(engine);
@@ -96,7 +96,7 @@ public final class NotificationPane extends JPanel {
   }
 
   private void setPicture(Micropolis engine, int xpos, int ypos) {
-    Dimension sz = VIEWPORT_SIZE;
+    Dimension sz = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
 
     mapView.setEngine(engine);
     Rectangle r = mapView.getTileBounds(xpos, ypos);
@@ -175,7 +175,7 @@ public final class NotificationPane extends JPanel {
     c1.gridy = c2.gridy = 0;
     c1.anchor = GridBagConstraints.LINE_START;
     c2.anchor = GridBagConstraints.LINE_START;
-    c1.insets = new Insets(0, 0, 0, 8);
+    c1.insets = Spacing.insets(0, 0, 0, 8);
     c2.weightx = 1.0;
 
     p.add(new JLabel(STRINGS.getString("notification.zone_lbl")), c1);

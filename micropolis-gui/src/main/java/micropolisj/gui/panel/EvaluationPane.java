@@ -14,7 +14,6 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.text.NumberFormat;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
@@ -32,6 +31,7 @@ import micropolisj.engine.evaluation.CityProblem;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
 import micropolisj.gui.text.LocalizedBundle;
@@ -120,7 +120,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     me.add(headerLbl, c1);
 
     c1.gridy = 1;
-    c1.insets = new Insets(3, 0, 3, 0);
+    c1.insets = Spacing.insets(3, 0, 3, 0);
     me.add(new JLabel(GUI_STRINGS.getString("public-opinion-1")), c1);
 
     c1.gridy = 4;
@@ -131,7 +131,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c2.gridwidth = c2.gridheight = 1;
     c2.weightx = 1.0;
     c2.anchor = GridBagConstraints.LINE_END;
-    c2.insets = new Insets(0, 0, 0, 4);
+    c2.insets = Spacing.insets(0, 0, 0, 4);
 
     me.add(new JLabel(GUI_STRINGS.getString("public-opinion-yes")), c2);
 
@@ -142,7 +142,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c3.gridwidth = c3.gridheight = 1;
     c3.weightx = 1.0;
     c3.anchor = GridBagConstraints.LINE_START;
-    c3.insets = new Insets(0, 4, 0, 0);
+    c3.insets = Spacing.insets(0, 4, 0, 0);
 
     c3.gridy = 2;
     me.add(yesLbl, c3);
@@ -180,7 +180,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.weightx = 1.0;
     c1.fill = GridBagConstraints.NONE;
     c1.anchor = GridBagConstraints.PAGE_START;
-    c1.insets = new Insets(0, 0, 3, 0);
+    c1.insets = Spacing.insets(0, 0, 3, 0);
 
     JLabel headerLbl = new JLabel(GUI_STRINGS.getString("statistics-head"));
     Font curFont = headerLbl.getFont();
@@ -189,7 +189,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     me.add(headerLbl, c1);
 
     c1.gridy = 20;
-    c1.insets = new Insets(9, 0, 3, 0);
+    c1.insets = Spacing.insets(9, 0, 3, 0);
     c1.fill = GridBagConstraints.VERTICAL;
     JLabel header2Lbl = new JLabel(GUI_STRINGS.getString("city-score-head"));
     me.add(header2Lbl, c1);
@@ -198,13 +198,13 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c2.gridwidth = c2.gridheight = 1;
     c2.weightx = 0.5;
     c2.anchor = GridBagConstraints.LINE_END;
-    c2.insets = new Insets(0, 0, 0, 4);
+    c2.insets = Spacing.insets(0, 0, 0, 4);
 
     c3.gridx = 1;
     c3.gridwidth = c3.gridheight = 1;
     c3.weightx = 0.5;
     c3.anchor = GridBagConstraints.LINE_START;
-    c3.insets = new Insets(0, 4, 0, 0);
+    c3.insets = Spacing.insets(0, 4, 0, 0);
 
     c2.gridy = c3.gridy = 1;
     me.add(new JLabel(GUI_STRINGS.getString("stats-population")), c2);
@@ -240,7 +240,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     // add glue so that everything will align towards the top
     c1.gridy = 999;
     c1.weighty = 1.0;
-    c1.insets = new Insets(0, 0, 0, 0);
+    c1.insets = Spacing.insets(0, 0, 0, 0);
     me.add(new JLabel(), c1);
 
     return me;

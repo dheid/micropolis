@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatSystemProperties;
+import com.formdev.flatlaf.util.UIScale;
 import java.awt.Font;
 import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
@@ -25,16 +26,24 @@ public final class InterfaceLook {
 
   /** Installs a theme; call it on the UI thread before the first component. */
   public static void install(InterfaceTheme theme) {
-    // "Interface Size" is the only scaling; FlatLaf would scale a second time on Linux
+    // "Interface Size" is the only scaling; FlatLaf would add its own guess from the font on Linux
     System.setProperty(FlatSystemProperties.UI_SCALE_ENABLED, "false");
     FlatLaf lookAndFeel = theme.create();
     if (!lookAndFeel.getClass().isInstance(UIManager.getLookAndFeel())) {
       // the text font of an earlier theme would be taken as the base of the next one
       UIManager.put("defaultFont", null);
       checkState(FlatLaf.setup(lookAndFeel), "FlatLaf cannot be installed");
-      Font text = UIManager.getFont("defaultFont").deriveFont(TEXT_SIZE);
+      Font text = UIManager.getFont("defaultFont").deriveFont(TEXT_SIZE * UIScale.getZoomFactor());
       UIManager.put("defaultFont", new FontUIResource(text));
     }
+  }
+
+  /**
+   * Enlarges text, controls and {@link Spacing} by the factor, on top of what Java2D does. Call it
+   * on the UI thread after {@link #install} and before the first component.
+   */
+  public static void zoom(float factor) {
+    UIScale.setZoomFactor(factor);
   }
 
   /** Switches the theme of all open windows. */

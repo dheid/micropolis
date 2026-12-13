@@ -10,7 +10,7 @@ class DisplayScalingTest {
 
   @Test
   void aChosenScaleIsApplied() {
-    assertThat(display.applied(150)).contains("1.5");
+    assertThat(display.applied(250)).contains("2.0");
   }
 
   @Test
@@ -34,5 +34,38 @@ class DisplayScalingTest {
     display.screens(FakeDisplay.FOUR_K);
 
     assertThat(display.applied(UiScale.AUTOMATIC)).isEmpty();
+  }
+
+  @Test
+  void theLookAndFeelEnlargesWhatJava2dLeavesOfAChosenScale() {
+    assertThat(display.zoom(150)).isEqualTo(1.5f);
+  }
+
+  @Test
+  void theLookAndFeelAddsNothingToAScaleFromTheCommandLine() {
+    display.getProperties().put(FakeDisplay.SCALE_PROPERTY, "3");
+
+    assertThat(display.zoom(150)).isEqualTo(1f);
+  }
+
+  @Test
+  void theLookAndFeelAddsNothingToAnAutomaticScale() {
+    display.screens(FakeDisplay.FOUR_K);
+
+    assertThat(display.zoom(UiScale.AUTOMATIC)).isEqualTo(1f);
+  }
+
+  @Test
+  void macOsIsNotToldAScaleAsItIgnoresIt() {
+    display.getProperties().put("os.name", "Mac OS X");
+
+    assertThat(display.applied(150)).isEmpty();
+  }
+
+  @Test
+  void onMacOsTheLookAndFeelDoesAllTheEnlarging() {
+    display.getProperties().put("os.name", "Mac OS X");
+
+    assertThat(display.zoom(250)).isEqualTo(2.5f);
   }
 }

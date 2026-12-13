@@ -64,6 +64,7 @@ import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.AutosaveFolder;
 import micropolisj.gui.persistence.CityReader;
 import micropolisj.gui.platform.AppIcon;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -216,21 +217,21 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     constraints.gridx = 0;
     constraints.gridy = 0;
     constraints.anchor = GridBagConstraints.LAST_LINE_START;
-    constraints.insets = new Insets(4, 4, 4, 4);
+    constraints.insets = Spacing.insets(4, 4, 4, 4);
     constraints.weightx = 1.0;
     sidebar.add(demandInd, constraints);
 
     constraints.gridx = 1;
     constraints.weightx = 0.0;
     constraints.fill = GridBagConstraints.BOTH;
-    constraints.insets = new Insets(4, 20, 4, 4);
+    constraints.insets = Spacing.insets(4, 20, 4, 4);
     sidebar.add(status, constraints);
 
     constraints.gridx = 0;
     constraints.gridy = 1;
     constraints.gridwidth = 2;
     constraints.anchor = GridBagConstraints.PAGE_START;
-    constraints.insets = new Insets(0, 0, 0, 0);
+    constraints.insets = Spacing.insets(0, 0, 0, 0);
     sidebar.add(miniMap, constraints);
 
     constraints.gridy = 2;

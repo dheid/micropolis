@@ -4,7 +4,6 @@ import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -18,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */
@@ -52,15 +52,15 @@ public final class ToolPalette extends JToolBar {
     constraints.gridx = 0;
     constraints.gridy = 0;
     constraints.anchor = GridBagConstraints.PAGE_START;
-    constraints.insets = new Insets(8, 0, 0, 0);
+    constraints.insets = Spacing.insets(8, 0, 0, 0);
     grid.add(name, constraints);
 
     constraints.gridy = 1;
-    constraints.insets = new Insets(0, 0, 12, 0);
+    constraints.insets = Spacing.insets(0, 0, 12, 0);
     grid.add(cost, constraints);
 
     constraints.weightx = 1.0;
-    constraints.insets = new Insets(0, 0, 0, 0);
+    constraints.insets = Spacing.insets(0, 0, 0, 0);
     for (List<MicropolisTool> tools : ROWS) {
       constraints.gridy++;
       grid.add(row(tools), constraints);
@@ -88,7 +88,7 @@ public final class ToolPalette extends JToolBar {
         new ImageIcon(ToolPalette.class.getResource(text(key + ".selected_icon", icon))));
     button.setToolTipText(text(key + ".tip", tool.name()));
     button.getAccessibleContext().setAccessibleName(text(key + ".name", tool.name()));
-    button.setMargin(new Insets(0, 0, 0, 0));
+    button.setMargin(Spacing.insets(0, 0, 0, 0));
     button.setBorderPainted(false);
     button.addActionListener(evt -> select(tool));
     buttons.put(tool, button);

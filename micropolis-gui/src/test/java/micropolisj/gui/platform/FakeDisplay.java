@@ -26,12 +26,20 @@ final class FakeDisplay {
 
   /** The scale Java is told after applying the chosen percentage. */
   Optional<String> applied(int percent) {
-    new DisplayScaling(
-            properties::get,
-            environment::get,
-            command -> Optional.ofNullable(commands.get(command.get(0))),
-            properties::put)
-        .apply(percent);
+    scaling().apply(percent);
     return Optional.ofNullable(properties.get(SCALE_PROPERTY));
+  }
+
+  /** The factor left to the look and feel after applying the chosen percentage. */
+  float zoom(int percent) {
+    return scaling().apply(percent);
+  }
+
+  private DisplayScaling scaling() {
+    return new DisplayScaling(
+        properties::get,
+        environment::get,
+        command -> Optional.ofNullable(commands.get(command.get(0))),
+        properties::put);
   }
 }

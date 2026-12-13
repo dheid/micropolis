@@ -15,7 +15,6 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -33,6 +32,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.setting.Speed;
 import micropolisj.engine.statistics.FinancialHistory;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
 
@@ -82,7 +82,7 @@ public final class BudgetPanel extends JPanel {
     adjustSliderSize(policeFundEntry);
 
     Box mainBox = new Box(BoxLayout.PAGE_AXIS);
-    mainBox.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+    mainBox.setBorder(Spacing.border(8, 8, 8, 8));
     add(mainBox, BorderLayout.CENTER);
 
     mainBox.add(makeTaxPane());
@@ -141,7 +141,7 @@ public final class BudgetPanel extends JPanel {
 
   private static void adjustSliderSize(JSlider slider) {
     Dimension sz = slider.getPreferredSize();
-    slider.setPreferredSize(new Dimension(80, sz.height));
+    slider.setPreferredSize(new Dimension(Spacing.length(80), sz.height));
   }
 
   private void applyChange() {
@@ -181,7 +181,7 @@ public final class BudgetPanel extends JPanel {
 
   private JComponent makeFundingRatesPane() {
     JPanel fundingRatesPane = new JPanel(new GridBagLayout());
-    fundingRatesPane.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
+    fundingRatesPane.setBorder(Spacing.border(8, 0, 8, 0));
 
     GridBagConstraints c0 = new GridBagConstraints();
     c0.gridx = 0;
@@ -228,7 +228,7 @@ public final class BudgetPanel extends JPanel {
 
   private JComponent makeOptionsPane() {
     JPanel optionsPane = new JPanel(new GridBagLayout());
-    optionsPane.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+    optionsPane.setBorder(Spacing.border(8, 0, 0, 0));
 
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
@@ -249,7 +249,7 @@ public final class BudgetPanel extends JPanel {
 
   private JComponent makeTaxPane() {
     JPanel pane = new JPanel(new GridBagLayout());
-    pane.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+    pane.setBorder(Spacing.border(0, 0, 8, 0));
 
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
@@ -300,7 +300,7 @@ public final class BudgetPanel extends JPanel {
 
   private JComponent makeBalancePane() {
     JPanel balancePane = new JPanel(new GridBagLayout());
-    balancePane.setBorder(BorderFactory.createEmptyBorder(8, 24, 8, 24));
+    balancePane.setBorder(Spacing.border(8, 24, 8, 24));
 
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
