@@ -1,5 +1,6 @@
 package micropolisj.engine.sprite;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -20,6 +21,10 @@ class SpriteControlTest {
     List<SpriteKind> kinds = new ArrayList<>();
     parts.getSprites().view().forEach(sprite -> kinds.add(sprite.getKind()));
     return kinds;
+  }
+
+  private static MonsterSprite monsterOf(CityParts parts) {
+    return (MonsterSprite) checkNotNull(parts.getSprites().find(SpriteKind.GOD));
   }
 
   @Test
@@ -44,6 +49,22 @@ class SpriteControlTest {
     city.getDisasters().monster();
 
     assertThat(kinds(parts)).containsExactly(SpriteKind.GOD);
+  }
+
+  @Test
+  void aSecondCallSendsTheMonsterBackToThePollution() {
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
+    city.getDisasters().monster();
+    MonsterSprite monster = monsterOf(parts);
+    int destX = monster.getDestX();
+    int destY = monster.getDestY();
+
+    city.getDisasters().monster();
+
+    assertThat(monster)
+        .extracting(MonsterSprite::getDestX, MonsterSprite::getDestY)
+        .containsExactly(destX, destY);
   }
 
   @Test

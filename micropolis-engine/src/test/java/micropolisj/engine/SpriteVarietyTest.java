@@ -80,7 +80,7 @@ class SpriteVarietyTest {
     monster.setCount(0);
     monster.setSoundCount(0);
     monster.setFlag(true);
-    for (int i = 0; i < 300; i++) {
+    for (int i = 0; i < 600; i++) {
       city.animate();
       copter.move();
       monster.move();

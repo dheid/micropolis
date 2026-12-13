@@ -24,6 +24,9 @@ import micropolisj.engine.sprite.TornadoSprite;
 
 /** The disasters that wander across the city as sprites. */
 public final class RoamingDisasters {
+  /** The original reports the monster this many tiles east of the spot it was called to. */
+  private static final int REPORT_EAST = 5;
+
   private final CityParts parts;
   private final CityMap map;
   private final RandomGenerator random;
@@ -47,8 +50,9 @@ public final class RoamingDisasters {
       monster.setSoundCount(1);
       monster.setCount(1000);
       monster.setFlag(false);
-      monster.setDestX(scans.getLocationOfMaxPollution().getX());
-      monster.setDestY(scans.getLocationOfMaxPollution().getY());
+      CityLocation pollution = scans.getLocationOfMaxPollution();
+      monster.setDestX(pollution.getX() * 16 + 8);
+      monster.setDestY(pollution.getY() * 16 + 8);
       return;
     }
 
@@ -64,14 +68,16 @@ public final class RoamingDisasters {
       }
     }
 
-    // no "nice" location found, just start in center of map then
+    // No "nice" location found, so start in the center of the map. The original meant to do this
+    // but moved every monster there by a typo (`!done == 0`), which is not reproduced.
     monsterAt(map.getWidth() / 2, map.getHeight() / 2);
   }
 
   private void monsterAt(int xpos, int ypos) {
     assert !sprites.has(SpriteKind.GOD);
     sprites.add(new MonsterSprite(parts, xpos, ypos));
-    events.cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(xpos, ypos));
+    events.cityMessage(
+        MicropolisMessage.MONSTER_REPORT, new CityLocation(xpos + REPORT_EAST, ypos));
   }
 
   public void tornado() {
