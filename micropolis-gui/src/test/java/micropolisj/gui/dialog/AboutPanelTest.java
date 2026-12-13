@@ -43,6 +43,11 @@ class AboutPanelTest {
   }
 
   @Test
+  void creditsTheTrademarkAsTheNameLicenseAsks() {
+    assertThat(about.texts()).contains("Micropolis GmbH");
+  }
+
+  @Test
   void closeButtonCloses() {
     about.click("about.close");
 

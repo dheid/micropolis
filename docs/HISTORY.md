@@ -48,4 +48,5 @@ issues with the label [`original parity`](https://github.com/dheid/micropolis/la
 Since 2024, the name "Micropolis" is a registered trademark of Micropolis GmbH, which licenses it to the open source
 game under the [Micropolis Public Name License](../MicropolisPublicNameLicense.md). The license asks every project that
 uses the name to credit the trademark, to keep the license with the code, and not to use the name in a way that could
-be confused with the products of its owner. The notice is in the [README](../README.md#-credits-and-license).
+be confused with the products of its owner. The notice is in the [README](../README.md#-credits-and-license) and on the
+Credits tab of the About dialog.
