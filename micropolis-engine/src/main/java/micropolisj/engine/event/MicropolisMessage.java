@@ -15,25 +15,25 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum MicropolisMessage {
   // orig_num        generated       last tested/verified
-  NEED_RES(false), //   1            doMessages           1/19
-  NEED_COM(false), //   2            doMessages           1/19
-  NEED_IND(false), //   3            doMessages           1/19
-  NEED_ROADS(false), //   4            doMessages           1/19
-  NEED_RAILS(false), //   5            doMessages           1/20
-  NEED_POWER(false), //   6            doMessages           1/19
-  NEED_STADIUM(false), //   7            doMessages           1/20
-  NEED_SEAPORT(false), //   8            doMessages           1/20
-  NEED_AIRPORT(false), //   9            doMessages
-  HIGH_POLLUTION(true), //  10            doMessages           1/20
-  HIGH_CRIME(true), //  11            doMessages           1/19
-  HIGH_TRAFFIC(false), //  12            doMessages           1/20
-  NEED_FIRESTATION(false), //  13            doMessages           1/19
-  NEED_POLICE(false), //  14            doMessages           1/19
-  BLACKOUTS(false), //  15            doMessages           1/19
-  HIGH_TAXES(false), //  16            doMessages           1/19
-  ROADS_NEED_FUNDING(false), //  17            doMessages
-  FIRE_NEED_FUNDING(false), //  18            doMessages
-  POLICE_NEED_FUNDING(false), //  19            doMessages
+  NEED_RES(false), //   1            Advice               1/19
+  NEED_COM(false), //   2            Advice               1/19
+  NEED_IND(false), //   3            Advice               1/19
+  NEED_ROADS(false), //   4            Advice               1/19
+  NEED_RAILS(false), //   5            Advice               1/20
+  NEED_POWER(false), //   6            Advice               1/19
+  NEED_STADIUM(false), //   7            Advice               1/20
+  NEED_SEAPORT(false), //   8            Advice               1/20
+  NEED_AIRPORT(false), //   9            Advice
+  HIGH_POLLUTION(true), //  10            Advice               1/20
+  HIGH_CRIME(true), //  11            Advice               1/19
+  HIGH_TRAFFIC(false), //  12            Advice               1/20
+  NEED_FIRESTATION(false), //  13            Advice               1/19
+  NEED_POLICE(false), //  14            Advice               1/19
+  BLACKOUTS(false), //  15            Advice               1/19
+  HIGH_TAXES(false), //  16            Advice               1/19
+  ROADS_NEED_FUNDING(false), //  17            Advice
+  FIRE_NEED_FUNDING(false), //  18            Advice
+  POLICE_NEED_FUNDING(false), //  19            Advice
   FIRE_REPORT(true), //  20
   MONSTER_REPORT(true),
   TORNADO_REPORT(true),

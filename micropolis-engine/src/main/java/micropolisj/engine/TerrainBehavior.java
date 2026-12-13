@@ -137,11 +137,11 @@ class TerrainBehavior extends TileBehavior {
   private void doRoad() {
     getCity().getCounting().count(CensusCounter.ROAD);
 
-    if (getCity().getRoadEffect() < 30) {
+    if (getCity().getBudget().getRoadEffect() < 30) {
       // deteriorating roads
       if (getRandom().nextInt(512) == 0) {
         if (!isConductive(getTile())) {
-          if (getCity().getRoadEffect() < getRandom().nextInt(32)) {
+          if (getCity().getBudget().getRoadEffect() < getRandom().nextInt(32)) {
             if (isOverWater(getTile())) {
               getCity().setTile(getXpos(), getYpos(), RIVER);
             } else {
@@ -185,10 +185,10 @@ class TerrainBehavior extends TileBehavior {
     getCity().getCounting().count(CensusCounter.RAIL);
     getCity().generateTrain(getXpos(), getYpos());
 
-    if (getCity().getRoadEffect() < 30) { // deteriorating rail
+    if (getCity().getBudget().getRoadEffect() < 30) { // deteriorating rail
       if (getRandom().nextInt(512) == 0) {
         if (!isConductive(getTile())) {
-          if (getCity().getRoadEffect() < getRandom().nextInt(32)) {
+          if (getCity().getBudget().getRoadEffect() < getRandom().nextInt(32)) {
             if (isOverWater(getTile())) {
               getCity().setTile(getXpos(), getYpos(), RIVER);
             } else {

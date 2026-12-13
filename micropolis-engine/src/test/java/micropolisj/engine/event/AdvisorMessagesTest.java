@@ -27,7 +27,7 @@ class AdvisorMessagesTest {
         TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, x, y);
       }
     }
-    city.setCityTax(15);
+    city.getBudget().setCityTax(15);
     city.addListener(
         new CityListener() {
           @Override

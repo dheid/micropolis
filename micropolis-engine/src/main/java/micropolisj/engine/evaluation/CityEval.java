@@ -142,7 +142,7 @@ public final class CityEval {
     problemTable.put(CityProblem.CRIME, engine.getCrimeAverage());
     problemTable.put(CityProblem.POLLUTION, engine.getPollutionAverage());
     problemTable.put(CityProblem.HOUSING, (int) Math.round(engine.getLandValueAverage() * 0.7));
-    problemTable.put(CityProblem.TAXES, engine.getCityTax() * 10);
+    problemTable.put(CityProblem.TAXES, engine.getBudget().getCityTax() * 10);
     problemTable.put(CityProblem.TRAFFIC, averageTrf());
     problemTable.put(CityProblem.UNEMPLOYMENT, getUnemployment());
     problemTable.put(CityProblem.FIRE, getFire());
@@ -240,31 +240,31 @@ public final class CityEval {
 
     double z = clamp((256 - x) * 4);
 
-    if (engine.isResCap()) {
+    if (engine.getDemand().isResCap()) {
       z = 0.85 * z;
     }
-    if (engine.isComCap()) {
+    if (engine.getDemand().isComCap()) {
       z = 0.85 * z;
     }
-    if (engine.isIndCap()) {
+    if (engine.getDemand().isIndCap()) {
       z = 0.85 * z;
     }
-    if (engine.getRoadEffect() < 32) {
-      z -= 32 - engine.getRoadEffect();
+    if (engine.getBudget().getRoadEffect() < 32) {
+      z -= 32 - engine.getBudget().getRoadEffect();
     }
-    if (engine.getPoliceEffect() < 1000) {
-      z *= 0.9 + engine.getPoliceEffect() / 10_000.1;
+    if (engine.getBudget().getPoliceEffect() < 1000) {
+      z *= 0.9 + engine.getBudget().getPoliceEffect() / 10_000.1;
     }
-    if (engine.getFireEffect() < 1000) {
-      z *= 0.9 + engine.getFireEffect() / 10_000.1;
+    if (engine.getBudget().getFireEffect() < 1000) {
+      z *= 0.9 + engine.getBudget().getFireEffect() / 10_000.1;
     }
-    if (engine.getResValve() < -1000) {
+    if (engine.getDemand().getResValve() < -1000) {
       z *= 0.85;
     }
-    if (engine.getComValve() < -1000) {
+    if (engine.getDemand().getComValve() < -1000) {
       z *= 0.85;
     }
-    if (engine.getIndValve() < -1000) {
+    if (engine.getDemand().getIndValve() < -1000) {
       z *= 0.85;
     }
 
@@ -280,7 +280,7 @@ public final class CityEval {
     }
     z *= sm;
     z -= getFire();
-    z -= engine.getCityTax();
+    z -= engine.getBudget().getCityTax();
 
     int tm =
         engine.getCensus().get(CensusCounter.UNPOWERED_ZONE)

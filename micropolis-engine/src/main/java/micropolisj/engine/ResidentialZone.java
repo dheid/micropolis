@@ -68,7 +68,7 @@ final class ResidentialZone extends GrowthZone {
       shrink(population, landValueClass());
     } else if (getTile() == RESCLR || isEvaluationDue()) {
       int location = ZoneEvaluation.residential(drive, landValue(), pollution());
-      switch (decide(getCity().getResValve(), location, powered, true)) {
+      switch (decide(getCity().getDemand().getResValve(), location, powered, true)) {
         case GROW -> growOrBuildService(population);
         case SHRINK -> shrink(population, landValueClass());
         case STAY -> {}

@@ -49,7 +49,7 @@ final class CommercialZone extends GrowthZone {
               .getComRate()[getYpos() / COMMERCIAL_RATE_SECTION][
               getXpos() / COMMERCIAL_RATE_SECTION];
       int location = ZoneEvaluation.commercial(drive, rate);
-      switch (decide(getCity().getComValve(), location, powered, drive != 0)) {
+      switch (decide(getCity().getDemand().getComValve(), location, powered, drive != 0)) {
         case GROW -> grow(population, landValueClass());
         case SHRINK -> shrink(population, landValueClass());
         case STAY -> {}

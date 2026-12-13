@@ -19,4 +19,22 @@ class CityBudgetTest {
     budget.setTaxFund(500);
     assertThat(budget.getTaxFund()).isEqualTo(500);
   }
+
+  @Test
+  void replacesImpossibleValuesOfACityFile() {
+    CityBudget budget = new CityBudget();
+    budget.setCityTax(21);
+    budget.setRoadPercent(2.0);
+    budget.setFirePercent(-1.0);
+    budget.setTotalFunds(-5);
+    budget.sanitizeLoaded();
+    assertThat(budget)
+        .extracting(
+            CityBudget::getCityTax,
+            CityBudget::getTaxEffect,
+            CityBudget::getRoadPercent,
+            CityBudget::getFirePercent,
+            CityBudget::getTotalFunds)
+        .containsExactly(7, 7, 1.0, 0.0, 0);
+  }
 }
