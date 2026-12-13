@@ -40,7 +40,7 @@ class ScenarioTest {
     try (BufferedReader commands = new BufferedReader(new StringReader(scenario.commandLines()))) {
       Playtest.play(
           SessionRecord.current(scenario.maxSteps(), scenario.maxCommands()),
-          new Findings(),
+          new Inspector(new Findings(), System::nanoTime),
           ReportFolder.none(),
           new ReplayedCityFiles(folder, folder),
           commands,

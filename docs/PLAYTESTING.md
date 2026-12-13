@@ -27,14 +27,15 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 
 ## Options
 
-|       Option       | Default |                             Meaning                              |
-|--------------------|---------|------------------------------------------------------------------|
-| `--max-steps N`    | 1000000 | Simulation steps of the whole session                            |
-| `--max-commands N` | 10000   | Commands of the whole session                                    |
-| `--script FILE`    |         | Read the commands from a file (script mode, no model needed)     |
-| `--scenario NAME`  |         | Play a [scenario](#scenarios), then the commands of the input    |
-| `--report FOLDER`  |         | Keep the commands, the final answer and the findings (see below) |
-| `--replay FOLDER`  |         | Play a report folder again and judge its findings                |
+|          Option          | Default |                                  Meaning                                   |
+|--------------------------|---------|----------------------------------------------------------------------------|
+| `--max-steps N`          | 1000000 | Simulation steps of the whole session                                      |
+| `--max-commands N`       | 10000   | Commands of the whole session                                              |
+| `--script FILE`          |         | Read the commands from a file (script mode, no model needed)               |
+| `--map-check-interval N` | 1       | Simulation steps between two checks of the map (see [Findings](#findings)) |
+| `--scenario NAME`        |         | Play a [scenario](#scenarios), then the commands of the input              |
+| `--report FOLDER`        |         | Keep the commands, the final answer and the findings (see below)           |
+| `--replay FOLDER`        |         | Play a report folder again and judge its findings                          |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
@@ -62,6 +63,11 @@ java -cp target/micropolis-*.jar micropolisj.playtest.Playtest --scenario first-
 A new scenario is a new file; the tests play every one and fail on a rejected command, a finding or answers beyond its
 token budget. Each runs in under a second, so all of them belong to the normal test suite; move a slow one to the CI
 workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
+
+`PlaytestFlowTest` also plays the command files in
+`micropolis-engine/src/test/resources/micropolisj/playtest/flows`, longer games that check which messages the city
+reports, such as population milestones or missing funding.
+Add a file and its case in the test.
 
 ## Saving tokens
 
@@ -164,7 +170,9 @@ after a failure. `report` is the name of the report folder, without where it is,
 
 The program looks for suspicious states itself, so that a model only has to look when there is something to see. An
 answer names the findings that are new since the last one in `findings` (at most 10, the rest is counted in
-`moreFindings`), and the last line lists all of them. The city is checked after every step and every command.
+`moreFindings`), and the last line lists all of them. The city is checked after every step and every command; `--map-check-interval 16` checks the
+map (`TILE_VALUES`, `BUILDINGS`, `POWER`), which takes much longer, only once a week of the city and after every
+command, for scripted tests that have to be fast. A tester that looks for defects keeps the default.
 
 ```json
 {"id":"F1","check":"FUNDS","kind":"NEGATIVE","severity":"BROKEN_INVARIANT","week":48,"count":1,"fingerprint":"…","detail":"funds -2"}
@@ -179,7 +187,6 @@ answer names the findings that are new since the last one in `findings` (at most
 | `FUNDS`           | `BROKEN_INVARIANT` | The funds are negative                                                                  |
 | `POPULATION`      | `BROKEN_INVARIANT` | A population is negative                                                                |
 | `SAVE_AND_LOAD`   | `BROKEN_INVARIANT` | After a `step` command, the city saved and loaded again differs from the one played     |
-| `LOG_WARNING`     | `ANOMALY`          | The game logs a warning or an error                                                     |
 | `FUNDS_JUMP`      | `ANOMALY`          | Within one step the funds change by 10000 or more and by more than half                 |
 | `POPULATION_JUMP` | `ANOMALY`          | Within one step the population changes by 2000 or more and by more than half            |
 | `SLOW_STEP`       | `ANOMALY`          | One step takes more than 500 ms; anomalies never fail a run, as runners differ in speed |

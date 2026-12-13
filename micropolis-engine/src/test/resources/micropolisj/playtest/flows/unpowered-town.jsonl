@@ -1,0 +1,7 @@
+{"command":"new","seed":5}
+{"command":"set","option":"AUTOBUDGET","enabled":true}
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"set","option":"AUTOBULLDOZE","enabled":true}
+{"command":"tool","tool":"ROADS","x":6,"y":1,"toX":60,"toY":1}
+{"command":"tool","tool":"RESIDENTIAL","x":7,"y":3,"toX":45,"toY":6}
+{"command":"step","steps":768,"stops":[]}

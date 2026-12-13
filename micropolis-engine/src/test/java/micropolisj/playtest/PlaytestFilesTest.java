@@ -55,6 +55,13 @@ class PlaytestFilesTest {
   }
 
   @Test
+  void rejectsAMapCheckIntervalThatIsNotPositive() {
+    int exitCode = run(SHORT_GAME, "--map-check-interval", "0");
+
+    assertThat(exitCode).isEqualTo(2);
+  }
+
+  @Test
   void keepsTheCommandsInTheReportFolder(@TempDir Path folder) {
     Path report = folder.resolve("report");
 

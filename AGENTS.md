@@ -95,8 +95,7 @@ violation breaks the build instead of waiting for a review: `SimulationArchitect
 file access only in loading and saving, save format independent of game logic, tools only through `ToolEffect`,
 listener and sprite conventions), `DeterminismArchitectureTest` (engine module: no wall clock, no hidden randomness, no
 threads), `ArchitectureTest` (gui module, the only one that sees both:
-layers launcher → gui → engine, playtest → engine and painter → gui, engine, playtest, no package cycles, no mutable static fields, `System.Logger` only
-(`LogWatch` listens through `java.util.logging`), no object
+layers launcher → gui → engine, playtest → engine and painter → gui, engine, playtest, no package cycles, no mutable static fields, `System.Logger` only, no object
 deserialization or class loading by name), `PackageStructureTest` (gui module: no cycles between the subpackages of
 engine or gui, the city model in `map`, `economy`, `statistics`, `event`, `setting` and `persistence` ignores the
 gameplay packages) and `FrontEndArchitectureTest` (environment only through the adapters of section 5.4a). The parent
