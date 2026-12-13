@@ -49,7 +49,7 @@ class EngineGoldenMasterTest {
     city.getDisasters().earthquake();
     TestTown.tick(city, 5_000);
 
-    assertThat(digest(city, dir)).isEqualTo(3_562_324_768L);
+    assertThat(digest(city, dir)).isEqualTo(2_830_573_513L);
   }
 
   @Test

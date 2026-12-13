@@ -21,6 +21,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
   switches. The modern mode is a superset: everything the classic mode offers is also available in it, unchanged or
   optionally adapted (for example to its art direction), so that choosing the modern mode never costs a feature.
+- **Deliberate deviations of the classic mode**, kept because the original rule would spoil the game:
+  - The monster wades through rivers. The original also removes it over a plain river tile, and since it appears next to
+    a river, most monsters vanish with their first step
+    ([#379](https://github.com/dheid/micropolis/issues/379)).
+  - The monster appears next to the river tile found for it. A typo in the original (`!done == 0`) puts every monster
+    at the map center instead, and none without a river.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
   behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
   own, documented in the PR.

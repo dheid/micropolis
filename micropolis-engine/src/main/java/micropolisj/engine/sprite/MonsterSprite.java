@@ -8,6 +8,7 @@
 
 package micropolisj.engine.sprite;
 
+import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
@@ -26,6 +27,12 @@ public final class MonsterSprite extends Sprite {
   private static final int[] ND2 = {1, 2, 3, 0};
   private static final int[] NN_1 = {2, 5, 8, 11};
   private static final int[] NN_2 = {11, 2, 5, 8};
+  // The original counts from the upper left corner of its picture, drawn 24 pixels further east;
+  // this sprite counts from the middle of the picture. These offsets translate between the two.
+  private static final int START_X = 96;
+  private static final int START_Y = 24;
+  private static final int HOT_SPOT_OFFSET = -8; // the spot that leaves the map
+  private static final int FEET_Y_OFFSET = -8; // the spot that is trampled
   private final int origX;
   private final int origY;
 
@@ -40,16 +47,20 @@ public final class MonsterSprite extends Sprite {
   //      16 : west
   @Setter private int count;
   @Setter private int soundCount;
-  @Setter private int destX;
-  @Setter private int destY;
+  @Getter @Setter private int destX;
+  @Getter @Setter private int destY;
   @Setter private boolean flag; // true if the monster wants to return home
   private int step;
 
+  /**
+   * Creates a monster for the spot at the given tile. As in the original game it appears some tiles
+   * east of it.
+   */
   public MonsterSprite(CityParts parts, int xpos, int ypos) {
     super(parts, SpriteKind.GOD);
     scans = parts.getScans();
-    setX(xpos * 16 + 8);
-    setY(ypos * 16 + 8);
+    setX(xpos * 16 + START_X);
+    setY(ypos * 16 + START_Y);
     setWidth(48);
     setHeight(48);
     setOffx(-24);
@@ -154,7 +165,10 @@ public final class MonsterSprite extends Sprite {
       count--;
     }
 
-    int c = getChar(getX(), getY());
+    int c = getChar(getX() + HOT_SPOT_OFFSET, getY() + HOT_SPOT_OFFSET);
+    // Deliberately no death on water: the original also removes the monster over a plain river
+    // tile,
+    // which makes most monsters vanish with their first step (#379).
     if (c == -1) {
       setFrame(0); // kill zilla
     }
@@ -169,6 +183,6 @@ public final class MonsterSprite extends Sprite {
       }
     }
 
-    destroyTile(getX() / 16, getY() / 16);
+    destroyTile(getX() / 16, (getY() + FEET_Y_OFFSET) / 16);
   }
 }
