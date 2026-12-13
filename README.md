@@ -132,6 +132,11 @@ The original game was created by Will Wright. Don Hopkins released its source un
 [Micropolis](https://github.com/SimHacker/micropolis) for the One Laptop Per Child program, and Jason Long
 ported it to Java as [MicropolisJ](https://github.com/SimHacker/micropolis/tree/master/micropolis-java).
 This project continues that Java version and is maintained by [Daniel Heid](https://www.daniel-heid.de).
+How the game got its name and came to be free is told in [docs/HISTORY.md](docs/HISTORY.md).
+
+Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy
+of the owner under the [Micropolis Public Name License](MicropolisPublicNameLicense.md). See
+[micropolis.com](https://www.micropolis.com).
 
 Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
 Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
