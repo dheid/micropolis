@@ -4,7 +4,7 @@ Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic 
 This page is the whole manual. Players: you want the [README](README.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
-> `mvnd verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
+> build, test and check it → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
 ## 1. Start with an issue
 
@@ -65,19 +65,22 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|                 Command                 |                                        What it does                                         |
-|-----------------------------------------|---------------------------------------------------------------------------------------------|
-| `mvnd verify`                           | The full check – what CI runs. Do this before every commit that changes more than Markdown. |
-| `mvnd verify -pl micropolis-engine -am` | One module and the modules it needs (always with `-am`)                                     |
-| `mvnd test -Dtest=ToolsTest`            | One test class (`#method` for a single test)                                                |
-| `mvnd spotless:check`                   | Is everything formatted? (`spotless:apply` fixes it)                                        |
-| `packaging/package.sh`                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                     |
-| `packaging/smoke-test.sh`               | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)           |
+|                                Command                                 |                                    What it does                                     |
+|------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `mvnd verify`                                                          | The full check – what CI runs; the simplest way to check everything before a commit |
+| `mvnd verify -pl micropolis-engine -am`                                | One module and the modules it needs (always with `-am`)                             |
+| `mvnd test-compile pmd:check spotbugs:check -pl micropolis-engine -am` | PMD and SpotBugs of one module in seconds, without tests                            |
+| `mvnd test -Dtest=ToolsTest`                                           | One test class (`#method` for a single test)                                        |
+| `mvnd spotless:check`                                                  | Is everything formatted? (`spotless:apply` fixes it)                                |
+| `packaging/package.sh`                                                 | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)             |
+| `packaging/smoke-test.sh`                                              | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)   |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
+- **No command is mandatory**, but before a commit everything your change can affect must be built, tested and
+  checked – pick the commands that cover it ([AGENTS.md section 3](AGENTS.md#3-commands), "Choosing the checks").
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
   `verify`, compiler warnings everywhere. Fix new findings; suppressing one is a last resort
   ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.

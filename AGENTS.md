@@ -72,7 +72,8 @@ mvnd -B package                         # format (spotless:apply), compile, test
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
 mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 60 s)
 mvnd -B test -pl micropolis-gui -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
-mvnd -B test-compile pmd:check -pl micropolis-engine -am    # PMD findings of one module in seconds, without tests
+mvnd -B test-compile pmd:check spotbugs:check -pl micropolis-engine -am  # static analysis of one module, no tests (20 s)
+mvnd -B test -pl micropolis-gui -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
@@ -85,8 +86,18 @@ inexplicably.
 
 **Module builds** speed up work in progress: `-pl` names the module, `-am` adds the modules it needs. Never leave out
 `-am`, because Maven then takes the other modules from `~/.m2/repository`, which may be outdated or come from another
-checkout. A module build does not replace the full `verify` before a commit, because the architecture tests that
-cover both modules run in gui.
+checkout. The architecture tests that cover both modules run in gui, so a change to packages, dependencies or
+`module-info.java` of the engine needs the gui module too.
+
+**Choosing the checks** (maintainer decision): no command is mandatory, `verify` included; combine Maven phases,
+goals, `-pl` and `-Dtest` freely, as the task needs, because a full `verify` after every small step wastes minutes.
+What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
+with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
+(architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
+coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
+often (static analysis without tests finds most findings in seconds), not only at the end. `verify` of all modules is
+the simplest way to cover everything and fits large changes, changes to `pom.xml` and the last check before a pull
+request.
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
@@ -144,8 +155,9 @@ locally only for what they cannot show (look and feel, real input).
 
 A change is done only when **all** of the following hold:
 
-1. `mvnd -B verify` passes locally with zero test failures and zero warnings, and was run
-   **before every commit** that changes more than documentation (section 10, step 7).
+1. Everything the change can affect was built, tested and checked locally with zero failures and zero warnings
+   **before every commit** that changes more than documentation (section 3, "Choosing the checks"; section 10,
+   step 7).
 2. The change was developed **test-driven** (5.4): new or changed behavior is covered by tests that were written
    first, were seen failing for the right reason, and now pass.
 3. Engine changes keep the engine free of GUI dependencies.
@@ -631,18 +643,19 @@ milestones.
 3. **Test first** (5.4): write the failing test, run it and see it fail for the right reason, then implement the
    minimum, then refactor.
 4. **Implement** following sections 5–8.
-5. **Verify** with `mvnd -B verify` (section 3); for GUI changes also start the game and exercise the
-   affected feature. Report honestly what was and was not verified.
+5. **Verify** with the Maven commands that cover the change (section 3, "Choosing the checks"); for GUI changes also
+   start the game and exercise the affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
-7. **Run all checks before every commit**: `mvnd -B verify` must pass, merge commits and small fixes
-   included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI turns red. A commit
-   that changes only Markdown files (`*.md`, `docs/`) needs no `verify`, only `mvnd -B spotless:apply` (maintainer
-   decision), because no other check reads them; CI skips the build for such pull requests too. A merge of `main`
-   into a branch needs no `verify` either if the branch itself changes only files the Maven build does not read
-   (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
-   already verified (maintainer decision); once the branch changes code, the combination is new and needs `verify`.
+7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
+   and small fixes included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI
+   turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `mvnd -B spotless:apply`
+   (maintainer decision), because no other check reads them; CI skips the build for such pull requests too. A merge
+   of `main` into a branch needs no checks either if the branch itself changes only files the Maven build does not
+   read (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
+   already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
+   of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
    body explaining why. Releases and the changelog are generated from these (release-please); a
