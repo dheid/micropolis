@@ -1,0 +1,42 @@
+package micropolisj.gui.panel;
+
+import static micropolisj.gui.platform.Snapshot.parts;
+import static micropolisj.gui.platform.Snapshot.pixels;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.formdev.flatlaf.FlatClientProperties;
+import java.util.Random;
+import java.util.function.Predicate;
+import javax.swing.JComponent;
+import javax.swing.JToggleButton;
+import micropolisj.engine.Micropolis;
+import org.junit.jupiter.api.Test;
+
+/** Icon buttons show which of them has the keyboard focus. */
+class FocusIndicatorTest {
+
+  private static int[] painted(JToggleButton button, boolean focused) {
+    Predicate<JComponent> focus = component -> focused;
+    button.putClientProperty(FlatClientProperties.COMPONENT_FOCUS_OWNER, focus);
+    return pixels(button);
+  }
+
+  @Test
+  void aFocusedToolButtonLooksDifferent() {
+    JToggleButton tool =
+        parts(new ToolPalette(selected -> {}), JToggleButton.class).findFirst().orElseThrow();
+
+    assertThat(painted(tool, true)).isNotEqualTo(painted(tool, false));
+  }
+
+  @Test
+  void aFocusedGraphButtonLooksDifferent() {
+    JToggleButton data =
+        parts(new GraphsPane(new Micropolis(new Random(3))), JToggleButton.class)
+            .filter(button -> button.getIcon() != null)
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(painted(data, true)).isNotEqualTo(painted(data, false));
+  }
+}

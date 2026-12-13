@@ -147,10 +147,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     JToggleButton btn = new JToggleButton();
     btn.setIcon(icon1);
     btn.setSelectedIcon(icon2);
-    btn.setBorder(null);
-    btn.setBorderPainted(false);
-    btn.setFocusPainted(false);
-    btn.setContentAreaFilled(false);
+    FocusRing.only(btn);
     btn.setMargin(Spacing.insets(0, 0, 0, 0));
 
     btn.addActionListener(evt -> graphArea.repaint());
