@@ -62,7 +62,7 @@ micropolisj
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
-│   ├── persistence       save format (CityFileCodec, AtomicFile, MapSanitizer)
+│   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── build             version and commit of the game (BuildInfo)
 │   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval, CityProblem
@@ -757,10 +757,11 @@ Rules:
 Micropolis is an offline desktop game, but city files are shared between people and must be
 treated as **untrusted input**.
 
-- File parsing (`Micropolis.load`, `CityFileCodec`, any future format): validate sizes, ranges and counts before
+- File parsing (`CityFile`, `CityFileCodec`, any future format): validate sizes, ranges and counts before
   use; reject or clamp out-of-range tile values, negative/oversized numbers and truncated files
-  with a clear error instead of corrupting state or throwing unchecked exceptions (`MapSanitizer`). Never
-  allocate based on unvalidated lengths. Check return values of `read(...)` (or use `readFully`).
+  with a clear error instead of corrupting state or throwing unchecked exceptions (`MapSanitizer`,
+  `RecordSanitizer`). Never allocate based on unvalidated lengths. Check return values of `read(...)` (or use
+  `readFully`).
 - Never use Java object serialization (`ObjectInputStream`), reflection-based deserialization,
   `ScriptEngine`, or dynamic class loading for game data (checked by `ArchitectureTest`).
 - File system: only read/write files the player chose or the application's own directories

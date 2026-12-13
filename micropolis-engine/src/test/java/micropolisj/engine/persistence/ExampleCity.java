@@ -1,0 +1,36 @@
+package micropolisj.engine.persistence;
+
+import micropolisj.engine.setting.Speed;
+
+/** The values of a city whose every value is in range, for tests of loading and saving. */
+final class ExampleCity {
+
+  static final CityRecord VALUES =
+      new CityRecord(
+          120,
+          40,
+          60,
+          300,
+          -200,
+          100,
+          4800,
+          30,
+          20,
+          140,
+          25,
+          35,
+          1,
+          2,
+          640,
+          12_345,
+          true,
+          false,
+          true,
+          9,
+          Speed.FAST,
+          0.5,
+          0.75,
+          1.0);
+
+  private ExampleCity() {}
+}

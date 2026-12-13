@@ -8,9 +8,11 @@
 
 package micropolisj.engine.persistence;
 
+import lombok.With;
 import micropolisj.engine.setting.Speed;
 
 /** The values of a city file besides the history and the map. */
+@With
 public record CityRecord(
     int resPop,
     int comPop,
