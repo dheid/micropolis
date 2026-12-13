@@ -34,7 +34,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 20_000);
 
-    assertThat(digest(city, dir)).isEqualTo(1_306_651_426L);
+    assertThat(digest(city, dir)).isEqualTo(3_713_201_109L);
   }
 
   @Test
@@ -57,7 +57,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 2_000);
 
-    assertThat(Arrays.deepHashCode(city.getMap())).isEqualTo(919_743_532);
+    assertThat(Arrays.deepHashCode(city.getMap())).isEqualTo(1_017_129_699);
   }
 
   @Test

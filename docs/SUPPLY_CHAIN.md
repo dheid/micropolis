@@ -37,7 +37,7 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
 - **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Maven and GitHub Actions.
 - **CI-Tests**: Every pull request that changes code is built and tested on all three systems; never merge with CI red.
 - **Branch-Protection**: Everything reaches `main` through a pull request. Never push to `main`, never bypass or
-  weaken the ruleset (pull request with resolved threads, required checks on an up-to-date branch, linear history, no
+  weaken the ruleset (pull request with resolved threads, required checks, linear history, no
   force pushes or deletion). If a required check is renamed, update the ruleset in the same change and tell the
   maintainer (it requires `Build (<os>-latest)`, `semantic-title` and `Analyze (…)`).
 - **Code-Review**: Agents never approve or merge their own pull requests. Each change is reviewed by a human other

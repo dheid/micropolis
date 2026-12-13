@@ -36,9 +36,12 @@ record DemandForecast(double residential, double commercial, double industrial) 
         ratio(projectedIndustry, industry));
   }
 
-  /** A house counts an eighth of what a commercial or industrial zone counts per person. */
-  static double normalizedResidents(CensusView census) {
-    return census.get(CensusCounter.RESIDENTIAL_POPULATION) / 8.0;
+  /**
+   * A house counts an eighth of what a commercial or industrial zone counts per person. Whole
+   * numbers as in the original, so fewer than eight residents count as none.
+   */
+  static int normalizedResidents(CensusView census) {
+    return census.get(CensusCounter.RESIDENTIAL_POPULATION) / 8;
   }
 
   private static double residentialRatio(double residents, History history) {

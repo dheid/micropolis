@@ -29,6 +29,23 @@ class DemandTest {
   }
 
   @Test
+  void fewerThanEightResidentsAttractNewOnesLikeAnEmptyCity() {
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 4);
+    demand.update(census, new History(), 7, 0);
+
+    assertThat(demand.getResValve()).isEqualTo(180);
+  }
+
+  @Test
+  void dropsTheFractionOfTheNewValveLikeTheOriginal() {
+    census.add(CensusCounter.COMMERCIAL_POPULATION, 3);
+    demand.restore(0, 1000, 0);
+    demand.update(census, new History(), 7, 0);
+
+    assertThat(demand.getComValve()).isEqualTo(562);
+  }
+
+  @Test
   void valvesStopAtTheirLimit() {
     demand.restore(5000, -5000, 5000);
 
