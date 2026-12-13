@@ -13,6 +13,19 @@ low-end laptop. Targets:
 | Startup to playable window                     | ≤ 2 s                                   |
 | Steady-state allocation in the simulation loop | ~0 bytes per step (no garbage per tile) |
 
+**Measuring the startup:** `tools/GameProbe.java` starts the packaged game and prints the milliseconds from its `main`
+method to the New City dialog, without the start of the JVM. Given a file prefix, it also prints the window sizes and
+saves pictures of the dialog and the main window, for before and after comparisons of UI changes:
+
+```bash
+mvnd -B package
+java -cp target/micropolis-*.jar tools/GameProbe.java target/probe             # needs a display
+xvfb-run -a java -cp target/micropolis-*.jar tools/GameProbe.java target/probe # Linux without one
+```
+
+Compare several runs of both versions on the same machine. `-Dsun.java2d.uiScale=2` shows 200 %. The settings of the
+player stay untouched on Linux only, because Java stores preferences elsewhere on Windows and macOS.
+
 Rules:
 
 - **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
