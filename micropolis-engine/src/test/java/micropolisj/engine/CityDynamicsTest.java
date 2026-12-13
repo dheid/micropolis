@@ -22,10 +22,11 @@ class CityDynamicsTest {
 
   @Test
   void powerPlantIsRegistered() {
-    Micropolis city = TestTown.town(1);
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
     TestTown.tick(city, 200);
 
-    assertThat(city.getPowerPlants()).isNotEmpty();
+    assertThat(parts.getPowerGrid().getPlants()).isNotEmpty();
     assertThat(city.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
   }
 
@@ -52,33 +53,34 @@ class CityDynamicsTest {
     Micropolis city = TestTown.town(2);
     AtomicInteger census = new AtomicInteger();
     AtomicInteger funds = new AtomicInteger();
-    city.addListener(
-        new CityListener() {
-          @Override
-          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-            // nothing to do
-          }
+    city.getCityEvents()
+        .addListener(
+            new CityListener() {
+              @Override
+              public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+                // nothing to do
+              }
 
-          @Override
-          public void citySound(Sound sound, CityLocation loc) {
-            // nothing to do
-          }
+              @Override
+              public void citySound(Sound sound, CityLocation loc) {
+                // nothing to do
+              }
 
-          @Override
-          public void censusChanged() {
-            census.incrementAndGet();
-          }
+              @Override
+              public void censusChanged() {
+                census.incrementAndGet();
+              }
 
-          @Override
-          public void fundsChanged() {
-            funds.incrementAndGet();
-          }
+              @Override
+              public void fundsChanged() {
+                funds.incrementAndGet();
+              }
 
-          @Override
-          public void optionsChanged() {
-            // nothing to do
-          }
-        });
+              @Override
+              public void optionsChanged() {
+                // nothing to do
+              }
+            });
 
     TestTown.tick(city, LONG_RUN);
 
@@ -142,22 +144,24 @@ class CityDynamicsTest {
 
   @Test
   void fireStationCoversSurroundingArea() {
-    Micropolis city = TestTown.town(6);
+    CityParts parts = TestTown.flatParts(6);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
     TestTown.buildOk(city, MicropolisTool.FIRE, 40, 29);
     TestTown.buildOk(city, MicropolisTool.POLICE, 44, 29);
     TestTown.tick(city, 2000);
 
     assertThat(city.getCensus().get(CensusCounter.FIRE_STATION)).isEqualTo(1);
     assertThat(city.getCensus().get(CensusCounter.POLICE_STATION)).isEqualTo(1);
-    assertThat(city.getFireStationCoverage(40, 29)).isGreaterThanOrEqualTo(0);
+    assertThat(parts.getScans().getFireCoverage().getCoverage().valueAt(40, 29))
+        .isGreaterThanOrEqualTo(0);
   }
 
   @Test
   void cityRunsOnAllSpeedsAndLevels() {
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
       Micropolis city = TestTown.town(7);
-      city.setGameLevel(level);
-      city.setSpeed(Speed.FAST);
+      city.getSettings().setGameLevel(level);
+      city.getSettings().setSpeed(Speed.FAST);
       TestTown.tick(city, 2000);
 
       assertThat(city.getOptions().gameLevel()).isEqualTo(level);
@@ -171,8 +175,8 @@ class CityDynamicsTest {
     boolean bulldoze = city.getOptions().autoBulldoze();
     boolean budget = city.getOptions().autoBudget();
 
-    city.toggleAutoBulldoze();
-    city.toggleAutoBudget();
+    city.getSettings().toggleAutoBulldoze();
+    city.getSettings().toggleAutoBudget();
 
     assertThat(city.getOptions().autoBulldoze()).isNotEqualTo(bulldoze);
     assertThat(city.getOptions().autoBudget()).isNotEqualTo(budget);

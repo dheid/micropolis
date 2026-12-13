@@ -37,6 +37,14 @@ final class Sprites {
     return find(kind) != null;
   }
 
+  /** Sends the police helicopter, if there is one, to a place. */
+  void sendCopterTo(int xpos, int ypos) {
+    if (find(SpriteKind.COP) instanceof HelicopterSprite copter) {
+      copter.setDestX(xpos);
+      copter.setDestY(ypos);
+    }
+  }
+
   /** A copy, so that sprites may appear and vanish while it is used. */
   Sprite[] toArray() {
     return active.toArray(NO_SPRITES);

@@ -31,7 +31,7 @@ final class ViewCommands {
     Micropolis city = played.current();
     Range.require(x, 0, city.getWidth() - 1);
     Range.require(y, 0, city.getHeight() - 1);
-    ZoneStatus zone = city.queryZoneStatus(x, y);
+    ZoneStatus zone = city.getZoneStatus(x, y);
     return new TileReport(
         x,
         y,

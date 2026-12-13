@@ -24,27 +24,27 @@ final class GameActions {
 
   void toggleAutoBudget() {
     changes.playerActed();
-    city.get().toggleAutoBudget();
+    city.get().getSettings().toggleAutoBudget();
   }
 
   void toggleAutoBulldoze() {
     changes.playerActed();
-    city.get().toggleAutoBulldoze();
+    city.get().getSettings().toggleAutoBulldoze();
   }
 
   void toggleDisasters() {
     changes.playerActed();
-    city.get().toggleDisasters();
+    city.get().getSettings().toggleDisasters();
   }
 
   void setDifficulty(int level) {
-    city.get().setGameLevel(level);
+    city.get().getSettings().setGameLevel(level);
     settings.rememberDifficulty(level);
   }
 
   void setSpeed(Speed speed) {
     simulation.stop();
-    city.get().setSpeed(speed);
+    city.get().getSettings().setSpeed(speed);
     simulation.start();
   }
 
@@ -56,16 +56,16 @@ final class GameActions {
     changes.playerActed();
     Micropolis engine = city.get();
     switch (disaster) {
-      case FIRE -> engine.makeFire();
-      case FLOOD -> engine.makeFlood();
-      case MONSTER -> engine.makeMonster();
+      case FIRE -> engine.getDisasters().fire();
+      case FLOOD -> engine.getDisasters().flood();
+      case MONSTER -> engine.getDisasters().monster();
       case MELTDOWN -> {
-        if (!engine.makeMeltdown()) {
+        if (!engine.getDisasters().meltdown()) {
           messages.accept(MicropolisMessage.NO_NUCLEAR_PLANTS);
         }
       }
-      case TORNADO -> engine.makeTornado();
-      case EARTHQUAKE -> engine.makeEarthquake();
+      case TORNADO -> engine.getDisasters().tornado();
+      case EARTHQUAKE -> engine.getDisasters().earthquake();
     }
   }
 

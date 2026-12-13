@@ -17,6 +17,7 @@ import static micropolisj.engine.map.TileConstants.isRail;
 import static micropolisj.engine.map.TileConstants.isResidentialClear;
 import static micropolisj.engine.map.TileConstants.isRoadAny;
 
+import java.util.random.RandomGenerator;
 import lombok.RequiredArgsConstructor;
 
 /** The single houses of a residential zone, each on one of the tiles around its center. */
@@ -43,7 +44,8 @@ final class ResidentialLots {
   /** A lot replaces the best one found so far with one chance in this many on a tie. */
   private static final int TIE_ODDS = 8;
 
-  private final Micropolis city;
+  private final CityMap map;
+  private final RandomGenerator random;
 
   /** Builds a house on the best lot, preferably one next to roads or rails. */
   void buildHouse(int xpos, int ypos, int value) {
@@ -64,7 +66,7 @@ final class ResidentialLots {
         bestScore = score;
         bestLot = lot;
       }
-      if (score == bestScore && city.getRandom().nextInt(TIE_ODDS) == 0) {
+      if (score == bestScore && random.nextInt(TIE_ODDS) == 0) {
         bestLot = lot;
       }
     }
@@ -74,13 +76,13 @@ final class ResidentialLots {
 
   /** Turns a full-size zone into eight little houses. */
   void splitIntoHouses(int xpos, int ypos, int value) {
-    boolean powered = city.isTilePowered(xpos, ypos);
-    city.setTile(xpos, ypos, RESCLR);
-    city.setTilePower(xpos, ypos, powered);
+    boolean powered = map.isTilePowered(xpos, ypos);
+    map.setTile(xpos, ypos, RESCLR);
+    map.setTilePower(xpos, ypos, powered);
 
     for (int x = xpos - 1; x <= xpos + 1; x++) {
       for (int y = ypos - 1; y <= ypos + 1; y++) {
-        if (city.testBounds(x, y) && !(x == xpos && y == ypos)) {
+        if (map.testBounds(x, y) && !(x == xpos && y == ypos)) {
           placeHouse(x, y, value);
         }
       }
@@ -93,10 +95,10 @@ final class ResidentialLots {
 
     for (int x = xpos - 1; x <= xpos + 1; x++) {
       for (int y = ypos - 1; y <= ypos + 1; y++) {
-        if (city.testBounds(x, y)) {
-          int tile = city.getTile(x, y);
+        if (map.testBounds(x, y)) {
+          int tile = map.getTile(x, y);
           if (tile >= LHTHR && tile <= HHTHR) {
-            city.setTile(x, y, (char) (ZONE_TILE_OF_LOT[lot] + RESCLR - 4));
+            map.setTile(x, y, (char) (ZONE_TILE_OF_LOT[lot] + RESCLR - 4));
             return;
           }
         }
@@ -110,7 +112,7 @@ final class ResidentialLots {
    *     taken or off the map
    */
   private int scoreLot(int x, int y) {
-    if (!city.testBounds(x, y) || !isFree(city.getTile(x, y))) {
+    if (!map.testBounds(x, y) || !isFree(map.getTile(x, y))) {
       return TAKEN;
     }
 
@@ -118,8 +120,8 @@ final class ResidentialLots {
     for (int i = 0; i < NEIGHBOR_DX.length; i++) {
       int neighborX = x + NEIGHBOR_DX[i];
       int neighborY = y + NEIGHBOR_DY[i];
-      if (city.testBounds(neighborX, neighborY)) {
-        int neighbor = city.getTile(neighborX, neighborY);
+      if (map.testBounds(neighborX, neighborY)) {
+        int neighbor = map.getTile(neighborX, neighborY);
         if (isRoadAny(neighbor) || isRail(neighbor)) {
           score++;
         }
@@ -133,7 +135,7 @@ final class ResidentialLots {
   }
 
   private void placeHouse(int x, int y, int value) {
-    int house = value * HOUSES_PER_VALUE_CLASS + city.getRandom().nextInt(HOUSES_PER_VALUE_CLASS);
-    city.setTile(x, y, (char) (HOUSE + house));
+    int house = value * HOUSES_PER_VALUE_CLASS + random.nextInt(HOUSES_PER_VALUE_CLASS);
+    map.setTile(x, y, (char) (HOUSE + house));
   }
 }

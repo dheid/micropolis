@@ -47,9 +47,9 @@ final class ResidentialZone extends GrowthZone {
 
   private final ResidentialLots lots;
 
-  ResidentialZone(Micropolis city) {
-    super(city);
-    lots = new ResidentialLots(city);
+  ResidentialZone(CityParts parts) {
+    super(parts);
+    lots = new ResidentialLots(parts.getMap(), parts.getRandom());
   }
 
   @Override
@@ -59,7 +59,7 @@ final class ResidentialZone extends GrowthZone {
 
     int population =
         getTile() == RESCLR
-            ? getCity().doFreePop(getXpos(), getYpos())
+            ? getZones().countHouses(getXpos(), getYpos())
             : residentialZonePop(getTile());
     count(CensusCounter.RESIDENTIAL_POPULATION, population);
 
@@ -68,7 +68,7 @@ final class ResidentialZone extends GrowthZone {
       shrink(population, landValueClass());
     } else if (getTile() == RESCLR || isEvaluationDue()) {
       int location = ZoneEvaluation.residential(drive, landValue(), pollution());
-      switch (decide(getCity().getDemand().getResValve(), location, powered, true)) {
+      switch (decide(getDemand().getResValve(), location, powered, true)) {
         case GROW -> growOrBuildService(population);
         case SHRINK -> shrink(population, landValueClass());
         case STAY -> {}
@@ -89,7 +89,7 @@ final class ResidentialZone extends GrowthZone {
    * hospital in the same step, as in the original game.
    */
   private void buildNeededServices() {
-    Census census = getCity().getCounting();
+    Census census = getCensus();
     if (census.getNeedHospital() > 0) {
       zonePlop(HOSPITAL);
       census.setNeedHospital(0);
@@ -111,7 +111,7 @@ final class ResidentialZone extends GrowthZone {
       if (population < MAX_HOUSES) {
         lots.buildHouse(getXpos(), getYpos(), value);
         recordGrowth(ONE_HOUSE);
-      } else if (getCity().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY) {
+      } else if (getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY) {
         plop(0, value);
         recordGrowth(FULL_ZONE);
       }

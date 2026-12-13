@@ -40,7 +40,7 @@ public final class GraphsPane extends JPanel implements CityListener {
     super(new BorderLayout());
 
     this.engine = engine;
-    engine.addListener(this);
+    engine.getCityEvents().addListener(this);
 
     JButton dismissBtn = new JButton(STRINGS.getString("dismiss_graph"));
     dismissBtn.addActionListener(evt -> onDismissClicked());
@@ -99,11 +99,11 @@ public final class GraphsPane extends JPanel implements CityListener {
 
   public void setEngine(Micropolis newEngine) {
     if (engine != null) { // old engine
-      engine.removeListener(this);
+      engine.getCityEvents().removeListener(this);
     }
     engine = newEngine;
     if (engine != null) { // new engine
-      engine.addListener(this);
+      engine.getCityEvents().addListener(this);
       graphArea.repaint();
     }
   }

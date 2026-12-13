@@ -15,10 +15,10 @@ class ResidentialZoneTest {
   private static final int Y = 32;
   private static final int MANY_SCANS = 5_000;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   private static void scanRepeatedly(ResidentialZone zone, int times) {
@@ -27,86 +27,86 @@ class ResidentialZoneTest {
     }
   }
 
-  private static int houses(Micropolis city) {
-    return city.doFreePop(ZoneTown.X, ZoneTown.Y);
+  private static int houses(CityParts parts) {
+    return parts.getZones().countHouses(ZoneTown.X, ZoneTown.Y);
   }
 
   @Test
   void residentialZoneIsCounted() {
-    Micropolis city = cityWith(27, RZB);
+    CityParts parts = cityWith(27, RZB);
 
-    new ResidentialZone(city).processTile(X, Y);
+    new ResidentialZone(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.RESIDENTIAL_ZONE)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.RESIDENTIAL_ZONE)).isEqualTo(1);
   }
 
   @Test
   void residentialZoneShrinksWithoutPowerAndRoads() {
-    Micropolis city = cityWith(28, RZB);
+    CityParts parts = cityWith(28, RZB);
 
-    scanRepeatedly(new ResidentialZone(city), MANY_SCANS);
+    scanRepeatedly(new ResidentialZone(parts), MANY_SCANS);
 
-    assertThat(city.getTile(X, Y)).isNotEqualTo(RZB);
+    assertThat(parts.getMap().getTile(X, Y)).isNotEqualTo(RZB);
   }
 
   @Test
   void emptyResidentialZoneWithPowerBuildsHouses() {
-    Micropolis city = ZoneTown.with(29, RESCLR);
+    CityParts parts = ZoneTown.with(29, RESCLR);
 
-    ResidentialZone zone = new ResidentialZone(city);
-    for (int i = 0; i < MANY_SCANS && houses(city) == 0; i++) {
+    ResidentialZone zone = new ResidentialZone(parts);
+    for (int i = 0; i < MANY_SCANS && houses(parts) == 0; i++) {
       zone.processTile(ZoneTown.X, ZoneTown.Y);
     }
 
-    assertThat(houses(city)).isPositive();
+    assertThat(houses(parts)).isPositive();
   }
 
   @Test
   void fullResidentialZoneShrinksToEightHouses() {
-    Micropolis city = cityWith(32, RZB);
+    CityParts parts = cityWith(32, RZB);
 
-    ResidentialZone zone = new ResidentialZone(city);
-    for (int i = 0; i < MANY_SCANS && city.getTile(X, Y) == RZB; i++) {
+    ResidentialZone zone = new ResidentialZone(parts);
+    for (int i = 0; i < MANY_SCANS && parts.getMap().getTile(X, Y) == RZB; i++) {
       zone.processTile(X, Y);
     }
 
-    assertThat(city.doFreePop(X, Y)).isEqualTo(8);
+    assertThat(parts.getZones().countHouses(X, Y)).isEqualTo(8);
   }
 
   @Test
   void denseResidentialZoneShrinksToALowerDensity() {
     char dense = RZB + 2 * 9;
-    Micropolis city = cityWith(33, dense);
+    CityParts parts = cityWith(33, dense);
 
-    ResidentialZone zone = new ResidentialZone(city);
-    for (int i = 0; i < MANY_SCANS && city.getTile(X, Y) == dense; i++) {
+    ResidentialZone zone = new ResidentialZone(parts);
+    for (int i = 0; i < MANY_SCANS && parts.getMap().getTile(X, Y) == dense; i++) {
       zone.processTile(X, Y);
     }
 
-    assertThat(city.getTile(X, Y)).isEqualTo((char) (RZB + 9));
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo((char) (RZB + 9));
   }
 
   @Test
   void lastLittleHouseOfAShrinkingZoneIsRemoved() {
-    Micropolis city = cityWith(34, RESCLR);
-    city.setTile(X - 1, Y - 1, HOUSE);
+    CityParts parts = cityWith(34, RESCLR);
+    parts.getMap().setTile(X - 1, Y - 1, HOUSE);
 
-    scanRepeatedly(new ResidentialZone(city), MANY_SCANS);
+    scanRepeatedly(new ResidentialZone(parts), MANY_SCANS);
 
-    assertThat(city.doFreePop(X, Y)).isZero();
+    assertThat(parts.getZones().countHouses(X, Y)).isZero();
   }
 
   @Test
   void neededHospitalAndChurchArePlacedInTheSameStep() {
-    Micropolis city = ZoneTown.with(35, RESCLR);
-    city.getCounting().add(CensusCounter.RESIDENTIAL_POPULATION, 512);
-    city.getCounting().assessNeeds();
+    CityParts parts = ZoneTown.with(35, RESCLR);
+    parts.getCensus().add(CensusCounter.RESIDENTIAL_POPULATION, 512);
+    parts.getCensus().assessNeeds();
 
-    ResidentialZone zone = new ResidentialZone(city);
-    for (int i = 0; i < MANY_SCANS && city.getCounting().getNeedHospital() > 0; i++) {
+    ResidentialZone zone = new ResidentialZone(parts);
+    for (int i = 0; i < MANY_SCANS && parts.getCensus().getNeedHospital() > 0; i++) {
       zone.processTile(ZoneTown.X, ZoneTown.Y);
     }
 
-    assertThat(city.getTile(ZoneTown.X, ZoneTown.Y)).isEqualTo(CHURCH);
+    assertThat(parts.getMap().getTile(ZoneTown.X, ZoneTown.Y)).isEqualTo(CHURCH);
   }
 }

@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 
 class SpritesTest {
 
-  private final Micropolis city = TestTown.flatCity(1);
+  private final CityParts parts = TestTown.flatParts(1);
   private final Sprites sprites = new Sprites();
 
   @Test
   void findsASpriteByItsKind() {
-    MonsterSprite monster = new MonsterSprite(city, 10, 10);
+    MonsterSprite monster = new MonsterSprite(parts, 10, 10);
 
     sprites.add(monster);
 
@@ -23,14 +23,14 @@ class SpritesTest {
 
   @Test
   void findsNothingOfAKindThatIsNotThere() {
-    sprites.add(new MonsterSprite(city, 10, 10));
+    sprites.add(new MonsterSprite(parts, 10, 10));
 
     assertThat(sprites.has(SpriteKind.TOR)).isFalse();
   }
 
   @Test
   void cannotBeChangedThroughItsView() {
-    sprites.add(new MonsterSprite(city, 10, 10));
+    sprites.add(new MonsterSprite(parts, 10, 10));
     Iterator<Sprite> view = sprites.view().iterator();
     view.next();
 
@@ -39,7 +39,7 @@ class SpritesTest {
 
   @Test
   void removesASpriteThatIsFinished() {
-    sprites.add(new ExplosionSprite(city, 5, 5));
+    sprites.add(new ExplosionSprite(parts, 5, 5));
 
     moveOften();
 
@@ -52,7 +52,7 @@ class SpritesTest {
   }
 
   private ReleaseProbe finishedExplosion() {
-    sprites.add(new ExplosionSprite(city, 5, 5));
+    sprites.add(new ExplosionSprite(parts, 5, 5));
     Sprite explosion = sprites.toArray()[0];
     moveOften();
     return new ReleaseProbe(explosion);

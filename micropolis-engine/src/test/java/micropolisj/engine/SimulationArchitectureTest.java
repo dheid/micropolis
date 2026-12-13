@@ -149,6 +149,25 @@ class SimulationArchitectureTest {
           .haveSimpleNameEndingWith("Sprite")
           .because("trains, planes, monsters and disasters share one recognizable kind of name");
 
+  /**
+   * Tile behaviors, sprites and disasters get only the parts of the city they need, so that they
+   * can move into packages of their own without widening the API of the city.
+   */
+  private static final ArchRule BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS =
+      noClasses()
+          .that()
+          .areAssignableTo(TileBehavior.class)
+          .or()
+          .areAssignableTo(Sprite.class)
+          .or()
+          .belongToAnyOf(Disasters.class, RandomDisasters.class, RoamingDisasters.class)
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(Micropolis.class)
+          .because(
+              "the whole city as collaborator hides what a part of the simulation needs and keeps"
+                  + " it in the package of the city");
+
   private static DescribedPredicate<JavaMethodCall> changesTheCity() {
     return describe(
         "change the city directly",
@@ -203,6 +222,13 @@ class SimulationArchitectureTest {
   void spritesAreNamedAsSuch() {
     assertThat(violationsOf(SPRITES_ARE_NAMED_AS_SUCH))
         .as(SPRITES_ARE_NAMED_AS_SUCH.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void behaviorsSpritesAndDisastersUseNarrowParts() {
+    assertThat(violationsOf(BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS))
+        .as(BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS.getDescription())
         .isEmpty();
   }
 }

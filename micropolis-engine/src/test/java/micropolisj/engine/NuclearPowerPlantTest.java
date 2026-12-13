@@ -11,27 +11,27 @@ class NuclearPowerPlantTest {
   private static final int X = 32;
   private static final int Y = 32;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   @Test
   void nuclearPlantIsCounted() {
-    Micropolis city = cityWith(4, NUCLEAR);
+    CityParts parts = cityWith(4, NUCLEAR);
 
-    new NuclearPowerPlant(city).processTile(X, Y);
+    new NuclearPowerPlant(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.NUCLEAR_PLANT)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.NUCLEAR_PLANT)).isEqualTo(1);
   }
 
   @Test
   void nuclearPlantIsRegisteredAsPowerSource() {
-    Micropolis city = cityWith(5, NUCLEAR);
+    CityParts parts = cityWith(5, NUCLEAR);
 
-    new NuclearPowerPlant(city).processTile(X, Y);
+    new NuclearPowerPlant(parts).processTile(X, Y);
 
-    assertThat(city.getPowerPlants()).hasSize(1);
+    assertThat(parts.getPowerGrid().getPlants()).hasSize(1);
   }
 }

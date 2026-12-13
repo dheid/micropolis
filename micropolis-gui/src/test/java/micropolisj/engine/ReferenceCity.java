@@ -1,12 +1,14 @@
 package micropolisj.engine;
 
 import java.util.Random;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
 
 /**
  * A small hand-built city in the top left corner of the map, showing what the game draws. Lives in
- * the engine package to place sprites and traffic through the engine's own methods.
+ * the engine package to place sprites and traffic through the engine's own parts.
  */
 public final class ReferenceCity {
   /** Size of the built-up area in tiles. */
@@ -14,11 +16,18 @@ public final class ReferenceCity {
 
   public static final int HEIGHT = 16;
 
+  private final CityParts parts = new CityParts(new Random(1));
+
+  @Getter(AccessLevel.PUBLIC)
+  private final Micropolis city = new Micropolis(parts);
+
   private ReferenceCity() {}
 
   /** Land, water, roads, rails, power lines and zones; one zone is unpowered. */
-  public static Micropolis build() {
-    Micropolis city = flatCity();
+  public static ReferenceCity build() {
+    ReferenceCity reference = new ReferenceCity();
+    Micropolis city = reference.city;
+    flatten(city);
     for (int x = 0; x < WIDTH; x++) {
       city.setTile(x, 0, TileConstants.RIVER);
       city.setTile(x, 1, TileConstants.REDGE);
@@ -43,7 +52,7 @@ public final class ReferenceCity {
     city.setTile(23, 11, TileConstants.FLOOD);
     city.setTile(21, 13, TileConstants.FOUNTAIN);
     city.setTile(22, 13, TileConstants.RADTILE);
-    return city;
+    return reference;
   }
 
   /** Puts a powered 3x3 zone whose center tile is given. */
@@ -57,26 +66,26 @@ public final class ReferenceCity {
   }
 
   /** Adds visible trains, ships, planes, monsters, tornadoes and explosions. */
-  public static void addSprites(Micropolis city) {
+  public void addSprites() {
     Sprite[] sprites = {
-      new TrainSprite(city, 2, 8),
-      new ShipSprite(city, 5, 1, 1),
-      new AirplaneSprite(city, 9, 3),
-      new HelicopterSprite(city, 13, 3),
-      new MonsterSprite(city, 4, 11),
-      new TornadoSprite(city, 10, 12),
-      new ExplosionSprite(city, 15 * 16, 11 * 16)
+      new TrainSprite(parts, 2, 8),
+      new ShipSprite(parts, 5, 1, 1),
+      new AirplaneSprite(parts, 9, 3),
+      new HelicopterSprite(parts, 13, 3),
+      new MonsterSprite(parts, 4, 11),
+      new TornadoSprite(parts, 10, 12),
+      new ExplosionSprite(parts, 15 * 16, 11 * 16)
     };
     for (Sprite sprite : sprites) {
       if (sprite.getFrame() == 0) {
         sprite.setFrame(1);
       }
-      city.addSprite(sprite);
+      parts.getSprites().add(sprite);
     }
   }
 
   /** Puts a different value into every overlay, rising from left to right. */
-  public static void addOverlayData(Micropolis city) {
+  public void addOverlayData() {
     fill(city.getOverlays().pollution(), 20, 0);
     fill(city.getOverlays().crime(), 20, 0);
     fill(city.getOverlays().populationDensity(), 20, 0);
@@ -85,13 +94,19 @@ public final class ReferenceCity {
     fill(city.getOverlays().policeCoverage(), 100, 30);
     for (int x = 0; x < WIDTH; x += 2) {
       for (int visit = 0; visit <= x / 6; visit++) {
-        city.addTraffic(x, 7);
+        addTraffic(x, 7);
       }
     }
   }
 
+  private void addTraffic(int x, int y) {
+    if (parts.getScans().getTraffic().addTrip(x, y, parts.getRandom())) {
+      parts.getSprites().sendCopterTo(x, y);
+    }
+  }
+
   /** Runs one simulation cycle, which is the only way to get land values. */
-  public static void simulate(Micropolis city) {
+  public void simulate() {
     city.calculateCenterMass();
     for (int i = 0; i < 32; i++) {
       city.animate();
@@ -112,15 +127,13 @@ public final class ReferenceCity {
     city.setTilePower(x, y, powered);
   }
 
-  /** An empty, flat city (all dirt) with plenty of money and a seeded random generator. */
-  private static Micropolis flatCity() {
-    Micropolis city = new Micropolis(new Random(1));
+  /** Makes the city empty and flat (all dirt) with plenty of money. */
+  private static void flatten(Micropolis city) {
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
         city.setTile(x, y, TileConstants.DIRT);
       }
     }
     city.setFunds(1_000_000);
-    return city;
   }
 }

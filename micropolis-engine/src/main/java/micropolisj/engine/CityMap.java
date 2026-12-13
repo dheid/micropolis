@@ -1,0 +1,94 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import static micropolisj.engine.map.TileConstants.ALLBITS;
+import static micropolisj.engine.map.TileConstants.LOMASK;
+import static micropolisj.engine.map.TileConstants.PWRBIT;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import micropolisj.engine.map.TileSpec;
+import micropolisj.engine.map.Tiles;
+
+/** The tiles of a city; tells the listeners of the map about every changed tile. */
+final class CityMap {
+
+  /** The size of every map; the save format depends on it. */
+  static final int DEFAULT_WIDTH = 120;
+
+  static final int DEFAULT_HEIGHT = 100;
+
+  /** The tiles row by row, each with its flags in the upper bits. */
+  @Getter(AccessLevel.PACKAGE)
+  private final char[][] tiles;
+
+  private final MapEvents events;
+
+  CityMap(int width, int height, MapEvents events) {
+    tiles = new char[height][width];
+    this.events = events;
+  }
+
+  int getWidth() {
+    return tiles[0].length;
+  }
+
+  int getHeight() {
+    return tiles.length;
+  }
+
+  char getTile(int xpos, int ypos) {
+    return (char) (tiles[ypos][xpos] & LOMASK);
+  }
+
+  boolean isTilePowered(int xpos, int ypos) {
+    return (tiles[ypos][xpos] & PWRBIT) == PWRBIT;
+  }
+
+  boolean testBounds(int xpos, int ypos) {
+    return xpos >= 0 && xpos < getWidth() && ypos >= 0 && ypos < getHeight();
+  }
+
+  /** Note: this method clears the PWRBIT of the given location. */
+  void setTile(int xpos, int ypos, char newTile) {
+    // check to make sure we aren't setting an upper bit using this method
+    assert (newTile & LOMASK) == newTile;
+    replaceTile(xpos, ypos, newTile);
+  }
+
+  /** Changes the kind of a tile but keeps its flags, such as whether it is powered. */
+  void replaceTileKeepingFlags(int xpos, int ypos, int tileNumber) {
+    replaceTile(xpos, ypos, (char) (tileNumber | (tiles[ypos][xpos] & ALLBITS)));
+  }
+
+  void setTilePower(int xpos, int ypos, boolean power) {
+    tiles[ypos][xpos] = (char) ((tiles[ypos][xpos] & ~PWRBIT) | (power ? PWRBIT : 0));
+  }
+
+  /** Shows the next image of every animated tile. */
+  void animate() {
+    for (int y = 0; y < tiles.length; y++) {
+      for (int x = 0; x < tiles[y].length; x++) {
+        TileSpec spec = Tiles.get(tiles[y][x] & LOMASK);
+        TileSpec next = spec != null ? spec.getAnimNext() : null;
+        if (next != null) {
+          replaceTileKeepingFlags(x, y, next.getTileNumber());
+        }
+      }
+    }
+  }
+
+  private void replaceTile(int xpos, int ypos, char newTile) {
+    if (tiles[ypos][xpos] != newTile) {
+      tiles[ypos][xpos] = newTile;
+      events.tileChanged(xpos, ypos);
+    }
+  }
+}

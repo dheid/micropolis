@@ -32,8 +32,8 @@ public final class TrainSprite extends Sprite {
 
   private static final int DIR_NONE = 4; // not moving
 
-  public TrainSprite(Micropolis engine, int xpos, int ypos) {
-    super(engine, SpriteKind.TRA);
+  TrainSprite(CityParts parts, int xpos, int ypos) {
+    super(parts, SpriteKind.TRA);
     setX(xpos * 16 + TRA_GROOVE_X);
     setY(ypos * 16 + TRA_GROOVE_Y);
     setOffx(-16);
@@ -48,11 +48,11 @@ public final class TrainSprite extends Sprite {
     }
     setX(getX() + D_X[getDir()]);
     setY(getY() + D_Y[getDir()]);
-    if (getCity().getAcycle() % 4 == 0) {
+    if (getClock().getAcycle() % 4 == 0) {
       // should be at the center of a cell, if not, correct it
       setX(getX() / 16 * 16 + TRA_GROOVE_X);
       setY(getY() / 16 * 16 + TRA_GROOVE_Y);
-      int d1 = getCity().getRandom().nextInt(4);
+      int d1 = getRandom().nextInt(4);
       for (int z = d1; z < d1 + 4; z++) {
         int d2 = z % 4;
         if (getDir() != DIR_NONE) { // impossible?

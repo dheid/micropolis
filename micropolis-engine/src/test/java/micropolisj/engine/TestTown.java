@@ -14,14 +14,20 @@ public final class TestTown {
 
   /** An empty, flat city (all dirt) with plenty of money and a seeded random generator. */
   public static Micropolis flatCity(long seed) {
-    Micropolis city = new Micropolis(new Random(seed));
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.DIRT);
+    return new Micropolis(flatParts(seed));
+  }
+
+  /** The parts of a city as {@link #flatCity} makes it. */
+  static CityParts flatParts(long seed) {
+    CityParts parts = new CityParts(new Random(seed));
+    CityMap map = parts.getMap();
+    for (int y = 0; y < map.getHeight(); y++) {
+      for (int x = 0; x < map.getWidth(); x++) {
+        map.setTile(x, y, TileConstants.DIRT);
       }
     }
-    city.setFunds(1_000_000);
-    return city;
+    parts.getFinances().getBudget().setTotalFunds(1_000_000);
+    return parts;
   }
 
   public static ToolResult build(Micropolis city, MicropolisTool tool, int x, int y) {
@@ -34,7 +40,18 @@ public final class TestTown {
 
   /** A powered town: coal plant, wire, road and nine zones (R, C, I alternating). */
   public static Micropolis town(long seed) {
-    Micropolis city = flatCity(seed);
+    return buildTown(flatCity(seed));
+  }
+
+  /** The parts of the town of {@link #town}, for tests that need the parts themselves. */
+  static CityParts townParts(long seed) {
+    CityParts parts = flatParts(seed);
+    buildTown(new Micropolis(parts));
+    return parts;
+  }
+
+  /** Builds the town of {@link #town} on a flat city. */
+  static Micropolis buildTown(Micropolis city) {
     buildOk(city, MicropolisTool.POWERPLANT, 20, 24);
     for (int x = 23; x < 60; x++) {
       buildOk(city, MicropolisTool.WIRE, x, 25);
@@ -58,10 +75,14 @@ public final class TestTown {
   }
 
   public static int countTiles(Micropolis city, int fromTile, int toTile) {
+    return countTiles(city.getMap(), fromTile, toTile);
+  }
+
+  static int countTiles(char[][] tiles, int fromTile, int toTile) {
     int n = 0;
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        int t = city.getTile(x, y) & TileConstants.LOMASK;
+    for (char[] row : tiles) {
+      for (char tile : row) {
+        int t = tile & TileConstants.LOMASK;
         if (t >= fromTile && t <= toTile) {
           n++;
         }

@@ -13,10 +13,10 @@ class IndustrialZoneTest {
   private static final int Y = 32;
   private static final int MANY_SCANS = 5_000;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   private static void scanRepeatedly(IndustrialZone zone, int times) {
@@ -27,31 +27,33 @@ class IndustrialZoneTest {
 
   @Test
   void industrialZoneIsCounted() {
-    Micropolis city = cityWith(25, IZB);
+    CityParts parts = cityWith(25, IZB);
 
-    new IndustrialZone(city).processTile(X, Y);
+    new IndustrialZone(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.INDUSTRIAL_ZONE)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.INDUSTRIAL_ZONE)).isEqualTo(1);
   }
 
   @Test
   void industrialZoneDecaysWithoutPowerAndRoads() {
-    Micropolis city = cityWith(26, IZB);
+    CityParts parts = cityWith(26, IZB);
 
-    scanRepeatedly(new IndustrialZone(city), MANY_SCANS);
+    scanRepeatedly(new IndustrialZone(parts), MANY_SCANS);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(INDCLR);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(INDCLR);
   }
 
   @Test
   void poweredIndustrialZoneWithTrafficGrows() {
-    Micropolis city = ZoneTown.with(31, INDCLR);
+    CityParts parts = ZoneTown.with(31, INDCLR);
 
-    IndustrialZone zone = new IndustrialZone(city);
-    for (int i = 0; i < MANY_SCANS && city.getTile(ZoneTown.X, ZoneTown.Y) == INDCLR; i++) {
+    IndustrialZone zone = new IndustrialZone(parts);
+    for (int i = 0;
+        i < MANY_SCANS && parts.getMap().getTile(ZoneTown.X, ZoneTown.Y) == INDCLR;
+        i++) {
       zone.processTile(ZoneTown.X, ZoneTown.Y);
     }
 
-    assertThat(city.getTile(ZoneTown.X, ZoneTown.Y)).isGreaterThan(INDCLR);
+    assertThat(parts.getMap().getTile(ZoneTown.X, ZoneTown.Y)).isGreaterThan(INDCLR);
   }
 }

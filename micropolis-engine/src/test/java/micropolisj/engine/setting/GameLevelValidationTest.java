@@ -14,7 +14,7 @@ class GameLevelValidationTest {
   void rejectsUnknownGameLevel() {
     Micropolis city = new Micropolis(new Random(1));
 
-    assertThatThrownBy(() -> city.setGameLevel(GameLevel.MAX_LEVEL + 1))
+    assertThatThrownBy(() -> city.getSettings().setGameLevel(GameLevel.MAX_LEVEL + 1))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

@@ -16,7 +16,7 @@ class DemandTest {
     census.add(CensusCounter.COMMERCIAL_POPULATION, 3);
     census.add(CensusCounter.INDUSTRIAL_POPULATION, 4);
 
-    assertThat(Demand.totalPopulation(census)).isEqualTo(17);
+    assertThat(Demand.countPopulation(census)).isEqualTo(17);
   }
 
   @Test

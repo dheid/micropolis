@@ -43,15 +43,16 @@ class RenderingTest {
 
   @Test
   void drawsTiles() {
-    BufferedImage image = renderCity(drawingArea(ReferenceCity.build()));
+    BufferedImage image = renderCity(drawingArea(ReferenceCity.build().getCity()));
 
     assertThat(new GoldenImage("tiles").mismatch(image)).isEmpty();
   }
 
   @Test
   void drawsSpritesOnTopOfTiles() {
-    Micropolis city = ReferenceCity.build();
-    ReferenceCity.addSprites(city);
+    ReferenceCity reference = ReferenceCity.build();
+    reference.addSprites();
+    Micropolis city = reference.getCity();
 
     BufferedImage image = renderCity(drawingArea(city));
 
@@ -60,8 +61,9 @@ class RenderingTest {
 
   @Test
   void drawsZoomedPixelArt() {
-    Micropolis city = ReferenceCity.build();
-    ReferenceCity.addSprites(city);
+    ReferenceCity reference = ReferenceCity.build();
+    reference.addSprites();
+    Micropolis city = reference.getCity();
     MicropolisDrawingArea area = drawingArea(city);
     area.setInterpolationMode(InterpolationMode.NEAREST_NEIGHBOR);
     area.selectTileSize(8);
@@ -73,7 +75,7 @@ class RenderingTest {
 
   @Test
   void drawsTheToolCursor() {
-    MicropolisDrawingArea area = drawingArea(ReferenceCity.build());
+    MicropolisDrawingArea area = drawingArea(ReferenceCity.build().getCity());
     area.setToolCursor(new CityRect(5, 10, 3, 3), MicropolisTool.RESIDENTIAL);
 
     BufferedImage image = renderCity(area);
@@ -84,13 +86,13 @@ class RenderingTest {
   @ParameterizedTest
   @EnumSource(MapState.class)
   void drawsMiniMapOverlay(MapState state) {
-    Micropolis city = ReferenceCity.build();
+    ReferenceCity reference = ReferenceCity.build();
     if (state == MapState.LANDVALUE_OVERLAY) {
-      ReferenceCity.simulate(city);
+      reference.simulate();
     }
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = new OverlayMapView(reference.getCity());
     // after creating the view, which recalculates the population density
-    ReferenceCity.addOverlayData(city);
+    reference.addOverlayData();
     view.setMapState(state);
 
     BufferedImage image = render(view, ReferenceCity.WIDTH * 3, ReferenceCity.HEIGHT * 3);

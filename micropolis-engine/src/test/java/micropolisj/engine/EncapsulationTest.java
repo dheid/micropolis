@@ -31,9 +31,9 @@ class EncapsulationTest {
 
   @Test
   void spritesCannotBeRemovedFromOutside() {
-    Micropolis city = new Micropolis(new Random(1));
-    city.addSprite(new MonsterSprite(city, 10, 10));
-    Iterator<Sprite> sprites = city.getSprites().iterator();
+    CityParts parts = new CityParts(new Random(1));
+    parts.getSprites().add(new MonsterSprite(parts, 10, 10));
+    Iterator<Sprite> sprites = parts.getSprites().view().iterator();
     sprites.next();
 
     assertThatThrownBy(sprites::remove).isInstanceOf(UnsupportedOperationException.class);

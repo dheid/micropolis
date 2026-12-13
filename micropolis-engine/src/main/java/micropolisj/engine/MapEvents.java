@@ -4,26 +4,26 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /** Tells the listeners of the map what moves and changes on it. */
-final class MapEvents {
+public final class MapEvents {
 
   private final Collection<MapListener> listeners = new ArrayList<>();
   private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
 
   private boolean overlaysDirty;
 
-  void add(MapListener listener) {
+  public void addListener(MapListener listener) {
     listeners.add(listener);
   }
 
-  void remove(MapListener listener) {
+  public void removeListener(MapListener listener) {
     listeners.remove(listener);
   }
 
-  void add(EarthquakeListener listener) {
+  public void addEarthquakeListener(EarthquakeListener listener) {
     earthquakeListeners.add(listener);
   }
 
-  void remove(EarthquakeListener listener) {
+  public void removeEarthquakeListener(EarthquakeListener listener) {
     earthquakeListeners.remove(listener);
   }
 
@@ -61,7 +61,8 @@ final class MapEvents {
     }
   }
 
-  void wholeMapChanged() {
+  /** Tells the listeners that every tile of the map may have changed. */
+  public void wholeMapChanged() {
     for (MapListener l : listeners) {
       l.wholeMapChanged();
     }

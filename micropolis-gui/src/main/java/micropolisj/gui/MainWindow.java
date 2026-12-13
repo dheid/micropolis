@@ -175,8 +175,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     addComponentListener(boundsTracker());
 
     // start things up
-    engine.addListener(this);
-    engine.addEarthquakeListener(this);
+    engine.getCityEvents().addListener(this);
+    engine.getMapEvents().addEarthquakeListener(this);
     status.showFunds(engine);
     reloadOptions();
     simulation.start();
@@ -406,11 +406,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void play(Micropolis city) {
         simulation.whilePaused(() -> {
-          engine.removeListener(MainWindow.this);
-          engine.removeEarthquakeListener(MainWindow.this);
+          engine.getCityEvents().removeListener(MainWindow.this);
+          engine.getMapEvents().removeEarthquakeListener(MainWindow.this);
           engine = city;
-          engine.addListener(MainWindow.this);
-          engine.addEarthquakeListener(MainWindow.this);
+          engine.getCityEvents().addListener(MainWindow.this);
+          engine.getMapEvents().addEarthquakeListener(MainWindow.this);
           simulation.cancelEarthquake();
 
           views.show(engine);
@@ -458,7 +458,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void queried(int x, int y) {
-        notificationPane.showZoneStatus(engine, x, y, engine.queryZoneStatus(x, y));
+        notificationPane.showZoneStatus(engine, x, y, engine.getZoneStatus(x, y));
       }
 
       @Override

@@ -18,20 +18,21 @@ class TerrainDecayAndBridgeTest {
 
   private static final int TRIES = 50_000;
 
-  private static void process(Micropolis city, TerrainKind kind, int x, int y, int times) {
-    TerrainBehavior behavior = new TerrainBehavior(city, kind);
+  private static void process(CityParts parts, TerrainKind kind, int x, int y, int times) {
+    TerrainBehavior behavior = new TerrainBehavior(parts, kind);
     for (int i = 0; i < times; i++) {
       behavior.processTile(x, y);
     }
   }
 
   /** A town whose road budget is cut to zero and then collected, so roads are unfunded. */
-  private static Micropolis townWithUnfundedRoads(long seed) {
-    Micropolis city = TestTown.town(seed);
+  private static CityParts townWithUnfundedRoads(long seed) {
+    CityParts parts = TestTown.flatParts(seed);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
     city.getBudget().setRoadPercent(0.0);
     TestTown.tick(city, 3000);
     assertThat(city.getBudget().getRoadEffect()).isLessThan(30);
-    return city;
+    return parts;
   }
 
   private static boolean isRubble(int tile) {
@@ -40,66 +41,70 @@ class TerrainDecayAndBridgeTest {
 
   @Test
   void unfundedRoadsCrumbleToRubble() {
-    Micropolis city = townWithUnfundedRoads(1);
-    city.setTile(70, 70, ROADS);
+    CityParts parts = townWithUnfundedRoads(1);
+    parts.getMap().setTile(70, 70, ROADS);
 
-    process(city, TerrainKind.ROAD, 70, 70, TRIES);
+    process(parts, TerrainKind.ROAD, 70, 70, TRIES);
 
-    assertThat(isRubble(city.getTile(70, 70))).isTrue();
+    assertThat(isRubble(parts.getMap().getTile(70, 70))).isTrue();
   }
 
   @Test
   void unfundedRailsCrumbleToRubble() {
-    Micropolis city = townWithUnfundedRoads(3);
-    city.setTile(70, 70, (char) (TileConstants.RAILBASE + 2));
+    CityParts parts = townWithUnfundedRoads(3);
+    parts.getMap().setTile(70, 70, (char) (TileConstants.RAILBASE + 2));
 
-    process(city, TerrainKind.RAIL, 70, 70, TRIES);
+    process(parts, TerrainKind.RAIL, 70, 70, TRIES);
 
-    assertThat(isRubble(city.getTile(70, 70)) || city.getTile(70, 70) == RIVER).isTrue();
+    assertThat(isRubble(parts.getMap().getTile(70, 70)) || parts.getMap().getTile(70, 70) == RIVER)
+        .isTrue();
   }
 
   @Test
   void floodSpreadsToNeighbouringTilesWhileTheFloodLasts() {
-    Micropolis city = TestTown.flatCity(4);
+    CityParts parts = TestTown.flatParts(4);
+    Micropolis city = new Micropolis(parts);
     city.setTile(60, 50, (char) 5); // first river edge tile, from which makeFlood starts
-    for (int i = 0; i < 20_000 && city.getFloodCnt() == 0; i++) {
-      city.makeFlood();
+    for (int i = 0; i < 20_000 && parts.getDisasters().getFloodCnt() == 0; i++) {
+      city.getDisasters().flood();
     }
-    assertThat(city.getFloodCnt()).isPositive();
+    assertThat(parts.getDisasters().getFloodCnt()).isPositive();
     city.setTile(50, 50, FLOOD);
     city.setTile(51, 50, DIRT);
 
-    process(city, TerrainKind.FLOOD, 50, 50, 2000);
+    process(parts, TerrainKind.FLOOD, 50, 50, 2000);
 
     assertThat(TestTown.countTiles(city, FLOOD, FLOOD + 2)).isGreaterThan(1);
   }
 
   @Test
   void closedBridgeOpensForANearbyShip() {
-    Micropolis city = TestTown.flatCity(5);
+    CityParts parts = TestTown.flatParts(5);
+    Micropolis city = new Micropolis(parts);
     for (int x = 5; x < 100; x++) {
       city.setTile(x, 0, CHANNEL);
     }
-    for (int i = 0; i < 100 && !city.hasSprite(SpriteKind.SHI); i++) {
-      city.generateShip();
+    for (int i = 0; i < 100 && !parts.getSprites().has(SpriteKind.SHI); i++) {
+      parts.getSpawner().generateShip();
     }
-    assertThat(city.hasSprite(SpriteKind.SHI)).isTrue();
-    int x = checkNotNull(city.getSprite(SpriteKind.SHI)).getX() / 16;
+    assertThat(parts.getSprites().has(SpriteKind.SHI)).isTrue();
+    int x = checkNotNull(parts.getSprites().find(SpriteKind.SHI)).getX() / 16;
     city.setTile(x, 4, CHANNEL);
     city.setTile(x, 5, HBRIDGE);
 
-    process(city, TerrainKind.ROAD, x, 5, 2000);
+    process(parts, TerrainKind.ROAD, x, 5, 2000);
 
     assertThat(city.getTile(x, 5)).isEqualTo(BRWH);
   }
 
   @Test
   void openBridgeClosesAgainWhenNoShipIsNear() {
-    Micropolis city = TestTown.flatCity(6);
+    CityParts parts = TestTown.flatParts(6);
+    Micropolis city = new Micropolis(parts);
     city.setTile(50, 50, BRWH);
     city.setTile(50, 49, CHANNEL);
 
-    process(city, TerrainKind.ROAD, 50, 50, 2000);
+    process(parts, TerrainKind.ROAD, 50, 50, 2000);
 
     assertThat(city.getTile(50, 50)).isEqualTo(HBRIDGE);
   }

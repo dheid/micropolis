@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 
 class SpriteSpawnerTest {
 
-  private final Micropolis city = TestTown.flatCity(1);
-  private final Sprites sprites = new Sprites();
-  private final SpriteSpawner spawner = new SpriteSpawner(city, sprites);
+  private final CityParts parts = TestTown.flatParts(1);
+  private final Sprites sprites = parts.getSprites();
+  private final SpriteSpawner spawner = new SpriteSpawner(parts);
 
   @Test
   void explodesInTheMiddleOfATile() {
@@ -23,13 +23,13 @@ class SpriteSpawnerTest {
 
   @Test
   void launchesAShipFromAChannelAtTheMapEdge() {
-    for (int x = 0; x < city.getWidth(); x++) {
-      city.setTile(x, 0, CHANNEL);
-      city.setTile(x, city.getHeight() - 1, CHANNEL);
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      parts.getMap().setTile(x, 0, CHANNEL);
+      parts.getMap().setTile(x, parts.getMap().getHeight() - 1, CHANNEL);
     }
-    for (int y = 0; y < city.getHeight(); y++) {
-      city.setTile(0, y, CHANNEL);
-      city.setTile(city.getWidth() - 1, y, CHANNEL);
+    for (int y = 0; y < parts.getMap().getHeight(); y++) {
+      parts.getMap().setTile(0, y, CHANNEL);
+      parts.getMap().setTile(parts.getMap().getWidth() - 1, y, CHANNEL);
     }
 
     spawner.generateShip();

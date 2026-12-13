@@ -7,8 +7,11 @@ import org.junit.jupiter.api.Test;
 
 class PopulationDensityScanTest {
 
-  private final Micropolis city = TestTown.flatCity(1);
-  private final PopulationDensityScan scan = new PopulationDensityScan(city);
+  private final CityParts parts = TestTown.flatParts(1);
+
+  private final Micropolis city = new Micropolis(parts);
+  private final PopulationDensityScan scan =
+      new PopulationDensityScan(parts.getMap(), parts.getZones());
 
   private void zone() {
     TestTown.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);

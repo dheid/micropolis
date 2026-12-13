@@ -49,8 +49,8 @@ class MapInteractionTest {
   @Test
   void paintsSpritesToolCursorAndPreview() {
     Micropolis city = city();
-    city.makeMonster();
-    city.makeTornado();
+    city.getDisasters().monster();
+    city.getDisasters().tornado();
     for (int i = 0; i < 20; i++) {
       city.animate();
     }
@@ -59,7 +59,7 @@ class MapInteractionTest {
     area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
     area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER);
     area.setToolPreview(MicropolisTool.ROADS.beginStroke(city, 5, 5).getPreview());
-    area.spriteMoved(city.allSprites()[0]);
+    area.spriteMoved(city.getSprites()[0]);
     paint(area);
     area.setToolPreview(null);
     paint(area);

@@ -1,0 +1,59 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.random.RandomGenerator;
+import lombok.AccessLevel;
+import lombok.Getter;
+import micropolisj.engine.statistics.History;
+
+/**
+ * The parts of a city that the simulation shares. Tile behaviors, sprites and disasters take the
+ * parts they need from it when they are created, so that none of them depends on the whole city.
+ */
+@Getter(AccessLevel.PACKAGE)
+final class CityParts {
+
+  private final RandomGenerator random;
+  private final CityEvents cityEvents = new CityEvents();
+  private final MapEvents mapEvents = new MapEvents();
+  private final CityMap map = new CityMap(CityMap.DEFAULT_WIDTH, CityMap.DEFAULT_HEIGHT, mapEvents);
+  private final SimulationClock clock = new SimulationClock();
+
+  /** Counts during the map scan; the tile behaviors add to it. */
+  private final Census census = new Census();
+
+  private final History history = new History();
+  private final CitySettings settings = new CitySettings(cityEvents);
+  private final Demand demand = new Demand();
+  private final Sprites sprites = new Sprites();
+  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents);
+  private final Zones zones;
+  private final OverlayScans scans;
+  private final CityFinances finances;
+  private final Advisor advisor;
+  private final HistoryRecorder recorder;
+  private final SpriteSpawner spawner;
+  private final Disasters disasters;
+
+  /** Creates the parts of a city that takes its chance from the given generator. */
+  CityParts(RandomGenerator random) {
+    this.random = checkNotNull(random, "random");
+    GrowthRateMap growthRate = new GrowthRateMap(map.getWidth(), map.getHeight());
+    zones = new Zones(map, powerGrid, growthRate);
+    scans = new OverlayScans(map, mapEvents, zones, growthRate, random);
+    finances = new CityFinances(census, settings, scans, cityEvents);
+    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents);
+    recorder = new HistoryRecorder(this);
+    spawner = new SpriteSpawner(this);
+    disasters = new Disasters(this);
+  }
+}

@@ -18,8 +18,11 @@ final class Airport extends BuildingBehavior {
   private static final int PLANE_ODDS = 6;
   private static final int COPTER_ODDS = 13;
 
-  Airport(Micropolis city) {
-    super(city);
+  private final SpriteSpawner spawner;
+
+  Airport(CityParts parts) {
+    super(parts);
+    spawner = parts.getSpawner();
   }
 
   @Override
@@ -30,10 +33,10 @@ final class Airport extends BuildingBehavior {
 
     if (powered) {
       if (getRandom().nextInt(PLANE_ODDS) == 0) {
-        getCity().generatePlane(getXpos(), getYpos());
+        spawner.generatePlane(getXpos(), getYpos());
       }
       if (getRandom().nextInt(COPTER_ODDS) == 0) {
-        getCity().generateCopter(getXpos(), getYpos());
+        spawner.generateCopter(getXpos(), getYpos());
       }
     }
   }

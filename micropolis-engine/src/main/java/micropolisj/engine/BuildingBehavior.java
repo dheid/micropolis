@@ -17,9 +17,20 @@ abstract class BuildingBehavior extends TileBehavior {
   @Getter(AccessLevel.PACKAGE)
   private final Zones zones;
 
-  BuildingBehavior(Micropolis city) {
-    super(city);
-    zones = new Zones(city);
+  @Getter(AccessLevel.PACKAGE)
+  private final Census census;
+
+  private final SimulationClock clock;
+
+  BuildingBehavior(CityParts parts) {
+    super(parts);
+    zones = parts.getZones();
+    census = parts.getCensus();
+    clock = parts.getClock();
+  }
+
+  final int getCityTime() {
+    return clock.getCityTime();
   }
 
   final void count(CensusCounter counter) {
@@ -27,7 +38,7 @@ abstract class BuildingBehavior extends TileBehavior {
   }
 
   final void count(CensusCounter counter, int amount) {
-    getCity().getCounting().add(counter, amount);
+    census.add(counter, amount);
   }
 
   /** Switches the zone on or off as the power grid says and counts it accordingly. */
@@ -39,7 +50,7 @@ abstract class BuildingBehavior extends TileBehavior {
 
   /** Repairs the zone if the city time is a multiple of {@code interval}. */
   final void repairZoneEvery(int interval, char zoneCenter, int zoneSize) {
-    if (getCity().getCityTime() % interval == 0) {
+    if (getCityTime() % interval == 0) {
       zones.repair(getXpos(), getYpos(), zoneCenter, zoneSize);
     }
   }
@@ -47,7 +58,7 @@ abstract class BuildingBehavior extends TileBehavior {
   /** Replaces this zone by the one with the center tile {@code base}, if the ground allows it. */
   final void zonePlop(int base) {
     if (zones.plop(getXpos(), getYpos(), base)) {
-      setTile(getCity().getTile(getXpos(), getYpos()));
+      setTile(getMap().getTile(getXpos(), getYpos()));
       zones.updatePower(getXpos(), getYpos(), getTile());
     }
   }

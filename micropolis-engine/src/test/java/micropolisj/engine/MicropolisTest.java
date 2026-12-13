@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 
 class MicropolisTest {
 
-  private final Micropolis micropolis = new Micropolis(new Random(1));
+  private final CityParts parts = new CityParts(new Random(1));
+
+  private final Micropolis micropolis = new Micropolis(parts);
 
   @Test
   void testInitialization() {
@@ -60,9 +62,9 @@ class MicropolisTest {
 
     assertThat(micropolis.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
     assertThat(micropolis.isTilePowered(10, 10)).isTrue();
-    assertThat(micropolis.hasPower(11, 10)).isTrue();
+    assertThat(parts.getPowerGrid().isPowered(11, 10)).isTrue();
     // an unconnected, far away wire tile stays unpowered
-    assertThat(micropolis.hasPower(50, 50)).isFalse();
+    assertThat(parts.getPowerGrid().isPowered(50, 50)).isFalse();
   }
 
   @Test
@@ -87,12 +89,12 @@ class MicropolisTest {
 
   @Test
   void testMakeFire() {
-    assertThatNoException().isThrownBy(micropolis::makeFire);
+    assertThatNoException().isThrownBy(micropolis.getDisasters()::fire);
   }
 
   @Test
   void testMakeEarthquake() {
-    assertThatNoException().isThrownBy(micropolis::makeEarthquake);
+    assertThatNoException().isThrownBy(micropolis.getDisasters()::earthquake);
   }
 
   @Test
@@ -150,7 +152,7 @@ class MicropolisTest {
   @Test
   void spendNotifiesFundsChangedListener() {
     boolean[] notified = {false};
-    micropolis.addListener(fundsChangedListener(() -> notified[0] = true));
+    micropolis.getCityEvents().addListener(fundsChangedListener(() -> notified[0] = true));
 
     micropolis.spend(100);
 

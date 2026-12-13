@@ -38,7 +38,9 @@ final class Zones {
   /** Loss of the growth rate where a zone is destroyed. */
   private static final int DESTRUCTION_PENALTY = 20;
 
-  private final Micropolis city;
+  private final CityMap map;
+  private final PowerGrid powerGrid;
+  private final GrowthRateMap growthRate;
 
   /**
    * Makes all component tiles of a zone bulldozable. Should be called whenever the key zone tile of
@@ -46,7 +48,7 @@ final class Zones {
    * zone.
    */
   void kill(int xpos, int ypos, int zoneTile) {
-    city.recordGrowth(xpos, ypos, -DESTRUCTION_PENALTY);
+    growthRate.add(xpos, ypos, -DESTRUCTION_PENALTY);
 
     assert isZoneCenter(zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
@@ -81,13 +83,13 @@ final class Zones {
       for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
-        if (!city.testBounds(x, y)) {
+        if (!map.testBounds(x, y)) {
           continue;
         }
-        TileSpec spec = Tiles.get(city.getTile(x, y));
+        TileSpec spec = Tiles.get(map.getTile(x, y));
         TileSpec replacement = spec != null ? image.apply(spec) : null;
         if (replacement != null) {
-          city.replaceTileKeepingFlags(x, y, replacement.getTileNumber());
+          map.replaceTileKeepingFlags(x, y, replacement.getTileNumber());
         }
       }
     }
@@ -99,14 +101,15 @@ final class Zones {
    * @return whether the zone has power; power plants always have
    */
   boolean updatePower(int xpos, int ypos, int zoneTile) {
-    boolean wasPowered = city.isTilePowered(xpos, ypos);
-    boolean powered = zoneTile == NUCLEAR || zoneTile == POWERPLANT || city.hasPower(xpos, ypos);
+    boolean wasPowered = map.isTilePowered(xpos, ypos);
+    boolean powered =
+        zoneTile == NUCLEAR || zoneTile == POWERPLANT || powerGrid.isPowered(xpos, ypos);
 
     if (powered && !wasPowered) {
-      city.setTilePower(xpos, ypos, true);
+      map.setTilePower(xpos, ypos, true);
       power(xpos, ypos, getZoneSizeFor(zoneTile));
     } else if (!powered && wasPowered) {
-      city.setTilePower(xpos, ypos, false);
+      map.setTilePower(xpos, ypos, false);
       shutdown(xpos, ypos, getZoneSizeFor(zoneTile));
     }
 
@@ -131,7 +134,7 @@ final class Zones {
     int member = 0;
     for (int y = ypos - 1; y < ypos - 1 + info.height(); y++) {
       for (int x = xpos - 1; x < xpos - 1 + info.width(); x++) {
-        city.setTile(x, y, (char) info.member(member));
+        map.setTile(x, y, (char) info.member(member));
         member++;
       }
     }
@@ -141,7 +144,7 @@ final class Zones {
   private boolean isBuildable(int left, int top, BuildingInfo info) {
     for (int y = top; y < top + info.height(); y++) {
       for (int x = left; x < left + info.width(); x++) {
-        if (!city.testBounds(x, y) || isIndestructible2(city.getTile(x, y))) {
+        if (!map.testBounds(x, y) || isIndestructible2(map.getTile(x, y))) {
           return false;
         }
       }
@@ -161,8 +164,8 @@ final class Zones {
       for (int x = 0; x < zoneSize; x++, tile++) {
         int xx = xpos - 1 + x;
         int yy = ypos - 1 + y;
-        if (city.testBounds(xx, yy) && isRepairable(city.getTile(xx, yy))) {
-          city.setTile(xx, yy, (char) tile);
+        if (map.testBounds(xx, yy) && isRepairable(map.getTile(xx, yy))) {
+          map.setTile(xx, yy, (char) tile);
         }
       }
     }
@@ -178,11 +181,11 @@ final class Zones {
 
     for (int y = 0; y < STADIUM_SIZE; y++) {
       for (int x = 0; x < STADIUM_SIZE; x++) {
-        city.setTile(xpos - 1 + x, ypos - 1 + y, (char) tile);
+        map.setTile(xpos - 1 + x, ypos - 1 + y, (char) tile);
         tile++;
       }
     }
-    city.setTilePower(xpos, ypos, true);
+    map.setTilePower(xpos, ypos, true);
   }
 
   /** Counts the single houses that make up the population of an empty residential zone. */
@@ -191,8 +194,8 @@ final class Zones {
 
     for (int x = xpos - 1; x <= xpos + 1; x++) {
       for (int y = ypos - 1; y <= ypos + 1; y++) {
-        if (city.testBounds(x, y)) {
-          char loc = city.getTile(x, y);
+        if (map.testBounds(x, y)) {
+          char loc = map.getTile(x, y);
           if (loc >= LHTHR && loc <= HHTHR) {
             count++;
           }

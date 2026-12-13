@@ -48,7 +48,7 @@ class ParkAndRailToolTest {
   @Test
   void parkIsRefusedWithoutAutoBulldozeWhenGroundIsNotEmpty() {
     Micropolis city = TestTown.flatCity(4);
-    city.toggleAutoBulldoze();
+    city.getSettings().toggleAutoBulldoze();
     city.setTile(X, Y, TileConstants.RUBBLE);
 
     assertThat(TestTown.build(city, MicropolisTool.PARK, X, Y)).isEqualTo(ToolResult.UH_OH);

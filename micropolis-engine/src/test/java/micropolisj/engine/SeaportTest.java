@@ -11,27 +11,27 @@ class SeaportTest {
   private static final int X = 32;
   private static final int Y = 32;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   @Test
   void seaportIsCounted() {
-    Micropolis city = cityWith(15, PORT);
+    CityParts parts = cityWith(15, PORT);
 
-    new Seaport(city).processTile(X, Y);
+    new Seaport(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.SEAPORT)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.SEAPORT)).isEqualTo(1);
   }
 
   @Test
   void seaportSpawnsNoShipWithoutPower() {
-    Micropolis city = cityWith(16, PORT);
+    CityParts parts = cityWith(16, PORT);
 
-    new Seaport(city).processTile(X, Y);
+    new Seaport(parts).processTile(X, Y);
 
-    assertThat(city.hasSprite(SpriteKind.SHI)).isFalse();
+    assertThat(parts.getSprites().has(SpriteKind.SHI)).isFalse();
   }
 }

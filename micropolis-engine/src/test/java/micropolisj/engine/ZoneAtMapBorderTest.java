@@ -16,35 +16,35 @@ class ZoneAtMapBorderTest {
   private static final char STADIUM_GAME = 832;
   private static final char STADIUM_GAME_SHUT_DOWN = 711;
 
-  private final Micropolis city = TestTown.flatCity(1);
+  private final CityParts parts = TestTown.flatParts(1);
 
   @ParameterizedTest
   @CsvSource({"0,0", "119,0", "0,99", "119,99"})
   void poweringZoneInMapCornerIgnoresCellsOutsideTheMap(int x, int y) {
-    assertThatNoException().isThrownBy(() -> city.powerZone(x, y, SIZE));
+    assertThatNoException().isThrownBy(() -> parts.getZones().power(x, y, SIZE));
   }
 
   @ParameterizedTest
   @CsvSource({"0,0", "119,0", "0,99", "119,99"})
   void shuttingDownZoneInMapCornerIgnoresCellsOutsideTheMap(int x, int y) {
-    assertThatNoException().isThrownBy(() -> city.shutdownZone(x, y, SIZE));
+    assertThatNoException().isThrownBy(() -> parts.getZones().shutdown(x, y, SIZE));
   }
 
   @Test
   void poweringZoneAtMapBorderStillPowersCellsInsideTheMap() {
-    city.setTile(1, 9, COAL_SMOKESTACK);
+    parts.getMap().setTile(1, 9, COAL_SMOKESTACK);
 
-    city.powerZone(0, 10, SIZE);
+    parts.getZones().power(0, 10, SIZE);
 
-    assertThat(city.getTile(1, 9)).isEqualTo(COAL_SMOKESTACK_POWERED);
+    assertThat(parts.getMap().getTile(1, 9)).isEqualTo(COAL_SMOKESTACK_POWERED);
   }
 
   @Test
   void shuttingDownZoneAtMapBorderStillShutsDownCellsInsideTheMap() {
-    city.setTile(1, 9, STADIUM_GAME);
+    parts.getMap().setTile(1, 9, STADIUM_GAME);
 
-    city.shutdownZone(0, 10, SIZE);
+    parts.getZones().shutdown(0, 10, SIZE);
 
-    assertThat(city.getTile(1, 9)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
+    assertThat(parts.getMap().getTile(1, 9)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
   }
 }

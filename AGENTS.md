@@ -51,11 +51,12 @@ micropolisj
 │                         findings and replays their report folders (docs/PLAYTESTING.md)
 ├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
-│   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
-│   ├── CityEvents, MapEvents, CityOptions, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (listeners, options, time, counters, zone tiles, moving objects)
+│   ├── Micropolis        facade for the front end: read-only views, tools, load and save
+│   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
+│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, OverlayScans, HistoryRecorder, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (tiles, listeners, options, money, overlays, graphs, time, counters, zone tiles, moving objects)
 │   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation; behaviors, sprites and disasters get `CityParts`, never `Micropolis`
 │   ├── PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap   overlays of the city; scale and values in OverlayGrid, read through OverlayView
 │   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
 │   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
@@ -103,7 +104,8 @@ objects. This keeps the simulation testable headless and portable to other front
 violation breaks the build instead of waiting for a review:
 
 - `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
-  game logic, tools only through `ToolEffect`, listener and sprite conventions
+  game logic, tools only through `ToolEffect`, listener and sprite conventions, behaviors, sprites and disasters
+  never depend on `Micropolis`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
@@ -113,7 +115,7 @@ violation breaks the build instead of waiting for a review:
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of 5.4a
 
 The parent packages `engine` and `gui` are hubs and stay out of the cycle check. Classes that use the package-private
-API of `Micropolis` (tile behaviors, sprites, disasters) or that `MainWindow` wires stay in the parent package, because
+parts of the city (`CityParts`: tile behaviors, sprites, disasters) or that `MainWindow` wires stay in the parent package, because
 moving them out would make that API public. Package patterns live in `micropolisj.testing.GamePackages`. Adapt a rule
 deliberately (new package, new adapter) in the same change; never weaken one to get a build green. ArchUnit's
 `callMethod(Owner.class, name)` matches only calls whose target type is exactly `Owner` – use `callMethodWhere` with
@@ -282,8 +284,9 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.3 Design
 
-- Single Responsibility: new functionality goes into focused classes, not into the already huge
-  `engine.Micropolis` or `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
+- Single Responsibility: new functionality goes into focused classes, not into the facade `engine.Micropolis` (it only
+  delegates to `CityParts`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
+  `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
   interfaces – with tests first.
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
   boundaries, unmodifiable views for read access.
@@ -549,7 +552,7 @@ For every interface that programs or models talk to (maintainer requirement):
   old saves must always load. Classic files with a 128-byte header must keep working.
 - Format extensions must be backward compatible (append versioned sections, keep the classic
   layout readable) and be documented in `docs/SAVE_FORMAT.md` in the same change. The map size is fixed by
-  `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `Micropolis`, and the format depends on it, so larger maps need such
+  `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `CityMap`, and the format depends on it, so larger maps need such
   an extension.
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.

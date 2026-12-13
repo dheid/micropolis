@@ -14,6 +14,7 @@ import static micropolisj.engine.map.TileConstants.isArsonable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.map.CityLocation;
 
 /** Lets disasters strike by chance, more often at higher difficulty. */
 final class RandomDisasters {
@@ -23,17 +24,23 @@ final class RandomDisasters {
   /** Only a polluted city attracts the monster. */
   private static final int MONSTER_POLLUTION = 60;
 
-  private final Micropolis city;
+  private final CityMap map;
+  private final CitySettings settings;
+  private final OverlayScans scans;
+  private final CityEvents events;
   private final Disasters disasters;
   private final RandomGenerator random;
 
   /** The equally likely outcomes of a strike; one of them passes without a disaster. */
   private final List<Runnable> outcomes;
 
-  RandomDisasters(Micropolis city, Disasters disasters) {
-    this.city = city;
-    this.disasters = disasters;
-    this.random = city.getRandom();
+  RandomDisasters(CityParts parts) {
+    map = parts.getMap();
+    settings = parts.getSettings();
+    scans = parts.getScans();
+    events = parts.getCityEvents();
+    disasters = parts.getDisasters();
+    random = parts.getRandom();
     this.outcomes =
         List.of(
             this::setFire,
@@ -49,25 +56,25 @@ final class RandomDisasters {
 
   void strike() {
     disasters.recede();
-    if (city.getOptions().noDisasters()
-        || random.nextInt(CHANCE_BY_LEVEL[city.getOptions().gameLevel()] + 1) != 0) {
+    if (settings.getOptions().noDisasters()
+        || random.nextInt(CHANCE_BY_LEVEL[settings.getOptions().gameLevel()] + 1) != 0) {
       return;
     }
     outcomes.get(random.nextInt(outcomes.size())).run();
   }
 
   private void setFire() {
-    int x = random.nextInt(city.getWidth());
-    int y = random.nextInt(city.getHeight());
+    int x = random.nextInt(map.getWidth());
+    int y = random.nextInt(map.getHeight());
 
-    if (isArsonable(city.getTile(x, y))) {
-      city.setTile(x, y, (char) (FIRE + random.nextInt(8)));
-      city.sendMessageAt(MicropolisMessage.FIRE_REPORT, x, y);
+    if (isArsonable(map.getTile(x, y))) {
+      map.setTile(x, y, (char) (FIRE + random.nextInt(8)));
+      events.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(x, y));
     }
   }
 
   private void provokeMonster() {
-    if (city.getPollutionAverage() > MONSTER_POLLUTION) {
+    if (scans.getPollutionAverage() > MONSTER_POLLUTION) {
       disasters.monster();
     }
   }

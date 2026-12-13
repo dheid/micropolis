@@ -10,20 +10,20 @@ package micropolisj.engine;
 
 import static micropolisj.engine.map.TileConstants.POLICESTATION;
 
+import micropolisj.engine.economy.CityBudget;
+
 /** The police station. */
 final class PoliceStation extends ServiceStation {
 
-  PoliceStation(Micropolis city) {
-    super(city, CensusCounter.POLICE_STATION, POLICESTATION);
+  private final CityBudget budget;
+
+  PoliceStation(CityParts parts) {
+    super(parts, CensusCounter.POLICE_STATION, POLICESTATION, parts.getScans().getPoliceCoverage());
+    budget = parts.getFinances().getBudget();
   }
 
   @Override
   int fundedEffect() {
-    return getCity().getBudget().getPoliceEffect();
-  }
-
-  @Override
-  StationCoverage coverage() {
-    return getCity().getPoliceCoverage();
+    return budget.getPoliceEffect();
   }
 }

@@ -28,28 +28,29 @@ class AdvisorMessagesTest {
       }
     }
     city.getBudget().setCityTax(15);
-    city.addListener(
-        new CityListener() {
-          @Override
-          public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-            RECEIVED.add(message);
-          }
+    city.getCityEvents()
+        .addListener(
+            new CityListener() {
+              @Override
+              public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
+                RECEIVED.add(message);
+              }
 
-          @Override
-          public void citySound(Sound sound, CityLocation loc) {
-            // nothing to do
-          }
+              @Override
+              public void citySound(Sound sound, CityLocation loc) {
+                // nothing to do
+              }
 
-          @Override
-          public void fundsChanged() {
-            // nothing to do
-          }
+              @Override
+              public void fundsChanged() {
+                // nothing to do
+              }
 
-          @Override
-          public void optionsChanged() {
-            // nothing to do
-          }
-        });
+              @Override
+              public void optionsChanged() {
+                // nothing to do
+              }
+            });
     TestTown.tick(city, 6000);
   }
 

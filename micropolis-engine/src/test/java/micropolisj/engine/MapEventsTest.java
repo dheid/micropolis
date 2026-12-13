@@ -12,7 +12,7 @@ class MapEventsTest {
 
   @Test
   void reportsToAddedListeners() {
-    events.add(listener);
+    events.addListener(listener);
 
     events.tileChanged(1, 2);
     events.wholeMapChanged();
@@ -22,8 +22,8 @@ class MapEventsTest {
 
   @Test
   void reportsNothingToRemovedListeners() {
-    events.add(listener);
-    events.remove(listener);
+    events.addListener(listener);
+    events.removeListener(listener);
 
     events.tileChanged(1, 2);
 
@@ -34,10 +34,10 @@ class MapEventsTest {
   void reportsEarthquakesUntilTheListenerIsRemoved() {
     AtomicInteger earthquakes = new AtomicInteger();
     EarthquakeListener counter = earthquakes::incrementAndGet;
-    events.add(counter);
+    events.addEarthquakeListener(counter);
 
     events.earthquakeStarted();
-    events.remove(counter);
+    events.removeEarthquakeListener(counter);
     events.earthquakeStarted();
 
     assertThat(earthquakes).hasValue(1);

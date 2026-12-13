@@ -16,8 +16,13 @@ final class Seaport extends BuildingBehavior {
   private static final int REPAIR_INTERVAL = 16;
   private static final int SIZE = 4;
 
-  Seaport(Micropolis city) {
-    super(city);
+  private final Sprites sprites;
+  private final SpriteSpawner spawner;
+
+  Seaport(CityParts parts) {
+    super(parts);
+    sprites = parts.getSprites();
+    spawner = parts.getSpawner();
   }
 
   @Override
@@ -26,8 +31,8 @@ final class Seaport extends BuildingBehavior {
     count(CensusCounter.SEAPORT);
     repairZoneEvery(REPAIR_INTERVAL, PORT, SIZE);
 
-    if (powered && !getCity().hasSprite(SpriteKind.SHI)) {
-      getCity().generateShip();
+    if (powered && !sprites.has(SpriteKind.SHI)) {
+      spawner.generateShip();
     }
   }
 }

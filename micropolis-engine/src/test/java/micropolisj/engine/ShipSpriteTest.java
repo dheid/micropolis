@@ -10,14 +10,14 @@ class ShipSpriteTest {
 
   private static final int EAST = 3;
 
-  private static Micropolis channelCity(long seed) {
-    Micropolis city = TestTown.flatCity(seed);
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, CHANNEL);
+  private static CityParts channelCity(long seed) {
+    CityParts parts = TestTown.flatParts(seed);
+    for (int y = 0; y < parts.getMap().getHeight(); y++) {
+      for (int x = 0; x < parts.getMap().getWidth(); x++) {
+        parts.getMap().setTile(x, y, CHANNEL);
       }
     }
-    return city;
+    return parts;
   }
 
   private static void move(Sprite sprite, int times) {
@@ -28,26 +28,26 @@ class ShipSpriteTest {
 
   @Test
   void shipStartsAtTheCenterOfItsTile() {
-    Micropolis city = channelCity(1);
+    CityParts parts = channelCity(1);
 
-    ShipSprite ship = new ShipSprite(city, 10, 20, 0);
+    ShipSprite ship = new ShipSprite(parts, 10, 20, 0);
 
     assertThat(ship.getX()).isEqualTo(10 * 16 + 8);
   }
 
   @Test
   void shipStartsFacingTheGivenEdge() {
-    Micropolis city = channelCity(2);
+    CityParts parts = channelCity(2);
 
-    ShipSprite ship = new ShipSprite(city, 10, 20, EAST);
+    ShipSprite ship = new ShipSprite(parts, 10, 20, EAST);
 
     assertThat(ship.getFrame()).isEqualTo(EAST);
   }
 
   @Test
   void shipSailingOffTheMapDisappears() {
-    Micropolis city = channelCity(3);
-    ShipSprite ship = new ShipSprite(city, city.getWidth() + 5, 20, EAST);
+    CityParts parts = channelCity(3);
+    ShipSprite ship = new ShipSprite(parts, parts.getMap().getWidth() + 5, 20, EAST);
 
     ship.move();
 
@@ -56,8 +56,8 @@ class ShipSpriteTest {
 
   @Test
   void shipOnLandSinksAndIsRemoved() {
-    Micropolis city = TestTown.flatCity(4);
-    ShipSprite ship = new ShipSprite(city, 50, 50, 0);
+    CityParts parts = TestTown.flatParts(4);
+    ShipSprite ship = new ShipSprite(parts, 50, 50, 0);
 
     ship.move();
 
@@ -66,8 +66,8 @@ class ShipSpriteTest {
 
   @Test
   void shipOnAChannelKeepsSailing() {
-    Micropolis city = channelCity(5);
-    ShipSprite ship = new ShipSprite(city, 60, 50, 0);
+    CityParts parts = channelCity(5);
+    ShipSprite ship = new ShipSprite(parts, 60, 50, 0);
 
     move(ship, 100);
 
@@ -76,8 +76,8 @@ class ShipSpriteTest {
 
   @Test
   void shipOnAChannelEventuallyChangesPosition() {
-    Micropolis city = channelCity(6);
-    ShipSprite ship = new ShipSprite(city, 60, 50, 0);
+    CityParts parts = channelCity(6);
+    ShipSprite ship = new ShipSprite(parts, 60, 50, 0);
     int startX = ship.getX();
     int startY = ship.getY();
 

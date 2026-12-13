@@ -19,8 +19,8 @@ final class HospitalChurch extends BuildingBehavior {
   private static final int SIZE = 3;
   private static final int REMOVAL_ODDS = 21;
 
-  HospitalChurch(Micropolis city) {
-    super(city);
+  HospitalChurch(CityParts parts) {
+    super(parts);
   }
 
   @Override
@@ -28,10 +28,10 @@ final class HospitalChurch extends BuildingBehavior {
     checkZonePower();
     if (getTile() == HOSPITAL) {
       maintain(CensusCounter.HOSPITAL, HOSPITAL);
-      removeSurplus(getCity().getCounting().getNeedHospital());
+      removeSurplus(getCensus().getNeedHospital());
     } else if (getTile() == CHURCH) {
       maintain(CensusCounter.CHURCH, CHURCH);
-      removeSurplus(getCity().getCounting().getNeedChurch());
+      removeSurplus(getCensus().getNeedChurch());
     }
   }
 

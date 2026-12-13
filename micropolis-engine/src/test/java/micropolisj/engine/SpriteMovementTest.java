@@ -27,8 +27,8 @@ class SpriteMovementTest {
 
   @Test
   void helicopterFliesAroundAndLands() {
-    Micropolis city = TestTown.town(1);
-    HelicopterSprite sprite = new HelicopterSprite(city, 40 * 16, 40 * 16);
+    CityParts parts = TestTown.townParts(1);
+    HelicopterSprite sprite = new HelicopterSprite(parts, 40 * 16, 40 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 3000));
     assertThat(sprite.getKind()).isEqualTo(SpriteKind.COP);
@@ -36,8 +36,8 @@ class SpriteMovementTest {
 
   @Test
   void airplaneFliesAcrossTheMap() {
-    Micropolis city = TestTown.town(2);
-    AirplaneSprite sprite = new AirplaneSprite(city, 40 * 16, 40 * 16);
+    CityParts parts = TestTown.townParts(2);
+    AirplaneSprite sprite = new AirplaneSprite(parts, 40 * 16, 40 * 16);
     int x = sprite.getX();
     int y = sprite.getY();
 
@@ -48,13 +48,14 @@ class SpriteMovementTest {
 
   @Test
   void shipSailsOnWater() {
-    Micropolis city = TestTown.flatCity(3);
+    CityParts parts = TestTown.flatParts(3);
+    Micropolis city = new Micropolis(parts);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
         city.setTile(x, y, TileConstants.RIVER);
       }
     }
-    ShipSprite sprite = new ShipSprite(city, 60 * 16, 50 * 16, 0);
+    ShipSprite sprite = new ShipSprite(parts, 60 * 16, 50 * 16, 0);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 500));
     assertThat(sprite.getKind()).isEqualTo(SpriteKind.SHI);
@@ -62,11 +63,12 @@ class SpriteMovementTest {
 
   @Test
   void trainFollowsTheRails() {
-    Micropolis city = TestTown.flatCity(4);
+    CityParts parts = TestTown.flatParts(4);
+    Micropolis city = new Micropolis(parts);
     ToolStroke rail = MicropolisTool.RAIL.beginStroke(city, 20, 30);
     rail.dragTo(60, 30);
     rail.apply();
-    TrainSprite sprite = new TrainSprite(city, 25 * 16, 30 * 16);
+    TrainSprite sprite = new TrainSprite(parts, 25 * 16, 30 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 500));
     assertThat(sprite.getKind()).isEqualTo(SpriteKind.TRA);
@@ -74,24 +76,24 @@ class SpriteMovementTest {
 
   @Test
   void monsterWalksAndCanBeCalledOffByTheCity() {
-    Micropolis city = TestTown.town(5);
-    MonsterSprite sprite = new MonsterSprite(city, 50 * 16, 50 * 16);
+    CityParts parts = TestTown.townParts(5);
+    MonsterSprite sprite = new MonsterSprite(parts, 50 * 16, 50 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 1500));
   }
 
   @Test
   void tornadoMovesAndDestroys() {
-    Micropolis city = TestTown.town(6);
-    TornadoSprite sprite = new TornadoSprite(city, 30 * 16, 23 * 16);
+    CityParts parts = TestTown.townParts(6);
+    TornadoSprite sprite = new TornadoSprite(parts, 30 * 16, 23 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 1500));
   }
 
   @Test
   void explosionBurnsOutAndLeavesFire() {
-    Micropolis city = TestTown.flatCity(7);
-    ExplosionSprite sprite = new ExplosionSprite(city, 40 * 16, 40 * 16);
+    CityParts parts = TestTown.flatParts(7);
+    ExplosionSprite sprite = new ExplosionSprite(parts, 40 * 16, 40 * 16);
 
     moveMany(sprite, 50);
 
@@ -101,25 +103,26 @@ class SpriteMovementTest {
 
   @Test
   void spritesAreRemovedFromTheCityWhenDone() {
-    Micropolis city = TestTown.flatCity(8);
-    city.makeMonster();
+    CityParts parts = TestTown.flatParts(8);
+    Micropolis city = new Micropolis(parts);
+    city.getDisasters().monster();
 
     TestTown.tick(city, 6000);
 
-    assertThat(city.allSprites()).allSatisfy(s -> assertThat(s.getFrame()).isNotZero());
+    assertThat(city.getSprites()).allSatisfy(s -> assertThat(s.getFrame()).isNotZero());
   }
 
   @Test
   void everySpriteCanBeCreatedAndMovedOnTheDefaultMap() {
-    for (Function<Micropolis, Sprite> factory :
-        java.util.List.<Function<Micropolis, Sprite>>of(
+    for (Function<CityParts, Sprite> factory :
+        java.util.List.<Function<CityParts, Sprite>>of(
             c -> new HelicopterSprite(c, 800, 800),
             c -> new AirplaneSprite(c, 800, 800),
             c -> new MonsterSprite(c, 800, 800),
             c -> new TornadoSprite(c, 800, 800),
             c -> new ExplosionSprite(c, 800, 800))) {
-      Micropolis city = TestTown.town(9);
-      Sprite sprite = factory.apply(city);
+      CityParts parts = TestTown.townParts(9);
+      Sprite sprite = factory.apply(parts);
       assertThatNoException().isThrownBy(() -> moveMany(sprite, 100));
     }
   }

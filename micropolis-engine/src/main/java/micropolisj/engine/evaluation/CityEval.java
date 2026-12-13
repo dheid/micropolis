@@ -83,7 +83,7 @@ public final class CityEval {
       calculateScore();
       doVotes();
     }
-    engine.fireEvaluationChanged();
+    engine.getCityEvents().evaluationChanged();
   }
 
   /** Evaluate an empty city. */

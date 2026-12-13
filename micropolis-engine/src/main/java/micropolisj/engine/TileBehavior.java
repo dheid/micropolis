@@ -9,11 +9,13 @@
 package micropolisj.engine;
 
 import java.util.random.RandomGenerator;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
 abstract class TileBehavior {
-  @Getter private final Micropolis city;
+  @Getter(AccessLevel.PACKAGE)
+  private final CityMap map;
 
   @Getter private final RandomGenerator random;
 
@@ -23,15 +25,15 @@ abstract class TileBehavior {
 
   @Getter @Setter private int tile;
 
-  TileBehavior(Micropolis city) {
-    this.city = city;
-    random = city.getRandom();
+  TileBehavior(CityParts parts) {
+    map = parts.getMap();
+    random = parts.getRandom();
   }
 
   public void processTile(int xpos, int ypos) {
     this.xpos = xpos;
     this.ypos = ypos;
-    tile = city.getTile(xpos, ypos);
+    tile = map.getTile(xpos, ypos);
     apply();
   }
 

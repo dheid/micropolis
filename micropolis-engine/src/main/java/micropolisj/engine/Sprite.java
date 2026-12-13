@@ -17,9 +17,12 @@ import static micropolisj.engine.map.TileConstants.isBridge;
 import static micropolisj.engine.map.TileConstants.isCombustible;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
+import java.util.random.RandomGenerator;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number
@@ -30,7 +33,6 @@ public abstract class Sprite {
 
   // TODO- enforce read-only nature of the following properties
   // (i.e. do not let them be modified directly by other classes)
-  @Getter private final Micropolis city;
   @Getter @Setter private int offx;
   @Getter @Setter private int offy;
   @Getter @Setter private int width = 32;
@@ -45,8 +47,34 @@ public abstract class Sprite {
 
   @Getter @Setter private int dir;
 
-  Sprite(Micropolis engine, SpriteKind kind) {
-    city = engine;
+  @Getter(AccessLevel.PACKAGE)
+  private final CityMap map;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final RandomGenerator random;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final SimulationClock clock;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final CityEvents events;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final Sprites sprites;
+
+  private final MapEvents mapEvents;
+  private final SpriteSpawner spawner;
+  private final Zones zones;
+
+  Sprite(CityParts parts, SpriteKind kind) {
+    map = parts.getMap();
+    random = parts.getRandom();
+    clock = parts.getClock();
+    events = parts.getCityEvents();
+    sprites = parts.getSprites();
+    mapEvents = parts.getMapEvents();
+    spawner = parts.getSpawner();
+    zones = parts.getZones();
     this.kind = kind;
   }
 
@@ -115,7 +143,7 @@ public abstract class Sprite {
   int getChar(int x, int y) {
     int xpos = x / 16;
     int ypos = y / 16;
-    return city.testBounds(xpos, ypos) ? city.getTile(xpos, ypos) : -1;
+    return map.testBounds(xpos, ypos) ? map.getTile(xpos, ypos) : -1;
   }
 
   /**
@@ -129,7 +157,7 @@ public abstract class Sprite {
     lastX = x;
     lastY = y;
     moveImpl();
-    city.fireSpriteMoved(this);
+    mapEvents.spriteMoved(this);
   }
 
   /** Tells whether this sprite is visible. */
@@ -141,13 +169,14 @@ public abstract class Sprite {
   void explodeSprite() {
     frame = 0;
 
-    city.makeExplosionAt(x, y);
+    spawner.explodeAt(x, y);
     int xpos = x / 16;
     int ypos = y / 16;
 
-    kind.crashReport().ifPresent(message -> city.sendMessageAt(message, xpos, ypos));
+    kind.crashReport()
+        .ifPresent(message -> events.cityMessage(message, new CityLocation(xpos, ypos)));
 
-    city.makeSound(xpos, ypos, Sound.EXPLOSION_HIGH);
+    events.citySound(Sound.EXPLOSION_HIGH, new CityLocation(xpos, ypos));
   }
 
   /**
@@ -171,30 +200,30 @@ public abstract class Sprite {
    * appropriate.
    */
   void destroyTile(int xpos, int ypos) {
-    if (!city.testBounds(xpos, ypos)) {
+    if (!map.testBounds(xpos, ypos)) {
       return;
     }
 
-    int t = city.getTile(xpos, ypos);
+    int t = map.getTile(xpos, ypos);
 
     if (t >= TREEBASE) {
       if (isBridge(t)) {
-        city.setTile(xpos, ypos, RIVER);
+        map.setTile(xpos, ypos, RIVER);
         return;
       }
       if (!isCombustible(t)) {
         return; // cannot destroy it
       }
       if (isZoneCenter(t)) {
-        city.killZone(xpos, ypos, t);
+        zones.kill(xpos, ypos, t);
         if (t > RZB) {
-          city.makeExplosion(xpos, ypos);
+          spawner.explode(xpos, ypos);
         }
       }
       if (checkWet(t)) {
-        city.setTile(xpos, ypos, RIVER);
+        map.setTile(xpos, ypos, RIVER);
       } else {
-        city.setTile(xpos, ypos, TINYEXP);
+        map.setTile(xpos, ypos, TINYEXP);
       }
     }
   }

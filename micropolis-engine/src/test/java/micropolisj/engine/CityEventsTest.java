@@ -11,7 +11,7 @@ class CityEventsTest {
 
   @Test
   void reportsToAddedListeners() {
-    events.add(listener);
+    events.addListener(listener);
 
     events.censusChanged();
     events.fundsChanged();
@@ -21,8 +21,8 @@ class CityEventsTest {
 
   @Test
   void reportsNothingToRemovedListeners() {
-    events.add(listener);
-    events.remove(listener);
+    events.addListener(listener);
+    events.removeListener(listener);
 
     events.censusChanged();
 
