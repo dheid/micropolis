@@ -40,10 +40,12 @@ public final class ExplosionSprite extends Sprite {
   protected void moveImpl() {
     if (getClock().getAcycle() % 2 == 0) {
       if (getFrame() == 1) {
-        getEvents().citySound(Sound.EXPLOSION_HIGH, new CityLocation(getX() / 16, getY() / 16));
+        getEvents()
+            .citySound(Sound.EXPLOSION_HIGH, new CityLocation(toTile(getX()), toTile(getY())));
         getEvents()
             .cityMessage(
-                MicropolisMessage.EXPLOSION_REPORT, new CityLocation(getX() / 16, getY() / 16));
+                MicropolisMessage.EXPLOSION_REPORT,
+                new CityLocation(toTile(getX()), toTile(getY())));
       }
       setFrame(getFrame() + 1);
     }
@@ -51,11 +53,11 @@ public final class ExplosionSprite extends Sprite {
     if (getFrame() > 6) {
       setFrame(0);
 
-      startFire(getX() / 16, getY() / 16);
-      startFire(getX() / 16 - 1, getY() / 16 - 1);
-      startFire(getX() / 16 + 1, getY() / 16 - 1);
-      startFire(getX() / 16 - 1, getY() / 16 + 1);
-      startFire(getX() / 16 + 1, getY() / 16 + 1);
+      startFire(toTile(getX()), toTile(getY()));
+      startFire(toTile(getX()) - 1, toTile(getY()) - 1);
+      startFire(toTile(getX()) + 1, toTile(getY()) - 1);
+      startFire(toTile(getX()) - 1, toTile(getY()) + 1);
+      startFire(toTile(getX()) + 1, toTile(getY()) + 1);
     }
   }
 

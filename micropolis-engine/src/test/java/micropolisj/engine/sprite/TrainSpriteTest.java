@@ -85,4 +85,26 @@ class TrainSpriteTest {
 
     assertThat(train.getFrame()).isNotZero();
   }
+
+  @Test
+  void trainAtTheLeftBorderFindsNoTrackBeyondIt() {
+    CityParts parts = TestTown.flatParts(7);
+    MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 0, TRACK_Y).apply();
+    TrainSprite train = new TrainSprite(parts, 0, TRACK_Y);
+
+    train.move();
+
+    assertThat(train.getFrame()).isZero();
+  }
+
+  @Test
+  void trainAtTheTopBorderFindsNoTrackBeyondIt() {
+    CityParts parts = TestTown.flatParts(8);
+    MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 25, 0).apply();
+    TrainSprite train = new TrainSprite(parts, 25, 0);
+
+    train.move();
+
+    assertThat(train.getFrame()).isZero();
+  }
 }

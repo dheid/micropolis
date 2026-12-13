@@ -4,8 +4,10 @@ import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CityParts;
+import micropolisj.engine.MessageRecorder;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.TestTown;
+import micropolisj.engine.map.CityLocation;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the cargo ship. */
@@ -45,6 +47,27 @@ class ShipSpriteTest {
     ShipSprite ship = new ShipSprite(parts, 10, 20, EAST);
 
     assertThat(ship.getFrame()).isEqualTo(EAST);
+  }
+
+  @Test
+  void shipLessThanATileLeftOfTheMapDisappears() {
+    CityParts parts = channelCity(4);
+    ShipSprite ship = new ShipSprite(parts, -1, 20, EAST);
+
+    ship.move();
+
+    assertThat(ship.getFrame()).isZero();
+  }
+
+  @Test
+  void explosionLessThanATileLeftOfTheMapIsReportedOffTheMap() {
+    CityParts parts = channelCity(5);
+    MessageRecorder recorder = new MessageRecorder();
+    parts.getCityEvents().addListener(recorder);
+
+    new ShipSprite(parts, -1, 20, EAST).explodeSprite();
+
+    assertThat(recorder.getSoundLocations()).containsExactly(new CityLocation(-1, 20));
   }
 
   @Test

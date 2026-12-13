@@ -73,7 +73,7 @@ public final class ShipSprite extends Sprite {
     soundCount--;
     if (soundCount <= 0) {
       if (getRandom().nextInt(4) == 0) {
-        getEvents().citySound(Sound.HONKHONK_LOW, new CityLocation(getX() / 16, getY() / 16));
+        getEvents().citySound(Sound.HONKHONK_LOW, new CityLocation(toTile(getX()), toTile(getY())));
       }
       soundCount = 200;
     }
@@ -93,8 +93,8 @@ public final class ShipSprite extends Sprite {
           continue;
         }
 
-        int xpos = getX() / 16 + BD_X[z];
-        int ypos = getY() / 16 + BD_Y[z];
+        int xpos = toTile(getX()) + BD_X[z];
+        int ypos = toTile(getY()) + BD_Y[z];
 
         if (getMap().testBounds(xpos, ypos)) {
           t = getMap().getTile(xpos, ypos);
@@ -137,14 +137,14 @@ public final class ShipSprite extends Sprite {
     if (!found) {
       if (!settings.getOptions().noDisasters()) {
         explodeSprite();
-        destroyTile(getX() / 16, getY() / 16);
+        destroyTile(toTile(getX()), toTile(getY()));
       }
     }
   }
 
   private boolean spriteInBounds() {
-    int xpos = getX() / 16;
-    int ypos = getY() / 16;
+    int xpos = toTile(getX());
+    int ypos = toTile(getY());
     return getMap().testBounds(xpos, ypos);
   }
 }

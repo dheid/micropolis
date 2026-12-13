@@ -66,7 +66,7 @@ public final class TornadoSprite extends Sprite {
     setX(getX() + CD_X[zz]);
     setY(getY() + CD_Y[zz]);
 
-    if (!getMap().testBounds(getX() / 16, getY() / 16)) {
+    if (!getMap().testBounds(toTile(getX()), toTile(getY()))) {
       // out of bounds
       setFrame(0);
       return;
@@ -78,6 +78,6 @@ public final class TornadoSprite extends Sprite {
       return;
     }
 
-    destroyTile(getX() / 16, getY() / 16);
+    destroyTile(toTile(getX()), toTile(getY()));
   }
 }

@@ -133,7 +133,7 @@ public final class MonsterSprite extends Sprite {
         d = 4; // transition heading
 
         if (soundCount == 0) {
-          getEvents().citySound(Sound.MONSTER, new CityLocation(getX() / 16, getY() / 16));
+          getEvents().citySound(Sound.MONSTER, new CityLocation(toTile(getX()), toTile(getY())));
           soundCount = 50 + getRandom().nextInt(101);
         }
       }
@@ -183,6 +183,6 @@ public final class MonsterSprite extends Sprite {
       }
     }
 
-    destroyTile(getX() / 16, (getY() + FEET_Y_OFFSET) / 16);
+    destroyTile(toTile(getX()), toTile(getY() + FEET_Y_OFFSET));
   }
 }
