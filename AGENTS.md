@@ -99,7 +99,10 @@ with zero failures and zero warnings – the compiler with Error Prone and NullA
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
 coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
 often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `verify`
-of the changed modules with `-am` covers their gates, before a pull request too; `verify` of all modules is only for
+of the changed modules with `-am` covers their gates, before a pull request too. **Never start a `verify` without the
+static analysis in front of it** (`mvnd -B test-compile pmd:check spotbugs:check … && mvnd -B verify …`), because
+Maven runs PMD and SpotBugs after all tests, so a finding costs a second run; in Claude Code the hook
+`.claude/hooks/require-static-analysis-before-verify.sh` refuses it. `verify` of all modules is only for
 changes to `pom.xml`, the build itself or what another module uses (exported API, `module-info.java`), because CI runs
 it for every pull request anyway (maintainer decision).
 

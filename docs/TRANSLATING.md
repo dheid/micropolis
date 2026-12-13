@@ -31,7 +31,8 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    `SwingStrings_<code>.properties` with the keys listed in `SwingTexts`.
 5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
 6. Open a pull request titled `feat: add Italian translation`.
-   Every offered language has to be complete; the build fails on a missing or empty text.
+   Every offered language has to be complete; the build fails on a missing or empty text
+   and on a mnemonic (`*.key`) used twice in one menu or dialog.
 
 ## For developers
 
