@@ -91,6 +91,16 @@ jobs:
           path: micropolis-gui/target/site/jacoco-aggregate
           if-no-files-found: ignore
           retention-days: 7
+      - name: Upload module coverage of main
+        # The gates count each module on its own, so agents compare their per-module numbers with
+        # these instead of building main again (AGENTS.md, section 3).
+        if: github.event_name == 'push' && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: module-coverage
+          path: "*/target/site/jacoco/jacoco.csv"
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

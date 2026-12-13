@@ -72,6 +72,7 @@ mvnd -B package                         # format (spotless:apply), compile, test
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
 mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 60 s)
 mvnd -B test -pl micropolis-gui -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
+mvnd -B test-compile pmd:check -pl micropolis-engine -am    # PMD findings of one module in seconds, without tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
@@ -90,6 +91,14 @@ cover both modules run in gui.
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
 all its packages: 97.5 % for the engine (`micropolis-engine/pom.xml`), 83.5 % for the GUI (`micropolis-gui/pom.xml`).
+To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
+the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
+
+```bash
+gh run download -R dheid/micropolis -n module-coverage -D target/main-coverage \
+  "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
+awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main-coverage/micropolis-engine/target/site/jacoco/jacoco.csv
+```
 
 **Formatting.** Spotless is bound to `process-sources` with goal `apply`, so **every build reformats** Java, `pom.xml`
 and Markdown files. Never fight the formatter, do not hand-format around it and do not disable it; commit its output.
