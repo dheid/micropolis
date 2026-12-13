@@ -8,13 +8,20 @@
 
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.HHTHR;
 import static micropolisj.engine.map.TileConstants.LHTHR;
+import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.engine.map.TileConstants.POWERPLANT;
 import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
+import static micropolisj.engine.map.TileConstants.isAnimated;
+import static micropolisj.engine.map.TileConstants.isIndestructible;
+import static micropolisj.engine.map.TileConstants.isIndestructible2;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.map.BuildingInfo;
 import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
@@ -23,6 +30,8 @@ import org.jspecify.annotations.Nullable;
 /** Operations on the zones of a city, which cover several tiles around their center. */
 @RequiredArgsConstructor
 final class Zones {
+
+  static final int STADIUM_SIZE = 4;
 
   private static final int MIN_SIZE = 3;
 
@@ -86,6 +95,98 @@ final class Zones {
         }
       }
     }
+  }
+
+  /**
+   * Switches the zone at the given center on or off as the power grid says.
+   *
+   * @return whether the zone has power; power plants always have
+   */
+  boolean updatePower(int xpos, int ypos, int zoneTile) {
+    boolean wasPowered = city.isTilePowered(xpos, ypos);
+    boolean powered = zoneTile == NUCLEAR || zoneTile == POWERPLANT || city.hasPower(xpos, ypos);
+
+    if (powered && !wasPowered) {
+      city.setTilePower(xpos, ypos, true);
+      power(xpos, ypos, getZoneSizeFor(zoneTile));
+    } else if (!powered && wasPowered) {
+      city.setTilePower(xpos, ypos, false);
+      shutdown(xpos, ypos, getZoneSizeFor(zoneTile));
+    }
+
+    return powered;
+  }
+
+  /**
+   * Places the zone with the center tile {@code base} around the given position, unless part of it
+   * would be off the map, on fire, flooded or radioactive.
+   *
+   * @return whether the zone was placed
+   */
+  boolean plop(int xpos, int ypos, int base) {
+    assert isZoneCenter(base);
+    BuildingInfo info = checkNotNull(Tiles.require(base).getBuildingInfo());
+    assert info.memberCount() == info.width() * info.height();
+
+    if (!isBuildable(xpos - 1, ypos - 1, info)) {
+      return false;
+    }
+
+    int member = 0;
+    for (int y = ypos - 1; y < ypos - 1 + info.height(); y++) {
+      for (int x = xpos - 1; x < xpos - 1 + info.width(); x++) {
+        city.setTile(x, y, (char) info.member(member));
+        member++;
+      }
+    }
+    return true;
+  }
+
+  private boolean isBuildable(int left, int top, BuildingInfo info) {
+    for (int y = top; y < top + info.height(); y++) {
+      for (int x = left; x < left + info.width(); x++) {
+        if (!city.testBounds(x, y) || isIndestructible2(city.getTile(x, y))) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Regenerates the tiles of a zone, repairing damage from fire and the like. Rubble, radioactive,
+   * flooded, burning and animated tiles stay, as do zone centers.
+   */
+  void repair(int xpos, int ypos, char zoneCenter, int zoneSize) {
+    // the tiles of a zone are numbered row by row, the center being in the second row and column
+    int tile = zoneCenter - 1 - zoneSize;
+
+    for (int y = 0; y < zoneSize; y++) {
+      for (int x = 0; x < zoneSize; x++, tile++) {
+        int xx = xpos - 1 + x;
+        int yy = ypos - 1 + y;
+        if (city.testBounds(xx, yy) && isRepairable(city.getTile(xx, yy))) {
+          city.setTile(xx, yy, (char) tile);
+        }
+      }
+    }
+  }
+
+  private static boolean isRepairable(int tile) {
+    return !isZoneCenter(tile) && !isAnimated(tile) && !isIndestructible(tile);
+  }
+
+  /** Draws the tiles of a full or empty stadium, which stays powered. */
+  void drawStadium(int xpos, int ypos, int zoneCenter) {
+    int tile = zoneCenter - 1 - STADIUM_SIZE;
+
+    for (int y = 0; y < STADIUM_SIZE; y++) {
+      for (int x = 0; x < STADIUM_SIZE; x++) {
+        city.setTile(xpos - 1 + x, ypos - 1 + y, (char) tile);
+        tile++;
+      }
+    }
+    city.setTilePower(xpos, ypos, true);
   }
 
   /** Counts the single houses that make up the population of an empty residential zone. */

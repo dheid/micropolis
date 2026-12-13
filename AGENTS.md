@@ -51,7 +51,8 @@ micropolisj
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityEvents, MapEvents, CityOptions, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (listeners, options, time, counters, zone tiles, moving objects)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-│   ├── MapScanner, TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
 │   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
 │   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, CityLocation)
 │   ├── economy           budget and taxes (CityBudget, BudgetCalculation)
@@ -715,7 +716,7 @@ Rules:
 
 - **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
   `jcmd`, or a JMH benchmark in a dedicated source set. Put numbers before/after into the PR.
-- Hot paths (`MapScanner`, `TileBehavior`, power scan, traffic generation, `animate()`, tile
+- Hot paths (map scan, `TileBehavior` and its subclasses, power scan, traffic generation, `animate()`, tile
   painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
   string concatenation, no logging, no exceptions for control flow.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by

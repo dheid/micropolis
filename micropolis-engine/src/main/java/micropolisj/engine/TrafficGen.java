@@ -16,7 +16,6 @@ import static micropolisj.engine.map.TileConstants.ROADBASE;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.ZoneType;
 
@@ -30,12 +29,12 @@ public class TrafficGen {
   private static final int[] DY = {-1, 0, 1, 0};
   private final Micropolis city;
   private final Deque<CityLocation> positions = new ArrayDeque<>();
-  @Setter private int mapX;
-  @Setter private int mapY;
+  private int mapX;
+  private int mapY;
   private int lastdir;
 
-  int makeTraffic(ZoneType sourceZone) {
-    if (findPerimeterRoad()) // look for road on this zone's perimeter
+  int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
+    if (findPerimeterRoad(xpos, ypos)) // look for road on this zone's perimeter
     {
       if (tryDrive(sourceZone)) // attempt to drive somewhere
       {
@@ -66,7 +65,10 @@ public class TrafficGen {
     }
   }
 
-  boolean findPerimeterRoad() {
+  /** Looks for a road around the zone at the given position; traffic starts there. */
+  boolean findPerimeterRoad(int xpos, int ypos) {
+    mapX = xpos;
+    mapY = ypos;
     for (int z = 0; z < 12; z++) {
       int tx = mapX + PERIMETER_X[z];
       int ty = mapY + PERIMETER_Y[z];
