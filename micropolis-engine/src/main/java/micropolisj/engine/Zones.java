@@ -38,9 +38,6 @@ final class Zones {
   /** Loss of the growth rate where a zone is destroyed. */
   private static final int DESTRUCTION_PENALTY = 20;
 
-  /** Edge length in tiles of the sections of the growth rate map. */
-  private static final int GROWTH_RATE_SECTION = 8;
-
   private final Micropolis city;
 
   /**
@@ -49,8 +46,7 @@ final class Zones {
    * zone.
    */
   void kill(int xpos, int ypos, int zoneTile) {
-    city.getRateOGMem()[ypos / GROWTH_RATE_SECTION][xpos / GROWTH_RATE_SECTION] -=
-        DESTRUCTION_PENALTY;
+    city.recordGrowth(xpos, ypos, -DESTRUCTION_PENALTY);
 
     assert isZoneCenter(zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
@@ -61,8 +57,8 @@ final class Zones {
 
   /**
    * If a zone has a different image (animation) for when it is powered, switch to that different
-   * image here. Note: pollution is not accumulated here; see ptlScan() instead. A zone at the map
-   * border may reach beyond it; those cells are skipped.
+   * image here. Note: pollution is not accumulated here; see PollutionLandValueScan instead. A zone
+   * at the map border may reach beyond it; those cells are skipped.
    */
   void power(int xpos, int ypos, CityDimension zoneSize) {
     replaceImages(xpos, ypos, zoneSize, TileSpec::getOnPower);

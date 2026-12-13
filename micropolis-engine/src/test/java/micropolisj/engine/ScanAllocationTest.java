@@ -1,0 +1,78 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import org.junit.jupiter.api.Test;
+
+class ScanAllocationTest {
+
+  private static final int RUNS = 200;
+
+  private final Micropolis city = TestTown.town(7);
+
+  /** The average bytes one run allocates after a warm-up. */
+  private static long allocatedPerRun(Runnable scan) {
+    ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+    for (int i = 0; i < RUNS; i++) {
+      scan.run();
+    }
+    long before = threads.getCurrentThreadAllocatedBytes();
+    for (int i = 0; i < RUNS; i++) {
+      scan.run();
+    }
+    return (threads.getCurrentThreadAllocatedBytes() - before) / RUNS;
+  }
+
+  @Test
+  void scanningThePopulationDensityAllocatesNothing() {
+    PopulationDensityScan scan = new PopulationDensityScan(city);
+
+    assertThat(allocatedPerRun(scan::scan)).isLessThan(100);
+  }
+
+  @Test
+  void scanningPollutionAndLandValueAllocatesNothing() {
+    PollutionLandValueScan scan = new PollutionLandValueScan(city, new PopulationDensityScan(city));
+    OverlayView crime = city.getOverlays().crime();
+
+    assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
+  }
+
+  @Test
+  void scanningCrimeAllocatesNothing() {
+    TestTown.tick(city, 500);
+    CrimeScan scan = new CrimeScan(city.getWidth(), city.getHeight(), city.getRandom());
+    OverlayView landValue = city.getOverlays().pollution();
+
+    assertThat(
+            allocatedPerRun(() ->
+                scan.scan(
+                    landValue,
+                    city.getOverlays().populationDensity(),
+                    city.getOverlays().policeCoverage())))
+        .isLessThan(100);
+  }
+
+  @Test
+  void spreadingCoverageAllocatesNothing() {
+    StationCoverage coverage = new StationCoverage(city.getWidth(), city.getHeight());
+
+    assertThat(allocatedPerRun(coverage::spread)).isLessThan(100);
+  }
+
+  @Test
+  void updatingTrafficAndGrowthAllocatesNothing() {
+    TrafficMap traffic = new TrafficMap(city.getWidth(), city.getHeight());
+    GrowthRateMap growth = new GrowthRateMap(city.getWidth(), city.getHeight());
+
+    assertThat(
+            allocatedPerRun(() -> {
+              traffic.addTrip(0, 0, city.getRandom());
+              traffic.decay();
+              growth.decay();
+            }))
+        .isLessThan(100);
+  }
+}

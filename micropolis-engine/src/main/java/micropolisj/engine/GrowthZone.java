@@ -19,9 +19,6 @@ abstract class GrowthZone extends BuildingBehavior {
   /** Zones of which a step evaluates one in this many. */
   private static final int EVALUATION_ODDS = 8;
 
-  /** Edge length in tiles of the sections of the growth rate map. */
-  private static final int GROWTH_RATE_SECTION = 8;
-
   private static final int GROWTH_RATE_SCALE = 4;
 
   /** Population change of one little house. */
@@ -65,7 +62,7 @@ abstract class GrowthZone extends BuildingBehavior {
   }
 
   final int pollution() {
-    return getCity().getPollutionMem()[getYpos() / 2][getXpos() / 2];
+    return getCity().getOverlays().pollution().valueAt(getXpos(), getYpos());
   }
 
   final int landValue() {
@@ -81,7 +78,6 @@ abstract class GrowthZone extends BuildingBehavior {
    * full-size zone.
    */
   final void recordGrowth(int amount) {
-    getCity().getRateOGMem()[getYpos() / GROWTH_RATE_SECTION][getXpos() / GROWTH_RATE_SECTION] +=
-        GROWTH_RATE_SCALE * amount;
+    getCity().recordGrowth(getXpos(), getYpos(), GROWTH_RATE_SCALE * amount);
   }
 }

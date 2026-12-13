@@ -40,6 +40,7 @@ import javax.swing.SwingConstants;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.OverlayView;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.map.MapState;
 import org.jspecify.annotations.Nullable;
@@ -208,61 +209,67 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   private void drawPollutionMap(Graphics gr) {
-    int[][] a = engine.getPollutionMem();
+    OverlayView map = engine.getOverlays().pollution();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI(10 + a[y][x]), x * 6, y * 6, 6, 6);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getCI(10 + map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }
 
   private void drawCrimeMap(Graphics gr) {
-    int[][] a = engine.getCrimeMem();
+    OverlayView map = engine.getOverlays().crime();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI(a[y][x]), x * 6, y * 6, 6, 6);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getCI(map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }
 
   private void drawPopDensity(Graphics gr) {
-    int[][] a = engine.getPopDensity();
+    OverlayView map = engine.getOverlays().populationDensity();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI(a[y][x]), x * 6, y * 6, 6, 6);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getCI(map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }
 
   private void drawRateOfGrowth(Graphics gr) {
-    int[][] a = engine.getRateOGMem();
+    OverlayView map = engine.getOverlays().growthRate();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getRateOfGrowthColor(a[y][x]), x * 24, y * 24, 24, 24);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getRateOfGrowthColor(map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }
 
   private void drawFireRadius(Graphics gr) {
-    int[][] a = engine.getFireRate();
+    OverlayView map = engine.getOverlays().fireCoverage();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI(a[y][x]), x * 24, y * 24, 24, 24);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getCI(map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }
 
   private void drawPoliceRadius(Graphics gr) {
-    int[][] a = engine.getPoliceMapEffect();
+    OverlayView map = engine.getOverlays().policeCoverage();
+    int size = map.getCellSize() * TILE_WIDTH;
 
-    for (int y = 0; y < a.length; y++) {
-      for (int x = 0; x < a[y].length; x++) {
-        maybeDrawRect(gr, getCI(a[y][x]), x * 24, y * 24, 24, 24);
+    for (int y = 0; y < map.getRows(); y++) {
+      for (int x = 0; x < map.getColumns(); x++) {
+        maybeDrawRect(gr, getCI(map.cellAt(x, y)), x * size, y * size, size, size);
       }
     }
   }

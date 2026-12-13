@@ -1,0 +1,83 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+
+/** Pins every overlay of a simulated town, so that the scans can be restructured safely. */
+class OverlayCharacterizationTest {
+
+  private static int hash(OverlayView map) {
+    int[][] cells = new int[map.getRows()][map.getColumns()];
+    for (int row = 0; row < map.getRows(); row++) {
+      for (int column = 0; column < map.getColumns(); column++) {
+        cells[row][column] = map.cellAt(column, row);
+      }
+    }
+    return Arrays.deepHashCode(cells);
+  }
+
+  private static int commercialRates(Micropolis city) {
+    int[][] cells = new int[(city.getHeight() + 7) / 8][(city.getWidth() + 7) / 8];
+    for (int row = 0; row < cells.length; row++) {
+      for (int column = 0; column < cells[row].length; column++) {
+        cells[row][column] = city.getCommercialRate(column * 8, row * 8);
+      }
+    }
+    return Arrays.deepHashCode(cells);
+  }
+
+  @Test
+  void overlaysOfATownAreUnchanged() {
+    Micropolis city = TestTown.town(7);
+    TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.FIRE, 30, 30);
+    TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.POLICE, 40, 30);
+    TestTown.tick(city, 5_000);
+    city.makeFire();
+    TestTown.tick(city, 3_000);
+
+    int[] land = new int[city.getWidth() * city.getHeight()];
+    int[] traffic = new int[land.length];
+    for (int y = 0; y < city.getHeight(); y++) {
+      for (int x = 0; x < city.getWidth(); x++) {
+        land[y * city.getWidth() + x] = city.getLandValue(x, y);
+        traffic[y * city.getWidth() + x] = city.getTrafficDensity(x, y);
+      }
+    }
+
+    assertThat(
+            Arrays.asList(
+                hash(city.getOverlays().pollution()),
+                hash(city.getOverlays().crime()),
+                hash(city.getOverlays().populationDensity()),
+                hash(city.getOverlays().growthRate()),
+                hash(city.getOverlays().fireCoverage()),
+                hash(city.getOverlays().policeCoverage()),
+                commercialRates(city),
+                Arrays.hashCode(land),
+                Arrays.hashCode(traffic),
+                city.getCenterMassX(),
+                city.getCenterMassY(),
+                city.getCrimeAverage(),
+                city.getPollutionAverage(),
+                city.getLandValueAverage(),
+                city.getTrafficAverage()))
+        .containsExactly(
+            753_164_370,
+            806_372_908,
+            -490_429_827,
+            -2_145_125_241,
+            1_673_020_224,
+            1_208_294_336,
+            1_985_674_228,
+            1_912_029_441,
+            -528_861_183,
+            38,
+            24,
+            62,
+            39,
+            72,
+            3);
+  }
+}

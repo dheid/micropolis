@@ -23,7 +23,7 @@ final class FireStation extends ServiceStation {
   }
 
   @Override
-  int[][] coverage() {
-    return getCity().getFireStMap();
+  StationCoverage coverage() {
+    return getCity().getFireCoverage();
   }
 }

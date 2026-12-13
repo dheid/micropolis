@@ -143,7 +143,7 @@ public final class CityEval {
     problemTable.put(CityProblem.POLLUTION, engine.getPollutionAverage());
     problemTable.put(CityProblem.HOUSING, (int) Math.round(engine.getLandValueAverage() * 0.7));
     problemTable.put(CityProblem.TAXES, engine.getBudget().getCityTax() * 10);
-    problemTable.put(CityProblem.TRAFFIC, averageTrf());
+    problemTable.put(CityProblem.TRAFFIC, engine.getTrafficAverage());
     problemTable.put(CityProblem.UNEMPLOYMENT, getUnemployment());
     problemTable.put(CityProblem.FIRE, getFire());
 
@@ -185,24 +185,6 @@ public final class CityEval {
       rv.put(pp[i], votes[i]);
     }
     return rv;
-  }
-
-  private int averageTrf() {
-    int count = 1;
-    int total = 0;
-
-    for (int y = 0; y < engine.getHeight(); y++) {
-      for (int x = 0; x < engine.getWidth(); x++) {
-        // only consider tiles that have nonzero landvalue
-        if (engine.getLandValue(x, y) != 0) {
-          total += engine.getTrafficDensity(x, y);
-          count++;
-        }
-      }
-    }
-
-    engine.setTrafficAverage((int) Math.round((double) total / count * 2.4));
-    return engine.getTrafficAverage();
   }
 
   private int getUnemployment() {

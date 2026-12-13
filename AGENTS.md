@@ -53,6 +53,7 @@ micropolisj
 │   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
+│   ├── PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap   overlays of the city; scale and values in OverlayGrid, read through OverlayView
 │   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
 │   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
 │   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, CityLocation)
