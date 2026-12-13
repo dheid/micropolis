@@ -133,7 +133,12 @@ only text, controls and `Spacing`:
 | Windows, Linux | whole part of the size (1 – 3) | the rest, e.g. 1.5 for 150 % and 1.25 for 250 %            |
 | macOS          | set by the system              | the whole chosen size, on top of the scaling of the screen |
 
-- The map, its tiles and sprites and the tool icons are enlarged by Java2D only, so they stay sharp.
+- The map, its tiles and sprites are enlarged by Java2D only, so they stay sharp; players zoom them on their own.
+- The pixel art around the map (demand indicator, mini map with its overlays and legend, tool icons) follows both
+  parts (`PixelArt`): nearest neighbor, never redrawn. At a size that is no whole number of device pixels, for example
+  150 %, some pixels are one device pixel wider than others.
+- All tools fit on 1280 × 800 up to 175 % (`PixelArtZoomTest`); larger sizes need a larger screen, as the rest of the
+  window does.
 - "Automatic" leaves FlatLaf at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
   (`DisplayScaling`).
 - A change takes effect after a restart: Java reads its factor once at startup, and applying only the FlatLaf part at

@@ -25,6 +25,7 @@ import static micropolisj.engine.map.TileConstants.isZoneCenter;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -43,6 +44,8 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.OverlayView;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.map.MapState;
+import micropolisj.gui.platform.PixelArt;
+import micropolisj.gui.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** Small map of the whole city with a selectable overlay. */
@@ -83,7 +86,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
           private void onMousePressed(MouseEvent ev) {
             if (ev.getButton() == MouseEvent.BUTTON1) {
-              dragViewTo(ev.getPoint());
+              dragViewTo(mapPixel(ev.getPoint()));
             }
           }
 
@@ -92,7 +95,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
               return;
             }
 
-            dragViewTo(ev.getPoint());
+            dragViewTo(mapPixel(ev.getPoint()));
           }
         };
     addMouseListener(mouse);
@@ -203,9 +206,16 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   public Dimension getPreferredSize() {
+    Dimension map = Spacing.size(TILE_WIDTH * engine.getWidth(), TILE_HEIGHT * engine.getHeight());
+    Insets insets = getInsets();
     return new Dimension(
-        getInsets().left + getInsets().right + TILE_WIDTH * engine.getWidth(),
-        getInsets().top + getInsets().bottom + TILE_HEIGHT * engine.getHeight());
+        insets.left + insets.right + map.width, insets.top + insets.bottom + map.height);
+  }
+
+  /** The pixel of the unscaled map at a place on this component. */
+  private Point mapPixel(Point place) {
+    Insets insets = getInsets();
+    return new Point(PixelArt.pixel(place.x - insets.left), PixelArt.pixel(place.y - insets.top));
   }
 
   private void drawPollutionMap(Graphics gr) {
@@ -308,18 +318,27 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   protected void paintComponent(Graphics g) {
+    Insets insets = getInsets();
+    Graphics inside = g.create();
+    inside.translate(insets.left, insets.top);
+    Graphics2D map = PixelArt.graphics(inside);
+    paintMap(map);
+    map.dispose();
+    inside.dispose();
+  }
+
+  private void paintMap(Graphics g) {
     int width = engine.getWidth();
     int height = engine.getHeight();
 
     BufferedImage img =
         new BufferedImage(width * TILE_WIDTH, height * TILE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
 
-    Insets insets = getInsets();
     Rectangle clipRect = g.getClipBounds();
-    int minX = Math.max(0, (clipRect.x - insets.left) / TILE_WIDTH);
-    int minY = Math.max(0, (clipRect.y - insets.top) / TILE_HEIGHT);
-    int maxX = Math.min(width, 1 + (clipRect.x - insets.left + clipRect.width - 1) / TILE_WIDTH);
-    int maxY = Math.min(height, 1 + (clipRect.y - insets.top + clipRect.height - 1) / TILE_HEIGHT);
+    int minX = Math.max(0, clipRect.x / TILE_WIDTH);
+    int minY = Math.max(0, clipRect.y / TILE_HEIGHT);
+    int maxX = Math.min(width, 1 + (clipRect.x + clipRect.width - 1) / TILE_WIDTH);
+    int maxY = Math.min(height, 1 + (clipRect.y + clipRect.height - 1) / TILE_HEIGHT);
 
     for (int y = minY; y < maxY; y++) {
       for (int x = minX; x < maxX; x++) {
@@ -334,10 +353,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
       }
     }
 
-    g.drawImage(img, insets.left, insets.top, null);
-
-    g = g.create();
-    g.translate(insets.left, insets.top);
+    g.drawImage(img, 0, 0, null);
 
     switch (mapState) {
       case POLICE_OVERLAY -> drawPoliceRadius(g);
@@ -438,7 +454,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   public Dimension getPreferredScrollableViewportSize() {
-    return new Dimension(120, 120);
+    return Spacing.size(120, 120);
   }
 
   @Override
@@ -458,7 +474,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-    return TILE_WIDTH; // overlay tiles are square: one unit for both directions
+    return Spacing.length(TILE_WIDTH); // overlay tiles are square: one unit for both directions
   }
 
   @Override
@@ -473,8 +489,13 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   public void tileChanged(int xpos, int ypos) {
-    Rectangle r = new Rectangle(xpos * TILE_WIDTH, ypos * TILE_HEIGHT, TILE_WIDTH, TILE_HEIGHT);
-    repaint(r);
+    Insets insets = getInsets();
+    // one pixel more on each side, because an enlarged tile may not end on a whole pixel
+    repaint(
+        insets.left + Spacing.length(xpos * TILE_WIDTH) - 1,
+        insets.top + Spacing.length(ypos * TILE_HEIGHT) - 1,
+        Spacing.length(TILE_WIDTH) + 2,
+        Spacing.length(TILE_HEIGHT) + 2);
   }
 
   @Override

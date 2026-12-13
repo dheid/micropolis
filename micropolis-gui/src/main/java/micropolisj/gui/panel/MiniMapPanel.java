@@ -19,6 +19,7 @@ import javax.swing.JScrollPane;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.MenuKeys;
+import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
@@ -102,6 +103,6 @@ public final class MiniMapPanel extends JPanel {
     String key = "legend_image." + state.name();
     URL image =
         STRINGS.containsKey(key) ? MiniMapPanel.class.getResource(STRINGS.getString(key)) : null;
-    legend.setIcon(image == null ? null : new ImageIcon(image));
+    legend.setIcon(image == null ? null : PixelArt.icon(new ImageIcon(image)));
   }
 }
