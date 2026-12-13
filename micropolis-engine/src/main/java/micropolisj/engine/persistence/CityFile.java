@@ -2,7 +2,6 @@ package micropolisj.engine.persistence;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -12,9 +11,9 @@ import java.nio.file.Path;
 import micropolisj.engine.statistics.History;
 
 /**
- * Reads and writes whole city files: the history, the values of the city and its map, in the layout
- * of {@code docs/SAVE_FORMAT.md}. Loaded files are untrusted, so what is read is made safe for the
- * simulation; written files replace an existing one atomically.
+ * Reads and writes whole city files: the history, the values of the city, its map and the format
+ * version, in the layout of {@code docs/SAVE_FORMAT.md}. Loaded files are untrusted, so what is
+ * read is made safe for the simulation; written files replace an existing one atomically.
  */
 public final class CityFile {
 
@@ -23,14 +22,16 @@ public final class CityFile {
   /**
    * Reads a city file into the map and the history and returns the other values of the city.
    *
+   * @throws NewerCityFileException if a newer game wrote the file in a format this one cannot read
    * @throws CityFileFormatException if the file is not a city file
    * @throws IOException if the file cannot be read
    */
   public static CityRecord read(Path file, char[][] map, History history) throws IOException {
-    DataInput in = new DataInputStream(new ByteArrayInputStream(CityFileBytes.read(file)));
+    DataInputStream in = new DataInputStream(new ByteArrayInputStream(CityFileBytes.read(file)));
     CityFileCodec.readHistory(history, in);
     CityRecord city = CityFileCodec.readRecord(in);
     CityFileCodec.readMap(map, in);
+    CityFileSections.read(in);
     MapSanitizer.sanitize(map);
     return RecordSanitizer.sanitize(city);
   }
@@ -60,6 +61,7 @@ public final class CityFile {
     CityFileCodec.writeHistory(history, out);
     CityFileCodec.writeRecord(city, out);
     CityFileCodec.writeMap(map, dozeable, out);
+    CityFileSections.write(out);
     out.flush();
   }
 }

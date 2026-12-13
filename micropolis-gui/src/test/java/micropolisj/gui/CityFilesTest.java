@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
+import java.util.Arrays;
 import java.util.Optional;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.prompt.SaveChoice;
@@ -19,6 +20,12 @@ class CityFilesTest {
   private static final String OTHER = "other.cty";
   private static final String ABSENT = "absent.cty";
   private static final String OTHER_CONTENT = "another city";
+
+  /** The length of a city in the classic layout. */
+  private static final int CLASSIC_LENGTH = 27_120;
+
+  /** The signature of the sections and a format version that no game reads yet. */
+  private static final byte[] NEWER_FORMAT = {'S', 'E', 'C', 'T', 'I', 'O', 'N', 'S', 0, 99};
 
   private final GameFixture game = new GameFixture();
   @TempDir private Path dir;
@@ -134,6 +141,18 @@ class CityFilesTest {
 
     assertThat(game.getPrompts().getErrors())
         .containsExactly(message("main.error_not_a_city", file(OTHER)));
+  }
+
+  @Test
+  void saysThatACityOfANewerFormatNeedsANewerGame() throws IOException {
+    byte[] classic = Arrays.copyOf(game.getCity().toBytes(), CLASSIC_LENGTH);
+    byte[] newer = Arrays.copyOf(classic, CLASSIC_LENGTH + NEWER_FORMAT.length);
+    System.arraycopy(NEWER_FORMAT, 0, newer, CLASSIC_LENGTH, NEWER_FORMAT.length);
+    game.getPrompts().setFileToOpen(Optional.of(Files.write(file(OTHER).toPath(), newer).toFile()));
+    game.getFiles().load();
+
+    assertThat(game.getPrompts().getErrors())
+        .containsExactly(message("main.error_newer_city", file(OTHER)));
   }
 
   @Test

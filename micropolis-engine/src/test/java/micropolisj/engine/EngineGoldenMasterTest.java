@@ -17,11 +17,15 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class EngineGoldenMasterTest {
 
+  /** The length of a city in the classic layout; CityFileTest pins the sections after it. */
+  private static final int CLASSIC_LENGTH = 27_120;
+
+  /** The digest of the classic layout of the saved city, which holds all simulation results. */
   private static long digest(Micropolis city, Path dir) throws IOException {
     Path file = dir.resolve("city.cty");
     city.save(file.toFile());
     CRC32 crc = new CRC32();
-    crc.update(Files.readAllBytes(file));
+    crc.update(Files.readAllBytes(file), 0, CLASSIC_LENGTH);
     return crc.getValue();
   }
 
