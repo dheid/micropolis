@@ -1,11 +1,12 @@
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -99,11 +100,37 @@ class SaveLoadTest {
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {27_248, 27_264})
-  void classicFileWithHeaderAndPaddingLoads(int size) throws IOException {
+  @ValueSource(ints = {CLASSIC_LENGTH, 27_248, 27_264})
+  void classicFileLoadsTheCityItHolds(int size) throws IOException {
     File file = savedTownPaddedTo(size);
+    Micropolis loaded = new Micropolis(new Random(1));
 
-    assertThatCode(() -> new Micropolis(new Random(1)).load(file)).doesNotThrowAnyException();
+    loaded.load(file);
+
+    assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TestTown.town(5)));
+  }
+
+  /**
+   * A city saved by the release before format version 1 (commit 388b04f): a generated map with a
+   * powered town, simulated for 6,000 steps. Loading and saving it must give back the same bytes.
+   */
+  @Test
+  void fileOfAnEarlierReleaseLoadsUnchanged() throws IOException {
+    byte[] earlier;
+    try (InputStream in = getClass().getResourceAsStream("classic-before-version-1.cty")) {
+      earlier = checkNotNull(in).readAllBytes();
+    }
+    File file = Files.write(dir.resolve("earlier.cty"), earlier).toFile();
+    Micropolis loaded = new Micropolis(new Random(1));
+
+    loaded.load(file);
+
+    assertThat(classicLayout(loaded)).isEqualTo(earlier);
+  }
+
+  /** The saved city without the sections that follow the classic layout. */
+  private static byte[] classicLayout(Micropolis city) {
+    return Arrays.copyOf(city.toBytes(), CLASSIC_LENGTH);
   }
 
   @Test
