@@ -27,16 +27,16 @@ class DisastersTest {
   }
 
   @Test
-  void aMeltdownLeavesPoweredLandAsItIs() {
-    powerEverywhere(TileConstants.ROADS);
+  void aMeltdownContaminatesPoweredLand() {
+    powerEverywhere(TileConstants.LHPOWER);
     disasters.meltdownAt(30, 30);
 
-    assertThat(parts.getMap().getTile(40, 40)).isEqualTo(TileConstants.ROADS);
+    assertThat(anyTileIs(TileConstants.RADTILE)).isTrue();
   }
 
   @Test
-  void aFloodSparesPoweredLandBesideARiver() {
-    powerEverywhere(TileConstants.DIRT);
+  void aFloodSpillsOntoPoweredLandBesideARiver() {
+    powerEverywhere(TileConstants.LHPOWER);
     for (int x = 0; x < parts.getMap().getWidth(); x++) {
       for (int y = 0; y < parts.getMap().getHeight(); y += 2) {
         parts.getMap().setTile(x, y, TileConstants.RIVEDGE);
@@ -44,7 +44,18 @@ class DisastersTest {
     }
     disasters.flood();
 
-    assertThat(disasters.getFloodCnt()).isZero();
+    assertThat(disasters.getFloodCnt()).isPositive();
+  }
+
+  private boolean anyTileIs(char tile) {
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      for (int y = 0; y < parts.getMap().getHeight(); y++) {
+        if (parts.getMap().getTile(x, y) == tile) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private void powerEverywhere(char tile) {
