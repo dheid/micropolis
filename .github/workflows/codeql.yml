@@ -79,7 +79,7 @@ jobs:
       - name: Build with Maven
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         run: >-
-          ./mvnw -B -ntp clean package -DskipTests -Djacoco.skip=true
+          ./mvnw -B -ntp package -DskipTests -Djacoco.skip=true
           -Dspotless.apply.skip=true
       - name: Perform CodeQL analysis
         if: steps.scope.outputs.analyze == 'true'
