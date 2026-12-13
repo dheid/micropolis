@@ -659,7 +659,8 @@ milestones.
    check whether it was merged, because auto-merge often lands it within minutes and deletes its branch; if it was,
    fetch `main` and start a new branch from `origin/main`. Let the check stop the push
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
-   merge recreates the deleted branch on `origin`.
+   merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
+   (`.claude/settings.json`) refuses such a push.
 10. **Update this file** if you learned something future agents need (section 11).
 
 GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
