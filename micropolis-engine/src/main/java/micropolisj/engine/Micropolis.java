@@ -201,6 +201,7 @@ public final class Micropolis {
   /**
    * Replaces this city with the one stored in a file.
    *
+   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
    * @throws CityFileFormatException if the file is not a city file
    * @throws IOException if the file cannot be read
    */

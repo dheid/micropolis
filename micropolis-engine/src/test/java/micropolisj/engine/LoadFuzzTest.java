@@ -21,6 +21,9 @@ class LoadFuzzTest {
 
   private static final int CLASSIC_HEADER_LENGTH = 128;
 
+  /** The length of a city in the classic layout, without the sections that follow it. */
+  private static final int CLASSIC_LENGTH = 27_120;
+
   @TempDir static Path dir;
 
   static Stream<Arguments> savedCities() throws IOException {
@@ -28,7 +31,8 @@ class LoadFuzzTest {
     Micropolis town = TestTown.town(1);
     TestTown.tick(town, 1000);
     town.save(file);
-    byte[] city = Files.readAllBytes(file.toPath());
+    byte[] saved = Files.readAllBytes(file.toPath());
+    byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
     byte[] allBitsSet = new byte[city.length];
@@ -37,7 +41,7 @@ class LoadFuzzTest {
     for (int i = 0; i < largestPositiveValues.length; i++) {
       largestPositiveValues[i] = (byte) (i % 2 == 0 ? 0x7F : 0xFF);
     }
-    return Stream.of(city, withHeader, allBitsSet, largestPositiveValues)
+    return Stream.of(saved, city, withHeader, allBitsSet, largestPositiveValues)
         .map(bytes -> Arguments.of((Object) bytes));
   }
 

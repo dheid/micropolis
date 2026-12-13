@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.persistence.CityFileFormatException;
+import micropolisj.engine.persistence.NewerCityFileException;
 import micropolisj.gui.prompt.UserPrompts;
 
 /** Reads saved cities and tells the player why a file cannot be opened. */
@@ -28,6 +29,10 @@ public final class CityReader {
     } catch (CityFileFormatException | RuntimeException e) {
       LOG.log(Level.ERROR, "Damaged or foreign city file " + file, e);
       errors.showError(CityFileNames.message("main.error_not_a_city", file));
+      return Optional.empty();
+    } catch (NewerCityFileException e) {
+      LOG.log(Level.ERROR, "City file of a newer game " + file, e);
+      errors.showError(CityFileNames.message("main.error_newer_city", file));
       return Optional.empty();
     } catch (IOException e) {
       LOG.log(Level.ERROR, "Cannot open city file " + file, e);

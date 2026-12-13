@@ -17,6 +17,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class SaveLoadTest {
+  /** The length of a city in the classic layout, without the sections that follow it. */
+  private static final int CLASSIC_LENGTH = 27_120;
 
   @TempDir private Path dir;
 
@@ -76,12 +78,13 @@ class SaveLoadTest {
         .isInstanceOf(CityFileFormatException.class);
   }
 
+  /** The classic layout of a saved town, as the classic editions write it, padded to a size. */
   private File savedTownPaddedTo(int size) throws IOException {
     File file = dir.resolve("padded.cty").toFile();
     TestTown.town(5).save(file);
     byte[] city = Files.readAllBytes(file.toPath());
     byte[] padded = new byte[size];
-    System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, city.length);
+    System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, CLASSIC_LENGTH);
     Files.write(file.toPath(), padded);
     return file;
   }
