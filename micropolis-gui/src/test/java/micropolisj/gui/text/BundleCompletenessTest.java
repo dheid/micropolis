@@ -10,7 +10,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Properties;
-import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -29,11 +28,6 @@ class BundleCompletenessTest {
       Pattern.compile(
           ".*\\.(key|shortcut|icon|selected_icon|border|bgcolor)"
               + "|(graph_button|legend_image)\\..*");
-
-  /** The product name and patterns without words, which every language can inherit. */
-  private static final Set<String> NEEDS_NO_TRANSLATION =
-      Set.of(
-          "PRODUCT", "main.caption_unnamed_city", "main.caption_named_city", "citytime", "funds");
 
   private static final List<String> BUNDLES =
       List.of("CityMessages", "CityStrings", "GuiStrings", "StatusMessages");
@@ -58,7 +52,6 @@ class BundleCompletenessTest {
         english.stringPropertyNames().stream()
             .filter(key -> !english.getProperty(key).isBlank())
             .filter(key -> !NOT_A_TEXT.matcher(key).matches())
-            .filter(key -> !NEEDS_NO_TRANSLATION.contains(key))
             .filter(key -> translated.getProperty(key, "").isBlank())
             .sorted()
             .toList();
