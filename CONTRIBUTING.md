@@ -147,6 +147,9 @@ in the package of the class under test. Practical help:
 
 - `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
   (`new Micropolis(new Random(seed))`) – tests must be reproducible.
+- Engine tests of tile behaviors, sprites and disasters need the parts of a city, not `Micropolis`:
+  `TestTown.townParts(seed)` / `TestTown.flatParts(seed)` return the `CityParts` of the same cities, instead of
+  building them by hand.
 - `DeterministicSimulationTest` and `EngineGoldenMasterTest` are the *golden masters*: they pin what seeded cities
   look like after many simulation steps (40,000 in `DeterministicSimulationTest`).
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
