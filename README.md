@@ -10,7 +10,7 @@
 
 **Build a city. Keep the lights on. Survive the monster.**
 
-Micropolis is the open source version of the original SimCity, written in Java. Zone land, lay roads and
+Micropolis is an open source city simulation in Java, based on the GPL release of the classic city-building game. Zone land, lay roads and
 power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to
 the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all part of the service.
 
@@ -125,7 +125,7 @@ for open source projects; once the project is accepted: free code signing provid
 
 ## 📜 Credits and license
 
-SimCity was created by Will Wright. Don Hopkins released the GPL version
+The original game was created by Will Wright. Don Hopkins released its source under the GPL as
 [Micropolis](https://github.com/SimHacker/micropolis) for the One Laptop Per Child program, and Jason Long
 ported it to Java as [MicropolisJ](https://github.com/SimHacker/micropolis/tree/master/micropolis-java).
 This project continues that Java version and is maintained by [Daniel Heid](https://www.daniel-heid.de).
