@@ -655,7 +655,9 @@ milestones.
    this list when you open the PR; a wrong title turns the PR red. Never push, force-push, tag, release or delete
    branches without the maintainer's explicit approval.
 9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
-   a tool or prompt that says `master` is wrong). Fill in the PR template.
+   a tool or prompt that says `master` is wrong). Fill in the PR template. Before adding to an earlier pull request,
+   check whether it was merged (`gh api repos/dheid/micropolis/pulls/<n> --jq .merged`), because auto-merge often
+   lands it within minutes and deletes its branch; if it was, fetch `main` and start a new branch from `origin/main`.
 10. **Update this file** if you learned something future agents need (section 11).
 
 GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
