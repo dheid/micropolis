@@ -12,7 +12,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 
 ## Checklist
 
-- [ ] `mvnd -B verify` passes locally (or the PR changes only Markdown) (tests, formatting, PMD, SpotBugs, coverage gates)
+- [ ] Everything the change affects was built, tested and checked locally (or the PR changes only Markdown): tests, formatting, PMD, SpotBugs, coverage gates (which commands: …)
 - [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …), one assertion per test
 - [ ] Smallest possible access levels; nothing widened for tests, no `@VisibleForTesting` (split the class instead); Clean Code principles respected (AGENTS.md 5.6)
 - [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt`, `javax.swing` or another UI toolkit
