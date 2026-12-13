@@ -47,12 +47,18 @@ public final class TaxCollector {
     return requested == 0 ? full : (int) Math.floor((double) full * funded / requested);
   }
 
-  /** Pays the saved up year into the funds and returns its entry for the history. */
+  /**
+   * Pays the saved up year into the funds and returns its entry for the history.
+   *
+   * <p>The expenses were booked while the money was there, but the player may have spent it since,
+   * so the city pays no more than it has and the funds never drop below zero.
+   */
   public FinancialHistory collect(int cityTime) {
     int revenue = budget.getTaxFund() / TAXFREQ;
-    int expenses =
+    int booked =
         -(budget.getRoadFundEscrow() + budget.getFireFundEscrow() + budget.getPoliceFundEscrow())
             / TAXFREQ;
+    int expenses = Math.min(booked, budget.getTotalFunds() + revenue);
 
     budget.setCashFlow(revenue - expenses);
     budget.setTotalFunds(budget.getTotalFunds() + budget.getCashFlow());

@@ -66,4 +66,30 @@ class TaxCollectorTest {
             FinancialHistory::getTotalFunds)
         .containsExactly(48, 20, 1, 19);
   }
+
+  private static BudgetNumbers costlyNumbers() {
+    BudgetNumbers numbers = numbers();
+    numbers.setRoadFunded(4800);
+    return numbers;
+  }
+
+  @Test
+  void neverTakesMoreThanTheCityHas() {
+    budget.setTotalFunds(10);
+    collector.collectPartial(costlyNumbers());
+
+    collector.collect(48);
+
+    assertThat(budget.getTotalFunds()).isZero();
+  }
+
+  @Test
+  void recordsOnlyTheExpensesThatWerePaid() {
+    budget.setTotalFunds(10);
+    collector.collectPartial(costlyNumbers());
+
+    FinancialHistory year = collector.collect(48);
+
+    assertThat(year.getOperatingExpenses()).isEqualTo(30);
+  }
 }
