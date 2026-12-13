@@ -15,15 +15,15 @@ final class FullStadium extends BuildingBehavior {
 
   private static final int GAME_END_INTERVAL = 8;
 
-  FullStadium(Micropolis city) {
-    super(city);
+  FullStadium(CityParts parts) {
+    super(parts);
   }
 
   @Override
   protected void apply() {
     checkZonePower();
     count(CensusCounter.STADIUM);
-    if ((getCity().getCityTime() + getXpos() + getYpos()) % GAME_END_INTERVAL == 0) {
+    if ((getCityTime() + getXpos() + getYpos()) % GAME_END_INTERVAL == 0) {
       getZones().drawStadium(getXpos(), getYpos(), STADIUM);
     }
   }

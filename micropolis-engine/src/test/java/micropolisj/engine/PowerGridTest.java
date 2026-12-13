@@ -7,8 +7,10 @@ import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class PowerGridTest {
-  private final Micropolis city = TestTown.flatCity(1);
-  private final PowerGrid grid = new PowerGrid(city, city.getWidth(), city.getHeight());
+  private final CityParts parts = TestTown.flatParts(1);
+  private final Micropolis city = new Micropolis(parts);
+  private final PowerGrid grid =
+      new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents());
 
   private void line() {
     for (int x = 10; x < 15; x++) {

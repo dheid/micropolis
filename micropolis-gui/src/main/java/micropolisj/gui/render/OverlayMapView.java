@@ -180,11 +180,11 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     checkNotNull(newEngine);
 
     if (engine != null) { // old engine
-      engine.removeMapListener(this);
+      engine.getMapEvents().removeListener(this);
     }
     engine = newEngine;
     // new engine
-    engine.addMapListener(this);
+    engine.getMapEvents().addListener(this);
 
     invalidate(); // map size may have changed
     repaint();

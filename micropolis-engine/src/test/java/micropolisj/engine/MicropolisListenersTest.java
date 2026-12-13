@@ -13,7 +13,7 @@ class MicropolisListenersTest {
   void mapListenerIsToldAboutTileChanges() {
     Micropolis city = TestTown.flatCity(1);
     CountingMapListener listener = new CountingMapListener();
-    city.addMapListener(listener);
+    city.getMapEvents().addListener(listener);
 
     city.setTile(10, 10, TileConstants.RIVER);
 
@@ -24,8 +24,8 @@ class MicropolisListenersTest {
   void removedMapListenerIsNoLongerNotified() {
     Micropolis city = TestTown.flatCity(2);
     CountingMapListener listener = new CountingMapListener();
-    city.addMapListener(listener);
-    city.removeMapListener(listener);
+    city.getMapEvents().addListener(listener);
+    city.getMapEvents().removeListener(listener);
 
     city.setTile(10, 10, TileConstants.RIVER);
 
@@ -36,7 +36,7 @@ class MicropolisListenersTest {
   void cityListenerIsToldAboutFundsChanges() {
     Micropolis city = TestTown.flatCity(3);
     CountingCityListener listener = new CountingCityListener();
-    city.addListener(listener);
+    city.getCityEvents().addListener(listener);
 
     city.spend(5);
 
@@ -47,8 +47,8 @@ class MicropolisListenersTest {
   void removedCityListenerIsNoLongerNotified() {
     Micropolis city = TestTown.flatCity(4);
     CountingCityListener listener = new CountingCityListener();
-    city.addListener(listener);
-    city.removeListener(listener);
+    city.getCityEvents().addListener(listener);
+    city.getCityEvents().removeListener(listener);
 
     city.spend(5);
 
@@ -60,10 +60,10 @@ class MicropolisListenersTest {
     Micropolis city = TestTown.town(5);
     AtomicInteger notified = new AtomicInteger();
     EarthquakeListener listener = notified::incrementAndGet;
-    city.addEarthquakeListener(listener);
-    city.removeEarthquakeListener(listener);
+    city.getMapEvents().addEarthquakeListener(listener);
+    city.getMapEvents().removeEarthquakeListener(listener);
 
-    city.makeEarthquake();
+    city.getDisasters().earthquake();
 
     assertThat(notified).hasValue(0);
   }

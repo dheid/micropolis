@@ -10,6 +10,7 @@ package micropolisj.engine;
 
 import static micropolisj.engine.map.TileConstants.POWERPLANT;
 
+import java.util.List;
 import micropolisj.engine.map.CityLocation;
 
 /** A power plant: the source of a line of the power grid. */
@@ -20,13 +21,17 @@ class PowerPlant extends BuildingBehavior {
 
   private final CensusCounter counter;
   private final char center;
+  private final Disasters disasters;
+  private final List<CityLocation> plants;
 
-  PowerPlant(Micropolis city) {
-    this(city, CensusCounter.COAL_PLANT, POWERPLANT);
+  PowerPlant(CityParts parts) {
+    this(parts, CensusCounter.COAL_PLANT, POWERPLANT);
   }
 
-  PowerPlant(Micropolis city, CensusCounter counter, char center) {
-    super(city);
+  PowerPlant(CityParts parts, CensusCounter counter, char center) {
+    super(parts);
+    disasters = parts.getDisasters();
+    plants = parts.getPowerGrid().getPlants();
     this.counter = counter;
     this.center = center;
   }
@@ -35,13 +40,13 @@ class PowerPlant extends BuildingBehavior {
   protected void apply() {
     checkZonePower();
     if (meltsDown()) {
-      getCity().doMeltdown(getXpos(), getYpos());
+      disasters.meltdownAt(getXpos(), getYpos());
       return;
     }
 
     count(counter);
     repairZoneEvery(REPAIR_INTERVAL, center, SIZE);
-    getCity().getPowerPlants().add(new CityLocation(getXpos(), getYpos()));
+    plants.add(new CityLocation(getXpos(), getYpos()));
   }
 
   /** Decides whether the plant is destroyed in this step. */

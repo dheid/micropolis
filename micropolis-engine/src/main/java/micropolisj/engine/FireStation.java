@@ -10,20 +10,20 @@ package micropolisj.engine;
 
 import static micropolisj.engine.map.TileConstants.FIRESTATION;
 
+import micropolisj.engine.economy.CityBudget;
+
 /** The fire station. */
 final class FireStation extends ServiceStation {
 
-  FireStation(Micropolis city) {
-    super(city, CensusCounter.FIRE_STATION, FIRESTATION);
+  private final CityBudget budget;
+
+  FireStation(CityParts parts) {
+    super(parts, CensusCounter.FIRE_STATION, FIRESTATION, parts.getScans().getFireCoverage());
+    budget = parts.getFinances().getBudget();
   }
 
   @Override
   int fundedEffect() {
-    return getCity().getBudget().getFireEffect();
-  }
-
-  @Override
-  StationCoverage coverage() {
-    return getCity().getFireCoverage();
+    return budget.getFireEffect();
   }
 }

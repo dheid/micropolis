@@ -19,8 +19,8 @@ final class EmptyStadium extends BuildingBehavior {
   private static final int REPAIR_INTERVAL = 16;
   private static final int GAME_INTERVAL = 32;
 
-  EmptyStadium(Micropolis city) {
-    super(city);
+  EmptyStadium(CityParts parts) {
+    super(parts);
   }
 
   @Override
@@ -29,10 +29,10 @@ final class EmptyStadium extends BuildingBehavior {
     count(CensusCounter.STADIUM);
     repairZoneEvery(REPAIR_INTERVAL, STADIUM, Zones.STADIUM_SIZE);
 
-    if (powered && (getCity().getCityTime() + getXpos() + getYpos()) % GAME_INTERVAL == 0) {
+    if (powered && (getCityTime() + getXpos() + getYpos()) % GAME_INTERVAL == 0) {
       getZones().drawStadium(getXpos(), getYpos(), FULLSTADIUM);
-      getCity().setTile(getXpos() + 1, getYpos(), FOOTBALLGAME1);
-      getCity().setTile(getXpos() + 1, getYpos() + 1, FOOTBALLGAME2);
+      getMap().setTile(getXpos() + 1, getYpos(), FOOTBALLGAME1);
+      getMap().setTile(getXpos() + 1, getYpos() + 1, FOOTBALLGAME2);
     }
   }
 }

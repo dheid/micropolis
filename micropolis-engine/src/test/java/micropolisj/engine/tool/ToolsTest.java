@@ -170,7 +170,7 @@ class ToolsTest {
   void queryZoneStatusDescribesABuilding() {
     Micropolis city = TestTown.town(1);
 
-    ZoneStatus status = city.queryZoneStatus(25, 23);
+    ZoneStatus status = city.getZoneStatus(25, 23);
 
     assertThat(status).isNotNull();
     assertThat(status.getLandValue()).isGreaterThanOrEqualTo(0);

@@ -65,7 +65,7 @@ class GameActionsTest {
 
   @Test
   void theSettingsShowTheDifficultyOfTheCity() {
-    game.getCity().setGameLevel(2);
+    game.getCity().getSettings().setGameLevel(2);
 
     assertThat(game.getPreferences().currentOptions().difficulty()).isEqualTo(2);
   }

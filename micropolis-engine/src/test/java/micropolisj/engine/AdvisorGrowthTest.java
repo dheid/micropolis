@@ -19,7 +19,7 @@ class AdvisorGrowthTest {
 
   @Test
   void celebratesAReachedPopulation() {
-    events.add(recorder);
+    events.addListener(recorder);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
     advise(4);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);

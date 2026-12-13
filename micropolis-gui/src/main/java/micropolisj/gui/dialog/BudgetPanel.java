@@ -278,12 +278,12 @@ public final class BudgetPanel extends JPanel {
 
   private void onContinueClicked() {
     if (autoBudgetBtn.isSelected() != engine.getOptions().autoBudget()) {
-      engine.toggleAutoBudget();
+      engine.getSettings().toggleAutoBudget();
     }
     if (pauseBtn.isSelected() && engine.getOptions().simSpeed() != Speed.PAUSED) {
-      engine.setSpeed(Speed.PAUSED);
+      engine.getSettings().setSpeed(Speed.PAUSED);
     } else if (!pauseBtn.isSelected() && engine.getOptions().simSpeed() == Speed.PAUSED) {
-      engine.setSpeed(Speed.NORMAL);
+      engine.getSettings().setSpeed(Speed.NORMAL);
     }
 
     onClose.run();

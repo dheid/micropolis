@@ -8,6 +8,7 @@
 
 package micropolisj.engine;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.statistics.History;
 
@@ -30,6 +31,10 @@ final class Demand implements DemandView {
     -500, -550, -600
   };
 
+  /** The population as of the last update of the valves. */
+  @Getter(AccessLevel.PACKAGE)
+  private int totalPopulation;
+
   @Getter private int resValve;
   @Getter private int comValve;
   @Getter private int indValve;
@@ -37,7 +42,7 @@ final class Demand implements DemandView {
   @Getter private boolean comCap;
   @Getter private boolean indCap;
 
-  static int totalPopulation(CensusView census) {
+  static int countPopulation(CensusView census) {
     return (int)
         (DemandForecast.normalizedResidents(census)
             + census.get(CensusCounter.COMMERCIAL_POPULATION)
@@ -46,6 +51,7 @@ final class Demand implements DemandView {
 
   /** Moves the valves towards the population the job and housing market would support. */
   void update(CensusView census, History history, int taxEffect, int gameLevel) {
+    totalPopulation = countPopulation(census);
     DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel);
     int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
 

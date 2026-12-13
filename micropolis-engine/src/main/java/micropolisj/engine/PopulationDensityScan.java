@@ -33,7 +33,8 @@ final class PopulationDensityScan {
 
   private static final int MAX_COMMERCIAL_RATE = 64;
 
-  private final Micropolis city;
+  private final CityMap map;
+  private final Zones cityZones;
 
   @Getter(AccessLevel.PACKAGE)
   private final OverlayGrid density;
@@ -50,10 +51,11 @@ final class PopulationDensityScan {
 
   @Getter private int centerY;
 
-  PopulationDensityScan(Micropolis city) {
-    this.city = city;
-    int width = city.getWidth();
-    int height = city.getHeight();
+  PopulationDensityScan(CityMap map, Zones cityZones) {
+    this.map = map;
+    this.cityZones = cityZones;
+    int width = map.getWidth();
+    int height = map.getHeight();
     density = new OverlayGrid(width, height, OverlayGrid.HALF);
     commercialRate = new OverlayGrid(width, height, OverlayGrid.EIGHTH);
     zones = new OverlayGrid(width, height, OverlayGrid.HALF);
@@ -65,16 +67,16 @@ final class PopulationDensityScan {
 
   /** Manhattan distance from the center, both in units of two tiles, capped at 32. */
   int distanceFromCenter(int x, int y) {
-    assert x >= 0 && x <= city.getWidth() / 2;
-    assert y >= 0 && y <= city.getHeight() / 2;
+    assert x >= 0 && x <= map.getWidth() / 2;
+    assert y >= 0 && y <= map.getHeight() / 2;
 
     int distance = Math.abs(x - centerX / 2) + Math.abs(y - centerY / 2);
     return Math.min(distance, MAX_DISTANCE);
   }
 
   void scan() {
-    int width = city.getWidth();
-    int height = city.getHeight();
+    int width = map.getWidth();
+    int height = map.getHeight();
     int xtot = 0;
     int ytot = 0;
     int zoneCount = 0;
@@ -82,7 +84,7 @@ final class PopulationDensityScan {
 
     for (int x = 0; x < width; x++) {
       for (int y = 0; y < height; y++) {
-        char tile = city.getTile(x, y);
+        char tile = map.getTile(x, y);
         if (isZoneCenter(tile)) {
           zones.setValue(x, y, Math.min(population(x, y, tile) * 8, MAX_ZONE_DENSITY));
           xtot += x;
@@ -120,7 +122,7 @@ final class PopulationDensityScan {
 
   private int population(int x, int y, char tile) {
     if (tile == RESCLR) {
-      return city.doFreePop(x, y);
+      return cityZones.countHouses(x, y);
     }
     if (tile < COMBASE) {
       return residentialZonePop(tile);

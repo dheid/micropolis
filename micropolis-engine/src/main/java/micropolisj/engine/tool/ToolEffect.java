@@ -94,7 +94,7 @@ public class ToolEffect implements ToolContext {
     }
 
     for (SoundInfo si : preview.getSounds()) {
-      city.makeSound(si.getX(), si.getY(), si.getSound());
+      city.getCityEvents().citySound(si.getSound(), si.getLocation());
     }
 
     if (anyFound && preview.getCost() != 0) {

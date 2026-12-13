@@ -14,6 +14,7 @@ import micropolisj.engine.map.CityLocation;
 
 /** Implements a monster (one of the Micropolis disasters). */
 public final class MonsterSprite extends Sprite {
+  private final OverlayScans scans;
   // movement deltas
   private static final int[] G_X = {2, 2, -2, -2, 0};
   private static final int[] G_Y = {-2, 2, 2, -2, 0};
@@ -40,8 +41,9 @@ public final class MonsterSprite extends Sprite {
   @Setter private boolean flag; // true if the monster wants to return home
   private int step;
 
-  public MonsterSprite(Micropolis engine, int xpos, int ypos) {
-    super(engine, SpriteKind.GOD);
+  MonsterSprite(CityParts parts, int xpos, int ypos) {
+    super(parts, SpriteKind.GOD);
+    scans = parts.getScans();
     setX(xpos * 16 + 8);
     setY(ypos * 16 + 8);
     setWidth(48);
@@ -53,12 +55,12 @@ public final class MonsterSprite extends Sprite {
     origY = getY();
 
     setFrame(
-        xpos > getCity().getWidth() / 2
-            ? ypos > getCity().getHeight() / 2 ? 10 : 7
-            : ypos > getCity().getHeight() / 2 ? 1 : 4);
+        xpos > getMap().getWidth() / 2
+            ? ypos > getMap().getHeight() / 2 ? 10 : 7
+            : ypos > getMap().getHeight() / 2 ? 1 : 4);
 
     count = 1000;
-    CityLocation p = getCity().getLocationOfMaxPollution();
+    CityLocation p = scans.getLocationOfMaxPollution();
     destX = p.getX() * 16 + 8;
     destY = p.getY() * 16 + 8;
     flag = false;
@@ -110,14 +112,14 @@ public final class MonsterSprite extends Sprite {
       c = (c - 1) / 2; // convert to one of four basic headings
       assert c >= 0 && c < 4;
 
-      if (c != d && getCity().getRandom().nextInt(11) == 0) {
+      if (c != d && getRandom().nextInt(11) == 0) {
         // randomly determine direction to turn
-        z = getCity().getRandom().nextInt(2) == 0 ? ND1[d] : ND2[d];
+        z = getRandom().nextInt(2) == 0 ? ND1[d] : ND2[d];
         d = 4; // transition heading
 
         if (soundCount == 0) {
-          getCity().makeSound(getX() / 16, getY() / 16, Sound.MONSTER);
-          soundCount = 50 + getCity().getRandom().nextInt(101);
+          getEvents().citySound(Sound.MONSTER, new CityLocation(getX() / 16, getY() / 16));
+          soundCount = 50 + getRandom().nextInt(101);
         }
       }
     } else {
@@ -125,9 +127,9 @@ public final class MonsterSprite extends Sprite {
 
       int z2 = (getFrame() - 13) % 4;
 
-      if (getCity().getRandom().nextInt(4) == 0) {
+      if (getRandom().nextInt(4) == 0) {
         int newFrame;
-        newFrame = getCity().getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
+        newFrame = getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
         d = (newFrame - 1) / 3;
         z = (newFrame - 1) % 3;
 
@@ -153,7 +155,7 @@ public final class MonsterSprite extends Sprite {
       setFrame(0); // kill zilla
     }
 
-    for (Sprite s : getCity().allSprites()) {
+    for (Sprite s : getSprites().toArray()) {
       if (checkSpriteCollision(s)
           && (s.getKind() == SpriteKind.AIR
               || s.getKind() == SpriteKind.COP

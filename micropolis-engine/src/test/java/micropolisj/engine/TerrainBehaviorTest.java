@@ -22,8 +22,8 @@ class TerrainBehaviorTest {
   private static final int Y = 50;
   private static final int MANY_TRIES = 20_000;
 
-  private static void process(Micropolis city, TerrainKind kind, int times) {
-    TerrainBehavior behavior = new TerrainBehavior(city, kind);
+  private static void process(CityParts parts, TerrainKind kind, int times) {
+    TerrainBehavior behavior = new TerrainBehavior(parts, kind);
     for (int i = 0; i < times; i++) {
       behavior.processTile(X, Y);
     }
@@ -35,121 +35,121 @@ class TerrainBehaviorTest {
 
   @Test
   void fireIncrementsFirePopulationOncePerProcessedTile() {
-    Micropolis city = TestTown.flatCity(1);
-    city.setTile(X, Y, FIRE);
+    CityParts parts = TestTown.flatParts(1);
+    parts.getMap().setTile(X, Y, FIRE);
 
-    process(city, TerrainKind.FIRE, 3);
+    process(parts, TerrainKind.FIRE, 3);
 
-    assertThat(city.getCensus().get(CensusCounter.FIRE)).isEqualTo(3);
+    assertThat(parts.getCensus().get(CensusCounter.FIRE)).isEqualTo(3);
   }
 
   @Test
   void fireEventuallyBurnsOutToRubble() {
-    Micropolis city = TestTown.flatCity(2);
-    city.setTile(X, Y, FIRE);
+    CityParts parts = TestTown.flatParts(2);
+    parts.getMap().setTile(X, Y, FIRE);
 
-    process(city, TerrainKind.FIRE, MANY_TRIES);
+    process(parts, TerrainKind.FIRE, MANY_TRIES);
 
-    assertThat(isRubble(city.getTile(X, Y))).isTrue();
+    assertThat(isRubble(parts.getMap().getTile(X, Y))).isTrue();
   }
 
   @Test
   void fireSpreadsToCombustibleNeighbours() {
-    Micropolis city = TestTown.flatCity(3);
-    city.setTile(X, Y, FIRE);
-    city.setTile(X + 1, Y, WOODS);
-    city.setTile(X - 1, Y, WOODS);
-    city.setTile(X, Y + 1, WOODS);
-    city.setTile(X, Y - 1, WOODS);
+    CityParts parts = TestTown.flatParts(3);
+    parts.getMap().setTile(X, Y, FIRE);
+    parts.getMap().setTile(X + 1, Y, WOODS);
+    parts.getMap().setTile(X - 1, Y, WOODS);
+    parts.getMap().setTile(X, Y + 1, WOODS);
+    parts.getMap().setTile(X, Y - 1, WOODS);
 
-    TerrainBehavior behavior = new TerrainBehavior(city, TerrainKind.FIRE);
+    TerrainBehavior behavior = new TerrainBehavior(parts, TerrainKind.FIRE);
     for (int i = 0; i < MANY_TRIES; i++) {
-      city.setTile(X, Y, FIRE);
+      parts.getMap().setTile(X, Y, FIRE);
       behavior.processTile(X, Y);
     }
 
-    assertThat(TestTown.countTiles(city, FIRE, FIRE + 3)).isGreaterThan(1);
+    assertThat(TestTown.countTiles(parts.getMap().getTiles(), FIRE, FIRE + 3)).isGreaterThan(1);
   }
 
   @Test
   void floodWithoutRemainingFloodCountDriesUpToDirt() {
-    Micropolis city = TestTown.flatCity(4);
-    city.setTile(X, Y, FLOOD);
+    CityParts parts = TestTown.flatParts(4);
+    parts.getMap().setTile(X, Y, FLOOD);
 
-    process(city, TerrainKind.FLOOD, MANY_TRIES);
+    process(parts, TerrainKind.FLOOD, MANY_TRIES);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(DIRT);
   }
 
   @Test
   void radioactiveTileEventuallyDecaysToDirt() {
-    Micropolis city = TestTown.flatCity(5);
-    city.setTile(X, Y, RADTILE);
+    CityParts parts = TestTown.flatParts(5);
+    parts.getMap().setTile(X, Y, RADTILE);
 
-    process(city, TerrainKind.RADIOACTIVE, 200_000);
+    process(parts, TerrainKind.RADIOACTIVE, 200_000);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(DIRT);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(DIRT);
   }
 
   @Test
   void explosionTileBecomesRubble() {
-    Micropolis city = TestTown.flatCity(6);
+    CityParts parts = TestTown.flatParts(6);
 
-    process(city, TerrainKind.EXPLOSION, 1);
+    process(parts, TerrainKind.EXPLOSION, 1);
 
-    assertThat(isRubble(city.getTile(X, Y))).isTrue();
+    assertThat(isRubble(parts.getMap().getTile(X, Y))).isTrue();
   }
 
   @Test
   void roadsAreCountedInTheRoadTotal() {
-    Micropolis city = TestTown.flatCity(7);
-    city.setTile(X, Y, ROADS);
-    city.getCounting().clear(CensusCounter.ROAD);
+    CityParts parts = TestTown.flatParts(7);
+    parts.getMap().setTile(X, Y, ROADS);
+    parts.getCensus().clear(CensusCounter.ROAD);
 
-    process(city, TerrainKind.ROAD, 1);
+    process(parts, TerrainKind.ROAD, 1);
 
-    assertThat(city.getCensus().get(CensusCounter.ROAD)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.ROAD)).isEqualTo(1);
   }
 
   @Test
   void closedBridgeWithoutBoatCountsExtraInTheRoadTotal() {
-    Micropolis city = TestTown.flatCity(10);
-    city.setTile(X, Y, HBRIDGE);
-    city.getCounting().clear(CensusCounter.ROAD);
+    CityParts parts = TestTown.flatParts(10);
+    parts.getMap().setTile(X, Y, HBRIDGE);
+    parts.getCensus().clear(CensusCounter.ROAD);
 
-    process(city, TerrainKind.ROAD, 1);
+    process(parts, TerrainKind.ROAD, 1);
 
-    assertThat(city.getCensus().get(CensusCounter.ROAD)).isEqualTo(5);
+    assertThat(parts.getCensus().get(CensusCounter.ROAD)).isEqualTo(5);
   }
 
   @Test
   void closedBridgeWithoutBoatStaysClosed() {
-    Micropolis city = TestTown.flatCity(11);
-    city.setTile(X, Y, HBRIDGE);
+    CityParts parts = TestTown.flatParts(11);
+    parts.getMap().setTile(X, Y, HBRIDGE);
 
-    process(city, TerrainKind.ROAD, 1);
+    process(parts, TerrainKind.ROAD, 1);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(HBRIDGE);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(HBRIDGE);
   }
 
   @Test
   void roadWithoutTrafficDropsFromHeavyToLightDensityTile() {
-    Micropolis city = TestTown.flatCity(8);
-    city.setTile(X, Y, HTRFBASE);
+    CityParts parts = TestTown.flatParts(8);
+    parts.getMap().setTile(X, Y, HTRFBASE);
 
-    process(city, TerrainKind.ROAD, 1);
+    process(parts, TerrainKind.ROAD, 1);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(ROADBASE);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(ROADBASE);
   }
 
   @Test
   void railsAreCountedInTheRailTotal() {
-    Micropolis city = TestTown.flatCity(9);
-    city.setTile(X, Y, TileConstants.RAILBASE);
-    city.getCounting().clear(CensusCounter.RAIL);
+    CityParts parts = TestTown.flatParts(9);
+    parts.getMap().setTile(X, Y, TileConstants.RAILBASE);
+    parts.getCensus().clear(CensusCounter.RAIL);
 
-    process(city, TerrainKind.RAIL, 1);
+    process(parts, TerrainKind.RAIL, 1);
 
-    assertThat(city.getCensus().get(CensusCounter.RAIL)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.RAIL)).isEqualTo(1);
   }
 }

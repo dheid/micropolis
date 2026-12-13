@@ -1,0 +1,143 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import micropolisj.engine.economy.TaxCollector;
+import micropolisj.engine.evaluation.CityEval;
+
+/**
+ * The sixteen phases of a simulated week, one for each simulation step. The table of phases is
+ * fixed, so that their order, and with it the outcome of the simulation, cannot change by accident.
+ */
+final class SimulationSchedule {
+
+  /** The map scan takes eight steps, one band of columns each. */
+  private static final int BANDS = 8;
+
+  /** The demand is updated every other week. */
+  private static final int DEMAND_INTERVAL = 2;
+
+  /** The growth rates decay every fifth week. */
+  private static final int GROWTH_DECAY_INTERVAL = 5;
+
+  /** The long-term history records one entry a year. */
+  private static final int CENSUSES_PER_YEAR = 12;
+
+  private final CityParts parts;
+  private final CityEval evaluation;
+  private final RandomDisasters randomDisasters;
+  private final SimulationPhase[] phases;
+
+  SimulationSchedule(CityParts parts, CityEval evaluation) {
+    this.parts = parts;
+    this.evaluation = evaluation;
+    randomDisasters = new RandomDisasters(parts);
+    MapScan mapScan = new MapScan(parts);
+    OverlayScans scans = parts.getScans();
+    int width = parts.getMap().getWidth();
+    int band = width / BANDS;
+    phases =
+        new SimulationPhase[] {
+          this::beginWeek,
+          () -> mapScan.scan(0, band),
+          () -> mapScan.scan(band, 2 * band),
+          () -> mapScan.scan(2 * band, 3 * band),
+          () -> mapScan.scan(3 * band, 4 * band),
+          () -> mapScan.scan(4 * band, 5 * band),
+          () -> mapScan.scan(5 * band, 6 * band),
+          () -> mapScan.scan(6 * band, 7 * band),
+          () -> mapScan.scan(7 * band, width), // the last band takes the remainder
+          this::collectStatistics,
+          this::decayAndAdvise,
+          this::distributePower,
+          scans::scanLand,
+          scans::scanCrime,
+          scans::scanPopulationDensity,
+          this::spreadFireCoverageAndStrike
+        };
+  }
+
+  /** Advances one animation frame: the simulation, if it takes a step, the sprites and tiles. */
+  void animate() {
+    SimulationClock clock = parts.getClock();
+    if (clock.animate()) {
+      phases[clock.step()].run();
+      parts.getMapEvents().reportOverlayChanges();
+    }
+    parts.getSprites().moveAll();
+    parts.getMap().animate();
+  }
+
+  private void beginWeek() {
+    SimulationClock clock = parts.getClock();
+    clock.beginWeek();
+    if (clock.getScycle() % DEMAND_INTERVAL == 0) {
+      parts
+          .getDemand()
+          .update(
+              parts.getCensus(),
+              parts.getHistory(),
+              parts.getFinances().getBudget().getTaxEffect(),
+              parts.getSettings().getOptions().gameLevel());
+      parts.getCityEvents().demandChanged();
+    }
+    parts.getCensus().clear();
+    parts.getPowerGrid().getPlants().clear();
+    parts.getScans().clearStations();
+  }
+
+  private void collectStatistics() {
+    int cityTime = parts.getClock().getCityTime();
+    if (cityTime % Micropolis.CENSUSRATE == 0) {
+      parts.getRecorder().recordShortTerm();
+      if (cityTime % (Micropolis.CENSUSRATE * CENSUSES_PER_YEAR) == 0) {
+        parts.getRecorder().recordLongTerm();
+      }
+      parts.getCityEvents().censusChanged();
+    }
+
+    int totalPopulation = parts.getDemand().getTotalPopulation();
+    parts.getFinances().collectPartial(totalPopulation);
+
+    if (cityTime % TaxCollector.TAXFREQ == 0) {
+      parts.getFinances().collect(cityTime);
+      if (totalPopulation != 0) { // the evaluation of an empty city keeps the last value
+        parts.getScans().updateTrafficAverage();
+      }
+      evaluation.cityEvaluation();
+    }
+  }
+
+  private void decayAndAdvise() {
+    OverlayScans scans = parts.getScans();
+    if (parts.getClock().getScycle() % GROWTH_DECAY_INTERVAL == 0) {
+      scans.getGrowthRate().decay();
+    }
+    scans.decayTraffic();
+    parts
+        .getAdvisor()
+        .advise(
+            new CityCondition(
+                parts.getClock().getCityTime(),
+                parts.getDemand().getTotalPopulation(),
+                scans.getPollutionAverage(),
+                scans.getCrimeAverage(),
+                scans.getTrafficAverage()));
+  }
+
+  private void distributePower() {
+    parts.getPowerGrid().scan();
+    parts.getMapEvents().overlaysChanged();
+  }
+
+  private void spreadFireCoverageAndStrike() {
+    parts.getScans().spreadFireCoverage();
+    randomDisasters.strike();
+  }
+}

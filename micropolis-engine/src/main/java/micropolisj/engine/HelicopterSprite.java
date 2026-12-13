@@ -11,6 +11,7 @@ package micropolisj.engine;
 import lombok.Setter;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /**
  * Implements the helicopter. The helicopter appears if the city contains an airport. It usually
@@ -18,6 +19,7 @@ import micropolisj.engine.event.Sound;
  * locations.
  */
 public final class HelicopterSprite extends Sprite {
+  private final OverlayScans scans;
   private static final int[] CD_X = {0, 0, 3, 5, 3, 0, -3, -5, -3};
 
   private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
@@ -34,8 +36,9 @@ public final class HelicopterSprite extends Sprite {
 
   private int count;
 
-  public HelicopterSprite(Micropolis engine, int xpos, int ypos) {
-    super(engine, SpriteKind.COP);
+  HelicopterSprite(CityParts parts, int xpos, int ypos) {
+    super(parts, SpriteKind.COP);
+    scans = parts.getScans();
     setX(xpos * 16 + 8);
     setY(ypos * 16 + 8);
     setWidth(32);
@@ -43,8 +46,8 @@ public final class HelicopterSprite extends Sprite {
     setOffx(-16);
     setOffy(-16);
 
-    destX = getCity().getRandom().nextInt(getCity().getWidth()) * 16 + 8;
-    destY = getCity().getRandom().nextInt(getCity().getHeight()) * 16 + 8;
+    destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
+    destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
 
     origX = getX();
     origY = getY();
@@ -61,9 +64,9 @@ public final class HelicopterSprite extends Sprite {
     if (count == 0) {
 
       // attract copter to monster and tornado so it blows up more often
-      Sprite target = getCity().getSprite(SpriteKind.GOD);
+      Sprite target = getSprites().find(SpriteKind.GOD);
       if (target == null) {
-        target = getCity().getSprite(SpriteKind.TOR);
+        target = getSprites().find(SpriteKind.TOR);
       }
       if (target != null) {
         destX = target.getX();
@@ -80,19 +83,20 @@ public final class HelicopterSprite extends Sprite {
       }
     }
 
-    if (getCity().getAcycle() % SOUND_FREQ == 0) {
+    if (getClock().getAcycle() % SOUND_FREQ == 0) {
       // send report, if hovering over high traffic area
       int xpos = getX() / 16;
       int ypos = getY() / 16;
 
-      if (getCity().getTrafficDensity(xpos, ypos) > 170 && getCity().getRandom().nextInt(8) == 0) {
-        getCity().sendMessageAt(MicropolisMessage.HEAVY_TRAFFIC_REPORT, xpos, ypos);
-        getCity().makeSound(xpos, ypos, Sound.HEAVYTRAFFIC);
+      if (scans.getTrafficDensity(xpos, ypos) > 170 && getRandom().nextInt(8) == 0) {
+        getEvents()
+            .cityMessage(MicropolisMessage.HEAVY_TRAFFIC_REPORT, new CityLocation(xpos, ypos));
+        getEvents().citySound(Sound.HEAVYTRAFFIC, new CityLocation(xpos, ypos));
       }
     }
 
     int z = getFrame();
-    if (getCity().getAcycle() % 3 == 0) {
+    if (getClock().getAcycle() % 3 == 0) {
       int d = getDir(getX(), getY(), destX, destY);
       z = turnTo(z, d);
       setFrame(z);

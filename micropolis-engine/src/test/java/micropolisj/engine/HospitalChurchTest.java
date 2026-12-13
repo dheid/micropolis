@@ -14,10 +14,10 @@ class HospitalChurchTest {
   private static final int Y = 32;
   private static final int MANY_SCANS = 5_000;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   private static void scanRepeatedly(HospitalChurch zone, int times) {
@@ -28,61 +28,61 @@ class HospitalChurchTest {
 
   @Test
   void hospitalIsCounted() {
-    Micropolis city = cityWith(17, HOSPITAL);
+    CityParts parts = cityWith(17, HOSPITAL);
 
-    new HospitalChurch(city).processTile(X, Y);
+    new HospitalChurch(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.HOSPITAL)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.HOSPITAL)).isEqualTo(1);
   }
 
   @Test
   void hospitalIsNotCountedAsChurch() {
-    Micropolis city = cityWith(18, HOSPITAL);
+    CityParts parts = cityWith(18, HOSPITAL);
 
-    new HospitalChurch(city).processTile(X, Y);
+    new HospitalChurch(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.CHURCH)).isZero();
+    assertThat(parts.getCensus().get(CensusCounter.CHURCH)).isZero();
   }
 
   @Test
   void churchIsCounted() {
-    Micropolis city = cityWith(19, CHURCH);
+    CityParts parts = cityWith(19, CHURCH);
 
-    new HospitalChurch(city).processTile(X, Y);
+    new HospitalChurch(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.CHURCH)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.CHURCH)).isEqualTo(1);
   }
 
   @Test
   void churchIsNotCountedAsHospital() {
-    Micropolis city = cityWith(20, CHURCH);
+    CityParts parts = cityWith(20, CHURCH);
 
-    new HospitalChurch(city).processTile(X, Y);
+    new HospitalChurch(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.HOSPITAL)).isZero();
+    assertThat(parts.getCensus().get(CensusCounter.HOSPITAL)).isZero();
   }
 
   @Test
   void surplusHospitalIsEventuallyReplacedByHouses() {
-    Micropolis city = cityWith(21, HOSPITAL);
+    CityParts parts = cityWith(21, HOSPITAL);
 
-    city.getCounting().count(CensusCounter.HOSPITAL);
-    city.getCounting().assessNeeds();
+    parts.getCensus().count(CensusCounter.HOSPITAL);
+    parts.getCensus().assessNeeds();
 
-    scanRepeatedly(new HospitalChurch(city), MANY_SCANS);
+    scanRepeatedly(new HospitalChurch(parts), MANY_SCANS);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(RESCLR);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(RESCLR);
   }
 
   @Test
   void surplusChurchIsEventuallyReplacedByHouses() {
-    Micropolis city = cityWith(22, CHURCH);
+    CityParts parts = cityWith(22, CHURCH);
 
-    city.getCounting().count(CensusCounter.CHURCH);
-    city.getCounting().assessNeeds();
+    parts.getCensus().count(CensusCounter.CHURCH);
+    parts.getCensus().assessNeeds();
 
-    scanRepeatedly(new HospitalChurch(city), MANY_SCANS);
+    scanRepeatedly(new HospitalChurch(parts), MANY_SCANS);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(RESCLR);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(RESCLR);
   }
 }

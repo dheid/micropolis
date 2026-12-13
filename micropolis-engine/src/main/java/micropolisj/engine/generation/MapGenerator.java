@@ -113,7 +113,7 @@ public final class MapGenerator {
 
   private void generateSomeCity(long r) {
     generateMap(r);
-    engine.fireWholeMapChanged();
+    engine.getMapEvents().wholeMapChanged();
   }
 
   private void generateMap(long r) {

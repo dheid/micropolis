@@ -16,12 +16,14 @@ import static micropolisj.engine.map.TileConstants.RAILBASE;
 import static micropolisj.engine.map.TileConstants.RIVER;
 
 import micropolisj.engine.event.Sound;
+import micropolisj.engine.map.CityLocation;
 
 /**
  * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows
  * the river "channel" that was originally generated. It frequently turns around.
  */
 public final class ShipSprite extends Sprite {
+  private final CitySettings settings;
   private static final int[] BD_X = {0, 0, 1, 1, 1, 0, -1, -1, -1};
   private static final int[] BD_Y = {0, -1, -1, 0, 1, 1, 1, 0, -1};
   private static final int[] BP_X = {0, 0, 2, 2, 2, 0, -2, -2, -2};
@@ -33,8 +35,9 @@ public final class ShipSprite extends Sprite {
   private int count;
   private int soundCount;
 
-  public ShipSprite(Micropolis engine, int xpos, int ypos, int edge) {
-    super(engine, SpriteKind.SHI);
+  ShipSprite(CityParts parts, int xpos, int ypos, int edge) {
+    super(parts, SpriteKind.SHI);
+    settings = parts.getSettings();
     setX(xpos * 16 + 8);
     setY(ypos * 16 + 8);
     setWidth(48);
@@ -65,8 +68,8 @@ public final class ShipSprite extends Sprite {
 
     soundCount--;
     if (soundCount <= 0) {
-      if (getCity().getRandom().nextInt(4) == 0) {
-        getCity().makeSound(getX() / 16, getY() / 16, Sound.HONKHONK_LOW);
+      if (getRandom().nextInt(4) == 0) {
+        getEvents().citySound(Sound.HONKHONK_LOW, new CityLocation(getX() / 16, getY() / 16));
       }
       soundCount = 200;
     }
@@ -78,7 +81,7 @@ public final class ShipSprite extends Sprite {
         setFrame(turnTo(getFrame(), newDir));
         return;
       }
-      int tem = getCity().getRandom().nextInt(8);
+      int tem = getRandom().nextInt(8);
       int pem;
       for (pem = tem; pem < tem + 8; pem++) {
         int z = pem % 8 + 1;
@@ -89,8 +92,8 @@ public final class ShipSprite extends Sprite {
         int xpos = getX() / 16 + BD_X[z];
         int ypos = getY() / 16 + BD_Y[z];
 
-        if (getCity().testBounds(xpos, ypos)) {
-          t = getCity().getTile(xpos, ypos);
+        if (getMap().testBounds(xpos, ypos)) {
+          t = getMap().getTile(xpos, ypos);
           if (t == CHANNEL || t == BRWH || t == BRWV || tryOther(t, getDir(), z)) {
             newDir = z;
             setFrame(turnTo(getFrame(), newDir));
@@ -105,7 +108,7 @@ public final class ShipSprite extends Sprite {
 
       if (pem == tem + 8) {
         setDir(10);
-        newDir = getCity().getRandom().nextInt(8) + 1;
+        newDir = getRandom().nextInt(8) + 1;
       }
     } else {
       int z = getFrame();
@@ -128,7 +131,7 @@ public final class ShipSprite extends Sprite {
       }
     }
     if (!found) {
-      if (!getCity().getOptions().noDisasters()) {
+      if (!settings.getOptions().noDisasters()) {
         explodeSprite();
         destroyTile(getX() / 16, getY() / 16);
       }
@@ -138,6 +141,6 @@ public final class ShipSprite extends Sprite {
   private boolean spriteInBounds() {
     int xpos = getX() / 16;
     int ypos = getY() / 16;
-    return getCity().testBounds(xpos, ypos);
+    return getMap().testBounds(xpos, ypos);
   }
 }

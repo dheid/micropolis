@@ -17,8 +17,8 @@ public final class TornadoSprite extends Sprite {
   @Setter private int count;
   private boolean flag;
 
-  public TornadoSprite(Micropolis engine, int xpos, int ypos) {
-    super(engine, SpriteKind.TOR);
+  TornadoSprite(CityParts parts, int xpos, int ypos) {
+    super(parts, SpriteKind.TOR);
     setX(xpos * 16 + 8);
     setY(ypos * 16 + 8);
     setWidth(48);
@@ -49,7 +49,7 @@ public final class TornadoSprite extends Sprite {
 
     setFrame(z);
 
-    for (Sprite s : getCity().allSprites()) {
+    for (Sprite s : getSprites().toArray()) {
       if (checkSpriteCollision(s)
           && (s.getKind() == SpriteKind.AIR
               || s.getKind() == SpriteKind.COP
@@ -59,17 +59,17 @@ public final class TornadoSprite extends Sprite {
       }
     }
 
-    int zz = getCity().getRandom().nextInt(CD_X.length);
+    int zz = getRandom().nextInt(CD_X.length);
     setX(getX() + CD_X[zz]);
     setY(getY() + CD_Y[zz]);
 
-    if (!getCity().testBounds(getX() / 16, getY() / 16)) {
+    if (!getMap().testBounds(getX() / 16, getY() / 16)) {
       // out of bounds
       setFrame(0);
       return;
     }
 
-    if (count == 0 && getCity().getRandom().nextInt(501) == 0) {
+    if (count == 0 && getRandom().nextInt(501) == 0) {
       // early termination
       setFrame(0);
       return;

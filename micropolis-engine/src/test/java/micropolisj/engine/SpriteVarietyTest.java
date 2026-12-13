@@ -13,8 +13,9 @@ class SpriteVarietyTest {
   @ParameterizedTest(name = "monster in town {0} stays inside the map")
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void monsterRampagesAndEventuallyLeaves(long seed) {
-    Micropolis city = TestTown.town(seed);
-    MonsterSprite monster = new MonsterSprite(city, 40, 40);
+    CityParts parts = TestTown.flatParts(seed);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
     for (int i = 0; i < 3000 && !(i > 0 && monster.getFrame() == 0); i++) {
       city.animate();
@@ -28,9 +29,10 @@ class SpriteVarietyTest {
   @ParameterizedTest(name = "helicopter in town {0} circles and lands")
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void helicopterWatchesTheCityThenLands(long seed) {
-    Micropolis city = TestTown.town(seed);
-    city.makeMonster();
-    HelicopterSprite copter = new HelicopterSprite(city, 40, 40);
+    CityParts parts = TestTown.flatParts(seed);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    city.getDisasters().monster();
+    HelicopterSprite copter = new HelicopterSprite(parts, 40, 40);
 
     for (int i = 0; i < 5000 && !(copter.getFrame() == 0 && i > 0); i++) {
       city.animate();
@@ -42,10 +44,11 @@ class SpriteVarietyTest {
 
   @Test
   void helicopterFollowsATornado() {
-    Micropolis city = TestTown.town(1);
-    city.makeTornado();
-    Sprite tornado = checkNotNull(city.getSprite(SpriteKind.TOR));
-    HelicopterSprite copter = new HelicopterSprite(city, 10, 10);
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    city.getDisasters().tornado();
+    Sprite tornado = checkNotNull(parts.getSprites().find(SpriteKind.TOR));
+    HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
     int startDistance = Math.abs(copter.getX() - tornado.getX());
 
     for (int i = 0; i < 40; i++) {
@@ -53,15 +56,16 @@ class SpriteVarietyTest {
       copter.move();
     }
 
-    assertThat(city.hasSprite(SpriteKind.TOR)).isTrue();
+    assertThat(parts.getSprites().has(SpriteKind.TOR)).isTrue();
     assertThat(Math.abs(copter.getX() - tornado.getX())).isLessThan(startDistance + 400);
   }
 
   @Test
   void helicopterAndMonsterAcceptNewDestinations() {
-    Micropolis city = TestTown.town(2);
-    HelicopterSprite copter = new HelicopterSprite(city, 10, 10);
-    MonsterSprite monster = new MonsterSprite(city, 40, 40);
+    CityParts parts = TestTown.flatParts(2);
+    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
+    MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
     copter.setDestX(100);
     copter.setDestY(200);
@@ -81,7 +85,7 @@ class SpriteVarietyTest {
 
   @Test
   void everyKindOfSpriteDisappearsInAnExplosion() {
-    java.util.List<java.util.function.Function<Micropolis, Sprite>> factories =
+    java.util.List<java.util.function.Function<CityParts, Sprite>> factories =
         java.util.List.of(
             c -> new HelicopterSprite(c, 40, 40),
             c -> new AirplaneSprite(c, 40, 40),
@@ -89,14 +93,14 @@ class SpriteVarietyTest {
             c -> new TrainSprite(c, 40, 40),
             c -> new MonsterSprite(c, 40, 40),
             c -> new TornadoSprite(c, 40, 40));
-    for (java.util.function.Function<Micropolis, Sprite> factory : factories) {
-      Micropolis city = TestTown.town(3);
-      Sprite sprite = factory.apply(city);
+    for (java.util.function.Function<CityParts, Sprite> factory : factories) {
+      CityParts parts = TestTown.townParts(3);
+      Sprite sprite = factory.apply(parts);
 
       sprite.explodeSprite();
 
       assertThat(sprite.getFrame()).as("%s", sprite.getKind()).isZero();
-      assertThat(city.hasSprite(SpriteKind.EXP)).as("%s", sprite.getKind()).isTrue();
+      assertThat(parts.getSprites().has(SpriteKind.EXP)).as("%s", sprite.getKind()).isTrue();
     }
   }
 }

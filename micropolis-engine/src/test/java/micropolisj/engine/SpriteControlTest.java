@@ -12,83 +12,89 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class SpriteControlTest {
 
-  private static List<SpriteKind> kinds(Micropolis city) {
+  private static List<SpriteKind> kinds(CityParts parts) {
     List<SpriteKind> kinds = new ArrayList<>();
-    city.getSprites().forEach(sprite -> kinds.add(sprite.getKind()));
+    parts.getSprites().view().forEach(sprite -> kinds.add(sprite.getKind()));
     return kinds;
   }
 
   @Test
   void aSecondCallReusesTheMonster() {
-    Micropolis city = TestTown.flatCity(1);
-    city.makeMonster();
-    city.makeMonster();
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
+    city.getDisasters().monster();
+    city.getDisasters().monster();
 
-    assertThat(kinds(city)).containsExactly(SpriteKind.GOD);
+    assertThat(kinds(parts)).containsExactly(SpriteKind.GOD);
   }
 
   @Test
   void theMonsterStartsInARiverIfThereIsOne() {
-    Micropolis city = TestTown.flatCity(1);
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
         city.setTile(x, y, TileConstants.RIVER);
       }
     }
-    city.makeMonster();
+    city.getDisasters().monster();
 
-    assertThat(kinds(city)).containsExactly(SpriteKind.GOD);
+    assertThat(kinds(parts)).containsExactly(SpriteKind.GOD);
   }
 
   @Test
   void aSecondCallReusesTheTornado() {
-    Micropolis city = TestTown.flatCity(1);
-    city.makeTornado();
-    city.makeTornado();
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
+    city.getDisasters().tornado();
+    city.getDisasters().tornado();
 
-    assertThat(kinds(city)).containsExactly(SpriteKind.TOR);
+    assertThat(kinds(parts)).containsExactly(SpriteKind.TOR);
   }
 
   @ParameterizedTest
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8})
   void shipsEnterThroughAChannelAtTheMapEdge(long seed) {
-    Micropolis city = TestTown.flatCity(seed);
+    CityParts parts = TestTown.flatParts(seed);
+    Micropolis city = new Micropolis(parts);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
         city.setTile(x, y, TileConstants.CHANNEL);
       }
     }
-    city.generateShip();
+    parts.getSpawner().generateShip();
 
-    assertThat(kinds(city)).containsExactly(SpriteKind.SHI);
+    assertThat(kinds(parts)).containsExactly(SpriteKind.SHI);
   }
 
   @ParameterizedTest
   @CsvSource({"10, 11", "110, 7"})
   void planesTakeOffTowardsTheRoomierSide(int xpos, int frame) {
-    assertThat(new AirplaneSprite(TestTown.flatCity(1), xpos, 50).getFrame()).isEqualTo(frame);
+    assertThat(new AirplaneSprite(TestTown.flatParts(1), xpos, 50).getFrame()).isEqualTo(frame);
   }
 
   @Test
   void collidingPlanesExplode() {
-    Micropolis city = TestTown.flatCity(1);
-    city.generatePlane(50, 50);
-    city.generateCopter(50, 50);
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
+    parts.getSpawner().generatePlane(50, 50);
+    parts.getSpawner().generateCopter(50, 50);
     TestTown.tick(city, 3);
 
-    assertThat(kinds(city)).doesNotContain(SpriteKind.AIR, SpriteKind.COP);
+    assertThat(kinds(parts)).doesNotContain(SpriteKind.AIR, SpriteKind.COP);
   }
 
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
   void theCopterHeadsForDisasters(boolean monster) {
-    Micropolis city = TestTown.flatCity(1);
+    CityParts parts = TestTown.flatParts(1);
+    Micropolis city = new Micropolis(parts);
     if (monster) {
-      city.makeMonster();
+      city.getDisasters().monster();
     } else {
-      city.makeTornado();
+      city.getDisasters().tornado();
     }
-    HelicopterSprite copter = new HelicopterSprite(city, 1, 1);
+    HelicopterSprite copter = new HelicopterSprite(parts, 1, 1);
     int startX = copter.getX();
     for (int i = 0; i < 1600; i++) {
       copter.moveImpl();

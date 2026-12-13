@@ -37,13 +37,13 @@ final class PlayCommands {
     Micropolis city = played.current();
     played.getEvents().drain();
     switch (disaster) {
-      case MONSTER -> city.makeMonster();
-      case FIRE -> city.makeFire();
-      case FLOOD -> city.makeFlood();
-      case TORNADO -> city.makeTornado();
-      case EARTHQUAKE -> city.makeEarthquake();
+      case MONSTER -> city.getDisasters().monster();
+      case FIRE -> city.getDisasters().fire();
+      case FLOOD -> city.getDisasters().flood();
+      case TORNADO -> city.getDisasters().tornado();
+      case EARTHQUAKE -> city.getDisasters().earthquake();
       case MELTDOWN -> {
-        if (!city.makeMeltdown()) {
+        if (!city.getDisasters().meltdown()) {
           throw new CommandException("no nuclear power plant");
         }
       }

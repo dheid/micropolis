@@ -38,11 +38,11 @@ class EngineGoldenMasterTest {
     Micropolis city = new Micropolis(new java.util.Random(5));
     new MapGenerator(city).generateNewCity(5);
     city.setFunds(1_000_000);
-    city.makeFire();
-    city.makeFlood();
-    city.makeTornado();
-    city.makeMonster();
-    city.makeEarthquake();
+    city.getDisasters().fire();
+    city.getDisasters().flood();
+    city.getDisasters().tornado();
+    city.getDisasters().monster();
+    city.getDisasters().earthquake();
     TestTown.tick(city, 5_000);
 
     assertThat(digest(city, dir)).isEqualTo(3_562_324_768L);

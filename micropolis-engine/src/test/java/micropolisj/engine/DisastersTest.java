@@ -6,8 +6,8 @@ import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class DisastersTest {
-  private final Micropolis city = TestTown.flatCity(1);
-  private final Disasters disasters = new Disasters(city);
+  private final CityParts parts = TestTown.flatParts(1);
+  private final Disasters disasters = new Disasters(parts);
 
   @Test
   void findsNoPlantToMeltDown() {
@@ -16,9 +16,9 @@ class DisastersTest {
 
   @Test
   void floodsTheLandBesideARiver() {
-    for (int x = 0; x < city.getWidth(); x++) {
-      for (int y = 0; y < city.getHeight(); y += 2) {
-        city.setTile(x, y, TileConstants.RIVEDGE);
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      for (int y = 0; y < parts.getMap().getHeight(); y += 2) {
+        parts.getMap().setTile(x, y, TileConstants.RIVEDGE);
       }
     }
     disasters.flood();
@@ -31,15 +31,15 @@ class DisastersTest {
     powerEverywhere(TileConstants.ROADS);
     disasters.meltdownAt(30, 30);
 
-    assertThat(city.getTile(40, 40)).isEqualTo(TileConstants.ROADS);
+    assertThat(parts.getMap().getTile(40, 40)).isEqualTo(TileConstants.ROADS);
   }
 
   @Test
   void aFloodSparesPoweredLandBesideARiver() {
     powerEverywhere(TileConstants.DIRT);
-    for (int x = 0; x < city.getWidth(); x++) {
-      for (int y = 0; y < city.getHeight(); y += 2) {
-        city.setTile(x, y, TileConstants.RIVEDGE);
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      for (int y = 0; y < parts.getMap().getHeight(); y += 2) {
+        parts.getMap().setTile(x, y, TileConstants.RIVEDGE);
       }
     }
     disasters.flood();
@@ -48,10 +48,10 @@ class DisastersTest {
   }
 
   private void powerEverywhere(char tile) {
-    for (int x = 0; x < city.getWidth(); x++) {
-      for (int y = 0; y < city.getHeight(); y++) {
-        city.setTile(x, y, tile);
-        city.setTilePower(x, y, true);
+    for (int x = 0; x < parts.getMap().getWidth(); x++) {
+      for (int y = 0; y < parts.getMap().getHeight(); y++) {
+        parts.getMap().setTile(x, y, tile);
+        parts.getMap().setTilePower(x, y, true);
       }
     }
   }

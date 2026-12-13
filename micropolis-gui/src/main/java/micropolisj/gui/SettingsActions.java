@@ -43,7 +43,7 @@ final class SettingsActions {
   void apply(GameOptions options) {
     settings.setOptions(options);
     settings.store();
-    city.get().setGameLevel(options.difficulty());
+    city.get().getSettings().setGameLevel(options.difficulty());
     zoom.zoomTo(options.zoom());
     map.setInterpolationMode(options.interpolation());
     map.setReducedMotion(options.reducedMotion());

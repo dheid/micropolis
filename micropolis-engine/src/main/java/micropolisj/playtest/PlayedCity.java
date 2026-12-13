@@ -47,7 +47,7 @@ final class PlayedCity {
     events.drain();
     events.forgetHistory();
     seed = chosenSeed;
-    next.addListener(events);
+    next.getCityEvents().addListener(events);
     city = next;
     shortStatus.reset();
     return new ActionOutcome(null, shortStatus.changes(next), null, null);

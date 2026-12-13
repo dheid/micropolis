@@ -20,9 +20,13 @@ abstract class ServiceStation extends BuildingBehavior {
   private final CensusCounter counter;
   private final char center;
 
-  ServiceStation(Micropolis city, CensusCounter counter, char center) {
-    super(city);
-    traffic = new TrafficGen(city);
+  /** The coverage to which the stations add their effect. */
+  private final StationCoverage coverage;
+
+  ServiceStation(CityParts parts, CensusCounter counter, char center, StationCoverage coverage) {
+    super(parts);
+    traffic = new TrafficGen(parts);
+    this.coverage = coverage;
     this.counter = counter;
     this.center = center;
   }
@@ -37,12 +41,9 @@ abstract class ServiceStation extends BuildingBehavior {
     if (!traffic.findPerimeterRoad(getXpos(), getYpos())) {
       strength /= 2;
     }
-    coverage().addStation(getXpos(), getYpos(), strength);
+    coverage.addStation(getXpos(), getYpos(), strength);
   }
 
   /** The effect that the funding of the service allows. */
   abstract int fundedEffect();
-
-  /** The coverage to which the stations add their effect. */
-  abstract StationCoverage coverage();
 }

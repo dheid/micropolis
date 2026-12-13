@@ -13,10 +13,10 @@ class CommercialZoneTest {
   private static final int Y = 32;
   private static final int MANY_SCANS = 5_000;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   private static void scanRepeatedly(CommercialZone zone, int times) {
@@ -27,31 +27,33 @@ class CommercialZoneTest {
 
   @Test
   void commercialZoneIsCounted() {
-    Micropolis city = cityWith(23, CZB);
+    CityParts parts = cityWith(23, CZB);
 
-    new CommercialZone(city).processTile(X, Y);
+    new CommercialZone(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.COMMERCIAL_ZONE)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.COMMERCIAL_ZONE)).isEqualTo(1);
   }
 
   @Test
   void commercialZoneDecaysWithoutPowerAndRoads() {
-    Micropolis city = cityWith(24, CZB);
+    CityParts parts = cityWith(24, CZB);
 
-    scanRepeatedly(new CommercialZone(city), MANY_SCANS);
+    scanRepeatedly(new CommercialZone(parts), MANY_SCANS);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(COMCLR);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(COMCLR);
   }
 
   @Test
   void poweredCommercialZoneWithTrafficGrows() {
-    Micropolis city = ZoneTown.with(30, COMCLR);
+    CityParts parts = ZoneTown.with(30, COMCLR);
 
-    CommercialZone zone = new CommercialZone(city);
-    for (int i = 0; i < MANY_SCANS && city.getTile(ZoneTown.X, ZoneTown.Y) == COMCLR; i++) {
+    CommercialZone zone = new CommercialZone(parts);
+    for (int i = 0;
+        i < MANY_SCANS && parts.getMap().getTile(ZoneTown.X, ZoneTown.Y) == COMCLR;
+        i++) {
       zone.processTile(ZoneTown.X, ZoneTown.Y);
     }
 
-    assertThat(city.getTile(ZoneTown.X, ZoneTown.Y)).isGreaterThan(COMCLR);
+    assertThat(parts.getMap().getTile(ZoneTown.X, ZoneTown.Y)).isGreaterThan(COMCLR);
   }
 }

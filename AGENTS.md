@@ -52,7 +52,7 @@ objects. This keeps the simulation testable headless and portable to other front
 
 **Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
 structural rules of this file in every build, so that a violation breaks the build instead of waiting for a review.
-Classes that use the package-private API of `Micropolis` (tile behaviors, sprites, disasters) or that `MainWindow`
+Classes that use the package-private parts of the city (`CityParts`: tile behaviors, sprites, disasters) or that `MainWindow`
 wires stay in the parent package, because moving them out would make that API public. Adapt a rule deliberately (new
 package, new adapter) in the same change; never weaken one to get a build green.
 
@@ -227,8 +227,9 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.3 Design
 
-- Single Responsibility: new functionality goes into focused classes, not into the already huge
-  `engine.Micropolis` or `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
+- Single Responsibility: new functionality goes into focused classes, not into the facade `engine.Micropolis` (it only
+  delegates to `CityParts`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
+  `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
   interfaces – with tests first.
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
   boundaries, unmodifiable views for read access.
@@ -494,7 +495,7 @@ For every interface that programs or models talk to (maintainer requirement):
   old saves must always load. Classic files with a 128-byte header must keep working.
 - Format extensions must be backward compatible (append versioned sections, keep the classic
   layout readable) and be documented in `docs/SAVE_FORMAT.md` in the same change. The map size is fixed by
-  `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `Micropolis`, and the format depends on it, so larger maps need such
+  `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `CityMap`, and the format depends on it, so larger maps need such
   an extension.
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.

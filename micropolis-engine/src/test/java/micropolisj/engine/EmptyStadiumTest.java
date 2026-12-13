@@ -11,27 +11,27 @@ class EmptyStadiumTest {
   private static final int X = 32;
   private static final int Y = 32;
 
-  private static Micropolis cityWith(long seed, char centerTile) {
-    Micropolis city = TestTown.flatCity(seed);
-    city.setTile(X, Y, centerTile);
-    return city;
+  private static CityParts cityWith(long seed, char centerTile) {
+    CityParts parts = TestTown.flatParts(seed);
+    parts.getMap().setTile(X, Y, centerTile);
+    return parts;
   }
 
   @Test
   void emptyStadiumIsCounted() {
-    Micropolis city = cityWith(10, STADIUM);
+    CityParts parts = cityWith(10, STADIUM);
 
-    new EmptyStadium(city).processTile(X, Y);
+    new EmptyStadium(parts).processTile(X, Y);
 
-    assertThat(city.getCensus().get(CensusCounter.STADIUM)).isEqualTo(1);
+    assertThat(parts.getCensus().get(CensusCounter.STADIUM)).isEqualTo(1);
   }
 
   @Test
   void emptyStadiumStaysEmptyWithoutPower() {
-    Micropolis city = cityWith(11, STADIUM);
+    CityParts parts = cityWith(11, STADIUM);
 
-    new EmptyStadium(city).processTile(X, Y);
+    new EmptyStadium(parts).processTile(X, Y);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(STADIUM);
+    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(STADIUM);
   }
 }

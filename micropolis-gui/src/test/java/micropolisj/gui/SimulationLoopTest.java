@@ -55,7 +55,7 @@ class SimulationLoopTest implements SimulationListener {
 
   @Test
   void doesNotRunWhilePausedSpeedIsChosen() {
-    city.setSpeed(Speed.PAUSED);
+    city.getSettings().setSpeed(Speed.PAUSED);
     loop.start();
 
     assertThat(loop.isRunning()).isFalse();

@@ -42,7 +42,7 @@ final class SessionCommands {
     int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
     Micropolis founded = new Micropolis(new Random(seed));
     new MapGenerator(founded).generateNewCity(seed);
-    founded.setGameLevel(difficulty);
+    founded.getSettings().setGameLevel(difficulty);
     founded.setFunds(GameLevel.getStartingFunds(difficulty));
     return played.play(founded, seed);
   }

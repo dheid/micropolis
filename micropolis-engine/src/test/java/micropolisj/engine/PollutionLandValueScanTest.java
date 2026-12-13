@@ -7,9 +7,14 @@ import org.junit.jupiter.api.Test;
 
 class PollutionLandValueScanTest {
 
-  private final Micropolis city = TestTown.flatCity(1);
+  private final CityParts parts = TestTown.flatParts(1);
+
+  private final Micropolis city = new Micropolis(parts);
   private final PollutionLandValueScan scan =
-      new PollutionLandValueScan(city, new PopulationDensityScan(city));
+      new PollutionLandValueScan(
+          parts.getMap(),
+          new PopulationDensityScan(parts.getMap(), parts.getZones()),
+          city.getRandom());
   private final OverlayGrid crime =
       new OverlayGrid(city.getWidth(), city.getHeight(), OverlayGrid.HALF);
 

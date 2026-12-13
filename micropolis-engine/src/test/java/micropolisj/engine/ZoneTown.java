@@ -25,8 +25,9 @@ final class ZoneTown {
   private ZoneTown() {}
 
   /** A town whose zone at {@link #X}, {@link #Y} has the given center tile and is powered. */
-  static Micropolis with(long seed, char center) {
-    Micropolis city = TestTown.flatCity(seed);
+  static CityParts with(long seed, char center) {
+    CityParts parts = TestTown.flatParts(seed);
+    Micropolis city = new Micropolis(parts);
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, PLANT_X, PLANT_Y);
     for (int x = PLANT_X + ZONE_SIZE; x < X + 10; x++) {
       TestTown.buildOk(city, MicropolisTool.WIRE, x, WIRE_Y);
@@ -34,17 +35,17 @@ final class ZoneTown {
     for (int x = X - 10; x < X + 10; x++) {
       TestTown.buildOk(city, MicropolisTool.ROADS, x, ROAD_Y);
     }
-    set(city, X, Y, center);
+    set(parts.getMap(), X, Y, center);
     TestTown.tick(city, SETTLE_TICKS);
-    set(city, X, Y, center);
-    return city;
+    set(parts.getMap(), X, Y, center);
+    return parts;
   }
 
   /** Writes the 3x3 tiles of a zone with the given center tile. */
-  static void set(Micropolis city, int x, int y, char center) {
+  static void set(CityMap map, int x, int y, char center) {
     for (int dy = 0; dy < ZONE_SIZE; dy++) {
       for (int dx = 0; dx < ZONE_SIZE; dx++) {
-        city.setTile(x - 1 + dx, y - 1 + dy, (char) (center - 4 + dy * ZONE_SIZE + dx));
+        map.setTile(x - 1 + dx, y - 1 + dy, (char) (center - 4 + dy * ZONE_SIZE + dx));
       }
     }
   }

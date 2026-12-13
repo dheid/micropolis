@@ -34,17 +34,17 @@ final class OptionCommands {
     switch (option) {
       case AUTOBUDGET -> {
         if (city.getOptions().autoBudget() != on) {
-          city.toggleAutoBudget();
+          city.getSettings().toggleAutoBudget();
         }
       }
       case AUTOBULLDOZE -> {
         if (city.getOptions().autoBulldoze() != on) {
-          city.toggleAutoBulldoze();
+          city.getSettings().toggleAutoBulldoze();
         }
       }
       case DISASTERS -> {
         if (city.getOptions().noDisasters() == on) {
-          city.toggleDisasters();
+          city.getSettings().toggleDisasters();
         }
       }
     }
@@ -52,7 +52,7 @@ final class OptionCommands {
   }
 
   DifficultyChange difficulty(Difficulty difficulty) throws CommandException {
-    played.current().setGameLevel(difficulty.getLevel());
+    played.current().getSettings().setGameLevel(difficulty.getLevel());
     return new DifficultyChange(difficulty);
   }
 }
