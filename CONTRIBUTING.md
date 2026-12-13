@@ -250,7 +250,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change
   makes outdated, don't only add new text. Each fact lives in one place; link to it instead of repeating it.
-- Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md) (`CLAUDE.md` points there). You are responsible for what it
+- Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md); for Claude Code, add a local, ignored `CLAUDE.md` containing `@AGENTS.md`. You are responsible for what it
   writes – read the diff before you push.
 
 By contributing you agree that your work is licensed under the [GPL v3](LICENSE). Be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
