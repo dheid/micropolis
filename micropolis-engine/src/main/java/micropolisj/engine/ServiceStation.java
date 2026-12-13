@@ -16,9 +16,6 @@ abstract class ServiceStation extends BuildingBehavior {
   private static final int REPAIR_INTERVAL = 8;
   private static final int SIZE = 3;
 
-  /** Edge length in tiles of the sections of the coverage maps. */
-  private static final int COVERAGE_SECTION = 8;
-
   private final TrafficGen traffic;
   private final CensusCounter counter;
   private final char center;
@@ -40,12 +37,12 @@ abstract class ServiceStation extends BuildingBehavior {
     if (!traffic.findPerimeterRoad(getXpos(), getYpos())) {
       strength /= 2;
     }
-    coverage()[getYpos() / COVERAGE_SECTION][getXpos() / COVERAGE_SECTION] += strength;
+    coverage().addStation(getXpos(), getYpos(), strength);
   }
 
   /** The effect that the funding of the service allows. */
   abstract int fundedEffect();
 
-  /** The map to which the stations add their effect. */
-  abstract int[][] coverage();
+  /** The coverage to which the stations add their effect. */
+  abstract StationCoverage coverage();
 }

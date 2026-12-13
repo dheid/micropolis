@@ -10,24 +10,12 @@ package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.ALLBITS;
-import static micropolisj.engine.map.TileConstants.COMBASE;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.INDBASE;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.NUCLEAR;
-import static micropolisj.engine.map.TileConstants.PORTBASE;
 import static micropolisj.engine.map.TileConstants.POWERPLANT;
 import static micropolisj.engine.map.TileConstants.PWRBIT;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.commercialZonePop;
 import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
-import static micropolisj.engine.map.TileConstants.getPollutionValue;
 import static micropolisj.engine.map.TileConstants.getTileBehavior;
-import static micropolisj.engine.map.TileConstants.industrialZonePop;
-import static micropolisj.engine.map.TileConstants.isConstructed;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
-import static micropolisj.engine.map.TileConstants.residentialZonePop;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -46,7 +34,6 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
 import micropolisj.engine.economy.BudgetBasis;
 import micropolisj.engine.economy.BudgetCalculation;
 import micropolisj.engine.economy.BudgetNumbers;
@@ -110,75 +97,36 @@ public final class Micropolis {
   /** The numbers of the last map scan. */
   @Getter private final CensusView census = new ReadOnlyCensus(counting);
 
-  /**
-   * For each 2x2 section of the city, the pollution level of the city (0-255). 0 is no pollution;
-   * 255 is maximum pollution. Updated each cycle by ptlScan(); affects land value.
-   */
-  @Getter private int[][] pollutionMem;
-
-  /**
-   * For each 2x2 section of the city, the crime level of the city (0-250). 0 is no crime; 250 is
-   * maximum crime. Updated each cycle by crimeScan(); affects land value.
-   */
-  @Getter private int[][] crimeMem;
-
-  /**
-   * For each 2x2 section of the city, the population density (0-?). Used for map overlays and as a
-   * factor for crime rates.
-   */
-  @Getter private int[][] popDensity;
-
-  /**
-   * For each 8x8 section of the city, the rate of growth. Capped to a number between -200 and 200.
-   * Used for reporting purposes only; the number has no affect.
-   */
-  @Getter private int[][] rateOGMem; // rate of growth?
-
-  @Getter private int[][] fireRate; // firestations reach- used for overlay graphs
-  @Getter private int[][] policeMapEffect; // police stations reach- used for overlay graphs
-  @Getter private int centerMassX;
-  @Getter private int centerMassY;
   // full size arrays
-  @Getter private char[][] map;
-  @Getter private int[][] fireStMap; // firestations- cleared and rebuilt each sim cycle
-  @Getter private int[][] policeMap; // police stations- cleared and rebuilt each sim cycle
+  @Getter private final char[][] map;
 
-  /**
-   * For each 8x8 section of city, this is an integer between 0 and 64, with higher numbers being
-   * closer to the center of the city.
-   */
-  @Getter private int[][] comRate;
+  @Getter private final CityOverlays overlays;
+  private final PopulationDensityScan populationScan;
+  private final PollutionLandValueScan landScan;
+  private final CrimeScan crimes;
+  private final TrafficMap traffic;
+  private final GrowthRateMap growthRate;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final StationCoverage fireCoverage;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final StationCoverage policeCoverage;
+
+  /** The center of mass of the city, in tiles. */
+  @Getter private int centerMassX;
+
+  @Getter private int centerMassY;
 
   @Getter private int totalPop;
   @Getter private int crimeAverage;
   @Getter private int pollutionAverage;
   @Getter private int landValueAverage;
-  @Getter @Setter private int trafficAverage;
+  @Getter private int trafficAverage;
   private final Disasters disasters;
   private final RandomDisasters randomDisasters;
-  private PowerGrid powerGrid;
+  private final PowerGrid powerGrid;
 
-  /**
-   * For each 2x2 section of the city, the land value of the city (0-250). 0 is lowest land value;
-   * 250 is maximum land value. Updated each cycle by ptlScan().
-   */
-  private int[][] landValueMem;
-
-  /**
-   * For each 2x2 section of the city, the traffic density (0-255). If less than 64, no cars are
-   * animated. If between 64 and 192, then the "light traffic" animation is used. If 192 or higher,
-   * then the "heavy traffic" animation is used.
-   */
-  private int[][] trfDensity;
-
-  /**
-   * For each 4x4 section of the city, an integer representing the natural land features in the
-   * vicinity of this part of the city.
-   */
-  private int[][] terrainMem;
-
-  private int pollutionMaxLocationX;
-  private int pollutionMaxLocationY;
   private int crimeRamp;
   private int polluteRamp;
   private Map<String, TileBehavior> tileBehaviors;
@@ -195,130 +143,31 @@ public final class Micropolis {
     evaluation = new CityEval(this);
     disasters = new Disasters(this);
     randomDisasters = new RandomDisasters(this, disasters);
-    init(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    map = new char[DEFAULT_HEIGHT][DEFAULT_WIDTH];
+    powerGrid = new PowerGrid(this, DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    populationScan = new PopulationDensityScan(this);
+    landScan = new PollutionLandValueScan(this, populationScan);
+    crimes = new CrimeScan(DEFAULT_WIDTH, DEFAULT_HEIGHT, random);
+    traffic = new TrafficMap(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    growthRate = new GrowthRateMap(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    centerMassX = populationScan.getCenterX();
+    centerMassY = populationScan.getCenterY();
+    fireCoverage = new StationCoverage(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    policeCoverage = new StationCoverage(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    overlays =
+        new CityOverlays(
+            landScan.getPollution(),
+            crimes.getCrime(),
+            populationScan.getDensity(),
+            growthRate.getRates(),
+            fireCoverage.getCoverage(),
+            policeCoverage.getCoverage());
     initTileBehaviors();
-  }
-
-  private static int[][] doSmooth(int[][] tem) {
-    int h = tem.length;
-    int w = tem[0].length;
-    int[][] tem2 = new int[h][w];
-
-    for (int y = 0; y < h; y++) {
-      for (int x = 0; x < w; x++) {
-        int z = tem[y][x];
-        if (x > 0) {
-          z += tem[y][x - 1];
-        }
-        if (x + 1 < w) {
-          z += tem[y][x + 1];
-        }
-        if (y > 0) {
-          z += tem[y - 1][x];
-        }
-        if (y + 1 < h) {
-          z += tem[y + 1][x];
-        }
-        z /= 4;
-        if (z > 255) {
-          z = 255;
-        }
-        tem2[y][x] = z;
-      }
-    }
-
-    return tem2;
-  }
-
-  private static int[][] smoothFirePoliceMap(int[][] omap) {
-    int smX = omap[0].length;
-    int smY = omap.length;
-    int[][] nmap = new int[smY][smX];
-    for (int sy = 0; sy < smY; sy++) {
-      for (int sx = 0; sx < smX; sx++) {
-        int edge = 0;
-        if (sx > 0) {
-          edge += omap[sy][sx - 1];
-        }
-        if (sx + 1 < smX) {
-          edge += omap[sy][sx + 1];
-        }
-        if (sy > 0) {
-          edge += omap[sy - 1][sx];
-        }
-        if (sy + 1 < smY) {
-          edge += omap[sy + 1][sx];
-        }
-        edge = edge / 4 + omap[sy][sx];
-        // unsigned shift: the average stays correct if the sum overflows (values are never
-        // negative)
-        nmap[sy][sx] = edge >>> 1;
-      }
-    }
-    return nmap;
-  }
-
-  private static int[][] smoothTerrain(int[][] qtem) {
-    int qwx = qtem[0].length;
-    int qwy = qtem.length;
-
-    int[][] mem = new int[qwy][qwx];
-    for (int y = 0; y < qwy; y++) {
-      for (int x = 0; x < qwx; x++) {
-        int z = 0;
-        if (x > 0) {
-          z += qtem[y][x - 1];
-        }
-        if (x + 1 < qwx) {
-          z += qtem[y][x + 1];
-        }
-        if (y > 0) {
-          z += qtem[y - 1][x];
-        }
-        if (y + 1 < qwy) {
-          z += qtem[y + 1][x];
-        }
-        mem[y][x] = z / 4 + qtem[y][x] / 2;
-      }
-    }
-    return mem;
   }
 
   public void spend(int amount) {
     budget.setTotalFunds(budget.getTotalFunds() - amount);
     cityEvents.fundsChanged();
-  }
-
-  private void init(int width, int height) {
-    map = new char[height][width];
-    powerGrid = new PowerGrid(this, width, height);
-
-    int hX = (width + 1) / 2;
-    int hY = (height + 1) / 2;
-
-    landValueMem = new int[hY][hX];
-    pollutionMem = new int[hY][hX];
-    crimeMem = new int[hY][hX];
-    popDensity = new int[hY][hX];
-    trfDensity = new int[hY][hX];
-
-    int qX = (width + 3) / 4;
-    int qY = (height + 3) / 4;
-
-    terrainMem = new int[qY][qX];
-
-    int smX = (width + 7) / 8;
-    int smY = (height + 7) / 8;
-
-    rateOGMem = new int[smY][smX];
-    fireStMap = new int[smY][smX];
-    policeMap = new int[smY][smX];
-    policeMapEffect = new int[smY][smX];
-    fireRate = new int[smY][smX];
-    comRate = new int[smY][smX];
-
-    centerMassX = hX;
-    centerMassY = hY;
   }
 
   void fireEarthquakeStarted() {
@@ -431,13 +280,8 @@ public final class Micropolis {
   private void clearCensus() {
     counting.clear();
     powerGrid.getPlants().clear();
-
-    for (int y = 0; y < fireStMap.length; y++) {
-      for (int x = 0; x < fireStMap[y].length; x++) {
-        fireStMap[y][x] = 0;
-        policeMap[y][x] = 0;
-      }
-    }
+    fireCoverage.clearStations();
+    policeCoverage.clearStations();
   }
 
   private void simulate(int mod16) {
@@ -453,11 +297,11 @@ public final class Micropolis {
         powerScan();
         mapEvents.overlaysChanged();
       }
-      case 12 -> ptlScan();
-      case 13 -> crimeScan();
-      case 14 -> popDenScan();
+      case 12 -> scanLand();
+      case 13 -> scanCrime();
+      case 14 -> scanPopulationDensity();
       case 15 -> {
-        fireAnalysis();
+        analyzeFireCoverage();
         randomDisasters.strike();
       }
       default -> throw new IllegalStateException("unreachable");
@@ -487,195 +331,54 @@ public final class Micropolis {
 
     if (clock.getCityTime() % TaxCollector.TAXFREQ == 0) {
       collectTax();
+      if (totalPop != 0) { // the evaluation of an empty city keeps the last value
+        trafficAverage = traffic.average(landScan.getLandValue(), getWidth(), getHeight());
+      }
       evaluation.cityEvaluation();
     }
   }
 
   private void decayAndReport() {
     if (clock.getScycle() % 5 == 0) { // every ~10 weeks
-      decROGMem();
+      growthRate.decay();
     }
-    decTrafficMem();
+    traffic.decay();
     mapEvents.overlaysChanged();
     advisor.advise(
         new CityCondition(
             clock.getCityTime(), totalPop, pollutionAverage, crimeAverage, trafficAverage));
   }
 
-  private int computePopDen(int x, int y, char tile) {
-    if (tile == RESCLR) {
-      return doFreePop(x, y);
-    }
-
-    if (tile < COMBASE) {
-      return residentialZonePop(tile);
-    }
-
-    if (tile < INDBASE) {
-      return commercialZonePop(tile) * 8;
-    }
-
-    if (tile < PORTBASE) {
-      return industrialZonePop(tile) * 8;
-    }
-
-    return 0;
-  }
-
   public void calculateCenterMass() {
-    popDenScan();
+    scanPopulationDensity();
     mapEvents.reportOverlayChanges();
   }
 
-  private void popDenScan() {
-    int xtot = 0;
-    int ytot = 0;
-    int zoneCount = 0;
-    int width = getWidth();
-    int height = getHeight();
-    int[][] tem = new int[(height + 1) / 2][(width + 1) / 2];
-
-    for (int x = 0; x < width; x++) {
-      for (int y = 0; y < height; y++) {
-        char tile = getTile(x, y);
-        if (isZoneCenter(tile)) {
-          int den = computePopDen(x, y, tile) * 8;
-          if (den > 254) {
-            den = 254;
-          }
-          tem[y / 2][x / 2] = den;
-          xtot += x;
-          ytot += y;
-          zoneCount++;
-        }
-      }
-    }
-
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-
-    for (int x = 0; x < (width + 1) / 2; x++) {
-      for (int y = 0; y < (height + 1) / 2; y++) {
-        popDensity[y][x] = 2 * tem[y][x];
-      }
-    }
-
-    distIntMarket(); // set ComRate
-
-    // find center of mass for city
-    if (zoneCount == 0) {
-      centerMassX = (width + 1) / 2;
-      centerMassY = (height + 1) / 2;
-    } else {
-      centerMassX = xtot / zoneCount;
-      centerMassY = ytot / zoneCount;
-    }
-
+  private void scanPopulationDensity() {
+    populationScan.scan();
+    centerMassX = populationScan.getCenterX();
+    centerMassY = populationScan.getCenterY();
     mapEvents.overlaysChanged();
   }
 
-  private void distIntMarket() {
-    for (int y = 0; y < comRate.length; y++) {
-      for (int x = 0; x < comRate[y].length; x++) {
-        int z = getDisCC(x * 4, y * 4);
-        z /= 4;
-        z = 64 - z;
-        comRate[y][x] = z;
-      }
-    }
-  }
-
-  // tends to empty RateOGMem[][]
-  private void decROGMem() {
-    for (int y = 0; y < rateOGMem.length; y++) {
-      for (int x = 0; x < rateOGMem[y].length; x++) {
-        int z = rateOGMem[y][x];
-        if (z == 0) {
-          continue;
-        }
-
-        if (z > 0) {
-          rateOGMem[y][x]--;
-          if (z > 200) {
-            rateOGMem[y][x] = 200; // prevent overflow?
-          }
-          continue;
-        }
-
-        rateOGMem[y][x]++;
-        if (z < -200) {
-          rateOGMem[y][x] = -200;
-        }
-      }
-    }
-  }
-
-  // tends to empty trfDensity
-  private void decTrafficMem() {
-    for (int y = 0; y < trfDensity.length; y++) {
-      for (int x = 0; x < trfDensity[y].length; x++) {
-        int z = trfDensity[y][x];
-        if (z != 0) {
-          if (z > 200) {
-            trfDensity[y][x] = z - 34;
-          } else if (z > 24) {
-            trfDensity[y][x] = z - 24;
-          } else {
-            trfDensity[y][x] = 0;
-          }
-        }
-      }
-    }
-  }
-
-  private void crimeScan() {
-    policeMap = smoothFirePoliceMap(policeMap);
-    policeMap = smoothFirePoliceMap(policeMap);
-    policeMap = smoothFirePoliceMap(policeMap);
-
-    for (int sy = 0; sy < policeMap.length; sy++) {
-      System.arraycopy(policeMap[sy], 0, policeMapEffect[sy], 0, policeMap[sy].length);
-    }
-
-    int count = 0;
-    int sum = 0;
-    int cmax = 0;
-    for (int hy = 0; hy < landValueMem.length; hy++) {
-      for (int hx = 0; hx < landValueMem[hy].length; hx++) {
-        int val = landValueMem[hy][hx];
-        if (val == 0) {
-          crimeMem[hy][hx] = 0;
-        } else {
-          count++;
-          int z = 128 - val + popDensity[hy][hx];
-          z = Math.min(300, z);
-          z -= policeMap[hy / 4][hx / 4];
-          z = Math.min(250, z);
-          z = Math.max(0, z);
-          crimeMem[hy][hx] = z;
-
-          sum += z;
-          if (z > cmax || (z == cmax && random.nextInt(4) == 0)) {
-            cmax = z;
-          }
-        }
-      }
-    }
-
-    crimeAverage = count == 0 ? 0 : sum / count;
-
+  private void scanCrime() {
+    policeCoverage.spread();
+    crimeAverage =
+        crimes.scan(
+            landScan.getLandValue(), populationScan.getDensity(), policeCoverage.getCoverage());
     mapEvents.overlaysChanged();
   }
 
-  private void fireAnalysis() {
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    for (int sy = 0; sy < fireStMap.length; sy++) {
-      System.arraycopy(fireStMap[sy], 0, fireRate[sy], 0, fireStMap[sy].length);
-    }
+  private void analyzeFireCoverage() {
+    fireCoverage.spread();
+    mapEvents.overlaysChanged();
+  }
 
+  // pollution, terrain, land value
+  private void scanLand() {
+    landScan.scan(crimes.getCrime());
+    pollutionAverage = landScan.getPollutionAverage();
+    landValueAverage = landScan.getLandValueAverage();
     mapEvents.overlaysChanged();
   }
 
@@ -690,147 +393,37 @@ public final class Micropolis {
 
   /** Increase the traffic-density measurement at a particular spot. */
   void addTraffic(int mapX, int mapY) {
-    int z = trfDensity[mapY / 2][mapX / 2];
-    z += 50;
-
-    // FIXME- why is this only capped to 240
-    // by random chance. why is there no cap
-    // the rest of the time?
-
-    if (z > 240 && random.nextInt(6) == 0) {
-      z = 240;
-
+    if (traffic.addTrip(mapX, mapY, random)) {
       HelicopterSprite copter = (HelicopterSprite) getSprite(SpriteKind.COP);
       if (copter != null) {
         copter.setDestX(mapX);
         copter.setDestY(mapY);
       }
     }
-
-    trfDensity[mapY / 2][mapX / 2] = z;
   }
 
-  /** Accessor method for fireRate[]. */
   int getFireStationCoverage(int xpos, int ypos) {
-    return fireRate[ypos / 8][xpos / 8];
+    return fireCoverage.getCoverage().valueAt(xpos, ypos);
   }
 
-  /** Accessor method for landValueMem overlay. */
   public int getLandValue(int xpos, int ypos) {
-    return testBounds(xpos, ypos) ? landValueMem[ypos / 2][xpos / 2] : 0;
+    return testBounds(xpos, ypos) ? landScan.getLandValue().valueAt(xpos, ypos) : 0;
   }
 
   public int getTrafficDensity(int xpos, int ypos) {
-    return testBounds(xpos, ypos) ? trfDensity[ypos / 2][xpos / 2] : 0;
+    return testBounds(xpos, ypos) ? traffic.getDensity().valueAt(xpos, ypos) : 0;
   }
 
-  // power, terrain, land value
-  private void ptlScan() {
-    int qX = (getWidth() + 3) / 4;
-    int qY = (getHeight() + 3) / 4;
-    int[][] qtem = new int[qY][qX];
+  void recordGrowth(int xpos, int ypos, int amount) {
+    growthRate.add(xpos, ypos, amount);
+  }
 
-    int landValueTotal = 0;
-    int landValueCount = 0;
-
-    int hwldx = (getWidth() + 1) / 2;
-    int hwldy = (getHeight() + 1) / 2;
-    int[][] tem = new int[hwldy][hwldx];
-    for (int x = 0; x < hwldx; x++) {
-      for (int y = 0; y < hwldy; y++) {
-        int plevel = 0;
-        int lvflag = 0;
-        int zx = 2 * x;
-        int zy = 2 * y;
-
-        for (int mx = zx; mx <= zx + 1; mx++) {
-          for (int my = zy; my <= zy + 1; my++) {
-            int tile = getTile(mx, my);
-            if (tile != DIRT) {
-              if (tile < RUBBLE) // natural land features
-              {
-                // inc terrainMem
-                qtem[y / 2][x / 2] += 15;
-                continue;
-              }
-              plevel += getPollutionValue(tile);
-              if (isConstructed(tile)) {
-                lvflag++;
-              }
-            }
-          }
-        }
-
-        if (plevel < 0) {
-          plevel = 250;
-        } // ?
-
-        if (plevel > 255) {
-          plevel = 255;
-        }
-
-        tem[y][x] = plevel;
-
-        if (lvflag == 0) {
-          landValueMem[y][x] = 0;
-        } else {
-          // land value equation
-
-          int dis = 34 - getDisCC(x, y);
-          dis *= 4;
-          dis += terrainMem[y / 2][x / 2];
-          dis -= pollutionMem[y][x];
-          if (crimeMem[y][x] > 190) {
-            dis -= 20;
-          }
-          if (dis > 250) {
-            dis = 250;
-          }
-          if (dis < 1) {
-            dis = 1;
-          }
-          landValueMem[y][x] = dis;
-          landValueTotal += dis;
-          landValueCount++;
-        }
-      }
-    }
-
-    landValueAverage = landValueCount == 0 ? 0 : landValueTotal / landValueCount;
-
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-
-    int pcount = 0;
-    int ptotal = 0;
-    int pmax = 0;
-    for (int x = 0; x < hwldx; x++) {
-      for (int y = 0; y < hwldy; y++) {
-        int z = tem[y][x];
-        pollutionMem[y][x] = z;
-
-        if (z != 0) {
-          pcount++;
-          ptotal += z;
-
-          if (z > pmax || (z == pmax && random.nextInt(4) == 0)) {
-            pmax = z;
-            pollutionMaxLocationX = 2 * x;
-            pollutionMaxLocationY = 2 * y;
-          }
-        }
-      }
-    }
-
-    pollutionAverage = pcount == 0 ? 0 : ptotal / pcount;
-
-    terrainMem = smoothTerrain(qtem);
-
-    mapEvents.overlaysChanged();
+  int getCommercialRate(int xpos, int ypos) {
+    return populationScan.getCommercialRate().valueAt(xpos, ypos);
   }
 
   CityLocation getLocationOfMaxPollution() {
-    return new CityLocation(pollutionMaxLocationX, pollutionMaxLocationY);
+    return landScan.locationOfMaxPollution();
   }
 
   private void updateDemand() {
@@ -841,19 +434,6 @@ public final class Micropolis {
 
   public int getCityPopulation() {
     return advisor.getCityPopulation();
-  }
-
-  // calculate manhatten distance (in 2-units) from center of city
-  // capped at 32
-  private int getDisCC(int x, int y) {
-    assert x >= 0 && x <= getWidth() / 2;
-    assert y >= 0 && y <= getHeight() / 2;
-
-    int xdis = Math.abs(x - centerMassX / 2);
-    int ydis = Math.abs(y - centerMassY / 2);
-
-    int z = xdis + ydis;
-    return Math.min(z, 32);
   }
 
   private void initTileBehaviors() {
@@ -1048,7 +628,7 @@ public final class Micropolis {
   }
 
   int getPopulationDensity(int xpos, int ypos) {
-    return popDensity[ypos / 2][xpos / 2];
+    return populationScan.getDensity().valueAt(xpos, ypos);
   }
 
   void doMeltdown(int xpos, int ypos) {
@@ -1322,20 +902,20 @@ public final class Micropolis {
     zs.setBuilding(getDescriptionNumber(getTile(xpos, ypos)));
 
     int z;
-    z = popDensity[ypos / 2][xpos / 2] / 64 % 4;
+    z = getPopulationDensity(xpos, ypos) / 64 % 4;
     zs.setPopDensity(z + 1);
 
-    z = landValueMem[ypos / 2][xpos / 2];
+    z = landScan.getLandValue().valueAt(xpos, ypos);
     z = z < 30 ? 4 : z < 80 ? 5 : z < 150 ? 6 : 7;
     zs.setLandValue(z + 1);
 
-    z = crimeMem[ypos / 2][xpos / 2] / 64 % 4 + 8;
+    z = overlays.crime().valueAt(xpos, ypos) / 64 % 4 + 8;
     zs.setCrimeLevel(z + 1);
 
-    z = Math.max(13, pollutionMem[ypos / 2][xpos / 2] / 64 % 4 + 12);
+    z = Math.max(13, overlays.pollution().valueAt(xpos, ypos) / 64 % 4 + 12);
     zs.setPollution(z + 1);
 
-    z = rateOGMem[ypos / 8][xpos / 8];
+    z = overlays.growthRate().valueAt(xpos, ypos);
     z = z < 0 ? 16 : z == 0 ? 17 : z <= 100 ? 18 : 19;
     zs.setGrowthRate(z + 1);
 

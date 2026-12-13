@@ -77,12 +77,12 @@ public final class ReferenceCity {
 
   /** Puts a different value into every overlay, rising from left to right. */
   public static void addOverlayData(Micropolis city) {
-    fill(city.getPollutionMem(), WIDTH / 2, HEIGHT / 2, 20, 0);
-    fill(city.getCrimeMem(), WIDTH / 2, HEIGHT / 2, 20, 0);
-    fill(city.getPopDensity(), WIDTH / 2, HEIGHT / 2, 20, 0);
-    fill(city.getRateOGMem(), WIDTH / 8, HEIGHT / 8, 150, -200);
-    fill(city.getFireRate(), WIDTH / 8, HEIGHT / 8, 100, 30);
-    fill(city.getPoliceMapEffect(), WIDTH / 8, HEIGHT / 8, 100, 30);
+    fill(city.getOverlays().pollution(), 20, 0);
+    fill(city.getOverlays().crime(), 20, 0);
+    fill(city.getOverlays().populationDensity(), 20, 0);
+    fill(city.getOverlays().growthRate(), 150, -200);
+    fill(city.getOverlays().fireCoverage(), 100, 30);
+    fill(city.getOverlays().policeCoverage(), 100, 30);
     for (int x = 0; x < WIDTH; x += 2) {
       for (int visit = 0; visit <= x / 6; visit++) {
         city.addTraffic(x, 7);
@@ -98,10 +98,11 @@ public final class ReferenceCity {
     }
   }
 
-  private static void fill(int[][] values, int columns, int rows, int step, int start) {
-    for (int y = 0; y < rows; y++) {
-      for (int x = 0; x < columns; x++) {
-        values[y][x] = start + x * step;
+  private static void fill(OverlayView overlay, int step, int start) {
+    OverlayGrid values = (OverlayGrid) overlay;
+    for (int y = 0; y < values.getRows(); y++) {
+      for (int x = 0; x < values.getColumns(); x++) {
+        values.setCell(x, y, start + x * step);
       }
     }
   }

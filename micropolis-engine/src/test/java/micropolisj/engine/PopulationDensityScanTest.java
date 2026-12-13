@@ -1,0 +1,59 @@
+package micropolisj.engine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.engine.tool.MicropolisTool;
+import org.junit.jupiter.api.Test;
+
+class PopulationDensityScanTest {
+
+  private final Micropolis city = TestTown.flatCity(1);
+  private final PopulationDensityScan scan = new PopulationDensityScan(city);
+
+  private void zone() {
+    TestTown.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);
+    city.setTile(40, 30, (char) 436);
+  }
+
+  @Test
+  void putsTheCenterOfTheCityOnItsOnlyZone() {
+    zone();
+
+    scan.scan();
+
+    assertThat(scan)
+        .extracting(PopulationDensityScan::getCenterX, PopulationDensityScan::getCenterY)
+        .containsExactly(40, 30);
+  }
+
+  @Test
+  void findsPeopleAroundAZone() {
+    zone();
+
+    scan.scan();
+
+    assertThat(scan.getDensity().valueAt(40, 30)).isPositive();
+  }
+
+  @Test
+  void repeatingTheScanGivesTheSameDensity() {
+    zone();
+    scan.scan();
+    int first = scan.getDensity().valueAt(40, 30);
+
+    scan.scan();
+
+    assertThat(scan.getDensity().valueAt(40, 30)).isEqualTo(first);
+  }
+
+  @Test
+  void ratesCommerceFromTheCenterOfThePreviousScan() {
+    zone();
+    scan.scan();
+    int first = scan.getCommercialRate().valueAt(40, 30);
+
+    scan.scan();
+
+    assertThat(scan.getCommercialRate().valueAt(40, 30)).isGreaterThan(first);
+  }
+}

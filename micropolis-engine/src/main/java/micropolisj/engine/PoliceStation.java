@@ -23,7 +23,7 @@ final class PoliceStation extends ServiceStation {
   }
 
   @Override
-  int[][] coverage() {
-    return getCity().getPoliceMap();
+  StationCoverage coverage() {
+    return getCity().getPoliceCoverage();
   }
 }

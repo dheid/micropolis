@@ -51,7 +51,7 @@ class ZonesTest {
   void lowersTheGrowthRateWhereAZoneIsDestroyed() {
     zones.kill(17, 25, COAL_PLANT_CENTER);
 
-    assertThat(city.getRateOGMem()[3][2]).isEqualTo(-20);
+    assertThat(city.getOverlays().growthRate().cellAt(2, 3)).isEqualTo(-20);
   }
 
   @Test
