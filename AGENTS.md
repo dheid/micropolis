@@ -440,10 +440,8 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
    vulnerabilities.
 3. Own code only if neither fits; the PR says why.
 
-- Native libraries are allowed if the game still installs and plays without problems on macOS, Windows and Linux,
-  because players on all three rely on it: the libraries for each system and processor architecture ship with the game
-  (no manual installation, no download at start, 6.6), they come from pinned Maven dependencies and are never committed
-  (8.1), and the PR says how installing and playing were checked on all three.
+- Native libraries are allowed as long as the game stays compatible with Linux, macOS and Windows (maintainer
+  decision), because players on all three rely on it; the PR says how that was checked.
 - Remove boilerplate the same way: prefer what the language, the JDK or an existing dependency generates or provides.
 - Home-grown code you touch is replaced under the Boy Scout Rule (5.5), with characterization tests first (5.4).
 - Exceptions: a replacement must not change simulation results or the save format (6.1, 6.2); measured hot paths may
@@ -659,7 +657,8 @@ milestones.
    check whether it was merged, because auto-merge often lands it within minutes and deletes its branch; if it was,
    fetch `main` and start a new branch from `origin/main`. Let the check stop the push
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
-   merge recreates the deleted branch on `origin`.
+   merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
+   (`.claude/settings.json`) refuses such a push.
 10. **Update this file** if you learned something future agents need (section 11).
 
 GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
