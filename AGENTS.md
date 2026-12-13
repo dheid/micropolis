@@ -171,7 +171,8 @@ A change is done only when **all** of the following hold:
 7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings. **Existing documentation must be updated, not only new
    documentation added**: search the docs for every statement your change makes wrong or incomplete (grep for the
-   changed behavior, option, command or file name) and correct it in the same change. Each fact lives in one place;
+   changed behavior, option, command or file name, in the Markdown files and in `.github/`, whose pull request template
+   and workflows repeat rules too) and correct it in the same change. Each fact lives in one place;
    other documents link to it instead of repeating it.
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output. The Boy Scout Rule (5.5) is the
