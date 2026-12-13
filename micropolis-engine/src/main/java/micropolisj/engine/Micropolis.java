@@ -455,6 +455,7 @@ public final class Micropolis {
 
   private void step() {
     simulate(clock.step());
+    mapEvents.reportOverlayChanges();
   }
 
   private void clearCensus() {
@@ -525,12 +526,7 @@ public final class Micropolis {
       decROGMem();
     }
     decTrafficMem();
-    mapEvents.overlaysChanged(); // TDMAP
-    mapEvents.overlaysChanged(); // RDMAP
-    mapEvents.overlaysChanged(); // ALMAP
-    mapEvents.overlaysChanged(); // REMAP
-    mapEvents.overlaysChanged(); // COMAP
-    mapEvents.overlaysChanged(); // INMAP
+    mapEvents.overlaysChanged();
     doMessages();
   }
 
@@ -556,6 +552,7 @@ public final class Micropolis {
 
   public void calculateCenterMass() {
     popDenScan();
+    mapEvents.reportOverlayChanges();
   }
 
   private void popDenScan() {
@@ -603,8 +600,7 @@ public final class Micropolis {
       centerMassY = ytot / zoneCount;
     }
 
-    mapEvents.overlaysChanged(); // PDMAP
-    mapEvents.overlaysChanged(); // RGMAP
+    mapEvents.overlaysChanged();
   }
 
   private void distIntMarket() {
@@ -858,8 +854,7 @@ public final class Micropolis {
 
     terrainMem = smoothTerrain(qtem);
 
-    mapEvents.overlaysChanged(); // PLMAP
-    mapEvents.overlaysChanged(); // LVMAP
+    mapEvents.overlaysChanged();
   }
 
   CityLocation getLocationOfMaxPollution() {

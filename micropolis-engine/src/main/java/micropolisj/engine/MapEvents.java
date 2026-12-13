@@ -9,6 +9,8 @@ final class MapEvents {
   private final Collection<MapListener> listeners = new ArrayList<>();
   private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
 
+  private boolean overlaysDirty;
+
   void add(MapListener listener) {
     listeners.add(listener);
   }
@@ -31,7 +33,17 @@ final class MapEvents {
     }
   }
 
+  /** Remembers that overlays have changed, until {@link #reportOverlayChanges}. */
   void overlaysChanged() {
+    overlaysDirty = true;
+  }
+
+  /** Reports all changes of the overlays at once, because listeners only repaint. */
+  void reportOverlayChanges() {
+    if (!overlaysDirty) {
+      return;
+    }
+    overlaysDirty = false;
     for (MapListener l : listeners) {
       l.mapOverlayDataChanged();
     }
