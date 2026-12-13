@@ -64,6 +64,11 @@ A new scenario is a new file; the tests play every one and fail on a rejected co
 token budget. Each runs in under a second, so all of them belong to the normal test suite; move a slow one to the CI
 workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
 
+`PlaytestFlowTest` also plays the command files in
+`micropolis-engine/src/test/resources/micropolisj/playtest/flows`, longer games that check which messages the city
+reports, such as population milestones or missing funding.
+Add a file and its case in the test.
+
 ## Saving tokens
 
 - Send several commands in one line, and large `step` counts with `stops` set to what you want to react to.
