@@ -62,7 +62,12 @@ public final class Playtest {
             commands,
             new PrintWriter(out, false, UTF_8));
       }
-    } catch (CommandException | IOException e) {
+    } catch (CommandException e) {
+      // A wrong command is user input, not a bug: the message says what to fix, no stack trace
+      // needed.
+      LOG.log(Level.ERROR, "Playtest session failed: " + e.getMessage());
+      return PlaytestRunner.INTERNAL_ERROR;
+    } catch (IOException e) {
       LOG.log(Level.ERROR, "Playtest session failed", e);
       return PlaytestRunner.INTERNAL_ERROR;
     }
