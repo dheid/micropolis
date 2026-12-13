@@ -4,11 +4,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -21,6 +19,7 @@ import javax.swing.JScrollPane;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.MenuKeys;
+import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 
@@ -34,7 +33,7 @@ public final class MiniMapPanel extends JPanel {
 
   public MiniMapPanel(Micropolis city, MicropolisDrawingArea map, JScrollPane scroll) {
     super(new BorderLayout());
-    setBorder(BorderFactory.createLineBorder(Color.BLACK));
+    setBorder(new ThemeLineBorder("Micropolis.miniMap.border"));
 
     JMenuBar menuBar = new JMenuBar();
     add(menuBar, BorderLayout.PAGE_START);

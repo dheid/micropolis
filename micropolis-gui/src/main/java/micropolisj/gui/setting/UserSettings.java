@@ -8,6 +8,7 @@ import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gui.platform.DisplayScaling;
+import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +36,7 @@ public class UserSettings {
   private static final String REDUCED_MOTION_KEY = "reduced_motion";
   private static final String UI_SCALE_KEY = "ui_scale";
   private static final String AUTOSAVE_KEY = "autosave";
+  private static final String THEME_KEY = "theme";
   private static final String RECENT_COUNT_KEY = "recent.cities.count";
   private static final String RECENT_CITY_KEY_PREFIX = "recent.city.";
 
@@ -88,12 +90,21 @@ public class UserSettings {
         readInterpolationMode(defaults.interpolation()),
         store.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()),
         store.getInt(UI_SCALE_KEY, defaults.uiScale()),
-        store.getBoolean(AUTOSAVE_KEY, defaults.autosave()));
+        store.getBoolean(AUTOSAVE_KEY, defaults.autosave()),
+        readTheme(defaults.theme()));
   }
 
   private InterpolationMode readInterpolationMode(InterpolationMode fallback) {
     try {
       return InterpolationMode.valueOf(store.get(INTERPOLATION_KEY, fallback.name()));
+    } catch (IllegalArgumentException e) {
+      return fallback;
+    }
+  }
+
+  private InterfaceTheme readTheme(InterfaceTheme fallback) {
+    try {
+      return InterfaceTheme.valueOf(store.get(THEME_KEY, fallback.name()));
     } catch (IllegalArgumentException e) {
       return fallback;
     }
@@ -127,6 +138,7 @@ public class UserSettings {
     store.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
     store.putInt(UI_SCALE_KEY, options.uiScale());
     store.putBoolean(AUTOSAVE_KEY, options.autosave());
+    store.put(THEME_KEY, options.theme().name());
     if (options.language().isEmpty()) {
       store.remove(LANGUAGE_KEY);
     } else {

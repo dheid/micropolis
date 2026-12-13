@@ -8,7 +8,6 @@
 
 package micropolisj.gui.panel;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -19,6 +18,7 @@ import java.awt.image.BufferedImage;
 import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
+import javax.swing.UIManager;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
@@ -112,25 +112,25 @@ public class DemandIndicator extends JComponent implements CityListener {
 
     if (ry0 != ry1) {
       Shape resRect = new Rectangle(RES_LEFT, Math.min(ry0, ry1), BAR_WIDTH, Math.abs(ry1 - ry0));
-      gr.setColor(Color.GREEN);
+      gr.setColor(UIManager.getColor("Micropolis.demand.residential"));
       gr.fill(resRect);
-      gr.setColor(Color.BLACK);
+      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
       gr.draw(resRect);
     }
 
     if (cy0 != cy1) {
       Shape comRect = new Rectangle(COM_LEFT, Math.min(cy0, cy1), BAR_WIDTH, Math.abs(cy1 - cy0));
-      gr.setColor(Color.BLUE);
+      gr.setColor(UIManager.getColor("Micropolis.demand.commercial"));
       gr.fill(comRect);
-      gr.setColor(Color.BLACK);
+      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
       gr.draw(comRect);
     }
 
     if (iy0 != iy1) {
       Shape indRect = new Rectangle(IND_LEFT, Math.min(iy0, iy1), BAR_WIDTH, Math.abs(iy1 - iy0));
-      gr.setColor(Color.YELLOW);
+      gr.setColor(UIManager.getColor("Micropolis.demand.industrial"));
       gr.fill(indRect);
-      gr.setColor(Color.BLACK);
+      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
       gr.draw(indRect);
     }
   }

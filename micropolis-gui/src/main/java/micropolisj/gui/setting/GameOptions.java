@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
@@ -20,13 +21,15 @@ public record GameOptions(
     @With InterpolationMode interpolation,
     boolean reducedMotion,
     int uiScale,
-    boolean autosave) {
+    boolean autosave,
+    InterfaceTheme theme) {
 
   private static final int DEFAULT_ZOOM = 16;
 
   public GameOptions {
     checkNotNull(language, "language");
     checkNotNull(interpolation, "interpolation");
+    checkNotNull(theme, "theme");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
@@ -41,11 +44,20 @@ public record GameOptions(
         InterpolationMode.BILINEAR,
         false,
         UiScale.AUTOMATIC,
-        true);
+        true,
+        InterfaceTheme.LIGHT);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
     return new GameOptions(
-        sound, newDifficulty, language, newZoom, interpolation, reducedMotion, uiScale, autosave);
+        sound,
+        newDifficulty,
+        language,
+        newZoom,
+        interpolation,
+        reducedMotion,
+        uiScale,
+        autosave,
+        theme);
   }
 }

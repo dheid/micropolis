@@ -8,6 +8,10 @@ module micropolis.gui {
   requires static lombok;
   requires static org.jspecify;
 
+  // FlatLaf reads the colors of the themes from the files next to their classes
+  opens micropolisj.gui.platform to
+      com.formdev.flatlaf;
+
   provides micropolisj.playtest.CityPainter with
       micropolisj.painter.SwingCityPainter;
 }

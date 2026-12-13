@@ -17,7 +17,7 @@ import micropolisj.gui.setting.UserSettings;
 class Micropolis {
   private static void createAndShowGUI(UserSettings settings) {
     settings.applyLanguage();
-    InterfaceLook.install();
+    InterfaceLook.install(settings.getOptions().theme());
     MainWindow win =
         new MainWindow(settings, () -> new micropolisj.engine.Micropolis(new Random()));
     win.setVisible(true);
