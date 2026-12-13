@@ -36,6 +36,9 @@ Each is explained next to it in `pom.xml`:
 
 - `-Xshare:off` in the Surefire `argLine`: Jazzer appends to the bootstrap class path, and with class data sharing
   the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
+- Surefire sets `jazzer.hooks=false`, because Jazzer's hooks only help while fuzzing: replaying the seeds they made
+  the fuzz tests about four times slower and logged hundreds of lines. The sanitizers therefore only check while
+  fuzzing; the profile `fuzzing`, active when `JAZZER_FUZZ` is set, switches the hooks on.
 - JaCoCo writes its agent to `jacocoArgLine`, and the Surefire `argLine` combines both, because Surefire's late
   `@{argLine}` reads only POM properties and a POM default for `argLine` would hide `-DargLine=…`.
 - `junit-platform-launcher` is pinned to `junit.jupiter.version`, because `jazzer-junit` asks for 1.9, which breaks
