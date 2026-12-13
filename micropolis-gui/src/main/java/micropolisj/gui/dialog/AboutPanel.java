@@ -99,7 +99,10 @@ final class AboutPanel extends JPanel {
   private JComponent tabs() {
     JTabbedPane tabs = new JTabbedPane();
     addTab(tabs, "about.tab.info", info());
-    addTab(tabs, "about.tab.credits", text(STRINGS.getString("about.credits")));
+    addTab(
+        tabs,
+        "about.tab.credits",
+        text(STRINGS.getString("about.credits") + "\n\n" + STRINGS.getString("about.trademark")));
     addTab(
         tabs,
         "about.tab.licenses",
