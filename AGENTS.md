@@ -191,7 +191,9 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 **Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's
 version from `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
 reproduce it with `./mvnw -B verify` before changing anything. `mvnd --stop` also kills running builds, those
-of other sessions included, so use it only when no other build runs.
+of other sessions included, so use it only when no other build runs. One daemon serves all checkouts, agent
+worktrees included, and its model cache may hand a build the parent POM of another checkout with the same version,
+which fails with unresolved `${…version}` properties; build with `-Dmvnd.noModelCache=true` then.
 
 **Settings that look removable but are not** (each is explained next to it in `pom.xml`):
 
