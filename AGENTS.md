@@ -687,6 +687,19 @@ use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n>
 Issues an agent opens or triages need labels and a milestone as described in
 [CONTRIBUTING.md section 1](CONTRIBUTING.md#1-start-with-an-issue).
 
+Every new issue also gets exactly one `model:` and exactly one `effort:` label with the recommended Claude model and
+effort level (maintainer requirement), so that a session for it starts with a fitting setup. The existing labels:
+
+|      Label       |                    When to use                     |
+|------------------|----------------------------------------------------|
+| `model: haiku`   | Claude Haiku 5.5 is enough                         |
+| `model: sonnet`  | Claude Sonnet 5.5, the default                     |
+| `model: opus`    | Claude Opus 5.5: design, architecture or high risk |
+| `effort: low`    | Claude effort level low                            |
+| `effort: medium` | Claude effort level medium                         |
+| `effort: high`   | Claude effort level high                           |
+| `effort: xhigh`  | Claude effort level xhigh                          |
+
 Do not:
 
 - change the save format, balancing constants or public behavior silently;
