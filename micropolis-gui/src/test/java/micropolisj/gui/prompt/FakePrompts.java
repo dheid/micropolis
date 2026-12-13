@@ -55,8 +55,8 @@ public class FakePrompts implements UserPrompts {
   }
 
   @Override
-  public ErrorChoice showUnexpectedError(Throwable error) {
-    shown.add("unexpected " + error.getMessage());
+  public ErrorChoice showUnexpectedError(String message) {
+    shown.add("unexpected " + message);
     return errorChoice;
   }
 

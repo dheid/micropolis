@@ -1,12 +1,21 @@
 package micropolisj.gui.prompt;
 
+import static micropolisj.gui.text.GuiStrings.STRINGS;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import lombok.RequiredArgsConstructor;
 
-/** Shows unexpected errors to the player, who may quit the game then. */
+/**
+ * Shows unexpected errors to the player in their language, who may quit the game then. The
+ * exception goes to the log and, on request, to the details, never into the message.
+ */
 @RequiredArgsConstructor
 public final class ErrorReporter {
+  private static final Logger LOG = System.getLogger(ErrorReporter.class.getName());
+
   private final UserPrompts prompts;
   private final Runnable shutdown;
 
@@ -21,7 +30,8 @@ public final class ErrorReporter {
   }
 
   private void report(Throwable error) {
-    switch (prompts.showUnexpectedError(error)) {
+    LOG.log(Level.ERROR, "Unexpected error", error);
+    switch (prompts.showUnexpectedError(STRINGS.getString("main.error_unexpected_message"))) {
       case SHOW_DETAILS -> prompts.showErrorDetails(stackTraceOf(error));
       case SHUT_DOWN -> {
         if (prompts.confirmShutdown()) {

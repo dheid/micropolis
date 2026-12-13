@@ -72,11 +72,11 @@ final class SwingUserPrompts implements UserPrompts {
   }
 
   @Override
-  public ErrorChoice showUnexpectedError(Throwable error) {
+  public ErrorChoice showUnexpectedError(String message) {
     int answer =
         JOptionPane.showOptionDialog(
             parent,
-            error,
+            message,
             STRINGS.getString("main.error_unexpected"),
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.ERROR_MESSAGE,

@@ -14,8 +14,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Persisted preferences: sound, difficulty, zoom, smooth scaling, reduced motion, interface size, autosave,
   language, window bounds and recent cities (`UserSettings`).
 - [ ] Persist the simulation speed.
-- [ ] Localized, actionable message for unexpected errors and failed loading or saving; today the dialog shows the
-  exception text (AGENTS.md 6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
+- [x] Localized, actionable message for unexpected errors and failed loading or saving; the exception goes to the
+  log and the details (AGENTS.md 6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
 - [ ] Option to pause while the window is minimized or in the background (AGENTS.md 6.8).
 - [ ] Stop the blink timer of the map while paused or minimized (AGENTS.md 6.8).
 
