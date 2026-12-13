@@ -211,6 +211,8 @@
           <configuration>
             <useModulePath>false</useModulePath>
             <!-- Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings -->
+            <!-- -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, so with class data sharing
+                 the fuzz test JVM warns "Sharing is only supported for boot loader classes", which fails CI -->
             <!-- a test JVM that runs out of memory leaves a heap dump (java_pid*.hprof) in target/ -->
             <argLine>@{jacocoArgLine} ${argLine} -Xshare:off -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
