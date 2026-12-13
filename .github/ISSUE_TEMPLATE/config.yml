@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/dheid/micropolis/security/policy
     about: Please do not open a public issue – follow the security policy instead.
   - name: 🗺️ Roadmap
-    url: https://github.com/dheid/micropolis/issues/64
+    url: https://github.com/dheid/micropolis/milestones
     about: See what is planned before you suggest something.
   - name: 🌍 Translate the game
     url: https://github.com/dheid/micropolis/blob/main/docs/TRANSLATING.md

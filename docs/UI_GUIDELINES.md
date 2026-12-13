@@ -140,7 +140,8 @@ them.
 
 ### Keyboard shortcuts
 
-Never give one of these keys another meaning. Shortcuts stay in the resource bundles.
+Never give one of these keys another meaning. Shortcuts are defined in the resource bundles (the additional zoom keys
+in `MainWindow` are still hard-coded).
 
 |     Command     |          Key           |
 |-----------------|------------------------|

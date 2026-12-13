@@ -12,12 +12,11 @@ An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md).
 
 ## Data exchange
 
-Both directions are [JSON Lines](https://jsonlines.org) in UTF-8: a program or model writes one command per line to
-the standard input (or a script file) and reads one JSON object per line from the standard output. Member names are
-camel case, dates are ISO 8601 (`1900-01`), errors use the member names of
-[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (`title`, `detail`), and kinds of things are named like the enum
-constants of the engine (`ROADS`, `EARTHQUAKE`, `NEED_RES`), never numbered. Only the options of the program itself
-are command line arguments. There is no network access and no server: any agent or CI job can call the program
+Both directions are [JSON Lines](https://jsonlines.org) in UTF-8 and follow the data exchange rules of
+[AGENTS.md section 5.8](../AGENTS.md#58-data-exchange): a program or model writes one command per line to the standard
+input (or a script file) and reads one JSON object per line from the standard output. Dates look like `1900-01`, errors
+have `title` and `detail`, and kinds of things are named like the enum constants of the engine (`ROADS`, `EARTHQUAKE`,
+`NEED_RES`). There is no network access and no server: any agent or CI job can call the program
 through a shell. The same seed and commands give the same answers, so a [report folder](#replaying-a-report) replays a
 finding.
 
@@ -136,7 +135,8 @@ is. All members may be left out:
 The file is named after seed, simulation time (week), finding, view and the number of the picture, such as
 `seed42-week125-F1-map-3.png`. With a report folder, every new finding also gets a picture by itself, taken while the
 city still shows the defect and named in the member `picture`. The same input gives the same picture on a machine, and nothing is scaled by its settings. Panels are written in
-Java's `Dialog` font, so they can differ between machines and need an installed font; maps need none of that. Panels
+Java's `Dialog` font (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so they can differ between machines and need
+an installed font: on a Linux machine without fonts Java draws no text. Maps need none of that. Panels
 show the state of the city, not of a window of the game, and are in English.
 
 The painter belongs to the front end and is found as a service (`CityPainter`), so pictures need the game JAR.
@@ -146,7 +146,10 @@ The painter belongs to the front end and is found as a service (`CityPainter`), 
 Each answer is `{"result":…}` or `{"error":{"title":…,"detail":…}}`, and the session goes on after an error. The
 short status `changes` consists of `date`, `funds`, `population`, `demand`, `problems` (the citizens' complaints) and
 `unpowered` (zones without power); `new`, `load`, `tool`, `disaster`, `step` and `status` report only the values that
-changed since they were last reported. Members without a value are left out.
+changed since they were last reported. Commands that change the city also list in `events` what happened in it (at
+most 10, the rest is counted in `moreEvents`). `step` also reports `steps`, `stoppedBy` (the stop of `stops` that ended
+it, `DONE`, or `STEP_LIMIT` when the session ran out of steps) and, when it stopped for the yearly budget, `budget`.
+Members without a value are left out.
 
 ```json
 {"result":{"outcome":"SUCCESS","changes":{"funds":19500}}}

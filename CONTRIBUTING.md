@@ -4,7 +4,7 @@ Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic 
 This page is the whole manual. Players: you want the [README](README.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
-> `./mvnw verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
+> `./mvnw clean verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
 ## 1. Start with an issue
 
@@ -40,7 +40,7 @@ You need:
 ```bash
 git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
-./mvnw verify                          # build, format, test, coverage check (~40 s)
+./mvnw clean verify                    # format, build, test, all checks (a few minutes the first time)
 java -jar target/micropolis-*.jar      # play what you built
 ```
 
@@ -48,57 +48,41 @@ Useful commands:
 
 |            Command             |                                   What it does                                    |
 |--------------------------------|-----------------------------------------------------------------------------------|
-| `./mvnw verify`                | The full check – what CI runs. Do this before every push.                         |
+| `./mvnw clean verify`          | The full check – what CI runs. Do this before every commit.                       |
 | `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
 | `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
 | `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
 | `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
-Builds run in parallel by default, one thread per CPU core (`.mvn/maven.config`); `-T1` switches that off. The tests of
-a module run in four JVMs at once; `-DforkCount=1` runs them one after another. Spotless remembers in `.cache/spotless`
-which files are already formatted; delete that folder if you ever doubt it.
-
-Faster local builds: the [Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` (1.x) takes the same
-arguments as `./mvnw` and keeps a warm JVM between builds, so a single test runs in about a second instead of three.
-Install it yourself (e.g. `sdk install mvnd`); the project needs no extra setup, because the daemon reads
-`.mvn/jvm.config`. mvnd brings its own Maven version, while CI uses the wrapper's, so run `./mvnw verify` before you
-push. `mvnd --stop` ends the daemons, and with them any build that is still running.
-
-The code uses [Lombok](https://projectlombok.org), which the Maven build handles by itself. An IDE needs Lombok
-support with annotation processing enabled (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
-
-Good to know:
+Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
-- **Static analysis fails the build**: Error Prone (with NullAway) runs inside `javac`, SpotBugs and PMD run in
-  `verify`; CI runs the latter two on Linux only. Fix new findings. Only packages annotated `@NullMarked` (JSpecify, `package-info.java`) are
-  null-checked; `engine` and `gui` are, and new packages should be too. Suppressing a finding of any check is a
-  last resort (rules in [`AGENTS.md`](AGENTS.md), section 5.3b). `spotbugs-baseline.xml` holds only deliberate
-  suppressions, each with its reason: fix new findings instead of adding entries. Error Prone needs the `--add-exports` flags in `.mvn/jvm.config`; keep that file.
-  PMD runs all its Java categories from `pmd-ruleset.xml`, tests included; a rule is excluded only where it
-  contradicts `AGENTS.md`, Google Java Style or the compiler checks, with the reason next to it. SpotBugs reports
-  findings of every confidence level.
-  Its baseline `pmd-baseline.properties` lists known findings as `class=Rule,Rule`: remove entries when you fix
-  them, never add new ones. An entry hides every finding of that rule in that class, so do not rely on the build to
-  catch a new one there.
-- Warnings fail the build: compiler warnings everywhere, warnings of Maven plugins and the JVM in the Linux CI job.
-  CI runs `spotless:check` on Linux, so unformatted code (run `./mvnw spotless:apply` and commit) fails the build.
-- Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html` (both modules together).
-  Each module also has its own gate and report in `<module>/target/site/jacoco/`.
-- Test tools shared by both modules live in `micropolis-testing`. The code rules the build enforces are listed in
-  [AGENTS.md](AGENTS.md), section 5.3a.
-- The game has two modules: `micropolis-engine` (the simulation, no UI) and `micropolis-gui` (the Swing front
-  end). The runnable JAR with both is written to `target/` in the repository root.
+- **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
+  `verify`, compiler warnings everywhere. Fix new findings; suppressing one is a last resort
+  ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
+- Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
+  (`-DforkCount=1` runs them one after another). Spotless remembers formatted files in `.cache/spotless`; delete that
+  folder if you ever doubt it.
+- Faster local builds: the [Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` (1.x, e.g.
+  `sdk install mvnd`) takes the same arguments as `./mvnw` and needs no extra setup. It brings its own Maven version,
+  so run `./mvnw clean verify` before you commit.
+- The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
+  (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
+- Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html`; each module has its own
+  gate and report in `<module>/target/site/jacoco/`.
+- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-gui` (the Swing front end) and
+  `micropolis-testing` (test tools of both). The runnable JAR with both is written to `target/` in the repository root.
 
 ## 3. Work on it
 
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
 2. **Code.** The architecture in one line: `micropolisj.engine` is the pure simulation and **must never** import
-   `micropolisj.gui`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in `micropolisj.gui` and listens to the engine.
-   [ArchUnit](https://www.archunit.org) tests check this and the other structural rules in every build (see Test below).
-   Details on style, performance, save-file compatibility and game rules: **[AGENTS.md](AGENTS.md)** – it is the project's
-   rulebook, not just for AI agents. Please read at least sections 4 (Definition of Done) and 5 (style).
+   `micropolisj.gui`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in
+   `micropolisj.gui` and listens to the engine. [ArchUnit](https://www.archunit.org) tests check this and the other
+   structural rules in every build. All rules on architecture, style, tests, performance, save files, UI and game
+   design are in **[AGENTS.md](AGENTS.md)** – the project's rulebook, not just for AI agents. Please read at least
+   sections 4 (Definition of Done) and 5 (code quality).
 3. **Test** – see below.
 4. **Commit** small and often, with [Conventional Commits](https://www.conventionalcommits.org):
 
@@ -111,6 +95,8 @@ Good to know:
    | `revert:`                                                   | undo an earlier change | none by itself        |
 
    These are the **only** allowed types – there is no `style:`. Formatting-only changes are `chore: reformat code`.
+   Cleanups you make on the way (Boy Scout Rule: leave everything a little cleaner than you found it) go into a commit
+   of their own.
 
 ### Playtesting without a window
 
@@ -118,113 +104,78 @@ Good to know:
 to try a change over many game years. Its scenarios (`--scenario NAME`) give a playtest a goal, and AI agents follow
 [`docs/PLAYTEST_AGENT.md`](docs/PLAYTEST_AGENT.md).
 
-### Code style and clean code
+### Code style, UI and game design
 
-Google Java Style is enforced by Spotless. Beyond formatting, the project follows the Clean Code principles listed in
-[AGENTS.md section 5.6](AGENTS.md) (meaningful names, small functions and classes that do one thing, SOLID, DRY, KISS,
-YAGNI, Tell-don't-ask, clean error handling, F.I.R.S.T. tests). Rules reviewers check in every PR:
-
-- **No `var`.** Always declare the concrete type, in tests too (PMD checks this, except for
-  lambda parameters).
-- **Smallest possible access level.** Start with `private` and widen only when another class really needs it. Never
-  widen visibility just to make something testable and never use `@VisibleForTesting`.
-- **Reuse before writing.** No own code for generally known principles, techniques, protocols or algorithms that a
-  stable, well maintained library with a large community implements. Use the JDK or such a library instead of own code and boilerplate
-  ([AGENTS.md section 5.7](AGENTS.md)). Earlier decisions are listed in [docs/LIBRARIES.md](docs/LIBRARIES.md).
-- **Split instead of loosening.** If code is hard to test through its existing API, extract a small focused class and
-  test that.
-
-### UI and accessibility
-
-Changing anything players see or operate? Follow [AGENTS.md sections 6.3 to 6.7](AGENTS.md): keyboard and mouse,
-contrast, never color or sound alone, scalable and translatable text, no flashing. Dialogs have one highlighted
-primary action at the far right, the same margins and spacing, labeled option groups and short button labels.
-Background, sources and a worked example are in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md). In the PR, say how you
-checked it.
-
-### Boy Scout Rule
-
-**Leave it cleaner than you found it** – in code, tests, build files, CI workflows and docs alike. Fix small things you
-stumble over (a stale comment, dead code, a missing test, an outdated doc, a slow pipeline step), but put them in a
-separate commit so the review of the real change stays easy. Too big for this PR? Open an issue instead.
+Reviewers check the rules of [AGENTS.md](AGENTS.md); the ones newcomers trip over most: no `var`, the smallest possible
+access level (never widened for a test, no `@VisibleForTesting` – split the class instead), a library instead of own
+code for solved problems ([section 5.7](AGENTS.md#57-reuse-before-writing), earlier decisions in
+[docs/LIBRARIES.md](docs/LIBRARIES.md)) and one assertion per test. Changing anything players see or operate? Follow
+[sections 6.3 to 6.7](AGENTS.md#63-gui-and-player-experience) (background and a worked example in
+[docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md)) and say in the PR how you checked it. Changing how the game plays,
+looks or sounds? Follow [section 6.9](AGENTS.md#69-game-design-and-enjoyment) and
+[docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ### Writing tests
 
-**We work test-driven.** Every feature and bug fix starts with a failing test:
-
-1. **Red:** write a test for the wanted behavior (for a bug: one that reproduces it) and run it. It must fail for the
-   right reason – an assertion, not a typo.
-2. **Green:** write the least code that makes it pass.
-3. **Refactor:** tidy up while the tests stay green.
-
-In the PR, say how the test failed before your change. Pure docs, formatting and CI changes are exempt. Code that is hard to
-test (GUI)? Move the logic into the engine or a small class and test that.
-
-JUnit Jupiter + AssertJ, same package as the class under test.
+**We work test-driven** ([AGENTS.md section 5.4](AGENTS.md#54-tests)): every feature and bug fix starts with a test
+that fails for the right reason, then the least code that makes it pass, then a cleanup. In the PR, say how the test
+failed before your change. Pure docs, formatting and CI changes are exempt. Tests use JUnit Jupiter + AssertJ and live
+in the package of the class under test. Practical help:
 
 - `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
   (`new Micropolis(new Random(seed))`) – tests must be reproducible.
-- `DeterministicSimulationTest` is the *golden master*: it pins what a seeded city looks like after 40,000 ticks.
+- `DeterministicSimulationTest` and `EngineGoldenMasterTest` are the *golden masters*: they pin what seeded cities
+  look like after many simulation steps (40,000 in `DeterministicSimulationTest`).
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
   with the images in `micropolis-gui/src/test/resources/rendering/`. A differing image is written to `micropolis-gui/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
-  every offending call: `SimulationArchitectureTest` (engine: headless, file access only for loading and saving, tools
-  change the city only through `ToolEffect`), `DeterminismArchitectureTest` (engine: no wall clock, randomness only
-  from the injected generator, one thread),
-  `ArchitectureTest` (whole game, in the gui module because only it sees both modules: layers, no package cycles, no
-  mutable static fields, logging through `System.Logger`, no deserialization), `PackageStructureTest` (no cycles
-  between subpackages, the city model does not depend on gameplay) and `FrontEndArchitectureTest` (only the
-  adapters behind `UserPrompts`, `SoundOutput`, `PreferenceStore`, `Browser` and `Scheduler` touch the environment).
-  Package patterns are in `micropolisj.testing.GamePackages`. A new adapter is added to its rule; a rule is never
-  weakened to make a build pass.
+  every offending call; the list of rules is in [AGENTS.md section 2](AGENTS.md#architecture). A new adapter or
+  package is added to its rule; a rule is never weakened to make a build pass.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
   build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
   finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.
-- **Never relax access for tests.** Test through the real API (same package is fine); no `@VisibleForTesting`, no
-  reflection. If you cannot test it, split the class.
-- **One assertion per test.** A test checks one behavior with one `assertThat(...)` chain; a second behavior gets its
-  own test. That way a failure names exactly what broke.
-- Test the **engine** where possible. The GUI is hard to test; keep logic out of it.
 - **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/target/java_pid*.hprof`; in CI it
   is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
   with a small heap: `./mvnw test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
-- The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (`pom.xml`, overridden in
+- The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (set in
   `micropolis-engine/pom.xml` and `micropolis-gui/pom.xml`). Added lots of tests? Raise the numbers.
 
 ## 4. Open a pull request
 
 - **Title = future commit message**, Conventional Commits style (`fix: keep alpha channel of tiles`). PRs are squash-merged and the
-  title ends up on `main` and in the changelog. A CI check enforces it: allowed types are `feat`, `fix`, `perf`,
-  `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert` (not `style`), followed by `: ` and a description.
+  title ends up on `main` and in the changelog. A CI check enforces it: one of the types in the table above, followed
+  by `: ` and a description.
 - Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) – the checklist is the Definition of Done in short.
   Link the issue with `Closes #123` (or `Part of #123` if the issue stays open).
 - Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
 - Visible change? Add a screenshot or GIF. Say on which OS you tried it.
 - Draft PRs are fine for early feedback.
-- **Keep the pipelines fast.** Run times of the CI workflows are minimized on purpose: a change to a workflow, the
-  build or the tests must not make the pull-request pipeline slower. Mention before/after run times in the PR.
+- **Keep the pipelines fast.** A change to a workflow, the build or the tests must not make the pull-request pipeline
+  slower ([AGENTS.md section 8.1](AGENTS.md#81-supply-chain-and-the-openssf-scorecard)); mention before/after run times
+  in the PR.
 
 **What CI checks** (all must be green before merging):
 
-|               Check                |                                                                                                                   Meaning                                                                                                                   |
-|------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Build (ubuntu / windows / macos)` | Build and tests on all three systems; formatting and the coverage gate run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
-| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                      |
-| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                         |
-| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                              |
-| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                     |
+|               Check                |                                                                                                                           Meaning                                                                                                                           |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build and tests on all three systems; formatting, PMD, SpotBugs and the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
+| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                      |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                                         |
+| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                                              |
+| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                     |
 
 ## 5. Review and merge
 
 - The maintainer ([@dheid](https://github.com/dheid)) is requested automatically ([CODEOWNERS](.github/CODEOWNERS)).
   It's a hobby project – replies can take a few days. A friendly ping after a week is fine.
-- [CodeRabbit](https://www.coderabbit.ai) also comments on pull requests ([`.coderabbit.yaml`](.coderabbit.yaml)). Its
-  comments are suggestions: fix what is right, otherwise say why and resolve the thread. It never approves.
+- [CodeRabbit](https://www.coderabbit.ai) ([`.coderabbit.yaml`](.coderabbit.yaml)) and GitHub Copilot also comment on
+  pull requests. Their comments are suggestions: fix what is right, otherwise say why and resolve the thread. They
+  never approve.
 - **Reviewers look at:** does it solve the issue, are there tests, is the engine still GUI-free, do old save files still load,
   are strings translated, is the diff minimal. Style nitpicks are the formatter's job, not the reviewer's.
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
@@ -284,13 +235,12 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
-- Three principles for anything players notice: no feature creep, switchable, a game that looks and sounds like the original (the user interface around it may look nicer).
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
-  (`README.md`, `docs/`, this file) in the same pull request – search the docs for statements your change makes
-  outdated, don't only add new text.
+  (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change
+  makes outdated, don't only add new text. Each fact lives in one place; link to it instead of repeating it.
 - Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md) (`CLAUDE.md` points there). You are responsible for what it
   writes – read the diff before you push.
 

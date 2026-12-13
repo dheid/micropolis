@@ -112,8 +112,9 @@ is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. New here? Look for
 
 ## 🔏 Code signing policy
 
-Releases are **not signed yet**. We want to sign the Windows files through the free program for open source
-projects; once the project is accepted: free code signing provided by
+The installers are **not code-signed yet**; every release file already has a checksum and a Sigstore signature (see
+[verifying a download](SECURITY.md#verifying-a-download)). We want to sign the Windows files through the free program
+for open source projects; once the project is accepted: free code signing provided by
 [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 - Only files built from this repository by its [Package workflow](.github/workflows/package.yml) on

@@ -20,8 +20,9 @@ java -cp "$JAR" micropolisj.playtest.Playtest --scenario NAME --script moves.jso
 ```
 
 4. Play on: append commands to `moves.jsonl` and run the same call again. The same input gives the same city, so read
-   only the answers to your new commands: every command has its own answer line, so for N new commands use
-   `tail -n` with N + 1 (the last line sums up the session).
+   only the answers to your new commands: every command gets its own answer line and the last line sums up the
+   session, so for N new commands use `tail -n` with N + 1. Exceptions: the commands of an array that an error skips get
+   none (they are counted in `skipped`), a line that cannot be read gets a single answer, and `quit` gets none.
 
 ## Stop
 

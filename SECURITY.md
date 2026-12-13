@@ -44,7 +44,7 @@ additionally bundle a Java runtime (the JDK release used by the release build), 
 
 ## Automated security checks
 
-- **Fuzzing** of the city file loader with Jazzer (seed cities replayed on every build)
+- **Fuzzing** of the city file loader and of the playtest report folders with Jazzer (seeds replayed on every build)
 - **CodeQL** code scanning (Java and GitHub Actions) on pushes and weekly, and on pull requests that change the
   analyzed sources or their build
 - **Dependency review** blocks pull requests that add dependencies with known vulnerabilities
