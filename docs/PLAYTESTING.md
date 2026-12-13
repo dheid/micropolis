@@ -8,6 +8,8 @@ printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":480}' \
   | java -cp target/micropolis-*.jar micropolisj.playtest.Playtest
 ```
 
+An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md).
+
 ## Data exchange
 
 Both directions are [JSON Lines](https://jsonlines.org) in UTF-8: a program or model writes one command per line to
@@ -30,11 +32,49 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 | `--max-steps N`    | 1000000 | Simulation steps of the whole session                            |
 | `--max-commands N` | 10000   | Commands of the whole session                                    |
 | `--script FILE`    |         | Read the commands from a file (script mode, no model needed)     |
+| `--scenario NAME`  |         | Play a [scenario](#scenarios), then the commands of the input    |
 | `--report FOLDER`  |         | Keep the commands, the final answer and the findings (see below) |
 | `--replay FOLDER`  |         | Play a report folder again and judge its findings                |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
+
+## Scenarios
+
+A scenario is a playtest with a goal. Its file `scenarios/NAME.json` (next to the program's resources in
+`micropolis-engine`) holds `goal`, `maxSteps`, `maxCommands`, `tokenBudget` (for a model that plays it) and `script`,
+the lines of commands that start it; the first one founds the city with its seed. The scripted moves need no model,
+and `--max-steps` and `--max-commands` override the limits. The commands of `--script` or of the standard input follow
+them, so close the input to play only the script:
+
+```bash
+java -cp target/micropolis-*.jar micropolisj.playtest.Playtest --scenario first-town --report report < /dev/null
+```
+
+|      Name       |                       Goal                        |
+|-----------------|---------------------------------------------------|
+| `first-town`    | Grow a small town without running out of money    |
+| `broke-city`    | Rescue a city that has spent nearly all its money |
+| `disasters`     | Set off every disaster and repair the damage      |
+| `map-borders`   | Build and query along the edges of the map        |
+| `save-and-load` | Save, play on, load and compare                   |
+
+A new scenario is a new file; the tests play every one and fail on a rejected command, a finding or answers beyond its
+token budget. Each runs in under a second, so all of them belong to the normal test suite; move a slow one to the CI
+workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
+
+## Saving tokens
+
+- Send several commands in one line, and large `step` counts with `stops` set to what you want to react to.
+- Trust `changes`; ask for `status` with `full`, `eval`, `budget` or a map section only when you need them.
+- Prefer `query` for one tile and a small `map` section over the whole map.
+- Take a `screenshot` only for what text cannot show: a finding without an obvious cause, or whether something looks
+  wrong or unclear. New findings get a picture by themselves.
+
+## Reporting
+
+Report the findings the program raised, with their fingerprints, and keep the report folder. Describe what the
+program cannot judge, such as enjoyment and clarity, separately. For issues see [Replaying a report](#replaying-a-report).
 
 ## Commands
 
@@ -199,4 +239,14 @@ silently misbehave.
 The reference playtest (`micropolis-engine/src/test/resources/micropolisj/playtest/reference-playtest.jsonl`: 20 game
 years of a small city with overview, map section, evaluation and budget) reads about 1700 characters of commands and
 writes about 8500 characters of answers, roughly 2100 tokens at 4 characters per token (an estimate, not counted with
-a model's tokenizer). A test keeps the answers below 10000 characters; this is the basis of the CI budget (#293).
+a model's tokenizer). A test keeps the answers below 10000 characters. The scripted moves of each scenario answer
+about 2000 to 3000 characters; its `tokenBudget` covers instructions, answers and the model's own moves, and is the
+basis of the CI budget (#293). Reading the instructions and this guide is not part of it.
+
+### Trial run
+
+On 2026-12-13 a fresh AI agent session played `first-town` with only [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md): goal
+reached (2,520 citizens) in 5 program runs, about 13,000 tokens with the files it had to read (its own estimate),
+under a minute, no findings. It observed that the start was easy, that a later drop of the population from 1,760 to
+1,060 was not explained by the game, and that residential demand stayed at its maximum. The first scripted run of
+`disasters` found a crash of `MELTDOWN` (an assertion on powered tiles), fixed with these scenarios.

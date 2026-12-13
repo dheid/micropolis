@@ -25,4 +25,34 @@ class DisastersTest {
 
     assertThat(disasters.getFloodCnt()).isPositive();
   }
+
+  @Test
+  void aMeltdownLeavesPoweredLandAsItIs() {
+    powerEverywhere(TileConstants.ROADS);
+    disasters.meltdownAt(30, 30);
+
+    assertThat(city.getTile(40, 40)).isEqualTo(TileConstants.ROADS);
+  }
+
+  @Test
+  void aFloodSparesPoweredLandBesideARiver() {
+    powerEverywhere(TileConstants.DIRT);
+    for (int x = 0; x < city.getWidth(); x++) {
+      for (int y = 0; y < city.getHeight(); y += 2) {
+        city.setTile(x, y, TileConstants.RIVEDGE);
+      }
+    }
+    disasters.flood();
+
+    assertThat(disasters.getFloodCnt()).isZero();
+  }
+
+  private void powerEverywhere(char tile) {
+    for (int x = 0; x < city.getWidth(); x++) {
+      for (int y = 0; y < city.getHeight(); y++) {
+        city.setTile(x, y, tile);
+        city.setTilePower(x, y, true);
+      }
+    }
+  }
 }

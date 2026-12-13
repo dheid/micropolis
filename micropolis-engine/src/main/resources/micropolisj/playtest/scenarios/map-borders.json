@@ -1,0 +1,16 @@
+{
+  "goal": "Build, bulldoze and query along all four edges and corners of the map, where off-by-one errors hide.",
+  "maxSteps": 7680,
+  "maxCommands": 300,
+  "tokenBudget": 12000,
+  "script": [
+    [{"command":"new","seed":7,"difficulty":"EASY"}],
+    [{"command":"set","option":"DISASTERS","enabled":false}],
+    [{"command":"tool","tool":"ROADS","x":0,"y":0,"toX":119,"toY":0},{"command":"tool","tool":"ROADS","x":119,"y":0,"toX":119,"toY":99},{"command":"tool","tool":"RAIL","x":0,"y":99,"toX":119,"toY":99},{"command":"tool","tool":"WIRE","x":0,"y":0,"toX":0,"toY":99}],
+    [{"command":"tool","tool":"RESIDENTIAL","x":0,"y":0},{"command":"tool","tool":"COMMERCIAL","x":119,"y":0},{"command":"tool","tool":"INDUSTRIAL","x":0,"y":99},{"command":"tool","tool":"AIRPORT","x":119,"y":99}],
+    [{"command":"tool","tool":"BULLDOZER","x":0,"y":0,"toX":2,"toY":2},{"command":"tool","tool":"BULLDOZER","x":117,"y":97,"toX":119,"toY":99},{"command":"tool","tool":"PARK","x":0,"y":50},{"command":"tool","tool":"PARK","x":119,"y":50}],
+    [{"command":"step","steps":768,"stops":[]}],
+    [{"command":"query","x":0,"y":0},{"command":"query","x":119,"y":99}],
+    [{"command":"map","x":80,"y":80,"width":40,"height":20}]
+  ]
+}

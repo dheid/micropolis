@@ -94,7 +94,10 @@ class PlaytestTest {
         "--max-steps x",
         "--max-commands 0",
         "--replay /no/such/folder",
-        "--replay a --report b"
+        "--replay a --report b",
+        "--replay a --scenario first-town",
+        "--scenario no-such-scenario",
+        "--scenario ../first-town"
       })
   void rejectsUnknownOptions(String options) {
     assertThat(run("", options.split(" "))).isEqualTo(2);
