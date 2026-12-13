@@ -1,0 +1,66 @@
+# Product roadmap toward an excellent Micropolis
+
+Agents may pick items from this list when asked for improvements. Each item must follow every rule of
+[AGENTS.md](../AGENTS.md) (tests, determinism, save compatibility, localization). Mark items as done here when they
+land, and add new ideas with a short rationale. Planned work is tracked in the GitHub milestones.
+
+**Reliability and comfort**
+
+- [x] Atomic saving (`AtomicFile`) and periodic autosave with rotation (`Autosave`, last 3 autosaves).
+- [x] Validated loader: out-of-range values are clamped, any byte sequence loads or is rejected
+  (`LoadSanitizingTest`, `LoadFuzzTest`).
+- [ ] Undo/redo for building and bulldozing (command pattern on top of `ToolEffect`).
+- [x] "Unsaved changes" detection on every exit path (`UnsavedChanges`, `CityFiles.mayDiscard`).
+- [x] Persisted preferences: sound, difficulty, zoom, smooth scaling, reduced motion, interface size, autosave,
+  language, window bounds and recent cities (`UserSettings`).
+- [ ] Persist the simulation speed.
+- [ ] Localized, actionable message for unexpected errors and failed loading or saving; today the dialog shows the
+  exception text (AGENTS.md 6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
+- [ ] Option to pause while the window is minimized or in the background (AGENTS.md 6.8).
+- [ ] Stop the blink timer of the map while paused or minimized (AGENTS.md 6.8).
+
+**Gameplay depth (classic-compatible, switchable)**
+
+- [ ] Scenario mode with goals and time limits, defined in data files.
+- [ ] Advisors that explain the top city problems with concrete, clickable suggestions
+  (based on `CityEval`/`CityProblem`).
+- [ ] Query tool tooltips showing why a zone does not grow (power, traffic, pollution, crime,
+  land value).
+- [ ] Additional overlays and graph ranges; exportable statistics (CSV).
+- [ ] Optional larger map sizes (without breaking the classic 120 × 100 save format).
+
+**Technical foundations**
+
+- [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
+- [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
+- [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
+  `engine.Micropolis`.
+- [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
+- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact
+  versioned protocol, #171).
+- [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
+- [x] The playtest takes pictures of the map and the panels without a display, and of every finding (#173).
+- [x] Deterministic replays (seed + recorded player actions) for bug reports and tests (#174); so far for playtest
+  sessions, not for games played in the window.
+- [ ] AI playtesting as its own scheduled CI workflow that reports only replay-confirmed findings
+  ([#293](https://github.com/dheid/micropolis/issues/293)), because nobody plays every build by hand.
+- [ ] JMH benchmarks for simulation step and rendering.
+- [x] Remove the shared static `DEFAULT_PRNG`; inject a seeded `Random` per engine instance.
+
+**Accessibility, i18n and presentation**
+
+- [ ] Desktop conventions (AGENTS.md 6.7): shortcuts for Save As, Settings and Quit.
+- [ ] Bring the existing dialogs in line with the dialog layout rules (AGENTS.md 6.7, [UI_GUIDELINES.md](UI_GUIDELINES.md)), starting with
+  the start dialog (worked example there).
+- [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
+- [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
+- [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
+- [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).
+- [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
+- [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
+- [ ] Rebindable keys.
+- [ ] Message history, so that news ticker messages can be read again.
+- [x] A test that verifies every locale translates every text (`BundleCompletenessTest`; keys that need no translation
+  are listed there).
+- [ ] More translations.
+

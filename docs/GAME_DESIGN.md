@@ -1,18 +1,61 @@
 # Game design and enjoyment
 
 What Micropolis takes from established game design literature to stay engaging, exciting, fun, pleasant and
-beautiful. The binding rules are in [AGENTS.md](../AGENTS.md) section 6.9; this guide gives the background and the
+beautiful. The binding rules are in [Rules](#rules); the other sections give the background and the
 questions to ask. The summaries are our own words, written from general knowledge of these works, not from a fresh
 reading; check the source before quoting one.
+
+## Rules
+
+The binding rules for every change to how the game plays, looks or sounds; AGENTS.md section 6.9 points here.
+
+- **No feature creep**: every change to the game answers one question with yes: *does it make the same moment more
+  fluid or more exciting?* "Modern games do it this way" is not a reason. Features the maintainer has decided on
+  (recorded as issues) and changes that make the game faster or more efficient without essentially changing its
+  graphics are not feature creep.
+- **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
+  mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
+  because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).
+  There is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles,
+  sprites, animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map.
+  Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
+  switches. The modern mode is a superset: everything the classic mode offers is also available in it, unchanged or
+  optionally adapted (for example to its art direction), so that choosing the modern mode never costs a feature.
+- **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
+  behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
+  own, documented in the PR.
+- **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
+  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks or sounds
+  too modern or too smooth breaks the illusion. The graphics and sounds of the modern mode may differ in palette,
+  resolution, sound quality and style, but follow one art direction of their own. The user interface around the map
+  (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
+  two conflict.
+- **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
+  behavior it produces in a running city, not only for the rule itself.
+- **Core loop first** (30 seconds of fun): zoning, connecting and watching growth must be enjoyable by itself; polish
+  it before adding features, and vary its context instead of repeating it.
+- **Meaningful play**: every player action has a visible result now and a consequence later.
+- **Learning and flow**: the city brings new problems as it grows, challenge stays between boring and overwhelming,
+  and solved chores are not asked for again.
+- **Autonomy and competence** (SDT/PENS): several ways to succeed, understandable causes, controls that need no
+  thought, and goals the player may ignore.
+- **Game feel**: immediate and predictable response; sound and animation confirm actions and never delay or hide them.
+- **Beauty**: new graphics and sounds keep the map readable.
+- **Cursed problems**: when two promises to the player contradict each other, say so in the issue and decide which
+  one gives way, instead of compromising both by accident.
+- **Playtest**: a change to how the game plays is tried in a running game by playing, and the PR reports what was
+  observed, because tests cannot judge fun. The headless playtest ([PLAYTESTING.md](PLAYTESTING.md))
+  helps to reproduce and measure, not to judge fun.
+- **No manipulation**: no habit or pressure tricks (daily rewards, waiting timers, pull-back notifications).
 
 ## Three principles first
 
 They decide before any framework below does. The binding wording – no feature creep, toggles, two modes, aesthetic
-consistency – is in [AGENTS.md section 6.9](../AGENTS.md#69-game-design-and-enjoyment); this is how to apply it.
+consistency – is in [Rules](#rules); this is how to apply it.
 
 1. **No feature creep.** Ask *does this make the same moment more fluid or more exciting?*, not *how do modern games
-   do it?* Without a clear yes, leave it out. Bug fixes, accessibility and the quality requirements (AGENTS.md section
-   6.6) are not features and need no such answer, and features the maintainer has already decided on are not
+   do it?* Without a clear yes, leave it out. Bug fixes, accessibility and the quality requirements
+   ([store quality rules](UI_GUIDELINES.md#store-quality-rules)) are not features and need no such answer, and features the maintainer has already decided on are not
    re-argued.
 2. **Configurable.** New rules are off until the player chooses them, aids and displays stay discreet, and the
    original feel is one click away.
@@ -60,7 +103,7 @@ read.
 - **Experience**: what should the player feel, and which part of this change creates it?
 - **Loop**: what does the player do again and again, and is that pleasant without any reward on top?
 - **Choice**: is there a real decision with a trade-off, or one obviously best option?
-- **Feedback**: does the player see what happened and why (AGENTS.md section 6.5)?
+- **Feedback**: does the player see what happened and why ([interface rules](UI_GUIDELINES.md#interface-rules))?
 - **Learning**: what new pattern is there to understand, and can it be learned by trying?
 - **Challenge**: does it stay between boring and overwhelming for new and experienced players?
 - **Autonomy**: does it widen or narrow the ways to play? Is it optional for those who do not want it?
@@ -71,16 +114,16 @@ read.
 
 - Input is answered at once (AGENTS.md section 6.3: within 100 ms); previews show the result before it is applied.
 - Polish (sound, small animations) confirms an action and never delays or hides it.
-- Effects respect the reduced motion and sound settings (AGENTS.md section 6.4).
+- Effects respect the reduced motion and sound settings ([accessibility rules](UI_GUIDELINES.md#accessibility-rules)).
 
 ## Cursed problems we know
 
-|                          Promises in conflict                           |                                                                Our choice                                                                |
-|-------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| The classic simulation as players remember it, and new depth            | Classic mode is the default; new mechanics belong to the modern mode and can be switched off one by one (AGENTS.md sections 6.1 and 6.9) |
-| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                                                                            |
-| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, AGENTS.md section 9)                                                            |
-| The look players remember, and contemporary graphics                    | Two modes; classic is the default                                                                                                        |
+|                          Promises in conflict                           |                                                                     Our choice                                                                      |
+|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| The classic simulation as players remember it, and new depth            | Classic mode is the default; new mechanics belong to the modern mode and can be switched off one by one (AGENTS.md section 6.1 and the rules above) |
+| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                                                                                       |
+| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, [ROADMAP.md](ROADMAP.md))                                                                  |
+| The look players remember, and contemporary graphics                    | Two modes; classic is the default                                                                                                                   |
 
 ## What we do not use
 
