@@ -13,19 +13,21 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.census.BudgetCensus;
+import micropolisj.engine.census.Census;
 import micropolisj.engine.economy.BudgetBasis;
 import micropolisj.engine.economy.BudgetCalculation;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.economy.TaxCollector;
+import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.statistics.FinancialHistory;
 
 /** The money of a city: the taxes it collects, what it spends and what its budget allows. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class CityFinances {
+public final class CityFinances {
 
-  @Getter(AccessLevel.PACKAGE)
-  private final CityBudget budget = new CityBudget();
+  @Getter private final CityBudget budget = new CityBudget();
 
   /** The results of the past tax years, the latest first. */
   @Getter(AccessLevel.PACKAGE)

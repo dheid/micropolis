@@ -1,0 +1,66 @@
+package micropolisj.engine.census;
+
+import com.google.common.collect.EnumMultiset;
+import com.google.common.collect.Multiset;
+import lombok.Getter;
+import lombok.Setter;
+import micropolisj.engine.CensusCounter;
+import micropolisj.engine.CensusView;
+
+/** Counts what the map scan finds in a city. */
+public final class Census implements CensusView {
+
+  /** Residents that one hospital or church serves. */
+  private static final int RESIDENTS_PER_HOSPITAL_OR_CHURCH = 256;
+
+  private final Multiset<CensusCounter> counts = EnumMultiset.create(CensusCounter.class);
+
+  @Getter @Setter private int needHospital;
+
+  @Getter @Setter private int needChurch;
+
+  @Getter private BudgetCensus budgetCensus = new BudgetCensus(0, 0, 0, 0, 0);
+
+  @Override
+  public int get(CensusCounter counter) {
+    return counts.count(counter);
+  }
+
+  public void count(CensusCounter counter) {
+    add(counter, 1);
+  }
+
+  public void add(CensusCounter counter, int amount) {
+    counts.add(counter, amount);
+  }
+
+  /** Takes over a number of a city file, which is untrusted. */
+  public void restore(CensusCounter counter, int value) {
+    counts.setCount(counter, Math.max(0, value));
+  }
+
+  /** Starts the next map scan; the needs and the budget numbers stay. */
+  public void clear() {
+    counts.clear();
+  }
+
+  public void clear(CensusCounter counter) {
+    counts.setCount(counter, 0);
+  }
+
+  public void assessNeeds() {
+    int demand = get(CensusCounter.RESIDENTIAL_POPULATION) / RESIDENTS_PER_HOSPITAL_OR_CHURCH;
+    needHospital = Integer.compare(demand, get(CensusCounter.HOSPITAL));
+    needChurch = Integer.compare(demand, get(CensusCounter.CHURCH));
+  }
+
+  public void rememberForBudget(int totalPop) {
+    budgetCensus =
+        new BudgetCensus(
+            totalPop,
+            get(CensusCounter.ROAD),
+            get(CensusCounter.RAIL),
+            get(CensusCounter.FIRE_STATION),
+            get(CensusCounter.POLICE_STATION));
+  }
+}

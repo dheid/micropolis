@@ -8,17 +8,17 @@
 
 package micropolisj.engine;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static micropolisj.engine.map.TileConstants.ALLBITS;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.PWRBIT;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.map.TileSpec;
 import micropolisj.engine.map.Tiles;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
-final class CityMap {
+public final class CityMap {
 
   /** The size of every map; the save format depends on it. */
   static final int DEFAULT_WIDTH = 120;
@@ -26,8 +26,7 @@ final class CityMap {
   static final int DEFAULT_HEIGHT = 100;
 
   /** The tiles row by row, each with its flags in the upper bits. */
-  @Getter(AccessLevel.PACKAGE)
-  private final char[][] tiles;
+  @Getter private final char[][] tiles;
 
   private final MapEvents events;
 
@@ -36,30 +35,29 @@ final class CityMap {
     this.events = events;
   }
 
-  int getWidth() {
+  public int getWidth() {
     return tiles[0].length;
   }
 
-  int getHeight() {
+  public int getHeight() {
     return tiles.length;
   }
 
-  char getTile(int xpos, int ypos) {
+  public char getTile(int xpos, int ypos) {
     return (char) (tiles[ypos][xpos] & LOMASK);
   }
 
-  boolean isTilePowered(int xpos, int ypos) {
+  public boolean isTilePowered(int xpos, int ypos) {
     return (tiles[ypos][xpos] & PWRBIT) == PWRBIT;
   }
 
-  boolean testBounds(int xpos, int ypos) {
+  public boolean testBounds(int xpos, int ypos) {
     return xpos >= 0 && xpos < getWidth() && ypos >= 0 && ypos < getHeight();
   }
 
   /** Note: this method clears the PWRBIT of the given location. */
-  void setTile(int xpos, int ypos, char newTile) {
-    // check to make sure we aren't setting an upper bit using this method
-    assert (newTile & LOMASK) == newTile;
+  public void setTile(int xpos, int ypos, char newTile) {
+    checkArgument((newTile & LOMASK) == newTile, "tile with flag bits: %s", (int) newTile);
     replaceTile(xpos, ypos, newTile);
   }
 
@@ -68,7 +66,7 @@ final class CityMap {
     replaceTile(xpos, ypos, (char) (tileNumber | (tiles[ypos][xpos] & ALLBITS)));
   }
 
-  void setTilePower(int xpos, int ypos, boolean power) {
+  public void setTilePower(int xpos, int ypos, boolean power) {
     tiles[ypos][xpos] = (char) ((tiles[ypos][xpos] & ~PWRBIT) | (power ? PWRBIT : 0));
   }
 

@@ -59,13 +59,29 @@ public final class GamePackages {
           SAVE_FORMAT);
 
   /**
-   * The city and what acts on it: the city with its tile behaviors, sprites and disasters in the
-   * parent package, tools, evaluation and the map generator. They call the city and the city calls
-   * them.
+   * The parts of the simulation that only the simulation itself uses: tile behaviors, overlays,
+   * sprites, census and demand, and disasters. {@code module-info.java} does not export them.
+   */
+  public static final List<String> SIMULATION_INTERNALS =
+      List.of(
+          "micropolisj.engine.building..",
+          "micropolisj.engine.census..",
+          "micropolisj.engine.disaster..",
+          "micropolisj.engine.overlay..",
+          "micropolisj.engine.sprite..");
+
+  /**
+   * The city and what acts on it: the city in the parent package with its internal parts, tools,
+   * evaluation and the map generator. They call the city and the city calls them.
    */
   public static final List<String> GAMEPLAY =
       List.of(
           "micropolisj.engine",
+          "micropolisj.engine.building..",
+          "micropolisj.engine.census..",
+          "micropolisj.engine.disaster..",
+          "micropolisj.engine.overlay..",
+          "micropolisj.engine.sprite..",
           "micropolisj.engine.tool..",
           "micropolisj.engine.evaluation..",
           "micropolisj.engine.generation..");

@@ -5,8 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /** The time of a city and the cycles that decide what happens in which frame and step. */
-@Getter(AccessLevel.PACKAGE)
-final class SimulationClock {
+@Getter
+public final class SimulationClock {
 
   private static final int ANIMATION_CYCLE = 960;
   private static final int FRAMES_PER_STEP = 2;

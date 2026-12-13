@@ -3,6 +3,7 @@ package micropolisj.engine;
 import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
 
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.overlay.OverlayScans;
 
 /** Answers the query tool: what stands on a tile and how its surroundings rate. */
 @RequiredArgsConstructor

@@ -6,12 +6,12 @@ import micropolisj.engine.tool.MicropolisTool;
  * A powered road side in an otherwise empty city, in which a single zone can be tested. The power
  * plant is far away, so that the zone has valuable, clean land.
  */
-final class ZoneTown {
+public final class ZoneTown {
 
   /** Center of the zone under test. */
-  static final int X = 40;
+  public static final int X = 40;
 
-  static final int Y = 23;
+  public static final int Y = 23;
 
   /** Ticks until the zone is powered and has a land value, while demand is still neutral. */
   private static final int SETTLE_TICKS = 56;
@@ -25,7 +25,7 @@ final class ZoneTown {
   private ZoneTown() {}
 
   /** A town whose zone at {@link #X}, {@link #Y} has the given center tile and is powered. */
-  static CityParts with(long seed, char center) {
+  public static CityParts with(long seed, char center) {
     CityParts parts = TestTown.flatParts(seed);
     Micropolis city = new Micropolis(parts);
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, PLANT_X, PLANT_Y);
@@ -42,7 +42,7 @@ final class ZoneTown {
   }
 
   /** Writes the 3x3 tiles of a zone with the given center tile. */
-  static void set(CityMap map, int x, int y, char center) {
+  public static void set(CityMap map, int x, int y, char center) {
     for (int dy = 0; dy < ZONE_SIZE; dy++) {
       for (int dx = 0; dx < ZONE_SIZE; dx++) {
         map.setTile(x - 1 + dx, y - 1 + dy, (char) (center - 4 + dy * ZONE_SIZE + dx));

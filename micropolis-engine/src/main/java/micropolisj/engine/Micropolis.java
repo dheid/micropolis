@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
+import micropolisj.engine.census.ReadOnlyCensus;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.economy.TaxCollector;
@@ -47,7 +48,7 @@ public final class Micropolis {
   }
 
   /** Creates the city that consists of the given parts. */
-  Micropolis(CityParts parts) {
+  public Micropolis(CityParts parts) {
     this.parts = parts;
     census = new ReadOnlyCensus(parts.getCensus());
     evaluation = new CityEval(this);

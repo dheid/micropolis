@@ -13,11 +13,13 @@ import static micropolisj.engine.map.TileConstants.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
-import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.disaster.RoamingDisasters;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.sprite.SpriteSpawner;
 
 /** Disasters that strike by chance or on the order of the player. */
 public final class Disasters {
@@ -30,8 +32,7 @@ public final class Disasters {
   private final RoamingDisasters roaming;
 
   /** The number of turns the flood will last. */
-  @Getter(AccessLevel.PACKAGE)
-  private int floodCnt;
+  @Getter private int floodCnt;
 
   Disasters(CityParts parts) {
     map = parts.getMap();
@@ -44,13 +45,13 @@ public final class Disasters {
   }
 
   /** Lets a flood come to an end over time. */
-  void recede() {
+  public void recede() {
     if (floodCnt > 0) {
       floodCnt--;
     }
   }
 
-  void meltdownAt(int xpos, int ypos) {
+  public void meltdownAt(int xpos, int ypos) {
 
     spawner.explode(xpos - 1, ypos - 1);
     spawner.explode(xpos - 1, ypos + 2);

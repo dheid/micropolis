@@ -10,7 +10,9 @@ package micropolisj.engine;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.census.Census;
 import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.statistics.History;
 
 /** Writes the census of a city into its history, which the graphs show. */

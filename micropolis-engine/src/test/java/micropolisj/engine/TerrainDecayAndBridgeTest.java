@@ -11,6 +11,8 @@ import static micropolisj.engine.map.TileConstants.ROADS;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.building.TerrainBehavior;
+import micropolisj.engine.building.TerrainKind;
 import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 

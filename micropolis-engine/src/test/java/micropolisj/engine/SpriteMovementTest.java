@@ -5,6 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.util.function.Function;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.sprite.AirplaneSprite;
+import micropolisj.engine.sprite.ExplosionSprite;
+import micropolisj.engine.sprite.HelicopterSprite;
+import micropolisj.engine.sprite.MonsterSprite;
+import micropolisj.engine.sprite.ShipSprite;
+import micropolisj.engine.sprite.TornadoSprite;
+import micropolisj.engine.sprite.TrainSprite;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolStroke;
 import org.junit.jupiter.api.Test;

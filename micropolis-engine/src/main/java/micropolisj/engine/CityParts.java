@@ -11,16 +11,22 @@ package micropolisj.engine;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.random.RandomGenerator;
-import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.census.Advisor;
+import micropolisj.engine.census.Census;
+import micropolisj.engine.census.Demand;
+import micropolisj.engine.overlay.GrowthRateMap;
+import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.sprite.SpriteSpawner;
+import micropolisj.engine.sprite.Sprites;
 import micropolisj.engine.statistics.History;
 
 /**
  * The parts of a city that the simulation shares. Tile behaviors, sprites and disasters take the
  * parts they need from it when they are created, so that none of them depends on the whole city.
  */
-@Getter(AccessLevel.PACKAGE)
-final class CityParts {
+@Getter
+public final class CityParts {
 
   private final RandomGenerator random;
   private final CityEvents cityEvents = new CityEvents();

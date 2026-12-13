@@ -52,8 +52,10 @@ objects. This keeps the simulation testable headless and portable to other front
 
 **Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
 structural rules of this file in every build, so that a violation breaks the build instead of waiting for a review.
-Classes that use the package-private parts of the city (`CityParts`: tile behaviors, sprites, disasters) or that `MainWindow`
-wires stay in the parent package, because moving them out would make that API public. Adapt a rule deliberately (new
+The inner workings of the simulation (`building`, `overlay`, `census`, `sprite`, `disaster`) are internal packages:
+`module-info.java` does not export them and `PackageStructureTest` keeps all but the engine out of them and out of
+`CityParts`, so they can split freely without growing the API. No package has more than 30 classes, because a
+larger one has no recognizable topic; split it by topic instead. Adapt a rule deliberately (new
 package, new adapter) in the same change; never weaken one to get a build green.
 
 ---

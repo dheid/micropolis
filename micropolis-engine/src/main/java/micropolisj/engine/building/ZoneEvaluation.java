@@ -1,0 +1,70 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine.building;
+
+/**
+ * How attractive the place of a zone is, from the formulas of the original game. A score is between
+ * -3000 and 3000: the higher it is, the more likely the zone grows.
+ */
+final class ZoneEvaluation {
+
+  private static final int WORST_SCORE = -3000;
+
+  /** Score of an industrial zone without road; the original punishes it less than other zones. */
+  private static final int INDUSTRY_WITHOUT_ROAD_SCORE = -1000;
+
+  private static final int SCORE_PER_LAND_VALUE = 32;
+
+  /** Highest residential score before it is centered around zero. */
+  private static final int BEST_RESIDENTIAL_VALUE = 6000;
+
+  /** Clean land value below which a zone is built in the lowest of the four value classes. */
+  private static final int LOWER_MIDDLE_CLASS_VALUE = 30;
+
+  private static final int UPPER_MIDDLE_CLASS_VALUE = 80;
+  private static final int UPPER_CLASS_VALUE = 150;
+
+  private ZoneEvaluation() {}
+
+  /**
+   * @param traffic result of the traffic generation, negative if there is no road
+   */
+  static int residential(int traffic, int landValue, int pollution) {
+    if (traffic < 0) {
+      return WORST_SCORE;
+    }
+
+    int value = (landValue - pollution) * SCORE_PER_LAND_VALUE;
+    return Math.clamp(value, 0, BEST_RESIDENTIAL_VALUE) + WORST_SCORE;
+  }
+
+  static int commercial(int traffic, int commercialRate) {
+    return traffic < 0 ? WORST_SCORE : commercialRate;
+  }
+
+  /** Industry does not care about land value. */
+  static int industrial(int traffic) {
+    return traffic < 0 ? INDUSTRY_WITHOUT_ROAD_SCORE : 0;
+  }
+
+  /** The value class of residential and commercial buildings, from 0 (lowest) to 3 (highest). */
+  static int landValueClass(int landValue, int pollution) {
+    int cleanValue = landValue - pollution;
+    if (cleanValue < LOWER_MIDDLE_CLASS_VALUE) {
+      return 0;
+    }
+    if (cleanValue < UPPER_MIDDLE_CLASS_VALUE) {
+      return 1;
+    }
+    if (cleanValue < UPPER_CLASS_VALUE) {
+      return 2;
+    }
+    return 3;
+  }
+}
