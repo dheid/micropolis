@@ -89,8 +89,8 @@ public final class HelicopterSprite extends Sprite {
 
     if (getClock().getAcycle() % SOUND_FREQ == 0) {
       // send report, if hovering over high traffic area
-      int xpos = getX() / 16;
-      int ypos = getY() / 16;
+      int xpos = toTile(getX());
+      int ypos = toTile(getY());
 
       if (scans.getTrafficDensity(xpos, ypos) > 170 && getRandom().nextInt(8) == 0) {
         getEvents()

@@ -142,9 +142,17 @@ public abstract class Sprite {
     return p;
   }
 
+  /**
+   * Converts a pixel coordinate of a sprite into a tile coordinate. It rounds down as the original
+   * does, so that positions left of or above the map stay off the map.
+   */
+  protected static int toTile(int pixel) {
+    return Math.floorDiv(pixel, 16);
+  }
+
   protected int getChar(int x, int y) {
-    int xpos = x / 16;
-    int ypos = y / 16;
+    int xpos = toTile(x);
+    int ypos = toTile(y);
     return map.testBounds(xpos, ypos) ? map.getTile(xpos, ypos) : -1;
   }
 
@@ -172,8 +180,8 @@ public abstract class Sprite {
     frame = 0;
 
     spawner.explodeAt(x, y);
-    int xpos = x / 16;
-    int ypos = y / 16;
+    int xpos = toTile(x);
+    int ypos = toTile(y);
 
     kind.crashReport()
         .ifPresent(message -> events.cityMessage(message, new CityLocation(xpos, ypos)));

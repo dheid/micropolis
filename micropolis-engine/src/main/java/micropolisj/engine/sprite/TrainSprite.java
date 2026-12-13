@@ -54,8 +54,8 @@ public final class TrainSprite extends Sprite {
     setY(getY() + D_Y[getDir()]);
     if (getClock().getAcycle() % 4 == 0) {
       // should be at the center of a cell, if not, correct it
-      setX(getX() / 16 * 16 + TRA_GROOVE_X);
-      setY(getY() / 16 * 16 + TRA_GROOVE_Y);
+      setX(toTile(getX()) * 16 + TRA_GROOVE_X);
+      setY(toTile(getY()) * 16 + TRA_GROOVE_Y);
       int d1 = getRandom().nextInt(4);
       for (int z = d1; z < d1 + 4; z++) {
         int d2 = z % 4;
