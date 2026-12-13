@@ -641,7 +641,10 @@ milestones.
 7. **Run all checks before every commit**: `mvnd -B verify` must pass, merge commits and small fixes
    included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI turns red. A commit
    that changes only Markdown files (`*.md`, `docs/`) needs no `verify`, only `mvnd -B spotless:apply` (maintainer
-   decision), because no other check reads them; CI skips the build for such pull requests too.
+   decision), because no other check reads them; CI skips the build for such pull requests too. A merge of `main`
+   into a branch needs no `verify` either if the branch itself changes only files the Maven build does not read
+   (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
+   already verified (maintainer decision); once the branch changes code, the combination is new and needs `verify`.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
    imperative mood (≤ 72 chars, e.g. `feat: add atomic city saving`, `fix: keep tile alpha`),
    body explaining why. Releases and the changelog are generated from these (release-please); a
