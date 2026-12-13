@@ -14,6 +14,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Persisted preferences: sound, difficulty, zoom, smooth scaling, reduced motion, interface size, autosave,
   language, window bounds and recent cities (`UserSettings`).
 - [ ] Persist the simulation speed.
+- [x] Own light, dark and high-contrast theme with all interface colors in one place, checked for contrast, and
+  larger text ([#291](https://github.com/dheid/micropolis/issues/291)).
 - [x] Localized, actionable message for unexpected errors and failed loading or saving; the exception goes to the
   log and the details (AGENTS.md 6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
 - [ ] Option to pause while the window is minimized or in the background (AGENTS.md 6.8).

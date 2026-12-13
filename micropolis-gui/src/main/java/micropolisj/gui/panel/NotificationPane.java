@@ -8,10 +8,8 @@
 
 package micropolisj.gui.panel;
 
-import static micropolisj.gui.render.ColorParser.parseColor;
-
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -29,6 +27,7 @@ import javax.swing.SwingConstants;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +35,6 @@ import org.jspecify.annotations.Nullable;
 /** Panel that explains an event and shows where it happened. */
 public final class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
-  private static final Color QUERY_COLOR = new Color(255, 165, 0);
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS =
       ResourceBundle.getBundle("strings.CityMessages");
@@ -69,7 +67,7 @@ public final class NotificationPane extends JPanel {
     viewportContainer.setBorder(
         BorderFactory.createCompoundBorder(
             BorderFactory.createEmptyBorder(8, 4, 8, 4),
-            BorderFactory.createLineBorder(Color.BLACK)));
+            new ThemeLineBorder("Micropolis.notification.border")));
     mainPane.add(viewportContainer, BorderLayout.LINE_START);
 
     mapViewport = new JViewport();
@@ -116,7 +114,7 @@ public final class NotificationPane extends JPanel {
     }
 
     headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
-    headerLbl.setBackground(parseColor(MESSAGE_STRINGS.getString(msg.name() + ".color")));
+    colorHeader(kindOf(msg));
 
     JLabel myLabel =
         new JLabel("<html><p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p></html>");
@@ -128,9 +126,27 @@ public final class NotificationPane extends JPanel {
     setVisible(true);
   }
 
+  private static String kindOf(MicropolisMessage message) {
+    return switch (message) {
+      case POP_2K_REACHED, POP_10K_REACHED, POP_50K_REACHED, POP_100K_REACHED, POP_500K_REACHED ->
+          "milestone";
+      default -> "alert";
+    };
+  }
+
+  // a style is applied again when the theme changes, a color set directly would stay
+  private void colorHeader(String kind) {
+    headerLbl.putClientProperty(
+        FlatClientProperties.STYLE,
+        "foreground: $Micropolis.notification.foreground;"
+            + " background: $Micropolis.notification."
+            + kind
+            + ".background");
+  }
+
   public void showZoneStatus(Micropolis engine, int xpos, int ypos, ZoneStatus zone) {
     headerLbl.setText(STRINGS.getString("notification.query_hdr"));
-    headerLbl.setBackground(QUERY_COLOR);
+    colorHeader("query");
 
     String buildingStr =
         zone.getBuilding() == -1 ? "" : STATUS_STRINGS.getString("zone." + zone.getBuilding());

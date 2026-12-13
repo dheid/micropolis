@@ -7,6 +7,7 @@ import java.awt.Container;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import javax.swing.AbstractButton;
+import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,16 @@ import org.junit.jupiter.api.Test;
 class SettingsPanelTest {
 
   private static final GameOptions CUSTOM =
-      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR, true, 0, false);
+      new GameOptions(
+          false,
+          2,
+          "de",
+          24,
+          InterpolationMode.NEAREST_NEIGHBOR,
+          true,
+          0,
+          false,
+          InterfaceTheme.DARK);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);

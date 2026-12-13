@@ -5,13 +5,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.IntStream;
+import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class UserSettingsTest {
 
   private static final GameOptions CUSTOM =
-      new GameOptions(false, 2, "de", 24, InterpolationMode.NEAREST_NEIGHBOR, true, 150, false);
+      new GameOptions(
+          false,
+          2,
+          "de",
+          24,
+          InterpolationMode.NEAREST_NEIGHBOR,
+          true,
+          150,
+          false,
+          InterfaceTheme.HIGH_CONTRAST);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 
@@ -32,6 +42,13 @@ class UserSettingsTest {
     settings.setOptions(CUSTOM);
 
     assertThat(reloaded(settings).getOptions()).isEqualTo(CUSTOM);
+  }
+
+  @Test
+  void anUnknownThemeInTheStoreYieldsTheLightTheme() {
+    store.put("theme", "PINK");
+
+    assertThat(new UserSettings(store).getOptions().theme()).isEqualTo(InterfaceTheme.LIGHT);
   }
 
   @Test

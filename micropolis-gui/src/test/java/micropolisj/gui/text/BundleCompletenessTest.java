@@ -18,11 +18,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 /** Every offered language is complete: no text falls back to English. */
 class BundleCompletenessTest {
 
-  /** Settings that live in the bundles but are not texts: shortcuts, colors and image names. */
+  /**
+   * Settings that live in the bundles but are not texts: shortcuts, colors of the tool cursor and
+   * image names.
+   */
   private static final Pattern NOT_A_TEXT =
       Pattern.compile(
-          ".*\\.(key|shortcut|color|icon|selected_icon|border|bgcolor)"
-              + "|(graph_button|graph_color|legend_image)\\..*");
+          ".*\\.(key|shortcut|icon|selected_icon|border|bgcolor)"
+              + "|(graph_button|legend_image)\\..*");
 
   /** The product name and patterns without words, which every language can inherit. */
   private static final Set<String> NEEDS_NO_TRANSLATION =

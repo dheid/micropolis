@@ -3,7 +3,6 @@ package micropolisj.gui.platform;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.formdev.flatlaf.FlatLaf;
-import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.FlatSystemProperties;
 import java.awt.Font;
 import javax.swing.UIManager;
@@ -14,21 +13,33 @@ import javax.swing.plaf.FontUIResource;
  * install it here, so that all of them show what players see.
  */
 public final class InterfaceLook {
-  /** The size of the texts of Swing's default look, which the windows are laid out for. */
-  private static final float TEXT_SIZE = 12;
+  /** At this size a line of the system font is at least 18 px high (docs/UI_GUIDELINES.md). */
+  private static final float TEXT_SIZE = 16;
 
   private InterfaceLook() {}
 
-  /**
-   * Installs FlatLaf's neutral light theme; call it on the UI thread before the first component.
-   */
+  /** Installs the default theme; call it on the UI thread before the first component. */
   public static void install() {
+    install(InterfaceTheme.LIGHT);
+  }
+
+  /** Installs a theme; call it on the UI thread before the first component. */
+  public static void install(InterfaceTheme theme) {
     // "Interface Size" is the only scaling; FlatLaf would scale a second time on Linux
     System.setProperty(FlatSystemProperties.UI_SCALE_ENABLED, "false");
-    if (!(UIManager.getLookAndFeel() instanceof FlatLaf)) {
-      checkState(FlatLightLaf.setup(), "FlatLaf cannot be installed");
+    FlatLaf lookAndFeel = theme.create();
+    if (!lookAndFeel.getClass().isInstance(UIManager.getLookAndFeel())) {
+      // the text font of an earlier theme would be taken as the base of the next one
+      UIManager.put("defaultFont", null);
+      checkState(FlatLaf.setup(lookAndFeel), "FlatLaf cannot be installed");
       Font text = UIManager.getFont("defaultFont").deriveFont(TEXT_SIZE);
       UIManager.put("defaultFont", new FontUIResource(text));
     }
+  }
+
+  /** Switches the theme of all open windows. */
+  public static void apply(InterfaceTheme theme) {
+    install(theme);
+    FlatLaf.updateUI();
   }
 }

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.GameOptions;
@@ -47,6 +48,7 @@ final class SettingsActions {
     zoom.zoomTo(options.zoom());
     map.setInterpolationMode(options.interpolation());
     map.setReducedMotion(options.reducedMotion());
+    InterfaceLook.apply(options.theme());
     optionsChanged.run();
   }
 }

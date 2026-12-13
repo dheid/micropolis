@@ -23,6 +23,7 @@ import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
@@ -42,6 +43,7 @@ final class SettingsPanel extends JPanel {
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
   private final JComboBox<Integer> uiScale = new JComboBox<>();
+  private final JComboBox<InterfaceTheme> theme = new JComboBox<>(InterfaceTheme.values());
 
   /** The dialog's default button. */
   @Getter(AccessLevel.PACKAGE)
@@ -89,6 +91,9 @@ final class SettingsPanel extends JPanel {
       levels.add(radio);
     }
     addRow("settings.difficulty", levelBox, levels.get(0));
+
+    theme.setRenderer(new ThemeRenderer());
+    addRow("settings.theme", theme, theme);
 
     language.setRenderer(new LanguageRenderer());
     addRow("settings.language", language, language);
@@ -146,6 +151,7 @@ final class SettingsPanel extends JPanel {
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
     uiScale.setSelectedItem(options.uiScale());
+    theme.setSelectedItem(options.theme());
   }
 
   private GameOptions shownOptions() {
@@ -163,6 +169,7 @@ final class SettingsPanel extends JPanel {
         smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR,
         reducedMotion.isSelected(),
         (Integer) uiScale.getSelectedItem(),
-        autosave.isSelected());
+        autosave.isSelected(),
+        (InterfaceTheme) theme.getSelectedItem());
   }
 }

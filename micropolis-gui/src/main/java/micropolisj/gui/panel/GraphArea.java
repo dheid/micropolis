@@ -8,7 +8,6 @@
 
 package micropolisj.gui.panel;
 
-import static micropolisj.gui.render.ColorParser.parseColor;
 import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.BasicStroke;
@@ -25,6 +24,7 @@ import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
+import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 
 final class GraphArea extends JComponent {
@@ -54,7 +54,7 @@ final class GraphArea extends JComponent {
     FontMetrics fm = gr.getFontMetrics();
 
     gr.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    gr.setColor(Color.WHITE);
+    gr.setColor(UIManager.getColor("Micropolis.graph.background"));
     gr.fill(gr.getClipBounds());
 
     // determine length of longest label
@@ -79,7 +79,7 @@ final class GraphArea extends JComponent {
             - LEGEND_PADDING;
 
     // draw graph lower, upper borders
-    gr.setColor(Color.BLACK);
+    gr.setColor(UIManager.getColor("Micropolis.graph.axis"));
     gr.drawLine(leftEdge, topEdge, rightEdge, topEdge);
     gr.drawLine(leftEdge, bottomEdge, rightEdge, bottomEdge);
 
@@ -145,8 +145,7 @@ final class GraphArea extends JComponent {
     for (int i = 0; i < curveCount; i++) {
       GraphData gd = curves[i].graph();
       String labelStr = STRINGS.getString("graph_label." + gd.name());
-      String colStr = STRINGS.getString("graph_color." + gd.name());
-      Color col = parseColor(colStr);
+      Color col = UIManager.getColor("Micropolis.graph." + gd.name());
       Path2D.Double path = curves[i].path();
 
       gr.setColor(col);
@@ -162,7 +161,7 @@ final class GraphArea extends JComponent {
       gr.drawString(labelStr, x - 1, y);
       gr.drawString(labelStr, x, y - 1);
 
-      gr.setColor(Color.BLACK);
+      gr.setColor(UIManager.getColor("Micropolis.graph.foreground"));
       gr.drawString(labelStr, x, y);
     }
   }
