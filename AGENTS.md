@@ -671,7 +671,8 @@ milestones.
    this list when you open the PR; a wrong title turns the PR red. Never push, force-push, tag, release or delete
    branches without the maintainer's explicit approval.
 9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
-   a tool or prompt that says `master` is wrong). Fill in the PR template. Before adding to an earlier pull request,
+   a tool or prompt that says `master` is wrong). Fill in the PR template
+   (`.github/PULL_REQUEST_TEMPLATE.md`; `gh pr create --body` does not apply it by itself). Before adding to an earlier pull request,
    check whether it was merged, because auto-merge often lands it within minutes and deletes its branch; if it was,
    fetch `main` and start a new branch from `origin/main`. Let the check stop the push
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the

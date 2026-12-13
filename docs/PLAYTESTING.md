@@ -127,6 +127,7 @@ is. All members may be left out:
 | `zoom`                      | at most 640 px wide or high | Pixels per tile of a `MAP`, 2 to 16; 16 is the full resolution                                                                                  |
 | `overlay`                   | `ALL`                       | Overlay of the `MINIMAP`, such as `POWER_OVERLAY` or `CRIME_OVERLAY`                                                                            |
 | `finding`                   |                             | The id of a finding, such as `F1`: its tile is framed, and without a section the 20 × 20 tiles around it are shown                              |
+| `locale`                    | `en-US`                     | Language tag of the texts and number formats of the panels, such as `de` or `fr-CH`; an unknown language gives English                          |
 
 ```json
 {"command":"screenshot","x":20,"y":22,"width":30,"height":20,"zoom":16}
@@ -137,7 +138,7 @@ The file is named after seed, simulation time (week), finding, view and the numb
 city still shows the defect and named in the member `picture`. The same input gives the same picture on a machine, and nothing is scaled by its settings. Panels are written in
 Java's `Dialog` font (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so they can differ between machines and need
 an installed font: on a Linux machine without fonts Java draws no text. Maps need none of that. Panels
-show the state of the city, not of a window of the game, and are in English.
+show the state of the city, not of a window of the game, and are in English unless `locale` asks otherwise.
 
 The painter belongs to the front end and is found as a service (`CityPainter`), so pictures need the game JAR.
 

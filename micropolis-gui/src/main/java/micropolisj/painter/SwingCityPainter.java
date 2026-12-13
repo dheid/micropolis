@@ -4,6 +4,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
@@ -24,7 +25,7 @@ public final class SwingCityPainter implements CityPainter {
     FutureTask<byte[]> picture =
         new FutureTask<>(() -> {
           InterfaceLook.install();
-          return png(draw(city, request));
+          return png(drawLocalized(city, request));
         });
     // a warning logged while painting can ask for a picture from the UI thread itself
     if (SwingUtilities.isEventDispatchThread()) {
@@ -36,6 +37,17 @@ public final class SwingCityPainter implements CityPainter {
       return Uninterruptibles.getUninterruptibly(picture);
     } catch (ExecutionException e) {
       throw new IOException("cannot paint: " + e.getCause(), e);
+    }
+  }
+
+  // the panels read their texts and formats from the default locale
+  private static BufferedImage drawLocalized(Micropolis city, PictureRequest request) {
+    Locale before = Locale.getDefault();
+    Locale.setDefault(request.locale());
+    try {
+      return draw(city, request);
+    } finally {
+      Locale.setDefault(before);
     }
   }
 

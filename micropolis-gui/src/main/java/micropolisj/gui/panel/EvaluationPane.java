@@ -34,12 +34,12 @@ import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.gui.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
 /** Panel with the public opinion and the statistics of the city. */
 public final class EvaluationPane extends JPanel implements CityListener {
-  private static final ResourceBundle CITY_STRINGS =
-      ResourceBundle.getBundle("strings.CityStrings");
+  private static final ResourceBundle CITY_STRINGS = new LocalizedBundle("strings.CityStrings");
   private static final ResourceBundle GUI_STRINGS = GuiStrings.STRINGS;
   private static final int SHOWN_PROBLEMS = 4;
 

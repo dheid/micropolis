@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 import micropolisj.engine.map.MapState;
 import micropolisj.playtest.check.Findings;
@@ -85,5 +86,19 @@ class PictureRequestTest {
     run(NEW, "{'command':'screenshot','view':'MINIMAP','overlay':'CRIME_OVERLAY'}");
 
     assertThat(painted().overlay()).isEqualTo(MapState.CRIME_OVERLAY);
+  }
+
+  @Test
+  void asksForEnglishTextsByDefault() throws CommandException {
+    run(NEW, SCREENSHOT);
+
+    assertThat(painted().locale()).isEqualTo(Locale.US);
+  }
+
+  @Test
+  void asksForTheTextsOfTheWantedLocale() throws CommandException {
+    run(NEW, "{'command':'screenshot','view':'BUDGET','locale':'de-CH'}");
+
+    assertThat(painted().locale()).isEqualTo(Locale.of("de", "CH"));
   }
 }
