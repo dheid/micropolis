@@ -187,6 +187,9 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
   JIT.
 - Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder and the
   build cache extension are the candidates if the build must get faster.
+- Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
+  about 60 s, SpotBugs about 17 s) is not incremental. PMD's analysis cache (`analysisCache`, `target/pmd/pmd.cache`)
+  analyzes only changed files again and cuts PMD from about 2 s to 0.6 s locally; in CI it is empty.
 
 **Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's
 version from `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
