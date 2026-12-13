@@ -154,6 +154,12 @@ that a theme switched at runtime reaches them, and no translation holds a color.
 pairs; add a new color there. The colors of the map, its overlays and the tool cursor are not part of a theme. The text
 is in the system font at a size whose line is at least 18 px high (`InterfaceLookTest`).
 
+Style the controls through FlatLaf instead of by hand: headings take a style class of its type hierarchy (`h2`, `h3`,
+`h4`), never a derived font; frames are hairlines in the border color of the theme (`ThemeLineBorder`), never bevels;
+buttons that are only an icon keep the focus ring (`FocusRing`). "Turn Off Shaking and Blinking" also stops FlatLaf's
+animations (`InterfaceLook.reduceMotion`). FlatLaf's smooth scrolling stays on, the map included, because it does not
+animate anything: it only follows precise wheels and touchpads.
+
 - Text contrast at least 4.5:1; large text (36 px and up at 1080p) and inactive elements 3:1; a high-contrast
   mode 7:1 (XAG 102). Over the map, measure against the least contrasting area.
 - Icons, focus rings and chart lines that carry meaning: 3:1 against their surroundings (WCAG 2.2, 1.4.11).

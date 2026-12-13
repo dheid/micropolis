@@ -10,8 +10,8 @@ package micropolisj.gui.panel;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.text.NumberFormat;
@@ -42,6 +42,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle CITY_STRINGS = new LocalizedBundle("strings.CityStrings");
   private static final ResourceBundle GUI_STRINGS = GuiStrings.STRINGS;
   private static final int SHOWN_PROBLEMS = 4;
+  private static final String HEADING = "h3";
 
   private Micropolis engine;
   private final JLabel yesLbl = new JLabel();
@@ -114,9 +115,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.anchor = GridBagConstraints.PAGE_START;
 
     JLabel headerLbl = new JLabel(GUI_STRINGS.getString("public-opinion"));
-    Font curFont = headerLbl.getFont();
-    headerLbl.setFont(
-        curFont.deriveFont(curFont.getStyle() | Font.BOLD, (float) (curFont.getSize() * 1.2)));
+    headerLbl.putClientProperty(FlatClientProperties.STYLE_CLASS, HEADING);
     me.add(headerLbl, c1);
 
     c1.gridy = 1;
@@ -183,9 +182,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
     c1.insets = Spacing.insets(0, 0, 3, 0);
 
     JLabel headerLbl = new JLabel(GUI_STRINGS.getString("statistics-head"));
-    Font curFont = headerLbl.getFont();
-    headerLbl.setFont(
-        curFont.deriveFont(curFont.getStyle() | Font.BOLD, (float) (curFont.getSize() * 1.2)));
+    headerLbl.putClientProperty(FlatClientProperties.STYLE_CLASS, HEADING);
     me.add(headerLbl, c1);
 
     c1.gridy = 20;

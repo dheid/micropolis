@@ -64,6 +64,7 @@ import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.AutosaveFolder;
 import micropolisj.gui.persistence.CityReader;
 import micropolisj.gui.platform.AppIcon;
+import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
@@ -114,6 +115,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea = new MicropolisDrawingArea(engine);
     drawingArea.selectTileSize(settings.getOptions().zoom());
     drawingArea.setReducedMotion(settings.getOptions().reducedMotion());
+    InterfaceLook.reduceMotion(settings.getOptions().reducedMotion());
     drawingArea.setInterpolationMode(settings.getOptions().interpolation());
     drawingAreaScroll = new JScrollPane(drawingArea);
     graphsPane = new GraphsPane(engine);

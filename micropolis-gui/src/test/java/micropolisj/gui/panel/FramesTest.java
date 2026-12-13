@@ -1,0 +1,59 @@
+package micropolisj.gui.panel;
+
+import static micropolisj.gui.platform.Snapshot.parts;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.image.BufferedImage;
+import java.util.Map;
+import java.util.Random;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.UIManager;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gui.platform.Snapshot;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import org.junit.jupiter.api.Test;
+
+/** Frames around the panels are hairlines of the theme instead of bevels. */
+class FramesTest {
+
+  private static Micropolis city() {
+    return new Micropolis(new Random(3));
+  }
+
+  private static Color leftEdge(JComponent component) {
+    BufferedImage image = Snapshot.picture(component, new Dimension(300, 200));
+    return new Color(image.getRGB(0, image.getHeight() / 2));
+  }
+
+  @Test
+  void framesTheGraph() {
+    GraphArea graph = new GraphArea(FramesTest::city, () -> false, Map.of());
+
+    assertThat(leftEdge(graph)).isEqualTo(UIManager.getColor("Component.borderColor"));
+  }
+
+  @Test
+  void framesTheMiniMap() {
+    MicropolisDrawingArea map = new MicropolisDrawingArea(city());
+    MiniMapPanel miniMap = new MiniMapPanel(city(), map, new JScrollPane(map));
+
+    assertThat(leftEdge(miniMap)).isEqualTo(UIManager.getColor("Component.borderColor"));
+  }
+
+  @Test
+  void drawsTheNotificationHeaderWithoutBevel() {
+    Micropolis city = city();
+    NotificationPane pane = new NotificationPane(city);
+    pane.showMessage(city, MicropolisMessage.FIRE_REPORT, 10, 10);
+    JLabel header = parts(pane, JLabel.class).findFirst().orElseThrow();
+
+    BufferedImage image = Snapshot.picture(header, new Dimension(200, 30));
+
+    assertThat(new Color(image.getRGB(0, 0))).isEqualTo(header.getBackground());
+  }
+}

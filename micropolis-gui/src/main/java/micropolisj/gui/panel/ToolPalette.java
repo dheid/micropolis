@@ -90,7 +90,7 @@ public final class ToolPalette extends JToolBar {
     button.setToolTipText(text(key + ".tip", tool.name()));
     button.getAccessibleContext().setAccessibleName(text(key + ".name", tool.name()));
     button.setMargin(Spacing.insets(0, 0, 0, 0));
-    button.setBorderPainted(false);
+    FocusRing.only(button);
     button.addActionListener(evt -> select(tool));
     buttons.put(tool, button);
     return button;

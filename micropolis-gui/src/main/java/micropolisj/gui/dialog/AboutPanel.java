@@ -8,9 +8,9 @@ import static micropolisj.gui.dialog.AboutWidgets.stack;
 import static micropolisj.gui.dialog.AboutWidgets.text;
 import static micropolisj.gui.text.GuiStrings.STRINGS;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.net.URI;
 import java.text.MessageFormat;
 import java.util.function.Consumer;
@@ -34,7 +34,6 @@ final class AboutPanel extends JPanel {
 
   private static final String REPOSITORY = "https://github.com/dheid/micropolis";
   private static final int GAP = 8;
-  private static final float TITLE_GROWTH = 1.5f;
 
   private final String report;
   private final Browser browser;
@@ -70,8 +69,7 @@ final class AboutPanel extends JPanel {
 
   private JComponent header(BuildInfo build, RuntimeInfo runtime) {
     JLabel title = new JLabel(STRINGS.getString("PRODUCT"));
-    Font font = title.getFont();
-    title.setFont(font.deriveFont(Font.BOLD, font.getSize2D() * TITLE_GROWTH));
+    title.putClientProperty(FlatClientProperties.STYLE_CLASS, "h2");
 
     JTextArea version =
         text(

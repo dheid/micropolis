@@ -11,7 +11,6 @@ package micropolisj.gui.dialog;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.ResourceBundle;
@@ -38,7 +37,8 @@ import micropolisj.gui.text.GuiStrings;
 
 /** The budget form: tax rate, funding levels and balance. Hosted by {@link BudgetDialog}. */
 public final class BudgetPanel extends JPanel {
-  private static final String HEADER_STYLE = "foreground: $Micropolis.budgetHeader.foreground";
+  private static final String HEADER_STYLE =
+      "font: $h4.font; foreground: $Micropolis.budgetHeader.foreground";
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;
@@ -311,9 +311,6 @@ public final class BudgetPanel extends JPanel {
     c0.gridy = 0;
 
     JLabel thLbl = new JLabel(STRINGS.getString("budgetdlg.period_ending"));
-    Font origFont = thLbl.getFont();
-    Font headFont = origFont.deriveFont(Font.ITALIC);
-    thLbl.setFont(headFont);
     thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
     balancePane.add(thLbl, c0);
 
@@ -347,7 +344,6 @@ public final class BudgetPanel extends JPanel {
       c1.gridy = 0;
 
       thLbl = new JLabel(GameFormats.date(f.getCityTime() - 1));
-      thLbl.setFont(headFont);
       thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
       balancePane.add(thLbl, c1);
 

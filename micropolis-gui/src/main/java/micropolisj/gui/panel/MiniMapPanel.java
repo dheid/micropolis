@@ -34,7 +34,7 @@ public final class MiniMapPanel extends JPanel {
 
   public MiniMapPanel(Micropolis city, MicropolisDrawingArea map, JScrollPane scroll) {
     super(new BorderLayout());
-    setBorder(new ThemeLineBorder("Micropolis.miniMap.border"));
+    setBorder(ThemeLineBorder.hairline());
 
     JMenuBar menuBar = new JMenuBar();
     add(menuBar, BorderLayout.PAGE_START);

@@ -21,11 +21,11 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.platform.ThemeLineBorder;
 
 final class GraphArea extends JComponent {
   private static final int LEFT_MARGIN = 4;
@@ -45,7 +45,7 @@ final class GraphArea extends JComponent {
     this.city = city;
     this.oneTwentyYears = oneTwentyYears;
     this.dataBtns = dataBtns;
-    setBorder(BorderFactory.createLoweredBevelBorder());
+    setBorder(ThemeLineBorder.hairline());
   }
 
   @Override

@@ -53,7 +53,7 @@ public final class NotificationPane extends JPanel {
     headerLbl = new JLabel();
     headerLbl.setOpaque(true);
     headerLbl.setHorizontalAlignment(SwingConstants.CENTER);
-    headerLbl.setBorder(BorderFactory.createRaisedBevelBorder());
+    headerLbl.setBorder(Spacing.border(4, 8, 4, 8));
     add(headerLbl, BorderLayout.PAGE_START);
 
     JButton dismissBtn = new JButton(STRINGS.getString("notification.dismiss"));
@@ -65,8 +65,7 @@ public final class NotificationPane extends JPanel {
 
     JPanel viewportContainer = new JPanel(new BorderLayout());
     viewportContainer.setBorder(
-        BorderFactory.createCompoundBorder(
-            Spacing.border(8, 4, 8, 4), new ThemeLineBorder("Micropolis.notification.border")));
+        BorderFactory.createCompoundBorder(Spacing.border(8, 4, 8, 4), ThemeLineBorder.hairline()));
     mainPane.add(viewportContainer, BorderLayout.LINE_START);
 
     mapViewport = new JViewport();

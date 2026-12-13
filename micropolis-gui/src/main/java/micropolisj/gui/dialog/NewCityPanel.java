@@ -19,7 +19,6 @@ import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -34,6 +33,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
 
@@ -98,7 +98,7 @@ public final class NewCityPanel extends JPanel {
     engine = newMap();
 
     mapPane = new OverlayMapView(engine);
-    mapPane.setBorder(BorderFactory.createLoweredBevelBorder());
+    mapPane.setBorder(ThemeLineBorder.rounded());
     mapPane.getAccessibleContext().setAccessibleName(STRINGS.getString("welcome.map_preview"));
 
     JPanel previewPane = new JPanel(new BorderLayout());
