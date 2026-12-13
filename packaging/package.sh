@@ -53,7 +53,8 @@ common=(
 platform_opts=()
 case "$os" in
   windows) platform_opts=(--win-menu --win-shortcut --win-dir-chooser --win-per-user-install) ;;
-  linux)   platform_opts=(--linux-shortcut --linux-menu-group Game --linux-app-category games) ;;
+  linux)   platform_opts=(--linux-shortcut --linux-menu-group Game --linux-app-category games
+             --resource-dir packaging/linux) ;;
   macos)   platform_opts=(--mac-package-name Micropolis) ;;
 esac
 

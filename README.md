@@ -28,6 +28,9 @@ You do **not** need to install Java – the installers bring their own.
 | Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
 | Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
 
+On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
+gear there when it is started from the JAR or the portable archive without the `.deb` or `.rpm` installed.
+
 Micropolis is played with mouse and keyboard. It works offline and collects no data.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
