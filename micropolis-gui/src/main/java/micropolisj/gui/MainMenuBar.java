@@ -197,7 +197,13 @@ final class MainMenuBar extends JMenuBar {
   private void addSpeedMenu() {
     JMenu menu = MenuItems.menu("menu.speed");
     for (Speed speed :
-        List.of(Speed.SUPER_FAST, Speed.FAST, Speed.NORMAL, Speed.SLOW, Speed.PAUSED)) {
+        List.of(
+            Speed.SUPER_FAST,
+            Speed.FAST,
+            Speed.NORMAL,
+            Speed.SLOW,
+            Speed.SUPER_SLOW,
+            Speed.PAUSED)) {
       speeds.put(speed, speedItem(menu, speed));
     }
     add(menu);

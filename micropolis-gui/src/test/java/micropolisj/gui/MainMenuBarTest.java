@@ -11,6 +11,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
+import micropolisj.engine.setting.Speed;
 import micropolisj.gui.persistence.AutosaveFixture;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.InterpolationMode;
@@ -23,6 +24,7 @@ class MainMenuBarTest implements MenuWindows {
   private static final String GAME = "menu.game";
   private static final String OPTIONS = "menu.options";
   private static final String WINDOWS = "menu.windows";
+  private static final String SPEED = "menu.speed";
 
   private final GameFixture game = new GameFixture();
   private final List<String> opened = new ArrayList<>();
@@ -125,6 +127,13 @@ class MainMenuBarTest implements MenuWindows {
     AutosaveFixture.writeAutosave(dir, game.getCity().toBytes());
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
+  }
+
+  @Test
+  void selectsTheSuperSlowSpeed() {
+    item(SPEED, "menu.speed.SUPER_SLOW").doClick();
+
+    assertThat(game.getCity().getOptions().simSpeed()).isEqualTo(Speed.SUPER_SLOW);
   }
 
   @Test

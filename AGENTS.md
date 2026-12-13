@@ -91,15 +91,16 @@ inexplicably.
 checkout. The architecture tests that cover both modules run in gui, so a change to packages, dependencies or
 `module-info.java` of the engine needs the gui module too.
 
-**Choosing the checks** (maintainer decision): no command is mandatory, `verify` included; combine Maven phases,
-goals, `-pl` and `-Dtest` freely, as the task needs, because a full `verify` after every small step wastes minutes.
+**Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
+`test-compile pmd:check spotbugs:check`, `verify -pl <module> -am`); a full `verify` of all modules after every small
+step wastes minutes. No command is mandatory; combine Maven phases, goals, `-pl` and `-Dtest` as the task needs.
 What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
 with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
 coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
-often (static analysis without tests finds most findings in seconds), not only at the end. `verify` of all modules is
-the simplest way to cover everything and fits large changes, changes to `pom.xml` and the last check before a pull
-request.
+often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `verify`
+of the changed modules with `-am` covers their gates; `verify` of all modules is only for changes to `pom.xml` or the
+build itself, and for the last check before a pull request.
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
@@ -647,7 +648,7 @@ milestones.
 3. **Test first** (5.4): write the failing test, run it and see it fail for the right reason, then implement the
    minimum, then refactor.
 4. **Implement** following sections 5–8.
-5. **Verify** with the Maven commands that cover the change (section 3, "Choosing the checks"); for GUI changes also
+5. **Verify** with the targeted Maven commands that cover the change (section 3, "Choosing the checks"); for GUI changes also
    start the game and exercise the affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
