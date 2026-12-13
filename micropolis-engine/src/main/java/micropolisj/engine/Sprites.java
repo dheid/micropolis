@@ -1,0 +1,58 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+
+/** The moving objects of a city, such as ships, planes and explosions. */
+final class Sprites {
+
+  private static final Sprite[] NO_SPRITES = new Sprite[0];
+
+  private final List<Sprite> active = new ArrayList<>();
+
+  void add(Sprite sprite) {
+    active.add(sprite);
+  }
+
+  @Nullable Sprite find(SpriteKind kind) {
+    for (Sprite s : active) {
+      if (s.getKind() == kind) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  boolean has(SpriteKind kind) {
+    return find(kind) != null;
+  }
+
+  /** A copy, so that sprites may appear and vanish while it is used. */
+  Sprite[] toArray() {
+    return active.toArray(NO_SPRITES);
+  }
+
+  Iterable<Sprite> view() {
+    return Collections.unmodifiableList(active);
+  }
+
+  void moveAll() {
+    for (Sprite sprite : toArray()) {
+      sprite.move();
+
+      if (sprite.getFrame() == 0) {
+        active.remove(sprite);
+      }
+    }
+  }
+}

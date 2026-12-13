@@ -10,12 +10,9 @@ package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.ALLBITS;
-import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static micropolisj.engine.map.TileConstants.COMBASE;
 import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.HHTHR;
 import static micropolisj.engine.map.TileConstants.INDBASE;
-import static micropolisj.engine.map.TileConstants.LHTHR;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.NUCLEAR;
 import static micropolisj.engine.map.TileConstants.PORTBASE;
@@ -27,7 +24,6 @@ import static micropolisj.engine.map.TileConstants.commercialZonePop;
 import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.map.TileConstants.getPollutionValue;
 import static micropolisj.engine.map.TileConstants.getTileBehavior;
-import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.map.TileConstants.industrialZonePop;
 import static micropolisj.engine.map.TileConstants.isConstructed;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
@@ -44,7 +40,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,10 +76,6 @@ import org.jspecify.annotations.Nullable;
  * move the simulation forward in time.
  */
 public final class Micropolis {
-  private static final int NORTH_EDGE = 5;
-  private static final int EAST_EDGE = 7;
-  private static final int SOUTH_EDGE = 1;
-
   public static final int CENSUSRATE = 4;
   private static final int DEFAULT_WIDTH = 120;
 
@@ -105,13 +96,14 @@ public final class Micropolis {
 
   // quarter-size arrays
   // eighth-size arrays
-  private static final Sprite[] SPRITES = new Sprite[0];
   @Getter private final CityBudget budget = new CityBudget();
   @Getter private final CityEval evaluation;
   @Getter private final History history = new History();
   @Getter private final List<FinancialHistory> financialHistory = new ArrayList<>();
   @Getter private final RandomGenerator random;
-  private final List<Sprite> sprites = new ArrayList<>();
+  private final Sprites sprites = new Sprites();
+  private final SpriteSpawner spriteSpawner;
+  private final Zones zones;
   private final CityEvents cityEvents = new CityEvents();
   private final MapEvents mapEvents = new MapEvents();
   private final SimulationClock clock = new SimulationClock();
@@ -221,6 +213,8 @@ public final class Micropolis {
    * Random(42)}) for a reproducible simulation.
    */
   public Micropolis(RandomGenerator random) {
+    spriteSpawner = new SpriteSpawner(this, sprites);
+    zones = new Zones(this);
     this.random = checkNotNull(random, "random");
     evaluation = new CityEval(this);
     disasters = new Disasters(this);
@@ -425,7 +419,7 @@ public final class Micropolis {
   }
 
   /** Changes the kind of a tile but keeps its flags, such as whether it is powered. */
-  private void replaceTileKeepingFlags(int xpos, int ypos, int tileNumber) {
+  void replaceTileKeepingFlags(int xpos, int ypos, int tileNumber) {
     replaceTile(xpos, ypos, (char) (tileNumber | (map[ypos][xpos] & ALLBITS)));
   }
 
@@ -1023,92 +1017,31 @@ public final class Micropolis {
   }
 
   void generateShip() {
-    int edge = random.nextInt(4);
-
-    if (edge == 0) {
-      for (int x = 4; x < getWidth() - 2; x++) {
-        if (getTile(x, 0) == CHANNEL) {
-          makeShipAt(x, 0, NORTH_EDGE);
-          return;
-        }
-      }
-    } else if (edge == 1) {
-      for (int y = 1; y < getHeight() - 2; y++) {
-        if (getTile(0, y) == CHANNEL) {
-          makeShipAt(0, y, EAST_EDGE);
-          return;
-        }
-      }
-    } else if (edge == 2) {
-      for (int x = 4; x < getWidth() - 2; x++) {
-        if (getTile(x, getHeight() - 1) == CHANNEL) {
-          makeShipAt(x, getHeight() - 1, SOUTH_EDGE);
-          return;
-        }
-      }
-    } else {
-      for (int y = 1; y < getHeight() - 2; y++) {
-        if (getTile(getWidth() - 1, y) == CHANNEL) {
-          makeShipAt(getWidth() - 1, y, EAST_EDGE);
-          return;
-        }
-      }
-    }
+    spriteSpawner.generateShip();
   }
 
   @Nullable Sprite getSprite(SpriteKind kind) {
-    for (Sprite s : sprites) {
-      if (s.getKind() == kind) {
-        return s;
-      }
-    }
-    return null;
+    return sprites.find(kind);
   }
 
   boolean hasSprite(SpriteKind kind) {
-    return getSprite(kind) != null;
-  }
-
-  private void makeShipAt(int xpos, int ypos, int edge) {
-    assert !hasSprite(SpriteKind.SHI);
-
-    sprites.add(new ShipSprite(this, xpos, ypos, edge));
+    return sprites.has(kind);
   }
 
   void generateCopter(int xpos, int ypos) {
-    if (!hasSprite(SpriteKind.COP)) {
-      sprites.add(new HelicopterSprite(this, xpos, ypos));
-    }
+    spriteSpawner.generateCopter(xpos, ypos);
   }
 
   void generatePlane(int xpos, int ypos) {
-    if (!hasSprite(SpriteKind.AIR)) {
-      sprites.add(new AirplaneSprite(this, xpos, ypos));
-    }
+    spriteSpawner.generatePlane(xpos, ypos);
   }
 
   void generateTrain(int xpos, int ypos) {
-    if (totalPop > 20 && !hasSprite(SpriteKind.TRA) && random.nextInt(26) == 0) {
-      sprites.add(new TrainSprite(this, xpos, ypos));
-    }
+    spriteSpawner.generateTrain(xpos, ypos);
   }
 
-  // counts the population in a certain type of residential zone
   int doFreePop(int xpos, int ypos) {
-    int count = 0;
-
-    for (int x = xpos - 1; x <= xpos + 1; x++) {
-      for (int y = ypos - 1; y <= ypos + 1; y++) {
-        if (testBounds(x, y)) {
-          char loc = getTile(x, y);
-          if (loc >= LHTHR && loc <= HHTHR) {
-            count++;
-          }
-        }
-      }
-    }
-
-    return count;
+    return zones.countHouses(xpos, ypos);
   }
 
   // called every several cycles; this takes the census data collected in this
@@ -1464,26 +1397,16 @@ public final class Micropolis {
     if (clock.animate()) {
       step();
     }
-    moveObjects();
+    sprites.moveAll();
     animateTiles();
   }
 
   public Sprite[] allSprites() {
-    return sprites.toArray(SPRITES);
+    return sprites.toArray();
   }
 
   void addSprite(Sprite sprite) {
     sprites.add(sprite);
-  }
-
-  private void moveObjects() {
-    for (Sprite sprite : allSprites()) {
-      sprite.move();
-
-      if (sprite.getFrame() == 0) {
-        sprites.remove(sprite);
-      }
-    }
   }
 
   private void animateTiles() {
@@ -1537,88 +1460,25 @@ public final class Micropolis {
     return disasters.getFloodCnt();
   }
 
-  /**
-   * Makes all component tiles of a zone bulldozable. Should be called whenever the key zone tile of
-   * a zone is destroyed, since otherwise the user would no longer have a way of destroying the
-   * zone.
-   *
-   * @see #shutdownZone
-   */
   void killZone(int xpos, int ypos, int zoneTile) {
-    rateOGMem[ypos / 8][xpos / 8] -= 20;
-
-    assert isZoneCenter(zoneTile);
-    CityDimension dim = getZoneSizeFor(zoneTile);
-    assert dim.width() >= 3;
-    assert dim.height() >= 3;
-
-    // this will take care of stopping smoke animations
-    shutdownZone(xpos, ypos, dim);
+    zones.kill(xpos, ypos, zoneTile);
   }
 
-  /**
-   * If a zone has a different image (animation) for when it is powered, switch to that different
-   * image here. Note: pollution is not accumulated here; see ptlScan() instead. A zone at the map
-   * border may reach beyond it; those cells are skipped.
-   *
-   * @see #shutdownZone
-   */
   void powerZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width() >= 3;
-    assert zoneSize.height() >= 3;
-
-    for (int dx = 0; dx < zoneSize.width(); dx++) {
-      for (int dy = 0; dy < zoneSize.height(); dy++) {
-        int x = xpos - 1 + dx;
-        int y = ypos - 1 + dy;
-        if (!testBounds(x, y)) {
-          continue;
-        }
-        int tile = getTileRaw(x, y);
-        TileSpec ts = Tiles.get(tile & LOMASK);
-        TileSpec powered = ts != null ? ts.getOnPower() : null;
-        if (powered != null) {
-          replaceTileKeepingFlags(x, y, powered.getTileNumber());
-        }
-      }
-    }
+    zones.power(xpos, ypos, zoneSize);
   }
 
-  /**
-   * If a zone has a different image (animation) for when it is powered, switch back to the original
-   * image. Cells beyond the map border are skipped.
-   *
-   * @see #powerZone
-   * @see #killZone
-   */
   void shutdownZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width() >= 3;
-    assert zoneSize.height() >= 3;
-
-    for (int dx = 0; dx < zoneSize.width(); dx++) {
-      for (int dy = 0; dy < zoneSize.height(); dy++) {
-        int x = xpos - 1 + dx;
-        int y = ypos - 1 + dy;
-        if (!testBounds(x, y)) {
-          continue;
-        }
-        int tile = getTileRaw(x, y);
-        TileSpec ts = Tiles.get(tile & LOMASK);
-        TileSpec shutdown = ts != null ? ts.getOnShutdown() : null;
-        if (shutdown != null) {
-          replaceTileKeepingFlags(x, y, shutdown.getTileNumber());
-        }
-      }
-    }
+    zones.shutdown(xpos, ypos, zoneSize);
   }
 
   void makeExplosion(int xpos, int ypos) {
-    makeExplosionAt(xpos * 16 + 8, ypos * 16 + 8);
+    spriteSpawner.explode(xpos, ypos);
   }
 
   /** Uses x,y coordinates as 1/16th-length tiles. */
   void makeExplosionAt(int x, int y) {
-    sprites.add(new ExplosionSprite(this, x, y));
+    spriteSpawner.explodeAt(x, y);
   }
 
   private void checkGrowth() {
@@ -1785,7 +1645,7 @@ public final class Micropolis {
   }
 
   Iterable<Sprite> getSprites() {
-    return Collections.unmodifiableList(sprites);
+    return sprites.view();
   }
 
   List<CityLocation> getPowerPlants() {
