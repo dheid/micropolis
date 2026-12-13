@@ -4,3 +4,4 @@ target/
 .cifuzz-corpus/
 crash-*
 .claude/worktrees/
+/.cache/

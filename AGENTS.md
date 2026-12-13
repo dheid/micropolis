@@ -115,6 +115,9 @@ new adapter) in the same change; never weaken one to get a build green.
 Run from the repository root. Always use the Maven Wrapper (`./mvnw`, on Windows `mvnw.cmd`) so everyone builds with the same Maven version.
 Builds are parallel by default (`.mvn/maven.config`: one thread per core), so new plugins must be thread-safe,
 because Maven warns otherwise and warnings break the build; independent modules then build side by side.
+Surefire runs the test classes of a module in four JVMs at once (`forkCount` in `pom.xml`, `-DforkCount=1` for one),
+so a test must not rely on files or other state that a test class in another JVM changes. Spotless keeps its index of
+formatted files in `.cache/spotless` instead of `target/`, so that `clean` does not make it check every file again.
 For fast local iterations the Maven Daemon `mvnd` 1.x may replace `./mvnw` with the same arguments (a single test
 takes about 1 s instead of 3 s); its daemon reads `.mvn/jvm.config`, so Error Prone works without extra setup. The
 check before every commit stays `./mvnw -B clean verify`, because mvnd bundles its own Maven version (mvnd 1.0.6:
