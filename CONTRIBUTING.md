@@ -4,7 +4,7 @@ Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic 
 This page is the whole manual. Players: you want the [README](README.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
-> `./mvnw clean verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
+> `mvnd clean verify` → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
 
 ## 1. Start with an issue
 
@@ -33,26 +33,31 @@ You need:
 |---------|-----------------|--------------------------------------------------------------------------|
 | JDK     | **25 or newer** | e.g. [Temurin](https://adoptium.net/). The build refuses older versions. |
 | Git     | any recent      |                                                                          |
-| Maven   | –               | Not needed: use the wrapper `./mvnw` (Windows: `mvnw.cmd`).              |
+| mvnd    | **1.x**         | The [Maven Daemon](https://maven.apache.org/tools/mvnd.html), see below. |
 | IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: just open `pom.xml`.                  |
 | Display | –               | Only to *play*. Build and tests run headless.                            |
+
+Install `mvnd` with [SDKMAN!](https://sdkman.io) (`sdk install mvnd`), Homebrew (`brew install mvndaemon`),
+Chocolatey (`choco install mvndaemon`) or from its [releases](https://github.com/apache/maven-mvnd/releases), and set
+`JAVA_HOME` to the JDK 25, because `mvnd` starts its daemon with it. The project needs no further setup: the daemon
+reads `.mvn/jvm.config`.
 
 ```bash
 git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
-./mvnw clean verify                    # format, build, test, all checks (a few minutes the first time)
+mvnd clean verify                      # format, build, test, all checks (a few minutes the first time)
 java -jar target/micropolis-*.jar      # play what you built
 ```
 
 Useful commands:
 
-|            Command             |                                   What it does                                    |
-|--------------------------------|-----------------------------------------------------------------------------------|
-| `./mvnw clean verify`          | The full check – what CI runs. Do this before every commit.                       |
-| `./mvnw test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
-| `./mvnw spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
-| `packaging/package.sh`         | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
-| `packaging/smoke-test.sh`      | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
+|           Command            |                                   What it does                                    |
+|------------------------------|-----------------------------------------------------------------------------------|
+| `mvnd clean verify`          | The full check – what CI runs. Do this before every commit.                       |
+| `mvnd test -Dtest=ToolsTest` | One test class (`#method` for a single test)                                      |
+| `mvnd spotless:check`        | Is everything formatted? (`spotless:apply` fixes it)                              |
+| `packaging/package.sh`       | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)           |
+| `packaging/smoke-test.sh`    | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`) |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -64,9 +69,10 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
   (`-DforkCount=1` runs them one after another). Spotless remembers formatted files in `.cache/spotless`; delete that
   folder if you ever doubt it.
-- Faster local builds: the [Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` (1.x, e.g.
-  `sdk install mvnd`) takes the same arguments as `./mvnw` and needs no extra setup. It brings its own Maven version,
-  so run `./mvnw clean verify` before you commit.
+- Builds use the Maven Daemon `mvnd`, which keeps a warm JVM between builds, so a single test runs in about a second
+  instead of three. Only CI uses the Maven Wrapper `./mvnw`. `mvnd` brings its own Maven version; if CI fails where
+  your local build passed, try `./mvnw clean verify`. `mvnd --stop` ends the daemons, and with them any build that is
+  still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 - Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html`; each module has its own
@@ -135,12 +141,12 @@ in the package of the class under test. Practical help:
   every offending call; the list of rules is in [AGENTS.md section 2](AGENTS.md#architecture). A new adapter or
   package is added to its rule; a rule is never weakened to make a build pass.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
-  build only replays its seed cities; `JAZZER_FUZZ=1 ./mvnw test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
+  build only replays its seed cities; `JAZZER_FUZZ=1 mvnd test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
   finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.
 - **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/target/java_pid*.hprof`; in CI it
   is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
-  with a small heap: `./mvnw test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
+  with a small heap: `mvnd test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
 - The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (set in
   `micropolis-engine/pom.xml` and `micropolis-gui/pom.xml`). Added lots of tests? Raise the numbers.

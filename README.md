@@ -80,7 +80,9 @@ see [SECURITY.md](SECURITY.md).
 
 ## 🛠️ Hack on it
 
-You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. Maven is already in the repo.
+You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)), Git and the
+[Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` 1.x (installation: see
+[CONTRIBUTING.md](CONTRIBUTING.md#2-set-up-your-machine)).
 
 ### Build and run
 
@@ -91,10 +93,10 @@ You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. M
    cd micropolis
    ```
 2. Build. This compiles, runs the tests and writes the JAR to `target/micropolis-<version>.jar`. The first run
-   downloads Maven and the dependencies, so it needs an internet connection.
+   downloads the dependencies, so it needs an internet connection.
 
    ```bash
-   ./mvnw clean package                 # Windows: mvnw.cmd clean package
+   mvnd clean package
    ```
 3. Start the game you just built:
 

@@ -22,7 +22,7 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    wording: text must stay readable in the game. Files are UTF-8, so umlauts and accents can be typed directly.
    There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
    `CityStrings` (budget, evaluation) and `StatusMessages`.
-4. Try it: `./mvnw package`, then `java -Duser.language=es -jar target/micropolis-*.jar` (or choose the language in
+4. Try it: `mvnd package` ([setup](../CONTRIBUTING.md#2-set-up-your-machine)), then `java -Duser.language=es -jar target/micropolis-*.jar` (or choose the language in
    the settings, which wins over `-Duser.language`).
 5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
 6. Open a pull request titled `feat: add Spanish translation`.

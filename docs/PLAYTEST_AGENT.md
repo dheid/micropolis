@@ -11,7 +11,7 @@ Read only this file, the file of your scenario in
 
 1. Take `goal` and `tokenBudget` from the scenario file.
 2. Work in an empty folder of your own, with `JAR` set to the absolute path of the game JAR (`mvnd -B -q package
-   -DskipTests` builds it into `target/`; without `mvnd` use `./mvnw`).
+   -DskipTests` builds it into `target/`).
 3. Start your command file empty and play the scripted moves of the scenario:
 
 ```bash

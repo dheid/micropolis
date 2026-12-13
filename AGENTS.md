@@ -25,16 +25,16 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-|        Item        |                                                                                                                                                     Value                                                                                                                                                      |
-|--------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                                                                                                                            |
-| Build              | Maven (`pom.xml`): Maven Daemon `mvnd` for agents, wrapper `./mvnw` for CI and humans (section 3); modules `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
-| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7                                                                                                                     |
-| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo                                                                                                                                                                                                                                               |
-| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                                                                                                                           |
-| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)                                                                                                                    |
-| Main class         | `micropolisj.Micropolis`                                                                                                                                                                                                                                                                                       |
-| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                                                                                                                              |
+|        Item        |                                                                                                                                                   Value                                                                                                                                                    |
+|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Language / runtime | Java 25 (`maven.compiler.release`), OpenJDK/Temurin                                                                                                                                                                                                                                                        |
+| Build              | Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence |
+| UI toolkit         | Currently Swing; any other toolkit, framework or library may be used as long as game mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7                                                                                                                 |
+| Tests              | JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo                                                                                                                                                                                                                                           |
+| Formatting         | Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`                                                                                                                                                                                                                       |
+| CI                 | `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)                                                                                                                |
+| Main class         | `micropolisj.Micropolis`                                                                                                                                                                                                                                                                                   |
+| License            | GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long                                                                                                                                                                                                                          |
 
 ### Architecture
 
@@ -120,12 +120,12 @@ another package name package-private classes as strings (`FrontEndArchitectureTe
 
 ## 3. Commands
 
-Run from the repository root. **Agents build with the Maven Daemon `mvnd`** (1.x) wherever it is installed, for every
-build including the check before a commit, because its warm JVM makes builds much faster (a single test takes about
-1 s instead of 3 s; maintainer decision). It takes the same arguments as the Maven Wrapper and reads `.mvn/jvm.config`,
-so Error Prone works without extra setup. Only where `mvnd` is not installed (`command -v mvnd`), use the wrapper
-`./mvnw` (Windows: `mvnw.cmd`) with the same arguments. CI, release workflows and the documentation for human
-contributors keep the wrapper.
+Run from the repository root. **Every local build uses the Maven Daemon `mvnd`** (1.x), for agents and humans alike,
+the check before a commit included, because its warm JVM makes builds much faster (a single test takes about 1 s
+instead of 3 s; maintainer decision). It reads `.mvn/jvm.config`, so Error Prone works without extra setup. If `mvnd`
+is missing (`command -v mvnd`), install it (CONTRIBUTING.md, section 2) instead of building another way. Only the CI
+and release workflows (and `packaging/package.sh`, which they run) use the Maven Wrapper `./mvnw`, so that CI does not
+depend on an installed Maven.
 
 ```bash
 mvnd -B clean verify                    # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
@@ -183,8 +183,8 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 - Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder and the
   build cache extension are the candidates if the build must get faster.
 
-**Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while the wrapper and CI use the
-one in `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
+**Maven Daemon.** `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's
+version from `.mvn/wrapper/maven-wrapper.properties`. If CI fails where `mvnd` passed (plugin or Maven warnings, enforcer),
 reproduce it with `./mvnw -B clean verify` before changing anything. `mvnd --stop` also kills running builds, those
 of other sessions included, so use it only when no other build runs.
 
@@ -207,7 +207,7 @@ locally only for what they cannot show (look and feel, real input).
 
 A change is done only when **all** of the following hold:
 
-1. `mvnd -B clean verify` (or `./mvnw`, section 3) passes locally with zero test failures and zero warnings, and was run
+1. `mvnd -B clean verify` passes locally with zero test failures and zero warnings, and was run
    **before every commit** (section 10, step 7).
 2. The change was developed **test-driven** (5.4): new or changed behavior is covered by tests that were written
    first, were seen failing for the right reason, and now pass.
