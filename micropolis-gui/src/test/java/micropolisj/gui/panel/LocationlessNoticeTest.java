@@ -1,0 +1,97 @@
+package micropolisj.gui.panel;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Component;
+import java.awt.Container;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Random;
+import java.util.stream.Stream;
+import javax.swing.JViewport;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.map.CityLocation;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/** Notices of messages the simulation sends without a place. */
+class LocationlessNoticeTest {
+
+  private final Micropolis city = new Micropolis(new Random(3));
+  private final NotificationPane pane = new NotificationPane(city);
+
+  @BeforeAll
+  static void headless() {
+    System.setProperty("java.awt.headless", "true");
+    Locale.setDefault(Locale.ENGLISH);
+  }
+
+  private static Stream<Component> tree(Component component) {
+    return component instanceof Container container
+        ? Stream.concat(
+            Stream.of(component),
+            Stream.of(container.getComponents()).flatMap(LocationlessNoticeTest::tree))
+        : Stream.of(component);
+  }
+
+  private Optional<Boolean> mapVisibility() {
+    return tree(pane)
+        .filter(JViewport.class::isInstance)
+        .findFirst()
+        .map(viewport -> viewport.getParent().isVisible());
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      names = {
+        "HIGH_POLLUTION",
+        "HIGH_CRIME",
+        "HIGH_TRAFFIC",
+        "POP_2K_REACHED",
+        "POP_10K_REACHED",
+        "POP_50K_REACHED",
+        "POP_100K_REACHED",
+        "POP_500K_REACHED"
+      })
+  void opensWithoutLocation(MicropolisMessage message) {
+    pane.cityMessage(city, message, null);
+
+    assertThat(pane.isVisible()).isTrue();
+  }
+
+  @Test
+  void staysClosedForTickerOnlyMessage() {
+    pane.cityMessage(city, MicropolisMessage.HIGH_TAXES, null);
+
+    assertThat(pane.isVisible()).isFalse();
+  }
+
+  @Test
+  void hidesMapWithoutLocation() {
+    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+
+    assertThat(mapVisibility()).contains(false);
+  }
+
+  @Test
+  void showsMapAgainForLocatedMessage() {
+    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+
+    pane.cityMessage(city, MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
+
+    assertThat(mapVisibility()).contains(true);
+  }
+
+  @Test
+  void keepsHeightWithoutLocation() {
+    pane.cityMessage(city, MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
+    int located = pane.getPreferredSize().height;
+
+    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+
+    assertThat(pane.getPreferredSize().height).isEqualTo(located);
+  }
+}

@@ -26,6 +26,7 @@ import javax.swing.SwingConstants;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.map.CityLocation;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -41,6 +42,7 @@ public final class NotificationPane extends JPanel {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
   private final JLabel headerLbl;
+  private final JPanel mapBox;
   private final JViewport mapViewport;
   private final MicropolisDrawingArea mapView;
   private final JPanel mainPane;
@@ -57,23 +59,23 @@ public final class NotificationPane extends JPanel {
     add(headerLbl, BorderLayout.PAGE_START);
 
     JButton dismissBtn = new JButton(STRINGS.getString("notification.dismiss"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
+    dismissBtn.addActionListener(evt -> setVisible(false));
     add(dismissBtn, BorderLayout.PAGE_END);
 
     mainPane = new JPanel(new BorderLayout());
     add(mainPane, BorderLayout.CENTER);
 
-    JPanel viewportContainer = new JPanel(new BorderLayout());
-    viewportContainer.setBorder(
+    mapBox = new JPanel(new BorderLayout());
+    mapBox.setBorder(
         BorderFactory.createCompoundBorder(Spacing.border(8, 4, 8, 4), ThemeLineBorder.hairline()));
-    mainPane.add(viewportContainer, BorderLayout.LINE_START);
+    mainPane.add(mapBox, BorderLayout.LINE_START);
 
     mapViewport = new JViewport();
     Dimension viewportSize = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
     mapViewport.setPreferredSize(viewportSize);
     mapViewport.setMaximumSize(viewportSize);
     mapViewport.setMinimumSize(viewportSize);
-    viewportContainer.add(mapViewport, BorderLayout.CENTER);
+    mapBox.add(mapViewport, BorderLayout.CENTER);
 
     mapView = new MicropolisDrawingArea(engine);
     mapViewport.setView(mapView);
@@ -90,13 +92,10 @@ public final class NotificationPane extends JPanel {
     mapView.dispose();
   }
 
-  private void onDismissClicked() {
-    setVisible(false);
-  }
-
   private void setPicture(Micropolis engine, int xpos, int ypos) {
     Dimension sz = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
 
+    mapBox.setVisible(true);
     mapView.setEngine(engine);
     Rectangle r = mapView.getTileBounds(xpos, ypos);
 
@@ -104,9 +103,29 @@ public final class NotificationPane extends JPanel {
         new Point(r.x + r.width / 2 - sz.width / 2, r.y + r.height / 2 - sz.height / 2));
   }
 
+  /** Opens the notice of a message that has one, without a map if it has no place. */
+  public void cityMessage(Micropolis engine, MicropolisMessage msg, @Nullable CityLocation loc) {
+    if (!msg.isUseNotificationPane()) {
+      return;
+    }
+    if (loc != null) {
+      showMessage(engine, msg, loc.getX(), loc.getY());
+      return;
+    }
+    // as high as with a map, so that the text has room and the sidebar does not jump
+    int height = mapBox.getPreferredSize().height;
+    mapBox.setVisible(false);
+    JLabel detail = showDetail(msg);
+    detail.setBorder(Spacing.border(8, 4, 8, 4));
+    detail.setPreferredSize(new Dimension(1, height));
+  }
+
   public void showMessage(Micropolis engine, MicropolisMessage msg, int xpos, int ypos) {
     setPicture(engine, xpos, ypos);
+    showDetail(msg);
+  }
 
+  private JLabel showDetail(MicropolisMessage msg) {
     if (infoPane != null) {
       mainPane.remove(infoPane);
       infoPane = null;
@@ -123,6 +142,7 @@ public final class NotificationPane extends JPanel {
     mainPane.add(myLabel, BorderLayout.CENTER);
 
     setVisible(true);
+    return myLabel;
   }
 
   private static String kindOf(MicropolisMessage message) {
