@@ -39,7 +39,7 @@ common=(
   --name Micropolis
   --app-version "$app_version"
   --vendor "Daniel Heid"
-  --description "Micropolis - open source city simulation based on the original SimCity"
+  --description "Micropolis - open source city simulation based on the classic city-building game"
   --copyright "GNU General Public License v3.0"
   --icon "$icon"
   --input "$input"
