@@ -30,7 +30,10 @@ final class CityReport {
   }
 
   static ByZone demand(Micropolis city) {
-    return new ByZone(city.getResValve(), city.getComValve(), city.getIndValve());
+    return new ByZone(
+        city.getDemand().getResValve(),
+        city.getDemand().getComValve(),
+        city.getDemand().getIndValve());
   }
 
   static List<String> problems(Micropolis city) {
@@ -60,7 +63,7 @@ final class CityReport {
         city.getBudget().getTotalFunds(),
         city.getCityPopulation(),
         demand(city),
-        city.getCityTax(),
+        city.getBudget().getCityTax(),
         city.getEvaluation().getCityScore(),
         problems(city),
         city.getCensus().get(CensusCounter.UNPOWERED_ZONE),
@@ -73,14 +76,18 @@ final class CityReport {
   static BudgetReport budget(Micropolis city) {
     BudgetNumbers numbers = city.generateBudget();
     return new BudgetReport(
-        city.getCityTax(),
+        city.getBudget().getCityTax(),
         numbers.getTaxIncome(),
         new DepartmentBudget(
-            percent(city.getRoadPercent()), numbers.getRoadFunded(), numbers.getRoadRequest()),
+            percent(city.getBudget().getRoadPercent()),
+            numbers.getRoadFunded(),
+            numbers.getRoadRequest()),
         new DepartmentBudget(
-            percent(city.getFirePercent()), numbers.getFireFunded(), numbers.getFireRequest()),
+            percent(city.getBudget().getFirePercent()),
+            numbers.getFireFunded(),
+            numbers.getFireRequest()),
         new DepartmentBudget(
-            percent(city.getPolicePercent()),
+            percent(city.getBudget().getPolicePercent()),
             numbers.getPoliceFunded(),
             numbers.getPoliceRequest()));
   }

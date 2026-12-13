@@ -64,10 +64,10 @@ public final class BudgetPanel extends JPanel {
     super(new BorderLayout());
     this.onClose = onClose;
     this.engine = engine;
-    origTaxRate = engine.getCityTax();
-    origRoadPct = engine.getRoadPercent();
-    origFirePct = engine.getFirePercent();
-    origPolicePct = engine.getPolicePercent();
+    origTaxRate = engine.getBudget().getCityTax();
+    origRoadPct = engine.getBudget().getRoadPercent();
+    origFirePct = engine.getBudget().getFirePercent();
+    origPolicePct = engine.getBudget().getPolicePercent();
 
     // give text fields of the fund-level spinners a minimum size
     taxRateEntry = new JSpinner(new SpinnerNumberModel(7, 0, 20, 1));
@@ -149,10 +149,10 @@ public final class BudgetPanel extends JPanel {
     int newPolicePct = ((Number) policeFundEntry.getValue()).intValue();
     int newFirePct = ((Number) fireFundEntry.getValue()).intValue();
 
-    engine.setCityTax(newTaxRate);
-    engine.setRoadPercent(newRoadPct / 100.0);
-    engine.setPolicePercent(newPolicePct / 100.0);
-    engine.setFirePercent(newFirePct / 100.0);
+    engine.getBudget().setCityTax(newTaxRate);
+    engine.getBudget().setRoadPercent(newRoadPct / 100.0);
+    engine.getBudget().setPolicePercent(newPolicePct / 100.0);
+    engine.getBudget().setFirePercent(newFirePct / 100.0);
 
     loadBudgetNumbers(false);
   }
@@ -290,10 +290,10 @@ public final class BudgetPanel extends JPanel {
   }
 
   private void onResetClicked() {
-    engine.setCityTax(origTaxRate);
-    engine.setRoadPercent(origRoadPct);
-    engine.setFirePercent(origFirePct);
-    engine.setPolicePercent(origPolicePct);
+    engine.getBudget().setCityTax(origTaxRate);
+    engine.getBudget().setRoadPercent(origRoadPct);
+    engine.getBudget().setFirePercent(origFirePct);
+    engine.getBudget().setPolicePercent(origPolicePct);
     loadBudgetNumbers(true);
   }
 

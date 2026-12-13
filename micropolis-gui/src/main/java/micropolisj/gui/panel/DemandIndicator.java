@@ -91,7 +91,7 @@ public class DemandIndicator extends JComponent implements CityListener {
       return;
     }
 
-    int resValve = engine.getResValve();
+    int resValve = engine.getDemand().getResValve();
     int ry0 = resValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
     int ry1 = ry0 - resValve / 100;
 
@@ -102,11 +102,11 @@ public class DemandIndicator extends JComponent implements CityListener {
       ry1 = ry0 - MAX_LENGTH;
     }
 
-    int comValve = engine.getComValve();
+    int comValve = engine.getDemand().getComValve();
     int cy0 = comValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
     int cy1 = cy0 - comValve / 100;
 
-    int indValve = engine.getIndValve();
+    int indValve = engine.getDemand().getIndValve();
     int iy0 = indValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
     int iy1 = iy0 - indValve / 100;
 

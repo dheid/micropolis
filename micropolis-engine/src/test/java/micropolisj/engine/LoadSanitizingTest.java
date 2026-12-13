@@ -58,7 +58,7 @@ class LoadSanitizingTest {
   void outOfRangeTaxRateBecomesTheDefault() throws IOException {
     Micropolis loaded = loadWithPatchedShort(CITY_TAX_OFFSET, (short) 99);
 
-    assertThat(loaded.getCityTax()).isEqualTo(7);
+    assertThat(loaded.getBudget().getCityTax()).isEqualTo(7);
   }
 
   @Test
@@ -108,7 +108,7 @@ class LoadSanitizingTest {
   void outOfRangeDemandIsClampedToItsLimit() throws IOException {
     Micropolis loaded = loadWithPatchedShort(RES_VALVE_OFFSET, (short) 30_000);
 
-    assertThat(loaded.getResValve()).isEqualTo(2000);
+    assertThat(loaded.getDemand().getResValve()).isEqualTo(2000);
   }
 
   @Test

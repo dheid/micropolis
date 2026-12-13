@@ -28,9 +28,9 @@ class TerrainDecayAndBridgeTest {
   /** A town whose road budget is cut to zero and then collected, so roads are unfunded. */
   private static Micropolis townWithUnfundedRoads(long seed) {
     Micropolis city = TestTown.town(seed);
-    city.setRoadPercent(0.0);
+    city.getBudget().setRoadPercent(0.0);
     TestTown.tick(city, 3000);
-    assertThat(city.getRoadEffect()).isLessThan(30);
+    assertThat(city.getBudget().getRoadEffect()).isLessThan(30);
     return city;
   }
 

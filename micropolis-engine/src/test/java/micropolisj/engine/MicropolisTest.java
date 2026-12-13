@@ -80,9 +80,9 @@ class MicropolisTest {
       micropolis.animate();
     }
 
-    assertThat(micropolis.getResValve()).isEqualTo(180);
-    assertThat(micropolis.getComValve()).isEqualTo(-600);
-    assertThat(micropolis.getIndValve()).isEqualTo(600);
+    assertThat(micropolis.getDemand().getResValve()).isEqualTo(180);
+    assertThat(micropolis.getDemand().getComValve()).isEqualTo(-600);
+    assertThat(micropolis.getDemand().getIndValve()).isEqualTo(600);
   }
 
   @Test

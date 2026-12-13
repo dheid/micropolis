@@ -50,12 +50,13 @@ micropolisj
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── Micropolis        city state and simulation step (central, large – refactor carefully)
 │   ├── CityEvents, MapEvents, CityOptions, SimulationClock, Census, Zones, Sprites, SpriteSpawner   parts of the city (listeners, options, time, counters, zone tiles, moving objects)
+│   ├── Demand, DemandForecast, Advisor, Advice   demand for new zones and the advice given to the player
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── TileBehavior, TerrainBehavior, PowerGrid   per-tile simulation
 │   ├── BuildingBehavior, GrowthZone and one class per building family (ResidentialZone, PowerPlant …)
 │   ├── *Sprite, Disasters   moving objects (trains, planes, monsters, tornado …) and disasters
 │   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, CityLocation)
-│   ├── economy           budget and taxes (CityBudget, BudgetCalculation)
+│   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel

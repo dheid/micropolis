@@ -14,7 +14,7 @@ final class OptionCommands {
 
   BudgetReport tax(int rate) throws CommandException {
     Micropolis city = played.current();
-    city.setCityTax(Range.require(rate, 0, MAX_TAX));
+    city.getBudget().setCityTax(Range.require(rate, 0, MAX_TAX));
     return CityReport.budget(city);
   }
 
@@ -22,9 +22,9 @@ final class OptionCommands {
     Micropolis city = played.current();
     double share = Range.require(percent, 0, MAX_PERCENT) / (double) MAX_PERCENT;
     switch (department) {
-      case ROAD -> city.setRoadPercent(share);
-      case FIRE -> city.setFirePercent(share);
-      case POLICE -> city.setPolicePercent(share);
+      case ROAD -> city.getBudget().setRoadPercent(share);
+      case FIRE -> city.getBudget().setFirePercent(share);
+      case POLICE -> city.getBudget().setPolicePercent(share);
     }
     return CityReport.budget(city);
   }

@@ -70,7 +70,7 @@ class BudgetPanelTest {
     Micropolis city = city();
     BudgetPanel panel = new BudgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(12);
-    assertThat(city.getCityTax()).isEqualTo(12);
+    assertThat(city.getBudget().getCityTax()).isEqualTo(12);
   }
 
   @Test
@@ -79,23 +79,23 @@ class BudgetPanelTest {
     BudgetPanel panel = new BudgetPanel(city, () -> {});
     List<JSlider> sliders = find(panel, JSlider.class);
     sliders.forEach(s -> s.setValue(40));
-    assertThat(city.getRoadPercent()).isEqualTo(0.4);
-    assertThat(city.getFirePercent()).isEqualTo(0.4);
-    assertThat(city.getPolicePercent()).isEqualTo(0.4);
+    assertThat(city.getBudget().getRoadPercent()).isEqualTo(0.4);
+    assertThat(city.getBudget().getFirePercent()).isEqualTo(0.4);
+    assertThat(city.getBudget().getPolicePercent()).isEqualTo(0.4);
   }
 
   @Test
   void resetRestoresTheOriginalValues() {
     Micropolis city = city();
-    int originalTax = city.getCityTax();
+    int originalTax = city.getBudget().getCityTax();
     BudgetPanel panel = new BudgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(originalTax + 3);
     find(panel, JSlider.class).forEach(s -> s.setValue(10));
 
     button(panel, "budgetdlg.reset").doClick();
 
-    assertThat(city.getCityTax()).isEqualTo(originalTax);
-    assertThat(city.getRoadPercent()).isEqualTo(1.0);
+    assertThat(city.getBudget().getCityTax()).isEqualTo(originalTax);
+    assertThat(city.getBudget().getRoadPercent()).isEqualTo(1.0);
   }
 
   @Test

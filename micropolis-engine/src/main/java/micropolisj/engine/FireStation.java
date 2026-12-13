@@ -19,7 +19,7 @@ final class FireStation extends ServiceStation {
 
   @Override
   int fundedEffect() {
-    return getCity().getFireEffect();
+    return getCity().getBudget().getFireEffect();
   }
 
   @Override

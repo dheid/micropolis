@@ -62,12 +62,12 @@ class PaintedCityTest {
   @Test
   void leavesTheBudgetOfTheCityAsItIs() throws IOException {
     Micropolis city = city();
-    city.setCityTax(9);
-    city.setRoadPercent(0.505);
+    city.getBudget().setCityTax(9);
+    city.getBudget().setRoadPercent(0.505);
 
     painter.paint(city, request(PictureView.BUDGET, null));
 
-    assertThat(city.getRoadPercent()).isEqualTo(0.505);
+    assertThat(city.getBudget().getRoadPercent()).isEqualTo(0.505);
   }
 
   @Test

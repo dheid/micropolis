@@ -97,7 +97,7 @@ class CityDynamicsTest {
     BudgetNumbers budget = city.generateBudget();
 
     assertThat(city.getTotalPop()).isPositive();
-    assertThat(budget.getTaxRate()).isEqualTo(city.getCityTax());
+    assertThat(budget.getTaxRate()).isEqualTo(city.getBudget().getCityTax());
     assertThat(budget.getTaxIncome()).isGreaterThanOrEqualTo(0);
   }
 
@@ -107,8 +107,8 @@ class CityDynamicsTest {
     Micropolis high = TestTown.town(3);
     TestTown.tick(low, LONG_RUN);
     TestTown.tick(high, LONG_RUN);
-    low.setCityTax(3);
-    high.setCityTax(15);
+    low.getBudget().setCityTax(3);
+    high.getBudget().setCityTax(15);
 
     assertThat(high.generateBudget().getTaxIncome())
         .isGreaterThanOrEqualTo(low.generateBudget().getTaxIncome());
@@ -134,9 +134,9 @@ class CityDynamicsTest {
     Micropolis city = TestTown.town(5);
     for (int i = 0; i < 20; i++) {
       TestTown.tick(city, 3000);
-      assertThat(city.getResValve()).isBetween(-2000, 2000);
-      assertThat(city.getComValve()).isBetween(-2000, 2000);
-      assertThat(city.getIndValve()).isBetween(-2000, 2000);
+      assertThat(city.getDemand().getResValve()).isBetween(-2000, 2000);
+      assertThat(city.getDemand().getComValve()).isBetween(-2000, 2000);
+      assertThat(city.getDemand().getIndValve()).isBetween(-2000, 2000);
     }
   }
 

@@ -23,7 +23,7 @@ class SaveLoadTest {
   @Test
   void savedCityLoadsIdentically() throws IOException {
     Micropolis original = TestTown.town(5);
-    original.setCityTax(11);
+    original.getBudget().setCityTax(11);
     TestTown.tick(original, 4000);
     File file = dir.resolve("town.cty").toFile();
 
@@ -33,7 +33,7 @@ class SaveLoadTest {
 
     assertThat(Arrays.deepEquals(loaded.getMap(), original.getMap())).isTrue();
     assertThat(loaded.getCityTime()).isEqualTo(original.getCityTime());
-    assertThat(loaded.getCityTax()).isEqualTo(11);
+    assertThat(loaded.getBudget().getCityTax()).isEqualTo(11);
     assertThat(loaded.getBudget().getTotalFunds()).isEqualTo(original.getBudget().getTotalFunds());
     assertThat(loaded.getOptions().gameLevel()).isEqualTo(original.getOptions().gameLevel());
     assertThat(loaded.getHistory().getRes()).isEqualTo(original.getHistory().getRes());

@@ -19,7 +19,7 @@ final class PoliceStation extends ServiceStation {
 
   @Override
   int fundedEffect() {
-    return getCity().getPoliceEffect();
+    return getCity().getBudget().getPoliceEffect();
   }
 
   @Override
