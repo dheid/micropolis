@@ -81,6 +81,9 @@
     <!-- Surefire runs the test classes of a module in this many JVMs at once; more did not help on 16 cores,
          because the forks then compete for the CPU and the longest test class sets the pace (-DforkCount=…) -->
     <forkCount>4</forkCount>
+    <!-- Jazzer's hooks only help while fuzzing (profile "fuzzing"); replaying the seeds, they slow
+         the fuzz tests down and log hundreds of lines -->
+    <jazzer.hooks>false</jazzer.hooks>
   </properties>
 
   <dependencyManagement>
@@ -231,6 +234,7 @@
             <argLine>@{jacocoArgLine} ${argLine} -Xshare:off -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
+              <jazzer.hooks>${jazzer.hooks}</jazzer.hooks>
               <!-- ArchUnit logs through SLF4J; without a provider SLF4J warns on every test run -->
               <slf4j.internal.verbosity>ERROR</slf4j.internal.verbosity>
             </systemPropertyVariables>
@@ -439,5 +443,19 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>fuzzing</id>
+      <activation>
+        <property>
+          <name>env.JAZZER_FUZZ</name>
+        </property>
+      </activation>
+      <properties>
+        <jazzer.hooks>true</jazzer.hooks>
+      </properties>
+    </profile>
+  </profiles>
 
 </project>
