@@ -5,3 +5,4 @@ target/
 crash-*
 .claude/worktrees/
 /.cache/
+CLAUDE.md
