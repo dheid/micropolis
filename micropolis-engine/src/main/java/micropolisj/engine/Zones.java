@@ -1,0 +1,108 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import static micropolisj.engine.map.TileConstants.HHTHR;
+import static micropolisj.engine.map.TileConstants.LHTHR;
+import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
+
+import java.util.function.Function;
+import lombok.RequiredArgsConstructor;
+import micropolisj.engine.map.CityDimension;
+import micropolisj.engine.map.TileSpec;
+import micropolisj.engine.map.Tiles;
+import org.jspecify.annotations.Nullable;
+
+/** Operations on the zones of a city, which cover several tiles around their center. */
+@RequiredArgsConstructor
+final class Zones {
+
+  private static final int MIN_SIZE = 3;
+
+  /** Loss of the growth rate where a zone is destroyed. */
+  private static final int DESTRUCTION_PENALTY = 20;
+
+  /** Edge length in tiles of the sections of the growth rate map. */
+  private static final int GROWTH_RATE_SECTION = 8;
+
+  private final Micropolis city;
+
+  /**
+   * Makes all component tiles of a zone bulldozable. Should be called whenever the key zone tile of
+   * a zone is destroyed, since otherwise the user would no longer have a way of destroying the
+   * zone.
+   */
+  void kill(int xpos, int ypos, int zoneTile) {
+    city.getRateOGMem()[ypos / GROWTH_RATE_SECTION][xpos / GROWTH_RATE_SECTION] -=
+        DESTRUCTION_PENALTY;
+
+    assert isZoneCenter(zoneTile);
+    CityDimension dim = getZoneSizeFor(zoneTile);
+
+    // this will take care of stopping smoke animations
+    shutdown(xpos, ypos, dim);
+  }
+
+  /**
+   * If a zone has a different image (animation) for when it is powered, switch to that different
+   * image here. Note: pollution is not accumulated here; see ptlScan() instead. A zone at the map
+   * border may reach beyond it; those cells are skipped.
+   */
+  void power(int xpos, int ypos, CityDimension zoneSize) {
+    replaceImages(xpos, ypos, zoneSize, TileSpec::getOnPower);
+  }
+
+  /**
+   * If a zone has a different image (animation) for when it is powered, switch back to the original
+   * image. Cells beyond the map border are skipped.
+   */
+  void shutdown(int xpos, int ypos, CityDimension zoneSize) {
+    replaceImages(xpos, ypos, zoneSize, TileSpec::getOnShutdown);
+  }
+
+  private void replaceImages(
+      int xpos, int ypos, CityDimension zoneSize, Function<TileSpec, @Nullable TileSpec> image) {
+    assert zoneSize.width() >= MIN_SIZE;
+    assert zoneSize.height() >= MIN_SIZE;
+
+    for (int dx = 0; dx < zoneSize.width(); dx++) {
+      for (int dy = 0; dy < zoneSize.height(); dy++) {
+        int x = xpos - 1 + dx;
+        int y = ypos - 1 + dy;
+        if (!city.testBounds(x, y)) {
+          continue;
+        }
+        TileSpec spec = Tiles.get(city.getTile(x, y));
+        TileSpec replacement = spec != null ? image.apply(spec) : null;
+        if (replacement != null) {
+          city.replaceTileKeepingFlags(x, y, replacement.getTileNumber());
+        }
+      }
+    }
+  }
+
+  /** Counts the single houses that make up the population of an empty residential zone. */
+  int countHouses(int xpos, int ypos) {
+    int count = 0;
+
+    for (int x = xpos - 1; x <= xpos + 1; x++) {
+      for (int y = ypos - 1; y <= ypos + 1; y++) {
+        if (city.testBounds(x, y)) {
+          char loc = city.getTile(x, y);
+          if (loc >= LHTHR && loc <= HHTHR) {
+            count++;
+          }
+        }
+      }
+    }
+
+    return count;
+  }
+}
