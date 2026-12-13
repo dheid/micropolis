@@ -1,0 +1,14 @@
+{"command":"new","seed":7}
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"set","option":"AUTOBULLDOZE","enabled":false}
+{"command":"tool","tool":"ROADS","x":1,"y":7,"toX":14,"toY":7}
+{"command":"tool","tool":"ROADS","x":1,"y":7,"toX":14,"toY":7}
+{"command":"tool","tool":"PARK","x":1,"y":7}
+{"command":"tool","tool":"RESIDENTIAL","x":6,"y":5}
+{"command":"tool","tool":"RESIDENTIAL","x":6,"y":5}
+{"command":"query","x":6,"y":5}
+{"command":"tool","tool":"BULLDOZER","x":6,"y":5}
+{"command":"query","x":6,"y":5}
+{"command":"tool","tool":"RESIDENTIAL","x":12,"y":10}
+{"command":"set","option":"AUTOBULLDOZE","enabled":true}
+{"command":"tool","tool":"RESIDENTIAL","x":12,"y":10}

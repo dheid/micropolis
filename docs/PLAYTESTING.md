@@ -65,8 +65,9 @@ token budget. Each runs in under a second, so all of them belong to the normal t
 workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
 
 `PlaytestFlowTest` also plays the command files in
-`micropolis-engine/src/test/resources/micropolisj/playtest/flows`, longer games that check which messages the city
-reports, such as population milestones or missing funding.
+`micropolis-engine/src/test/resources/micropolisj/playtest/flows`. Longer games check which messages the city
+reports, such as population milestones or missing funding; the others check one part of the game each, such as
+building rules, power supply, disasters, the budget or saving and loading, by the answers that follow the commands.
 Add a file and its case in the test.
 
 ## Saving tokens
