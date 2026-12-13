@@ -10,7 +10,7 @@ Read only this file, the file of your scenario in
 ## Play
 
 1. Take `goal` and `tokenBudget` from the scenario file.
-2. Work in an empty folder of your own, with `JAR` set to the absolute path of the game JAR (`./mvnw -B -q package
+2. Work in an empty folder of your own, with `JAR` set to the absolute path of the game JAR (`mvnd -B -q package
    -DskipTests` builds it into `target/`).
 3. Start your command file empty and play the scripted moves of the scenario:
 
@@ -20,8 +20,9 @@ java -cp "$JAR" micropolisj.playtest.Playtest --scenario NAME --script moves.jso
 ```
 
 4. Play on: append commands to `moves.jsonl` and run the same call again. The same input gives the same city, so read
-   only the answers to your new commands: every command has its own answer line, so for N new commands use
-   `tail -n` with N + 1 (the last line sums up the session).
+   only the answers to your new commands: every command gets its own answer line and the last line sums up the
+   session, so for N new commands use `tail -n` with N + 1. Exceptions: the commands of an array that an error skips get
+   none (they are counted in `skipped`), a line that cannot be read gets a single answer, and `quit` gets none.
 
 ## Stop
 

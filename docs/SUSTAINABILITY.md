@@ -52,7 +52,7 @@ hope. What that means for a city builder:
 
 - Show causes: a player should be able to see why a place is polluted and what follows from it (planned query tool
   and advisors, AGENTS.md section 9).
-- Never present a problem without something the player can do about it; hopelessness makes players turn away.
+- Never present a problem without something the player can do about it (AGENTS.md section 6.8).
 - Let trade-offs come from the rules and conflicting goals rather than from lecturing text.
 - Important information belongs in the game itself, not in a text overlay that is easy to skip.
 - Rewards must not be exploitative. Deliberate discomfort and scenarios that cannot be won need special care; we use

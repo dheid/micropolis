@@ -10,7 +10,7 @@
 
 **Build a city. Keep the lights on. Survive the monster.**
 
-Micropolis is the open source version of the original SimCity, written in Java. Zone land, lay roads and
+Micropolis is an open source city simulation in Java, based on the GPL release of the classic city-building game. Zone land, lay roads and
 power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to
 the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all part of the service.
 
@@ -80,7 +80,9 @@ see [SECURITY.md](SECURITY.md).
 
 ## 🛠️ Hack on it
 
-You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. Maven is already in the repo.
+You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)), Git and the
+[Maven Daemon](https://maven.apache.org/tools/mvnd.html) `mvnd` 1.x (installation: see
+[CONTRIBUTING.md](CONTRIBUTING.md#2-set-up-your-machine)).
 
 ### Build and run
 
@@ -91,10 +93,10 @@ You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git. M
    cd micropolis
    ```
 2. Build. This compiles, runs the tests and writes the JAR to `target/micropolis-<version>.jar`. The first run
-   downloads Maven and the dependencies, so it needs an internet connection.
+   downloads the dependencies, so it needs an internet connection.
 
    ```bash
-   ./mvnw clean package                 # Windows: mvnw.cmd clean package
+   mvnd clean package
    ```
 3. Start the game you just built:
 
@@ -112,8 +114,9 @@ is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. New here? Look for
 
 ## 🔏 Code signing policy
 
-Releases are **not signed yet**. We want to sign the Windows files through the free program for open source
-projects; once the project is accepted: free code signing provided by
+The installers are **not code-signed yet**; every release file already has a checksum and a Sigstore signature (see
+[verifying a download](SECURITY.md#verifying-a-download)). We want to sign the Windows files through the free program
+for open source projects; once the project is accepted: free code signing provided by
 [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 - Only files built from this repository by its [Package workflow](.github/workflows/package.yml) on
@@ -124,7 +127,7 @@ projects; once the project is accepted: free code signing provided by
 
 ## 📜 Credits and license
 
-SimCity was created by Will Wright. Don Hopkins released the GPL version
+The original game was created by Will Wright. Don Hopkins released its source under the GPL as
 [Micropolis](https://github.com/SimHacker/micropolis) for the One Laptop Per Child program, and Jason Long
 ported it to Java as [MicropolisJ](https://github.com/SimHacker/micropolis/tree/master/micropolis-java).
 This project continues that Java version and is maintained by [Daniel Heid](https://www.daniel-heid.de).

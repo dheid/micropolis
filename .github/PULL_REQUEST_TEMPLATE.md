@@ -12,7 +12,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 
 ## Checklist
 
-- [ ] `./mvnw verify` passes locally (tests, formatting, coverage gate)
+- [ ] `mvnd -B clean verify` passes locally (tests, formatting, PMD, SpotBugs, coverage gates)
 - [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …), one assertion per test
 - [ ] Smallest possible access levels; nothing widened for tests, no `@VisibleForTesting` (split the class instead); Clean Code principles respected (AGENTS.md 5.6)
 - [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt`, `javax.swing` or another UI toolkit
@@ -24,4 +24,4 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 - [ ] Docs updated if users or developers need to know (README, CONTRIBUTING, docs/)
 - [ ] Boy Scout Rule: small cleanups on the way are in their own commit; CI run time did not get longer (or why)
 
-<!-- Tested on: OS / how (installer, jar, ./mvnw) – and what you could NOT test. -->
+<!-- Tested on: OS / how (installer, jar, mvnd) – and what you could NOT test. -->

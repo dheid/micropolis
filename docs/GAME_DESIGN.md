@@ -7,19 +7,17 @@ reading; check the source before quoting one.
 
 ## Three principles first
 
-They decide before any framework below does.
+They decide before any framework below does. The binding wording – no feature creep, toggles, two modes, aesthetic
+consistency – is in [AGENTS.md section 6.9](../AGENTS.md#69-game-design-and-enjoyment); this is how to apply it.
 
 1. **No feature creep.** Ask *does this make the same moment more fluid or more exciting?*, not *how do modern games
    do it?* Without a clear yes, leave it out. Bug fixes, accessibility and the quality requirements (AGENTS.md section
-   6.6) are not features and need no such answer. The same holds for changes that make the game faster or more efficient
-   without essentially changing its graphics, and features the maintainer has already decided on are not re-argued.
-2. **Configurable.** Aids, displays and changed rules get a toggle in the settings. New rules are off until the player
-   chooses them, aids and displays stay discreet, and the original feel is one click away.
-3. **Aesthetically consistent.** There are two modes ([#226](https://github.com/dheid/micropolis/issues/226)). The
-   classic mode is the original game, graphics and rules, and is the default; the optional modern mode shows the same
-   city with revised game graphics and deliberate deviations such as seasons, each of which can be switched off. For
-   now the mode covers the game graphics, sounds and music, not the interface around the map. The classic mode (map,
-   tiles, sprites, animations, tool icons, sounds and music) follows the limits of the original:
+   6.6) are not features and need no such answer, and features the maintainer has already decided on are not
+   re-argued.
+2. **Configurable.** New rules are off until the player chooses them, aids and displays stay discreet, and the
+   original feel is one click away.
+3. **Aesthetically consistent.** The classic mode (map, tiles, sprites, animations, tool icons, sounds and music)
+   follows the limits of the original; check new assets against the existing ones:
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|

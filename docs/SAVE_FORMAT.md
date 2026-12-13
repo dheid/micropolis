@@ -1,7 +1,7 @@
 # 💾 Save file format (`.cty`)
 
 For the curious and for tool builders. A city is a binary file of 27,120 bytes with **big-endian 16-bit integers**.
-Some classic SimCity editions prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
+Some editions of the original game prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
 upper limit allows padding to a multiple of 128 bytes).
 
 | Offset |                         Content                          |
@@ -21,6 +21,6 @@ or clamped, and unknown tiles or zones sticking out of the map become dirt.
 Saving writes a temporary file next to the target and moves it over the target when it is complete, so a failure
 never damages the previous save. Autosaves use the same format.
 
-Rules for changing it (see also [AGENTS.md](../AGENTS.md)): old files must always keep loading, and new data
-is appended in a versioned way. A versioned successor format is planned in
+The rules for changing the format are in [AGENTS.md section 6.2](../AGENTS.md#62-save-files-and-settings). The file
+has no version and no room for new data such as the mode of the game; a versioned successor format is planned in
 [#54](https://github.com/dheid/micropolis/issues/54).

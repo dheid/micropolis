@@ -1,7 +1,8 @@
 # 🌍 Translating Micropolis
 
 Currently available: English (default), German (`de`), French (`fr`) and Swedish (`sv`).
-The game picks the language of the operating system, and falls back to English.
+The game picks the language of the operating system, falls back to English, and can be switched in
+**Options → Settings**.
 
 Adding a language needs no Java knowledge – only a text editor and a pull request.
 
@@ -21,13 +22,14 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    wording: text must stay readable in the game. Files are UTF-8, so umlauts and accents can be typed directly.
    There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
    `CityStrings` (budget, evaluation) and `StatusMessages`.
-4. Try it: `./mvnw package`, then `java -Duser.language=es -jar target/micropolis-*.jar`.
+4. Try it: `mvnd package` ([setup](../CONTRIBUTING.md#2-set-up-your-machine)), then `java -Duser.language=es -jar target/micropolis-*.jar` (or choose the language in
+   the settings, which wins over `-Duser.language`).
 5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
 6. Open a pull request titled `feat: add Spanish translation`.
    Every offered language has to be complete; the build fails on a missing or empty text.
 
 ## For developers
 
-New user-visible text goes into the English bundle **and** into every existing language file.
-If you cannot translate it reliably, copy the English text and put `# TODO translate` above the key.
-So translators can find it with a quick search.
+New user-visible text goes into the English bundle **and** into every existing language file; the rule for text you
+cannot translate (`# TODO translate`) is in [AGENTS.md section 4](../AGENTS.md#4-definition-of-done). Translators find
+such keys with a quick search.
