@@ -28,6 +28,11 @@ public final class MessagesPane extends JTextPane {
     appendMessageText(CITY_MESSAGE_STRINGS.getString(message.name()));
   }
 
+  /** Removes all messages, for example when another city is played. */
+  public void clear() {
+    setText("");
+  }
+
   private void appendMessageText(String messageText) {
     try {
       StyledDocument doc = getStyledDocument();

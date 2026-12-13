@@ -10,6 +10,7 @@ import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
+import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.platform.FakeScheduler;
@@ -31,7 +32,8 @@ class CityViewsTest {
             new EvaluationPane(city),
             new DemandIndicator(),
             new GraphsPane(city),
-            new NotificationPane(city));
+            new NotificationPane(city),
+            new MessagesPane());
     views.show(city);
     return views;
   }
@@ -68,6 +70,16 @@ class CityViewsTest {
     showAnotherCity(shown.views());
 
     assertThat(shown.city().isReleased()).isTrue();
+  }
+
+  @Test
+  void clearsTheMessagesOfTheReplacedCity() {
+    CityViews views = viewsOf(new Micropolis(new Random(1)));
+    views.messages().appendCityMessage(MicropolisMessage.MONSTER_REPORT);
+
+    showAnotherCity(views);
+
+    assertThat(views.messages().getText()).isEmpty();
   }
 
   @Test
