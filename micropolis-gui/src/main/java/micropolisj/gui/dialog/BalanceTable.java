@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
@@ -37,7 +37,7 @@ final class BalanceTable {
 
   private BalanceTable() {}
 
-  static JPanel create(Micropolis engine) {
+  static JPanel create(BudgetControl budget) {
     JPanel table = new JPanel(new GridBagLayout());
     table.setBorder(Spacing.border(8, 24, 8, 24));
 
@@ -47,7 +47,7 @@ final class BalanceTable {
         STRINGS.getString("budgetdlg.period_ending"),
         ROWS.stream().map(STRINGS::getString).toList());
 
-    List<FinancialHistory> history = engine.getBudget().getHistory();
+    List<FinancialHistory> history = budget.getHistory();
     for (int i = 0; i < SHOWN_YEARS && i + 1 < history.size(); i++) {
       addYear(table, i + 1, history.get(i), history.get(i + 1));
     }

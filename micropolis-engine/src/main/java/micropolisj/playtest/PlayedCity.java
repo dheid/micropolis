@@ -42,7 +42,7 @@ final class PlayedCity {
   }
 
   /** The played city as a whole, to save it and to take pictures of it. */
-  Micropolis city() throws CommandException {
+  Micropolis wholeCity() throws CommandException {
     if (city == null) {
       throw noCity();
     }
@@ -70,7 +70,7 @@ final class PlayedCity {
     events.drain();
     events.forgetHistory();
     seed = chosenSeed;
-    next.getCityEvents().addListener(events);
+    next.getCityEvents().subscribe(events);
     city = next;
     PlayedParts played = partsOf(next);
     parts = played;

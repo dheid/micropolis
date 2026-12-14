@@ -3,7 +3,7 @@ package micropolisj.gui;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -13,11 +13,11 @@ import micropolisj.engine.tool.ToolStroke;
 /** Uses a tool on the city and tells the player what came of it. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ToolOutcome {
-  private final Supplier<Micropolis> city;
+  private final Supplier<CityMap> map;
   private final ToolFeedback effects;
 
   void query(CityLocation location) {
-    if (city.get().getCityMap().testBounds(location.getX(), location.getY())) {
+    if (map.get().testBounds(location.getX(), location.getY())) {
       effects.queried(location.getX(), location.getY());
     }
   }

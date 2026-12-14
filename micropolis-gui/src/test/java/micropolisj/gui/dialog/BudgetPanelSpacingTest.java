@@ -13,6 +13,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -55,7 +56,7 @@ class BudgetPanelSpacingTest {
   @ValueSource(floats = {1, 1.75f})
   void keepsTheCellsApartAtItsPreferredSize(float zoom) {
     InterfaceLook.zoom(zoom);
-    BudgetPanel panel = new BudgetPanel(cityWithHistory(), () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(cityWithHistory(), () -> {});
 
     Snapshot.picture(panel, panel.getPreferredSize());
 

@@ -21,6 +21,7 @@ import micropolisj.gui.prompt.FakePrompts;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.InMemorySettings;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.testing.CityPanels;
 
 /** The parts of a running game without its windows. */
 @Getter
@@ -36,8 +37,9 @@ public final class GameFixture implements CityHost, SimulationListener {
   private final MutableClock clock = new MutableClock();
   private final UnsavedChanges changes = new UnsavedChanges();
   private final UserSettings settings = InMemorySettings.create();
-  private final SimulationLoop simulation = new SimulationLoop(scheduler, () -> current, this);
-  private final MicropolisDrawingArea map = new MicropolisDrawingArea(current);
+  private final SimulationLoop simulation =
+      new SimulationLoop(scheduler, () -> city().getSimulation(), () -> city().getSettings(), this);
+  private final MicropolisDrawingArea map = CityPanels.drawingArea(current);
   private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
   private final RecentCities recent = new RecentCities(settings, () -> {});
   private final List<Runnable> autosaveWrites = new ArrayList<>();
@@ -69,9 +71,16 @@ public final class GameFixture implements CityHost, SimulationListener {
           simulation,
           changes);
   private final GameActions actions =
-      new GameActions(() -> current, changes, simulation, settings, messages::add, destruction);
+      new GameActions(
+          () -> city().getSettings(),
+          () -> city().getDisasters(),
+          changes,
+          simulation,
+          settings,
+          messages::add,
+          destruction);
   private final SettingsActions preferences =
-      new SettingsActions(() -> current, settings, map, zoom, () -> {});
+      new SettingsActions(() -> city().getSettings(), settings, map, zoom, () -> {});
 
   @Override
   public Micropolis city() {

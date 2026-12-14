@@ -28,7 +28,7 @@ class CityDynamicsTest {
     Micropolis city = TestTown.town(2);
     List<String> notifications = new ArrayList<>();
     city.getCityEvents()
-        .addListener(
+        .subscribe(
             new CityListener() {
               @Override
               public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {

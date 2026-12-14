@@ -21,7 +21,6 @@ import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
@@ -38,22 +37,22 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   private static final int DEFAULT_TILE_SIZE = 16;
   private final MapTileLayer tiles;
   @Getter private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
-  private Micropolis m;
+  private MapSource m;
   private @Nullable ToolCursor toolCursor;
   private @Nullable ToolPreview toolPreview;
   private TileImages tileImages;
   @Getter private int tileWidth;
   private int tileHeight;
 
-  public MicropolisDrawingArea(Micropolis engine) {
-    this(engine, new SwingScheduler(Runnable::run));
+  public MicropolisDrawingArea(MapSource city) {
+    this(city, new SwingScheduler(Runnable::run));
   }
 
-  MicropolisDrawingArea(Micropolis engine, Scheduler scheduler) {
-    m = engine;
+  MicropolisDrawingArea(MapSource city, Scheduler scheduler) {
+    m = city;
     tiles = new MapTileLayer(scheduler, zone -> repaint(getTileBounds(zone.x, zone.y)));
     selectTileSize(DEFAULT_TILE_SIZE);
-    m.getMapEvents().addListener(this);
+    m.events().subscribe(this);
 
     addAncestorListener(
         new AncestorListener() {
@@ -76,7 +75,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   /** Lets go of the city of a view that is not used any more. */
   public void dispose() {
-    m.getMapEvents().removeListener(this);
+    m.events().unsubscribe(this);
   }
 
   public void selectTileSize(int newTileSize) {
@@ -105,26 +104,25 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   /** How many tiles the map has across and down. */
   public Dimension getMapSize() {
-    return new Dimension(m.getCityMap().getWidth(), m.getCityMap().getHeight());
+    return new Dimension(m.tiles().getWidth(), m.tiles().getHeight());
   }
 
   @Override
   public Dimension getPreferredSize() {
     assert m != null;
 
-    return new Dimension(
-        tileWidth * m.getCityMap().getWidth(), tileHeight * m.getCityMap().getHeight());
+    return new Dimension(tileWidth * m.tiles().getWidth(), tileHeight * m.tiles().getHeight());
   }
 
-  public void setEngine(Micropolis newEngine) {
-    checkNotNull(newEngine);
+  public void setCity(MapSource newCity) {
+    checkNotNull(newCity);
 
     if (m != null) { // old engine
-      m.getMapEvents().removeListener(this);
+      m.events().unsubscribe(this);
     }
-    m = newEngine;
+    m = newCity;
     // new engine
-    m.getMapEvents().addListener(this);
+    m.events().subscribe(this);
 
     // size may have changed
     invalidate();
@@ -133,9 +131,9 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   @Override
   protected void paintComponent(Graphics g) {
-    tiles.paint(g, m.getCityMap(), tileImages, toolPreview);
+    tiles.paint(g, m.tiles(), tileImages, toolPreview);
 
-    for (SpriteView sprite : m.getSprites()) {
+    for (SpriteView sprite : m.sprites().get()) {
       if (sprite.isVisible()) {
         MapSprites.draw(g, sprite, tileImages);
       }

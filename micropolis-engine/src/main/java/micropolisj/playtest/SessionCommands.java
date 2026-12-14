@@ -76,7 +76,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public SaveOutcome save(String file) throws CommandException {
     try {
-      CityStorage.save(played.city(), files.toWrite(file));
+      CityStorage.save(played.wholeCity(), files.toWrite(file));
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }

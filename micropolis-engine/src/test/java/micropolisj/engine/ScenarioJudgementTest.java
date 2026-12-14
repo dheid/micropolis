@@ -24,7 +24,7 @@ class ScenarioJudgementTest {
 
   private Micropolis watched() {
     Micropolis city = TestTown.flatCity(7);
-    city.getCityEvents().addListener(messages);
+    city.getCityEvents().subscribe(messages);
     return city;
   }
 

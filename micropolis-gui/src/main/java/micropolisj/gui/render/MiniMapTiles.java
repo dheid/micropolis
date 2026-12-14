@@ -25,7 +25,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.IntPredicate;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.engine.map.TileConstants;
 
@@ -58,20 +57,20 @@ final class MiniMapTiles {
                       img,
                       x,
                       y,
-                      city.getOverlays().trafficDensity().valueAt(x, y),
+                      city.overlays().trafficDensity().valueAt(x, y),
                       withoutBuildings(tile)),
               MapState.POWER_OVERLAY,
               MiniMapTiles::powerTile,
               MapState.LANDVALUE_OVERLAY,
               (img, city, x, y, tile) ->
-                  shaded(img, x, y, city.getOverlays().landValue().valueAt(x, y), tile)));
+                  shaded(img, x, y, city.overlays().landValue().valueAt(x, y), tile)));
 
   private final TileImages tileImages;
 
   /** An image of the whole city in which the tiles within the clip are drawn. */
-  BufferedImage draw(Micropolis city, MapState state, Rectangle clip) {
-    int width = city.getCityMap().getWidth();
-    int height = city.getCityMap().getHeight();
+  BufferedImage draw(MapSource city, MapState state, Rectangle clip) {
+    int width = city.tiles().getWidth();
+    int height = city.tiles().getHeight();
     BufferedImage img =
         new BufferedImage(width * TILE_SIZE, height * TILE_SIZE, BufferedImage.TYPE_INT_ARGB);
 
@@ -92,8 +91,8 @@ final class MiniMapTiles {
   }
 
   /** The tile to paint at this place in the map state, or that it is already drawn. */
-  private static int shownTile(BufferedImage img, Micropolis city, MapState state, int x, int y) {
-    int tile = city.getCityMap().getTile(x, y);
+  private static int shownTile(BufferedImage img, MapSource city, MapState state, int x, int y) {
+    int tile = city.tiles().getTile(x, y);
     TileRule rule = RULES.get(state);
     return rule == null ? tile : rule.shownTile(img, city, x, y, tile);
   }
@@ -106,12 +105,12 @@ final class MiniMapTiles {
     return isConstructed(tile) && !isRoadAny(tile) && !isRailAny(tile) ? DIRT : tile;
   }
 
-  private static int powerTile(BufferedImage img, Micropolis city, int x, int y, int rawTile) {
+  private static int powerTile(BufferedImage img, MapSource city, int x, int y, int rawTile) {
     if ((rawTile & LOMASK) <= LAST_UNDEVELOPED_TILE) {
       return rawTile & LOMASK;
     }
     if (isZoneCenter(rawTile)) {
-      fill(img, x, y, city.getCityMap().isTilePowered(x, y) ? POWERED : UNPOWERED);
+      fill(img, x, y, city.tiles().isTilePowered(x, y) ? POWERED : UNPOWERED);
     } else if (isConductive(rawTile)) {
       fill(img, x, y, CONDUCTIVE);
     } else {

@@ -16,6 +16,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Button arrangement of the {@link NewCityPanel}. */
@@ -26,8 +27,8 @@ class NewCityFooterTest {
     return new NewCityPanel(
         showCancelOption,
         GameLevel.MIN_LEVEL,
-        () -> new Micropolis(new Random(1)),
-        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, onLeave));
+        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        new NewCityActions(() -> {}, () -> {}, () -> {}, onLeave));
   }
 
   private static void layOut(Container root) {
@@ -105,8 +106,8 @@ class NewCityFooterTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(city -> {}, () -> {}, () -> {}, asked::incrementAndGet, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, asked::incrementAndGet, () -> {}));
 
     NewCityPanelTest.button(panel, "welcome.scenarios").doClick();
 
@@ -120,8 +121,8 @@ class NewCityFooterTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(city -> {}, () -> {}, asked::incrementAndGet, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, asked::incrementAndGet, () -> {}, () -> {}));
 
     NewCityPanelTest.button(panel, "welcome.samples").doClick();
 

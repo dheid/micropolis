@@ -35,7 +35,7 @@ class MicropolisSpendingTest {
   @Test
   void spendingNotifiesListenersOfTheFunds() {
     CountingCityListener listener = new CountingCityListener();
-    micropolis.getCityEvents().addListener(listener);
+    micropolis.getCityEvents().subscribe(listener);
 
     micropolis.getToolTarget().spend(100);
 

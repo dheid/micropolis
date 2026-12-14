@@ -8,12 +8,12 @@
 
 package micropolisj.gui.dialog;
 
-import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.economy.BudgetControl;
 
 /** The tax rate and funding levels the player can change in the budget form. */
 record BudgetRates(int tax, double road, double fire, double police) {
 
-  static BudgetRates from(CityBudget budget) {
+  static BudgetRates from(BudgetControl budget) {
     return new BudgetRates(
         budget.getCityTax(),
         budget.getRoadPercent(),
@@ -21,10 +21,10 @@ record BudgetRates(int tax, double road, double fire, double police) {
         budget.getPolicePercent());
   }
 
-  void restore(CityBudget budget) {
-    budget.setCityTax(tax);
-    budget.setRoadPercent(road);
-    budget.setFirePercent(fire);
-    budget.setPolicePercent(police);
+  void restore(BudgetControl budget) {
+    budget.chooseCityTax(tax);
+    budget.fundRoads(road);
+    budget.fundFireStations(fire);
+    budget.fundPoliceStations(police);
   }
 }

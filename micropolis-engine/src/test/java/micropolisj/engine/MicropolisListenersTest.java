@@ -13,7 +13,7 @@ class MicropolisListenersTest {
   void mapListenerIsToldAboutTileChanges() {
     Micropolis city = TestTown.flatCity(1);
     CountingMapListener listener = new CountingMapListener();
-    city.getMapEvents().addListener(listener);
+    city.getMapEvents().subscribe(listener);
 
     city.getCityMap().setTile(10, 10, TileConstants.RIVER);
 
@@ -24,8 +24,8 @@ class MicropolisListenersTest {
   void removedMapListenerIsNoLongerNotified() {
     Micropolis city = TestTown.flatCity(2);
     CountingMapListener listener = new CountingMapListener();
-    city.getMapEvents().addListener(listener);
-    city.getMapEvents().removeListener(listener);
+    city.getMapEvents().subscribe(listener);
+    city.getMapEvents().unsubscribe(listener);
 
     city.getCityMap().setTile(10, 10, TileConstants.RIVER);
 
@@ -36,7 +36,7 @@ class MicropolisListenersTest {
   void cityListenerIsToldAboutFundsChanges() {
     Micropolis city = TestTown.flatCity(3);
     CountingCityListener listener = new CountingCityListener();
-    city.getCityEvents().addListener(listener);
+    city.getCityEvents().subscribe(listener);
 
     city.getToolTarget().spend(5);
 
@@ -47,8 +47,8 @@ class MicropolisListenersTest {
   void removedCityListenerIsNoLongerNotified() {
     Micropolis city = TestTown.flatCity(4);
     CountingCityListener listener = new CountingCityListener();
-    city.getCityEvents().addListener(listener);
-    city.getCityEvents().removeListener(listener);
+    city.getCityEvents().subscribe(listener);
+    city.getCityEvents().unsubscribe(listener);
 
     city.getToolTarget().spend(5);
 

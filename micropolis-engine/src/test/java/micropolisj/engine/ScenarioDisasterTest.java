@@ -21,7 +21,7 @@ class ScenarioDisasterTest {
 
   private Micropolis shakenCity() {
     Micropolis city = TestTown.flatCity(7);
-    city.getCityEvents().addListener(messages);
+    city.getCityEvents().subscribe(messages);
     city.getEvaluation().getScenario().setProgress(SHAKEN.start());
     return city;
   }

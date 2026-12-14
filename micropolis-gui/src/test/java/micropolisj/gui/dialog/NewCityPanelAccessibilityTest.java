@@ -18,6 +18,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Keyboard and screen reader structure of the difficulty choice and the map preview. */
@@ -29,8 +30,8 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(
             find(panel, JRadioButton.class).stream()
@@ -47,8 +48,8 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(
             find(panel, JRadioButton.class)
@@ -65,8 +66,8 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(find(panel, OverlayMapView.class).get(0).getAccessibleContext().getAccessibleName())
         .isEqualTo(GuiStrings.STRINGS.getString("welcome.map_preview"));

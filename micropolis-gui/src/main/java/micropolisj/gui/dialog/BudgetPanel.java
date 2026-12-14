@@ -14,6 +14,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.KeyEvent;
 import java.util.ResourceBundle;
+import java.util.function.Supplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -28,7 +29,8 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeListener;
 import lombok.Getter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CitySettings;
+import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
@@ -41,7 +43,8 @@ import micropolisj.gui.text.GuiStrings;
  */
 public final class BudgetPanel extends JPanel {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
-  private final Micropolis engine;
+  private final BudgetControl budget;
+  private final Supplier<BudgetNumbers> forecast;
   private final JSpinner taxRateEntry;
   private final BudgetRates originalRates;
   private final JLabel roadFundRequest = new JLabel();
@@ -61,12 +64,17 @@ public final class BudgetPanel extends JPanel {
 
   private final Runnable onClose;
 
-  public BudgetPanel(Micropolis engine, Runnable onClose) {
+  public BudgetPanel(
+      BudgetControl budget,
+      Supplier<BudgetNumbers> forecast,
+      CitySettings settings,
+      Runnable onClose) {
     super(new BorderLayout());
     this.onClose = onClose;
-    this.engine = engine;
-    originalRates = BudgetRates.from(engine.getBudget());
-    options = new BudgetOptions(engine);
+    this.budget = budget;
+    this.forecast = forecast;
+    originalRates = BudgetRates.from(budget);
+    options = new BudgetOptions(settings);
 
     // give text fields of the fund-level spinners a minimum size
     taxRateEntry = new JSpinner(new SpinnerNumberModel(7, 0, 20, 1));
@@ -93,7 +101,7 @@ public final class BudgetPanel extends JPanel {
     JSeparator sep1 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep1);
 
-    mainBox.add(BalanceTable.create(engine));
+    mainBox.add(BalanceTable.create(budget));
 
     JSeparator sep2 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep2);
@@ -126,7 +134,7 @@ public final class BudgetPanel extends JPanel {
 
   /** Takes back all changes and closes, the safe way out of the dialog. */
   void cancel() {
-    originalRates.restore(engine.getBudget());
+    originalRates.restore(budget);
     onClose.run();
   }
 
@@ -157,16 +165,16 @@ public final class BudgetPanel extends JPanel {
     int newPolicePct = ((Number) policeFundEntry.getValue()).intValue();
     int newFirePct = ((Number) fireFundEntry.getValue()).intValue();
 
-    engine.getBudget().setCityTax(newTaxRate);
-    engine.getBudget().setRoadPercent(newRoadPct / 100.0);
-    engine.getBudget().setPolicePercent(newPolicePct / 100.0);
-    engine.getBudget().setFirePercent(newFirePct / 100.0);
+    budget.chooseCityTax(newTaxRate);
+    budget.fundRoads(newRoadPct / 100.0);
+    budget.fundPoliceStations(newPolicePct / 100.0);
+    budget.fundFireStations(newFirePct / 100.0);
 
     loadBudgetNumbers(false);
   }
 
   private void loadBudgetNumbers(boolean updateEntries) {
-    BudgetNumbers b = engine.generateBudget();
+    BudgetNumbers b = forecast.get();
     if (updateEntries) {
       taxRateEntry.setValue(b.getTaxRate());
       roadFundEntry.setValue((int) Math.round(b.getRoadPercent() * 100.0));
@@ -258,10 +266,10 @@ public final class BudgetPanel extends JPanel {
   }
 
   private void onResetClicked() {
-    originalRates.restore(engine.getBudget());
+    originalRates.restore(budget);
     loadBudgetNumbers(true);
     // showing the values rounded the funding to the whole percent of the sliders
-    originalRates.restore(engine.getBudget());
+    originalRates.restore(budget);
     loadBudgetNumbers(false);
   }
 }

@@ -26,7 +26,7 @@ import micropolisj.engine.view.CityAverages;
  * city, because a scenario judges the city by the same numbers at its deadline.
  */
 @RequiredArgsConstructor
-public final class CityEval {
+public final class CityEval implements EvaluationView {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
 
@@ -77,11 +77,13 @@ public final class CityEval {
   @Getter @Setter private int cityClass; // 0..5
 
   /** City's top 4 (or fewer) problems as reported by citizens. */
+  @Override
   public CityProblem[] getProblemOrder() {
     return survey.getProblemOrder();
   }
 
   /** Number of votes given for the various problems identified by getProblemOrder(). */
+  @Override
   public Map<CityProblem, Integer> getProblemVotes() {
     return survey.getProblemVotes();
   }

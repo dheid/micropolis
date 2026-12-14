@@ -16,13 +16,14 @@ import javax.swing.KeyStroke;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class ScenarioPanelTest {
   private final List<Scenario> started = new ArrayList<>();
   private final List<String> cancelled = new ArrayList<>();
   private final ScenarioPanel panel =
-      new ScenarioPanel(
+      CityPanels.scenarioPanel(
           () -> new Micropolis(new Random(1)), started::add, () -> cancelled.add("cancel"));
 
   private JList<?> list() {

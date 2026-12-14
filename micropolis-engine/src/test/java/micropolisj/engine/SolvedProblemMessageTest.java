@@ -14,7 +14,7 @@ class SolvedProblemMessageTest {
   void praisesTheEndOfCrimeExactlyOnce() {
     Micropolis city = TestTown.town(7);
     MessageRecorder recorder = new MessageRecorder();
-    city.getCityEvents().addListener(recorder);
+    city.getCityEvents().subscribe(recorder);
     TestTown.tick(city, 8 * YEAR);
     // a second road, so that the police stations below the power line have both
     for (int x = 20; x < 60; x++) {

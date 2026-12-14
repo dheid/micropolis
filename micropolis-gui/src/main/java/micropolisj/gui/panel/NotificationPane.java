@@ -21,12 +21,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JViewport;
 import javax.swing.SwingConstants;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.text.GuiStrings;
 import micropolisj.gui.text.LocalizedBundle;
@@ -44,7 +44,7 @@ public final class NotificationPane extends JPanel {
   private final JPanel mainPane;
   private @Nullable JComponent infoPane;
 
-  public NotificationPane(Micropolis engine) {
+  public NotificationPane(MapSource city) {
     super(new BorderLayout());
     setVisible(false);
 
@@ -73,13 +73,13 @@ public final class NotificationPane extends JPanel {
     mapViewport.setMinimumSize(viewportSize);
     mapBox.add(mapViewport, BorderLayout.CENTER);
 
-    mapView = new MicropolisDrawingArea(engine);
+    mapView = new MicropolisDrawingArea(city);
     mapViewport.setView(mapView);
   }
 
   /** Dismisses the notification and lets go of the city it was about. */
-  public void showCity(Micropolis city) {
-    mapView.setEngine(city);
+  public void showCity(MapSource city) {
+    mapView.setCity(city);
     setVisible(false);
   }
 
@@ -88,11 +88,10 @@ public final class NotificationPane extends JPanel {
     mapView.dispose();
   }
 
-  private void setPicture(Micropolis engine, int xpos, int ypos) {
+  private void setPicture(int xpos, int ypos) {
     Dimension sz = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
 
     mapBox.setVisible(true);
-    mapView.setEngine(engine);
     Rectangle r = mapView.getTileBounds(xpos, ypos);
 
     mapViewport.setViewPosition(
@@ -100,12 +99,12 @@ public final class NotificationPane extends JPanel {
   }
 
   /** Opens the notice of a message that has one, without a map if it has no place. */
-  public void cityMessage(Micropolis engine, MicropolisMessage msg, @Nullable CityLocation loc) {
+  public void cityMessage(MicropolisMessage msg, @Nullable CityLocation loc) {
     if (!msg.isUseNotificationPane()) {
       return;
     }
     if (loc != null) {
-      showMessage(engine, msg, loc.getX(), loc.getY());
+      showMessage(msg, loc.getX(), loc.getY());
       return;
     }
     // as high as with a map, so that the text has room and the sidebar does not jump
@@ -116,8 +115,8 @@ public final class NotificationPane extends JPanel {
     detail.setPreferredSize(new Dimension(1, height));
   }
 
-  public void showMessage(Micropolis engine, MicropolisMessage msg, int xpos, int ypos) {
-    setPicture(engine, xpos, ypos);
+  public void showMessage(MicropolisMessage msg, int xpos, int ypos) {
+    setPicture(xpos, ypos);
     showDetail(msg);
   }
 
@@ -169,11 +168,11 @@ public final class NotificationPane extends JPanel {
     mainPane.add(detail, BorderLayout.CENTER);
   }
 
-  public void showZoneStatus(Micropolis engine, int xpos, int ypos, ZoneStatus zone) {
+  public void showZoneStatus(int xpos, int ypos, ZoneStatus zone) {
     headerLbl.setText(STRINGS.getString("notification.query_hdr"));
     colorHeader("query");
 
-    setPicture(engine, xpos, ypos);
+    setPicture(xpos, ypos);
 
     replaceDetail(ZoneStatusTable.create(zone));
 

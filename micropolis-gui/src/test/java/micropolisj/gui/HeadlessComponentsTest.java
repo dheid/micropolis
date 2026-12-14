@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
+import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityReplacement;
 import org.junit.jupiter.api.Test;
 
 /** Renders the panels of the sidebar and below the map into images; needs no display. */
@@ -14,7 +16,7 @@ class HeadlessComponentsTest {
 
   private static DemandIndicator indicator() {
     DemandIndicator indicator = new DemandIndicator();
-    indicator.setEngine(city());
+    CityReplacement.show(indicator, city());
     indicator.demandChanged();
     return indicator;
   }
@@ -35,18 +37,18 @@ class HeadlessComponentsTest {
 
   @Test
   void evaluationPaneShowsEvaluation() {
-    EvaluationPane pane = new EvaluationPane(city());
+    EvaluationPane pane = CityPanels.evaluationPane(city());
     pane.evaluationChanged();
-    pane.setEngine(city());
+    CityReplacement.show(pane, city());
 
     assertThat(paintsContent(pane)).isTrue();
   }
 
   @Test
   void graphsPanePaintsEveryGraph() {
-    GraphsPane pane = new GraphsPane(city());
+    GraphsPane pane = CityPanels.graphsPane(city());
     pane.censusChanged();
-    pane.setEngine(city());
+    CityReplacement.show(pane, city());
 
     assertThat(paintsContent(pane)).isTrue();
   }

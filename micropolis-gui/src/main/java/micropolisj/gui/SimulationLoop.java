@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.CitySettings;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.Speed;
 import micropolisj.engine.simulation.Simulation;
 import micropolisj.gui.platform.ScheduledTask;
@@ -18,7 +17,8 @@ import org.jspecify.annotations.Nullable;
 final class SimulationLoop {
 
   private final Scheduler scheduler;
-  private final Supplier<Micropolis> city;
+  private final Supplier<Simulation> simulations;
+  private final Supplier<CitySettings> choices;
   private final SimulationListener listener;
   private @Nullable ScheduledTask task;
   private boolean quaking;
@@ -31,9 +31,8 @@ final class SimulationLoop {
 
   /** Starts ticking; does nothing if the loop already runs or the game is paused. */
   void start() {
-    Micropolis engine = city.get();
-    Simulation simulated = engine.getSimulation();
-    CitySettings chosen = engine.getSettings();
+    Simulation simulated = simulations.get();
+    CitySettings chosen = choices.get();
     Speed speed = chosen.getOptions().simSpeed();
     if (isRunning() || speed == Speed.PAUSED) {
       return;

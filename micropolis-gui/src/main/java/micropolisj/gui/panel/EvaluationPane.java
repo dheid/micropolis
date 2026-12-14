@@ -8,8 +8,6 @@
 
 package micropolisj.gui.panel;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
@@ -17,7 +15,7 @@ import java.awt.GridBagLayout;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.stream.Stream;
+import java.util.function.IntSupplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -27,11 +25,12 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
 import micropolisj.engine.CityListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.evaluation.CityProblem;
+import micropolisj.engine.evaluation.EvaluationView;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.CityEventSource;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
@@ -46,13 +45,13 @@ public final class EvaluationPane extends JPanel implements CityListener {
   private static final int SHOWN_PROBLEMS = 4;
   private static final String HEADING = "h3";
 
-  private Micropolis engine;
+  private EvaluationView evaluation;
+  private IntSupplier gameLevel;
+  private CityEventSource events;
   private final JLabel yesLbl = new JLabel();
   private final JLabel noLbl = new JLabel();
-  private final JLabel[] voterProblemLbl =
-      Stream.generate(JLabel::new).limit(SHOWN_PROBLEMS).toArray(JLabel[]::new);
-  private final JLabel[] voterCountLbl =
-      Stream.generate(JLabel::new).limit(SHOWN_PROBLEMS).toArray(JLabel[]::new);
+  private final JLabel[] voterProblemLbl = {new JLabel(), new JLabel(), new JLabel(), new JLabel()};
+  private final JLabel[] voterCountLbl = {new JLabel(), new JLabel(), new JLabel(), new JLabel()};
   private final JLabel popLbl = new JLabel();
   private final JLabel deltaLbl = new JLabel();
   private final JLabel assessLbl = new JLabel();
@@ -61,7 +60,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
   private final JLabel scoreLbl = new JLabel();
   private final JLabel scoreDeltaLbl = new JLabel();
 
-  public EvaluationPane(Micropolis engine) {
+  public EvaluationPane(EvaluationView evaluation, IntSupplier gameLevel, CityEventSource events) {
     super(new BorderLayout());
 
     JButton dismissBtn = new JButton(GUI_STRINGS.getString("dismiss-evaluation"));
@@ -75,8 +74,11 @@ public final class EvaluationPane extends JPanel implements CityListener {
     b1.add(new JSeparator(SwingConstants.VERTICAL));
     b1.add(makeStatisticsPane());
 
-    checkNotNull(engine);
-    setEngine(engine);
+    this.evaluation = evaluation;
+    this.gameLevel = gameLevel;
+    this.events = events;
+    events.subscribe(this);
+    loadEvaluation();
   }
 
   private static String getCityClassName(int cityClass) {
@@ -87,15 +89,14 @@ public final class EvaluationPane extends JPanel implements CityListener {
     return CITY_STRINGS.getString("level." + gameLevel);
   }
 
-  public void setEngine(Micropolis newEngine) {
-    if (engine != null) { // old engine
-      engine.getCityEvents().removeListener(this);
-    }
-    engine = newEngine;
-    if (engine != null) { // new engine
-      engine.getCityEvents().addListener(this);
-      loadEvaluation();
-    }
+  public void setCity(
+      EvaluationView newEvaluation, IntSupplier newGameLevel, CityEventSource newEvents) {
+    events.unsubscribe(this);
+    evaluation = newEvaluation;
+    gameLevel = newGameLevel;
+    events = newEvents;
+    events.subscribe(this);
+    loadEvaluation();
   }
 
   private void onDismissClicked() {
@@ -239,15 +240,13 @@ public final class EvaluationPane extends JPanel implements CityListener {
   private void loadEvaluation() {
     NumberFormat pctFmt =
         NumberFormat.getPercentInstance(Locale.getDefault(Locale.Category.FORMAT));
-    yesLbl.setText(pctFmt.format(0.01 * engine.getEvaluation().getCityYes()));
-    noLbl.setText(pctFmt.format(0.01 * engine.getEvaluation().getCityNo()));
+    yesLbl.setText(pctFmt.format(0.01 * evaluation.getCityYes()));
+    noLbl.setText(pctFmt.format(0.01 * evaluation.getCityNo()));
 
     for (int i = 0; i < voterProblemLbl.length; i++) {
       CityProblem p =
-          i < engine.getEvaluation().getProblemOrder().length
-              ? engine.getEvaluation().getProblemOrder()[i]
-              : null;
-      int numVotes = p != null ? engine.getEvaluation().getProblemVotes().getOrDefault(p, 0) : 0;
+          i < evaluation.getProblemOrder().length ? evaluation.getProblemOrder()[i] : null;
+      int numVotes = p != null ? evaluation.getProblemVotes().getOrDefault(p, 0) : 0;
 
       if (p == null || numVotes == 0) {
         voterProblemLbl[i].setVisible(false);
@@ -261,12 +260,12 @@ public final class EvaluationPane extends JPanel implements CityListener {
     }
 
     NumberFormat nf = NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT));
-    popLbl.setText(nf.format(engine.getEvaluation().getCityPop()));
-    deltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityPop()));
-    assessLbl.setText(GameFormats.funds(engine.getEvaluation().getCityAssValue()));
-    cityClassLbl.setText(getCityClassName(engine.getEvaluation().getCityClass()));
-    gameLevelLbl.setText(getGameLevelName(engine.getSettings().getOptions().gameLevel()));
-    scoreLbl.setText(nf.format(engine.getEvaluation().getCityScore()));
-    scoreDeltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityScore()));
+    popLbl.setText(nf.format(evaluation.getCityPop()));
+    deltaLbl.setText(nf.format(evaluation.getDeltaCityPop()));
+    assessLbl.setText(GameFormats.funds(evaluation.getCityAssValue()));
+    cityClassLbl.setText(getCityClassName(evaluation.getCityClass()));
+    gameLevelLbl.setText(getGameLevelName(gameLevel.getAsInt()));
+    scoreLbl.setText(nf.format(evaluation.getCityScore()));
+    scoreDeltaLbl.setText(nf.format(evaluation.getDeltaCityScore()));
   }
 }

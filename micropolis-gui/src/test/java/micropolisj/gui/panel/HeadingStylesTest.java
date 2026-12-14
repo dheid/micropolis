@@ -9,6 +9,7 @@ import javax.swing.JLabel;
 import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -21,7 +22,7 @@ class HeadingStylesTest {
     String text = GuiStrings.STRINGS.getString(key);
 
     Font font =
-        parts(new EvaluationPane(new Micropolis(new Random(3))), JLabel.class)
+        parts(CityPanels.evaluationPane(new Micropolis(new Random(3))), JLabel.class)
             .filter(label -> text.equals(label.getText()))
             .findFirst()
             .orElseThrow()

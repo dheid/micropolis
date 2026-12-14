@@ -9,11 +9,10 @@
 package micropolisj.gui.render;
 
 import java.awt.image.BufferedImage;
-import micropolisj.engine.Micropolis;
 
 /** How a map state of the small map shows a tile. */
 @FunctionalInterface
 interface TileRule {
   /** The tile to paint at this place, or a negative number if the rule has drawn it itself. */
-  int shownTile(BufferedImage img, Micropolis city, int x, int y, int tile);
+  int shownTile(BufferedImage img, MapSource city, int x, int y, int tile);
 }

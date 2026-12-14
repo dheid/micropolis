@@ -31,7 +31,6 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.PixelArt;
@@ -46,14 +45,14 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   private static final int TILE_HEIGHT = MiniMapTiles.TILE_SIZE;
   private final MiniMapTiles tiles;
   private final List<ConnectedView> views = new ArrayList<>();
-  private Micropolis engine;
+  private MapSource city;
   @Getter private MapState mapState = MapState.ALL;
 
   // tracked instead of asked, so that a test can show the ring without a window of its own
   private boolean focused;
 
-  public OverlayMapView(Micropolis engine) {
-    checkNotNull(engine);
+  public OverlayMapView(MapSource city) {
+    checkNotNull(city);
     // JComponent has no accessible context of its own; one lets screen readers name the map.
     accessibleContext = new AccessibleJComponent() {};
 
@@ -104,36 +103,36 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
           }
         });
 
-    setEngine(engine);
+    setCity(city);
 
     tiles = newTiles();
   }
 
-  private OverlayMapView(Micropolis engine, MiniMapTiles tiles) {
-    checkNotNull(engine);
+  private OverlayMapView(MapSource city, MiniMapTiles tiles) {
+    checkNotNull(city);
     accessibleContext = new AccessibleJComponent() {};
-    this.engine = engine;
+    this.city = city;
     this.tiles = tiles;
   }
 
   /** A map for one picture: it does not follow the city. */
-  public static OverlayMapView still(Micropolis engine) {
-    return new OverlayMapView(engine, newTiles());
+  public static OverlayMapView still(MapSource city) {
+    return new OverlayMapView(city, newTiles());
   }
 
   private static MiniMapTiles newTiles() {
     return new MiniMapTiles(TileImages.getInstance(TILE_WIDTH, InterpolationMode.NEAREST_NEIGHBOR));
   }
 
-  public void setEngine(Micropolis newEngine) {
-    checkNotNull(newEngine);
+  public void setCity(MapSource newCity) {
+    checkNotNull(newCity);
 
-    if (engine != null) { // old engine
-      engine.getMapEvents().removeListener(this);
+    if (city != null) { // old city
+      city.events().unsubscribe(this);
     }
-    engine = newEngine;
-    // new engine
-    engine.getMapEvents().addListener(this);
+    city = newCity;
+    // new city
+    city.events().subscribe(this);
 
     invalidate(); // map size may have changed
     repaint();
@@ -152,9 +151,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   @Override
   public Dimension getPreferredSize() {
     Dimension map =
-        Spacing.size(
-            TILE_WIDTH * engine.getCityMap().getWidth(),
-            TILE_HEIGHT * engine.getCityMap().getHeight());
+        Spacing.size(TILE_WIDTH * city.tiles().getWidth(), TILE_HEIGHT * city.tiles().getHeight());
     Insets insets = getInsets();
     return new Dimension(
         insets.left + insets.right + map.width, insets.top + insets.bottom + map.height);
@@ -194,8 +191,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   private void paintMap(Graphics g) {
-    g.drawImage(tiles.draw(engine, mapState, g.getClipBounds()), 0, 0, null);
-    OverlayShading.paint(g, engine, mapState, TILE_WIDTH);
+    g.drawImage(tiles.draw(city, mapState, g.getClipBounds()), 0, 0, null);
+    OverlayShading.paint(g, city, mapState, TILE_WIDTH);
     for (ConnectedView view : views) {
       outline(g, view.shownPart(TILE_WIDTH));
     }
@@ -273,8 +270,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   private void dragViewToCityCenter() {
     dragViewTo(
         new Point(
-            TILE_WIDTH * engine.getOverlays().center().getCenterX() + 1,
-            TILE_HEIGHT * engine.getOverlays().center().getCenterY() + 1));
+            TILE_WIDTH * city.overlays().center().getCenterX() + 1,
+            TILE_HEIGHT * city.overlays().center().getCenterY() + 1));
   }
 
   public void connectView(MicropolisDrawingArea view, JScrollPane scrollPane) {

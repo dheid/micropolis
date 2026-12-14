@@ -63,7 +63,7 @@ class ShipSpriteTest {
   void explosionLessThanATileLeftOfTheMapIsReportedOffTheMap() {
     CityParts parts = channelCity(5);
     MessageRecorder recorder = new MessageRecorder();
-    parts.getCityEvents().addListener(recorder);
+    parts.getCityEvents().subscribe(recorder);
 
     new ShipSprite(parts, -1, 20, EAST).explodeSprite();
 

@@ -11,11 +11,12 @@ import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.scenario.ShippedScenario;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class ScenarioPanelDetailsTest {
   private final ScenarioPanel panel =
-      new ScenarioPanel(() -> new Micropolis(new Random(1)), scenario -> {}, () -> {});
+      CityPanels.scenarioPanel(() -> new Micropolis(new Random(1)), scenario -> {}, () -> {});
 
   private JList<?> list() {
     return find(panel, JList.class).get(0);

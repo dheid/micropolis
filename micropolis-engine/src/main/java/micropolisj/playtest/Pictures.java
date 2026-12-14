@@ -31,7 +31,7 @@ final class Pictures implements CityCamera {
   /** Takes the picture a command asks for. */
   @Override
   public PictureOutcome take(ScreenshotCommand command) throws CommandException {
-    Micropolis city = played.city();
+    Micropolis city = played.wholeCity();
     if (!report.isKept()) {
       throw new CommandException("pictures need the option --report");
     }
@@ -57,7 +57,7 @@ final class Pictures implements CityCamera {
       return null;
     }
     try {
-      Micropolis city = played.city();
+      Micropolis city = played.wholeCity();
       ScreenshotCommand whole =
           new ScreenshotCommand(null, null, null, null, null, null, null, null, null);
       Path file =

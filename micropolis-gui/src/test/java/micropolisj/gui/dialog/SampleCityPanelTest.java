@@ -18,13 +18,14 @@ import micropolisj.engine.Micropolis;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class SampleCityPanelTest {
   private final List<SampleCity> opened = new ArrayList<>();
   private final List<String> cancelled = new ArrayList<>();
   private final SampleCityPanel panel =
-      new SampleCityPanel(
+      CityPanels.sampleCityPanel(
           () -> new Micropolis(new Random(1)), opened::add, () -> cancelled.add("cancel"));
 
   private JList<?> list() {

@@ -18,6 +18,7 @@ import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.panel.ToolPalette;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.text.GameFormats;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class MainWindowPartsTest {
@@ -44,7 +45,7 @@ class MainWindowPartsTest {
   void theStatusShowsTheFunds() {
     city.getBudget().setTotalFunds(1234);
     StatusPanel status = new StatusPanel();
-    status.showFunds(city);
+    status.showFunds(city.getBudget());
 
     assertThat(find(status, AbstractButton.class))
         .extracting(AbstractButton::getText)
@@ -79,8 +80,8 @@ class MainWindowPartsTest {
 
   @Test
   void theMiniMapShowsTheLegendOfTheChosenOverlay() {
-    MicropolisDrawingArea map = new MicropolisDrawingArea(city);
-    MiniMapPanel miniMap = new MiniMapPanel(city, map, new JScrollPane(map));
+    MicropolisDrawingArea map = CityPanels.drawingArea(city);
+    MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
     JMenuBar menus = find(miniMap, JMenuBar.class).getFirst();
     menus.getMenu(1).getItem(0).doClick();
 

@@ -15,6 +15,7 @@ import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class BudgetPanelTest {
@@ -52,9 +53,9 @@ class BudgetPanelTest {
   void balanceShowsTheLastTwoYears() {
     Micropolis city = cityWithHistory();
     int labelsWithoutHistory =
-        find(new BudgetPanel(new Micropolis(new Random(5)), () -> {}), JLabel.class).size();
+        find(CityPanels.budgetPanel(new Micropolis(new Random(5)), () -> {}), JLabel.class).size();
 
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
 
     assertThat(find(panel, JLabel.class)).hasSizeGreaterThan(labelsWithoutHistory);
   }
@@ -62,7 +63,7 @@ class BudgetPanelTest {
   @Test
   void changingTheTaxRateUpdatesTheEngine() {
     Micropolis city = city();
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(12);
     assertThat(city.getBudget().getCityTax()).isEqualTo(12);
   }
@@ -70,7 +71,7 @@ class BudgetPanelTest {
   @Test
   void movingASliderChangesAFundingPercentage() {
     Micropolis city = city();
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     List<JSlider> sliders = find(panel, JSlider.class);
     sliders.forEach(s -> s.setValue(40));
     assertThat(
@@ -84,7 +85,7 @@ class BudgetPanelTest {
   @Test
   void columnHeadersAreFourthLevelHeadings() {
     String text = GuiStrings.STRINGS.getString("budgetdlg.period_ending");
-    BudgetPanel panel = new BudgetPanel(new Micropolis(new Random(5)), () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(new Micropolis(new Random(5)), () -> {});
 
     assertThat(
             Snapshot.parts(panel, JLabel.class)

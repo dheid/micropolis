@@ -3,7 +3,7 @@ package micropolisj.playtest;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.CitySettings;
-import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.economy.BudgetView;
 import micropolisj.engine.simulation.Simulation;
 import micropolisj.playtest.answer.Advance;
 import micropolisj.playtest.answer.StopReason;
@@ -21,7 +21,7 @@ final class CityClock {
   static final String DONE = "DONE";
 
   private final Simulation simulation;
-  private final CityBudget budget;
+  private final BudgetView budget;
   private final CitySettings settings;
   private final InspectedCity city;
   private final EventLog events;

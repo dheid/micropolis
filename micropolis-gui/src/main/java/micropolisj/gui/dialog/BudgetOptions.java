@@ -15,7 +15,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CitySettings;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
@@ -26,7 +26,7 @@ import micropolisj.gui.text.GuiStrings;
 final class BudgetOptions {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
 
-  private final Micropolis engine;
+  private final CitySettings settings;
   private final JCheckBox autoBudgetBtn = new JCheckBox(STRINGS.getString("budgetdlg.auto_budget"));
   private final JCheckBox pauseBtn = new JCheckBox(STRINGS.getString("budgetdlg.pause_game"));
 
@@ -36,21 +36,20 @@ final class BudgetOptions {
 
     new GridColumns(column(0), column(1)).addRow(optionsPane, 0, autoBudgetBtn, pauseBtn);
 
-    autoBudgetBtn.setSelected(engine.getSettings().getOptions().autoBudget());
-    pauseBtn.setSelected(engine.getSettings().getOptions().simSpeed() == Speed.PAUSED);
+    autoBudgetBtn.setSelected(settings.getOptions().autoBudget());
+    pauseBtn.setSelected(settings.getOptions().simSpeed() == Speed.PAUSED);
 
     return optionsPane;
   }
 
   void apply() {
-    if (autoBudgetBtn.isSelected() != engine.getSettings().getOptions().autoBudget()) {
-      engine.getSettings().toggleAutoBudget();
+    if (autoBudgetBtn.isSelected() != settings.getOptions().autoBudget()) {
+      settings.toggleAutoBudget();
     }
-    if (pauseBtn.isSelected() && engine.getSettings().getOptions().simSpeed() != Speed.PAUSED) {
-      engine.getSettings().setSpeed(Speed.PAUSED);
-    } else if (!pauseBtn.isSelected()
-        && engine.getSettings().getOptions().simSpeed() == Speed.PAUSED) {
-      engine.getSettings().setSpeed(Speed.NORMAL);
+    if (pauseBtn.isSelected() && settings.getOptions().simSpeed() != Speed.PAUSED) {
+      settings.setSpeed(Speed.PAUSED);
+    } else if (!pauseBtn.isSelected() && settings.getOptions().simSpeed() == Speed.PAUSED) {
+      settings.setSpeed(Speed.NORMAL);
     }
   }
 

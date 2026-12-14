@@ -8,7 +8,7 @@ final class InspectedCities {
 
   private InspectedCities() {}
 
-  static InspectedCity of(Micropolis city) {
+  static InspectedCity from(Micropolis city) {
     return new InspectedCity(
         city.getSimulation()::time,
         city.getBudget(),

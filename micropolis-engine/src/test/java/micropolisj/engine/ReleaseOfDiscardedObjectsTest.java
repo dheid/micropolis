@@ -76,8 +76,8 @@ class ReleaseOfDiscardedObjectsTest {
             // nothing to do
           }
         };
-    city.getCityEvents().addListener(listener);
-    city.getCityEvents().removeListener(listener);
+    city.getCityEvents().subscribe(listener);
+    city.getCityEvents().unsubscribe(listener);
     return new ReleaseProbe(listener);
   }
 
@@ -104,8 +104,8 @@ class ReleaseOfDiscardedObjectsTest {
             // nothing to do
           }
         };
-    city.getMapEvents().addListener(listener);
-    city.getMapEvents().removeListener(listener);
+    city.getMapEvents().subscribe(listener);
+    city.getMapEvents().unsubscribe(listener);
     return new ReleaseProbe(listener);
   }
 

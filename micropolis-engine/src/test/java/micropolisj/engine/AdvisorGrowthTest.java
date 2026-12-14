@@ -22,7 +22,7 @@ class AdvisorGrowthTest {
 
   @Test
   void celebratesAReachedPopulation() {
-    events.addListener(recorder);
+    events.subscribe(recorder);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
     advise(4);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
@@ -33,7 +33,7 @@ class AdvisorGrowthTest {
 
   @Test
   void doesNotRepeatAMilestoneAfterThePopulationRecovers() {
-    events.addListener(recorder);
+    events.subscribe(recorder);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);
     advise(4);
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 50);

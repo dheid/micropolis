@@ -100,6 +100,8 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
+- `CityPartsArchitectureTest` (gui): panels, dialogs, actions and the playtest's answers and checks take parts of a city,
+  never `Micropolis`
 - `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes

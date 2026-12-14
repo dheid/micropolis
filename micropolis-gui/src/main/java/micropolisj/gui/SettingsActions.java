@@ -3,7 +3,7 @@ package micropolisj.gui;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CitySettings;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -13,7 +13,7 @@ import micropolisj.gui.setting.UserSettings;
 /** The changes the player makes to the preferences of the game. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class SettingsActions {
-  private final Supplier<Micropolis> city;
+  private final Supplier<CitySettings> choices;
   private final UserSettings settings;
   private final MicropolisDrawingArea map;
   private final ZoomController zoom;
@@ -38,14 +38,13 @@ final class SettingsActions {
   GameOptions currentOptions() {
     return settings
         .getOptions()
-        .withDifficultyAndZoom(
-            city.get().getSettings().getOptions().gameLevel(), map.getTileWidth());
+        .withDifficultyAndZoom(choices.get().getOptions().gameLevel(), map.getTileWidth());
   }
 
   void apply(GameOptions options) {
     settings.setOptions(options);
     settings.store();
-    city.get().getSettings().setGameLevel(options.difficulty());
+    choices.get().setGameLevel(options.difficulty());
     zoom.zoomTo(options.zoom());
     map.setInterpolationMode(options.interpolation());
     map.setReducedMotion(options.reducedMotion());

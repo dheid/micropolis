@@ -17,6 +17,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** The buttons and options at the foot of the budget. */
@@ -54,7 +55,7 @@ class BudgetButtonsTest {
 
   @Test
   void offersApplyAsTheDefaultButton() {
-    BudgetPanel panel = new BudgetPanel(city(), () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city(), () -> {});
 
     assertThat(panel.getApplyButton()).isSameAs(button(panel, CONTINUE));
   }
@@ -63,7 +64,7 @@ class BudgetButtonsTest {
   void resetRestoresTheOriginalValues() {
     Micropolis city = city();
     int originalTax = city.getBudget().getCityTax();
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(originalTax + 3);
     find(panel, JSlider.class).forEach(s -> s.setValue(10));
 
@@ -77,7 +78,7 @@ class BudgetButtonsTest {
   @Test
   void continueAppliesTheOptions() {
     Micropolis city = city();
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     List<JCheckBox> boxes = find(panel, JCheckBox.class);
     boolean autoBudget = city.getSettings().getOptions().autoBudget();
     boxes.get(0).setSelected(!autoBudget);
@@ -93,7 +94,7 @@ class BudgetButtonsTest {
   @Test
   void continueCloses() {
     AtomicInteger closed = new AtomicInteger();
-    BudgetPanel panel = new BudgetPanel(city(), closed::incrementAndGet);
+    BudgetPanel panel = CityPanels.budgetPanel(city(), closed::incrementAndGet);
 
     button(panel, CONTINUE).doClick();
 
@@ -104,7 +105,7 @@ class BudgetButtonsTest {
   void continueResumesAPausedGameWhenUnchecked() {
     Micropolis city = city();
     city.getSettings().setSpeed(Speed.PAUSED);
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JCheckBox.class).get(1).setSelected(false);
 
     button(panel, CONTINUE).doClick();

@@ -21,10 +21,11 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import micropolisj.engine.CityListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.statistics.HistoryView;
+import micropolisj.engine.view.CityEventSource;
 import micropolisj.gui.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
@@ -34,13 +35,15 @@ public final class GraphsPane extends JPanel implements CityListener {
   private final JToggleButton onetwentyYearsBtn;
   private final GraphArea graphArea;
   private final Map<GraphData, JToggleButton> dataBtns = new EnumMap<>(GraphData.class);
-  private Micropolis engine;
+  private HistoryView history;
+  private CityEventSource events;
 
-  public GraphsPane(Micropolis engine) {
+  public GraphsPane(HistoryView history, CityEventSource events) {
     super(new BorderLayout());
 
-    this.engine = engine;
-    engine.getCityEvents().addListener(this);
+    this.history = history;
+    this.events = events;
+    events.subscribe(this);
 
     JButton dismissBtn = new JButton(STRINGS.getString("dismiss_graph"));
     dismissBtn.addActionListener(evt -> onDismissClicked());
@@ -92,21 +95,18 @@ public final class GraphsPane extends JPanel implements CityListener {
     c.gridy = 4;
     toolsPane.add(makeDataBtn(GraphData.POLLUTION), c);
 
-    graphArea = new GraphArea(() -> this.engine, onetwentyYearsBtn::isSelected, dataBtns);
+    graphArea = new GraphArea(() -> this.history, onetwentyYearsBtn::isSelected, dataBtns);
     b1.add(graphArea, BorderLayout.CENTER);
 
     setTimePeriod(TimePeriod.TEN_YEARS);
   }
 
-  public void setEngine(Micropolis newEngine) {
-    if (engine != null) { // old engine
-      engine.getCityEvents().removeListener(this);
-    }
-    engine = newEngine;
-    if (engine != null) { // new engine
-      engine.getCityEvents().addListener(this);
-      graphArea.repaint();
-    }
+  public void setCity(HistoryView newHistory, CityEventSource newEvents) {
+    events.unsubscribe(this);
+    history = newHistory;
+    events = newEvents;
+    events.subscribe(this);
+    repaint();
   }
 
   private void onDismissClicked() {

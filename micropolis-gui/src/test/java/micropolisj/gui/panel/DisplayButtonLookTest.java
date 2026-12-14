@@ -54,7 +54,7 @@ class DisplayButtonLookTest {
   void theScreenReaderHearsTheFundsAndTheAction() {
     Micropolis city = new Micropolis(new Random(1));
     city.getBudget().setTotalFunds(1234);
-    status.showFunds(city);
+    status.showFunds(city.getBudget());
 
     assertThat(funds.getAccessibleContext().getAccessibleName())
         .isEqualTo(

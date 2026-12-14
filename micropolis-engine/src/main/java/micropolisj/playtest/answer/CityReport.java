@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Locale;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.evaluation.CityProblem;
+import micropolisj.engine.evaluation.EvaluationView;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
@@ -41,7 +41,7 @@ public final class CityReport {
   }
 
   public static EvaluationReport evaluation(ReportedCity city) {
-    CityEval evaluation = city.evaluation();
+    EvaluationView evaluation = city.evaluation();
     return new EvaluationReport(
         evaluation.getCityScore(),
         evaluation.getDeltaCityScore(),

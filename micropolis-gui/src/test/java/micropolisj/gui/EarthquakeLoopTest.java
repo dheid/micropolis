@@ -15,7 +15,8 @@ class EarthquakeLoopTest {
   private final Micropolis city = new Micropolis(new Random(1));
   private final FakeScheduler scheduler = new FakeScheduler();
   private final RecordingSimulationListener listener = new RecordingSimulationListener();
-  private final SimulationLoop loop = new SimulationLoop(scheduler, () -> city, listener);
+  private final SimulationLoop loop =
+      new SimulationLoop(scheduler, city::getSimulation, city::getSettings, listener);
 
   @Test
   void shakesAtOnceWhenTheEarthquakeStarts() {

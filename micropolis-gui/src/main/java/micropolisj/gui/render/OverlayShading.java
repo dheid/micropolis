@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import micropolisj.engine.CityOverlays;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.OverlayView;
 import micropolisj.engine.map.MapState;
 import org.jspecify.annotations.Nullable;
@@ -84,10 +83,10 @@ final class OverlayShading {
   }
 
   /** Shades the map of the state with its overlay, if it is one drawn over whole sections. */
-  static void paint(Graphics g, Micropolis city, MapState state, int tileSize) {
+  static void paint(Graphics g, MapSource city, MapState state, int tileSize) {
     Function<CityOverlays, OverlayView> overlay = OVERLAYS.get(state);
     if (overlay != null) {
-      paintCells(g, overlay.apply(city.getOverlays()), tileSize, colors(state));
+      paintCells(g, overlay.apply(city.overlays()), tileSize, colors(state));
     }
   }
 

@@ -6,8 +6,8 @@ import micropolisj.engine.CensusView;
 import micropolisj.engine.CityOptions;
 import micropolisj.engine.DemandView;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.economy.CityBudget;
-import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.economy.BudgetView;
+import micropolisj.engine.evaluation.EvaluationView;
 import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
 
@@ -15,10 +15,10 @@ import micropolisj.engine.simulation.SimulationTime;
 public record ReportedCity(
     Supplier<SimulationTime> time,
     Supplier<CityOptions> options,
-    CityBudget budget,
+    BudgetView budget,
     Supplier<BudgetNumbers> forecast,
     IntSupplier population,
     DemandView demand,
-    CityEval evaluation,
+    EvaluationView evaluation,
     CensusView census,
     TileView map) {}

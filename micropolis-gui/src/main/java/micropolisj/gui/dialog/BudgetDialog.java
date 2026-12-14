@@ -12,17 +12,21 @@ import java.awt.BorderLayout;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.function.Supplier;
 import javax.swing.JDialog;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CitySettings;
+import micropolisj.engine.economy.BudgetControl;
+import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.gui.text.GuiStrings;
 
 /** Modal-style window around the {@link BudgetPanel}. */
 public final class BudgetDialog extends JDialog {
 
-  public BudgetDialog(Window owner, Micropolis engine) {
+  public BudgetDialog(
+      Window owner, BudgetControl budget, Supplier<BudgetNumbers> forecast, CitySettings settings) {
     super(owner);
     setTitle(GuiStrings.STRINGS.getString("budgetdlg.title"));
-    BudgetPanel panel = new BudgetPanel(engine, this::dispose);
+    BudgetPanel panel = new BudgetPanel(budget, forecast, settings, this::dispose);
     add(panel, BorderLayout.CENTER);
     getRootPane().setDefaultButton(panel.getApplyButton());
 

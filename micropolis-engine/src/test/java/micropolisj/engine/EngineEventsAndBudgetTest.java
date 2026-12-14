@@ -15,8 +15,8 @@ class EngineEventsAndBudgetTest {
   void listenersHearAboutTilesSpritesAndOptions() {
     Micropolis city = TestTown.town(1);
     RecordingListener recorder = new RecordingListener();
-    city.getMapEvents().addListener(recorder);
-    city.getCityEvents().addListener(recorder);
+    city.getMapEvents().subscribe(recorder);
+    city.getCityEvents().subscribe(recorder);
 
     city.getCityMap().setTile(5, 5, TileConstants.WOODS);
     city.getSettings().setGameLevel(1);
@@ -31,10 +31,10 @@ class EngineEventsAndBudgetTest {
   void removedListenersAreNotNotifiedAnymore() {
     Micropolis city = TestTown.flatCity(2);
     RecordingListener recorder = new RecordingListener();
-    city.getMapEvents().addListener(recorder);
-    city.getCityEvents().addListener(recorder);
-    city.getMapEvents().removeListener(recorder);
-    city.getCityEvents().removeListener(recorder);
+    city.getMapEvents().subscribe(recorder);
+    city.getCityEvents().subscribe(recorder);
+    city.getMapEvents().unsubscribe(recorder);
+    city.getCityEvents().unsubscribe(recorder);
 
     city.getCityMap().setTile(5, 5, TileConstants.WOODS);
     city.getSettings().setGameLevel(1);

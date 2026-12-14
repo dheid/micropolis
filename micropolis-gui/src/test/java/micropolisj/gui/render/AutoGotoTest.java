@@ -7,15 +7,16 @@ import java.util.Random;
 import javax.swing.JViewport;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.testing.CityPanels;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 class AutoGotoTest {
   private final Micropolis city = new Micropolis(new Random(1));
-  private final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
+  private final MicropolisDrawingArea map = CityPanels.drawingArea(city);
   private final JViewport viewport = new JViewport();
   private boolean drawing;
-  private final AutoGoto autoGoto = new AutoGoto(() -> city, () -> drawing, map, viewport);
+  private final AutoGoto autoGoto = new AutoGoto(city::getSettings, () -> drawing, map, viewport);
 
   AutoGotoTest() {
     viewport.setView(map);

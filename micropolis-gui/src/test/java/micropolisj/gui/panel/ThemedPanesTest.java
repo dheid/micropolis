@@ -18,6 +18,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.InterfaceTheme;
+import micropolisj.testing.CityPanels;
 import micropolisj.testing.ReleaseProbe;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +42,8 @@ class ThemedPanesTest {
 
   private static Color headerAfterSwitching(MicropolisMessage message) {
     Micropolis city = new Micropolis(new Random(3));
-    NotificationPane pane = new NotificationPane(city);
-    pane.showMessage(city, message, 10, 10);
+    NotificationPane pane = CityPanels.notificationPane(city);
+    pane.showMessage(message, 10, 10);
     InterfaceLook.apply(InterfaceTheme.DARK);
     SwingUtilities.updateComponentTreeUI(pane);
     return labels(pane).findFirst().orElseThrow().getBackground();
@@ -65,8 +66,8 @@ class ThemedPanesTest {
 
   private static ReleaseProbe discardedAfterSwitching() {
     Micropolis city = new Micropolis(new Random(3));
-    NotificationPane pane = new NotificationPane(city);
-    pane.showMessage(city, MicropolisMessage.FIRE_REPORT, 10, 10);
+    NotificationPane pane = CityPanels.notificationPane(city);
+    pane.showMessage(MicropolisMessage.FIRE_REPORT, 10, 10);
     InterfaceLook.apply(InterfaceTheme.DARK);
     SwingUtilities.updateComponentTreeUI(pane);
     pane.dispose();
@@ -81,7 +82,7 @@ class ThemedPanesTest {
   @Test
   void graphIsDrawnOnTheBackgroundOfTheTheme() {
     Micropolis city = new Micropolis(new Random(3));
-    GraphArea graph = new GraphArea(() -> city, () -> false, Map.of());
+    GraphArea graph = new GraphArea(city::getHistory, () -> false, Map.of());
     graph.setSize(300, 100);
     new JPanel().add(graph); // the bevel border takes its shades from the parent
     graph.setSize(300, 100);

@@ -29,6 +29,7 @@ import javax.swing.JComponent;
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.statistics.HistoryView;
 import micropolisj.gui.platform.ThemeLineBorder;
 
 final class GraphArea extends JComponent {
@@ -38,16 +39,16 @@ final class GraphArea extends JComponent {
   private static final int BOTTOM_MARGIN = 2;
   private static final int LEGEND_PADDING = 6;
   private static final Stroke CURVE_STROKE = new BasicStroke(2);
-  private final transient Supplier<Micropolis> city;
+  private final transient Supplier<HistoryView> histories;
   private final transient BooleanSupplier oneTwentyYears;
   private final Map<GraphData, JToggleButton> dataBtns;
 
   GraphArea(
-      Supplier<Micropolis> city,
+      Supplier<HistoryView> histories,
       BooleanSupplier oneTwentyYears,
       Map<GraphData, JToggleButton> dataBtns) {
     super();
-    this.city = city;
+    this.histories = histories;
     this.oneTwentyYears = oneTwentyYears;
     this.dataBtns = dataBtns;
     setBorder(ThemeLineBorder.hairline());
@@ -95,10 +96,10 @@ final class GraphArea extends JComponent {
   /** Draws the vertical bars and labels the dates. */
   private void drawYears(Graphics2D gr, PlotArea area, boolean isOneTwenty) {
     FontMetrics fm = gr.getFontMetrics();
-    Micropolis engine = city.get();
+    HistoryView shown = histories.get();
     int unitPeriod = unitPeriod(isOneTwenty);
     int hashPeriod = isOneTwenty ? 10 * unitPeriod : 12 * unitPeriod;
-    int startTime = (engine.getHistory().getCityTime() / unitPeriod - 119) * unitPeriod;
+    int startTime = (shown.getCityTime() / unitPeriod - 119) * unitPeriod;
 
     for (int i = 0; i < 120; i++) {
       int t = startTime + i * unitPeriod; // t might be negative
@@ -136,7 +137,7 @@ final class GraphArea extends JComponent {
   }
 
   private Curve curve(GraphData data, PlotArea area, int history, double scale) {
-    int[] series = data.series(city.get());
+    int[] series = data.series(histories.get());
     Path2D.Double path = new Path2D.Double();
     for (int i = 0; i < 120; i++) {
       double xp = area.xOf(i);
@@ -176,10 +177,10 @@ final class GraphArea extends JComponent {
   }
 
   private int getHistoryMax() {
-    Micropolis engine = city.get();
+    HistoryView shown = histories.get();
     int max = 0;
     for (GraphData g : GraphData.values()) {
-      int[] series = g.series(engine);
+      int[] series = g.series(shown);
       for (int pos = 0; pos < 240; pos++) {
         max = Math.max(max, series[pos]);
       }

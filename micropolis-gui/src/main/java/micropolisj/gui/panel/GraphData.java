@@ -8,45 +8,45 @@
 
 package micropolisj.gui.panel;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.statistics.HistoryView;
 
 enum GraphData {
   RESPOP {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getRes();
+    int[] series(HistoryView history) {
+      return history.getRes();
     }
   },
   COMPOP {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getCom();
+    int[] series(HistoryView history) {
+      return history.getCom();
     }
   },
   INDPOP {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getInd();
+    int[] series(HistoryView history) {
+      return history.getInd();
     }
   },
   MONEY {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getMoney();
+    int[] series(HistoryView history) {
+      return history.getMoney();
     }
   },
   CRIME {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getCrime();
+    int[] series(HistoryView history) {
+      return history.getCrime();
     }
   },
   POLLUTION {
     @Override
-    int[] series(Micropolis engine) {
-      return engine.getHistory().getPollution();
+    int[] series(HistoryView history) {
+      return history.getPollution();
     }
   };
 
-  abstract int[] series(Micropolis engine);
+  abstract int[] series(HistoryView history);
 }

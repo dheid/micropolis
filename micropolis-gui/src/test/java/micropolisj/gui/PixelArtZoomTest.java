@@ -20,6 +20,7 @@ import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,14 +77,15 @@ class PixelArtZoomTest {
 
   @Test
   void enlargesTheMiniMap() {
-    assertThat(new OverlayMapView(city).getPreferredSize()).isEqualTo(new Dimension(720, 600));
+    assertThat(CityPanels.overlayMapView(city).getPreferredSize())
+        .isEqualTo(new Dimension(720, 600));
   }
 
   @Test
   void drawsTheMiniMapOverlaysEnlarged() {
     city.getCityMap().setTile(2, 2, RESIDENTIAL_CENTER);
     city.getCityMap().setTilePower(2, 2, /* power= */ true);
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = CityPanels.overlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
 
     // six pixels per tile
@@ -92,12 +94,12 @@ class PixelArtZoomTest {
 
   @Test
   void movesTheMapToTheClickedPlaceOfTheEnlargedMiniMap() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
+    MicropolisDrawingArea area = CityPanels.drawingArea(city);
     JScrollPane scrollPane = new JScrollPane(area);
     scrollPane.setSize(200, 200);
     scrollPane.doLayout();
     scrollPane.getViewport().doLayout();
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = CityPanels.overlayMapView(city);
     view.connectView(area, scrollPane);
     view.setSize(view.getPreferredSize());
 
@@ -114,8 +116,8 @@ class PixelArtZoomTest {
 
   @Test
   void enlargesTheOverlayLegend() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
-    MiniMapPanel miniMap = new MiniMapPanel(city, area, new JScrollPane(area));
+    MicropolisDrawingArea area = CityPanels.drawingArea(city);
+    MiniMapPanel miniMap = CityPanels.miniMapPanel(city, area, new JScrollPane(area));
     JMenuBar menus = (JMenuBar) miniMap.getComponent(0);
     menus.getMenu(1).getItem(0).doClick();
     Icon legend = ((JLabel) menus.getComponent(menus.getComponentCount() - 1)).getIcon();

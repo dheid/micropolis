@@ -18,6 +18,8 @@ import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityReplacement;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -71,13 +73,13 @@ class PanesTest {
 
   @Test
   void notificationPaneStartsHidden() {
-    assertThat(new NotificationPane(city()).isVisible()).isFalse();
+    assertThat(CityPanels.notificationPane(city()).isVisible()).isFalse();
   }
 
   @Test
   void notificationPaneShowsEveryMessage() {
     Micropolis city = city();
-    NotificationPane pane = new NotificationPane(city);
+    NotificationPane pane = CityPanels.notificationPane(city);
     ResourceBundle bundle = ResourceBundle.getBundle("strings.CityMessages", Locale.getDefault());
 
     // only some messages open a notification
@@ -86,7 +88,7 @@ class PanesTest {
                 .filter(message -> bundle.containsKey(message.name() + ".title"))
                 .filter(message -> {
                   pane.setVisible(false);
-                  pane.showMessage(city, message, 30, 24);
+                  pane.showMessage(message, 30, 24);
                   paint(pane, 400, 250);
                   return !pane.isVisible();
                 }))
@@ -96,9 +98,9 @@ class PanesTest {
   @Test
   void notificationPaneShowsZoneStatus() {
     Micropolis city = city();
-    NotificationPane pane = new NotificationPane(city);
+    NotificationPane pane = CityPanels.notificationPane(city);
 
-    pane.showZoneStatus(city, 30, 24, city.getZoneQuery().statusAt(30, 24));
+    pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
     paint(pane, 400, 250);
 
     assertThat(pane.isVisible()).isTrue();
@@ -107,8 +109,8 @@ class PanesTest {
   @Test
   void notificationPaneCanBeDismissed() {
     Micropolis city = city();
-    NotificationPane pane = new NotificationPane(city);
-    pane.showZoneStatus(city, 30, 24, city.getZoneQuery().statusAt(30, 24));
+    NotificationPane pane = CityPanels.notificationPane(city);
+    pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
 
     clickAllButtons(pane);
 
@@ -118,12 +120,12 @@ class PanesTest {
   @Test
   void graphsPanePaintsAndSwitchesPeriodAndData() {
     Micropolis city = city();
-    GraphsPane pane = new GraphsPane(city);
+    GraphsPane pane = CityPanels.graphsPane(city);
     pane.censusChanged();
     paint(pane, 600, 300);
     clickAllButtons(pane);
     paint(pane, 600, 300);
-    pane.setEngine(city());
+    CityReplacement.show(pane, city());
     pane.cityMessage(MicropolisMessage.NEED_RES, null);
     pane.citySound(Sound.BUILD, new CityLocation(0, 0));
     pane.fundsChanged();

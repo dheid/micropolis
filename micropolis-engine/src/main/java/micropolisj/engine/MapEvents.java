@@ -2,21 +2,24 @@ package micropolisj.engine;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import micropolisj.engine.view.MapEventSource;
 import micropolisj.engine.view.SpriteView;
 
 /** Tells the listeners of the map what moves and changes on it. */
-public final class MapEvents {
+public final class MapEvents implements MapEventSource {
 
   private final Collection<MapListener> listeners = new ArrayList<>();
   private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
 
   private boolean overlaysDirty;
 
-  public void addListener(MapListener listener) {
+  @Override
+  public void subscribe(MapListener listener) {
     listeners.add(listener);
   }
 
-  public void removeListener(MapListener listener) {
+  @Override
+  public void unsubscribe(MapListener listener) {
     listeners.remove(listener);
   }
 

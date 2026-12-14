@@ -4,8 +4,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CitySettings;
 import micropolisj.engine.Disaster;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.Disasters;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.prompt.DestructionPrompts;
@@ -14,7 +15,8 @@ import micropolisj.gui.setting.UserSettings;
 /** The changes the player makes to the running game through the menus. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class GameActions {
-  private final Supplier<Micropolis> city;
+  private final Supplier<CitySettings> choices;
+  private final Supplier<Disasters> disasters;
   private final UnsavedChanges changes;
   private final SimulationLoop simulation;
   private final UserSettings settings;
@@ -26,38 +28,38 @@ final class GameActions {
 
   void toggleAutoBudget() {
     changes.playerActed();
-    city.get().getSettings().toggleAutoBudget();
+    choices.get().toggleAutoBudget();
   }
 
   void toggleAutoBulldoze() {
     changes.playerActed();
-    city.get().getSettings().toggleAutoBulldoze();
+    choices.get().toggleAutoBulldoze();
   }
 
   void toggleAutoGo() {
     changes.playerActed();
-    city.get().getSettings().toggleAutoGo();
+    choices.get().toggleAutoGo();
   }
 
   void toggleDisasters() {
     changes.playerActed();
-    city.get().getSettings().toggleDisasters();
+    choices.get().toggleDisasters();
   }
 
   void setDifficulty(int level) {
-    city.get().getSettings().setGameLevel(level);
+    choices.get().setGameLevel(level);
     settings.rememberDifficulty(level);
   }
 
   void setSpeed(Speed speed) {
     simulation.stop();
-    city.get().getSettings().setSpeed(speed);
+    choices.get().setSpeed(speed);
     simulation.start();
   }
 
   /** Pauses the game, or resumes it at the speed it had before. */
   void togglePause() {
-    Speed speed = city.get().getSettings().getOptions().simSpeed();
+    Speed speed = choices.get().getOptions().simSpeed();
     if (speed == Speed.PAUSED) {
       setSpeed(speedBeforePause);
     } else {
@@ -72,18 +74,15 @@ final class GameActions {
       return;
     }
     changes.playerActed();
-    Micropolis engine = city.get();
+    Disasters started = disasters.get();
     switch (disaster) {
-      case FIRE -> engine.getDisasters().fire();
-      case FLOOD -> engine.getDisasters().flood();
-      case MONSTER -> engine.getDisasters().monster();
-      case MELTDOWN ->
-          explainIfNotStarted(
-              engine.getDisasters().meltdown(), MicropolisMessage.NO_NUCLEAR_PLANTS);
-      case TORNADO -> engine.getDisasters().tornado();
-      case EARTHQUAKE -> engine.getDisasters().earthquake();
-      case AIR_CRASH ->
-          explainIfNotStarted(engine.getDisasters().airCrash(), MicropolisMessage.NO_AIRPLANE);
+      case FIRE -> started.fire();
+      case FLOOD -> started.flood();
+      case MONSTER -> started.monster();
+      case MELTDOWN -> explainIfNotStarted(started.meltdown(), MicropolisMessage.NO_NUCLEAR_PLANTS);
+      case TORNADO -> started.tornado();
+      case EARTHQUAKE -> started.earthquake();
+      case AIR_CRASH -> explainIfNotStarted(started.airCrash(), MicropolisMessage.NO_AIRPLANE);
     }
   }
 
