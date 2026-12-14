@@ -29,7 +29,7 @@ import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
 
 /**
- * The form of the settings dialog. Nothing is changed until the player confirms with OK. Free of
+ * The form of the settings dialog. Nothing is changed until the player confirms with Save. Free of
  * window code, so it can be tested without a display; {@link SettingsDialog} hosts it.
  */
 final class SettingsPanel extends JPanel {
@@ -50,12 +50,12 @@ final class SettingsPanel extends JPanel {
 
   /** The dialog's default button. */
   @Getter(AccessLevel.PACKAGE)
-  private final JButton okButton = button(new JButton(), "settings.ok");
+  private final JButton saveButton = button(new JButton(), "settings.save");
 
   private final JPanel form = new JPanel(new GridBagLayout());
   private int rows;
 
-  SettingsPanel(GameOptions current, Consumer<GameOptions> onOk, Runnable onCancel) {
+  SettingsPanel(GameOptions current, Consumer<GameOptions> onSave, Runnable onCancel) {
     super(new BorderLayout());
     addFields();
     add(form, BorderLayout.CENTER);
@@ -67,11 +67,11 @@ final class SettingsPanel extends JPanel {
     JButton cancel = button(new JButton(), "settings.cancel");
     cancel.addActionListener(evt -> onCancel.run());
     buttons.add(cancel);
-    okButton.addActionListener(evt -> {
-      onOk.accept(shownOptions());
+    saveButton.addActionListener(evt -> {
+      onSave.accept(shownOptions());
       onCancel.run();
     });
-    buttons.add(okButton);
+    buttons.add(saveButton);
     add(buttons, BorderLayout.PAGE_END);
 
     show(current);

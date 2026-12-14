@@ -20,9 +20,7 @@ public interface UserPrompts {
   void showError(String message);
 
   /** Tells the player about an unexpected error in their language and asks what to do now. */
-  ErrorChoice showUnexpectedError(String message);
-
-  void showErrorDetails(String stackTrace);
+  ErrorChoice showUnexpectedError(String message, String details);
 
   boolean confirmShutdown();
 }
