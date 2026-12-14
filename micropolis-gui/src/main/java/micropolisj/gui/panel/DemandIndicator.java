@@ -20,10 +20,11 @@ import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.UIManager;
 import micropolisj.engine.CityListener;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.DemandView;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.CityEventSource;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -39,7 +40,8 @@ public class DemandIndicator extends JComponent implements CityListener {
   private static final int COM_LEFT = 17;
   private static final int IND_LEFT = 26;
   private static final int BAR_WIDTH = 6;
-  private @Nullable Micropolis engine;
+  private @Nullable DemandView demand;
+  private @Nullable CityEventSource events;
 
   private static BufferedImage loadImage() {
     URL iconUrl = MicropolisDrawingArea.class.getResource("/demandg.png");
@@ -54,15 +56,16 @@ public class DemandIndicator extends JComponent implements CityListener {
     return bi;
   }
 
-  public void setEngine(Micropolis newEngine) {
-    if (engine != null) { // old engine
-      engine.getCityEvents().removeListener(this);
+  public void setCity(DemandView newDemand, CityEventSource newEvents) {
+    if (events != null) { // old city
+      events.unsubscribe(this);
     }
 
-    engine = newEngine;
+    demand = newDemand;
+    events = newEvents;
 
-    if (engine != null) { // new engine
-      engine.getCityEvents().addListener(this);
+    if (events != null) { // new city
+      events.subscribe(this);
     }
     repaint();
   }
@@ -91,16 +94,16 @@ public class DemandIndicator extends JComponent implements CityListener {
     Graphics2D gr = PixelArt.graphics(g);
     gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
 
-    if (engine != null) {
-      int resValve = engine.getDemand().getResValve();
+    if (demand != null) {
+      int resValve = demand.getResValve();
       // only the residential bar is limited, as in the original
       int resLength = Math.max(-MAX_LENGTH, Math.min(-(resValve / 100), MAX_LENGTH));
       drawBar(gr, RES_LEFT, resValve, resLength, "Micropolis.demand.residential");
 
-      int comValve = engine.getDemand().getComValve();
+      int comValve = demand.getComValve();
       drawBar(gr, COM_LEFT, comValve, -(comValve / 100), "Micropolis.demand.commercial");
 
-      int indValve = engine.getDemand().getIndValve();
+      int indValve = demand.getIndValve();
       drawBar(gr, IND_LEFT, indValve, -(indValve / 100), "Micropolis.demand.industrial");
     }
     gr.dispose();

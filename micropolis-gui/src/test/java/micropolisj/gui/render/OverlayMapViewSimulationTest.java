@@ -6,6 +6,8 @@ import java.util.Random;
 import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityReplacement;
 import org.junit.jupiter.api.Test;
 
 /** Rendering reads the city; the same city must develop the same with and without the window. */
@@ -16,7 +18,7 @@ class OverlayMapViewSimulationTest {
   @Test
   void attachingTheMapDoesNotChangeTheSimulation() {
     Micropolis watched = town();
-    new OverlayMapView(new Micropolis(new Random(2))).setEngine(watched);
+    CityReplacement.show(CityPanels.overlayMapView(new Micropolis(new Random(2))), watched);
     Micropolis unwatched = town();
 
     run(watched);

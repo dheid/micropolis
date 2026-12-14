@@ -7,6 +7,7 @@ import java.util.Random;
 import java.util.function.Consumer;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Browsing the maps offered for a new city. */
@@ -17,8 +18,8 @@ class NewCityMapsTest {
     return new NewCityPanel(
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
-        () -> new Micropolis(new Random(1)),
-        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, () -> {}));
+        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
   }
 
   @Test
@@ -31,34 +32,34 @@ class NewCityMapsTest {
   @Test
   void theNextMapIsAnotherOne() {
     NewCityPanel panel = panel(city -> {});
-    Micropolis first = panel.getEngine();
+    NewMap first = panel.getShownMap();
 
     button(panel, NEXT).doClick();
 
-    assertThat(panel.getEngine()).isNotSameAs(first);
+    assertThat(panel.getShownMap()).isNotSameAs(first);
   }
 
   @Test
   void goingBackShowsTheFirstMapAgain() {
     NewCityPanel panel = panel(city -> {});
-    Micropolis first = panel.getEngine();
+    NewMap first = panel.getShownMap();
     button(panel, NEXT).doClick();
 
     button(panel, "welcome.previous_map").doClick();
 
-    assertThat(panel.getEngine()).isSameAs(first);
+    assertThat(panel.getShownMap()).isSameAs(first);
   }
 
   @Test
   void goingForwardAgainShowsTheSameSecondMap() {
     NewCityPanel panel = panel(city -> {});
     button(panel, NEXT).doClick();
-    Micropolis second = panel.getEngine();
+    NewMap second = panel.getShownMap();
     button(panel, "welcome.previous_map").doClick();
 
     button(panel, NEXT).doClick();
 
-    assertThat(panel.getEngine()).isSameAs(second);
+    assertThat(panel.getShownMap()).isSameAs(second);
   }
 
   @Test
@@ -69,9 +70,9 @@ class NewCityMapsTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> city,
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> city, played -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
-    assertThat(panel.getEngine()).isSameAs(city);
+    assertThat(panel.getShownMap().map().tiles()).isSameAs(city.getCityMap());
   }
 }

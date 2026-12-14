@@ -40,7 +40,12 @@ class MapMouseListenerTest {
   }
 
   private static ToolController parkTool(GameFixture game) {
-    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
+    ToolController tools =
+        new ToolController(
+            game.getMap(),
+            () -> game.city().getToolTarget(),
+            () -> game.city().getCityMap(),
+            new SilentEffects());
     tools.setTool(MicropolisTool.PARK);
     return tools;
   }
@@ -52,7 +57,11 @@ class MapMouseListenerTest {
     MapMouseListener listener =
         listener(
             game,
-            new ToolController(game.getMap(), game::city, new SilentEffects()),
+            new ToolController(
+                game.getMap(),
+                () -> game.city().getToolTarget(),
+                () -> game.city().getCityMap(),
+                new SilentEffects()),
             MapMouseListenerTest::notDragging,
             event -> rotations.add(event.getWheelRotation()));
 

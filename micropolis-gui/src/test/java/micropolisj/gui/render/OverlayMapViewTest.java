@@ -11,6 +11,7 @@ import java.util.Random;
 import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class OverlayMapViewTest {
@@ -25,7 +26,7 @@ class OverlayMapViewTest {
     Micropolis city = new Micropolis(new Random(1));
     city.getCityMap().setTile(2, 2, RESIDENTIAL_CENTER);
     city.getCityMap().setTilePower(2, 2, /* power= */ true);
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = CityPanels.overlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
     view.setSize(view.getPreferredSize());
     BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
@@ -61,7 +62,7 @@ class OverlayMapViewTest {
 
   @Test
   void showsAFocusRingWhileItHasTheFocus() {
-    OverlayMapView view = new OverlayMapView(new Micropolis(new Random(1)));
+    OverlayMapView view = CityPanels.overlayMapView(new Micropolis(new Random(1)));
 
     focus(view, FocusEvent.FOCUS_GAINED);
 
@@ -71,7 +72,7 @@ class OverlayMapViewTest {
 
   @Test
   void dropsTheFocusRingWithTheFocus() {
-    OverlayMapView view = new OverlayMapView(new Micropolis(new Random(1)));
+    OverlayMapView view = CityPanels.overlayMapView(new Micropolis(new Random(1)));
     focus(view, FocusEvent.FOCUS_GAINED);
 
     focus(view, FocusEvent.FOCUS_LOST);
@@ -82,14 +83,14 @@ class OverlayMapViewTest {
 
   @Test
   void takesTheKeyboardFocusSoThatItsKeysWork() {
-    assertThat(new OverlayMapView(new Micropolis(new Random(1))).isFocusable()).isTrue();
+    assertThat(CityPanels.overlayMapView(new Micropolis(new Random(1))).isFocusable()).isTrue();
   }
 
   @Test
   void paintsTilesThatHaveNoImage() {
     Micropolis city = new Micropolis(new Random(1));
     city.getCityMap().setTile(2, 2, TILE_WITHOUT_IMAGE);
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = CityPanels.overlayMapView(city);
     view.setSize(view.getPreferredSize());
     BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
     Graphics2D graphics = image.createGraphics();

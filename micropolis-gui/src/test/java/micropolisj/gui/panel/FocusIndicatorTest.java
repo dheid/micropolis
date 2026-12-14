@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
 import micropolisj.engine.Micropolis;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Icon buttons show which of them has the keyboard focus. */
@@ -33,7 +34,7 @@ class FocusIndicatorTest {
   @Test
   void aFocusedGraphButtonLooksDifferent() {
     JToggleButton data =
-        parts(new GraphsPane(new Micropolis(new Random(3))), JToggleButton.class)
+        parts(CityPanels.graphsPane(new Micropolis(new Random(3))), JToggleButton.class)
             .filter(button -> button.getIcon() != null)
             .findFirst()
             .orElseThrow();

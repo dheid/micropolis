@@ -763,4 +763,7 @@ once they turn into a general rule; delete them once fixed.
   `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
   `engine.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
   (`CityParts`, `CityEval`, `Micropolis`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
+- 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
+  and the like, interfaces included – name the methods of a role interface that views keep after the task
+  (`subscribe`, `fundRoads`), instead of suppressing the finding.
 

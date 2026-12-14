@@ -5,18 +5,21 @@ import java.util.List;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.CityEventSource;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the {@link CityListener}s what happens in the city. */
-public final class CityEvents {
+public final class CityEvents implements CityEventSource {
 
   private final List<CityListener> listeners = new ArrayList<>();
 
-  public void addListener(CityListener listener) {
+  @Override
+  public void subscribe(CityListener listener) {
     listeners.add(listener);
   }
 
-  public void removeListener(CityListener listener) {
+  @Override
+  public void unsubscribe(CityListener listener) {
     listeners.remove(listener);
   }
 

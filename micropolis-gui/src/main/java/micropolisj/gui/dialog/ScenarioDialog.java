@@ -11,6 +11,8 @@ import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
+import micropolisj.gui.render.MapSource;
+import micropolisj.gui.scenario.ShippedScenario;
 import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
@@ -26,7 +28,11 @@ public final class ScenarioDialog extends JDialog {
     // the previews are only looked at, so chance does not matter to them
     ScenarioPanel panel =
         new ScenarioPanel(
-            () -> new Micropolis(new Random(0)),
+            scenario -> {
+              Micropolis city = new Micropolis(new Random(0));
+              ShippedScenario.startIn(city, scenario);
+              return MapSource.from(city);
+            },
             scenario -> {
               chosen.set(scenario);
               dispose();

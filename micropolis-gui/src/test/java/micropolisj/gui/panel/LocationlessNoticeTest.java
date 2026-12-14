@@ -12,6 +12,7 @@ import javax.swing.JViewport;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,7 +22,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class LocationlessNoticeTest {
 
   private final Micropolis city = new Micropolis(new Random(3));
-  private final NotificationPane pane = new NotificationPane(city);
+  private final NotificationPane pane = CityPanels.notificationPane(city);
 
   @BeforeAll
   static void headless() {
@@ -57,40 +58,40 @@ class LocationlessNoticeTest {
         "POP_500K_REACHED"
       })
   void opensWithoutLocation(MicropolisMessage message) {
-    pane.cityMessage(city, message, null);
+    pane.cityMessage(message, null);
 
     assertThat(pane.isVisible()).isTrue();
   }
 
   @Test
   void staysClosedForTickerOnlyMessage() {
-    pane.cityMessage(city, MicropolisMessage.HIGH_TAXES, null);
+    pane.cityMessage(MicropolisMessage.HIGH_TAXES, null);
 
     assertThat(pane.isVisible()).isFalse();
   }
 
   @Test
   void hidesMapWithoutLocation() {
-    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+    pane.cityMessage(MicropolisMessage.HIGH_CRIME, null);
 
     assertThat(mapVisibility()).contains(false);
   }
 
   @Test
   void showsMapAgainForLocatedMessage() {
-    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+    pane.cityMessage(MicropolisMessage.HIGH_CRIME, null);
 
-    pane.cityMessage(city, MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
+    pane.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
 
     assertThat(mapVisibility()).contains(true);
   }
 
   @Test
   void keepsHeightWithoutLocation() {
-    pane.cityMessage(city, MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
+    pane.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
     int located = pane.getPreferredSize().height;
 
-    pane.cityMessage(city, MicropolisMessage.HIGH_CRIME, null);
+    pane.cityMessage(MicropolisMessage.HIGH_CRIME, null);
 
     assertThat(pane.getPreferredSize().height).isEqualTo(located);
   }

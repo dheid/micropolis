@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.LongSupplier;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
 
 /**
  * Looks for suspicious states of the played city, so that the tester need not. Only the time of the
@@ -34,14 +33,14 @@ public final class Inspector {
   }
 
   /** Remembers the city before steps, to compare the next one with. */
-  public void startSteps(Micropolis city) {
-    changes.start(city.getBudget().getTotalFunds(), city.getCityPopulation());
+  public void startSteps(InspectedCity city) {
+    changes.start(city.budget().getTotalFunds(), city.population().getAsInt());
   }
 
   /** Checks the city after a step that took the given time. */
-  public void stepped(Micropolis city, long duration) {
+  public void stepped(InspectedCity city, long duration) {
     report(
-        changes.stepped(city.getBudget().getTotalFunds(), city.getCityPopulation(), duration),
+        changes.stepped(city.budget().getTotalFunds(), city.population().getAsInt(), duration),
         city);
     stepsSinceMapCheck++;
     if (stepsSinceMapCheck == stepsPerMapCheck) {
@@ -51,19 +50,19 @@ public final class Inspector {
     }
   }
 
-  public void inspect(Micropolis city) {
+  public void inspect(InspectedCity city) {
     stepsSinceMapCheck = 0;
-    report(MapChecks.inspect(city.getCityMap()), city);
+    report(MapChecks.inspect(city.map()), city);
     report(CityChecks.inspect(city), city);
   }
 
-  public void inspectSaveAndLoad(Micropolis city) {
+  public void inspectSaveAndLoad(InspectedCity city) {
     report(SaveLoadCheck.inspect(city), city);
   }
 
-  private void report(List<Observation> seen, Micropolis city) {
+  private void report(List<Observation> seen, InspectedCity city) {
     for (Observation observation : seen) {
-      findings.report(observation, city.getSimulation().time().getCityTime());
+      findings.report(observation, city.time().get().getCityTime());
     }
   }
 }

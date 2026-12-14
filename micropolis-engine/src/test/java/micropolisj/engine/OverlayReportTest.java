@@ -22,7 +22,7 @@ class OverlayReportTest {
 
   @Test
   void reportsChangedOverlaysAtMostOncePerStep() {
-    city.getMapEvents().addListener(listener);
+    city.getMapEvents().subscribe(listener);
 
     assertThat(IntStream.range(0, FRAMES_PER_CYCLE).map(i -> overlayReportsOfNextFrame()))
         .containsOnly(0, 1);

@@ -10,6 +10,7 @@ import javax.swing.JRootPane;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** The button that continues the city played last. */
@@ -19,8 +20,8 @@ class NewCityContinueTest {
       new NewCityPanel(
           /* showCancelOption= */ false,
           GameLevel.MIN_LEVEL,
-          () -> new Micropolis(new Random(1)),
-          new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+          CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+          new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
   private final JRootPane rootPane = new JRootPane();
 
   private void offer(boolean opens) {

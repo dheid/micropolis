@@ -14,6 +14,7 @@ import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.dialog.GeneratedMaps;
 import micropolisj.gui.dialog.NewCityActions;
 import micropolisj.gui.dialog.NewCityPanel;
 import micropolisj.gui.dialog.ScenarioDialog;
@@ -46,9 +47,8 @@ final class NewCityDialog extends JDialog {
         new NewCityPanel(
             showCancelOption,
             settings.getOptions().difficulty(),
-            cities,
+            new GeneratedMaps(cities, choice::play),
             new NewCityActions(
-                choice::play,
                 choice::load,
                 choice::loadSample,
                 choice::startScenario,

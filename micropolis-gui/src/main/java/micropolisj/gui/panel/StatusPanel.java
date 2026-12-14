@@ -9,7 +9,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.economy.BudgetView;
 import micropolisj.engine.simulation.SimulationTime;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
@@ -36,8 +36,8 @@ public final class StatusPanel extends JPanel {
         NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT)).format(cityPopulation));
   }
 
-  public void showFunds(Micropolis city) {
-    String amount = GameFormats.funds(city.getBudget().getTotalFunds());
+  public void showFunds(BudgetView budget) {
+    String amount = GameFormats.funds(budget.getTotalFunds());
     funds.setText(amount);
     funds
         .getAccessibleContext()

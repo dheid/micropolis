@@ -10,6 +10,7 @@ import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** The preview of a new city has a hairline frame instead of a bevel. */
@@ -21,8 +22,8 @@ class NewCityFrameTest {
         new NewCityPanel(
             /* showCancelOption= */ false,
             0,
-            () -> new Micropolis(new Random(3)),
-            new NewCityActions(city -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(3)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 
     BufferedImage image = Snapshot.picture(preview, preview.getPreferredSize());

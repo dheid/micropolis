@@ -29,7 +29,7 @@ class AdvisorMessagesTest {
     }
     city.getBudget().setCityTax(15);
     city.getCityEvents()
-        .addListener(
+        .subscribe(
             new CityListener() {
               @Override
               public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {

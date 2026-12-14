@@ -16,6 +16,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Frames around the panels are hairlines of the theme instead of bevels. */
@@ -32,15 +33,15 @@ class FramesTest {
 
   @Test
   void framesTheGraph() {
-    GraphArea graph = new GraphArea(FramesTest::city, () -> false, Map.of());
+    GraphArea graph = new GraphArea(() -> city().getHistory(), () -> false, Map.of());
 
     assertThat(leftEdge(graph)).isEqualTo(UIManager.getColor("Component.borderColor"));
   }
 
   @Test
   void framesTheMiniMap() {
-    MicropolisDrawingArea map = new MicropolisDrawingArea(city());
-    MiniMapPanel miniMap = new MiniMapPanel(city(), map, new JScrollPane(map));
+    MicropolisDrawingArea map = CityPanels.drawingArea(city());
+    MiniMapPanel miniMap = CityPanels.miniMapPanel(city(), map, new JScrollPane(map));
 
     assertThat(leftEdge(miniMap)).isEqualTo(UIManager.getColor("Component.borderColor"));
   }
@@ -48,8 +49,8 @@ class FramesTest {
   @Test
   void drawsTheNotificationHeaderWithoutBevel() {
     Micropolis city = city();
-    NotificationPane pane = new NotificationPane(city);
-    pane.showMessage(city, MicropolisMessage.FIRE_REPORT, 10, 10);
+    NotificationPane pane = CityPanels.notificationPane(city);
+    pane.showMessage(MicropolisMessage.FIRE_REPORT, 10, 10);
     JLabel header = parts(pane, JLabel.class).findFirst().orElseThrow();
 
     BufferedImage image = Snapshot.picture(header, new Dimension(200, 30));

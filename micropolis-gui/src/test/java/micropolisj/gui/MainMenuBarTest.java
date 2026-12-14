@@ -70,7 +70,9 @@ class MainMenuBarTest {
     fixture
         .getBar()
         .showOptions(
-            fixture.getGame().city(), /* soundOn= */ true, InterpolationMode.NEAREST_NEIGHBOR);
+            fixture.getGame().city().getSettings().getOptions(),
+            /* soundOn= */ true,
+            InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(fixture.item(OPTIONS, "menu.options.auto_budget").isSelected())
         .isEqualTo(fixture.getGame().city().getSettings().getOptions().autoBudget());

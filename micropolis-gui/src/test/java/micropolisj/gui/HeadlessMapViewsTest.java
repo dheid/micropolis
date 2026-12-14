@@ -13,6 +13,8 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityReplacement;
 import org.junit.jupiter.api.Test;
 
 /** Renders the map views into images; needs no display. */
@@ -20,7 +22,7 @@ class HeadlessMapViewsTest {
 
   @Test
   void overlayMapViewPaintsEveryMapState() {
-    OverlayMapView view = new OverlayMapView(city());
+    OverlayMapView view = CityPanels.overlayMapView(city());
 
     assertThat(
             Arrays.stream(MapState.values())
@@ -34,7 +36,7 @@ class HeadlessMapViewsTest {
   @Test
   void overlayMapViewReactsToEngineEvents() {
     Micropolis city = city();
-    OverlayMapView view = new OverlayMapView(city);
+    OverlayMapView view = CityPanels.overlayMapView(city);
     city.getDisasters().monster();
 
     assertThatCode(
@@ -43,14 +45,14 @@ class HeadlessMapViewsTest {
               view.wholeMapChanged();
               view.mapOverlayDataChanged();
               view.spriteMoved(city.getSprites()[0]);
-              view.setEngine(city());
+              CityReplacement.show(view, city());
             })
         .doesNotThrowAnyException();
   }
 
   @Test
   void overlayMapViewKeepsItsOwnSizeInAScrollPane() {
-    OverlayMapView view = new OverlayMapView(city());
+    OverlayMapView view = CityPanels.overlayMapView(city());
 
     assertThat(view)
         .extracting(
@@ -61,7 +63,7 @@ class HeadlessMapViewsTest {
 
   @Test
   void drawingAreaPaintsAtAllTileSizes() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+    MicropolisDrawingArea area = CityPanels.drawingArea(city());
 
     assertThat(
             IntStream.of(8, 16, 32)
@@ -75,7 +77,7 @@ class HeadlessMapViewsTest {
 
   @Test
   void drawingAreaHandlesEventsAndShake() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+    MicropolisDrawingArea area = CityPanels.drawingArea(city());
 
     assertThatCode(
             () -> {
@@ -85,14 +87,14 @@ class HeadlessMapViewsTest {
               area.shake(3);
               paintsContent(area);
               area.shake(0);
-              area.setEngine(city());
+              CityReplacement.show(area, city());
             })
         .doesNotThrowAnyException();
   }
 
   @Test
   void drawingAreaScrollsByMoreThanNothing() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+    MicropolisDrawingArea area = CityPanels.drawingArea(city());
     Rectangle visible = new Rectangle(0, 0, 50, 50);
 
     assertThat(

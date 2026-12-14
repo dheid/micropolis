@@ -5,22 +5,21 @@ import java.util.List;
 import java.util.Optional;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CensusView;
-import micropolisj.engine.Micropolis;
 
 /** Invariants of the numbers of a city. */
 final class CityChecks {
 
   private CityChecks() {}
 
-  static List<Observation> inspect(Micropolis city) {
+  static List<Observation> inspect(InspectedCity city) {
     List<Observation> seen = new ArrayList<>();
-    int funds = city.getBudget().getTotalFunds();
+    int funds = city.budget().getTotalFunds();
     if (funds < 0) {
       seen.add(Observation.ofCity(Check.FUNDS, "NEGATIVE", "funds " + funds));
     }
-    CensusView census = city.getCensus();
+    CensusView census = city.census();
     negativePopulation(
-            city.getCityPopulation(),
+            city.population().getAsInt(),
             census.get(CensusCounter.RESIDENTIAL_POPULATION),
             census.get(CensusCounter.COMMERCIAL_POPULATION),
             census.get(CensusCounter.INDUSTRIAL_POPULATION))

@@ -11,6 +11,7 @@ import micropolisj.engine.ReferenceCity;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.MapState;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.testing.CityPanels;
 import micropolisj.testing.GoldenImage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +31,7 @@ class RenderingTest {
   }
 
   private static MicropolisDrawingArea drawingArea(Micropolis city) {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
+    MicropolisDrawingArea area = CityPanels.drawingArea(city);
     // shows the bolt of unpowered zones without blinking
     area.setReducedMotion(true);
     return area;
@@ -90,7 +91,7 @@ class RenderingTest {
     if (state == MapState.LANDVALUE_OVERLAY) {
       reference.simulate();
     }
-    OverlayMapView view = new OverlayMapView(reference.getCity());
+    OverlayMapView view = CityPanels.overlayMapView(reference.getCity());
     // after creating the view, which recalculates the population density
     reference.addOverlayData();
     view.setMapState(state);

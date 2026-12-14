@@ -14,6 +14,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Taking back the changes made in the budget form. */
@@ -27,7 +28,7 @@ class BudgetPanelCancelTest {
 
   private BudgetPanel changedPanel() {
     city.getBudget().setRoadPercent(FINE_FUNDING);
-    BudgetPanel panel = new BudgetPanel(city, closed::incrementAndGet);
+    BudgetPanel panel = CityPanels.budgetPanel(city, closed::incrementAndGet);
     Snapshot.parts(panel, JSpinner.class).forEach(s -> s.setValue(12));
     Snapshot.parts(panel, JSlider.class).forEach(s -> s.setValue(10));
     return panel;

@@ -2,12 +2,15 @@ package micropolisj.playtest;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.playtest.answer.ActionOutcome;
 import micropolisj.playtest.answer.CityReport;
 import micropolisj.playtest.answer.DrainedEvents;
+import micropolisj.playtest.answer.ReportedCity;
 import micropolisj.playtest.answer.ShortStatus;
 import micropolisj.playtest.answer.StatusReport;
+import micropolisj.playtest.check.InspectedCity;
 import micropolisj.playtest.check.Inspector;
 import micropolisj.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +25,7 @@ final class PlayedCity {
   private final ShortStatus shortStatus = new ShortStatus();
 
   private @Nullable Micropolis city;
+  private @Nullable PlayedParts parts;
 
   @Getter(AccessLevel.PACKAGE)
   private long seed;
@@ -30,23 +34,35 @@ final class PlayedCity {
     return city != null;
   }
 
-  Micropolis current() throws CommandException {
+  PlayedParts current() throws CommandException {
+    if (parts == null) {
+      throw noCity();
+    }
+    return parts;
+  }
+
+  /** The played city as a whole, to save it and to take pictures of it. */
+  Micropolis wholeCity() throws CommandException {
     if (city == null) {
-      throw new CommandException("no city yet, start with new or load");
+      throw noCity();
     }
     return city;
   }
 
+  private static CommandException noCity() {
+    return new CommandException("no city yet, start with new or load");
+  }
+
   /** Looks at the city, if there is one. */
   void inspect(Inspector inspector) {
-    if (city != null) {
-      inspector.inspect(city);
+    if (parts != null) {
+      inspector.inspect(parts.inspected());
     }
   }
 
   /** The simulation time of the city, 0 without one. */
   int week() {
-    return city == null ? 0 : city.getSimulation().time().getCityTime();
+    return parts == null ? 0 : parts.simulation().time().getCityTime();
   }
 
   /** Makes the given city the one being played and returns its short status. */
@@ -54,21 +70,51 @@ final class PlayedCity {
     events.drain();
     events.forgetHistory();
     seed = chosenSeed;
-    next.getCityEvents().addListener(events);
+    next.getCityEvents().subscribe(events);
     city = next;
+    PlayedParts played = partsOf(next);
+    parts = played;
     shortStatus.reset();
-    return new ActionOutcome(null, shortStatus.changes(next), null, null);
+    return new ActionOutcome(null, shortStatus.changes(played.reported()), null, null);
   }
 
   /** The result of an action on the city: its changes and events. */
-  ActionOutcome outcome(@Nullable String outcome, Micropolis on) {
+  ActionOutcome outcome(@Nullable String outcome, PlayedParts on) {
     DrainedEvents drained = events.drain();
     return new ActionOutcome(
-        outcome, shortStatus.changes(on), drained.events(), drained.moreEvents());
+        outcome, shortStatus.changes(on.reported()), drained.events(), drained.moreEvents());
   }
 
   /** The full state, null without a city. */
   @Nullable StatusReport summary() {
-    return city == null ? null : CityReport.status(city);
+    return parts == null ? null : CityReport.status(parts.reported());
+  }
+
+  private static PlayedParts partsOf(Micropolis city) {
+    return new PlayedParts(
+        city.getCityMap(),
+        city.getToolTarget(),
+        city.getZoneQuery(),
+        city.getSettings(),
+        city.getBudget(),
+        city.getDisasters(),
+        city.getSimulation(),
+        new ReportedCity(
+            city.getSimulation()::time,
+            city.getSettings()::getOptions,
+            city.getBudget(),
+            city::generateBudget,
+            city::getCityPopulation,
+            city.getDemand(),
+            city.getEvaluation(),
+            city.getCensus(),
+            city.getCityMap()),
+        new InspectedCity(
+            city.getSimulation()::time,
+            city.getBudget(),
+            city::getCityPopulation,
+            city.getCensus(),
+            city.getCityMap(),
+            () -> CityStorage.toBytes(city)));
   }
 }

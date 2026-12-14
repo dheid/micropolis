@@ -4,10 +4,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import micropolisj.engine.CensusCounter;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.evaluation.CityProblem;
+import micropolisj.engine.evaluation.EvaluationView;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
@@ -32,19 +31,17 @@ public final class CityReport {
         week % WEEKS_PER_YEAR / WEEKS_PER_MONTH + 1);
   }
 
-  static ByZone demand(Micropolis city) {
+  static ByZone demand(ReportedCity city) {
     return new ByZone(
-        city.getDemand().getResValve(),
-        city.getDemand().getComValve(),
-        city.getDemand().getIndValve());
+        city.demand().getResValve(), city.demand().getComValve(), city.demand().getIndValve());
   }
 
-  static List<String> problems(Micropolis city) {
-    return Arrays.stream(city.getEvaluation().getProblemOrder()).map(CityProblem::name).toList();
+  static List<String> problems(ReportedCity city) {
+    return Arrays.stream(city.evaluation().getProblemOrder()).map(CityProblem::name).toList();
   }
 
-  public static EvaluationReport evaluation(Micropolis city) {
-    CityEval evaluation = city.getEvaluation();
+  public static EvaluationReport evaluation(ReportedCity city) {
+    EvaluationView evaluation = city.evaluation();
     return new EvaluationReport(
         evaluation.getCityScore(),
         evaluation.getDeltaCityScore(),
@@ -58,22 +55,22 @@ public final class CityReport {
             .toList());
   }
 
-  public static StatusReport status(Micropolis city) {
+  public static StatusReport status(ReportedCity city) {
     return new StatusReport(
-        date(city.getSimulation().time()),
-        city.getSimulation().time().getCityTime(),
-        Difficulty.forLevel(city.getSettings().getOptions().gameLevel()),
-        city.getBudget().getTotalFunds(),
-        city.getCityPopulation(),
+        date(city.time().get()),
+        city.time().get().getCityTime(),
+        Difficulty.forLevel(city.options().get().gameLevel()),
+        city.budget().getTotalFunds(),
+        city.population().getAsInt(),
         demand(city),
-        city.getBudget().getCityTax(),
-        city.getEvaluation().getCityScore(),
+        city.budget().getCityTax(),
+        city.evaluation().getCityScore(),
         problems(city),
-        city.getCensus().get(CensusCounter.UNPOWERED_ZONE),
-        city.getSettings().getOptions().autoBudget(),
-        city.getSettings().getOptions().autoBulldoze(),
-        !city.getSettings().getOptions().noDisasters(),
-        String.format(Locale.ROOT, "%08x", hash(city.getCityMap())));
+        city.census().get(CensusCounter.UNPOWERED_ZONE),
+        city.options().get().autoBudget(),
+        city.options().get().autoBulldoze(),
+        !city.options().get().noDisasters(),
+        String.format(Locale.ROOT, "%08x", hash(city.map())));
   }
 
   /** The hash of the tiles with their power bit, as hashing the rows of the raw map gives it. */
@@ -90,21 +87,21 @@ public final class CityReport {
     return hash;
   }
 
-  public static BudgetReport budget(Micropolis city) {
-    BudgetNumbers numbers = city.generateBudget();
+  public static BudgetReport budget(ReportedCity city) {
+    BudgetNumbers numbers = city.forecast().get();
     return new BudgetReport(
-        city.getBudget().getCityTax(),
+        city.budget().getCityTax(),
         numbers.getTaxIncome(),
         new DepartmentBudget(
-            percent(city.getBudget().getRoadPercent()),
+            percent(city.budget().getRoadPercent()),
             numbers.getRoadFunded(),
             numbers.getRoadRequest()),
         new DepartmentBudget(
-            percent(city.getBudget().getFirePercent()),
+            percent(city.budget().getFirePercent()),
             numbers.getFireFunded(),
             numbers.getFireRequest()),
         new DepartmentBudget(
-            percent(city.getBudget().getPolicePercent()),
+            percent(city.budget().getPolicePercent()),
             numbers.getPoliceFunded(),
             numbers.getPoliceRequest()));
   }

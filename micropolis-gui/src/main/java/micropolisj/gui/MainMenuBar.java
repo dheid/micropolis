@@ -14,8 +14,8 @@ import javax.swing.JMenuItem;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
+import micropolisj.engine.CityOptions;
 import micropolisj.engine.Disaster;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.prompt.ErrorReporter;
@@ -74,17 +74,15 @@ final class MainMenuBar extends JMenuBar {
   }
 
   /** Ticks the items that describe the given state. */
-  void showOptions(Micropolis city, boolean soundOn, InterpolationMode interpolation) {
-    autoBudget.setSelected(city.getSettings().getOptions().autoBudget());
-    autoBulldoze.setSelected(city.getSettings().getOptions().autoBulldoze());
-    autoGoto.setSelected(city.getSettings().getOptions().autoGo());
-    disasters.setSelected(!city.getSettings().getOptions().noDisasters());
+  void showOptions(CityOptions options, boolean soundOn, InterpolationMode interpolation) {
+    autoBudget.setSelected(options.autoBudget());
+    autoBulldoze.setSelected(options.autoBulldoze());
+    autoGoto.setSelected(options.autoGo());
+    disasters.setSelected(!options.noDisasters());
     sound.setSelected(soundOn);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
-    speeds.forEach(
-        (speed, item) -> item.setSelected(city.getSettings().getOptions().simSpeed() == speed));
-    difficulties.forEach(
-        (level, item) -> item.setSelected(city.getSettings().getOptions().gameLevel() == level));
+    speeds.forEach((speed, item) -> item.setSelected(options.simSpeed() == speed));
+    difficulties.forEach((level, item) -> item.setSelected(options.gameLevel() == level));
   }
 
   void showRecentCities(List<String> paths) {

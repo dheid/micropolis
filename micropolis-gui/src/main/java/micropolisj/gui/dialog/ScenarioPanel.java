@@ -6,7 +6,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.text.MessageFormat;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
@@ -18,10 +18,10 @@ import javax.swing.JRootPane;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.scenario.ShippedScenario;
 import micropolisj.gui.text.GameFormats;
@@ -39,7 +39,7 @@ public final class ScenarioPanel extends JPanel {
   /** Width of the briefing, so that long texts wrap instead of widening the window. */
   private static final int TEXT_WIDTH = 320;
 
-  private final transient Supplier<Micropolis> cities;
+  private final transient Function<Scenario, MapSource> previews;
   private final JList<Scenario> list = new JList<>(Scenario.values());
   private final JPanel preview = new JPanel(new BorderLayout());
   private final JLabel facts = new JLabel();
@@ -47,13 +47,14 @@ public final class ScenarioPanel extends JPanel {
   private final JButton startButton = new JButton(GuiStrings.STRINGS.getString("scenarios.open"));
 
   /**
-   * @param cities creates the empty cities that the shown scenarios are started in
+   * @param previews the map of each scenario, as it starts
    * @param onStart receives the scenario the player wants to play
    * @param onCancel called when the player leaves without starting one
    */
-  public ScenarioPanel(Supplier<Micropolis> cities, Consumer<Scenario> onStart, Runnable onCancel) {
+  public ScenarioPanel(
+      Function<Scenario, MapSource> previews, Consumer<Scenario> onStart, Runnable onCancel) {
     super(new BorderLayout(Spacing.length(SPACING), Spacing.length(SPACING)));
-    this.cities = cities;
+    this.previews = previews;
     setBorder(Spacing.border(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
 
     list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -115,9 +116,7 @@ public final class ScenarioPanel extends JPanel {
     if (scenario == null) {
       return;
     }
-    Micropolis city = cities.get();
-    ShippedScenario.startIn(city, scenario);
-    OverlayMapView map = OverlayMapView.still(city);
+    OverlayMapView map = OverlayMapView.still(previews.apply(scenario));
     map.setBorder(ThemeLineBorder.rounded());
     map.getAccessibleContext()
         .setAccessibleName(GuiStrings.STRINGS.getString("welcome.map_preview"));

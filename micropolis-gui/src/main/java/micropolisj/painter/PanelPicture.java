@@ -11,6 +11,7 @@ import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
 import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.NotificationPane;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;
@@ -26,38 +27,42 @@ final class PanelPicture {
   private PanelPicture() {}
 
   static BufferedImage budget(Micropolis city) {
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
+    BudgetPanel panel =
+        new BudgetPanel(city.getBudget(), city::generateBudget, city.getSettings(), () -> {});
     BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
     panel.dispose();
     return image;
   }
 
   static BufferedImage evaluation(Micropolis city) {
-    EvaluationPane panel = new EvaluationPane(city);
+    EvaluationPane panel =
+        new EvaluationPane(
+            city.getEvaluation(),
+            () -> city.getSettings().getOptions().gameLevel(),
+            city.getCityEvents());
     BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
-    city.getCityEvents().removeListener(panel);
+    city.getCityEvents().unsubscribe(panel);
     return image;
   }
 
   static BufferedImage graphs(Micropolis city) {
-    GraphsPane panel = new GraphsPane(city);
+    GraphsPane panel = new GraphsPane(city.getHistory(), city.getCityEvents());
     BufferedImage image = Canvas.paint(panel, GRAPHS_SIZE);
-    city.getCityEvents().removeListener(panel);
+    city.getCityEvents().unsubscribe(panel);
     return image;
   }
 
   static BufferedImage zone(Micropolis city, PictureRequest request) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
-    NotificationPane panel = new NotificationPane(city);
-    panel.showZoneStatus(
-        city, tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
+    NotificationPane panel = new NotificationPane(MapSource.from(city));
+    panel.showZoneStatus(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
     BufferedImage image = Canvas.paint(panel, ZONE_SIZE);
     panel.dispose();
     return image;
   }
 
   static BufferedImage miniMap(Micropolis city, PictureRequest request) {
-    OverlayMapView map = OverlayMapView.still(city);
+    OverlayMapView map = OverlayMapView.still(MapSource.from(city));
     map.setMapState(request.overlay());
     return Canvas.paint(map, map.getPreferredSize());
   }

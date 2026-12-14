@@ -3,11 +3,12 @@ package micropolisj.gui;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Setter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.engine.tool.ToolTarget;
 import micropolisj.gui.input.CursorTools;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +23,7 @@ final class ToolController implements CursorTools {
   private static final int SINGLE_TILE = 1;
 
   private final MicropolisDrawingArea map;
-  private final Supplier<Micropolis> city;
+  private final Supplier<ToolTarget> target;
   private final ToolOutcome outcome;
 
   @Setter(AccessLevel.PACKAGE)
@@ -38,10 +39,14 @@ final class ToolController implements CursorTools {
   private int lastX;
   private int lastY;
 
-  ToolController(MicropolisDrawingArea map, Supplier<Micropolis> city, ToolFeedback effects) {
+  ToolController(
+      MicropolisDrawingArea map,
+      Supplier<ToolTarget> target,
+      Supplier<CityMap> tiles,
+      ToolFeedback effects) {
     this.map = map;
-    this.city = city;
-    outcome = new ToolOutcome(city, effects);
+    this.target = target;
+    outcome = new ToolOutcome(tiles, effects);
   }
 
   /**
@@ -96,7 +101,7 @@ final class ToolController implements CursorTools {
       outcome.query(new CityLocation(x, y));
       stroke = null;
     } else {
-      ToolStroke begun = current.beginStroke(city.get().getToolTarget(), x, y);
+      ToolStroke begun = current.beginStroke(target.get(), x, y);
       begun.setStraight(straightLine);
       stroke = begun;
       preview(begun);

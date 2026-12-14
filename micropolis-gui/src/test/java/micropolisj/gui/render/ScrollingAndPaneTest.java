@@ -14,6 +14,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.panel.EvaluationPane;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -35,7 +36,7 @@ class ScrollingAndPaneTest {
   @ParameterizedTest
   @CsvSource({"true, 40", "false, 30"})
   void theOverviewMapScrollsByWholeViews(boolean vertical, int expected) {
-    OverlayMapView view = new OverlayMapView(new Micropolis(new Random(1)));
+    OverlayMapView view = CityPanels.overlayMapView(new Micropolis(new Random(1)));
     int orientation = vertical ? SwingConstants.VERTICAL : SwingConstants.HORIZONTAL;
 
     assertThat(view.getScrollableBlockIncrement(new Rectangle(0, 0, 30, 40), orientation, 1))
@@ -45,21 +46,22 @@ class ScrollingAndPaneTest {
   @Test
   void theOverviewMapAsksForASmallViewport() {
     assertThat(
-            new OverlayMapView(new Micropolis(new Random(1))).getPreferredScrollableViewportSize())
+            CityPanels.overlayMapView(new Micropolis(new Random(1)))
+                .getPreferredScrollableViewportSize())
         .isEqualTo(new Dimension(120, 120));
   }
 
   @ParameterizedTest
   @EnumSource(MicropolisTool.class)
   void everyToolHasCursorColors(MicropolisTool tool) {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea area = CityPanels.drawingArea(new Micropolis(new Random(1)));
 
     assertThatNoException().isThrownBy(() -> area.setToolCursor(new CityRect(1, 1, 1, 1), tool));
   }
 
   @Test
   void dismissingTheEvaluationHidesIt() {
-    EvaluationPane pane = new EvaluationPane(new Micropolis(new Random(1)));
+    EvaluationPane pane = CityPanels.evaluationPane(new Micropolis(new Random(1)));
 
     clickButtons(pane);
 

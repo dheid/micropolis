@@ -12,7 +12,7 @@ class MapEventsTest {
 
   @Test
   void reportsToAddedListeners() {
-    events.addListener(listener);
+    events.subscribe(listener);
 
     events.tileChanged(1, 2);
     events.wholeMapChanged();
@@ -22,8 +22,8 @@ class MapEventsTest {
 
   @Test
   void reportsNothingToRemovedListeners() {
-    events.addListener(listener);
-    events.removeListener(listener);
+    events.subscribe(listener);
+    events.unsubscribe(listener);
 
     events.tileChanged(1, 2);
 

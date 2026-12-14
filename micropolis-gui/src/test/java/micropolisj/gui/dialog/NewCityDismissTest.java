@@ -12,6 +12,7 @@ import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** What Esc (and the close button) do in the {@link NewCityPanel}. */
@@ -22,8 +23,8 @@ class NewCityDismissTest {
     return new NewCityPanel(
         showCancelOption,
         GameLevel.MIN_LEVEL,
-        () -> new Micropolis(new Random(1)),
-        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, onLeave));
+        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        new NewCityActions(() -> {}, () -> {}, () -> {}, onLeave));
   }
 
   private static void pressEscape(NewCityPanel panel) {
@@ -43,7 +44,7 @@ class NewCityDismissTest {
 
     pressEscape(panel);
 
-    assertThat(played.get()).isSameAs(panel.getEngine());
+    assertThat(played.get().getCityMap()).isSameAs(panel.getShownMap().map().tiles());
   }
 
   @Test

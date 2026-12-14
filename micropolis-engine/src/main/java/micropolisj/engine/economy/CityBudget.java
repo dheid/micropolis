@@ -17,7 +17,7 @@ import lombok.Setter;
 import micropolisj.engine.statistics.FinancialHistory;
 
 /** Money of the city and the funding levels of its departments. */
-public class CityBudget implements BudgetView {
+public class CityBudget implements BudgetControl {
   /** The results of the past tax years, the latest first. */
   private final List<FinancialHistory> history = new ArrayList<>();
 
@@ -89,6 +89,7 @@ public class CityBudget implements BudgetView {
   @Getter @Setter private int policeFundEscrow;
 
   /** The results of the past tax years, the latest first. */
+  @Override
   public List<FinancialHistory> getHistory() {
     return Collections.unmodifiableList(history);
   }
@@ -149,5 +150,25 @@ public class CityBudget implements BudgetView {
     roadEffect = Math.clamp(roadEffect, 0, FULL_ROAD_EFFECT);
     policeEffect = Math.clamp(policeEffect, 0, FULL_STATION_EFFECT);
     fireEffect = Math.clamp(fireEffect, 0, FULL_STATION_EFFECT);
+  }
+
+  @Override
+  public void chooseCityTax(int percent) {
+    setCityTax(percent);
+  }
+
+  @Override
+  public void fundRoads(double share) {
+    setRoadPercent(share);
+  }
+
+  @Override
+  public void fundFireStations(double share) {
+    setFirePercent(share);
+  }
+
+  @Override
+  public void fundPoliceStations(double share) {
+    setPolicePercent(share);
   }
 }

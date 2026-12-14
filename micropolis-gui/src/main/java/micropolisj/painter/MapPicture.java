@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;
@@ -21,7 +22,7 @@ final class MapPicture {
   static BufferedImage paint(Micropolis city, PictureRequest request) {
     TileArea area = request.area();
     int tile = request.tileSize();
-    MicropolisDrawingArea view = new MicropolisDrawingArea(city);
+    MicropolisDrawingArea view = new MicropolisDrawingArea(MapSource.from(city));
     // the bolt of zones without power is shown instead of blinking
     view.setReducedMotion(true);
     view.selectTileSize(tile);

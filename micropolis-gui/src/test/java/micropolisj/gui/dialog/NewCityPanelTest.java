@@ -17,6 +17,7 @@ import javax.swing.JRootPane;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.text.GuiStrings;
+import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class NewCityPanelTest {
@@ -46,8 +47,8 @@ class NewCityPanelTest {
     return new NewCityPanel(
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
-        () -> new Micropolis(new Random(1)),
-        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, () -> {}));
+        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
   }
 
   @Test
@@ -67,7 +68,7 @@ class NewCityPanelTest {
 
     panel.getPlayButton().doClick();
 
-    assertThat(played.get()).isSameAs(panel.getEngine());
+    assertThat(played.get().getCityMap()).isSameAs(panel.getShownMap().map().tiles());
   }
 
   @Test
@@ -93,8 +94,8 @@ class NewCityPanelTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, loads::incrementAndGet, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(loads::incrementAndGet, () -> {}, () -> {}, () -> {}));
 
     button(panel, "welcome.load_city").doClick();
 
@@ -108,8 +109,8 @@ class NewCityPanelTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
 
     button(panel, "welcome.cancel").doClick();
 
@@ -122,8 +123,8 @@ class NewCityPanelTest {
         new NewCityPanel(
             /* showCancelOption= */ false,
             GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
     assertThat(button(panel, "welcome.quit")).isNotNull();
   }
 
@@ -134,8 +135,8 @@ class NewCityPanelTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MAX_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            new NewCityActions(played::set, () -> {}, () -> {}, () -> {}, () -> {}));
+            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), played::set),
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     panel.getPlayButton().doClick();
 

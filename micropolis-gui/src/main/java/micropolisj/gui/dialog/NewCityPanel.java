@@ -16,7 +16,6 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import javax.swing.AbstractAction;
@@ -29,8 +28,6 @@ import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.Micropolis;
-import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
@@ -46,9 +43,8 @@ public final class NewCityPanel extends JPanel {
   private static final String DISMISS_ACTION = "dismiss";
 
   private final boolean showCancelOption;
-  private final Consumer<Micropolis> onPlay;
   private final Runnable onLeave;
-  private final Supplier<Micropolis> cities;
+  private final Supplier<NewMap> maps;
   private final JButton previousMapBtn;
 
   @Getter(AccessLevel.PACKAGE)
@@ -57,25 +53,22 @@ public final class NewCityPanel extends JPanel {
   private final JButton nextMapBtn;
 
   @Getter private final NewCityFooter footer;
-  private final Deque<Micropolis> previousMaps = new ArrayDeque<>();
-  private final Deque<Micropolis> nextMaps = new ArrayDeque<>();
+  private final Deque<NewMap> previousMaps = new ArrayDeque<>();
+  private final Deque<NewMap> nextMaps = new ArrayDeque<>();
   private final OverlayMapView mapPane;
   private final Map<Integer, JRadioButton> levelBtns = new HashMap<>();
 
   /** The map currently shown. */
   @Getter(AccessLevel.PACKAGE)
-  private Micropolis engine;
+  private NewMap shownMap;
 
   /**
-   * @param cities creates the empty cities that the maps are generated into
+   * @param maps generates the maps to choose from
    * @param initialLevel the preselected difficulty
    * @param actions what the buttons of the panel do
    */
   public NewCityPanel(
-      boolean showCancelOption,
-      int initialLevel,
-      Supplier<Micropolis> cities,
-      NewCityActions actions) {
+      boolean showCancelOption, int initialLevel, Supplier<NewMap> maps, NewCityActions actions) {
     super(new BorderLayout());
 
     JPanel p1 = new JPanel(new BorderLayout());
@@ -83,12 +76,11 @@ public final class NewCityPanel extends JPanel {
     add(p1, BorderLayout.CENTER);
 
     this.showCancelOption = showCancelOption;
-    this.onPlay = actions.onPlay();
     this.onLeave = actions.onLeave();
-    this.cities = cities;
-    engine = newMap();
+    this.maps = maps;
+    shownMap = maps.get();
 
-    mapPane = new OverlayMapView(engine);
+    mapPane = new OverlayMapView(shownMap.map());
     mapPane.setBorder(ThemeLineBorder.rounded());
     mapPane.getAccessibleContext().setAccessibleName(STRINGS.getString("welcome.map_preview"));
 
@@ -171,11 +163,7 @@ public final class NewCityPanel extends JPanel {
   }
 
   private void play() {
-    engine.getSettings().setGameLevel(getSelectedGameLevel());
-    engine
-        .getBudget()
-        .setTotalFunds(GameLevel.getStartingFunds(engine.getSettings().getOptions().gameLevel()));
-    onPlay.accept(engine);
+    shownMap.play().accept(getSelectedGameLevel());
   }
 
   private void onPreviousMapClicked() {
@@ -183,27 +171,21 @@ public final class NewCityPanel extends JPanel {
       return;
     }
 
-    nextMaps.push(engine);
-    engine = previousMaps.pop();
-    mapPane.setEngine(engine);
+    nextMaps.push(shownMap);
+    shownMap = previousMaps.pop();
+    mapPane.setCity(shownMap.map());
 
     previousMapBtn.setEnabled(!previousMaps.isEmpty());
   }
 
-  private Micropolis newMap() {
-    Micropolis map = cities.get();
-    new MapGenerator(map.getCityMap(), map.getRandom(), map.getMapEvents()).generateNewCity();
-    return map;
-  }
-
   private void onNextMapClicked() {
     if (nextMaps.isEmpty()) {
-      nextMaps.push(newMap());
+      nextMaps.push(maps.get());
     }
 
-    previousMaps.push(engine);
-    engine = nextMaps.pop();
-    mapPane.setEngine(engine);
+    previousMaps.push(shownMap);
+    shownMap = nextMaps.pop();
+    mapPane.setCity(shownMap.map());
 
     previousMapBtn.setEnabled(true);
   }

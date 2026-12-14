@@ -17,11 +17,11 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import lombok.Getter;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.MenuKeys;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.ThemeLineBorder;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 
@@ -35,7 +35,7 @@ public final class MiniMapPanel extends JPanel {
   /** The map itself, which takes the keys that move the view. */
   @Getter private final OverlayMapView view;
 
-  public MiniMapPanel(Micropolis city, MicropolisDrawingArea map, JScrollPane scroll) {
+  public MiniMapPanel(MapSource city, MicropolisDrawingArea map, JScrollPane scroll) {
     super(new BorderLayout());
     setBorder(ThemeLineBorder.hairline());
 
@@ -70,8 +70,8 @@ public final class MiniMapPanel extends JPanel {
     select(MapState.ALL);
   }
 
-  public void setEngine(Micropolis city) {
-    view.setEngine(city);
+  public void setCity(MapSource city) {
+    view.setCity(city);
   }
 
   private void select(MapState state) {

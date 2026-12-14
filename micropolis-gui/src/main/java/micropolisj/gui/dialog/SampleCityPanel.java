@@ -6,7 +6,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -20,9 +20,9 @@ import javax.swing.JRootPane;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
-import micropolisj.engine.Micropolis;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
+import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
@@ -41,21 +41,21 @@ public final class SampleCityPanel extends JPanel {
   /** Width of the description, so that long texts wrap instead of widening the window. */
   private static final int TEXT_WIDTH = 320;
 
-  private final transient Supplier<Micropolis> cities;
+  private final transient Function<SampleCity, MapSource> previews;
   private final JList<SampleCity> list = new JList<>(SampleCity.values());
   private final JPanel preview = new JPanel(new BorderLayout());
   private final JLabel description = new JLabel();
   private final JButton openButton = new JButton(GuiStrings.STRINGS.getString("samples.open"));
 
   /**
-   * @param cities creates the empty cities that the previews are loaded into
+   * @param previews the map of each sample city
    * @param onOpen receives the city the player wants to play
    * @param onCancel called when the player leaves without opening one
    */
   public SampleCityPanel(
-      Supplier<Micropolis> cities, Consumer<SampleCity> onOpen, Runnable onCancel) {
+      Function<SampleCity, MapSource> previews, Consumer<SampleCity> onOpen, Runnable onCancel) {
     super(new BorderLayout(Spacing.length(SPACING), Spacing.length(SPACING)));
-    this.cities = cities;
+    this.previews = previews;
     setBorder(Spacing.border(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
 
     list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -122,9 +122,7 @@ public final class SampleCityPanel extends JPanel {
     if (sample == null) {
       return;
     }
-    Micropolis city = cities.get();
-    sample.loadInto(city);
-    OverlayMapView map = OverlayMapView.still(city);
+    OverlayMapView map = OverlayMapView.still(previews.apply(sample));
     map.setBorder(ThemeLineBorder.rounded());
     map.getAccessibleContext()
         .setAccessibleName(GuiStrings.STRINGS.getString("welcome.map_preview"));

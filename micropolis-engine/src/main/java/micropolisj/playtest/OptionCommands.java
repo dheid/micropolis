@@ -1,7 +1,6 @@
 package micropolisj.playtest;
 
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
 import micropolisj.playtest.answer.BudgetReport;
 import micropolisj.playtest.answer.CityOption;
 import micropolisj.playtest.answer.CityReport;
@@ -23,40 +22,40 @@ final class OptionCommands implements CityDecisions {
 
   @Override
   public BudgetReport tax(int rate) throws CommandException {
-    Micropolis city = played.current();
-    city.getBudget().setCityTax(Range.require(rate, 0, MAX_TAX));
-    return CityReport.budget(city);
+    PlayedParts city = played.current();
+    city.budget().setCityTax(Range.require(rate, 0, MAX_TAX));
+    return CityReport.budget(city.reported());
   }
 
   @Override
   public BudgetReport funding(Department department, int percent) throws CommandException {
-    Micropolis city = played.current();
+    PlayedParts city = played.current();
     double share = Range.require(percent, 0, MAX_PERCENT) / (double) MAX_PERCENT;
     switch (department) {
-      case ROAD -> city.getBudget().setRoadPercent(share);
-      case FIRE -> city.getBudget().setFirePercent(share);
-      case POLICE -> city.getBudget().setPolicePercent(share);
+      case ROAD -> city.budget().setRoadPercent(share);
+      case FIRE -> city.budget().setFirePercent(share);
+      case POLICE -> city.budget().setPolicePercent(share);
     }
-    return CityReport.budget(city);
+    return CityReport.budget(city.reported());
   }
 
   @Override
   public SettingChange switchOption(CityOption option, boolean on) throws CommandException {
-    Micropolis city = played.current();
+    PlayedParts city = played.current();
     switch (option) {
       case AUTOBUDGET -> {
-        if (city.getSettings().getOptions().autoBudget() != on) {
-          city.getSettings().toggleAutoBudget();
+        if (city.settings().getOptions().autoBudget() != on) {
+          city.settings().toggleAutoBudget();
         }
       }
       case AUTOBULLDOZE -> {
-        if (city.getSettings().getOptions().autoBulldoze() != on) {
-          city.getSettings().toggleAutoBulldoze();
+        if (city.settings().getOptions().autoBulldoze() != on) {
+          city.settings().toggleAutoBulldoze();
         }
       }
       case DISASTERS -> {
-        if (city.getSettings().getOptions().noDisasters() == on) {
-          city.getSettings().toggleDisasters();
+        if (city.settings().getOptions().noDisasters() == on) {
+          city.settings().toggleDisasters();
         }
       }
     }
@@ -65,7 +64,7 @@ final class OptionCommands implements CityDecisions {
 
   @Override
   public DifficultyChange difficulty(Difficulty difficulty) throws CommandException {
-    played.current().getSettings().setGameLevel(difficulty.getLevel());
+    played.current().settings().setGameLevel(difficulty.getLevel());
     return new DifficultyChange(difficulty);
   }
 }
