@@ -17,8 +17,8 @@ import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.CityMap;
-import micropolisj.engine.OverlayView;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.OverlayView;
 
 /**
  * Rates the pollution (0-255) and the land value (0-250) of each part of the city and collects its

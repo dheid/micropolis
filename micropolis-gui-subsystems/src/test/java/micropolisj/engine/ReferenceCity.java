@@ -13,6 +13,7 @@ import micropolisj.engine.sprite.ShipSprite;
 import micropolisj.engine.sprite.TornadoSprite;
 import micropolisj.engine.sprite.TrainSprite;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.view.OverlayView;
 
 /**
  * A small hand-built city in the top left corner of the map, showing what the game draws. Lives in
