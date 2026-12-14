@@ -7,7 +7,7 @@ import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Observer registration on the engine. */
-class MicropolisListenersTest {
+class CityListenersTest {
 
   @Test
   void mapListenerIsToldAboutTileChanges() {

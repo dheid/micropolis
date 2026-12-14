@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 /** Creation rules for sprites that the engine spawns on its own. */
-class MicropolisSpriteGenerationTest {
+class CitySpriteGenerationTest {
 
   private static CityParts cityWithChannelOnAllEdges(long seed) {
     CityParts parts = TestTown.flatParts(seed);

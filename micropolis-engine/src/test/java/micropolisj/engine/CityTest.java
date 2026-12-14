@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class MicropolisTest {
+class CityTest {
 
   private final City micropolis = new City(new Random(1));
 

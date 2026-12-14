@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
-class MicropolisPowerTest {
+class CityPowerTest {
 
   private final CityParts parts = new CityParts(new Random(1));
 
