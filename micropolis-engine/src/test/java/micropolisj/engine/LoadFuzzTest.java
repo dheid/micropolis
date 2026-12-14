@@ -24,6 +24,9 @@ class LoadFuzzTest {
   /** The length of a city in the classic layout, without the sections that follow it. */
   private static final int CLASSIC_LENGTH = 27_120;
 
+  /** The length of a city that the C++ engine saved, with its map overlay. */
+  private static final int OVERLAY_FILE_LENGTH = 51_120;
+
   @TempDir static Path dir;
 
   static Stream<Arguments> savedCities() throws IOException {
@@ -35,13 +38,14 @@ class LoadFuzzTest {
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
+    byte[] withOverlay = Arrays.copyOf(city, OVERLAY_FILE_LENGTH);
     byte[] allBitsSet = new byte[city.length];
     Arrays.fill(allBitsSet, (byte) 0xFF);
     byte[] largestPositiveValues = new byte[city.length];
     for (int i = 0; i < largestPositiveValues.length; i++) {
       largestPositiveValues[i] = (byte) (i % 2 == 0 ? 0x7F : 0xFF);
     }
-    return Stream.of(saved, city, withHeader, allBitsSet, largestPositiveValues)
+    return Stream.of(saved, city, withHeader, withOverlay, allBitsSet, largestPositiveValues)
         .map(bytes -> Arguments.of((Object) bytes));
   }
 
