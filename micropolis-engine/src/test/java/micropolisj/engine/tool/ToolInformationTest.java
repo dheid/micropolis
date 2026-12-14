@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.TestTown;
+import micropolisj.engine.map.CityRect;
 import org.junit.jupiter.api.Test;
 
 /** Previews, zone queries and the properties of the tools, none of which change the city. */
@@ -52,6 +53,16 @@ class ToolInformationTest {
     assertThat(MicropolisTool.values())
         .extracting(MicropolisTool::getSize)
         .allSatisfy(size -> assertThat(size).isBetween(1, 6));
+  }
+
+  @Test
+  void aSmallToolCoversTheTileItIsUsedOn() {
+    assertThat(MicropolisTool.ROADS.areaAt(10, 20)).isEqualTo(new CityRect(10, 20, 1, 1));
+  }
+
+  @Test
+  void aLargeToolIsBuiltAroundTheTileItIsUsedOn() {
+    assertThat(MicropolisTool.RESIDENTIAL.areaAt(10, 20)).isEqualTo(new CityRect(9, 19, 3, 3));
   }
 
   @Test

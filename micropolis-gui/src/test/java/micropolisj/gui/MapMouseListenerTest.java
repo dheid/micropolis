@@ -6,24 +6,55 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import javax.swing.JScrollPane;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.prompt.ErrorReporter;
 import org.junit.jupiter.api.Test;
 
 class MapMouseListenerTest {
+
+  /** The listener of a game, with the panning answering as the supplier says. */
+  private static MapMouseListener listener(
+      GameFixture game,
+      ToolController tools,
+      BooleanSupplier panning,
+      Consumer<MouseWheelEvent> wheel) {
+    return new MapMouseListener(
+        new MouseStrokes(game.getMap(), tools),
+        new MapCursor(game.getMap(), tools),
+        new DragPanner(new JScrollPane(game.getMap()), panning),
+        game.getMap(),
+        wheel,
+        new ErrorReporter(game.getPrompts(), () -> {}));
+  }
+
+  private static boolean dragging() {
+    return true;
+  }
+
+  private static boolean notDragging() {
+    return false;
+  }
+
+  private static ToolController parkTool(GameFixture game) {
+    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
+    tools.setTool(MicropolisTool.PARK);
+    return tools;
+  }
 
   @Test
   void handsTheWheelOn() {
     GameFixture game = new GameFixture();
     List<Integer> rotations = new ArrayList<>();
     MapMouseListener listener =
-        new MapMouseListener(
+        listener(
+            game,
             new ToolController(game.getMap(), game::city, new SilentEffects()),
-            new DragPanner(new JScrollPane(game.getMap()), () -> false),
-            game.getMap(),
-            event -> rotations.add(event.getWheelRotation()),
-            new ErrorReporter(game.getPrompts(), () -> {}));
+            MapMouseListenerTest::notDragging,
+            event -> rotations.add(event.getWheelRotation()));
 
     listener.mouseWheelMoved(
         new MouseWheelEvent(
@@ -36,15 +67,8 @@ class MapMouseListenerTest {
   void buildsWhereTheSelectedToolIsClicked() {
     GameFixture game = new GameFixture();
     game.city().getBudget().setTotalFunds(1_000);
-    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
-    tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
-        new MapMouseListener(
-            tools,
-            new DragPanner(new JScrollPane(game.getMap()), () -> false),
-            game.getMap(),
-            event -> {},
-            new ErrorReporter(game.getPrompts(), () -> {}));
+        listener(game, parkTool(game), MapMouseListenerTest::notDragging, event -> {});
 
     listener.mousePressed(click(game, MouseEvent.MOUSE_PRESSED));
     listener.mouseDragged(click(game, MouseEvent.MOUSE_DRAGGED));
@@ -59,15 +83,8 @@ class MapMouseListenerTest {
   void buildsNothingWhileSpaceDragsTheMap() {
     GameFixture game = new GameFixture();
     game.city().getBudget().setTotalFunds(1_000);
-    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
-    tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
-        new MapMouseListener(
-            tools,
-            new DragPanner(new JScrollPane(game.getMap()), () -> true),
-            game.getMap(),
-            event -> {},
-            new ErrorReporter(game.getPrompts(), () -> {}));
+        listener(game, parkTool(game), MapMouseListenerTest::dragging, event -> {});
 
     listener.mousePressed(click(game, MouseEvent.MOUSE_PRESSED));
     listener.mouseDragged(click(game, MouseEvent.MOUSE_DRAGGED));

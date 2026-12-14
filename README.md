@@ -76,12 +76,17 @@ another name, Ctrl+, for the settings and Ctrl+Q to quit. 0 or the Pause key pau
 is minimized or another application is in front, the game waits; this can be switched off in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
-Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. After a click on the map, Tab
-applies the current tool at the mouse pointer; Shift+Tab or Ctrl+Tab move the focus away from the map again. Hold Ctrl
-while dragging the park tool to plant a straight line.
+Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
+tool to plant a straight line.
+
+The whole game can be played without a mouse. Tab moves the focus to the map, where a frame marks the tile the keys
+build on; the arrow keys move it by one tile, with Shift by a whole screen, and the view follows it. Enter (or Tab)
+sets the start of the stroke, the arrows then draw it tile by tile, and Enter builds what the preview shows; Esc
+abandons it. The query tool answers at once. The tool palette and the mini map are reached with Tab as well: on the
+mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
-the left one. While the map has the focus, the arrow keys move it by a few tiles, with Shift by a whole screen.
+the left one.
 
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
@@ -89,6 +94,9 @@ the mouse wheel and two fingers zoom or move the map),
 interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
 (**Game → Recent Cities**) are remembered between sessions. At the start, **Continue** (or just Enter) resumes the city
 played last; the setting **Open the Last City at Start** skips the question.
+
+When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
+helped. **Praise for Solved Problems** in the settings switches this off.
 
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off

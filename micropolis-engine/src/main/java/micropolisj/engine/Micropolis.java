@@ -226,6 +226,7 @@ public final class Micropolis {
   /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
   private void opened() {
     parts.getPowerGrid().restore();
+    evaluation.forgetProgress();
 
     parts.getMapEvents().wholeMapChanged();
     parts.getCityEvents().demandChanged();

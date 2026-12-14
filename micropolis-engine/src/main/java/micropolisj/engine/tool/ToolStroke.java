@@ -16,8 +16,6 @@ import micropolisj.engine.map.CityRect;
 
 /** One use of a tool, from pressing the mouse button to releasing it. */
 public class ToolStroke {
-  /** Tools at least this wide build around the pointed tile instead of starting at it. */
-  private static final int CENTERED_TOOL_SIZE = 3;
 
   @Getter private final Micropolis city;
   @Getter private final MicropolisTool tool;
@@ -93,7 +91,7 @@ public class ToolStroke {
     CityRect r = new CityRect();
 
     r.setX(xpos);
-    if (tool.getSize() >= CENTERED_TOOL_SIZE) {
+    if (tool.getSize() >= MicropolisTool.CENTERED_TOOL_SIZE) {
       r.setX(r.getX() - 1);
     }
     if (xdest >= xpos) {
@@ -104,7 +102,7 @@ public class ToolStroke {
     }
 
     r.setY(ypos);
-    if (tool.getSize() >= CENTERED_TOOL_SIZE) {
+    if (tool.getSize() >= MicropolisTool.CENTERED_TOOL_SIZE) {
       r.setY(r.getY() - 1);
     }
     if (ydest >= ypos) {

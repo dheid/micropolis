@@ -17,11 +17,12 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -33,7 +34,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.Box;
@@ -57,6 +57,7 @@ import micropolisj.gui.dialog.AboutDialog;
 import micropolisj.gui.dialog.BudgetDialog;
 import micropolisj.gui.dialog.ScenarioDialog;
 import micropolisj.gui.input.ContentShortcuts;
+import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.input.SpaceKey;
 import micropolisj.gui.input.ToolKeys;
 import micropolisj.gui.panel.DemandIndicator;
@@ -111,6 +112,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final CitySounds sounds;
   private final IdlePause idle;
   private final ToolController tools;
+  private final MapCursor cursor;
   private final ZoomController zoom;
   private final GameActions actions;
   private final ScenarioVerdict verdicts;
@@ -173,6 +175,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
     tools = new ToolController(drawingArea, () -> engine, toolFeedback(changes));
+    cursor = new MapCursor(drawingArea, tools);
     zoom = new ZoomController(drawingArea, drawingAreaScroll, settings);
     actions =
         new GameActions(
@@ -211,12 +214,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
     restoreWindowBounds();
-    bindKeys();
+    bindKeys(errors);
 
-    MouseAdapter mouse = new MapMouseListener(tools, panner(), drawingArea, wheel()::turn, errors);
-    drawingArea.addMouseListener(mouse);
-    drawingArea.addMouseMotionListener(mouse);
-    drawingArea.addMouseWheelListener(mouse);
+    listenForMouse(errors);
     addWindowListener(closingListener());
     addWindowStateListener(e -> trackBounds());
     addWindowStateListener(e -> idle.setMinimized((e.getNewState() & ICONIFIED) != 0));
@@ -240,6 +240,20 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     reloadOptions();
     simulation.start();
     files.markSaved();
+  }
+
+  private void listenForMouse(ErrorReporter errors) {
+    MouseAdapter mouse =
+        new MapMouseListener(
+            new MouseStrokes(drawingArea, tools),
+            cursor,
+            panner(),
+            drawingArea,
+            wheel()::turn,
+            errors);
+    drawingArea.addMouseListener(mouse);
+    drawingArea.addMouseMotionListener(mouse);
+    drawingArea.addMouseWheelListener(mouse);
   }
 
   private DragPanner panner() {
@@ -349,7 +363,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return sidebar;
   }
 
-  private void bindKeys() {
+  private void bindKeys(ErrorReporter errors) {
     watchTypedKeys();
     SidePanes sidePanes = new SidePanes(notificationPane, evaluationPane, graphsPane);
     if (getContentPane() instanceof JComponent content) {
@@ -364,20 +378,23 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           },
           actions::togglePause);
     }
-    ContentShortcuts.bindMap(drawingArea, () -> atPointer(tools::applyAt));
-    ContentShortcuts.bindPan(drawingArea, drawingAreaScroll);
+    ContentShortcuts.bindMap(drawingArea, cursor::apply);
+    ContentShortcuts.bindCursor(drawingArea, cursor);
+    // the mini map moves the view with the keys, as a click of the mouse does
+    ContentShortcuts.bindPan(miniMap.getView(), drawingAreaScroll);
+    drawingArea.addFocusListener(
+        new FocusAdapter() {
+          @Override
+          public void focusGained(FocusEvent event) {
+            errors.guard(cursor::show);
+          }
+        });
   }
 
   private void useTool(@Nullable MicropolisTool tool) {
     tools.setTool(tool);
-    atPointer(tools::pointAt);
-  }
-
-  private void atPointer(Consumer<Point> action) {
-    Point pointer = drawingArea.getMousePosition();
-    if (pointer != null) {
-      action.accept(pointer);
-    }
+    // the cursor takes the shape and the color of the new tool at once
+    cursor.show();
   }
 
   private void listenForToolKeys(ToolSelection palette) {
@@ -483,9 +500,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
-    messagesPane.appendCityMessage(message);
-
-    notificationPane.cityMessage(engine, message, loc);
+    if (settings.getOptions().shows(message)) {
+      messagesPane.appendCityMessage(message);
+      notificationPane.cityMessage(engine, message, loc);
+    }
     verdicts.received(message);
   }
 

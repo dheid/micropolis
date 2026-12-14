@@ -103,6 +103,11 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     return new CityLocation(x / tileWidth, y / tileHeight);
   }
 
+  /** How many tiles the map has across and down. */
+  public Dimension getMapSize() {
+    return new Dimension(m.getWidth(), m.getHeight());
+  }
+
   @Override
   public Dimension getPreferredSize() {
     assert m != null;
@@ -142,6 +147,11 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   public void setToolCursor(CityRect newRect, MicropolisTool tool) {
     replaceToolCursor(ToolCursor.forTool(newRect, tool));
+  }
+
+  /** Frames the tiles without naming a tool, for example at the keyboard cursor. */
+  public void setToolCursor(CityRect newRect) {
+    replaceToolCursor(ToolCursor.plain(newRect));
   }
 
   public void clearToolCursor() {

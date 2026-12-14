@@ -27,7 +27,8 @@ class SettingsPanelTest {
           /* pauseInBackground= */ false,
           InterfaceTheme.DARK,
           WheelMode.PAN,
-          /* resumeLastCity= */ true);
+          /* resumeLastCity= */ true,
+          /* praise= */ false);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);
@@ -101,5 +102,15 @@ class SettingsPanelTest {
         .filteredOn(c -> c.getClass().getName().startsWith("javax.swing.J"))
         .isNotEmpty()
         .allMatch(c -> ((AbstractButton) c).getMnemonic() != 0);
+  }
+
+  @Test
+  void lettingThePlayerSwitchPraiseOn() {
+    SettingsPanel panel = panel();
+
+    click(panel, "settings.praise");
+    panel.getSaveButton().doClick();
+
+    assertThat(accepted.get().praise()).isTrue();
   }
 }

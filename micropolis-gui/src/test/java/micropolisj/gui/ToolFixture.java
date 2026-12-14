@@ -7,13 +7,14 @@ import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
-/** A tool controller on a map, driven with the mouse. */
+/** A tool controller on a map, driven with the mouse or with the keys. */
 @Getter
 class ToolFixture {
   private final Micropolis city = new Micropolis(new Random(1));
   private final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolController tools = new ToolController(map, () -> city, feedback);
+  private final MouseStrokes strokes = new MouseStrokes(map, tools);
 
   MouseEvent mouse(int id, int button, int x) {
     int modifiers = button == MouseEvent.BUTTON1 ? InputEvent.BUTTON1_DOWN_MASK : 0;
@@ -22,8 +23,8 @@ class ToolFixture {
   }
 
   void click(int button) {
-    tools.press(mouse(MouseEvent.MOUSE_PRESSED, button, 10));
-    tools.release(mouse(MouseEvent.MOUSE_RELEASED, button, 10));
+    strokes.press(mouse(MouseEvent.MOUSE_PRESSED, button, 10));
+    strokes.release(mouse(MouseEvent.MOUSE_RELEASED, button, 10));
   }
 
   void flatLand() {

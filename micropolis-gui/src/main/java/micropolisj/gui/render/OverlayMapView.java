@@ -17,6 +17,8 @@ import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -26,6 +28,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
@@ -36,12 +39,18 @@ import micropolisj.gui.platform.Spacing;
 
 /** Small map of the whole city with a selectable overlay. */
 public final class OverlayMapView extends JComponent implements Scrollable, MapListener {
+  /** As wide as the focus ring of a control where the theme names no width of its own. */
+  private static final int DEFAULT_FOCUS_RING_WIDTH = 2;
+
   private static final int TILE_WIDTH = MiniMapTiles.TILE_SIZE;
   private static final int TILE_HEIGHT = MiniMapTiles.TILE_SIZE;
   private final MiniMapTiles tiles;
   private final List<ConnectedView> views = new ArrayList<>();
   private Micropolis engine;
   @Getter private MapState mapState = MapState.ALL;
+
+  // tracked instead of asked, so that a test can show the ring without a window of its own
+  private boolean focused;
 
   public OverlayMapView(Micropolis engine) {
     checkNotNull(engine);
@@ -62,6 +71,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
           private void onMousePressed(MouseEvent ev) {
             if (ev.getButton() == MouseEvent.BUTTON1) {
+              // the keys that move the view need the focus
+              requestFocusInWindow();
               dragViewTo(mapPixel(ev.getPoint()));
             }
           }
@@ -76,6 +87,22 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
         };
     addMouseListener(mouse);
     addMouseMotionListener(mouse);
+    // the keys move the view only while this map has the focus, which it also shows
+    setFocusable(true);
+    addFocusListener(
+        new FocusAdapter() {
+          @Override
+          public void focusGained(FocusEvent event) {
+            focused = true;
+            repaint();
+          }
+
+          @Override
+          public void focusLost(FocusEvent event) {
+            focused = false;
+            repaint();
+          }
+        });
 
     setEngine(engine);
 
@@ -149,6 +176,22 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     paintMap(map);
     map.dispose();
     inside.dispose();
+    if (focused) {
+      paintFocusRing(g);
+    }
+  }
+
+  // the focus ring of the theme, because this map paints no border of its own
+  private void paintFocusRing(Graphics g) {
+    Color ring = UIManager.getColor("Component.focusColor");
+    if (ring == null) {
+      return;
+    }
+    int width = Spacing.length(UIManager.getInt("Component.focusWidth"));
+    g.setColor(ring);
+    for (int inset = 0; inset < Math.max(width, DEFAULT_FOCUS_RING_WIDTH); inset++) {
+      g.drawRect(inset, inset, getWidth() - 1 - 2 * inset, getHeight() - 1 - 2 * inset);
+    }
   }
 
   private void paintMap(Graphics g) {

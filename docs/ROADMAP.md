@@ -55,7 +55,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [ ] Desktop conventions (AGENTS.md 6.7): shortcuts for Save As, Settings and Quit.
 - [ ] Bring the existing dialogs in line with the dialog layout rules (AGENTS.md 6.7, [UI_GUIDELINES.md](UI_GUIDELINES.md)), starting with
   the start dialog (worked example there).
-- [ ] Full keyboard play (cursor-based building), screen-reader friendly labels for dialogs.
+- [x] Full keyboard play: a map cursor on the arrow keys that builds and queries ([#144](https://github.com/dheid/micropolis/issues/144)).
+- [ ] Screen-reader friendly labels for dialogs.
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
 - [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).

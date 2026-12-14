@@ -34,12 +34,17 @@ class MapInteractionTest {
   }
 
   private static void paint(JComponent component) {
+    picture(component);
+  }
+
+  private static BufferedImage picture(JComponent component) {
     Dimension size = component.getPreferredSize();
     component.setSize(size);
     BufferedImage image = new BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_ARGB);
     Graphics2D g = image.createGraphics();
     component.paint(g);
     g.dispose();
+    return image;
   }
 
   private static void mouse(JComponent c, int id, int button, int modifiers, int x, int y) {
@@ -68,6 +73,19 @@ class MapInteractionTest {
               paint(area);
             })
         .doesNotThrowAnyException();
+  }
+
+  /** The keys mark their tile even where no tool says how the cursor should look. */
+  @Test
+  void theCursorIsVisibleWithoutATool() {
+    Micropolis city = city();
+    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
+    ToolController tools = new ToolController(area, () -> city, new SilentEffects());
+
+    tools.showAt(10, 10);
+
+    // the frame of a tool that names no color of its own, three pixels before the tile
+    assertThat(picture(area).getRGB(10 * 16 - 3, 10 * 16 - 3)).isEqualTo(0xffbf7900);
   }
 
   @Test

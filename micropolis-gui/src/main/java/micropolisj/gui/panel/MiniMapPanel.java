@@ -16,6 +16,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
+import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.MenuKeys;
@@ -30,7 +31,9 @@ public final class MiniMapPanel extends JPanel {
 
   private final Map<MapState, JMenuItem> items = new EnumMap<>(MapState.class);
   private final JLabel legend = new JLabel();
-  private final OverlayMapView view;
+
+  /** The map itself, which takes the keys that move the view. */
+  @Getter private final OverlayMapView view;
 
   public MiniMapPanel(Micropolis city, MicropolisDrawingArea map, JScrollPane scroll) {
     super(new BorderLayout());

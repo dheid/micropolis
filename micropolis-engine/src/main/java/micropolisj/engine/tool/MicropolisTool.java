@@ -11,6 +11,7 @@ package micropolisj.engine.tool;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.TileConstants;
 
 /**
@@ -116,6 +117,9 @@ public enum MicropolisTool {
     }
   };
 
+  /** Tools at least this wide build around the pointed tile instead of starting at it. */
+  static final int CENTERED_TOOL_SIZE = 3;
+
   @Getter private final int size;
 
   /**
@@ -124,6 +128,12 @@ public enum MicropolisTool {
    * building over or through water.
    */
   @Getter private final int cost;
+
+  /** The tiles this tool covers when used at that place; the wider ones build around it. */
+  public CityRect areaAt(int x, int y) {
+    int offset = size >= CENTERED_TOOL_SIZE ? 1 : 0;
+    return new CityRect(x - offset, y - offset, size, size);
+  }
 
   /** Starts using this tool at the given place; drag and apply the returned stroke. */
   public abstract ToolStroke beginStroke(Micropolis engine, int xpos, int ypos);

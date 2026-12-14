@@ -67,8 +67,27 @@ public enum MicropolisMessage {
 
   // the verdict of a scenario, which the original shows as a picture
   SCENARIO_WON(/* useNotificationPane= */ true),
-  SCENARIO_LOST(/* useNotificationPane= */ true);
+  SCENARIO_LOST(/* useNotificationPane= */ true),
+
+  // a problem that left the top problems of the city, so the player learns what worked
+  CRIME_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  CRIME_SOLVED_BY_POLICE(/* useNotificationPane= */ true, /* praise= */ true),
+  POLLUTION_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  HOUSING_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  TAXES_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  TRAFFIC_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  TRAFFIC_SOLVED_BY_RAIL(/* useNotificationPane= */ true, /* praise= */ true),
+  UNEMPLOYMENT_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  FIRE_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
+  FIRE_SOLVED_BY_FIRE_DEPARTMENT(/* useNotificationPane= */ true, /* praise= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;
+
+  /** Whether the message praises the player, who may switch such praise off. */
+  @Getter private final boolean praise;
+
+  MicropolisMessage(boolean useNotificationPane) {
+    this(useNotificationPane, /* praise= */ false);
+  }
 }

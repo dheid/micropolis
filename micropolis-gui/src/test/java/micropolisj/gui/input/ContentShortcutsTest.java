@@ -44,11 +44,12 @@ class ContentShortcutsTest {
     assertThat(calls).containsExactly("pause");
   }
 
-  @Test
-  void appliesTheToolWithTabWhileTheMapHasTheFocus() {
+  @ParameterizedTest
+  @CsvSource({"TAB", "ENTER"})
+  void appliesTheToolWhileTheMapHasTheFocus(String keys) {
     ContentShortcuts.bindMap(content, () -> calls.add("apply"));
-    Object name = content.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke("TAB"));
-    content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, "TAB"));
+    Object name = content.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke(keys));
+    content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, keys));
 
     assertThat(calls).containsExactly("apply");
   }
