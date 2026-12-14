@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Architecture rules of the playtest adapter, checked in every build. Rules that concern the whole
  * game, such as the direction between the modules, are in {@code micropolisj.ArchitectureTest} of
- * the front end module.
+ * the painter module, which sees all modules.
  */
 class PlaytestArchitectureTest {
 

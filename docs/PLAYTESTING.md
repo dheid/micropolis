@@ -144,7 +144,8 @@ Java's `Dialog` font (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so the
 an installed font: on a Linux machine without fonts Java draws no text. Maps need none of that. Panels
 show the state of the city, not of a window of the game, and are in English unless `locale` asks otherwise.
 
-The painter belongs to the front end and is found as a service (`CityPainter`), so pictures need the game JAR.
+The painter (module `micropolis-painter`) draws with the front end and is found as a service (`CityPainter`), so
+pictures need the game JAR.
 
 ## Answers and exit codes
 
