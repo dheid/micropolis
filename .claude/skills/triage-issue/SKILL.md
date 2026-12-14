@@ -15,7 +15,7 @@ session; this skill only gives the procedure.
 
 ## 1. Read
 
-`gh issue view` fails on this repository (GraphQL "Projects (classic)" error), so use the REST API:
+Use the REST API:
 
 ```bash
 gh api repos/dheid/micropolis/issues/<n> --jq '{title, state, labels: [.labels[].name], milestone: .milestone.title, body}'

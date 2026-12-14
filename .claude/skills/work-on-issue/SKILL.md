@@ -12,7 +12,7 @@ commands. Where a step names a section, that section decides.
 
 ## 1. Understand the issue
 
-`gh issue view` fails on this repository, so read it through the REST API, comments included:
+Read it through the REST API, comments and linked pull requests included:
 
 ```bash
 gh api repos/dheid/micropolis/issues/<n> --jq '{title, state, labels: [.labels[].name], milestone: .milestone.title, body}'
