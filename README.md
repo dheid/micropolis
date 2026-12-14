@@ -81,6 +81,9 @@ As in the original, holding a letter takes up a tool until you let go: B bulldoz
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line.
 
+While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
+there now shows through, and nothing is built or paid for before you let go.
+
 The whole game can be played without a mouse. Tab moves the focus to the map, where a frame marks the tile the keys
 build on; the arrow keys move it by one tile, with Shift by a whole screen, and the view follows it. Enter (or Tab)
 sets the start of the stroke, the arrows then draw it tile by tile, and Enter builds what the preview shows; Esc
