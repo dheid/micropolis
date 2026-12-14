@@ -1,4 +1,4 @@
-package micropolisj.gui;
+package micropolisj.gui.input;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -56,9 +56,10 @@ micropolisj
     ├── render            map drawing, tile images, overlays, zoom levels, scrolling
     ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
     ├── dialog            about, budget and new city panels and dialogs
-    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames
+    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
+    ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
     ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── platform          Scheduler, Browser, DisplayScaling, icon

@@ -17,6 +17,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.Box;
@@ -41,16 +43,21 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.EarthquakeListener;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.audio.CitySounds;
 import micropolisj.gui.audio.ClipSoundOutput;
 import micropolisj.gui.dialog.AboutDialog;
 import micropolisj.gui.dialog.BudgetDialog;
+import micropolisj.gui.input.ContentShortcuts;
+import micropolisj.gui.input.SpaceKey;
+import micropolisj.gui.input.ToolKeys;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
@@ -59,9 +66,11 @@ import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.panel.ToolPalette;
+import micropolisj.gui.panel.ToolSelection;
 import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.AutosaveFolder;
 import micropolisj.gui.persistence.CityReader;
+import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Spacing;
@@ -276,7 +285,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
     mainArea.add(drawingAreaScroll);
-    mainArea.add(new ToolPalette(tools::setTool), BorderLayout.LINE_START);
+    ToolPalette palette = new ToolPalette(this::useTool);
+    mainArea.add(palette, BorderLayout.LINE_START);
+    listenForToolKeys(palette);
 
     Box evalGraphsBox = new Box(BoxLayout.PAGE_AXIS);
     mainArea.add(evalGraphsBox, BorderLayout.PAGE_END);
@@ -334,11 +345,49 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           content,
           zoom::step,
           () -> {
+            sounds.stopAll();
             if (!tools.cancelStroke()) {
               sidePanes.closeOne();
             }
-          });
+          },
+          actions::togglePause);
     }
+    ContentShortcuts.bindMap(drawingArea, () -> atPointer(tools::applyAt));
+  }
+
+  private void useTool(@Nullable MicropolisTool tool) {
+    tools.setTool(tool);
+    atPointer(tools::pointAt);
+  }
+
+  private void atPointer(Consumer<Point> action) {
+    Point pointer = drawingArea.getMousePosition();
+    if (pointer != null) {
+      action.accept(pointer);
+    }
+  }
+
+  private void listenForToolKeys(ToolSelection palette) {
+    ToolKeys keys = new ToolKeys(palette, e -> equals(SwingUtilities.getRoot(e.getComponent())));
+    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+    keyboard.addKeyEventDispatcher(keys);
+    addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowDeactivated(WindowEvent e) {
+            keys.release();
+          }
+
+          @Override
+          public void windowClosed(WindowEvent e) {
+            keyboard.removeKeyEventDispatcher(keys);
+          }
+        });
+  }
+
+  /** Continues the last city, or asks the player what to play. */
+  public void start() {
+    new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */

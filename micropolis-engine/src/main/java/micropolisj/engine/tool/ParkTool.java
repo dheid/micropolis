@@ -14,11 +14,17 @@ import static micropolisj.engine.map.TileConstants.WOODS2;
 import static micropolisj.engine.map.TileConstants.isRubble;
 
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.CityRect;
 
 /** Stroke of the park tool, which plants trees or a fountain. */
 class ParkTool extends ToolStroke {
   ParkTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
     super(city, tool, xpos, ypos);
+  }
+
+  @Override
+  public CityRect getBounds() {
+    return isStraight() ? lineBounds() : super.getBounds();
   }
 
   @Override

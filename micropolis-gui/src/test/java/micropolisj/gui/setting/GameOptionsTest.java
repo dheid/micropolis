@@ -23,7 +23,8 @@ class GameOptionsTest {
                 /* autosave= */ true,
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
-                WheelMode.AUTOMATIC));
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false));
   }
 
   @Test
@@ -41,7 +42,8 @@ class GameOptionsTest {
                 /* autosave= */ true,
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
-                WheelMode.AUTOMATIC));
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false));
   }
 
   @Test
@@ -59,7 +61,8 @@ class GameOptionsTest {
                 /* autosave= */ true,
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
-                WheelMode.AUTOMATIC));
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false));
   }
 
   @Test

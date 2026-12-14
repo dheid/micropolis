@@ -126,16 +126,23 @@ final class CityFiles {
     return opened.get();
   }
 
-  /** Opens a city of the recent-cities list, which drops entries that cannot be opened. */
-  void openRecent(File file) {
+  /**
+   * Opens a city of the recent-cities list, which drops entries that cannot be opened.
+   *
+   * @return whether the city was opened
+   */
+  boolean openRecent(File file) {
     if (!mayDiscard()) {
-      return;
+      return false;
     }
+    AtomicBoolean opened = new AtomicBoolean();
     simulation.whilePaused(() -> {
-      if (!open(file, prompts)) {
+      opened.set(open(file, prompts));
+      if (!opened.get()) {
         recent.remove(file.getPath());
       }
     });
+    return opened.get();
   }
 
   private boolean open(File file, UserPrompts errors) {
