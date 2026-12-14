@@ -115,7 +115,7 @@ public final class ReferenceCity {
 
   /** Runs one simulation cycle, which is the only way to get land values. */
   public void simulate() {
-    city.calculateCenterMass();
+    parts.getScans().scanPopulationDensity();
     for (int i = 0; i < 32; i++) {
       city.getSimulation().step().animate();
     }
