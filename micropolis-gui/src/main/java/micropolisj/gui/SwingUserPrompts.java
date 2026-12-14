@@ -5,6 +5,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gui.prompt.CityChooser;
@@ -54,6 +55,11 @@ final class SwingUserPrompts implements UserPrompts {
   @Override
   public void showError(String message) {
     ErrorPrompt.plain(STRINGS, message).ask(parent);
+  }
+
+  @Override
+  public void showInformation(String title, String text) {
+    JOptionPane.showMessageDialog(parent, text, title, JOptionPane.INFORMATION_MESSAGE);
   }
 
   @Override

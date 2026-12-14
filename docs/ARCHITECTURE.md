@@ -61,6 +61,7 @@ micropolisj
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
     ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
+    ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── platform          Scheduler, Browser, DisplayScaling, icon
     └── text              GuiStrings, GameFormats
 micropolis-engine/src/main/resources

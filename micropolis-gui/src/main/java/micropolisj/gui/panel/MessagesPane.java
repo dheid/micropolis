@@ -25,7 +25,7 @@ public final class MessagesPane extends JTextPane {
   }
 
   public void appendCityMessage(MicropolisMessage message) {
-    appendMessageText(CITY_MESSAGE_STRINGS.getString(message.name()));
+    append(CITY_MESSAGE_STRINGS.getString(message.name()));
   }
 
   /** Removes all messages, for example when another city is played. */
@@ -33,7 +33,8 @@ public final class MessagesPane extends JTextPane {
     setText("");
   }
 
-  private void appendMessageText(String messageText) {
+  /** Adds a line in the language of the player. */
+  public void append(String messageText) {
     try {
       StyledDocument doc = getStyledDocument();
       if (doc.getLength() != 0) {
