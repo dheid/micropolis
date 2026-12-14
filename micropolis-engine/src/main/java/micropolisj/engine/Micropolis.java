@@ -210,6 +210,7 @@ public final class Micropolis {
     CityRecords.restore(
         CityFile.read(filename.toPath(), getMap(), parts.getHistory()), parts, evaluation);
     parts.getPowerGrid().restore();
+    evaluation.forgetProgress();
 
     parts.getMapEvents().wholeMapChanged();
     parts.getCityEvents().demandChanged();

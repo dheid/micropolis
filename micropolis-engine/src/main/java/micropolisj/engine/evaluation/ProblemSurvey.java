@@ -9,6 +9,7 @@
 package micropolisj.engine.evaluation;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.random.RandomGenerator;
@@ -38,6 +39,11 @@ final class ProblemSurvey {
   @Getter private CityProblem[] problemOrder = NO_CITY_PROBLEMS;
 
   @Getter private Map<CityProblem, Integer> problemVotes = new EnumMap<>(CityProblem.class);
+
+  /** How bad each problem was at the last survey. */
+  Map<CityProblem, Integer> severities() {
+    return Collections.unmodifiableMap(problemTable);
+  }
 
   /** The sum of how bad all problems were at the last survey. */
   int totalSeverity() {

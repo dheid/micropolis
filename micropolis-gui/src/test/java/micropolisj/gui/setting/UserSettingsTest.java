@@ -20,7 +20,8 @@ class UserSettingsTest {
           /* pauseInBackground= */ false,
           InterfaceTheme.HIGH_CONTRAST,
           WheelMode.PAN,
-          /* resumeLastCity= */ true);
+          /* resumeLastCity= */ true,
+          /* praise= */ false);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

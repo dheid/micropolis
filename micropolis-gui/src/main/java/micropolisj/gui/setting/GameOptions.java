@@ -3,6 +3,7 @@ package micropolisj.gui.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
+import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.UiScale;
@@ -25,7 +26,8 @@ public record GameOptions(
     boolean pauseInBackground,
     InterfaceTheme theme,
     WheelMode wheel,
-    @With boolean resumeLastCity) {
+    @With boolean resumeLastCity,
+    @With boolean praise) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -52,7 +54,8 @@ public record GameOptions(
         /* pauseInBackground= */ true,
         InterfaceTheme.LIGHT,
         WheelMode.AUTOMATIC,
-        /* resumeLastCity= */ false);
+        /* resumeLastCity= */ false,
+        /* praise= */ true);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -68,6 +71,12 @@ public record GameOptions(
         pauseInBackground,
         theme,
         wheel,
-        resumeLastCity);
+        resumeLastCity,
+        praise);
+  }
+
+  /** Whether the player wants to see the message. */
+  public boolean shows(MicropolisMessage message) {
+    return praise || !message.isPraise();
   }
 }

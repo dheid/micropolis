@@ -21,6 +21,8 @@ final class StoredOptions {
 
   private static final String RESUME_KEY = "resume_last_city";
 
+  private static final String PRAISE_KEY = "praise";
+
   private StoredOptions() {}
 
   static GameOptions read(PreferenceStore preferences) {
@@ -38,7 +40,8 @@ final class StoredOptions {
         preferences.getBoolean(PAUSE_IN_BACKGROUND_KEY, defaults.pauseInBackground()),
         readEnum(preferences, THEME_KEY, InterfaceTheme.class, defaults.theme()),
         readEnum(preferences, WHEEL_KEY, WheelMode.class, defaults.wheel()),
-        preferences.getBoolean(RESUME_KEY, defaults.resumeLastCity()));
+        preferences.getBoolean(RESUME_KEY, defaults.resumeLastCity()),
+        preferences.getBoolean(PRAISE_KEY, defaults.praise()));
   }
 
   private static <E extends Enum<E>> E readEnum(
@@ -62,6 +65,7 @@ final class StoredOptions {
     preferences.put(THEME_KEY, options.theme().name());
     preferences.put(WHEEL_KEY, options.wheel().name());
     preferences.putBoolean(RESUME_KEY, options.resumeLastCity());
+    preferences.putBoolean(PRAISE_KEY, options.praise());
     if (options.language().isEmpty()) {
       preferences.remove(LANGUAGE_KEY);
     } else {

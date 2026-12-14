@@ -2,6 +2,7 @@ package micropolisj.gui.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,8 @@ class GameOptionsTest {
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
-                /* resumeLastCity= */ false));
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
   }
 
   @Test
@@ -43,7 +45,8 @@ class GameOptionsTest {
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
-                /* resumeLastCity= */ false));
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
   }
 
   @Test
@@ -62,11 +65,29 @@ class GameOptionsTest {
                 /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
-                /* resumeLastCity= */ false));
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
   }
 
   @Test
   void movesByDefault() {
     assertThat(GameOptions.defaults().reducedMotion()).isFalse();
+  }
+
+  @Test
+  void holdsBackPraiseThatIsSwitchedOff() {
+    assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.CRIME_SOLVED))
+        .isFalse();
+  }
+
+  @Test
+  void showsOtherMessagesWithoutPraise() {
+    assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.HIGH_CRIME))
+        .isTrue();
+  }
+
+  @Test
+  void praisesByDefault() {
+    assertThat(GameOptions.defaults().shows(MicropolisMessage.CRIME_SOLVED)).isTrue();
   }
 }
