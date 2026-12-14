@@ -52,18 +52,17 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 
 ## 4. Check everything the change affects (section 3)
 
-Static analysis first, because `verify` runs it only after all tests (the hook in `.claude/hooks/` refuses a `verify`
-without it):
+`verify` runs PMD and SpotBugs before the tests:
 
 ```bash
-mvnd -B test-compile pmd:check spotbugs:check -pl <modules> -am && mvnd -B verify -pl <modules> -am
+mvnd -B verify -pl <modules> -am
 ```
 
 A `verify` prints thousands of lines, so keep only what matters; the pipe hides the exit status, so read the `BUILD`
 line:
 
 ```bash
-{ <commands above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
+{ <command above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
 ```
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the painter module (architecture tests).

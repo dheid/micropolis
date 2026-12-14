@@ -84,6 +84,9 @@
     <spotbugs.skip>true</spotbugs.skip>
     <jacocoArgLine/>
     <argLine/>
+    <!-- PMD and SpotBugs run before the tests, so that a finding fails the build in seconds; the profile
+         "targeted-test" switches them off for single tests -->
+    <analysis.phase>process-test-classes</analysis.phase>
     <!-- Surefire runs the test classes of a module in this many JVMs at once; more did not help on 16 cores,
          because the forks then compete for the CPU and the longest test class sets the pace (-DforkCount=…) -->
     <forkCount>4</forkCount>
@@ -329,6 +332,7 @@
             <goals>
               <goal>check</goal>
             </goals>
+            <phase>${analysis.phase}</phase>
           </execution>
         </executions>
       </plugin>
@@ -352,6 +356,7 @@
             <goals>
               <goal>check</goal>
             </goals>
+            <phase>${analysis.phase}</phase>
           </execution>
         </executions>
       </plugin>
@@ -455,6 +460,18 @@
   </build>
 
   <profiles>
+    <!-- -Dtest means a developer runs single tests, often red on purpose: no static analysis in front of them -->
+    <profile>
+      <id>targeted-test</id>
+      <activation>
+        <property>
+          <name>test</name>
+        </property>
+      </activation>
+      <properties>
+        <analysis.phase>none</analysis.phase>
+      </properties>
+    </profile>
     <profile>
       <id>fuzzing</id>
       <activation>

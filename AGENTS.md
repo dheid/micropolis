@@ -82,11 +82,11 @@ Maven.
 
 ```bash
 mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
-mvnd -B package                         # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
+mvnd -B package                         # format (spotless:apply), compile, PMD, SpotBugs, test, jar – no coverage gate
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
 mvnd -B verify -pl micropolis-gameplay -am                    # one module with all its checks (engine: 40 s, all: 80 s)
 mvnd -B test -pl micropolis-presentation-window -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
-mvnd -B test-compile pmd:check spotbugs:check -pl micropolis-gameplay -am  # static analysis of one module, no tests (20 s)
+mvnd -B process-test-classes -pl micropolis-gameplay -am    # static analysis of one module, no tests (20 s)
 mvnd -B test -pl micropolis-presentation-painter -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
@@ -104,19 +104,18 @@ checkout. The architecture tests that cover all modules run in painter, so a cha
 or `module-info.java` of another module needs the painter module too.
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
-`test-compile pmd:check spotbugs:check`, `verify -pl <module> -am`); a full `verify` of all modules after every small
+`process-test-classes`, `verify -pl <module> -am`); a full `verify` of all modules after every small
 step wastes minutes. No command is mandatory; combine Maven phases, goals, `-pl` and `-Dtest` as the task needs.
 What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
 with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
 coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
 often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `verify`
-of the changed modules with `-am` covers their gates, before a pull request too. **Never start a `verify` without the
-static analysis in front of it** (`mvnd -B test-compile pmd:check spotbugs:check … && mvnd -B verify …`), because
-Maven runs PMD and SpotBugs after all tests, so a finding costs a second run; in Claude Code the hook
-`.claude/hooks/require-static-analysis-before-verify.sh` refuses it. `verify` of all modules is only for
-changes to `pom.xml`, the build itself or what another module uses (exported API, `module-info.java`), because CI runs
-it for every pull request anyway (maintainer decision).
+of the changed modules with `-am` covers their gates, before a pull request too. PMD and SpotBugs run before the tests
+(property `analysis.phase`), so a finding fails such a build early and no separate analysis run is needed in front of
+it; only `-Dtest` switches them off (profile `targeted-test`), because a test is often red on purpose. `verify` of all
+modules is only for changes to `pom.xml`, the build itself or what another module uses (exported API,
+`module-info.java`), because CI runs it for every pull request anyway (maintainer decision).
 
 Coverage report (after `verify`): `micropolis-presentation-painter/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
@@ -144,7 +143,7 @@ agent worktrees are other checkouts.
 
 **Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
 with additional opt-in checks and NullAway inside `javac` (flags in `.mvn/jvm.config` and the
-compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `verify`; CI
+compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `process-test-classes`; CI
 runs SpotBugs, PMD, `spotless:check` and the coverage gates on Linux only. Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
@@ -679,8 +678,8 @@ milestones.
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
-   and small fixes included, because `package` and single tests skip PMD, SpotBugs and the coverage gates, so CI
-   turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `mvnd -B spotless:apply`
+   and small fixes included, because `package` skips the coverage gates and single tests skip PMD and SpotBugs too, so
+   CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `mvnd -B spotless:apply`
    (maintainer decision), because no other check reads them; CI skips the build for such pull requests too. A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Maven build does not
    read (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI

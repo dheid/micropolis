@@ -67,16 +67,16 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|                                 Command                                  |                                                 What it does                                                  |
-|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| `mvnd verify`                                                            | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses |
-| `mvnd verify -pl micropolis-gameplay -am`                                | One module and the modules it needs (always with `-am`)                                                       |
-| `mvnd test-compile pmd:check spotbugs:check -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                      |
-| `mvnd test -Dtest=ToolsTest`                                             | One test class (`#method` for a single test)                                                                  |
-| `mvnd spotless:check`                                                    | Is everything formatted? (`spotless:apply` fixes it)                                                          |
-| `packaging/package.sh`                                                   | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                       |
-| `packaging/check-metadata.sh`                                            | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)            |
-| `packaging/smoke-test.sh`                                                | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)                             |
+|                         Command                         |                                                 What it does                                                  |
+|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| `mvnd verify`                                           | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses |
+| `mvnd verify -pl micropolis-gameplay -am`               | One module and the modules it needs (always with `-am`)                                                       |
+| `mvnd process-test-classes -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                      |
+| `mvnd test -Dtest=ToolsTest`                            | One test class (`#method` for a single test)                                                                  |
+| `mvnd spotless:check`                                   | Is everything formatted? (`spotless:apply` fixes it)                                                          |
+| `packaging/package.sh`                                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                       |
+| `packaging/check-metadata.sh`                           | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)            |
+| `packaging/smoke-test.sh`                               | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)                             |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -85,8 +85,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - **No command is mandatory**, but before a commit everything your change can affect must be built, tested and
   checked – pick the commands that cover it ([AGENTS.md section 3](AGENTS.md#3-commands), "Choosing the checks").
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
-  `verify`, compiler warnings everywhere. Fix new findings; suppressing one is a last resort
-  ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
+  every build before the tests (not with `-Dtest`), compiler warnings everywhere. Fix new findings; suppressing one is
+  a last resort ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
 - Builds need no `clean`; it is only needed after deleting or moving resources
   ([AGENTS.md section 3](AGENTS.md#3-commands)).
 - Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
