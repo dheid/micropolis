@@ -59,6 +59,7 @@ micropolisj
     ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
+    ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
     ├── platform          Scheduler, Browser, DisplayScaling, icon
     └── text              GuiStrings, GameFormats

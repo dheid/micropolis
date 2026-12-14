@@ -18,7 +18,7 @@ class MainMenuShortcutsTest {
     "menu.game, menu.game.save_as, ctrl shift S",
     "menu.game, menu.game.exit, ctrl Q",
     "menu.options, menu.options.settings, ctrl COMMA",
-    "menu.speed, menu.speed.PAUSED, P"
+    "menu.speed, menu.speed.PAUSED, 0"
   })
   void hasTheStandardShortcut(String menu, String entry, String keys) {
     assertThat(fixture.item(menu, entry).getAccelerator()).isEqualTo(KeyStroke.getKeyStroke(keys));

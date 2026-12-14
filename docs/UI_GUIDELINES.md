@@ -166,7 +166,9 @@ animate anything: it only follows precise wheels and touchpads. On the map, `Map
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
 except where the system reports them as the wheel with Control. `DragPanner` drags the map with the middle button, or
 with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
-map, so that it still presses buttons elsewhere.
+map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
+`ToolKeys`; they are additional shortcuts only, every tool stays selectable without holding a key. Tab applies the tool
+while the map has the focus (a click gives it), so Ctrl+Tab and Shift+Tab leave the map.
 
 - Text contrast at least 4.5:1; large text (36 px and up at 1080p) and inactive elements 3:1; a high-contrast
   mode 7:1 (XAG 102). Over the map, measure against the least contrasting area.
@@ -281,7 +283,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | Undo, redo      | Ctrl+Z, Ctrl+Y         |
 | Settings        | Ctrl+,                 |
 | Help            | F1                     |
-| Pause, resume   | P                      |
+| Pause, resume   | 0, Pause               |
 | Quit            | Ctrl+Q                 |
 | Cancel a dialog | Esc                    |
 | Close side pane | Esc                    |

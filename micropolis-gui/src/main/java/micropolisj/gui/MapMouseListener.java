@@ -21,6 +21,8 @@ final class MapMouseListener extends MouseAdapter {
   @Override
   public void mousePressed(MouseEvent event) {
     errors.guard(() -> {
+      // the keys that act on the map need the focus
+      map.requestFocusInWindow();
       if (!panner.press(event)) {
         tools.press(event);
       }
@@ -47,7 +49,7 @@ final class MapMouseListener extends MouseAdapter {
 
   @Override
   public void mouseMoved(MouseEvent event) {
-    errors.guard(() -> tools.hover(event));
+    errors.guard(() -> tools.pointAt(event.getPoint()));
   }
 
   @Override

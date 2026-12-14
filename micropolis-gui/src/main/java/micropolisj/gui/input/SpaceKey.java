@@ -1,9 +1,8 @@
-package micropolisj.gui;
+package micropolisj.gui.input;
 
 import java.awt.KeyEventDispatcher;
 import java.awt.event.KeyEvent;
 import java.util.function.BooleanSupplier;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -11,15 +10,14 @@ import lombok.RequiredArgsConstructor;
  * Tracks the Space key, which drags the map. It is taken away from the focused control only while
  * the map is meant, so that Space still presses buttons elsewhere.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class SpaceKey implements KeyEventDispatcher {
+@RequiredArgsConstructor
+public final class SpaceKey implements KeyEventDispatcher {
   private final BooleanSupplier mapMeant;
 
-  @Getter(AccessLevel.PACKAGE)
-  private boolean held;
+  @Getter private boolean held;
 
   /** Forgets the key, whose release the window does not see once it has lost the focus. */
-  void reset() {
+  public void reset() {
     held = false;
   }
 

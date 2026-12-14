@@ -1,7 +1,8 @@
-package micropolisj.gui;
+package micropolisj.gui.input;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.awt.KeyboardFocusManager;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +19,11 @@ class ContentShortcutsTest {
   private final JPanel content = new JPanel();
 
   private void press(String keys) {
-    ContentShortcuts.bind(content, step -> calls.add("zoom " + step), () -> calls.add("escape"));
+    ContentShortcuts.bind(
+        content,
+        step -> calls.add("zoom " + step),
+        () -> calls.add("escape"),
+        () -> calls.add("pause"));
     InputMap inputs = content.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
     Object name = inputs.get(KeyStroke.getKeyStroke(keys));
     content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, keys));
@@ -30,6 +35,30 @@ class ContentShortcutsTest {
     press(keys);
 
     assertThat(calls).containsExactly("zoom " + step);
+  }
+
+  @Test
+  void pausesWithThePauseKey() {
+    press("PAUSE");
+
+    assertThat(calls).containsExactly("pause");
+  }
+
+  @Test
+  void appliesTheToolWithTabWhileTheMapHasTheFocus() {
+    ContentShortcuts.bindMap(content, () -> calls.add("apply"));
+    Object name = content.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke("TAB"));
+    content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, "TAB"));
+
+    assertThat(calls).containsExactly("apply");
+  }
+
+  @Test
+  void leavesTheMapWithCtrlTab() {
+    ContentShortcuts.bindMap(content, () -> calls.add("apply"));
+
+    assertThat(content.getFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS))
+        .containsExactly(KeyStroke.getKeyStroke("ctrl pressed TAB"));
   }
 
   @Test
