@@ -54,3 +54,23 @@ in MicropolisCore holds Windows resources of eight sets (tiles, sprites, tool ba
 
 The themes (ancient Asia, medieval, wild west, future, moon colony) are free to use as ideas for own graphics, see
 [ROADMAP.md](ROADMAP.md).
+
+### Manual of the GPL release ([#287](https://github.com/dheid/micropolis/issues/287), checked 2026-12-14)
+
+The HTML manual (`micropolis-activity/manual/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis),
+published at [dadler64.github.io/micropolis](https://dadler64.github.io/micropolis/)) **may be used as the base of our
+manual**. Every page carries the notice of Electronic Arts with GPL-3.0-or-later and the additional terms under
+section 7, so adapted text keeps both notices, is marked as modified and uses no trademarks.
+
+|                  Pages                   |                             Decision                             |
+|------------------------------------------|------------------------------------------------------------------|
+| `intro`, `tutorial`, `reference`         | adapt for [#126](https://github.com/dheid/micropolis/issues/126) |
+| `inside`, scenarios and disasters        | adapt for [#127](https://github.com/dheid/micropolis/issues/127) |
+| `credits`                                | take the names over, keep the roles                              |
+| `history` (by Cliff Ellis), bibliography | usable under the same notice, but not in the scope of the manual |
+
+- Replace "Sims" with a neutral word and leave out the descriptions of the old Unix interface and the joke entries.
+- Check every number against the engine: the manual swaps the costs of stadium and seaport compared with
+  `MicropolisTool`.
+- The pages contain no images ([#128](https://github.com/dheid/micropolis/issues/128) provides them).
+
