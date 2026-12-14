@@ -4,6 +4,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import javax.swing.SwingUtilities;
+import org.jspecify.annotations.Nullable;
 import org.junit.platform.launcher.LauncherSession;
 import org.junit.platform.launcher.LauncherSessionListener;
 
@@ -12,7 +13,7 @@ public final class InterfaceLookSession implements LauncherSessionListener {
 
   @Override
   public void launcherSessionOpened(LauncherSession session) {
-    FutureTask<Void> installation = new FutureTask<>(InterfaceLook::install, null);
+    FutureTask<@Nullable Void> installation = new FutureTask<>(InterfaceLook::install, null);
     SwingUtilities.invokeLater(installation);
     try {
       Uninterruptibles.getUninterruptibly(installation);

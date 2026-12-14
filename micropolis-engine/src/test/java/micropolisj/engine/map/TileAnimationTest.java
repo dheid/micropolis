@@ -12,7 +12,7 @@ class TileAnimationTest {
   void animatingAPoweredTileKeepsItPowered() {
     Micropolis city = TestTown.flatCity(1);
     city.setTile(60, 50, TileConstants.FIRE);
-    city.setTilePower(60, 50, true);
+    city.setTilePower(60, 50, /* power= */ true);
 
     city.animate();
 

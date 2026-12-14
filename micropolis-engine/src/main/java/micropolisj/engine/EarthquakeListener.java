@@ -9,6 +9,7 @@
 package micropolisj.engine;
 
 /** The listener interface for receiving earthquake notifications. */
+@FunctionalInterface
 public interface EarthquakeListener {
   void earthquakeStarted();
 }

@@ -41,7 +41,7 @@ class ZonesTest {
   @Test
   void keepsThePowerOfATileWhoseImageChanges() {
     city.setTile(10, 10, COAL_SMOKESTACK);
-    city.setTilePower(10, 10, true);
+    city.setTilePower(10, 10, /* power= */ true);
 
     zones.power(10, 10, SIZE);
 

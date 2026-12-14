@@ -26,11 +26,12 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 import java.time.InstantSource;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.Box;
@@ -79,6 +80,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private final UserSettings settings;
   private final Supplier<Micropolis> cityFactory;
+  private final IntConsumer exit;
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandIndicator demandInd = new DemandIndicator();
@@ -105,8 +107,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   /**
    * @param cities creates the empty cities that are played, generated or loaded into
+   * @param exit ends the program with the given status
    */
-  public MainWindow(UserSettings settings, Supplier<Micropolis> cities) {
+  public MainWindow(UserSettings settings, Supplier<Micropolis> cities, IntConsumer exit) {
+    this.exit = exit;
     this.settings = settings;
     this.cityFactory = cities;
     engine = cities.get();
@@ -140,7 +144,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             backgroundWriter(),
             () -> engine,
             () -> settings.getOptions().autosave());
-    ErrorReporter errors = new ErrorReporter(prompts, () -> System.exit(1));
+    ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
     simulation =
         new SimulationLoop(new SwingScheduler(errors::guard), () -> engine, loopListener(changes));
     sounds =
@@ -261,7 +265,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void bindKeys() {
-    JComponent content = (JComponent) getContentPane();
+    if (getContentPane() instanceof JComponent content) {
+      bindKeys(content);
+    }
+  }
+
+  private void bindKeys(JComponent content) {
     InputMap inputMap = content.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
     inputMap.put(KeyStroke.getKeyStroke("ADD"), "zoomIn");
     inputMap.put(KeyStroke.getKeyStroke("shift EQUALS"), "zoomIn");
@@ -294,8 +303,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
-    simulation.whilePaused(
-        () -> new NewCityDialog(this, !firstTime, settings, cityFactory, files).setVisible(true));
+    simulation.whilePaused(() ->
+        new NewCityDialog(this, !firstTime, settings, cityFactory, files, () -> exit.accept(0))
+            .setVisible(true));
   }
 
   private void closeWindow() {
@@ -341,19 +351,20 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     if (GraphicsEnvironment.isHeadless()) {
       return List.of();
     }
-    List<Rectangle> screens = new ArrayList<>();
-    for (GraphicsDevice device :
-        GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
-      GraphicsConfiguration config = device.getDefaultConfiguration();
-      Rectangle bounds = new Rectangle(config.getBounds());
-      Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
-      bounds.x += insets.left;
-      bounds.y += insets.top;
-      bounds.width -= insets.left + insets.right;
-      bounds.height -= insets.top + insets.bottom;
-      screens.add(bounds);
-    }
-    return screens;
+    return Arrays.stream(GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices())
+        .map(GraphicsDevice::getDefaultConfiguration)
+        .map(MainWindow::usableBounds)
+        .toList();
+  }
+
+  private static Rectangle usableBounds(GraphicsConfiguration config) {
+    Rectangle bounds = new Rectangle(config.getBounds());
+    Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+    bounds.x += insets.left;
+    bounds.y += insets.top;
+    bounds.width -= insets.left + insets.right;
+    bounds.height -= insets.top + insets.bottom;
+    return bounds;
   }
 
   private boolean isOnScreen(CityLocation location) {

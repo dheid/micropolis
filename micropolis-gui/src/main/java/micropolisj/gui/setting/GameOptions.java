@@ -39,14 +39,14 @@ public record GameOptions(
 
   static GameOptions defaults() {
     return new GameOptions(
-        true,
+        /* sound= */ true,
         GameLevel.MIN_LEVEL,
         "",
         DEFAULT_ZOOM,
         InterpolationMode.BILINEAR,
-        false,
+        /* reducedMotion= */ false,
         UiScale.AUTOMATIC,
-        true,
+        /* autosave= */ true,
         InterfaceTheme.LIGHT,
         WheelMode.AUTOMATIC);
   }

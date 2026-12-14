@@ -21,7 +21,7 @@ class OverlayMapViewTest {
   void marksPoweredZonesInThePowerOverlay() {
     Micropolis city = new Micropolis(new Random(1));
     city.setTile(2, 2, RESIDENTIAL_CENTER);
-    city.setTilePower(2, 2, true);
+    city.setTilePower(2, 2, /* power= */ true);
     OverlayMapView view = new OverlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
     view.setSize(view.getPreferredSize());

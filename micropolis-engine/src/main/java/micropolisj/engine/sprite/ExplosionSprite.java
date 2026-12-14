@@ -25,6 +25,9 @@ import micropolisj.engine.map.CityLocation;
  * demolished by fire.
  */
 public final class ExplosionSprite extends Sprite {
+  private static final int FIRST_FRAME = 1;
+  private static final int LAST_FRAME = 6;
+
   public ExplosionSprite(CityParts parts, int x, int y) {
     super(parts, SpriteKind.EXP);
     this.setX(x);
@@ -33,13 +36,13 @@ public final class ExplosionSprite extends Sprite {
     setHeight(48);
     setOffx(-24);
     setOffy(-24);
-    setFrame(1);
+    setFrame(FIRST_FRAME);
   }
 
   @Override
   protected void moveImpl() {
     if (getClock().getAcycle() % 2 == 0) {
-      if (getFrame() == 1) {
+      if (getFrame() == FIRST_FRAME) {
         getEvents()
             .citySound(Sound.EXPLOSION_HIGH, new CityLocation(toTile(getX()), toTile(getY())));
         getEvents()
@@ -50,7 +53,7 @@ public final class ExplosionSprite extends Sprite {
       setFrame(getFrame() + 1);
     }
 
-    if (getFrame() > 6) {
+    if (getFrame() > LAST_FRAME) {
       setFrame(0);
 
       startFire(toTile(getX()), toTile(getY()));

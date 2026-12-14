@@ -8,7 +8,6 @@
 
 package micropolisj.gui.dialog;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -31,15 +30,13 @@ import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.setting.Speed;
-import micropolisj.engine.statistics.FinancialHistory;
+import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
 
 /** The budget form: tax rate, funding levels and balance. Hosted by {@link BudgetDialog}. */
 public final class BudgetPanel extends JPanel {
-  private static final String HEADER_STYLE =
-      "font: $h4.font; foreground: $Micropolis.budgetHeader.foreground";
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;
@@ -99,7 +96,7 @@ public final class BudgetPanel extends JPanel {
     JSeparator sep1 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep1);
 
-    mainBox.add(makeBalancePane());
+    mainBox.add(BalanceSheet.create(engine.getFinancialHistory()));
 
     JSeparator sep2 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep2);
@@ -187,65 +184,54 @@ public final class BudgetPanel extends JPanel {
     JPanel fundingRatesPane = new JPanel(new GridBagLayout());
     fundingRatesPane.setBorder(Spacing.border(8, 0, 8, 0));
 
-    GridBagConstraints c0 = new GridBagConstraints();
-    c0.gridx = 0;
-    c0.weightx = 0.25;
-    c0.anchor = GridBagConstraints.LINE_START;
-    GridBagConstraints c1 = new GridBagConstraints();
-    c1.gridx = 1;
-    c1.weightx = 0.25;
-    c1.anchor = GridBagConstraints.LINE_END;
-    GridBagConstraints c2 = new GridBagConstraints();
-    c2.gridx = 2;
-    c2.weightx = 0.5;
-    c2.anchor = GridBagConstraints.LINE_END;
-    GridBagConstraints c3 = new GridBagConstraints();
-    c0.insets = c1.insets = c2.insets = c3.insets = Spacing.insets(1, 4, 1, 4);
-    c3.gridx = 3;
-    c3.weightx = 0.5;
-    c3.anchor = GridBagConstraints.LINE_END;
+    GridColumns grid =
+        new GridColumns(
+            column(0, 0.25, GridBagConstraints.LINE_START),
+            column(1, 0.25, GridBagConstraints.LINE_END),
+            column(2, 0.5, GridBagConstraints.LINE_END),
+            column(3, 0.5, GridBagConstraints.LINE_END));
 
-    c1.gridy = c2.gridy = c3.gridy = 0;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.funding_level_hdr")), c1);
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.requested_hdr")), c2);
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.allocation_hdr")), c3);
+    grid.add(fundingRatesPane, 1, 0, new JLabel(STRINGS.getString("budgetdlg.funding_level_hdr")));
+    grid.add(fundingRatesPane, 2, 0, new JLabel(STRINGS.getString("budgetdlg.requested_hdr")));
+    grid.add(fundingRatesPane, 3, 0, new JLabel(STRINGS.getString("budgetdlg.allocation_hdr")));
 
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 1;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.road_fund")), c0);
-    fundingRatesPane.add(roadFundEntry, c1);
-    fundingRatesPane.add(roadFundRequest, c2);
-    fundingRatesPane.add(roadFundAlloc, c3);
-
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 2;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.police_fund")), c0);
-    fundingRatesPane.add(policeFundEntry, c1);
-    fundingRatesPane.add(policeFundRequest, c2);
-    fundingRatesPane.add(policeFundAlloc, c3);
-
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 3;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.fire_fund")), c0);
-    fundingRatesPane.add(fireFundEntry, c1);
-    fundingRatesPane.add(fireFundRequest, c2);
-    fundingRatesPane.add(fireFundAlloc, c3);
+    grid.addRow(
+        fundingRatesPane,
+        1,
+        new JLabel(STRINGS.getString("budgetdlg.road_fund")),
+        roadFundEntry,
+        roadFundRequest,
+        roadFundAlloc);
+    grid.addRow(
+        fundingRatesPane,
+        2,
+        new JLabel(STRINGS.getString("budgetdlg.police_fund")),
+        policeFundEntry,
+        policeFundRequest,
+        policeFundAlloc);
+    grid.addRow(
+        fundingRatesPane,
+        3,
+        new JLabel(STRINGS.getString("budgetdlg.fire_fund")),
+        fireFundEntry,
+        fireFundRequest,
+        fireFundAlloc);
 
     return fundingRatesPane;
+  }
+
+  private static GridBagConstraints column(int gridx, double weightx, int anchor) {
+    return GridColumns.column(gridx, weightx, anchor, Spacing.insets(1, 4, 1, 4));
   }
 
   private JComponent makeOptionsPane() {
     JPanel optionsPane = new JPanel(new GridBagLayout());
     optionsPane.setBorder(Spacing.border(8, 0, 0, 0));
 
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
-
-    c0.gridx = 0;
-    c1.gridx = 1;
-    c0.anchor = c1.anchor = GridBagConstraints.LINE_START;
-    c0.gridy = c1.gridy = 0;
-    c0.weightx = c1.weightx = 0.5;
-    optionsPane.add(autoBudgetBtn, c0);
-    optionsPane.add(pauseBtn, c1);
+    new GridColumns(
+            column(0, 0.5, GridBagConstraints.LINE_START),
+            column(1, 0.5, GridBagConstraints.LINE_START))
+        .addRow(optionsPane, 0, autoBudgetBtn, pauseBtn);
 
     autoBudgetBtn.setSelected(engine.getOptions().autoBudget());
     pauseBtn.setSelected(engine.getOptions().simSpeed() == Speed.PAUSED);
@@ -257,29 +243,20 @@ public final class BudgetPanel extends JPanel {
     JPanel pane = new JPanel(new GridBagLayout());
     pane.setBorder(Spacing.border(0, 0, 8, 0));
 
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    GridBagConstraints c2 = new GridBagConstraints();
-    c0.insets = c1.insets = c2.insets = Spacing.insets(1, 4, 1, 4);
+    GridColumns grid =
+        new GridColumns(
+            column(0, 0.25, GridBagConstraints.LINE_START),
+            column(1, 0.25, GridBagConstraints.LINE_END),
+            column(2, 0.5, GridBagConstraints.LINE_END));
 
-    c0.gridx = 0;
-    c0.anchor = GridBagConstraints.LINE_START;
-    c0.weightx = 0.25;
-    c1.gridx = 1;
-    c1.anchor = GridBagConstraints.LINE_END;
-    c1.weightx = 0.25;
-    c2.gridx = 2;
-    c2.anchor = GridBagConstraints.LINE_END;
-    c2.weightx = 0.5;
-
-    c0.gridy = c1.gridy = c2.gridy = 0;
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_rate_hdr")), c1);
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.annual_receipts_hdr")), c2);
-
-    c0.gridy = c1.gridy = c2.gridy = 1;
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_revenue")), c0);
-    pane.add(taxRateEntry, c1);
-    pane.add(taxRevenueLbl, c2);
+    grid.add(pane, 1, 0, new JLabel(STRINGS.getString("budgetdlg.tax_rate_hdr")));
+    grid.add(pane, 2, 0, new JLabel(STRINGS.getString("budgetdlg.annual_receipts_hdr")));
+    grid.addRow(
+        pane,
+        1,
+        new JLabel(STRINGS.getString("budgetdlg.tax_revenue")),
+        taxRateEntry,
+        taxRevenueLbl);
 
     return pane;
   }
@@ -303,84 +280,5 @@ public final class BudgetPanel extends JPanel {
     engine.getBudget().setFirePercent(origFirePct);
     engine.getBudget().setPolicePercent(origPolicePct);
     loadBudgetNumbers(true);
-  }
-
-  private JComponent makeBalancePane() {
-    JPanel balancePane = new JPanel(new GridBagLayout());
-    balancePane.setBorder(Spacing.border(8, 24, 8, 24));
-
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
-
-    c0.anchor = GridBagConstraints.LINE_START;
-    c0.weightx = 0.5;
-    c0.gridx = 0;
-    c0.gridy = 0;
-
-    JLabel thLbl = new JLabel(STRINGS.getString("budgetdlg.period_ending"));
-    thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
-    balancePane.add(thLbl, c0);
-
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_begin")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.taxes_collected")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.capital_expenses")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.operating_expenses")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_end")), c0);
-
-    c1.anchor = GridBagConstraints.LINE_END;
-    c1.weightx = 0.25;
-    c1.gridx = 0;
-
-    for (int i = 0; i < 2; i++) {
-
-      if (i + 1 >= engine.getFinancialHistory().size()) {
-        break;
-      }
-
-      FinancialHistory f = engine.getFinancialHistory().get(i);
-      FinancialHistory fPrior = engine.getFinancialHistory().get(i + 1);
-      int cashFlow = f.getTotalFunds() - fPrior.getTotalFunds();
-      int capExpenses = -(cashFlow - f.getTaxIncome() + f.getOperatingExpenses());
-
-      c1.gridx++;
-      c1.gridy = 0;
-
-      thLbl = new JLabel(GameFormats.date(f.getCityTime() - 1));
-      thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
-      balancePane.add(thLbl, c1);
-
-      c1.gridy++;
-      JLabel previousBalanceLbl = new JLabel();
-      previousBalanceLbl.setText(GameFormats.funds(fPrior.getTotalFunds()));
-      balancePane.add(previousBalanceLbl, c1);
-
-      c1.gridy++;
-      JLabel taxIncomeLbl = new JLabel();
-      taxIncomeLbl.setText(GameFormats.funds(f.getTaxIncome()));
-      balancePane.add(taxIncomeLbl, c1);
-
-      c1.gridy++;
-      JLabel capExpensesLbl = new JLabel();
-      capExpensesLbl.setText(GameFormats.funds(capExpenses));
-      balancePane.add(capExpensesLbl, c1);
-
-      c1.gridy++;
-      JLabel opExpensesLbl = new JLabel();
-      opExpensesLbl.setText(GameFormats.funds(f.getOperatingExpenses()));
-      balancePane.add(opExpensesLbl, c1);
-
-      c1.gridy++;
-      JLabel newBalanceLbl = new JLabel();
-      newBalanceLbl.setText(GameFormats.funds(f.getTotalFunds()));
-      balancePane.add(newBalanceLbl, c1);
-    }
-
-    return balancePane;
   }
 }

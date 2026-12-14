@@ -124,7 +124,8 @@ If the formatter touches files you did not intend to change, revert those hunks 
 `chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
 agent worktrees are other checkouts.
 
-**Static analysis** runs in every build: Error Prone + NullAway inside `javac` (flags in `.mvn/jvm.config` and the
+**Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
+with additional opt-in checks and NullAway inside `javac` (flags in `.mvn/jvm.config` and the
 compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `verify`; CI
 runs SpotBugs, PMD, `spotless:check` and the coverage gates on Linux only. Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting

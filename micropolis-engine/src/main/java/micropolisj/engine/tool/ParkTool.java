@@ -28,7 +28,7 @@ class ParkTool extends ToolStroke {
     if (eff.getTile(0, 0) != DIRT) {
       // some sort of bulldozing is necessary
       if (!getCity().getOptions().autoBulldoze()) {
-        eff.toolResult(ToolResult.UH_OH);
+        eff.setToolResult(ToolResult.UH_OH);
         return;
       }
 
@@ -38,14 +38,13 @@ class ParkTool extends ToolStroke {
         cost++;
       } else {
         // cannot be auto-bulldozed
-        eff.toolResult(ToolResult.UH_OH);
+        eff.setToolResult(ToolResult.UH_OH);
         return;
       }
     }
 
     int z = isInPreview() ? 0 : getCity().getRandom().nextInt(5);
-    int tile;
-    tile = z < 4 ? WOODS2 + z : FOUNTAIN;
+    int tile = z < 4 ? WOODS2 + z : FOUNTAIN;
 
     eff.spend(cost);
     eff.setTile(0, 0, tile);

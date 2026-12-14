@@ -41,7 +41,7 @@ class NewCityDismissTest {
   @Test
   void escapeAtFirstStartPlaysTheShownMap() {
     AtomicReference<Micropolis> played = new AtomicReference<>();
-    NewCityPanel panel = panel(false, played::set, () -> {});
+    NewCityPanel panel = panel(/* showCancelOption= */ false, played::set, () -> {});
 
     pressEscape(panel);
 
@@ -51,7 +51,7 @@ class NewCityDismissTest {
   @Test
   void escapeAtFirstStartNeverQuits() {
     AtomicInteger leaves = new AtomicInteger();
-    NewCityPanel panel = panel(false, m -> {}, leaves::incrementAndGet);
+    NewCityPanel panel = panel(/* showCancelOption= */ false, m -> {}, leaves::incrementAndGet);
 
     pressEscape(panel);
 
@@ -61,7 +61,7 @@ class NewCityDismissTest {
   @Test
   void escapeCancelsWhenOpenedFromTheGame() {
     AtomicInteger leaves = new AtomicInteger();
-    NewCityPanel panel = panel(true, m -> {}, leaves::incrementAndGet);
+    NewCityPanel panel = panel(/* showCancelOption= */ true, m -> {}, leaves::incrementAndGet);
 
     pressEscape(panel);
 

@@ -8,7 +8,18 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.*;
+import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.engine.map.TileConstants.FLOOD;
+import static micropolisj.engine.map.TileConstants.LASTZONE;
+import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.engine.map.TileConstants.RADTILE;
+import static micropolisj.engine.map.TileConstants.RUBBLE;
+import static micropolisj.engine.map.TileConstants.isCombustible;
+import static micropolisj.engine.map.TileConstants.isFloodable;
+import static micropolisj.engine.map.TileConstants.isRiverEdge;
+import static micropolisj.engine.map.TileConstants.isVulnerable;
+import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import java.util.ArrayList;
 import java.util.List;

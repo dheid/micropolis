@@ -3,6 +3,7 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
+import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** Pins every overlay of a simulated town, so that the scans can be restructured safely. */
@@ -33,8 +34,8 @@ class OverlayCharacterizationTest {
   void overlaysOfATownAreUnchanged() {
     CityParts parts = TestTown.flatParts(7);
     Micropolis city = TestTown.buildTown(new Micropolis(parts));
-    TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.FIRE, 30, 30);
-    TestTown.buildOk(city, micropolisj.engine.tool.MicropolisTool.POLICE, 40, 30);
+    TestTown.buildOk(city, MicropolisTool.FIRE, 30, 30);
+    TestTown.buildOk(city, MicropolisTool.POLICE, 40, 30);
     TestTown.tick(city, 5_000);
     city.getDisasters().fire();
     TestTown.tick(city, 3_000);

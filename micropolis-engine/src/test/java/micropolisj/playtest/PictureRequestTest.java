@@ -99,6 +99,6 @@ class PictureRequestTest {
   void asksForTheTextsOfTheWantedLocale() throws CommandException {
     run(NEW, "{'command':'screenshot','view':'BUDGET','locale':'de-CH'}");
 
-    assertThat(painted().locale()).isEqualTo(Locale.of("de", "CH"));
+    assertThat(painted().locale()).isEqualTo(Locale.forLanguageTag("de-CH"));
   }
 }

@@ -63,7 +63,7 @@ class NewCityFooterTest {
 
   @Test
   void atFirstStartQuitIsFarFromTheBottomRightCorner() {
-    NewCityPanel panel = panel(false, m -> {}, () -> {});
+    NewCityPanel panel = panel(/* showCancelOption= */ false, m -> {}, () -> {});
 
     assertThat(footer(panel))
         .containsExactly(
@@ -72,7 +72,7 @@ class NewCityFooterTest {
 
   @Test
   void openedFromTheGameCancelIsTheLastButton() {
-    NewCityPanel panel = panel(true, m -> {}, () -> {});
+    NewCityPanel panel = panel(/* showCancelOption= */ true, m -> {}, () -> {});
 
     assertThat(footer(panel))
         .containsExactly(
@@ -81,7 +81,7 @@ class NewCityFooterTest {
 
   @Test
   void mapNavigationSitsBelowThePreview() {
-    NewCityPanel panel = panel(true, m -> {}, () -> {});
+    NewCityPanel panel = panel(/* showCancelOption= */ true, m -> {}, () -> {});
     panel.setSize(panel.getPreferredSize());
     layOut(panel);
     Rectangle map = bounds(panel, NewCityPanelTest.find(panel, OverlayMapView.class).get(0));

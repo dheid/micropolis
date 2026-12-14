@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -115,14 +116,14 @@ public final class NewCityPanel extends JPanel {
 
     ButtonGroup levelGroup = new ButtonGroup();
     levelBox.add(Box.createVerticalGlue());
-    for (int lev = GameLevel.MIN_LEVEL; lev <= GameLevel.MAX_LEVEL; lev++) {
-      int x = lev;
-      JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + lev));
-      radioBtn.addActionListener(evt -> setGameLevel(x));
-      levelGroup.add(radioBtn);
-      levelBox.add(radioBtn);
-      levelBtns.put(lev, radioBtn);
-    }
+    IntStream.rangeClosed(GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL)
+        .forEach(level -> {
+          JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
+          radioBtn.addActionListener(evt -> setGameLevel(level));
+          levelGroup.add(radioBtn);
+          levelBox.add(radioBtn);
+          levelBtns.put(level, radioBtn);
+        });
     levelBox.add(Box.createVerticalGlue());
     setGameLevel(initialLevel);
 

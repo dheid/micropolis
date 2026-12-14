@@ -11,8 +11,6 @@ package micropolisj.gui.panel;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ResourceBundle;
@@ -39,8 +37,6 @@ public final class NotificationPane extends JPanel {
   private static final int VIEWPORT_EDGE = 160;
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
-  private static final ResourceBundle STATUS_STRINGS =
-      new LocalizedBundle("strings.StatusMessages");
   private final JLabel headerLbl;
   private final JPanel mapBox;
   private final JViewport mapViewport;
@@ -126,11 +122,6 @@ public final class NotificationPane extends JPanel {
   }
 
   private JLabel showDetail(MicropolisMessage msg) {
-    if (infoPane != null) {
-      mainPane.remove(infoPane);
-      infoPane = null;
-    }
-
     headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
     colorHeader(kindOf(msg));
 
@@ -138,8 +129,7 @@ public final class NotificationPane extends JPanel {
         new JLabel("<html><p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p></html>");
     myLabel.setPreferredSize(new Dimension(1, 1));
 
-    infoPane = myLabel;
-    mainPane.add(myLabel, BorderLayout.CENTER);
+    replaceDetail(myLabel);
 
     setVisible(true);
     return myLabel;
@@ -163,67 +153,21 @@ public final class NotificationPane extends JPanel {
             + ".background");
   }
 
+  private void replaceDetail(JComponent detail) {
+    if (infoPane != null) {
+      mainPane.remove(infoPane);
+    }
+    infoPane = detail;
+    mainPane.add(detail, BorderLayout.CENTER);
+  }
+
   public void showZoneStatus(Micropolis engine, int xpos, int ypos, ZoneStatus zone) {
     headerLbl.setText(STRINGS.getString("notification.query_hdr"));
     colorHeader("query");
 
-    String buildingStr =
-        zone.getBuilding() == -1 ? "" : STATUS_STRINGS.getString("zone." + zone.getBuilding());
-    String popDensityStr = STATUS_STRINGS.getString("status." + zone.getPopDensity());
-    String landValueStr = STATUS_STRINGS.getString("status." + zone.getLandValue());
-    String crimeLevelStr = STATUS_STRINGS.getString("status." + zone.getCrimeLevel());
-    String pollutionStr = STATUS_STRINGS.getString("status." + zone.getPollution());
-    String growthRateStr = STATUS_STRINGS.getString("status." + zone.getGrowthRate());
-
     setPicture(engine, xpos, ypos);
 
-    if (infoPane != null) {
-      mainPane.remove(infoPane);
-      infoPane = null;
-    }
-
-    JPanel p = new JPanel(new GridBagLayout());
-    mainPane.add(p, BorderLayout.CENTER);
-    infoPane = p;
-
-    GridBagConstraints c1 = new GridBagConstraints();
-    GridBagConstraints c2 = new GridBagConstraints();
-
-    c1.gridx = 0;
-    c2.gridx = 1;
-    c1.gridy = c2.gridy = 0;
-    c1.anchor = GridBagConstraints.LINE_START;
-    c2.anchor = GridBagConstraints.LINE_START;
-    c1.insets = Spacing.insets(0, 0, 0, 8);
-    c2.weightx = 1.0;
-
-    p.add(new JLabel(STRINGS.getString("notification.zone_lbl")), c1);
-    p.add(new JLabel(buildingStr), c2);
-
-    c1.gridy = ++c2.gridy;
-    p.add(new JLabel(STRINGS.getString("notification.density_lbl")), c1);
-    p.add(new JLabel(popDensityStr), c2);
-
-    c1.gridy = ++c2.gridy;
-    p.add(new JLabel(STRINGS.getString("notification.value_lbl")), c1);
-    p.add(new JLabel(landValueStr), c2);
-
-    c1.gridy = ++c2.gridy;
-    p.add(new JLabel(STRINGS.getString("notification.crime_lbl")), c1);
-    p.add(new JLabel(crimeLevelStr), c2);
-
-    c1.gridy = ++c2.gridy;
-    p.add(new JLabel(STRINGS.getString("notification.pollution_lbl")), c1);
-    p.add(new JLabel(pollutionStr), c2);
-
-    c1.gridy = ++c2.gridy;
-    p.add(new JLabel(STRINGS.getString("notification.growth_lbl")), c1);
-    p.add(new JLabel(growthRateStr), c2);
-
-    c1.gridy++;
-    c1.gridwidth = 2;
-    c1.weighty = 1.0;
-    p.add(new JLabel(), c1);
+    replaceDetail(ZoneStatusTable.create(zone));
 
     setVisible(true);
   }

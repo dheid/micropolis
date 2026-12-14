@@ -1,0 +1,64 @@
+package micropolisj.gui.setting;
+
+import micropolisj.gui.platform.InterfaceTheme;
+import micropolisj.gui.render.InterpolationMode;
+
+/** How the {@link GameOptions} are written to and read from the preferences. */
+final class StoredOptions {
+  private static final String ZOOM_KEY = "zoom";
+  private static final String DIFFICULTY_KEY = "difficulty";
+  private static final String SOUND_KEY = "sound";
+  // written by versions up to 2.x, still read so that muted players stay muted
+  private static final String LEGACY_SOUND_KEY = "enable_sounds";
+  private static final String LANGUAGE_KEY = "language";
+  private static final String INTERPOLATION_KEY = "interpolation_mode";
+  private static final String REDUCED_MOTION_KEY = "reduced_motion";
+  private static final String UI_SCALE_KEY = "ui_scale";
+  private static final String AUTOSAVE_KEY = "autosave";
+  private static final String THEME_KEY = "theme";
+  private static final String WHEEL_KEY = "wheel";
+
+  private StoredOptions() {}
+
+  static GameOptions read(PreferenceStore preferences) {
+    GameOptions defaults = GameOptions.defaults();
+    return new GameOptions(
+        preferences.getBoolean(
+            SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound())),
+        preferences.getInt(DIFFICULTY_KEY, defaults.difficulty()),
+        preferences.get(LANGUAGE_KEY, defaults.language()),
+        preferences.getInt(ZOOM_KEY, defaults.zoom()),
+        readEnum(preferences, INTERPOLATION_KEY, InterpolationMode.class, defaults.interpolation()),
+        preferences.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()),
+        preferences.getInt(UI_SCALE_KEY, defaults.uiScale()),
+        preferences.getBoolean(AUTOSAVE_KEY, defaults.autosave()),
+        readEnum(preferences, THEME_KEY, InterfaceTheme.class, defaults.theme()),
+        readEnum(preferences, WHEEL_KEY, WheelMode.class, defaults.wheel()));
+  }
+
+  private static <E extends Enum<E>> E readEnum(
+      PreferenceStore preferences, String key, Class<E> type, E fallback) {
+    try {
+      return Enum.valueOf(type, preferences.get(key, fallback.name()));
+    } catch (IllegalArgumentException e) {
+      return fallback;
+    }
+  }
+
+  static void write(PreferenceStore preferences, GameOptions options) {
+    preferences.putBoolean(SOUND_KEY, options.sound());
+    preferences.putInt(DIFFICULTY_KEY, options.difficulty());
+    preferences.putInt(ZOOM_KEY, options.zoom());
+    preferences.put(INTERPOLATION_KEY, options.interpolation().name());
+    preferences.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
+    preferences.putInt(UI_SCALE_KEY, options.uiScale());
+    preferences.putBoolean(AUTOSAVE_KEY, options.autosave());
+    preferences.put(THEME_KEY, options.theme().name());
+    preferences.put(WHEEL_KEY, options.wheel().name());
+    if (options.language().isEmpty()) {
+      preferences.remove(LANGUAGE_KEY);
+    } else {
+      preferences.put(LANGUAGE_KEY, options.language());
+    }
+  }
+}

@@ -15,54 +15,55 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum MicropolisMessage {
   // orig_num        generated       last tested/verified
-  NEED_RES(false), //   1            Advice               1/19
-  NEED_COM(false), //   2            Advice               1/19
-  NEED_IND(false), //   3            Advice               1/19
-  NEED_ROADS(false), //   4            Advice               1/19
-  NEED_RAILS(false), //   5            Advice               1/20
-  NEED_POWER(false), //   6            Advice               1/19
-  NEED_STADIUM(false), //   7            Advice               1/20
-  NEED_SEAPORT(false), //   8            Advice               1/20
-  NEED_AIRPORT(false), //   9            Advice
-  HIGH_POLLUTION(true), //  10            Advice               1/20
-  HIGH_CRIME(true), //  11            Advice               1/19
-  HIGH_TRAFFIC(true), //  12            Advice               1/20
-  NEED_FIRESTATION(false), //  13            Advice               1/19
-  NEED_POLICE(false), //  14            Advice               1/19
-  BLACKOUTS(false), //  15            Advice               1/19
-  HIGH_TAXES(false), //  16            Advice               1/19
-  ROADS_NEED_FUNDING(false), //  17            Advice
-  FIRE_NEED_FUNDING(false), //  18            Advice
-  POLICE_NEED_FUNDING(false), //  19            Advice
-  FIRE_REPORT(true), //  20
-  MONSTER_REPORT(true),
-  TORNADO_REPORT(true),
-  EARTHQUAKE_REPORT(false), //  23            makeEarthquake
-  PLANECRASH_REPORT(true),
-  SHIPWRECK_REPORT(true),
-  TRAIN_CRASH_REPORT(true),
-  COPTER_CRASH_REPORT(true),
-  HIGH_UNEMPLOYMENT(false),
-  OUT_OF_FUNDS_REPORT(false),
-  FIREBOMBING_REPORT(false), // 30
-  NEED_PARKS(false),
-  EXPLOSION_REPORT(false),
-  INSUFFICIENT_FUNDS(false), //  33            MainWindow.applyCurrentTool
-  BULLDOZE_FIRST(false), //  34            MainWindow.applyCurrentTool
-  POP_2K_REACHED(true), //  35            checkGrowth          1/19
-  POP_10K_REACHED(true), //  36            checkGrowth
-  POP_50K_REACHED(true), //  37            checkGrowth
-  POP_100K_REACHED(true), //  38            checkGrowth
-  POP_500K_REACHED(true), //  39            checkGrowth
-  BROWNOUTS_REPORT(false), //  40                                 1/20
-  HEAVY_TRAFFIC_REPORT(false), //  41           HelicopterSprite
-  FLOOD_REPORT(true),
-  MELTDOWN_REPORT(true), // 43            doMeltdown
-  RIOTING_REPORT(false),
+  NEED_RES(/* useNotificationPane= */ false), //   1            Advice               1/19
+  NEED_COM(/* useNotificationPane= */ false), //   2            Advice               1/19
+  NEED_IND(/* useNotificationPane= */ false), //   3            Advice               1/19
+  NEED_ROADS(/* useNotificationPane= */ false), //   4            Advice               1/19
+  NEED_RAILS(/* useNotificationPane= */ false), //   5            Advice               1/20
+  NEED_POWER(/* useNotificationPane= */ false), //   6            Advice               1/19
+  NEED_STADIUM(/* useNotificationPane= */ false), //   7            Advice               1/20
+  NEED_SEAPORT(/* useNotificationPane= */ false), //   8            Advice               1/20
+  NEED_AIRPORT(/* useNotificationPane= */ false), //   9            Advice
+  HIGH_POLLUTION(/* useNotificationPane= */ true), //  10            Advice               1/20
+  HIGH_CRIME(/* useNotificationPane= */ true), //  11            Advice               1/19
+  HIGH_TRAFFIC(/* useNotificationPane= */ true), //  12            Advice               1/20
+  NEED_FIRESTATION(/* useNotificationPane= */ false), //  13            Advice               1/19
+  NEED_POLICE(/* useNotificationPane= */ false), //  14            Advice               1/19
+  BLACKOUTS(/* useNotificationPane= */ false), //  15            Advice               1/19
+  HIGH_TAXES(/* useNotificationPane= */ false), //  16            Advice               1/19
+  ROADS_NEED_FUNDING(/* useNotificationPane= */ false), //  17            Advice
+  FIRE_NEED_FUNDING(/* useNotificationPane= */ false), //  18            Advice
+  POLICE_NEED_FUNDING(/* useNotificationPane= */ false), //  19            Advice
+  FIRE_REPORT(/* useNotificationPane= */ true), //  20
+  MONSTER_REPORT(/* useNotificationPane= */ true),
+  TORNADO_REPORT(/* useNotificationPane= */ true),
+  EARTHQUAKE_REPORT(/* useNotificationPane= */ false), //  23            makeEarthquake
+  PLANECRASH_REPORT(/* useNotificationPane= */ true),
+  SHIPWRECK_REPORT(/* useNotificationPane= */ true),
+  TRAIN_CRASH_REPORT(/* useNotificationPane= */ true),
+  COPTER_CRASH_REPORT(/* useNotificationPane= */ true),
+  HIGH_UNEMPLOYMENT(/* useNotificationPane= */ false),
+  OUT_OF_FUNDS_REPORT(/* useNotificationPane= */ false),
+  FIREBOMBING_REPORT(/* useNotificationPane= */ false), // 30
+  NEED_PARKS(/* useNotificationPane= */ false),
+  EXPLOSION_REPORT(/* useNotificationPane= */ false),
+  INSUFFICIENT_FUNDS(
+      /* useNotificationPane= */ false), //  33            MainWindow.applyCurrentTool
+  BULLDOZE_FIRST(/* useNotificationPane= */ false), //  34            MainWindow.applyCurrentTool
+  POP_2K_REACHED(/* useNotificationPane= */ true), //  35            checkGrowth          1/19
+  POP_10K_REACHED(/* useNotificationPane= */ true), //  36            checkGrowth
+  POP_50K_REACHED(/* useNotificationPane= */ true), //  37            checkGrowth
+  POP_100K_REACHED(/* useNotificationPane= */ true), //  38            checkGrowth
+  POP_500K_REACHED(/* useNotificationPane= */ true), //  39            checkGrowth
+  BROWNOUTS_REPORT(/* useNotificationPane= */ false), //  40                                 1/20
+  HEAVY_TRAFFIC_REPORT(/* useNotificationPane= */ false), //  41           HelicopterSprite
+  FLOOD_REPORT(/* useNotificationPane= */ true),
+  MELTDOWN_REPORT(/* useNotificationPane= */ true), // 43            doMeltdown
+  RIOTING_REPORT(/* useNotificationPane= */ false),
 
   // added by Jason
-  NO_NUCLEAR_PLANTS(false),
-  NO_AIRPLANE(false);
+  NO_NUCLEAR_PLANTS(/* useNotificationPane= */ false),
+  NO_AIRPLANE(/* useNotificationPane= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

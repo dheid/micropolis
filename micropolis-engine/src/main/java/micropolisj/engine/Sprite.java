@@ -31,6 +31,14 @@ import micropolisj.engine.sprite.Sprites;
  * present in a city, and each one gets a chance to act on every tick of the simulation.
  */
 public abstract class Sprite {
+  /** The number of compass headings; a heading runs from 1 (north) clockwise to this. */
+  protected static final int HEADINGS = 8;
+
+  /** Turns a heading into the opposite one. */
+  protected static final int HALF_TURN = HEADINGS / 2;
+
+  private static final int COLLISION_DISTANCE = 30;
+
   @Getter private final SpriteKind kind;
 
   // TODO- enforce read-only nature of the following properties
@@ -120,26 +128,10 @@ public abstract class Sprite {
     if (p == d) {
       return p;
     }
-    if (p < d) {
-      if (d - p < 4) {
-        p++;
-      } else {
-        p--;
-      }
-    } else {
-      if (p - d < 4) {
-        p--;
-      } else {
-        p++;
-      }
-    }
-    if (p > 8) {
-      return 1;
-    }
-    if (p < 1) {
-      return 8;
-    }
-    return p;
+    // turn the shorter way round
+    boolean clockwise = p < d == Math.abs(d - p) < HALF_TURN;
+    int turned = clockwise ? p + 1 : p - 1;
+    return Math.floorMod(turned - 1, HEADINGS) + 1;
   }
 
   /**
@@ -195,14 +187,25 @@ public abstract class Sprite {
    * @return true iff the sprite is in collision range
    */
   protected boolean checkSpriteCollision(Sprite otherSprite) {
-    if (!isVisible()) {
-      return false;
-    }
-    if (!otherSprite.isVisible()) {
-      return false;
-    }
+    return isVisible()
+        && otherSprite.isVisible()
+        && getDis(x, y, otherSprite.x, otherSprite.y) < COLLISION_DISTANCE;
+  }
 
-    return getDis(x, y, otherSprite.x, otherSprite.y) < 30;
+  /** Blows up every airplane, helicopter, ship and train that this sprite runs into. */
+  protected void explodeCollidingVehicles() {
+    for (Sprite other : sprites.toArray()) {
+      if (checkSpriteCollision(other) && isVehicle(other.kind)) {
+        other.explodeSprite();
+      }
+    }
+  }
+
+  private static boolean isVehicle(SpriteKind kind) {
+    return kind == SpriteKind.AIR
+        || kind == SpriteKind.COP
+        || kind == SpriteKind.SHI
+        || kind == SpriteKind.TRA;
   }
 
   /**

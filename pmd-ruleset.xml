@@ -51,6 +51,9 @@
   <rule ref="category/java/errorprone.xml">
     <!-- NullAway checks nullness; stopping a timer by clearing the field is intended -->
     <exclude name="NullAssignment"/>
+    <!-- Swing types are Serializable, but Java serialization is banned (AGENTS.md section 8) -->
+    <exclude name="MissingSerialVersionUID"/>
+    <exclude name="NonSerializableClass"/>
   </rule>
   <rule ref="category/java/multithreading.xml">
     <!-- the engine is single-threaded and the GUI stays on the event dispatch thread -->

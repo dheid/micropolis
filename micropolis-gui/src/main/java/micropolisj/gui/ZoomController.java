@@ -6,6 +6,7 @@ import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.render.ZoomLevels;
 import micropolisj.gui.setting.GameOptions;
 import micropolisj.gui.setting.UserSettings;
 
@@ -23,7 +24,7 @@ final class ZoomController {
 
   /** Like {@link #step(int)}, around the given point of the map; the new zoom is remembered. */
   void step(int direction, Point around) {
-    int size = MicropolisDrawingArea.nextZoomSize(map.getTileWidth(), direction);
+    int size = ZoomLevels.next(map.getTileWidth(), direction);
     zoom(size, around);
     GameOptions options = settings.getOptions();
     settings.setOptions(options.withDifficultyAndZoom(options.difficulty(), size));

@@ -33,6 +33,12 @@ public final class MonsterSprite extends Sprite {
   private static final int START_Y = 24;
   private static final int HOT_SPOT_OFFSET = -8; // the spot that leaves the map
   private static final int FEET_Y_OFFSET = -8; // the spot that is trampled
+  private static final int STEPS_PER_HEADING = 3;
+  private static final int LAST_STEP = STEPS_PER_HEADING - 1;
+  private static final int BASIC_HEADINGS = 4;
+  private static final int TRANSITION_HEADING = BASIC_HEADINGS; // turning between two headings
+  private static final int HIDDEN_FRAME = 0;
+  private static final int ARRIVAL_DISTANCE = 60;
   private final int origX;
   private final int origY;
 
@@ -84,7 +90,7 @@ public final class MonsterSprite extends Sprite {
 
   @Override
   protected void moveImpl() {
-    if (getFrame() == 0) {
+    if (getFrame() == HIDDEN_FRAME) {
       return;
     }
 
@@ -92,74 +98,18 @@ public final class MonsterSprite extends Sprite {
       soundCount--;
     }
 
-    int d = (getFrame() - 1) / 3; // basic direction
-    int z = (getFrame() - 1) % 3; // step index (only valid for d<4)
-
-    if (d < 4) { // turn n s e w
-      assert step == -1 || step == 1;
-      if (z == 2) {
-        step = -1;
-      }
-      if (z == 0) {
-        step = 1;
-      }
-      z += step;
-
-      if (getDis(getX(), getY(), destX, destY) < 60) {
-
-        // reached destination
-
-        if (flag) {
-          // destination was origX, origY;
-          // hide the sprite
-          setFrame(0);
-          return;
-        } else {
-          // destination was the pollution center;
-          // now head for home
-          flag = true;
-          destX = origX;
-          destY = origY;
-        }
-      }
-
-      int c = getDir(getX(), getY(), destX, destY);
-      c = (c - 1) / 2; // convert to one of four basic headings
-      assert c >= 0 && c < 4;
-
-      if (c != d && getRandom().nextInt(11) == 0) {
-        // randomly determine direction to turn
-        z = getRandom().nextInt(2) == 0 ? ND1[d] : ND2[d];
-        d = 4; // transition heading
-
-        if (soundCount == 0) {
-          getEvents().citySound(Sound.MONSTER, new CityLocation(toTile(getX()), toTile(getY())));
-          soundCount = 50 + getRandom().nextInt(101);
-        }
-      }
-    } else {
-      assert getFrame() >= 13 && getFrame() <= 16;
-
-      int z2 = (getFrame() - 13) % 4;
-
-      if (getRandom().nextInt(4) == 0) {
-        int newFrame;
-        newFrame = getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
-        d = (newFrame - 1) / 3;
-        z = (newFrame - 1) % 3;
-
-        assert d < 4;
-      } else {
-        d = 4;
-      }
+    int d = (getFrame() - 1) / STEPS_PER_HEADING; // basic direction
+    int next = d < BASIC_HEADINGS ? walk(d) : turn();
+    setFrame(next);
+    if (next == HIDDEN_FRAME) {
+      return;
     }
-
-    setFrame(d * 3 + z + 1);
 
     assert getFrame() >= 1 && getFrame() <= 16;
 
-    setX(getX() + G_X[d]);
-    setY(getY() + G_Y[d]);
+    int heading = Math.min((next - 1) / STEPS_PER_HEADING, TRANSITION_HEADING);
+    setX(getX() + G_X[heading]);
+    setY(getY() + G_Y[heading]);
 
     if (count > 0) {
       count--;
@@ -170,19 +120,80 @@ public final class MonsterSprite extends Sprite {
     // tile,
     // which makes most monsters vanish with their first step (#379).
     if (c == -1) {
-      setFrame(0); // kill zilla
+      setFrame(HIDDEN_FRAME); // kill zilla
     }
 
-    for (Sprite s : getSprites().toArray()) {
-      if (checkSpriteCollision(s)
-          && (s.getKind() == SpriteKind.AIR
-              || s.getKind() == SpriteKind.COP
-              || s.getKind() == SpriteKind.SHI
-              || s.getKind() == SpriteKind.TRA)) {
-        s.explodeSprite();
-      }
-    }
-
+    explodeCollidingVehicles();
     destroyTile(toTile(getX()), toTile(getY() + FEET_Y_OFFSET));
+  }
+
+  /**
+   * Walks north, east, south or west, and returns the next frame: hidden once the monster is back
+   * home.
+   */
+  private int walk(int d) {
+    int z = nextStep((getFrame() - 1) % STEPS_PER_HEADING);
+
+    if (getDis(getX(), getY(), destX, destY) < ARRIVAL_DISTANCE) {
+
+      // reached destination
+
+      if (flag) {
+        // destination was origX, origY;
+        // hide the sprite
+        return HIDDEN_FRAME;
+      }
+      // destination was the pollution center;
+      // now head for home
+      flag = true;
+      destX = origX;
+      destY = origY;
+    }
+
+    int c = getDir(getX(), getY(), destX, destY);
+    c = (c - 1) / 2; // convert to one of four basic headings
+    assert c >= 0 && c < BASIC_HEADINGS;
+
+    if (c != d && getRandom().nextInt(11) == 0) {
+      // randomly determine direction to turn
+      z = getRandom().nextInt(2) == 0 ? ND1[d] : ND2[d];
+      roar();
+      return frameOf(TRANSITION_HEADING, z);
+    }
+    return frameOf(d, z);
+  }
+
+  /** Swings the step index back and forth through the frames of a heading. */
+  private int nextStep(int z) {
+    assert step == -1 || step == 1;
+    if (z == LAST_STEP) {
+      step = -1;
+    }
+    if (z == 0) {
+      step = 1;
+    }
+    return z + step;
+  }
+
+  private void roar() {
+    if (soundCount == 0) {
+      getEvents().citySound(Sound.MONSTER, new CityLocation(toTile(getX()), toTile(getY())));
+      soundCount = 50 + getRandom().nextInt(101);
+    }
+  }
+
+  /** Completes a turn or keeps turning, and returns the next frame. */
+  private int turn() {
+    assert getFrame() >= 13 && getFrame() <= 16;
+
+    if (getRandom().nextInt(4) == 0) {
+      int z2 = (getFrame() - 13) % 4;
+      return getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
+    }
+    return frameOf(TRANSITION_HEADING, (getFrame() - 1) % STEPS_PER_HEADING);
+  }
+
+  private static int frameOf(int heading, int stepIndex) {
+    return heading * STEPS_PER_HEADING + stepIndex + 1;
   }
 }

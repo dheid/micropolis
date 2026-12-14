@@ -29,7 +29,7 @@ public interface ToolContext {
   /** Deduct an amount from the controller's cash funds. */
   void spend(int amount);
 
-  void toolResult(ToolResult tr);
+  void setToolResult(ToolResult tr);
 
   /**
    * Whether the bulldozer may clear the tile at the origin: a tile that can be bulldozed itself, or

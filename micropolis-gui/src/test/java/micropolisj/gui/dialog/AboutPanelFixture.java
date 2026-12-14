@@ -38,7 +38,7 @@ final class AboutPanelFixture {
           });
 
   Stream<Component> components() {
-    return components(panel);
+    return componentsOf(panel);
   }
 
   Stream<AbstractButton> buttons() {
@@ -57,11 +57,11 @@ final class AboutPanelFixture {
         .reduce("", (a, b) -> a + "\n" + b);
   }
 
-  private static Stream<Component> components(Container root) {
+  private static Stream<Component> componentsOf(Container root) {
     return Stream.of(root.getComponents())
         .flatMap(c ->
             c instanceof Container container
-                ? Stream.concat(Stream.of(c), components(container))
+                ? Stream.concat(Stream.of(c), componentsOf(container))
                 : Stream.of(c));
   }
 }

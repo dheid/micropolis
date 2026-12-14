@@ -32,7 +32,8 @@ class TileSpecNotationTest {
   void rejectsAnIncompleteBuildingPart() {
     TileSpec spec = parse("img (building-part=\"0,1\")");
 
-    assertThatThrownBy(spec::resolveReferences).hasMessageContaining("building-part");
+    assertThatThrownBy(() -> new TileReferences(Map.of()).resolve(spec))
+        .hasMessageContaining("building-part");
   }
 
   @Test

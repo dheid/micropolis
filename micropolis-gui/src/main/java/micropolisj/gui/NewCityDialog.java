@@ -26,7 +26,8 @@ final class NewCityDialog extends JDialog {
       boolean showCancelOption,
       UserSettings settings,
       Supplier<Micropolis> cities,
-      CityFiles files) {
+      CityFiles files,
+      Runnable quit) {
     super(owner);
     setTitle(GuiStrings.STRINGS.getString("welcome.caption"));
     setModal(true);
@@ -40,7 +41,7 @@ final class NewCityDialog extends JDialog {
             cities,
             choice::play,
             choice::load,
-            showCancelOption ? this::dispose : () -> System.exit(0));
+            showCancelOption ? this::dispose : quit);
     getContentPane().add(panel);
     panel.makePlayTheDefaultButtonOf(getRootPane());
 

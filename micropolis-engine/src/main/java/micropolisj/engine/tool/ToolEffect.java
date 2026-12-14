@@ -65,15 +65,12 @@ public class ToolEffect implements ToolContext {
   }
 
   @Override
-  public void toolResult(ToolResult tr) {
-    preview.toolResult(tr);
+  public void setToolResult(ToolResult tr) {
+    preview.setToolResult(tr);
   }
 
   ToolResult apply() {
-    if (originX - preview.getOffsetX() < 0
-        || originX - preview.getOffsetX() + preview.getWidth() > city.getWidth()
-        || originY - preview.getOffsetY() < 0
-        || originY - preview.getOffsetY() + preview.getHeight() > city.getHeight()) {
+    if (exceedsCity()) {
       return ToolResult.UH_OH;
     }
 
@@ -81,17 +78,7 @@ public class ToolEffect implements ToolContext {
       return ToolResult.INSUFFICIENT_FUNDS;
     }
 
-    boolean anyFound = false;
-    for (int y = 0; y < preview.getTiles().length; y++) {
-      for (int x = 0; x < preview.getTiles()[y].length; x++) {
-        int c = preview.getTiles()[y][x];
-        if (c != CLEAR) {
-          city.setTile(
-              originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
-          anyFound = true;
-        }
-      }
-    }
+    boolean anyFound = applyTiles();
 
     for (SoundInfo si : preview.getSounds()) {
       city.getCityEvents().citySound(si.getSound(), si.getLocation());
@@ -103,5 +90,29 @@ public class ToolEffect implements ToolContext {
     } else {
       return preview.getToolResult();
     }
+  }
+
+  private boolean exceedsCity() {
+    int left = originX - preview.getOffsetX();
+    int top = originY - preview.getOffsetY();
+    return left < 0
+        || left + preview.getWidth() > city.getWidth()
+        || top < 0
+        || top + preview.getHeight() > city.getHeight();
+  }
+
+  private boolean applyTiles() {
+    boolean anyFound = false;
+    for (int y = 0; y < preview.getTiles().length; y++) {
+      for (int x = 0; x < preview.getTiles()[y].length; x++) {
+        int c = preview.getTiles()[y][x];
+        if (c != CLEAR) {
+          city.setTile(
+              originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
+          anyFound = true;
+        }
+      }
+    }
+    return anyFound;
   }
 }

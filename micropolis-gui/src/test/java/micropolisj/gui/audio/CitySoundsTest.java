@@ -19,28 +19,28 @@ class CitySoundsTest {
 
   @Test
   void playsTheFileOfTheSound() {
-    sounds(true, true).play(Sound.BUILD, location);
+    sounds(/* enabled= */ true, /* onScreen= */ true).play(Sound.BUILD, location);
 
     assertThat(played).containsExactly(SoundFiles.find(Sound.BUILD).orElseThrow());
   }
 
   @Test
   void isSilentWhenSoundsAreOff() {
-    sounds(false, true).play(Sound.BUILD, location);
+    sounds(/* enabled= */ false, /* onScreen= */ true).play(Sound.BUILD, location);
 
     assertThat(played).isEmpty();
   }
 
   @Test
   void dropsFogHornsOffScreen() {
-    sounds(true, false).play(Sound.HONKHONK_LOW, location);
+    sounds(/* enabled= */ true, /* onScreen= */ false).play(Sound.HONKHONK_LOW, location);
 
     assertThat(played).isEmpty();
   }
 
   @Test
   void playsOtherSoundsOffScreen() {
-    sounds(true, false).play(Sound.UHUH, location);
+    sounds(/* enabled= */ true, /* onScreen= */ false).play(Sound.UHUH, location);
 
     assertThat(played).hasSize(1);
   }

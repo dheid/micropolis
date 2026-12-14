@@ -1,5 +1,7 @@
 // The city simulation. It needs no desktop module, so it runs without a display. Jackson, Commons
 // Lang and picocli serve the headless playtest session.
+import micropolisj.playtest.picture.CityPainter;
+
 module micropolis.engine {
   requires com.google.common;
   requires com.fasterxml.jackson.annotation;
@@ -24,7 +26,7 @@ module micropolis.engine {
   // the painter of the front end implements the service of the playtest
   exports micropolisj.playtest.picture;
 
-  uses micropolisj.playtest.picture.CityPainter;
+  uses CityPainter;
 
   opens micropolisj.playtest to
       info.picocli,

@@ -9,26 +9,15 @@
 package micropolisj.engine.building;
 
 import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FIRE;
-import static micropolisj.engine.map.TileConstants.FLOOD;
 import static micropolisj.engine.map.TileConstants.HTRFBASE;
-import static micropolisj.engine.map.TileConstants.IZB;
 import static micropolisj.engine.map.TileConstants.LTRFBASE;
-import static micropolisj.engine.map.TileConstants.RIVER;
 import static micropolisj.engine.map.TileConstants.ROADBASE;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.WOODS5;
 import static micropolisj.engine.map.TileConstants.isCombustible;
-import static micropolisj.engine.map.TileConstants.isConductive;
-import static micropolisj.engine.map.TileConstants.isOverWater;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Disasters;
-import micropolisj.engine.Zones;
 import micropolisj.engine.census.Census;
-import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.sprite.SpriteSpawner;
 
@@ -37,22 +26,22 @@ public class TerrainBehavior extends TileBehavior {
   private static final int[] TRAFFIC_DENSITY_TAB = {ROADBASE, LTRFBASE, HTRFBASE};
   private final TerrainKind behavior;
   private final Census census;
-  private final CityBudget budget;
   private final OverlayScans scans;
-  private final Disasters disasters;
-  private final Zones zones;
   private final SpriteSpawner spawner;
+  private final FireSpread fire;
+  private final FloodSpread flood;
+  private final TrackDecay decay;
   private final Drawbridge drawbridge;
 
   public TerrainBehavior(CityParts parts, TerrainKind behavior) {
     super(parts);
     this.behavior = behavior;
     census = parts.getCensus();
-    budget = parts.getFinances().getBudget();
     scans = parts.getScans();
-    disasters = parts.getDisasters();
-    zones = parts.getZones();
     spawner = parts.getSpawner();
+    fire = new FireSpread(parts);
+    flood = new FloodSpread(parts);
+    decay = new TrackDecay(parts);
     drawbridge = new Drawbridge(parts);
   }
 
@@ -60,7 +49,7 @@ public class TerrainBehavior extends TileBehavior {
   protected void apply() {
     switch (behavior) {
       case FIRE -> doFire();
-      case FLOOD -> doFlood();
+      case FLOOD -> flood.flow(getXpos(), getYpos());
       case RADIOACTIVE -> doRadioactiveTile();
       case ROAD -> doRoad();
       case RAIL -> doRail();
@@ -70,70 +59,7 @@ public class TerrainBehavior extends TileBehavior {
 
   private void doFire() {
     census.count(CensusCounter.FIRE);
-
-    // one in four times
-    if (getRandom().nextInt(4) != 0) {
-      return;
-    }
-
-    int[] dx = {0, 1, 0, -1};
-    int[] dy = {-1, 0, 1, 0};
-
-    for (int dir = 0; dir < 4; dir++) {
-      if (getRandom().nextInt(8) == 0) {
-        int xtem = getXpos() + dx[dir];
-        int ytem = getYpos() + dy[dir];
-        if (!getMap().testBounds(xtem, ytem)) {
-          continue;
-        }
-
-        int c = getMap().getTile(xtem, ytem);
-        if (isCombustible(c)) {
-          if (isZoneCenter(c)) {
-            zones.kill(xtem, ytem, c);
-            if (c > IZB) { // explode
-              spawner.explode(xtem, ytem);
-            }
-          }
-          getMap().setTile(xtem, ytem, (char) (FIRE + getRandom().nextInt(4)));
-        }
-      }
-    }
-
-    int cov = scans.getFireCoverage().getCoverage().valueAt(getXpos(), getYpos());
-    int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
-
-    if (getRandom().nextInt(rate + 1) == 0) {
-      getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
-    }
-  }
-
-  /** Called when the current tile is a flooding tile. */
-  private void doFlood() {
-    int[] dx = {0, 1, 0, -1};
-    int[] dy = {-1, 0, 1, 0};
-
-    if (disasters.getFloodCnt() == 0) {
-      if (getRandom().nextInt(16) == 0) {
-        getMap().setTile(getXpos(), getYpos(), DIRT);
-      }
-    } else {
-      for (int z = 0; z < 4; z++) {
-        if (getRandom().nextInt(8) == 0) {
-          int xx = getXpos() + dx[z];
-          int yy = getYpos() + dy[z];
-          if (getMap().testBounds(xx, yy)) {
-            int t = getMap().getTile(xx, yy);
-            if (isCombustible(t) || t == DIRT || (t >= WOODS5 && t < FLOOD)) {
-              if (isZoneCenter(t)) {
-                zones.kill(xx, yy, t);
-              }
-              getMap().setTile(xx, yy, (char) (FLOOD + getRandom().nextInt(3)));
-            }
-          }
-        }
-      }
-    }
+    fire.burn(getXpos(), getYpos());
   }
 
   /** Called when the current tile is a radioactive tile. */
@@ -148,20 +74,8 @@ public class TerrainBehavior extends TileBehavior {
   private void doRoad() {
     census.count(CensusCounter.ROAD);
 
-    if (budget.getRoadEffect() < 30) {
-      // deteriorating roads
-      if (getRandom().nextInt(512) == 0) {
-        if (!isConductive(getTile())) {
-          if (budget.getRoadEffect() < getRandom().nextInt(32)) {
-            if (isOverWater(getTile())) {
-              getMap().setTile(getXpos(), getYpos(), RIVER);
-            } else {
-              getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
-            }
-            return;
-          }
-        }
-      }
+    if (decay.decay(getXpos(), getYpos(), getTile())) {
+      return;
     }
 
     if (!isCombustible(getTile())) // bridge
@@ -196,19 +110,7 @@ public class TerrainBehavior extends TileBehavior {
     census.count(CensusCounter.RAIL);
     spawner.generateTrain(getXpos(), getYpos());
 
-    if (budget.getRoadEffect() < 30) { // deteriorating rail
-      if (getRandom().nextInt(512) == 0) {
-        if (!isConductive(getTile())) {
-          if (budget.getRoadEffect() < getRandom().nextInt(32)) {
-            if (isOverWater(getTile())) {
-              getMap().setTile(getXpos(), getYpos(), RIVER);
-            } else {
-              getMap().setTile(getXpos(), getYpos(), (char) (RUBBLE + getRandom().nextInt(4)));
-            }
-          }
-        }
-      }
-    }
+    decay.decay(getXpos(), getYpos(), getTile());
   }
 
   private void doExplosion() {
