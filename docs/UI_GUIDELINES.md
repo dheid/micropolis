@@ -363,8 +363,11 @@ ones.
 - English: title case for all UI elements (menus, menu items, buttons, titles, tooltips, check boxes, radio buttons,
   field labels, options and alert headings); sentence case for full sentences (messages, questions, hints). Other
   languages follow their own capitalization. No all capitals.
-- Short, precise and unambiguous, in a neutral, factual tone: no chatty wording, no first person (*My settings*), no
+- Short, precise and unambiguous; no first person (*My settings*), no
   filler words, no articles in labels and menu items. In German, often nominal (*Einstellungen*).
+- The tone is friendly, relaxed and a bit witty, like the original game (maintainer decision): event messages keep
+  its jokes, congratulations and exclamation marks in every language, with correct spelling and grammar. Labels,
+  buttons and menu items stay plain.
 - Commands and buttons start with a verb or verb phrase (*Save*, *Export*, *Cancel*). Use the same word for the same
   action everywhere: *Close* for a window or pane, *Quit* for the game.
 - Window and dialog titles describe their content or task and fit the question that the buttons answer.
