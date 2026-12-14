@@ -60,6 +60,7 @@ import micropolisj.gui.input.ContentShortcuts;
 import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.input.SpaceKey;
 import micropolisj.gui.input.ToolKeys;
+import micropolisj.gui.panel.DemandButton;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
@@ -101,6 +102,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandIndicator demandInd = new DemandIndicator();
+  private final DemandButton demandButton = new DemandButton(demandInd);
   private final MessagesPane messagesPane = new MessagesPane();
   private final StatusPanel status = new StatusPanel();
   private final MiniMapPanel miniMap;
@@ -207,9 +209,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> ScenarioDialog.choose(this));
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
-    menuBar =
-        new MainMenuBar(
-            actions, preferences, files, restore, recent, zoom, openedWindows(), errors);
+    MenuWindows windows = openedWindows();
+    menuBar = new MainMenuBar(actions, preferences, files, restore, recent, zoom, windows, errors);
+    // the displays of the status panel are shortcuts, as in the original game
+    status.openBudgetWith(() -> errors.guard(() -> actions.viewBudget(windows::budget)));
+    demandButton.addActionListener(event -> errors.guard(windows::evaluation));
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
@@ -338,7 +342,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     constraints.anchor = GridBagConstraints.LAST_LINE_START;
     constraints.insets = Spacing.insets(4, 4, 4, 4);
     constraints.weightx = 1.0;
-    sidebar.add(demandInd, constraints);
+    sidebar.add(demandButton, constraints);
 
     constraints.gridx = 1;
     constraints.weightx = 0.0;

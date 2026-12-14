@@ -2,8 +2,11 @@ package micropolisj.gui.panel;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.engine.Micropolis;
@@ -15,11 +18,12 @@ public final class StatusPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
   private final JLabel date = new JLabel();
-  private final JLabel funds = new JLabel();
+  private final JButton funds = new JButton();
   private final JLabel population = new JLabel();
 
   public StatusPanel() {
     super(new GridBagLayout());
+    DisplayButton.prepare(funds, "main.funds_tooltip");
     addRow(0, "main.date_label", date);
     addRow(1, "main.funds_label", funds);
     addRow(2, "main.population_label", population);
@@ -33,10 +37,20 @@ public final class StatusPanel extends JPanel {
   }
 
   public void showFunds(Micropolis city) {
-    funds.setText(GameFormats.funds(city.getBudget().getTotalFunds()));
+    String amount = GameFormats.funds(city.getBudget().getTotalFunds());
+    funds.setText(amount);
+    funds
+        .getAccessibleContext()
+        .setAccessibleName(
+            MessageFormat.format(GuiStrings.STRINGS.getString("main.funds_accessible"), amount));
   }
 
-  private void addRow(int row, String labelKey, JLabel value) {
+  /** Makes a click on the funds run {@code openBudget}. */
+  public void openBudgetWith(Runnable openBudget) {
+    funds.addActionListener(event -> openBudget.run());
+  }
+
+  private void addRow(int row, String labelKey, JComponent value) {
     GridBagConstraints constraints = new GridBagConstraints();
     constraints.gridx = 0;
     constraints.gridy = row;
