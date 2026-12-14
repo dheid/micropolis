@@ -8,17 +8,31 @@
 
 package micropolisj.gui.panel;
 
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.swing.JTextPane;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.StyledDocument;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gui.text.GuiStrings;
 import micropolisj.gui.text.LocalizedBundle;
 
-/** Scrolling list of the messages to the player. */
+/**
+ * Scrolling list of the messages to the player. A message that repeats the line before it does not
+ * add a line; the line gets a count instead, so the player sees that something happened again.
+ */
 public final class MessagesPane extends JTextPane {
   private static final ResourceBundle CITY_MESSAGE_STRINGS =
       new LocalizedBundle("strings.CityMessages");
+
+  /** Text of the last line; meaningful only while {@link #repeatCount} is positive. */
+  private String lastText = "";
+
+  /** How often {@link #lastText} was added in a row. */
+  private int repeatCount;
+
+  /** Document offset where the last line starts. */
+  private int lastLineStart;
 
   public MessagesPane() {
     setEditable(false);
@@ -31,18 +45,42 @@ public final class MessagesPane extends JTextPane {
   /** Removes all messages, for example when another city is played. */
   public void clear() {
     setText("");
+    lastText = "";
+    repeatCount = 0;
   }
 
-  /** Adds a line in the language of the player. */
+  /** Adds a line in the language of the player, or counts a repeat of the last line. */
   public void append(String messageText) {
     try {
-      StyledDocument doc = getStyledDocument();
-      if (doc.getLength() != 0) {
-        doc.insertString(doc.getLength(), "\n", null);
+      if (repeatCount > 0 && messageText.equals(lastText)) {
+        repeatLastLine();
+      } else {
+        addLine(messageText);
       }
-      doc.insertString(doc.getLength(), messageText, null);
     } catch (BadLocationException e) {
       throw new IllegalStateException("unexpected", e);
     }
+  }
+
+  private void addLine(String messageText) throws BadLocationException {
+    StyledDocument doc = getStyledDocument();
+    if (doc.getLength() != 0) {
+      doc.insertString(doc.getLength(), "\n", null);
+    }
+    lastLineStart = doc.getLength();
+    doc.insertString(lastLineStart, messageText, null);
+    lastText = messageText;
+    repeatCount = 1;
+  }
+
+  private void repeatLastLine() throws BadLocationException {
+    repeatCount++;
+    StyledDocument doc = getStyledDocument();
+    doc.remove(lastLineStart, doc.getLength() - lastLineStart);
+    doc.insertString(
+        lastLineStart,
+        MessageFormat.format(
+            GuiStrings.STRINGS.getString("messages.repeated"), lastText, repeatCount),
+        null);
   }
 }
