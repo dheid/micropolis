@@ -13,6 +13,7 @@ module micropolis.gui.views {
 
   // the window wires them; the painter of the playtest draws with the panels and dialogs
   exports micropolisj.gui.dialog;
+  exports micropolisj.gui.input;
   exports micropolisj.gui.panel;
   exports micropolisj.gui.prompt;
   exports micropolisj.gui.setting;

@@ -1,5 +1,5 @@
 // The subsystems of the Swing front end below its views: look and platform services, drawing the
-// map, sound output and input mappings. They know no panel, dialog or window.
+// map, sound output. They know no panel, dialog or window.
 module micropolis.gui.subsystems {
   requires com.formdev.flatlaf;
   requires com.google.common;
@@ -10,7 +10,6 @@ module micropolis.gui.subsystems {
   requires static org.jspecify;
 
   exports micropolisj.gui.audio;
-  exports micropolisj.gui.input;
   exports micropolisj.gui.platform;
   exports micropolisj.gui.render;
 
