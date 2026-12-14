@@ -31,20 +31,20 @@ class ScenarioStartBudgetTest {
 
   @TempDir private Path dir;
 
-  private Micropolis started;
+  private City started;
 
   @BeforeEach
   void startTheScenario() throws IOException {
-    Micropolis saved = TestTown.town(5);
+    City saved = TestTown.town(5);
     saved.getBudget().setCityTax(SAVED_TAX);
     saved.getBudget().setRoadPercent(SAVED_FUNDING);
     saved.getSettings().setSpeed(Speed.SUPER_FAST);
     saved.getSettings().setGameLevel(2);
     Path file = dir.resolve("scenario-city.cty");
-    CityStorage.save(saved, file);
+    saved.getStorage().save(file);
 
     started = TestTown.flatCity(5);
-    CityStorage.openScenario(file, PLAYED, started);
+    started.getStorage().openScenario(file, PLAYED);
   }
 
   @Test

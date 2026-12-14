@@ -9,8 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.CityFileNames;
 import micropolisj.gui.persistence.CityReader;
@@ -48,7 +47,7 @@ final class CityFiles {
       UnsavedChanges changes,
       RecentCities recent,
       Autosave autosave,
-      Supplier<Micropolis> cities,
+      Supplier<City> cities,
       ScenarioChooser scenarioChooser) {
     this.game = game;
     this.prompts = prompts;
@@ -80,7 +79,7 @@ final class CityFiles {
   }
 
   /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */
-  void started(Micropolis city, Optional<File> file) {
+  void started(City city, Optional<File> file) {
     game.play(city);
     currentFile = file.orElse(null);
     autosave.restart();
@@ -120,7 +119,7 @@ final class CityFiles {
       return saveAs();
     }
     try {
-      CityStorage.save(game.city(), currentFile.toPath());
+      game.city().getStorage().save(currentFile.toPath());
       markSaved();
       return true;
     } catch (IOException e) {
@@ -181,7 +180,7 @@ final class CityFiles {
   }
 
   private boolean open(File file, UserPrompts errors) {
-    Optional<Micropolis> city = reader.read(file, errors);
+    Optional<City> city = reader.read(file, errors);
     city.ifPresent(each -> started(each, Optional.of(file)));
     return city.isPresent();
   }
@@ -190,7 +189,7 @@ final class CityFiles {
   private boolean saveTo(File file) {
     currentFile = file;
     try {
-      CityStorage.save(game.city(), file.toPath());
+      game.city().getStorage().save(file.toPath());
     } catch (IOException | RuntimeException e) {
       LOG.log(Level.ERROR, "Cannot save city file " + file, e);
       prompts.showError(CityFileNames.message("main.error_save_city", file));

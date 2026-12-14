@@ -11,7 +11,7 @@ class OverlayReportTest {
 
   private static final int FRAMES_PER_CYCLE = 32;
 
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final RecordingListener listener = new RecordingListener();
 
   private int overlayReportsOfNextFrame() {

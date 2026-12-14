@@ -8,8 +8,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.protocol.Protocol;
 
 /** Runs the program in a folder of a test and keeps what it answered. */
@@ -63,11 +62,11 @@ public final class SessionRun {
 
   /** A city with two zone centers side by side, so that their buildings overlap. */
   private Path brokenCity() throws IOException {
-    Micropolis city = BrokenCities.empty();
+    City city = BrokenCities.empty();
     city.getCityMap().setTile(5, 5, EMPTY_ZONE);
     city.getCityMap().setTile(6, 5, EMPTY_ZONE);
     Path file = folder.resolve("broken.cty");
-    CityStorage.save(city, file);
+    city.getStorage().save(file);
     return file;
   }
 }

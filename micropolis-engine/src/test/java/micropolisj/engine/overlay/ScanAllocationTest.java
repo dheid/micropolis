@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
+import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.OverlayView;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ class ScanAllocationTest {
 
   private final CityParts parts = TestTown.flatParts(7);
 
-  private final Micropolis city = TestTown.buildTown(new Micropolis(parts));
+  private final City city = TestTown.buildTown(new City(parts));
 
   /** The average bytes one run allocates after a warm-up. */
   private static long allocatedPerRun(Runnable scan) {
@@ -45,7 +45,7 @@ class ScanAllocationTest {
             parts.getMap(),
             new PopulationDensityScan(parts.getMap(), parts.getZones()),
             city.getRandom());
-    OverlayView crime = city.getOverlays().crime();
+    OverlayView crime = city.getMapSource().overlays().crime();
 
     assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
   }
@@ -56,14 +56,14 @@ class ScanAllocationTest {
     CrimeScan scan =
         new CrimeScan(
             city.getCityMap().getWidth(), city.getCityMap().getHeight(), city.getRandom());
-    OverlayView landValue = city.getOverlays().pollution();
+    OverlayView landValue = city.getMapSource().overlays().pollution();
 
     assertThat(
             allocatedPerRun(() ->
                 scan.scan(
                     landValue,
-                    city.getOverlays().populationDensity(),
-                    city.getOverlays().policeCoverage())))
+                    city.getMapSource().overlays().populationDensity(),
+                    city.getMapSource().overlays().policeCoverage())))
         .isLessThan(100);
   }
 

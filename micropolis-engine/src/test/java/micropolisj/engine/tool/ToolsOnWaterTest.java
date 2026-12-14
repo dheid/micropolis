@@ -2,7 +2,7 @@ package micropolisj.engine.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,8 +14,8 @@ class ToolsOnWaterTest {
   private static final int X = 50;
   private static final int Y = 50;
 
-  private static Micropolis riverWithNeighbour(MicropolisTool neighbourTool, int dx, int dy) {
-    Micropolis city = TestTown.flatCity(1);
+  private static City riverWithNeighbour(MicropolisTool neighbourTool, int dx, int dy) {
+    City city = TestTown.flatCity(1);
     city.getCityMap().setTile(X, Y, TileConstants.RIVER);
     TestTown.buildOk(city, neighbourTool, X + dx, Y + dy);
     return city;
@@ -37,7 +37,7 @@ class ToolsOnWaterTest {
     "ROADS, 0, -1, 65"
   })
   void toolOverWaterConnectsToItsOwnKind(MicropolisTool tool, int dx, int dy, int expectedTile) {
-    Micropolis city = riverWithNeighbour(tool, dx, dy);
+    City city = riverWithNeighbour(tool, dx, dy);
 
     TestTown.buildOk(city, tool, X, Y);
 
@@ -54,7 +54,7 @@ class ToolsOnWaterTest {
     "ROADS, RAIL"
   })
   void toolOverWaterIsRefusedNextToOtherKinds(MicropolisTool tool, MicropolisTool neighbour) {
-    Micropolis city = riverWithNeighbour(neighbour, 1, 0);
+    City city = riverWithNeighbour(neighbour, 1, 0);
 
     assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
   }
@@ -69,7 +69,7 @@ class ToolsOnWaterTest {
     "ROADS, RAIL"
   })
   void refusedToolLeavesTheWater(MicropolisTool tool, MicropolisTool neighbour) {
-    Micropolis city = riverWithNeighbour(neighbour, 1, 0);
+    City city = riverWithNeighbour(neighbour, 1, 0);
 
     TestTown.build(city, tool, X, Y);
 
@@ -79,7 +79,7 @@ class ToolsOnWaterTest {
   @ParameterizedTest(name = "{0} over empty water is refused")
   @CsvSource({"WIRE", "RAIL", "ROADS"})
   void toolOverIsolatedWaterIsRefused(MicropolisTool tool) {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     city.getCityMap().setTile(X, Y, TileConstants.RIVER);
 
     assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);

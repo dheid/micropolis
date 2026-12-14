@@ -5,8 +5,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.playtest.answer.ActionOutcome;
@@ -53,7 +52,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public ActionOutcome found(long seed, @Nullable Difficulty chosen) {
     int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
-    Micropolis founded = new Micropolis(new Random(seed));
+    City founded = new City(new Random(seed));
     new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
         .generateNewCity(seed);
     founded.getSettings().setGameLevel(difficulty);
@@ -63,9 +62,9 @@ final class SessionCommands implements SessionControl {
 
   @Override
   public ActionOutcome load(long seed, String file) throws CommandException {
-    Micropolis loaded = new Micropolis(new Random(seed));
+    City loaded = new City(new Random(seed));
     try {
-      CityStorage.open(files.toRead(file), loaded);
+      loaded.getStorage().open(files.toRead(file));
       files.loaded(file);
     } catch (IOException e) {
       throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
@@ -76,7 +75,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public SaveOutcome save(String file) throws CommandException {
     try {
-      CityStorage.save(played.wholeCity(), files.toWrite(file));
+      played.current().storage().save(files.toWrite(file));
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }

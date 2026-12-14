@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.scenario.ShippedScenario;
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class ScenarioPanelDetailsTest {
   private final ScenarioPanel panel =
-      CityPanels.scenarioPanel(() -> new Micropolis(new Random(1)), scenario -> {}, () -> {});
+      CityPanels.scenarioPanel(() -> new City(new Random(1)), scenario -> {}, () -> {});
 
   private JList<?> list() {
     return find(panel, JList.class).get(0);

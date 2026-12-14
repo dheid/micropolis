@@ -11,8 +11,7 @@ class TrainRideTest {
 
   private static CityParts cityWithDeadEndTrack() {
     CityParts parts = TestTown.flatParts(5);
-    ToolStroke rail =
-        MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 20, 30);
+    ToolStroke rail = MicropolisTool.RAIL.beginStroke(new City(parts).getToolTarget(), 20, 30);
     rail.dragTo(40, 30);
     rail.apply();
     return parts;
@@ -20,7 +19,7 @@ class TrainRideTest {
 
   /** Lets the train ride for a while and tells whether it moved at all. */
   private static boolean ride(CityParts parts, TrainSprite train, int times) {
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     int startX = train.getX();
     boolean moved = false;
     for (int i = 0; i < times; i++) {

@@ -9,7 +9,7 @@ import java.awt.Rectangle;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import javax.swing.SwingConstants;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
@@ -35,7 +35,7 @@ class HeadlessMapViewsTest {
 
   @Test
   void overlayMapViewReactsToEngineEvents() {
-    Micropolis city = city();
+    City city = city();
     OverlayMapView view = CityPanels.overlayMapView(city);
     city.getDisasters().monster();
 
@@ -44,7 +44,7 @@ class HeadlessMapViewsTest {
               view.tileChanged(3, 3);
               view.wholeMapChanged();
               view.mapOverlayDataChanged();
-              view.spriteMoved(city.getSprites()[0]);
+              view.spriteMoved(city.getMapSource().sprites().get()[0]);
               CityReplacement.show(view, city());
             })
         .doesNotThrowAnyException();

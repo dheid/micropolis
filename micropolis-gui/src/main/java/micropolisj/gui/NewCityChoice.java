@@ -3,7 +3,7 @@ package micropolisj.gui;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.prompt.ScenarioChooser;
 import micropolisj.gui.prompt.UserPrompts;
@@ -18,7 +18,7 @@ final class NewCityChoice {
   private final ScenarioChooser scenarios;
   private final Runnable close;
 
-  void play(Micropolis city) {
+  void play(City city) {
     settings.rememberDifficulty(city.getSettings().getOptions().gameLevel());
     files.started(city, Optional.empty());
     close.run();

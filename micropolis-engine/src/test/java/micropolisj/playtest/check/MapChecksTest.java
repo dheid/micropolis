@@ -5,7 +5,7 @@ import static micropolisj.engine.map.TileConstants.PWRBIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ class MapChecksTest {
 
   private static final char SMOKING_ZONE = 625;
 
-  private final Micropolis city = BrokenCities.empty();
+  private final City city = BrokenCities.empty();
 
   @Test
   void findsNothingInAnEmptyCity() {

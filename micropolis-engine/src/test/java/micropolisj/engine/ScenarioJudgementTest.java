@@ -22,28 +22,28 @@ class ScenarioJudgementTest {
 
   private final MessageRecorder messages = new MessageRecorder();
 
-  private Micropolis watched() {
-    Micropolis city = TestTown.flatCity(7);
+  private City watched() {
+    City city = TestTown.flatCity(7);
     city.getCityEvents().subscribe(messages);
     return city;
   }
 
   /** A city that is judged by the given scenario after {@link #SHORT_DEADLINE} weeks. */
-  private Micropolis awaitingJudgement(Scenario scenario) {
-    Micropolis city = watched();
+  private City awaitingJudgement(Scenario scenario) {
+    City city = watched();
     city.getEvaluation()
         .getScenario()
         .setProgress(new ScenarioProgress(scenario, /* eventRunning= */ false, 0, SHORT_DEADLINE));
     return city;
   }
 
-  private static void simulateWeeks(Micropolis city, int weeks) {
+  private static void simulateWeeks(City city, int weeks) {
     TestTown.tick(city, weeks * FRAMES_PER_WEEK);
   }
 
   @Test
   void saysNothingBeforeTheDeadlineIsReached() {
-    Micropolis city = awaitingJudgement(Scenario.BERN);
+    City city = awaitingJudgement(Scenario.BERN);
 
     simulateWeeks(city, SHORT_DEADLINE - 1);
 
@@ -54,7 +54,7 @@ class ScenarioJudgementTest {
   @Test
   void reportsAWinWhenTheGoalIsMetAtTheDeadline() {
     // an empty city has no traffic at all, so the goal of Bern is met
-    Micropolis city = awaitingJudgement(Scenario.BERN);
+    City city = awaitingJudgement(Scenario.BERN);
 
     simulateWeeks(city, SHORT_DEADLINE);
 
@@ -64,7 +64,7 @@ class ScenarioJudgementTest {
   @Test
   void reportsALossWhenTheGoalIsMissedAtTheDeadline() {
     // an empty city is rated like a newly founded one, which is not good enough for Tokyo
-    Micropolis city = awaitingJudgement(Scenario.TOKYO);
+    City city = awaitingJudgement(Scenario.TOKYO);
 
     simulateWeeks(city, SHORT_DEADLINE);
 
@@ -73,7 +73,7 @@ class ScenarioJudgementTest {
 
   @Test
   void judgesTheCityOnlyOnce() {
-    Micropolis city = awaitingJudgement(Scenario.BERN);
+    City city = awaitingJudgement(Scenario.BERN);
 
     simulateWeeks(city, 2 * SHORT_DEADLINE);
 
@@ -84,7 +84,7 @@ class ScenarioJudgementTest {
 
   @Test
   void neverJudgesACityThatPlaysNoScenario() {
-    Micropolis city = watched();
+    City city = watched();
 
     simulateWeeks(city, SHORT_DEADLINE);
 

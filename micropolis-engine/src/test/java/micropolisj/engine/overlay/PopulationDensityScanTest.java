@@ -2,8 +2,8 @@ package micropolisj.engine.overlay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,7 @@ class PopulationDensityScanTest {
 
   private final CityParts parts = TestTown.flatParts(1);
 
-  private final Micropolis city = new Micropolis(parts);
+  private final City city = new City(parts);
   private final PopulationDensityScan scan =
       new PopulationDensityScan(parts.getMap(), parts.getZones());
 

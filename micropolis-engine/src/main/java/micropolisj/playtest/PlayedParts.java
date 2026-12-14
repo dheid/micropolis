@@ -2,6 +2,7 @@ package micropolisj.playtest;
 
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CitySettings;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Disasters;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.simulation.Simulation;
@@ -19,5 +20,6 @@ record PlayedParts(
     CityBudget budget,
     Disasters disasters,
     Simulation simulation,
+    CityStorage storage,
     ReportedCity reported,
     InspectedCity inspected) {}

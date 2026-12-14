@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class CityEvaluationRangeTest {
 
   private static CityEval evaluationOfAGrownTown() {
-    Micropolis city = TestTown.town(4);
+    City city = TestTown.town(4);
     TestTown.tick(city, 60_000);
     CityEval eval = city.getEvaluation();
     eval.cityEvaluation();

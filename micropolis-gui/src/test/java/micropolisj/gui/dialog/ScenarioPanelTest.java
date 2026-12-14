@@ -13,7 +13,7 @@ import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
@@ -24,7 +24,7 @@ class ScenarioPanelTest {
   private final List<String> cancelled = new ArrayList<>();
   private final ScenarioPanel panel =
       CityPanels.scenarioPanel(
-          () -> new Micropolis(new Random(1)), started::add, () -> cancelled.add("cancel"));
+          () -> new City(new Random(1)), started::add, () -> cancelled.add("cancel"));
 
   private JList<?> list() {
     return find(panel, JList.class).get(0);

@@ -12,7 +12,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 /** Frames around the panels are hairlines of the theme instead of bevels. */
 class FramesTest {
 
-  private static Micropolis city() {
-    return new Micropolis(new Random(3));
+  private static City city() {
+    return new City(new Random(3));
   }
 
   private static Color leftEdge(JComponent component) {
@@ -48,7 +48,7 @@ class FramesTest {
 
   @Test
   void drawsTheNotificationHeaderWithoutBevel() {
-    Micropolis city = city();
+    City city = city();
     NotificationPane pane = CityPanels.notificationPane(city);
     pane.showMessage(MicropolisMessage.FIRE_REPORT, 10, 10);
     JLabel header = parts(pane, JLabel.class).findFirst().orElseThrow();

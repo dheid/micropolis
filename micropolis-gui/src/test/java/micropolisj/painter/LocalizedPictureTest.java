@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.map.MapState;
 import micropolisj.playtest.picture.CityPainter;
@@ -20,8 +20,8 @@ class LocalizedPictureTest {
 
   private final CityPainter painter = new SwingCityPainter();
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(42));
+  private static City city() {
+    City city = new City(new Random(42));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(42);
     return city;
   }
@@ -33,7 +33,7 @@ class LocalizedPictureTest {
 
   @Test
   void writesThePanelsInTheWantedLocale() throws IOException {
-    Micropolis city = city();
+    City city = city();
 
     assertThat(painter.paint(city, budgetIn(Locale.GERMANY)))
         .isNotEqualTo(painter.paint(city, budgetIn(Locale.US)));

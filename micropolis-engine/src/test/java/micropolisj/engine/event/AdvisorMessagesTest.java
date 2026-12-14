@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.EnumSet;
 import java.util.Set;
+import micropolisj.engine.City;
 import micropolisj.engine.CityListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.tool.MicropolisTool;
@@ -21,7 +21,7 @@ class AdvisorMessagesTest {
 
   @BeforeAll
   static void simulateNeglectedCity() {
-    Micropolis city = TestTown.flatCity(11);
+    City city = TestTown.flatCity(11);
     for (int y = 10; y < 40; y += 4) {
       for (int x = 10; x < 70; x += 4) {
         TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, x, y);

@@ -15,21 +15,21 @@ class DeterministicSimulationTest {
 
   private static final int TICKS = 40_000;
 
-  private static Micropolis buildCity(long seed) {
-    Micropolis city = new Micropolis(new Random(seed));
+  private static City buildCity(long seed) {
+    City city = new City(new Random(seed));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents())
         .generateNewCity(seed);
     city.getBudget().setTotalFunds(1_000_000);
     return city;
   }
 
-  private static void build(Micropolis city, MicropolisTool tool, int x, int y) {
+  private static void build(City city, MicropolisTool tool, int x, int y) {
     assertThat(tool.beginStroke(city.getToolTarget(), x, y).apply()).isEqualTo(ToolResult.SUCCESS);
   }
 
   /** A small town on flat ground: power plant, roads, wires and one zone of each type. */
-  private static Micropolis buildTown(long seed) {
-    Micropolis city = new Micropolis(new Random(seed));
+  private static City buildTown(long seed) {
+    City city = new City(new Random(seed));
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.DIRT);
@@ -52,7 +52,7 @@ class DeterministicSimulationTest {
     return city;
   }
 
-  private static SimulationSnapshot run(Micropolis city, int ticks) {
+  private static SimulationSnapshot run(City city, int ticks) {
     for (int i = 0; i < ticks; i++) {
       city.getSimulation().step().animate();
     }

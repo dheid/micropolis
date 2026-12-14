@@ -11,8 +11,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.persistence.AutosaveFixture;
 import micropolisj.gui.sample.SampleCity;
 import org.junit.jupiter.api.Test;
@@ -44,7 +43,7 @@ class MainMenuCitiesTest {
   @Test
   void offersRestoringAnAutosave(@TempDir Path dir) throws IOException {
     fixture.getGame().setAutosaveDirectory(dir);
-    AutosaveFixture.writeAutosave(dir, CityStorage.toBytes(fixture.getGame().city()));
+    AutosaveFixture.writeAutosave(dir, fixture.getGame().city().getStorage().toBytes());
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
   }
@@ -52,7 +51,7 @@ class MainMenuCitiesTest {
   @Test
   void opensTheChosenSampleCity() {
     fixture.getGame().getPrompts().setSampleToOpen(Optional.of(SampleCity.SENRI));
-    Micropolis before = fixture.getGame().city();
+    City before = fixture.getGame().city();
 
     fixture.item(GAME, "menu.game.samples").doClick();
 

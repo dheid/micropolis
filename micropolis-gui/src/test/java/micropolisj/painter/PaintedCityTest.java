@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.map.MapState;
@@ -26,8 +26,8 @@ class PaintedCityTest {
 
   private final CityPainter painter = new SwingCityPainter();
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(42));
+  private static City city() {
+    City city = new City(new Random(42));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(42);
     return city;
   }
@@ -44,7 +44,7 @@ class PaintedCityTest {
   }
 
   private ReleaseProbe paintedAndDiscarded(PictureRequest request) throws IOException {
-    Micropolis city = city();
+    City city = city();
     painter.paint(city, request);
     return new ReleaseProbe(city);
   }
@@ -63,7 +63,7 @@ class PaintedCityTest {
 
   @Test
   void leavesTheBudgetOfTheCityAsItIs() throws IOException {
-    Micropolis city = city();
+    City city = city();
     city.getBudget().setCityTax(9);
     city.getBudget().setRoadPercent(0.505);
 
@@ -74,12 +74,12 @@ class PaintedCityTest {
 
   @Test
   void leavesTheSimulationOfTheCityAsItIs() throws IOException {
-    Micropolis city = city();
+    City city = city();
     city.getCityMap().setTile(2, 2, (char) 244);
-    int before = city.getOverlays().center().getCenterX();
+    int before = city.getMapSource().overlays().center().getCenterX();
 
     painter.paint(city, request(PictureView.MINIMAP, null));
 
-    assertThat(city.getOverlays().center().getCenterX()).isEqualTo(before);
+    assertThat(city.getMapSource().overlays().center().getCenterX()).isEqualTo(before);
   }
 }

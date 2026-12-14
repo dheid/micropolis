@@ -44,9 +44,9 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
+import micropolisj.engine.City;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.EarthquakeListener;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -81,7 +81,6 @@ import micropolisj.gui.platform.SuspendableScheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.AutoGoto;
-import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.scenario.ScenarioVerdict;
 import micropolisj.gui.secret.SecretFinder;
@@ -98,7 +97,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private static final String ACTIVE_WINDOW = "activeWindow";
 
   private final UserSettings settings;
-  private final Supplier<Micropolis> cityFactory;
+  private final Supplier<City> cityFactory;
   private final IntConsumer exit;
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
@@ -128,20 +127,20 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final CityViews views;
   private final Secrets secrets;
   private final Autosave autosave;
-  private Micropolis engine;
+  private City engine;
 
   /**
    * @param cities creates the empty cities that are played, generated or loaded into
    * @param exit ends the program with the given status
    */
-  public MainWindow(UserSettings settings, Supplier<Micropolis> cities, IntConsumer exit) {
+  public MainWindow(UserSettings settings, Supplier<City> cities, IntConsumer exit) {
     this.exit = exit;
     this.settings = settings;
     this.cityFactory = cities;
     engine = cities.get();
     setIconImages(AppIcon.windowImages());
 
-    drawingArea = new MicropolisDrawingArea(MapSource.from(engine));
+    drawingArea = new MicropolisDrawingArea(engine.getMapSource());
     applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
     graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
@@ -150,8 +149,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             engine.getEvaluation(),
             () -> engine.getSettings().getOptions().gameLevel(),
             engine.getCityEvents());
-    notificationPane = new NotificationPane(MapSource.from(engine));
-    miniMap = new MiniMapPanel(MapSource.from(engine), drawingArea, drawingAreaScroll);
+    notificationPane = new NotificationPane(engine.getMapSource());
+    miniMap = new MiniMapPanel(engine.getMapSource(), drawingArea, drawingAreaScroll);
     views =
         new CityViews(
             drawingArea,
@@ -168,7 +167,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> new AutosaveFolder(autosaveDirectory()),
             InstantSource.system(),
             backgroundWriter(),
-            () -> engine,
+            () -> getPlayed().getStorage(),
             () -> settings.getOptions().autosave());
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
     SuspendableScheduler timers = new SuspendableScheduler(new SwingScheduler(errors::guard));
@@ -272,7 +271,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   /** Looked up on every use, because the city is replaced. */
-  private Micropolis getPlayed() {
+  private City getPlayed() {
     return shownCity().city();
   }
 
@@ -586,7 +585,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private void showBudgetWindow() {
     simulation.whilePaused(() -> {
       BudgetDialog dialog =
-          new BudgetDialog(this, engine.getBudget(), engine::generateBudget, engine.getSettings());
+          new BudgetDialog(
+              this, engine.getBudget(), engine.getBudgetNumbers(), engine.getSettings());
       dialog.setModal(true);
       dialog.setVisible(true);
     });
@@ -596,12 +596,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private CityHost shownCity() {
     return new CityHost() {
       @Override
-      public Micropolis city() {
+      public City city() {
         return engine;
       }
 
       @Override
-      public void play(Micropolis city) {
+      public void play(City city) {
         simulation.whilePaused(() -> {
           engine.getCityEvents().unsubscribe(MainWindow.this);
           engine.getMapEvents().removeEarthquakeListener(MainWindow.this);
@@ -633,7 +633,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void stepped() {
-        status.showCensus(engine.getSimulation().time(), engine.getCityPopulation());
+        status.showCensus(engine.getSimulation().time(), engine.getPopulation().getAsInt());
         changes.simulationStepped();
         autosave.cityChanged();
       }

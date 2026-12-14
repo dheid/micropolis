@@ -19,16 +19,16 @@ class ClassicCityFileTest {
 
   private byte[] savedTown() throws IOException {
     Path file = dir.resolve("town.cty");
-    CityStorage.save(TestTown.town(5), file);
+    TestTown.town(5).getStorage().save(file);
     return Files.readAllBytes(file);
   }
 
   private byte[] loadAndSaveAgain(byte[] content) throws IOException {
     Path file = dir.resolve("loaded.cty");
     Files.write(file, content);
-    Micropolis city = new Micropolis(new Random(1));
-    CityStorage.open(file, city);
-    CityStorage.save(city, file);
+    City city = new City(new Random(1));
+    city.getStorage().open(file);
+    city.getStorage().save(file);
     return Files.readAllBytes(file);
   }
 
@@ -50,7 +50,7 @@ class ClassicCityFileTest {
     Path file = dir.resolve("old.cty");
     Files.write(file, new byte[100_000]);
 
-    CityStorage.save(TestTown.town(5), file);
+    TestTown.town(5).getStorage().save(file);
 
     assertThat(Files.size(file)).isEqualTo(savedTown().length);
   }

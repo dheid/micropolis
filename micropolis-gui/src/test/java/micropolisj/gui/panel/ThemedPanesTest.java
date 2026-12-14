@@ -14,7 +14,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.InterfaceTheme;
@@ -41,7 +41,7 @@ class ThemedPanesTest {
   }
 
   private static Color headerAfterSwitching(MicropolisMessage message) {
-    Micropolis city = new Micropolis(new Random(3));
+    City city = new City(new Random(3));
     NotificationPane pane = CityPanels.notificationPane(city);
     pane.showMessage(message, 10, 10);
     InterfaceLook.apply(InterfaceTheme.DARK);
@@ -65,7 +65,7 @@ class ThemedPanesTest {
   }
 
   private static ReleaseProbe discardedAfterSwitching() {
-    Micropolis city = new Micropolis(new Random(3));
+    City city = new City(new Random(3));
     NotificationPane pane = CityPanels.notificationPane(city);
     pane.showMessage(MicropolisMessage.FIRE_REPORT, 10, 10);
     InterfaceLook.apply(InterfaceTheme.DARK);
@@ -81,7 +81,7 @@ class ThemedPanesTest {
 
   @Test
   void graphIsDrawnOnTheBackgroundOfTheTheme() {
-    Micropolis city = new Micropolis(new Random(3));
+    City city = new City(new Random(3));
     GraphArea graph = new GraphArea(city::getHistory, () -> false, Map.of());
     graph.setSize(300, 100);
     new JPanel().add(graph); // the bevel border takes its shades from the parent

@@ -4,14 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.platform.SuspendableScheduler;
 import org.junit.jupiter.api.Test;
 
 class IdlePauseTest {
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final FakeScheduler scheduler = new FakeScheduler();
   private final SuspendableScheduler simulation = new SuspendableScheduler(scheduler);
   private boolean pauseInBackground = true;

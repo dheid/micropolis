@@ -17,6 +17,7 @@ import java.util.function.IntFunction;
 import micropolisj.engine.CityOverlays;
 import micropolisj.engine.OverlayView;
 import micropolisj.engine.map.MapState;
+import micropolisj.engine.view.MapSource;
 import org.jspecify.annotations.Nullable;
 
 /** The colors of the values on the small map and the shading of its overlays. */

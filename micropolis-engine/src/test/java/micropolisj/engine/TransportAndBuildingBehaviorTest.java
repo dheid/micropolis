@@ -16,18 +16,18 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Airports, seaports, drawbridges, hospitals and churches over many simulation steps. */
 class TransportAndBuildingBehaviorTest {
 
-  private static Set<SpriteKind> spritesSeen(Micropolis city, int ticks) {
+  private static Set<SpriteKind> spritesSeen(City city, int ticks) {
     Set<SpriteKind> seen = EnumSet.noneOf(SpriteKind.class);
     for (int i = 0; i < ticks; i++) {
       city.getSimulation().step().animate();
-      for (SpriteView sprite : city.getSprites()) {
+      for (SpriteView sprite : city.getMapSource().sprites().get()) {
         seen.add(sprite.getKind());
       }
     }
     return seen;
   }
 
-  private static void floodTheMapEdges(Micropolis city) {
+  private static void floodTheMapEdges(City city) {
     for (int x = 0; x < city.getCityMap().getWidth(); x++) {
       city.getCityMap().setTile(x, 0, TileConstants.CHANNEL);
       city.getCityMap().setTile(x, city.getCityMap().getHeight() - 1, TileConstants.CHANNEL);
@@ -40,7 +40,7 @@ class TransportAndBuildingBehaviorTest {
 
   @Test
   void aPoweredAirportSendsOutPlanesAndCopters() {
-    Micropolis city = TestTown.flatCity(4);
+    City city = TestTown.flatCity(4);
     TestTown.buildOk(city, MicropolisTool.AIRPORT, 30, 30);
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, 36, 30);
 
@@ -49,7 +49,7 @@ class TransportAndBuildingBehaviorTest {
 
   @Test
   void aPoweredSeaportAttractsShips() {
-    Micropolis city = TestTown.flatCity(4);
+    City city = TestTown.flatCity(4);
     floodTheMapEdges(city);
     TestTown.buildOk(city, MicropolisTool.SEAPORT, 30, 30);
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, 34, 30);
@@ -60,7 +60,7 @@ class TransportAndBuildingBehaviorTest {
   @ParameterizedTest
   @ValueSource(chars = {TileConstants.BRWH, TileConstants.BRWV})
   void anOpenDrawbridgeClosesWithoutShipsNearby(char openBridge) {
-    Micropolis city = TestTown.flatCity(4);
+    City city = TestTown.flatCity(4);
     city.getCityMap().setTile(20, 20, openBridge);
     TestTown.tick(city, 3000);
 

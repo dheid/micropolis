@@ -12,7 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.UIManager;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
@@ -32,16 +32,16 @@ class BudgetPanelTest {
     return found;
   }
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(5));
+  private static City city() {
+    City city = new City(new Random(5));
     for (int i = 0; i < 600; i++) {
       city.getSimulation().step().animate();
     }
     return city;
   }
 
-  private static Micropolis cityWithHistory() {
-    Micropolis city = new Micropolis(new Random(5));
+  private static City cityWithHistory() {
+    City city = new City(new Random(5));
     for (int i = 0; i < 200_000 && city.getBudget().getHistory().size() < 3; i++) {
       city.getSimulation().step().animate();
     }
@@ -51,9 +51,9 @@ class BudgetPanelTest {
 
   @Test
   void balanceShowsTheLastTwoYears() {
-    Micropolis city = cityWithHistory();
+    City city = cityWithHistory();
     int labelsWithoutHistory =
-        find(CityPanels.budgetPanel(new Micropolis(new Random(5)), () -> {}), JLabel.class).size();
+        find(CityPanels.budgetPanel(new City(new Random(5)), () -> {}), JLabel.class).size();
 
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
 
@@ -62,7 +62,7 @@ class BudgetPanelTest {
 
   @Test
   void changingTheTaxRateUpdatesTheEngine() {
-    Micropolis city = city();
+    City city = city();
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(12);
     assertThat(city.getBudget().getCityTax()).isEqualTo(12);
@@ -70,7 +70,7 @@ class BudgetPanelTest {
 
   @Test
   void movingASliderChangesAFundingPercentage() {
-    Micropolis city = city();
+    City city = city();
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     List<JSlider> sliders = find(panel, JSlider.class);
     sliders.forEach(s -> s.setValue(40));
@@ -85,7 +85,7 @@ class BudgetPanelTest {
   @Test
   void columnHeadersAreFourthLevelHeadings() {
     String text = GuiStrings.STRINGS.getString("budgetdlg.period_ending");
-    BudgetPanel panel = CityPanels.budgetPanel(new Micropolis(new Random(5)), () -> {});
+    BudgetPanel panel = CityPanels.budgetPanel(new City(new Random(5)), () -> {});
 
     assertThat(
             Snapshot.parts(panel, JLabel.class)

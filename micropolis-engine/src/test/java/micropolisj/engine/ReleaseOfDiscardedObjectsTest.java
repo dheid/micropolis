@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class ReleaseOfDiscardedObjectsTest {
   private final CityParts parts = new CityParts(new Random(1));
-  private final Micropolis city = new Micropolis(parts);
+  private final City city = new City(parts);
 
   @Test
   void releasesARemovedCityListener() {
@@ -124,8 +124,8 @@ class ReleaseOfDiscardedObjectsTest {
 
   private ReleaseProbe finishedExplosion() {
     parts.getSpawner().explodeAt(50, 50);
-    SpriteView explosion = city.getSprites()[0];
-    while (city.getSprites().length > 0) {
+    SpriteView explosion = city.getMapSource().sprites().get()[0];
+    while (city.getMapSource().sprites().get().length > 0) {
       city.getSimulation().step().animate();
     }
     return new ReleaseProbe(explosion);

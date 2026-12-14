@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.TileConstants;
@@ -30,7 +30,7 @@ class SpriteControlTest {
   @Test
   void aSecondCallReusesTheMonster() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     city.getDisasters().monster();
     city.getDisasters().monster();
 
@@ -40,7 +40,7 @@ class SpriteControlTest {
   @Test
   void theMonsterStartsInARiverIfThereIsOne() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.RIVER);
@@ -54,7 +54,7 @@ class SpriteControlTest {
   @Test
   void aSecondCallSendsTheMonsterBackToThePollution() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     city.getDisasters().monster();
     MonsterSprite monster = monsterOf(parts);
     int destX = monster.getDestX();
@@ -70,7 +70,7 @@ class SpriteControlTest {
   @Test
   void aSecondCallReusesTheTornado() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     city.getDisasters().tornado();
     city.getDisasters().tornado();
 
@@ -81,7 +81,7 @@ class SpriteControlTest {
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8})
   void shipsEnterThroughAChannelAtTheMapEdge(long seed) {
     CityParts parts = TestTown.flatParts(seed);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.CHANNEL);
@@ -101,7 +101,7 @@ class SpriteControlTest {
   @Test
   void collidingPlanesExplode() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     parts.getSpawner().generatePlane(50, 50);
     parts.getSpawner().generateCopter(50, 50);
     TestTown.tick(city, 3);
@@ -113,7 +113,7 @@ class SpriteControlTest {
   @ValueSource(booleans = {true, false})
   void theCopterHeadsForDisasters(boolean monster) {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     if (monster) {
       city.getDisasters().monster();
     } else {

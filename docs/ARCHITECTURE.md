@@ -31,7 +31,7 @@ micropolisj
 │   └── protocol          the JSON mapper and `CommandException`
 ├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
-│   ├── Micropolis        facade for the front end: read-only views and tools
+│   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
 │   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
 │   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
 │   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, CityOverlays, HistoryRecorder, SimulationClock, Zones, PowerGrid   parts of the city (tiles, listeners, options, money, overlays, graphs, time, zone tiles, power)
@@ -47,7 +47,7 @@ micropolisj
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
-│   ├── view              read-only views of a running city for the front end and the evaluation (SpriteView, ZoneQuery, CityCenter, CityAverages)
+│   ├── view              read-only views of a running city for the front end and the evaluation (MapSource, SpriteView, ZoneQuery, CityCenter, CityAverages)
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
@@ -95,13 +95,13 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 
 - `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
   game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites,
-  disasters and the evaluation never depend on `Micropolis`
+  disasters and the evaluation never depend on `City`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
-- `CityPartsArchitectureTest` (gui): panels, dialogs, actions and the playtest's answers and checks take parts of a city,
-  never `Micropolis`
+- `CityPartsArchitectureTest` (gui): only the classes that found, load, switch or paint whole cities know the composition
+  root `City`; all others take the parts of a city
 - `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes

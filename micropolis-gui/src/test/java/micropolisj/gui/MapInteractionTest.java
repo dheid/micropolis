@@ -13,7 +13,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -24,8 +24,8 @@ import org.junit.jupiter.api.Test;
 /** Mouse handling, tool feedback and sprites of the map views, without a display. */
 class MapInteractionTest {
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(11));
+  private static City city() {
+    City city = new City(new Random(11));
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 24).apply();
     for (int i = 0; i < 50; i++) {
@@ -54,7 +54,7 @@ class MapInteractionTest {
 
   @Test
   void paintsSpritesToolCursorAndPreview() {
-    Micropolis city = city();
+    City city = city();
     city.getDisasters().monster();
     city.getDisasters().tornado();
     for (int i = 0; i < 20; i++) {
@@ -65,7 +65,7 @@ class MapInteractionTest {
     area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
     area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER);
     area.setToolPreview(MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 5, 5).getPreview());
-    area.spriteMoved(city.getSprites()[0]);
+    area.spriteMoved(city.getMapSource().sprites().get()[0]);
 
     assertThatCode(
             () -> {
@@ -79,7 +79,7 @@ class MapInteractionTest {
   /** The keys mark their tile even where no tool says how the cursor should look. */
   @Test
   void theCursorIsVisibleWithoutATool() {
-    Micropolis city = city();
+    City city = city();
     MicropolisDrawingArea area = CityPanels.drawingArea(city);
     ToolController tools =
         new ToolController(area, city::getToolTarget, city::getCityMap, new SilentEffects());
@@ -113,7 +113,7 @@ class MapInteractionTest {
 
   @Test
   void overlayMapDragsTheConnectedView() {
-    Micropolis city = city();
+    City city = city();
     OverlayMapView overview = CityPanels.overlayMapView(city);
     JScrollPane scrollPane = connect(overview, CityPanels.drawingArea(city));
 
@@ -124,7 +124,7 @@ class MapInteractionTest {
 
   @Test
   void overlayMapIgnoresOtherMouseButtons() {
-    Micropolis city = city();
+    City city = city();
     OverlayMapView overview = CityPanels.overlayMapView(city);
     JScrollPane scrollPane = connect(overview, CityPanels.drawingArea(city));
     scrollPane.getViewport().setViewPosition(new Point(5, 5));

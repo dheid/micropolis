@@ -14,7 +14,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
@@ -26,7 +26,7 @@ class SampleCityPanelTest {
   private final List<String> cancelled = new ArrayList<>();
   private final SampleCityPanel panel =
       CityPanels.sampleCityPanel(
-          () -> new Micropolis(new Random(1)), opened::add, () -> cancelled.add("cancel"));
+          () -> new City(new Random(1)), opened::add, () -> cancelled.add("cancel"));
 
   private JList<?> list() {
     return find(panel, JList.class).get(0);

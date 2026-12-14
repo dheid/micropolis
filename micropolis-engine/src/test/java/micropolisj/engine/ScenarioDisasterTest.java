@@ -19,20 +19,20 @@ class ScenarioDisasterTest {
 
   private final MessageRecorder messages = new MessageRecorder();
 
-  private Micropolis shakenCity() {
-    Micropolis city = TestTown.flatCity(7);
+  private City shakenCity() {
+    City city = TestTown.flatCity(7);
     city.getCityEvents().subscribe(messages);
     city.getEvaluation().getScenario().setProgress(SHAKEN.start());
     return city;
   }
 
-  private static void simulateWeeks(Micropolis city, int weeks) {
+  private static void simulateWeeks(City city, int weeks) {
     TestTown.tick(city, weeks * FRAMES_PER_WEEK);
   }
 
   @Test
   void leavesSanFranciscoAloneUntilTheWeekOfItsEarthquake() {
-    Micropolis city = shakenCity();
+    City city = shakenCity();
 
     simulateWeeks(city, SHAKEN.getEventWeeks() - 1);
 
@@ -41,7 +41,7 @@ class ScenarioDisasterTest {
 
   @Test
   void shakesSanFranciscoInTheWeekOfItsEarthquake() {
-    Micropolis city = shakenCity();
+    City city = shakenCity();
 
     simulateWeeks(city, SHAKEN.getEventWeeks());
 
@@ -50,7 +50,7 @@ class ScenarioDisasterTest {
 
   @Test
   void letsTheDisasterOfAScenarioStrikeEvenWithDisastersSwitchedOff() {
-    Micropolis city = shakenCity();
+    City city = shakenCity();
     city.getSettings().toggleDisasters();
 
     simulateWeeks(city, SHAKEN.getEventWeeks());
@@ -60,7 +60,7 @@ class ScenarioDisasterTest {
 
   @Test
   void endsTheEventAfterItsCountdown() {
-    Micropolis city = shakenCity();
+    City city = shakenCity();
 
     simulateWeeks(city, SHAKEN.getEventWeeks() + 1);
 

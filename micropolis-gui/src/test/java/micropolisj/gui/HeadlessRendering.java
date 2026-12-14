@@ -5,15 +5,15 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.JComponent;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
 
 /** A powered city and a way to see whether a component draws it, without a display. */
 final class HeadlessRendering {
   private HeadlessRendering() {}
 
-  static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(7));
+  static City city() {
+    City city = new City(new Random(7));
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.POWERPLANT.beginStroke(city.getToolTarget(), 20, 24).apply();
     MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 24).apply();

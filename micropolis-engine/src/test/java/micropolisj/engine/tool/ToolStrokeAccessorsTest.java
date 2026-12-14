@@ -2,13 +2,13 @@ package micropolisj.engine.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
 
 class ToolStrokeAccessorsTest {
 
-  private static ToolStroke roadStroke(Micropolis city) {
+  private static ToolStroke roadStroke(City city) {
     return MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 10, 10);
   }
 

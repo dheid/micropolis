@@ -13,7 +13,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.MapState;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.MiniMapPanel;
@@ -30,7 +30,7 @@ class PixelArtZoomTest {
 
   private static final char RESIDENTIAL_CENTER = 244;
 
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
 
   @BeforeEach
   void zoom() {

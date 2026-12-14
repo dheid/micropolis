@@ -17,15 +17,15 @@ class CityDynamicsTest {
   /** Enough steps for several census/budget cycles (one sim step per two animations). */
   private static final int LONG_RUN = 60_000;
 
-  private static Micropolis grownTown(long seed) {
-    Micropolis city = TestTown.town(seed);
+  private static City grownTown(long seed) {
+    City city = TestTown.town(seed);
     TestTown.tick(city, LONG_RUN);
     return city;
   }
 
   /** The notifications that a town sends while it grows. */
   private static List<String> notificationsOfAGrowingTown() {
-    Micropolis city = TestTown.town(2);
+    City city = TestTown.town(2);
     List<String> notifications = new ArrayList<>();
     city.getCityEvents()
         .subscribe(
@@ -81,32 +81,32 @@ class CityDynamicsTest {
 
   @Test
   void budgetUsesTheTaxRateOfTheCity() {
-    Micropolis city = grownTown(2);
+    City city = grownTown(2);
 
-    BudgetNumbers budget = city.generateBudget();
+    BudgetNumbers budget = city.getBudgetNumbers().get();
 
     assertThat(budget.getTaxRate()).isEqualTo(city.getBudget().getCityTax());
   }
 
   @Test
   void taxIncomeIsNeverNegative() {
-    assertThat(grownTown(2).generateBudget().getTaxIncome()).isGreaterThanOrEqualTo(0);
+    assertThat(grownTown(2).getBudgetNumbers().get().getTaxIncome()).isGreaterThanOrEqualTo(0);
   }
 
   @Test
   void higherTaxRateYieldsHigherIncome() {
-    Micropolis low = grownTown(3);
-    Micropolis high = grownTown(3);
+    City low = grownTown(3);
+    City high = grownTown(3);
     low.getBudget().setCityTax(3);
     high.getBudget().setCityTax(15);
 
-    assertThat(high.generateBudget().getTaxIncome())
-        .isGreaterThanOrEqualTo(low.generateBudget().getTaxIncome());
+    assertThat(high.getBudgetNumbers().get().getTaxIncome())
+        .isGreaterThanOrEqualTo(low.getBudgetNumbers().get().getTaxIncome());
   }
 
   @Test
   void valvesStayWithinBounds() {
-    Micropolis city = TestTown.town(5);
+    City city = TestTown.town(5);
     List<Integer> valves = new ArrayList<>();
     for (int i = 0; i < 20; i++) {
       TestTown.tick(city, 3000);

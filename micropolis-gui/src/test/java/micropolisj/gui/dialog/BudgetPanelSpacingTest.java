@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JPanel;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.platform.Spacing;
@@ -28,8 +28,8 @@ class BudgetPanelSpacingTest {
     InterfaceLook.zoom(1);
   }
 
-  private static Micropolis cityWithHistory() {
-    Micropolis city = new Micropolis(new Random(5));
+  private static City cityWithHistory() {
+    City city = new City(new Random(5));
     for (int i = 0; i < 200_000 && city.getBudget().getHistory().size() < 3; i++) {
       city.getSimulation().step().animate();
     }

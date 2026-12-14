@@ -27,14 +27,14 @@ public final class ReferenceCity {
   private final CityParts parts = new CityParts(new Random(1));
 
   @Getter(AccessLevel.PUBLIC)
-  private final Micropolis city = new Micropolis(parts);
+  private final City city = new City(parts);
 
   private ReferenceCity() {}
 
   /** Land, water, roads, rails, power lines and zones; one zone is unpowered. */
   public static ReferenceCity build() {
     ReferenceCity reference = new ReferenceCity();
-    Micropolis city = reference.city;
+    City city = reference.city;
     flatten(city);
     for (int x = 0; x < WIDTH; x++) {
       city.getCityMap().setTile(x, 0, TileConstants.RIVER);
@@ -64,7 +64,7 @@ public final class ReferenceCity {
   }
 
   /** Puts a powered 3x3 zone whose center tile is given. */
-  private static void building(Micropolis city, char center, int x, int y) {
+  private static void building(City city, char center, int x, int y) {
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
         city.getCityMap().setTile(x + dx, y + dy, (char) (center + dy * 3 + dx));
@@ -94,12 +94,12 @@ public final class ReferenceCity {
 
   /** Puts a different value into every overlay, rising from left to right. */
   public void addOverlayData() {
-    fill(city.getOverlays().pollution(), 20, 0);
-    fill(city.getOverlays().crime(), 20, 0);
-    fill(city.getOverlays().populationDensity(), 20, 0);
-    fill(city.getOverlays().growthRate(), 150, -200);
-    fill(city.getOverlays().fireCoverage(), 100, 30);
-    fill(city.getOverlays().policeCoverage(), 100, 30);
+    fill(city.getMapSource().overlays().pollution(), 20, 0);
+    fill(city.getMapSource().overlays().crime(), 20, 0);
+    fill(city.getMapSource().overlays().populationDensity(), 20, 0);
+    fill(city.getMapSource().overlays().growthRate(), 150, -200);
+    fill(city.getMapSource().overlays().fireCoverage(), 100, 30);
+    fill(city.getMapSource().overlays().policeCoverage(), 100, 30);
     for (int x = 0; x < WIDTH; x += 2) {
       for (int visit = 0; visit <= x / 6; visit++) {
         addTraffic(x, 7);
@@ -130,13 +130,13 @@ public final class ReferenceCity {
     }
   }
 
-  private static void zone(Micropolis city, MicropolisTool tool, int x, int y, boolean powered) {
+  private static void zone(City city, MicropolisTool tool, int x, int y, boolean powered) {
     tool.beginStroke(city.getToolTarget(), x, y).apply();
     city.getCityMap().setTilePower(x, y, powered);
   }
 
   /** Makes the city empty and flat (all dirt) with plenty of money. */
-  private static void flatten(Micropolis city) {
+  private static void flatten(City city) {
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.DIRT);

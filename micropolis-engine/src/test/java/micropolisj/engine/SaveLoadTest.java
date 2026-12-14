@@ -19,12 +19,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 class SaveLoadTest {
   @TempDir private Path dir;
 
-  private static Named<Function<Micropolis, Object>> property(
-      String name, Function<Micropolis, Object> property) {
+  private static Named<Function<City, Object>> property(
+      String name, Function<City, Object> property) {
     return Named.of(name, property);
   }
 
-  private static Stream<Named<Function<Micropolis, Object>>> savedProperties() {
+  private static Stream<Named<Function<City, Object>>> savedProperties() {
     return Stream.of(
         property("map", city -> city.getCityMap().getTiles()),
         property("city time", city -> city.getSimulation().time().getCityTime()),
@@ -36,27 +36,27 @@ class SaveLoadTest {
 
   @ParameterizedTest
   @MethodSource("savedProperties")
-  void savedCityLoadsIdentically(Function<Micropolis, Object> property) throws IOException {
-    Micropolis original = TestTown.town(5);
+  void savedCityLoadsIdentically(Function<City, Object> property) throws IOException {
+    City original = TestTown.town(5);
     original.getBudget().setCityTax(11);
     TestTown.tick(original, 4000);
     Path file = dir.resolve("town.cty");
 
-    CityStorage.save(original, file);
-    Micropolis loaded = new Micropolis(new Random(1));
-    CityStorage.open(file, loaded);
+    original.getStorage().save(file);
+    City loaded = new City(new Random(1));
+    loaded.getStorage().open(file);
 
     assertThat(property.apply(loaded)).isEqualTo(property.apply(original));
   }
 
   @Test
   void aNewlyFoundedCityLoadsAsItWasSaved(@TempDir Path folder) throws IOException {
-    Micropolis founded = new Micropolis(new Random(1));
+    City founded = new City(new Random(1));
     Path file = folder.resolve("new.cty");
-    CityStorage.save(founded, file);
-    Micropolis loaded = new Micropolis(new Random(1));
+    founded.getStorage().save(file);
+    City loaded = new City(new Random(1));
 
-    CityStorage.open(file, loaded);
+    loaded.getStorage().open(file);
 
     assertThat(loaded.getEvaluation().getCityScore())
         .isEqualTo(founded.getEvaluation().getCityScore());
@@ -64,13 +64,13 @@ class SaveLoadTest {
 
   @Test
   void loadedCityKeepsSimulating() throws IOException {
-    Micropolis original = TestTown.town(5);
+    City original = TestTown.town(5);
     TestTown.tick(original, 1000);
     Path file = dir.resolve("town.cty");
-    CityStorage.save(original, file);
+    original.getStorage().save(file);
 
-    Micropolis loaded = new Micropolis(new Random(1));
-    CityStorage.open(file, loaded);
+    City loaded = new City(new Random(1));
+    loaded.getStorage().open(file);
     int time = loaded.getSimulation().time().getCityTime();
     TestTown.tick(loaded, 2000);
 
@@ -82,7 +82,7 @@ class SaveLoadTest {
     Path file = dir.resolve("broken.cty");
     Files.write(file, new byte[100]);
 
-    assertThatThrownBy(() -> CityStorage.open(file, new Micropolis(new Random(1))))
+    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(file))
         .isInstanceOf(CityFileFormatException.class);
   }
 
@@ -90,7 +90,7 @@ class SaveLoadTest {
   void missingFileIsRejected() {
     Path missing = dir.resolve("missing.cty");
 
-    assertThatThrownBy(() -> CityStorage.open(missing, new Micropolis(new Random(1))))
+    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(missing))
         .isInstanceOf(IOException.class);
   }
 }

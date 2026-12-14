@@ -3,8 +3,7 @@ package micropolisj.gui.render;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.testing.CityPanels;
 import micropolisj.testing.CityReplacement;
@@ -17,18 +16,18 @@ class OverlayMapViewSimulationTest {
 
   @Test
   void attachingTheMapDoesNotChangeTheSimulation() {
-    Micropolis watched = town();
-    CityReplacement.show(CityPanels.overlayMapView(new Micropolis(new Random(2))), watched);
-    Micropolis unwatched = town();
+    City watched = town();
+    CityReplacement.show(CityPanels.overlayMapView(new City(new Random(2))), watched);
+    City unwatched = town();
 
     run(watched);
     run(unwatched);
 
-    assertThat(CityStorage.toBytes(watched)).isEqualTo(CityStorage.toBytes(unwatched));
+    assertThat(watched.getStorage().toBytes()).isEqualTo(unwatched.getStorage().toBytes());
   }
 
-  private static Micropolis town() {
-    Micropolis city = new Micropolis(new Random(7));
+  private static City town() {
+    City city = new City(new Random(7));
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.POWERPLANT.beginStroke(city.getToolTarget(), 20, 24).apply();
     for (int x = 23; x < 60; x++) {
@@ -44,7 +43,7 @@ class OverlayMapViewSimulationTest {
     return city;
   }
 
-  private static void run(Micropolis city) {
+  private static void run(City city) {
     for (int i = 0; i < FRAMES; i++) {
       city.getSimulation().step().animate();
     }

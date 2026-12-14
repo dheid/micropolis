@@ -2,13 +2,13 @@ package micropolisj.playtest.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
 
 class CityChecksTest {
 
-  private final Micropolis city = BrokenCities.empty();
+  private final City city = BrokenCities.empty();
 
   @Test
   void findsNothingInAnEmptyCity() {

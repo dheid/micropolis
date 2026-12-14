@@ -12,7 +12,7 @@ class SolvedProblemMessageTest {
 
   @Test
   void praisesTheEndOfCrimeExactlyOnce() {
-    Micropolis city = TestTown.town(7);
+    City city = TestTown.town(7);
     MessageRecorder recorder = new MessageRecorder();
     city.getCityEvents().subscribe(recorder);
     TestTown.tick(city, 8 * YEAR);

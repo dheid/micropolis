@@ -7,7 +7,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.AbstractButton;
 import javax.swing.JRootPane;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
@@ -20,7 +20,7 @@ class NewCityContinueTest {
       new NewCityPanel(
           /* showCancelOption= */ false,
           GameLevel.MIN_LEVEL,
-          CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+          CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
           new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
   private final JRootPane rootPane = new JRootPane();
 

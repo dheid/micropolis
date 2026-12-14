@@ -1,49 +1,65 @@
 package micropolisj;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noCodeUnits;
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tngtech.archunit.core.domain.JavaCodeUnit;
-import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.Set;
+import micropolisj.engine.City;
 import org.junit.jupiter.api.Test;
 
 /** Who reads a city takes the parts it reads, not the city. */
 class CityPartsArchitectureTest {
 
   /**
-   * Panels, dialogs, actions, answers and checks say which parts of a city they read by taking just
-   * these; {@code GeneratedMaps} founds the cities and hands them on.
+   * The classes that found, load, switch or paint whole cities, and the only ones that know the
+   * composition root {@link City}; they hand its parts to everything else.
    */
-  private static final ArchRule VIEWS_TAKE_PARTS_OF_A_CITY =
-      noCodeUnits()
-          .that()
-          .areDeclaredInClassesThat(
-              describe(
-                  "views, actions, answers and checks",
-                  type ->
-                      (type.getPackageName().startsWith("micropolisj.gui.panel")
-                              || type.getPackageName().startsWith("micropolisj.gui.dialog")
-                              || type.getPackageName().startsWith("micropolisj.playtest.answer")
-                              || type.getPackageName().startsWith("micropolisj.playtest.check")
-                              || type.getSimpleName().endsWith("Actions")
-                              || "MainMenuBar".equals(type.getSimpleName()))
-                          && !"GeneratedMaps".equals(type.getSimpleName())))
-          .should(
-              ArchCondition.from(
+  private static final Set<String> COMPOSITION =
+      Set.of(
+          "micropolisj.Micropolis",
+          "micropolisj.engine.City",
+          "micropolisj.gui.CityFiles",
+          "micropolisj.gui.CityHost",
+          "micropolisj.gui.CityViews",
+          "micropolisj.gui.MainWindow",
+          "micropolisj.gui.NewCityChoice",
+          "micropolisj.gui.NewCityDialog",
+          "micropolisj.gui.dialog.GeneratedMaps",
+          "micropolisj.gui.dialog.SampleCityDialog",
+          "micropolisj.gui.dialog.ScenarioDialog",
+          "micropolisj.gui.persistence.CityReader",
+          "micropolisj.gui.persistence.SampleCities",
+          "micropolisj.gui.persistence.ScenarioCities",
+          "micropolisj.painter.SwingCityPainter",
+          "micropolisj.playtest.Pictures",
+          "micropolisj.playtest.PlayedCity",
+          "micropolisj.playtest.SessionCommands",
+          "micropolisj.playtest.check.SaveLoadCheck",
+          "micropolisj.playtest.picture.CityPainter");
+
+  /** Everything else reads and changes a city through the parts it is given. */
+  private static final ArchRule ONLY_THE_COMPOSITION_KNOWS_THE_CITY =
+      noClasses()
+          .that(
+              not(
                   describe(
-                      "take the whole city",
-                      (JavaCodeUnit unit) ->
-                          unit.getRawParameterTypes().stream()
-                              .anyMatch(type ->
-                                  "micropolisj.engine.Micropolis".equals(type.getName())))));
+                      "found, load, switch or paint whole cities",
+                      (JavaClass type) ->
+                          COMPOSITION.contains(type.getName().replaceFirst("\\$.*", "")))))
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(City.class)
+          .because("a class that takes the whole city can read and change all of it");
 
   @Test
-  void viewsTakePartsOfACity() {
-    assertThat(violationsOf(VIEWS_TAKE_PARTS_OF_A_CITY))
-        .as(VIEWS_TAKE_PARTS_OF_A_CITY.getDescription())
+  void onlyTheCompositionKnowsTheCity() {
+    assertThat(violationsOf(ONLY_THE_COMPOSITION_KNOWS_THE_CITY))
+        .as(ONLY_THE_COMPOSITION_KNOWS_THE_CITY.getDescription())
         .isEmpty();
   }
 }

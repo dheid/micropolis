@@ -24,16 +24,16 @@ class ScenarioStartTest {
 
   @BeforeEach
   void writeCityFile() throws IOException {
-    Micropolis saved = TestTown.town(5);
+    City saved = TestTown.town(5);
     saved.getBudget().setTotalFunds(123_456);
     TestTown.tick(saved, 64);
     file = dir.resolve("scenario-city.cty");
-    CityStorage.save(saved, file);
+    saved.getStorage().save(file);
   }
 
-  private Micropolis started() throws IOException {
-    Micropolis city = TestTown.flatCity(5);
-    CityStorage.openScenario(file, PLAYED, city);
+  private City started() throws IOException {
+    City city = TestTown.flatCity(5);
+    city.getStorage().openScenario(file, PLAYED);
     return city;
   }
 
@@ -44,8 +44,8 @@ class ScenarioStartTest {
 
   @Test
   void takesTheMapFromTheCityFile() throws IOException {
-    Micropolis opened = TestTown.flatCity(5);
-    CityStorage.open(file, opened);
+    City opened = TestTown.flatCity(5);
+    opened.getStorage().open(file);
 
     assertThat(started().getCityMap().getTiles()).isEqualTo(opened.getCityMap().getTiles());
   }
@@ -57,11 +57,11 @@ class ScenarioStartTest {
 
   @Test
   void keepsTheOptionsThePlayerHadChosen() throws IOException {
-    Micropolis city = TestTown.flatCity(5);
+    City city = TestTown.flatCity(5);
     city.getSettings().toggleAutoBudget();
     boolean chosen = city.getSettings().getOptions().autoBudget();
 
-    CityStorage.openScenario(file, PLAYED, city);
+    city.getStorage().openScenario(file, PLAYED);
 
     assertThat(city.getSettings().getOptions().autoBudget()).isEqualTo(chosen);
   }

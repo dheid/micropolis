@@ -13,7 +13,7 @@ class BudgetTimeTest {
 
   @Test
   void becomesDueWhileTheCityRuns() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     int step = 0;
     while (step < 10_000 && !city.getSimulation().time().isBudgetTime()) {
       city.getSimulation().step().animate();

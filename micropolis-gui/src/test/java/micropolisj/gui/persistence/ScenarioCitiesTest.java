@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ class ScenarioCitiesTest {
 
   private ScenarioCities scenarios() {
     return new ScenarioCities(
-        () -> new Micropolis(new Random(1)),
+        () -> new City(new Random(1)),
         action -> {
           paused.add("paused");
           action.run();
@@ -41,9 +41,9 @@ class ScenarioCitiesTest {
   @Test
   void startsTheScenarioInACityOfItsOwn() {
     picked = Optional.of(Scenario.BERN);
-    List<Micropolis> cities = new ArrayList<>();
+    List<City> cities = new ArrayList<>();
     new ScenarioCities(
-            () -> new Micropolis(new Random(1)),
+            () -> new City(new Random(1)),
             Runnable::run,
             () -> true,
             (city, scenario) -> cities.add(city),

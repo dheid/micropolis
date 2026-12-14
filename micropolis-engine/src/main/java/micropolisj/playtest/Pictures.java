@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.answer.PictureOutcome;
 import micropolisj.playtest.check.Finding;
 import micropolisj.playtest.check.Findings;
@@ -31,7 +31,7 @@ final class Pictures implements CityCamera {
   /** Takes the picture a command asks for. */
   @Override
   public PictureOutcome take(ScreenshotCommand command) throws CommandException {
-    Micropolis city = played.wholeCity();
+    City city = played.wholeCity();
     if (!report.isKept()) {
       throw new CommandException("pictures need the option --report");
     }
@@ -57,7 +57,7 @@ final class Pictures implements CityCamera {
       return null;
     }
     try {
-      Micropolis city = played.wholeCity();
+      City city = played.wholeCity();
       ScreenshotCommand whole =
           new ScreenshotCommand(null, null, null, null, null, null, null, null, null);
       Path file =
@@ -75,8 +75,7 @@ final class Pictures implements CityCamera {
     }
   }
 
-  private Path write(
-      CityPainter by, Micropolis city, PictureRequest request, @Nullable Finding finding)
+  private Path write(CityPainter by, City city, PictureRequest request, @Nullable Finding finding)
       throws IOException {
     byte[] png = by.paint(city, request);
     count++;

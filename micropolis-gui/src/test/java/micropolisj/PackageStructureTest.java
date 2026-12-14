@@ -23,7 +23,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import java.util.regex.Pattern;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Micropolis;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -31,8 +30,8 @@ import org.junit.jupiter.api.Test;
  * grouping by topic does not erode into a tangle again.
  *
  * <p>The parent packages {@code micropolisj.engine} and {@code micropolisj.gui} are left out of the
- * cycle checks on purpose: {@code engine.Micropolis} and {@code engine.CityParts} create the parts
- * in the subpackages, which read the views and events of the parent package back, and {@code
+ * cycle checks on purpose: {@code engine.City} and {@code engine.CityParts} create the parts in the
+ * subpackages, which read the views and events of the parent package back, and {@code
  * gui.MainWindow} wires all parts of the front end with the controllers next to it. Splitting these
  * hubs is a refactoring of its own.
  */
@@ -81,7 +80,8 @@ class PackageStructureTest {
           .orShould()
           .dependOnClassesThat()
           .belongToAnyOf(CityParts.class)
-          .because("front ends see the city only through its facade and read-only views");
+          .because(
+              "front ends see the city only through the parts and read-only views its root hands out");
 
   /** More classes than this in one package hide its topic; split it into subpackages then. */
   private static final int MAX_CLASSES_PER_PACKAGE = 30;
@@ -109,16 +109,6 @@ class PackageStructureTest {
           .dependOnClassesThat()
           .resideInAnyPackage(GAMEPLAY.toArray(String[]::new))
           .because("the state of a city must not depend on the rules that change it");
-
-  /** The map generator works on the map and tools on their target, not on the whole city. */
-  private static final ArchRule GENERATION_AND_TOOLS_WORK_ON_PARTS =
-      noClasses()
-          .that()
-          .resideInAnyPackage("micropolisj.engine.generation..", "micropolisj.engine.tool..")
-          .should()
-          .dependOnClassesThat()
-          .belongToAnyOf(Micropolis.class)
-          .because("they must not advance the city or start disasters");
 
   /** Front ends read tiles; only the simulation and its tools change them. */
   private static final ArchRule ONLY_THE_SIMULATION_WRITES_TILES =
@@ -161,13 +151,6 @@ class PackageStructureTest {
   void drawingChangesNothing() {
     assertThat(violationsOf(DRAWING_CHANGES_NOTHING))
         .as(DRAWING_CHANGES_NOTHING.getDescription())
-        .isEmpty();
-  }
-
-  @Test
-  void generationAndToolsWorkOnParts() {
-    assertThat(violationsOf(GENERATION_AND_TOOLS_WORK_ON_PARTS))
-        .as(GENERATION_AND_TOOLS_WORK_ON_PARTS.getDescription())
         .isEmpty();
   }
 

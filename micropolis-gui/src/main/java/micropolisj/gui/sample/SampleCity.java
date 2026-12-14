@@ -12,7 +12,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
 import micropolisj.gui.text.GuiStrings;
 
 /**
@@ -60,15 +59,15 @@ public enum SampleCity {
   }
 
   /**
-   * Replaces {@code city} with this sample city. The engine reads files only, so it loads a copy
-   * that is deleted again.
+   * Replaces the city of {@code storage} with this sample city. The engine reads files only, so it
+   * loads a copy that is deleted again.
    */
-  public void loadInto(Micropolis city) {
+  public void loadInto(CityStorage storage) {
     try (InputStream shipped = shippedFile()) {
       Path copy = Files.createTempFile("micropolis-sample", ".cty");
       try {
         Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        CityStorage.open(copy, city);
+        storage.open(copy);
       } finally {
         Files.delete(copy);
       }

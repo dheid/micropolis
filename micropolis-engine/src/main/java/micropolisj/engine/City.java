@@ -1,0 +1,124 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.engine;
+
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
+import lombok.Getter;
+import micropolisj.engine.census.ReadOnlyCensus;
+import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.evaluation.CityReadings;
+import micropolisj.engine.evaluation.ScenarioRun;
+import micropolisj.engine.simulation.Simulation;
+import micropolisj.engine.statistics.History;
+import micropolisj.engine.tool.CityToolTarget;
+import micropolisj.engine.tool.ToolTarget;
+import micropolisj.engine.view.MapSource;
+import micropolisj.engine.view.ZoneQuery;
+
+/**
+ * The composition root of a city: it builds the parts, the evaluation, the simulation schedule and
+ * the storage of one city and hands them out, each through the narrowest type its users need. It
+ * has no logic of its own; only the classes that found, load, switch or paint whole cities know it
+ * ({@code CityPartsArchitectureTest}), and they give everything else the parts.
+ */
+@Getter
+public final class City {
+
+  /** Moves the simulation of the city forward and tells its time. */
+  private final Simulation simulation;
+
+  /** Loads and saves the city. */
+  private final CityStorage storage;
+
+  /** What tools act on. */
+  private final ToolTarget toolTarget;
+
+  /** How the city is judged: the yearly evaluation and the scenario it plays, if any. */
+  private final CityEval evaluation;
+
+  /** The numbers of the last map scan. */
+  private final CensusView census;
+
+  /** What the map views show and listen to. */
+  private final MapSource mapSource;
+
+  /** The query tool's answer about a tile. */
+  private final ZoneQuery zoneQuery;
+
+  /** The map of the city, for work that needs nothing else of it. */
+  private final CityMap cityMap;
+
+  private final CityBudget budget;
+
+  /** Calculates the current budget numbers. */
+  private final Supplier<BudgetNumbers> budgetNumbers;
+
+  /** How many people live in the city. */
+  private final IntSupplier population;
+
+  /** How much the city wants more zones. */
+  private final DemandView demand;
+
+  private final History history;
+
+  /** The current choices of the player. */
+  private final CitySettings settings;
+
+  /** Disasters the player can start. */
+  private final Disasters disasters;
+
+  /** Tells the city listeners what happens in the city. */
+  private final CityEvents cityEvents;
+
+  /** Tells the map and earthquake listeners what moves and changes on the map. */
+  private final MapEvents mapEvents;
+
+  /** The source of all chance in the city, for generating its map too. */
+  private final RandomGenerator random;
+
+  /**
+   * Creates a city using the given source of randomness. Pass a seeded generator (e.g. {@code new
+   * Random(42)}) for a reproducible simulation.
+   */
+  public City(RandomGenerator random) {
+    this(new CityParts(random));
+  }
+
+  /** Creates the city that consists of the given parts. */
+  public City(CityParts parts) {
+    budget = parts.getFinances().getBudget();
+    budgetNumbers = parts.getFinances()::generateBudget;
+    population = parts.getAdvisor()::getCityPopulation;
+    census = new ReadOnlyCensus(parts.getCensus());
+    demand = parts.getDemand();
+    history = parts.getHistory();
+    settings = parts.getSettings();
+    disasters = parts.getDisasters();
+    cityEvents = parts.getCityEvents();
+    mapEvents = parts.getMapEvents();
+    cityMap = parts.getMap();
+    random = parts.getRandom();
+    zoneQuery = parts.getZoneStatus();
+    mapSource =
+        new MapSource(cityMap, parts.getScans().getViews(), parts.getSprites()::toArray, mapEvents);
+    toolTarget = new CityToolTarget(parts);
+    evaluation =
+        new CityEval(
+            new CityReadings(census, parts.getScans(), demand, budget, population),
+            new ScenarioRun(cityEvents, disasters),
+            cityEvents,
+            random);
+    simulation = new Simulation(new SimulationSchedule(parts, evaluation), parts.getClock());
+    storage = new CityStorage(parts, evaluation);
+  }
+}

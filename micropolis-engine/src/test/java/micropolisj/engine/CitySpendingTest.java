@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class MicropolisSpendingTest {
+class CitySpendingTest {
 
-  private final Micropolis micropolis = new Micropolis(new Random(1));
+  private final City micropolis = new City(new Random(1));
 
   @ParameterizedTest(name = "spending {1} of {0} leaves {2}")
   @CsvSource({"1000, 300, 700", "500, 0, 500", "500, -200, 700", "100, 150, -50"})

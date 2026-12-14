@@ -32,6 +32,7 @@ import javax.swing.UIManager;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.map.MapState;
+import micropolisj.engine.view.MapSource;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;

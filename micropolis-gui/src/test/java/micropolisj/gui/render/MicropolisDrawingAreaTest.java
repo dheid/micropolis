@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
@@ -17,14 +17,14 @@ class MicropolisDrawingAreaTest {
 
   @Test
   void defaultsToBilinearInterpolation() {
-    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new City(new Random(1)));
 
     assertThat(drawingArea.getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
   }
 
   @Test
   void switchingToNearestNeighbourUpdatesMode() {
-    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new City(new Random(1)));
     drawingArea.setInterpolationMode(InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(drawingArea.getInterpolationMode()).isEqualTo(InterpolationMode.NEAREST_NEIGHBOR);
@@ -33,14 +33,14 @@ class MicropolisDrawingAreaTest {
   @Test
   @SuppressWarnings("NullAway") // passes the null that must be rejected
   void rejectsNullInterpolationMode() {
-    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea drawingArea = CityPanels.drawingArea(new City(new Random(1)));
 
     assertThatThrownBy(() -> drawingArea.setInterpolationMode(null))
         .isInstanceOf(NullPointerException.class);
   }
 
-  private static Micropolis cityWith(char tile) {
-    Micropolis city = new Micropolis(new Random(1));
+  private static City cityWith(char tile) {
+    City city = new City(new Random(1));
     city.getCityMap().setTile(1, 1, tile);
     return city;
   }
@@ -67,7 +67,7 @@ class MicropolisDrawingAreaTest {
 
   @Test
   void doesNotShakeWithReducedMotion() {
-    Micropolis city = cityWith(TileConstants.LIGHTNINGBOLT);
+    City city = cityWith(TileConstants.LIGHTNINGBOLT);
     MicropolisDrawingArea shaken = CityPanels.drawingArea(city);
     shaken.setReducedMotion(true);
 

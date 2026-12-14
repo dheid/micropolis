@@ -6,8 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Random;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,9 +14,9 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class ShippedScenarioTest {
 
-  private static Micropolis started(Scenario scenario) {
-    Micropolis city = new Micropolis(new Random(1));
-    ShippedScenario.startIn(city, scenario);
+  private static City started(Scenario scenario) {
+    City city = new City(new Random(1));
+    ShippedScenario.startIn(city.getStorage(), scenario);
     return city;
   }
 
@@ -51,26 +50,26 @@ class ShippedScenarioTest {
   @ParameterizedTest
   @EnumSource(Scenario.class)
   void canBeSavedAndLoadedAgain(Scenario scenario, @TempDir Path dir) throws IOException {
-    Micropolis city = started(scenario);
+    City city = started(scenario);
     Path file = dir.resolve("mine.cty");
-    CityStorage.save(city, file);
-    Micropolis again = new Micropolis(new Random(2));
+    city.getStorage().save(file);
+    City again = new City(new Random(2));
 
-    CityStorage.open(file, again);
+    again.getStorage().open(file);
 
-    assertThat(CityStorage.toBytes(again)).isEqualTo(CityStorage.toBytes(city));
+    assertThat(again.getStorage().toBytes()).isEqualTo(city.getStorage().toBytes());
   }
 
   @ParameterizedTest
   @EnumSource(Scenario.class)
   void keepsPlayingTheScenarioAfterBeingSavedAndLoaded(Scenario scenario, @TempDir Path dir)
       throws IOException {
-    Micropolis city = started(scenario);
+    City city = started(scenario);
     Path file = dir.resolve("mine.cty");
-    CityStorage.save(city, file);
-    Micropolis again = new Micropolis(new Random(2));
+    city.getStorage().save(file);
+    City again = new City(new Random(2));
 
-    CityStorage.open(file, again);
+    again.getStorage().open(file);
 
     assertThat(again.getEvaluation().getScenario().getProgress())
         .contains(city.getEvaluation().getScenario().getProgress().orElseThrow());

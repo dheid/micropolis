@@ -8,7 +8,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.picture.CityPainter;
 import micropolisj.playtest.picture.PictureRequest;
 
@@ -23,7 +23,7 @@ final class FakePainter implements CityPainter {
   private boolean broken;
 
   @Override
-  public byte[] paint(Micropolis city, PictureRequest request) throws IOException {
+  public byte[] paint(City city, PictureRequest request) throws IOException {
     if (broken) {
       throw new IOException("out of paint");
     }

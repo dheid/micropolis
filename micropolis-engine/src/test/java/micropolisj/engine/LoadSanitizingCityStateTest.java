@@ -23,47 +23,47 @@ class LoadSanitizingCityStateTest {
 
   @Test
   void negativePopulationBecomesZero() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, RES_POP_OFFSET, (short) -8);
+    City loaded = PatchedCity.withShort(dir, RES_POP_OFFSET, (short) -8);
 
     assertThat(loaded.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION)).isZero();
   }
 
   @Test
   void outOfRangeDemandIsClampedToItsLimit() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, RES_VALVE_OFFSET, (short) 30_000);
+    City loaded = PatchedCity.withShort(dir, RES_VALVE_OFFSET, (short) 30_000);
 
     assertThat(loaded.getDemand().getResValve()).isEqualTo(2000);
   }
 
   @Test
   void negativeLandValueBecomesZero() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, LAND_VALUE_OFFSET, (short) -1);
+    City loaded = PatchedCity.withShort(dir, LAND_VALUE_OFFSET, (short) -1);
     Path file = dir.resolve("resaved.cty");
 
-    CityStorage.save(loaded, file);
+    loaded.getStorage().save(file);
 
     assertThat(ByteBuffer.wrap(Files.readAllBytes(file)).getShort(LAND_VALUE_OFFSET)).isZero();
   }
 
   @Test
   void fundingAboveOneHundredPercentIsCapped() throws IOException {
-    Micropolis loaded =
+    City loaded =
         PatchedCity.with(
             dir, ROAD_PERCENT_OFFSET, ByteBuffer.allocate(4).putInt(10 * 65_536).array());
 
-    assertThat(loaded.generateBudget().getRoadPercent()).isEqualTo(1.0);
+    assertThat(loaded.getBudgetNumbers().get().getRoadPercent()).isEqualTo(1.0);
   }
 
   @Test
   void unknownTileBecomesDirt() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) 1023);
+    City loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) 1023);
 
     assertThat(loaded.getCityMap().getTile(0, 0)).isEqualTo(TileConstants.DIRT);
   }
 
   @Test
   void zoneThatSticksOutOfTheMapBecomesDirt() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) TileConstants.NUCLEAR);
+    City loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) TileConstants.NUCLEAR);
 
     assertThat(loaded.getCityMap().getTile(0, 0)).isEqualTo(TileConstants.DIRT);
   }

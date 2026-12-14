@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
 import javax.swing.JViewport;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.testing.CityPanels;
@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 /** Notices of messages the simulation sends without a place. */
 class LocationlessNoticeTest {
 
-  private final Micropolis city = new Micropolis(new Random(3));
+  private final City city = new City(new Random(3));
   private final NotificationPane pane = CityPanels.notificationPane(city);
 
   @BeforeAll

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.text.GameFormats;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +52,7 @@ class DisplayButtonLookTest {
 
   @Test
   void theScreenReaderHearsTheFundsAndTheAction() {
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
     city.getBudget().setTotalFunds(1234);
     status.showFunds(city.getBudget());
 

@@ -17,7 +17,7 @@ class ZonesTest {
   private static final char HOUSE = 249;
 
   private final CityParts parts = TestTown.flatParts(1);
-  private final Micropolis city = new Micropolis(parts);
+  private final City city = new City(parts);
   private final Zones zones = parts.getZones();
 
   @Test
@@ -52,7 +52,7 @@ class ZonesTest {
   void lowersTheGrowthRateWhereAZoneIsDestroyed() {
     zones.kill(17, 25, COAL_PLANT_CENTER);
 
-    assertThat(city.getOverlays().growthRate().cellAt(2, 3)).isEqualTo(-20);
+    assertThat(city.getMapSource().overlays().growthRate().cellAt(2, 3)).isEqualTo(-20);
   }
 
   @Test

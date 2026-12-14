@@ -63,12 +63,13 @@ class RoamingSpriteMovementTest {
 
   @Test
   void spritesAreRemovedFromTheCityWhenDone() {
-    Micropolis city = TestTown.flatCity(8);
+    City city = TestTown.flatCity(8);
     city.getDisasters().monster();
 
     TestTown.tick(city, 6000);
 
-    assertThat(city.getSprites()).allSatisfy(s -> assertThat(s.getFrame()).isNotZero());
+    assertThat(city.getMapSource().sprites().get())
+        .allSatisfy(s -> assertThat(s.getFrame()).isNotZero());
   }
 
   @ParameterizedTest

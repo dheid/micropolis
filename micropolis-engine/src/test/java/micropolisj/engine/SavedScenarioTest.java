@@ -26,28 +26,28 @@ class SavedScenarioTest {
 
   @TempDir private Path dir;
 
-  private Micropolis savedAndLoaded(Micropolis city) throws IOException {
+  private City savedAndLoaded(City city) throws IOException {
     Path file = dir.resolve("scenario.cty");
-    CityStorage.save(city, file);
+    city.getStorage().save(file);
     return loaded(file);
   }
 
-  private static Micropolis loaded(Path file) throws IOException {
-    Micropolis city = new Micropolis(new Random(3));
-    CityStorage.open(file, city);
+  private static City loaded(Path file) throws IOException {
+    City city = new City(new Random(3));
+    city.getStorage().open(file);
     return city;
   }
 
   /** The city file of a city playing Rio de Janeiro, with the given weeks left in its section. */
   private Path written(int eventWeeks, int deadlineWeeks) throws IOException {
-    Micropolis city = TestTown.flatCity(3);
+    City city = TestTown.flatCity(3);
     city.getEvaluation()
         .getScenario()
         .setProgress(
             new ScenarioProgress(
                 Scenario.RIO_DE_JANEIRO, /* eventRunning= */ true, eventWeeks, deadlineWeeks));
     Path file = dir.resolve("rio.cty");
-    CityStorage.save(city, file);
+    city.getStorage().save(file);
     return file;
   }
 
@@ -74,7 +74,7 @@ class SavedScenarioTest {
 
   @Test
   void keepsTheProgressOfAScenarioOverSavingAndLoading() throws IOException {
-    Micropolis city = TestTown.flatCity(3);
+    City city = TestTown.flatCity(3);
     ScenarioProgress halfway =
         new ScenarioProgress(
             Scenario.RIO_DE_JANEIRO,

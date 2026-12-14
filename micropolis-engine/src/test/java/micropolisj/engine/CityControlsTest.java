@@ -14,7 +14,7 @@ class CityControlsTest {
   @ParameterizedTest
   @ValueSource(ints = {GameLevel.MIN_LEVEL, 1, GameLevel.MAX_LEVEL})
   void cityRunsOnEveryLevelAtFastSpeed(int level) {
-    Micropolis city = TestTown.town(7);
+    City city = TestTown.town(7);
     city.getSettings().setGameLevel(level);
     city.getSettings().setSpeed(Speed.FAST);
 
@@ -27,7 +27,7 @@ class CityControlsTest {
 
   @Test
   void autoBulldozeToggles() {
-    Micropolis city = TestTown.town(8);
+    City city = TestTown.town(8);
     boolean before = city.getSettings().getOptions().autoBulldoze();
 
     city.getSettings().toggleAutoBulldoze();
@@ -37,7 +37,7 @@ class CityControlsTest {
 
   @Test
   void autoBudgetToggles() {
-    Micropolis city = TestTown.town(8);
+    City city = TestTown.town(8);
     boolean before = city.getSettings().getOptions().autoBudget();
 
     city.getSettings().toggleAutoBudget();
@@ -47,7 +47,7 @@ class CityControlsTest {
 
   @Test
   void autoGoToggles() {
-    Micropolis city = TestTown.town(8);
+    City city = TestTown.town(8);
 
     city.getSettings().toggleAutoGo();
 

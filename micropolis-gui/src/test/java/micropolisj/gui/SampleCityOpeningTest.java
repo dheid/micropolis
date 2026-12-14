@@ -6,7 +6,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Optional;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ class SampleCityOpeningTest {
 
   @Test
   void showsTheChosenCity() {
-    Micropolis before = game.city();
+    City before = game.city();
 
     openSample();
 
@@ -53,7 +53,7 @@ class SampleCityOpeningTest {
 
   @Test
   void keepsTheCityWhenNoneIsChosen() {
-    Micropolis before = game.city();
+    City before = game.city();
 
     game.getFiles().getSamples().load();
 

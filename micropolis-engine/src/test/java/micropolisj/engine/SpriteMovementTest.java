@@ -56,7 +56,7 @@ class SpriteMovementTest {
   @Test
   void shipSailsOnWater() {
     CityParts parts = TestTown.flatParts(3);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.RIVER);
@@ -70,8 +70,7 @@ class SpriteMovementTest {
   @Test
   void trainFollowsTheRails() {
     CityParts parts = TestTown.flatParts(4);
-    ToolStroke rail =
-        MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 20, 30);
+    ToolStroke rail = MicropolisTool.RAIL.beginStroke(new City(parts).getToolTarget(), 20, 30);
     rail.dragTo(60, 30);
     rail.apply();
     TrainSprite sprite = new TrainSprite(parts, 25 * 16, 30 * 16);

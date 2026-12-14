@@ -249,8 +249,9 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.3 Design
 
-- Single Responsibility: new functionality goes into focused classes, not into the facade `engine.Micropolis` (it only
-  delegates to `CityParts`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
+- Single Responsibility: new functionality goes into focused classes, not into the composition root `engine.City` (it
+  only builds the parts and hands them out, and only the classes that found, load, switch or paint whole cities know it,
+  `CityPartsArchitectureTest`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
   `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
   interfaces – with tests first.
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
@@ -754,15 +755,15 @@ once they turn into a general rule; delete them once fixed.
   matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
   a plain JAR start cannot show the icon without writing files.
 - 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
-  those used inside method bodies, and `Micropolis` and `CityParts` both sit exactly at its threshold of 20 – a new
-  type in their signatures has to replace one, moving a call into a helper does not help.
+  those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
+  new type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – Swing delivers component events (`setSize`, `doLayout`) later on the event thread, even headless; a test
   that lays out and then scrolls on its own thread races with it – do both on the event thread (`WheelFixture`).
 - 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.engine` package
   at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
   `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
   `engine.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
-  (`CityParts`, `CityEval`, `Micropolis`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
+  (`CityParts`, `CityEval`, `City`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
 - 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
   and the like, interfaces included – name the methods of a role interface that views keep after the task
   (`subscribe`, `fundRoads`), instead of suppressing the finding.

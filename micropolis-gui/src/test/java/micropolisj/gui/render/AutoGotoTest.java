@@ -5,14 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Point;
 import java.util.Random;
 import javax.swing.JViewport;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.testing.CityPanels;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 class AutoGotoTest {
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityPanels.drawingArea(city);
   private final JViewport viewport = new JViewport();
   private boolean drawing;

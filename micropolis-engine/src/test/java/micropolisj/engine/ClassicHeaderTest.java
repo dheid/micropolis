@@ -20,9 +20,9 @@ class ClassicHeaderTest {
   @TempDir private Path dir;
 
   private static byte[] classicCity() {
-    Micropolis town = TestTown.town(1);
+    City town = TestTown.town(1);
     TestTown.tick(town, 100);
-    return Arrays.copyOf(CityStorage.toBytes(town), CITY_LENGTH);
+    return Arrays.copyOf(town.getStorage().toBytes(), CITY_LENGTH);
   }
 
   private static byte[] withHeader(byte[] city) {
@@ -34,14 +34,14 @@ class ClassicHeaderTest {
     return content;
   }
 
-  private Micropolis loaded(Micropolis city, byte[] content) throws IOException {
-    CityStorage.open(Files.write(dir.resolve("city.cty"), content), city);
+  private City loaded(City city, byte[] content) throws IOException {
+    city.getStorage().open(Files.write(dir.resolve("city.cty"), content));
     return city;
   }
 
   private byte[] savedAfterLoading(byte[] content) throws IOException {
     Path saved = dir.resolve("saved.cty");
-    CityStorage.save(loaded(new Micropolis(new Random(1)), content), saved);
+    loaded(new City(new Random(1)), content).getStorage().save(saved);
     return Files.readAllBytes(saved);
   }
 
@@ -63,9 +63,9 @@ class ClassicHeaderTest {
   @Test
   void forgetsTheHeaderWhenACityWithoutOneIsLoaded() throws IOException {
     byte[] city = classicCity();
-    Micropolis engine = loaded(new Micropolis(new Random(1)), withHeader(city));
+    City engine = loaded(new City(new Random(1)), withHeader(city));
 
-    assertThat(CityStorage.toBytes(loaded(engine, city)))
+    assertThat(loaded(engine, city).getStorage().toBytes())
         .startsWith(Arrays.copyOf(city, HEADER_LENGTH));
   }
 }

@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
@@ -19,11 +19,11 @@ import org.junit.jupiter.api.Test;
 class NewCityDismissTest {
 
   private static NewCityPanel panel(
-      boolean showCancelOption, Consumer<Micropolis> onPlay, Runnable onLeave) {
+      boolean showCancelOption, Consumer<City> onPlay, Runnable onLeave) {
     return new NewCityPanel(
         showCancelOption,
         GameLevel.MIN_LEVEL,
-        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
         new NewCityActions(() -> {}, () -> {}, () -> {}, onLeave));
   }
 
@@ -39,7 +39,7 @@ class NewCityDismissTest {
 
   @Test
   void escapeAtFirstStartPlaysTheShownMap() {
-    AtomicReference<Micropolis> played = new AtomicReference<>();
+    AtomicReference<City> played = new AtomicReference<>();
     NewCityPanel panel = panel(/* showCancelOption= */ false, played::set, () -> {});
 
     pressEscape(panel);

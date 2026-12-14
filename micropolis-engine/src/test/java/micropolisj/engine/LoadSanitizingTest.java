@@ -22,7 +22,7 @@ class LoadSanitizingTest {
 
   @Test
   void negativeCityTimeBecomesZero() throws IOException {
-    Micropolis loaded =
+    City loaded =
         PatchedCity.with(dir, CITY_TIME_OFFSET, ByteBuffer.allocate(4).putInt(-5).array());
 
     assertThat(loaded.getSimulation().time().getCityTime()).isZero();
@@ -30,43 +30,42 @@ class LoadSanitizingTest {
 
   @Test
   void outOfRangeTaxRateBecomesTheDefault() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, CITY_TAX_OFFSET, (short) 99);
+    City loaded = PatchedCity.withShort(dir, CITY_TAX_OFFSET, (short) 99);
 
     assertThat(loaded.getBudget().getCityTax()).isEqualTo(7);
   }
 
   @Test
   void outOfRangeGameLevelBecomesEasy() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, GAME_LEVEL_OFFSET, (short) 9);
+    City loaded = PatchedCity.withShort(dir, GAME_LEVEL_OFFSET, (short) 9);
 
     assertThat(loaded.getSettings().getOptions().gameLevel()).isZero();
   }
 
   @Test
   void outOfRangeCityClassBecomesZero() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, CITY_CLASS_OFFSET, (short) 77);
+    City loaded = PatchedCity.withShort(dir, CITY_CLASS_OFFSET, (short) 77);
 
     assertThat(loaded.getEvaluation().getCityClass()).isZero();
   }
 
   @Test
   void outOfRangeCityScoreBecomesFiveHundred() throws IOException {
-    Micropolis loaded = PatchedCity.withShort(dir, CITY_SCORE_OFFSET, (short) 5000);
+    City loaded = PatchedCity.withShort(dir, CITY_SCORE_OFFSET, (short) 5000);
 
     assertThat(loaded.getEvaluation().getCityScore()).isEqualTo(500);
   }
 
   @Test
   void negativeFundsBecomeZero() throws IOException {
-    Micropolis loaded =
-        PatchedCity.with(dir, FUNDS_OFFSET, ByteBuffer.allocate(4).putInt(-1).array());
+    City loaded = PatchedCity.with(dir, FUNDS_OFFSET, ByteBuffer.allocate(4).putInt(-1).array());
 
     assertThat(loaded.getBudget().getTotalFunds()).isZero();
   }
 
   @Test
   void hugeFundsAreCappedSoThatIncomeCannotOverflow() throws IOException {
-    Micropolis loaded =
+    City loaded =
         PatchedCity.with(
             dir, FUNDS_OFFSET, ByteBuffer.allocate(4).putInt(Integer.MAX_VALUE).array());
 

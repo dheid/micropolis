@@ -6,16 +6,16 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.prompt.UserPrompts;
 
 /** Opening the sample cities. */
 @RequiredArgsConstructor
 public final class SampleCities {
-  private final Supplier<Micropolis> cities;
+  private final Supplier<City> cities;
   private final Consumer<Runnable> whilePaused;
   private final BooleanSupplier mayDiscard;
-  private final BiConsumer<Micropolis, String> play;
+  private final BiConsumer<City, String> play;
   private final UserPrompts prompts;
 
   /** Lets the player pick a sample city, after offering to save the current one. */
@@ -37,8 +37,8 @@ public final class SampleCities {
         chooser
             .chooseSampleCity()
             .ifPresent(sample -> {
-              Micropolis city = cities.get();
-              sample.loadInto(city);
+              City city = cities.get();
+              sample.loadInto(city.getStorage());
               play.accept(city, sample.getTitle());
               opened.set(true);
             }));
