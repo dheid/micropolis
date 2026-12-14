@@ -34,6 +34,11 @@ final class GameActions {
     city.get().getSettings().toggleAutoBulldoze();
   }
 
+  void toggleAutoGo() {
+    changes.playerActed();
+    city.get().getSettings().toggleAutoGo();
+  }
+
   void toggleDisasters() {
     changes.playerActed();
     city.get().getSettings().toggleDisasters();

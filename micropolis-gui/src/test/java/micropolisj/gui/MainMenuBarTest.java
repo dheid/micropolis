@@ -51,6 +51,13 @@ class MainMenuBarTest {
   }
 
   @Test
+  void switchesAutoGotoOn() {
+    fixture.item(OPTIONS, "menu.options.auto_goto").doClick();
+
+    assertThat(fixture.getGame().city().getOptions().autoGo()).isTrue();
+  }
+
+  @Test
   void opensTheBudgetWindow() {
     fixture.item(WINDOWS, "menu.windows.budget").doClick();
 

@@ -36,6 +36,7 @@ final class MainMenuBar extends JMenuBar {
   private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
   private JMenuItem autoBudget;
   private JMenuItem autoBulldoze;
+  private JMenuItem autoGoto;
   private JMenuItem disasters;
   private JMenuItem sound;
   private JMenuItem smoothScaling;
@@ -76,6 +77,7 @@ final class MainMenuBar extends JMenuBar {
   void showOptions(Micropolis city, boolean soundOn, InterpolationMode interpolation) {
     autoBudget.setSelected(city.getOptions().autoBudget());
     autoBulldoze.setSelected(city.getOptions().autoBulldoze());
+    autoGoto.setSelected(city.getOptions().autoGo());
     disasters.setSelected(!city.getOptions().noDisasters());
     sound.setSelected(soundOn);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
@@ -159,6 +161,8 @@ final class MainMenuBar extends JMenuBar {
     autoBulldoze =
         items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.auto_bulldoze", game::toggleAutoBulldoze);
+    autoGoto =
+        items.addItem(menu, new JCheckBoxMenuItem(), "menu.options.auto_goto", game::toggleAutoGo);
     disasters =
         items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.disasters", game::toggleDisasters);

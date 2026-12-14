@@ -45,6 +45,15 @@ class CityControlsTest {
     assertThat(city.getOptions().autoBudget()).isNotEqualTo(before);
   }
 
+  @Test
+  void autoGoToggles() {
+    Micropolis city = TestTown.town(8);
+
+    city.getSettings().toggleAutoGo();
+
+    assertThat(city.getOptions().autoGo()).isTrue();
+  }
+
   @ParameterizedTest
   @ValueSource(ints = {0, 1})
   void startingFundsDecreaseWithDifficulty(int level) {

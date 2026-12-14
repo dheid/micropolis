@@ -8,11 +8,9 @@
 
 package micropolisj.gui.render;
 
-import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
 import javax.swing.JScrollPane;
-import javax.swing.JViewport;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -41,16 +39,10 @@ final class ConnectedView implements ChangeListener {
 
   /** Scrolls the large map to a place given in pixels of a map with tiles of the given size. */
   void centerOn(Point place, int tileSize) {
-    JViewport viewport = scrollPane.getViewport();
-    Dimension extent = viewport.getExtentSize();
-    Dimension mapSize = viewport.getViewSize();
-
-    int x = place.x * view.getTileWidth() / tileSize - extent.width / 2;
-    int y = place.y * view.getTileWidth() / tileSize - extent.height / 2;
-    viewport.setViewPosition(
-        new Point(
-            Math.max(0, Math.min(x, mapSize.width - extent.width)),
-            Math.max(0, Math.min(y, mapSize.height - extent.height))));
+    ViewCentering.centerOn(
+        scrollPane.getViewport(),
+        place.x * view.getTileWidth() / tileSize,
+        place.y * view.getTileWidth() / tileSize);
   }
 
   @Override
