@@ -72,10 +72,6 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
             // nothing to do
           }
         });
-
-    DragPanner panner = new DragPanner(this);
-    addMouseListener(panner);
-    addMouseMotionListener(panner);
   }
 
   /** Lets go of the city of a view that is not used any more. */

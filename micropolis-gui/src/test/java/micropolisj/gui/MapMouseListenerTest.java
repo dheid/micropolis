@@ -6,6 +6,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JScrollPane;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.prompt.ErrorReporter;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ class MapMouseListenerTest {
     MapMouseListener listener =
         new MapMouseListener(
             new ToolController(game.getMap(), game::city, new SilentEffects()),
+            new DragPanner(new JScrollPane(game.getMap()), () -> false),
             game.getMap(),
             event -> rotations.add(event.getWheelRotation()),
             new ErrorReporter(game.getPrompts(), () -> {}));
@@ -38,7 +40,11 @@ class MapMouseListenerTest {
     tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
         new MapMouseListener(
-            tools, game.getMap(), event -> {}, new ErrorReporter(game.getPrompts(), () -> {}));
+            tools,
+            new DragPanner(new JScrollPane(game.getMap()), () -> false),
+            game.getMap(),
+            event -> {},
+            new ErrorReporter(game.getPrompts(), () -> {}));
 
     listener.mousePressed(click(game, MouseEvent.MOUSE_PRESSED));
     listener.mouseDragged(click(game, MouseEvent.MOUSE_DRAGGED));
@@ -47,6 +53,27 @@ class MapMouseListenerTest {
     listener.mouseExited(click(game, MouseEvent.MOUSE_EXITED));
 
     assertThat(game.city().getBudget().getTotalFunds()).isLessThan(1_000);
+  }
+
+  @Test
+  void buildsNothingWhileSpaceDragsTheMap() {
+    GameFixture game = new GameFixture();
+    game.city().setFunds(1_000);
+    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
+    tools.setTool(MicropolisTool.PARK);
+    MapMouseListener listener =
+        new MapMouseListener(
+            tools,
+            new DragPanner(new JScrollPane(game.getMap()), () -> true),
+            game.getMap(),
+            event -> {},
+            new ErrorReporter(game.getPrompts(), () -> {}));
+
+    listener.mousePressed(click(game, MouseEvent.MOUSE_PRESSED));
+    listener.mouseDragged(click(game, MouseEvent.MOUSE_DRAGGED));
+    listener.mouseReleased(click(game, MouseEvent.MOUSE_RELEASED));
+
+    assertThat(game.city().getBudget().getTotalFunds()).isEqualTo(1_000);
   }
 
   private static MouseEvent click(GameFixture game, int type) {
