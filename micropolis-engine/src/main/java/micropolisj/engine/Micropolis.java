@@ -16,6 +16,8 @@ import micropolisj.engine.census.ReadOnlyCensus;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.evaluation.CityEval;
+import micropolisj.engine.evaluation.CityReadings;
+import micropolisj.engine.evaluation.ScenarioRun;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.simulation.Simulation;
 import micropolisj.engine.statistics.History;
@@ -58,7 +60,17 @@ public final class Micropolis {
     this.parts = parts;
     toolTarget = new CityToolTarget(parts);
     census = new ReadOnlyCensus(parts.getCensus());
-    evaluation = new CityEval(this);
+    evaluation =
+        new CityEval(
+            new CityReadings(
+                census,
+                parts.getScans(),
+                parts.getDemand(),
+                getBudget(),
+                parts.getAdvisor()::getCityPopulation),
+            new ScenarioRun(parts.getCityEvents(), parts.getDisasters()),
+            parts.getCityEvents(),
+            parts.getRandom());
     simulation = new Simulation(new SimulationSchedule(parts, evaluation), parts.getClock());
   }
 
@@ -86,26 +98,6 @@ public final class Micropolis {
 
   public CityOverlays getOverlays() {
     return parts.getScans().getViews();
-  }
-
-  public int getTotalPop() {
-    return parts.getDemand().getTotalPopulation();
-  }
-
-  public int getCrimeAverage() {
-    return parts.getScans().getCrimeAverage();
-  }
-
-  public int getPollutionAverage() {
-    return parts.getScans().getPollutionAverage();
-  }
-
-  public int getLandValueAverage() {
-    return parts.getScans().getLandValueAverage();
-  }
-
-  public int getTrafficAverage() {
-    return parts.getScans().getTrafficAverage();
   }
 
   /** Tells the city listeners what happens in the city. */

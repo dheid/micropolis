@@ -15,9 +15,10 @@ import micropolisj.engine.CityOverlays;
 import micropolisj.engine.MapEvents;
 import micropolisj.engine.Zones;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.CityAverages;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
-public final class OverlayScans {
+public final class OverlayScans implements CityAverages {
 
   private final CityMap map;
   private final MapEvents events;
@@ -79,10 +80,12 @@ public final class OverlayScans {
     return populationScan.getCenterY();
   }
 
+  @Override
   public int getPollutionAverage() {
     return landScan.getPollutionAverage();
   }
 
+  @Override
   public int getLandValueAverage() {
     return landScan.getLandValueAverage();
   }

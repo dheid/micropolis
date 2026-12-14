@@ -1,19 +1,18 @@
 package micropolisj.engine.evaluation;
 
 import micropolisj.engine.CensusCounter;
-import micropolisj.engine.Micropolis;
 
 /** What the city spends against its problems, to tell the player what made a difference. */
 record CityServices(
     int policeStations, int policeEffect, int fireStations, int fireEffect, int rails) {
 
-  static CityServices capture(Micropolis city) {
+  static CityServices capture(CityReadings city) {
     return new CityServices(
-        city.getCensus().get(CensusCounter.POLICE_STATION),
-        city.getBudget().getPoliceEffect(),
-        city.getCensus().get(CensusCounter.FIRE_STATION),
-        city.getBudget().getFireEffect(),
-        city.getCensus().get(CensusCounter.RAIL));
+        city.census().get(CensusCounter.POLICE_STATION),
+        city.budget().getPoliceEffect(),
+        city.census().get(CensusCounter.FIRE_STATION),
+        city.budget().getFireEffect(),
+        city.census().get(CensusCounter.RAIL));
   }
 
   /** Whether more is done against the problem than before. */

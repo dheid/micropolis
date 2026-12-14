@@ -17,7 +17,7 @@ import lombok.Setter;
 import micropolisj.engine.statistics.FinancialHistory;
 
 /** Money of the city and the funding levels of its departments. */
-public class CityBudget {
+public class CityBudget implements BudgetView {
   /** The results of the past tax years, the latest first. */
   private final List<FinancialHistory> history = new ArrayList<>();
 

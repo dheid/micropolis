@@ -14,12 +14,11 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import micropolisj.engine.CensusCounter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CensusView;
+import micropolisj.engine.view.CityAverages;
 
 /** Asks the citizens which problems of the city bother them most. */
-@RequiredArgsConstructor
 final class ProblemSurvey {
   private static final CityProblem[] NO_CITY_PROBLEMS = new CityProblem[0];
   private static final int MAX_ATTEMPTS = 600;
@@ -27,10 +26,6 @@ final class ProblemSurvey {
   private static final int VOTE_RANGE = 301;
   private static final int REPORTED_PROBLEMS = 4;
   private static final int MAX_SEVERITY = 255;
-
-  private final Micropolis engine;
-
-  private final RandomGenerator random;
 
   /** Score for various problems. */
   private final Map<CityProblem, Integer> problemTable = new EnumMap<>(CityProblem.class);
@@ -60,17 +55,19 @@ final class ProblemSurvey {
     problemOrder = NO_CITY_PROBLEMS;
   }
 
-  void conduct() {
+  /** Rates the problems of the city and lets the citizens vote on them, by the given chance. */
+  void conduct(CityReadings city, RandomGenerator random) {
     problemTable.clear();
-    problemTable.put(CityProblem.CRIME, engine.getCrimeAverage());
-    problemTable.put(CityProblem.POLLUTION, engine.getPollutionAverage());
-    problemTable.put(CityProblem.HOUSING, (int) Math.round(engine.getLandValueAverage() * 0.7));
-    problemTable.put(CityProblem.TAXES, engine.getBudget().getCityTax() * 10);
-    problemTable.put(CityProblem.TRAFFIC, engine.getTrafficAverage());
-    problemTable.put(CityProblem.UNEMPLOYMENT, getUnemployment());
-    problemTable.put(CityProblem.FIRE, fireSeverity(engine));
+    CityAverages averages = city.averages();
+    problemTable.put(CityProblem.CRIME, averages.getCrimeAverage());
+    problemTable.put(CityProblem.POLLUTION, averages.getPollutionAverage());
+    problemTable.put(CityProblem.HOUSING, (int) Math.round(averages.getLandValueAverage() * 0.7));
+    problemTable.put(CityProblem.TAXES, city.budget().getCityTax() * 10);
+    problemTable.put(CityProblem.TRAFFIC, averages.getTrafficAverage());
+    problemTable.put(CityProblem.UNEMPLOYMENT, unemployment(city.census()));
+    problemTable.put(CityProblem.FIRE, fireSeverity(city.census()));
 
-    problemVotes = voteProblems();
+    problemVotes = voteProblems(random);
 
     CityProblem[] probOrder = CityProblem.values();
     Arrays.sort(probOrder, (a, b) -> Integer.compare(votesFor(b), votesFor(a)));
@@ -83,15 +80,15 @@ final class ProblemSurvey {
     problemOrder = Arrays.copyOf(probOrder, c);
   }
 
-  static int fireSeverity(Micropolis engine) {
-    return Math.min(MAX_SEVERITY, engine.getCensus().get(CensusCounter.FIRE) * 5);
+  static int fireSeverity(CensusView census) {
+    return Math.min(MAX_SEVERITY, census.get(CensusCounter.FIRE) * 5);
   }
 
   private int votesFor(CityProblem problem) {
     return problemVotes.getOrDefault(problem, 0);
   }
 
-  private Map<CityProblem, Integer> voteProblems() {
+  private Map<CityProblem, Integer> voteProblems(RandomGenerator random) {
     CityProblem[] pp = CityProblem.values();
     int[] votes = new int[pp.length];
 
@@ -113,16 +110,16 @@ final class ProblemSurvey {
     return rv;
   }
 
-  private int getUnemployment() {
+  private static int unemployment(CensusView census) {
     int b =
-        (engine.getCensus().get(CensusCounter.COMMERCIAL_POPULATION)
-                + engine.getCensus().get(CensusCounter.INDUSTRIAL_POPULATION))
+        (census.get(CensusCounter.COMMERCIAL_POPULATION)
+                + census.get(CensusCounter.INDUSTRIAL_POPULATION))
             * 8;
     if (b == 0) {
       return 0;
     }
 
-    double r = (double) engine.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION) / b;
+    double r = (double) census.get(CensusCounter.RESIDENTIAL_POPULATION) / b;
     return Math.min(MAX_SEVERITY, (int) Math.floor((r - 1.0) * MAX_SEVERITY));
   }
 }

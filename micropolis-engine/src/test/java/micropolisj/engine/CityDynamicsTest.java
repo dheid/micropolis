@@ -61,7 +61,7 @@ class CityDynamicsTest {
 
   @Test
   void cityGrowsOverTime() {
-    assertThat(grownTown(2).getTotalPop()).isPositive();
+    assertThat(grownTown(2).getDemand().getTotalPopulation()).isPositive();
   }
 
   @Test

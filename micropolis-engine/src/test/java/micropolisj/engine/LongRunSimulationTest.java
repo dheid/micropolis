@@ -39,19 +39,19 @@ class LongRunSimulationTest {
 
     TestTown.tick(city, 30_000);
 
-    assertThat(city.getTotalPop()).isPositive();
+    assertThat(city.getDemand().getTotalPopulation()).isPositive();
   }
 
   @Test
   void townDeclinesAfterABlackout() {
     Micropolis city = busyTown(1);
     TestTown.tick(city, 30_000);
-    int grownPopulation = city.getTotalPop();
+    int grownPopulation = city.getDemand().getTotalPopulation();
 
     blackOut(city);
     TestTown.tick(city, 60_000);
 
-    assertThat(city.getTotalPop()).isLessThan(grownPopulation);
+    assertThat(city.getDemand().getTotalPopulation()).isLessThan(grownPopulation);
   }
 
   @Test
@@ -67,6 +67,6 @@ class LongRunSimulationTest {
     city.getDisasters().meltdown();
     TestTown.tick(city, 5_000);
 
-    assertThat(city.getTotalPop()).isNotNegative();
+    assertThat(city.getDemand().getTotalPopulation()).isNotNegative();
   }
 }

@@ -63,10 +63,10 @@ class OverlayCharacterizationTest {
                 Arrays.hashCode(traffic),
                 city.getOverlays().center().getCenterX(),
                 city.getOverlays().center().getCenterY(),
-                city.getCrimeAverage(),
-                city.getPollutionAverage(),
-                city.getLandValueAverage(),
-                city.getTrafficAverage()))
+                parts.getScans().getCrimeAverage(),
+                parts.getScans().getPollutionAverage(),
+                parts.getScans().getLandValueAverage(),
+                parts.getScans().getTrafficAverage()))
         .containsExactly(
             753_164_370,
             806_372_908,
