@@ -54,11 +54,17 @@ final class MiniMapTiles {
               (img, city, x, y, tile) -> withoutBuildings(tile),
               MapState.TRAFFIC_OVERLAY,
               (img, city, x, y, tile) ->
-                  shaded(img, x, y, city.getTrafficDensity(x, y), withoutBuildings(tile)),
+                  shaded(
+                      img,
+                      x,
+                      y,
+                      city.getOverlays().trafficDensity().valueAt(x, y),
+                      withoutBuildings(tile)),
               MapState.POWER_OVERLAY,
               MiniMapTiles::powerTile,
               MapState.LANDVALUE_OVERLAY,
-              (img, city, x, y, tile) -> shaded(img, x, y, city.getLandValue(x, y), tile)));
+              (img, city, x, y, tile) ->
+                  shaded(img, x, y, city.getOverlays().landValue().valueAt(x, y), tile)));
 
   private final TileImages tileImages;
 

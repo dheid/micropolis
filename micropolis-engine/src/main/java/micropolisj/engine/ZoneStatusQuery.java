@@ -4,14 +4,16 @@ import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.view.ZoneQuery;
 
 /** Answers the query tool: what stands on a tile and how its surroundings rate. */
 @RequiredArgsConstructor
-final class ZoneStatusQuery {
+final class ZoneStatusQuery implements ZoneQuery {
   private final CityMap map;
   private final OverlayScans scans;
 
-  ZoneStatus statusAt(int xpos, int ypos) {
+  @Override
+  public ZoneStatus statusAt(int xpos, int ypos) {
     ZoneStatus zs = new ZoneStatus();
     zs.setBuilding(getDescriptionNumber(map.getTile(xpos, ypos)));
 

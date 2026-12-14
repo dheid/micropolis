@@ -46,6 +46,7 @@ micropolisj
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
+│   ├── view              read-only views of a running city for the front end (SpriteView, ZoneQuery, CityCenter)
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)

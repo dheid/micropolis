@@ -21,6 +21,8 @@ import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.simulation.Simulation;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.engine.statistics.History;
+import micropolisj.engine.view.SpriteView;
+import micropolisj.engine.view.ZoneQuery;
 
 /**
  * The main simulation engine for Micropolis. The front-end should advance {@link #getSimulation()}
@@ -86,15 +88,6 @@ public final class Micropolis {
     return parts.getScans().getViews();
   }
 
-  /** The center of mass of the city, in tiles. */
-  public int getCenterMassX() {
-    return parts.getScans().getCenterX();
-  }
-
-  public int getCenterMassY() {
-    return parts.getScans().getCenterY();
-  }
-
   public int getTotalPop() {
     return parts.getDemand().getTotalPopulation();
   }
@@ -137,14 +130,6 @@ public final class Micropolis {
   /** Disasters the player can start. */
   public Disasters getDisasters() {
     return parts.getDisasters();
-  }
-
-  public int getLandValue(int xpos, int ypos) {
-    return parts.getScans().getLandValue(xpos, ypos);
-  }
-
-  public int getTrafficDensity(int xpos, int ypos) {
-    return parts.getScans().getTrafficDensity(xpos, ypos);
   }
 
   public int getCityPopulation() {
@@ -203,12 +188,12 @@ public final class Micropolis {
     return CityRecords.toBytes(this, parts, evaluation);
   }
 
-  public Sprite[] getSprites() {
+  public SpriteView[] getSprites() {
     return parts.getSprites().toArray();
   }
 
-  /** What the query tool tells about a tile. */
-  public ZoneStatus getZoneStatus(int xpos, int ypos) {
-    return parts.getZoneStatus().statusAt(xpos, ypos);
+  /** What the query tool tells about the tiles. */
+  public ZoneQuery getZoneQuery() {
+    return parts.getZoneStatus();
   }
 }

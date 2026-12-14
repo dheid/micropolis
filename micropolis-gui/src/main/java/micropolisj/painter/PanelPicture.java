@@ -49,7 +49,8 @@ final class PanelPicture {
   static BufferedImage zone(Micropolis city, PictureRequest request) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
     NotificationPane panel = new NotificationPane(city);
-    panel.showZoneStatus(city, tile.x(), tile.y(), city.getZoneStatus(tile.x(), tile.y()));
+    panel.showZoneStatus(
+        city, tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
     BufferedImage image = Canvas.paint(panel, ZONE_SIZE);
     panel.dispose();
     return image;

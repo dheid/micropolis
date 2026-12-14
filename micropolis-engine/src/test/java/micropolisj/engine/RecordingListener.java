@@ -7,6 +7,7 @@ import lombok.Getter;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.SpriteView;
 import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per event of both listeners
@@ -20,7 +21,7 @@ final class RecordingListener implements MapListener, CityListener {
   }
 
   @Override
-  public void spriteMoved(Sprite sprite) {
+  public void spriteMoved(SpriteView sprite) {
     events.add("sprite");
   }
 

@@ -45,7 +45,7 @@ final class ViewCommands implements CityQuestions {
     Micropolis city = played.current();
     Range.require(x, 0, city.getCityMap().getWidth() - 1);
     Range.require(y, 0, city.getCityMap().getHeight() - 1);
-    ZoneStatus zone = city.getZoneStatus(x, y);
+    ZoneStatus zone = city.getZoneQuery().statusAt(x, y);
     return new TileReport(
         x,
         y,

@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import micropolisj.engine.view.SpriteView;
+
 /**
  * The listener interface for receiving notifications whenever a tile on the city map changes, or
  * when a sprite moves or changes.
@@ -17,7 +19,7 @@ public interface MapListener {
   void mapOverlayDataChanged();
 
   /** Called when a sprite moves. */
-  void spriteMoved(Sprite sprite);
+  void spriteMoved(SpriteView sprite);
 
   /** Called when a map tile changes, including for animations. */
   void tileChanged(int xpos, int ypos);

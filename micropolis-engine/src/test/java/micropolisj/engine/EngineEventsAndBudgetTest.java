@@ -62,7 +62,7 @@ class EngineEventsAndBudgetTest {
     Micropolis city = TestTown.flatCity(4);
     for (int tile = 0; tile < 1024; tile++) {
       city.getCityMap().setTile(10, 10, (char) tile);
-      ZoneStatus status = city.getZoneStatus(10, 10);
+      ZoneStatus status = city.getZoneQuery().statusAt(10, 10);
       assertThat(status.getBuilding()).as("tile %d", tile).isBetween(-1, 60);
     }
   }

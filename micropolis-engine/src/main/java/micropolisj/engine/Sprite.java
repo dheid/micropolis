@@ -25,12 +25,13 @@ import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.sprite.SpriteSpawner;
 import micropolisj.engine.sprite.Sprites;
+import micropolisj.engine.view.SpriteView;
 
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number
  * present in a city, and each one gets a chance to act on every tick of the simulation.
  */
-public abstract class Sprite {
+public abstract class Sprite implements SpriteView {
   /** The number of compass headings; a heading runs from 1 (north) clockwise to this. */
   protected static final int HEADINGS = 8;
 
@@ -163,6 +164,7 @@ public abstract class Sprite {
   }
 
   /** Tells whether this sprite is visible. */
+  @Override
   public boolean isVisible() {
     return frame != 0;
   }

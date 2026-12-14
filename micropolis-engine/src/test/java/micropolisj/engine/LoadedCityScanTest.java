@@ -19,6 +19,6 @@ class LoadedCityScanTest {
     loaded.load(file.toFile());
 
     // the middle of the power plant and the nine zones of the town, not the middle of the map
-    assertThat(loaded.getCenterMassX()).isEqualTo(38);
+    assertThat(loaded.getOverlays().center().getCenterX()).isEqualTo(38);
   }
 }
