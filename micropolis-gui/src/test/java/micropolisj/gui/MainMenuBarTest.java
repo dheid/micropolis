@@ -9,6 +9,7 @@ import java.util.List;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
+import javax.swing.KeyStroke;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import micropolisj.engine.setting.Speed;
@@ -18,6 +19,8 @@ import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per behavior
 class MainMenuBarTest implements MenuWindows {
@@ -134,6 +137,33 @@ class MainMenuBarTest implements MenuWindows {
     item(SPEED, "menu.speed.SUPER_SLOW").doClick();
 
     assertThat(game.getCity().getOptions().simSpeed()).isEqualTo(Speed.SUPER_SLOW);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "menu.game, menu.game.save_as, ctrl shift S",
+    "menu.game, menu.game.exit, ctrl Q",
+    "menu.options, menu.options.settings, ctrl COMMA",
+    "menu.speed, menu.speed.PAUSED, P"
+  })
+  void hasTheStandardShortcut(String menu, String entry, String keys) {
+    assertThat(item(menu, entry).getAccelerator()).isEqualTo(KeyStroke.getKeyStroke(keys));
+  }
+
+  @Test
+  void pausesTheGame() {
+    item(SPEED, "menu.speed.PAUSED").doClick();
+
+    assertThat(game.getCity().getOptions().simSpeed()).isEqualTo(Speed.PAUSED);
+  }
+
+  @Test
+  void resumesAtTheSpeedFromBeforeThePause() {
+    item(SPEED, "menu.speed.FAST").doClick();
+    item(SPEED, "menu.speed.PAUSED").doClick();
+    item(SPEED, "menu.speed.PAUSED").doClick();
+
+    assertThat(game.getCity().getOptions().simSpeed()).isEqualTo(Speed.FAST);
   }
 
   @Test

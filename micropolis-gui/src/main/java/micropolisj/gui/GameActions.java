@@ -22,6 +22,8 @@ final class GameActions {
 
   private final DestructionPrompts prompts;
 
+  private Speed speedBeforePause = Speed.NORMAL;
+
   void toggleAutoBudget() {
     changes.playerActed();
     city.get().getSettings().toggleAutoBudget();
@@ -46,6 +48,17 @@ final class GameActions {
     simulation.stop();
     city.get().getSettings().setSpeed(speed);
     simulation.start();
+  }
+
+  /** Pauses the game, or resumes it at the speed it had before. */
+  void togglePause() {
+    Speed speed = city.get().getOptions().simSpeed();
+    if (speed == Speed.PAUSED) {
+      setSpeed(speedBeforePause);
+    } else {
+      speedBeforePause = speed;
+      setSpeed(Speed.PAUSED);
+    }
   }
 
   /** Starts the disaster if the player confirms it; a single click must not damage the city. */

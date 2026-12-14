@@ -47,6 +47,9 @@ While the city changes, the game saves it automatically every 5 minutes and keep
 autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
 
+The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
+another name, Ctrl+, for the settings and Ctrl+Q to quit. P pauses and resumes the game.
+
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
