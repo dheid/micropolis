@@ -689,7 +689,7 @@ milestones.
 In Claude Code, the project skills `/work-on-issue <n>` and `/triage-issue <n>` (`.claude/skills/`) walk through these
 steps and the issue rules with ready commands; they refer to this file instead of repeating it.
 
-GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
+GitHub tooling: `gh pr edit` fails with a GraphQL "Projects (classic)" error on this repository –
 use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n> -f title="…"`.
 
 Issues an agent opens or triages need labels and a milestone as described in
