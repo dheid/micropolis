@@ -22,6 +22,8 @@ public interface UserPrompts {
 
   void showError(String message);
 
+  void showInformation(String title, String text);
+
   /** Tells the player about an unexpected error in their language and asks what to do now. */
   ErrorChoice showUnexpectedError(String message, String details);
 

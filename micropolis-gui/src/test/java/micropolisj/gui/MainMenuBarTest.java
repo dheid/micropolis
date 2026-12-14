@@ -15,6 +15,20 @@ class MainMenuBarTest {
   private final MenuBarFixture fixture = new MenuBarFixture();
 
   @Test
+  void hidesTheSecretsBeforeTheFirstIsFound() {
+    assertThat(fixture.item("menu.help", "menu.help.secrets").isVisible()).isFalse();
+  }
+
+  @Test
+  void opensTheSecretsOnceOneIsFound() {
+    fixture.getBar().setSecretsVisible(true);
+
+    fixture.item("menu.help", "menu.help.secrets").doClick();
+
+    assertThat(fixture.getWindows().getOpened()).containsExactly("secrets");
+  }
+
+  @Test
   void asksForANewCityWhenNothingIsLost() {
     fixture.item(GAME, "menu.game.new").doClick();
 

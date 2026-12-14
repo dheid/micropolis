@@ -19,7 +19,8 @@ class UserSettingsTest {
           /* autosave= */ false,
           /* pauseInBackground= */ false,
           InterfaceTheme.HIGH_CONTRAST,
-          WheelMode.PAN);
+          WheelMode.PAN,
+          /* resumeLastCity= */ true);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

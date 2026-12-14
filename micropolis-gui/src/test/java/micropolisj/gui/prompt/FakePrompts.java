@@ -67,6 +67,11 @@ public class FakePrompts implements UserPrompts {
   }
 
   @Override
+  public void showInformation(String title, String text) {
+    // nothing to remember
+  }
+
+  @Override
   public ErrorChoice showUnexpectedError(String message, String stackTrace) {
     shown.add("unexpected " + message);
     details.add(stackTrace);

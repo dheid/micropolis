@@ -23,4 +23,9 @@ public final class CitySounds {
     }
     SoundFiles.find(sound).ifPresent(output::play);
   }
+
+  /** Silences the sounds that are playing. */
+  public void stopAll() {
+    output.stopAll();
+  }
 }

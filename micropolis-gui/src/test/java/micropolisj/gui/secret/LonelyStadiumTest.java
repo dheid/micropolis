@@ -1,0 +1,42 @@
+package micropolisj.gui.secret;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.TileConstants;
+import org.junit.jupiter.api.Test;
+
+class LonelyStadiumTest {
+  private final List<Secret> found = new ArrayList<>();
+  private final SecretFinder finder = new SecretFinder(found::add);
+  private final Micropolis city = new Micropolis(new Random(1));
+
+  @Test
+  void noticesAStadiumWithoutResidentialZones() {
+    city.setTile(10, 10, TileConstants.STADIUM);
+
+    finder.scanned(city);
+
+    assertThat(found).containsExactly(Secret.LONELY_STADIUM);
+  }
+
+  @Test
+  void overlooksAStadiumWithNeighbours() {
+    city.setTile(10, 10, TileConstants.STADIUM);
+    city.setTile(20, 20, TileConstants.RZB);
+
+    finder.scanned(city);
+
+    assertThat(found).isEmpty();
+  }
+
+  @Test
+  void overlooksACityWithoutAStadium() {
+    finder.scanned(city);
+
+    assertThat(found).isEmpty();
+  }
+}

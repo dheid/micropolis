@@ -58,27 +58,8 @@ abstract class RoadLikeTool extends ToolStroke {
 
   @Override
   public CityRect getBounds() {
-    // constrain bounds to be a rectangle with
-    // either width or height equal to one.
-
     assert getTool().getSize() == 1;
-    if (Math.abs(getXdest() - getXpos()) >= Math.abs(getYdest() - getYpos())) {
-      // horizontal line
-      CityRect r = new CityRect();
-      r.setX(Math.min(getXpos(), getXdest()));
-      r.setWidth(Math.abs(getXdest() - getXpos()) + 1);
-      r.setY(getYpos());
-      r.setHeight(1);
-      return r;
-    } else {
-      // vertical line
-      CityRect r = new CityRect();
-      r.setX(getXpos());
-      r.setWidth(1);
-      r.setY(Math.min(getYpos(), getYdest()));
-      r.setHeight(Math.abs(getYdest() - getYpos()) + 1);
-      return r;
-    }
+    return lineBounds();
   }
 
   private boolean applySingle(ToolContext base, int x, int y) {

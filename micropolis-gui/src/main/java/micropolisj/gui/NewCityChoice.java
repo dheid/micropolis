@@ -4,6 +4,7 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.prompt.UserPrompts;
 import micropolisj.gui.setting.UserSettings;
 
@@ -25,6 +26,14 @@ final class NewCityChoice {
     if (files.getSamples().open(prompts)) {
       close.run();
     }
+  }
+
+  boolean resume() {
+    boolean opened = new LastCity(settings, files::openRecent).open();
+    if (opened) {
+      close.run();
+    }
+    return opened;
   }
 
   void load() {

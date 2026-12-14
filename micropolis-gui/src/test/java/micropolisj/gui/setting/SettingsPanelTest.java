@@ -26,7 +26,8 @@ class SettingsPanelTest {
           /* autosave= */ false,
           /* pauseInBackground= */ false,
           InterfaceTheme.DARK,
-          WheelMode.PAN);
+          WheelMode.PAN,
+          /* resumeLastCity= */ true);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);

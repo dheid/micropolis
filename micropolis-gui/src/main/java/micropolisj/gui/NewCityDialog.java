@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import javax.swing.JDialog;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.dialog.NewCityPanel;
+import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.setting.UserSettings;
 import micropolisj.gui.text.GuiStrings;
 
@@ -44,7 +45,12 @@ final class NewCityDialog extends JDialog {
             choice::loadSample,
             showCancelOption ? this::dispose : quit);
     getContentPane().add(panel);
-    panel.makePlayTheDefaultButtonOf(getRootPane());
+    if (!showCancelOption) {
+      new LastCity(settings, files::openRecent)
+          .name()
+          .ifPresent(name -> panel.getFooter().offerContinue(name, choice::resume));
+    }
+    panel.getFooter().makeDefaultButtonOf(getRootPane());
 
     pack();
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -53,7 +59,7 @@ final class NewCityDialog extends JDialog {
         new WindowAdapter() {
           @Override
           public void windowOpened(WindowEvent evt) {
-            panel.focusPlayButton();
+            panel.getFooter().focusDefaultButton();
           }
 
           @Override

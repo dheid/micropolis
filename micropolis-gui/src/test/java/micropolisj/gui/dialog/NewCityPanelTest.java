@@ -58,7 +58,7 @@ class NewCityPanelTest {
     NewCityPanel panel = panel(city -> {});
     JRootPane rootPane = new JRootPane();
 
-    panel.makePlayTheDefaultButtonOf(rootPane);
+    panel.getFooter().makeDefaultButtonOf(rootPane);
 
     assertThat(rootPane.getDefaultButton()).isSameAs(panel.getPlayButton());
   }
