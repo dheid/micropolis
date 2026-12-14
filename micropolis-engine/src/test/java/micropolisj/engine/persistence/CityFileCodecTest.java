@@ -38,7 +38,8 @@ class CityFileCodecTest {
           0.5,
           0.25,
           1.0,
-          TaxYear.unbooked(9));
+          TaxYear.unbooked(9),
+          ClassicHeader.NONE);
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {
     return new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));

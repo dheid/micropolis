@@ -1,6 +1,5 @@
 package micropolisj.engine.persistence;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -27,16 +26,21 @@ public final class CityFile {
    * @throws IOException if the file cannot be read
    */
   public static CityRecord read(Path file, char[][] map, History history) throws IOException {
-    DataInputStream in = new DataInputStream(new ByteArrayInputStream(CityFileBytes.read(file)));
-    CityFileCodec.readHistory(history, in);
-    CityRecord city = CityFileCodec.readRecord(in);
-    CityFileCodec.readMap(map, in);
-    CityRecord withSections = CityFileSections.read(in).map(city::withTaxYear).orElse(city);
-    MapSanitizer.sanitize(map);
-    return RecordSanitizer.sanitize(withSections);
+    CityFileContent content = CityFileBytes.read(file);
+    try (DataInputStream in = new DataInputStream(content.city())) {
+      CityFileCodec.readHistory(history, in);
+      CityRecord city = CityFileCodec.readRecord(in);
+      CityFileCodec.readMap(map, in);
+      CityRecord withSections = CityFileSections.read(in).map(city::withTaxYear).orElse(city);
+      MapSanitizer.sanitize(map);
+      return RecordSanitizer.sanitize(withSections).withFileHeader(content.header());
+    }
   }
 
-  /** Writes a city file; a failure leaves an existing file as it was. */
+  /**
+   * Writes a city file; a failure leaves an existing file as it was. A city with the header of a
+   * classic edition is written for that edition: the header and the classic layout, no sections.
+   */
   public static void write(
       Path file, CityRecord city, History history, char[][] map, Dozeable dozeable)
       throws IOException {
@@ -58,10 +62,13 @@ public final class CityFile {
       OutputStream target, CityRecord city, History history, char[][] map, Dozeable dozeable)
       throws IOException {
     DataOutputStream out = new DataOutputStream(target);
+    city.fileHeader().copyTo(out);
     CityFileCodec.writeHistory(history, out);
     CityFileCodec.writeRecord(city, out);
     CityFileCodec.writeMap(map, dozeable, out);
-    CityFileSections.write(out, city.taxYear());
+    if (!city.fileHeader().isPresent()) {
+      CityFileSections.write(out, city.taxYear());
+    }
     out.flush();
   }
 }

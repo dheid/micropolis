@@ -60,5 +60,6 @@ class LoadFuzzTest {
       return;
     }
     TestTown.tick(city, 64);
+    city.toBytes();
   }
 }

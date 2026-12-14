@@ -32,7 +32,8 @@ final class ExampleCity {
           0.5,
           0.75,
           1.0,
-          TaxYear.unbooked(9));
+          TaxYear.unbooked(9),
+          ClassicHeader.NONE);
 
   private ExampleCity() {}
 }

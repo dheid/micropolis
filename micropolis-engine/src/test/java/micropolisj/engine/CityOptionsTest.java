@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.persistence.ClassicHeader;
 import micropolisj.engine.setting.Speed;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +51,8 @@ class CityOptionsTest {
             1,
             1,
             1,
-            TaxYear.unbooked(7));
+            TaxYear.unbooked(7),
+            ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))
         .isEqualTo(new CityOptions(false, true, true, Speed.FAST, true, 0));

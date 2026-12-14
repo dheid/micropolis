@@ -55,7 +55,8 @@ final class CityRecords {
         budget.getPolicePercent(),
         budget.getFirePercent(),
         budget.getRoadPercent(),
-        budget.getTaxYear());
+        budget.getTaxYear(),
+        parts.getSettings().getFileHeader());
   }
 
   /** Takes over the values of a loaded city. */
