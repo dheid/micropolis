@@ -25,7 +25,7 @@ final class BeforeCity {
   /** Remembers the city, before a command changes it. */
   void remember() throws CommandException {
     commands++;
-    bytes = report.isKept() && played.isPlaying() ? CityStorage.toBytes(played.current()) : null;
+    bytes = report.isKept() && played.isPlaying() ? CityStorage.toBytes(played.city()) : null;
   }
 
   /** Keeps the remembered city and returns the name of its file, null without one. */

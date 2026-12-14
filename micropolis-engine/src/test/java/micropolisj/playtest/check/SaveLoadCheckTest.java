@@ -17,7 +17,7 @@ class SaveLoadCheckTest {
     city.getEvaluation().setCityScore(500);
     city.getSimulation().step().animate();
 
-    assertThat(SaveLoadCheck.inspect(city)).isEmpty();
+    assertThat(SaveLoadCheck.inspect(InspectedCities.of(city))).isEmpty();
   }
 
   @Test
@@ -25,7 +25,7 @@ class SaveLoadCheckTest {
     // no city file stores debts, so loading clears them
     city.getBudget().setTotalFunds(-1);
 
-    assertThat(SaveLoadCheck.inspect(city))
+    assertThat(SaveLoadCheck.inspect(InspectedCities.of(city)))
         .extracting(Observation::kind)
         .containsExactly("UNEQUAL");
   }

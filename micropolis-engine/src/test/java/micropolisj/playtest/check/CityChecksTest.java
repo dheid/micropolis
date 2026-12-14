@@ -12,14 +12,14 @@ class CityChecksTest {
 
   @Test
   void findsNothingInAnEmptyCity() {
-    assertThat(CityChecks.inspect(city)).isEmpty();
+    assertThat(CityChecks.inspect(InspectedCities.of(city))).isEmpty();
   }
 
   @Test
   void findsNegativeFunds() {
     city.getBudget().setTotalFunds(-1);
 
-    assertThat(CityChecks.inspect(city))
+    assertThat(CityChecks.inspect(InspectedCities.of(city)))
         .extracting(Observation::check)
         .containsExactly(Check.FUNDS);
   }

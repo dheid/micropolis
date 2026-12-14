@@ -14,8 +14,8 @@ final class SaveLoadCheck {
 
   private SaveLoadCheck() {}
 
-  static List<Observation> inspect(Micropolis city) {
-    byte[] saved = CityStorage.toBytes(city);
+  static List<Observation> inspect(InspectedCity city) {
+    byte[] saved = city.saved().get();
     try {
       return Arrays.equals(saved, reload(saved))
           ? List.of()

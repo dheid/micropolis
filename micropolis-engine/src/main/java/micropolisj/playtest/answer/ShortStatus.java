@@ -2,7 +2,6 @@ package micropolisj.playtest.answer;
 
 import java.util.Objects;
 import micropolisj.engine.CensusCounter;
-import micropolisj.engine.Micropolis;
 import org.jspecify.annotations.Nullable;
 
 /** The few facts every answer is about, each reported only when it changed. */
@@ -15,15 +14,15 @@ public final class ShortStatus {
     reported = null;
   }
 
-  public StatusChanges changes(Micropolis city) {
+  public StatusChanges changes(ReportedCity city) {
     StatusChanges current =
         new StatusChanges(
-            CityReport.date(city.getSimulation().time()),
-            city.getBudget().getTotalFunds(),
-            city.getCityPopulation(),
+            CityReport.date(city.time().get()),
+            city.budget().getTotalFunds(),
+            city.population().getAsInt(),
             CityReport.demand(city),
             CityReport.problems(city),
-            city.getCensus().get(CensusCounter.UNPOWERED_ZONE));
+            city.census().get(CensusCounter.UNPOWERED_ZONE));
     StatusChanges previous = reported;
     reported = current;
     return previous == null

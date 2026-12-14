@@ -76,7 +76,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public SaveOutcome save(String file) throws CommandException {
     try {
-      CityStorage.save(played.current(), files.toWrite(file));
+      CityStorage.save(played.city(), files.toWrite(file));
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }
@@ -85,14 +85,20 @@ final class SessionCommands implements SessionControl {
 
   @Override
   public StepOutcome step(int wanted, @Nullable Set<StopReason> stops) throws CommandException {
-    Micropolis running = played.current();
+    PlayedParts running = played.current();
     Range.require(wanted, 1, Integer.MAX_VALUE);
     played.getEvents().drain();
     Advance advance =
-        new CityClock(running, played.getEvents(), inspector)
+        new CityClock(
+                running.simulation(),
+                running.budget(),
+                running.settings(),
+                running.inspected(),
+                played.getEvents(),
+                inspector)
             .advance(Math.min(wanted, remainingSteps), stops == null ? DEFAULT_STOPS : stops);
     remainingSteps -= advance.steps();
-    inspector.inspectSaveAndLoad(running);
+    inspector.inspectSaveAndLoad(running.inspected());
     String stop =
         CityClock.DONE.equals(advance.stop()) && advance.steps() < wanted
             ? "STEP_LIMIT"
@@ -101,9 +107,9 @@ final class SessionCommands implements SessionControl {
     return new StepOutcome(
         advance.steps(),
         stop,
-        played.getShortStatus().changes(running),
+        played.getShortStatus().changes(running.reported()),
         drained.events(),
         drained.moreEvents(),
-        StopReason.BUDGET.name().equals(stop) ? CityReport.budget(running) : null);
+        StopReason.BUDGET.name().equals(stop) ? CityReport.budget(running.reported()) : null);
   }
 }

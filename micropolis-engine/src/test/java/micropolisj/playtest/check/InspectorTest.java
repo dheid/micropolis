@@ -20,7 +20,7 @@ class InspectorTest {
   void reportsABrokenStateWithTheTimeOfTheSimulation() {
     city.getBudget().setTotalFunds(-1);
 
-    inspector.inspect(city);
+    inspector.inspect(InspectedCities.of(city));
 
     assertThat(findings.all())
         .extracting(Finding::check, Finding::week)
@@ -31,9 +31,9 @@ class InspectorTest {
   private void stepWithOverlappingBuildings(Inspector stepped, int steps) {
     city.getCityMap().setTile(5, 5, EMPTY_ZONE);
     city.getCityMap().setTile(6, 5, EMPTY_ZONE);
-    stepped.startSteps(city);
+    stepped.startSteps(InspectedCities.of(city));
     for (int step = 0; step < steps; step++) {
-      stepped.stepped(city, 0);
+      stepped.stepped(InspectedCities.of(city), 0);
     }
   }
 
@@ -65,9 +65,9 @@ class InspectorTest {
   @Test
   void checksTheFundsAfterEveryStep() {
     city.getBudget().setTotalFunds(-1);
-    inspector.startSteps(city);
+    inspector.startSteps(InspectedCities.of(city));
 
-    inspector.stepped(city, 0);
+    inspector.stepped(InspectedCities.of(city), 0);
 
     assertThat(findings.all()).extracting(Finding::check).containsExactly(Check.FUNDS);
   }
@@ -76,7 +76,7 @@ class InspectorTest {
   void reportsACityThatDoesNotSurviveSaving() {
     city.getBudget().setTotalFunds(-1);
 
-    inspector.inspectSaveAndLoad(city);
+    inspector.inspectSaveAndLoad(InspectedCities.of(city));
 
     assertThat(findings.all()).extracting(Finding::check).containsExactly(Check.SAVE_AND_LOAD);
   }
