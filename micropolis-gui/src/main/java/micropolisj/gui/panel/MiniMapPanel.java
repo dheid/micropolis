@@ -21,15 +21,17 @@ import micropolisj.engine.map.MapState;
 import micropolisj.engine.view.MapSource;
 import micropolisj.gui.MenuKeys;
 import micropolisj.gui.platform.PixelArt;
+import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 
-/** The overview map with its menus to choose zones and overlays, and the legend. */
+/** The overview map with its menus to choose zones and overlays, their name and the legend. */
 public final class MiniMapPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
   private final Map<MapState, JMenuItem> items = new EnumMap<>(MapState.class);
+  private final JLabel name = new JLabel();
   private final JLabel legend = new JLabel();
 
   /** The map itself, which takes the keys that move the view. */
@@ -40,7 +42,6 @@ public final class MiniMapPanel extends JPanel {
     setBorder(ThemeLineBorder.hairline());
 
     JMenuBar menuBar = new JMenuBar();
-    add(menuBar, BorderLayout.PAGE_START);
     menuBar.add(
         menu(
             "menu.zones",
@@ -61,8 +62,18 @@ public final class MiniMapPanel extends JPanel {
             MapState.POWER_OVERLAY,
             MapState.FIRE_OVERLAY,
             MapState.POLICE_OVERLAY));
-    menuBar.add(Box.createHorizontalGlue());
-    menuBar.add(legend);
+
+    // a row of its own, so that long translations have the whole width of the map
+    Box caption = Box.createHorizontalBox();
+    caption.setBorder(Spacing.border(2, 4, 2, 4));
+    caption.add(name);
+    caption.add(Box.createHorizontalGlue());
+    caption.add(legend);
+
+    JPanel header = new JPanel(new BorderLayout());
+    header.add(menuBar, BorderLayout.PAGE_START);
+    header.add(caption, BorderLayout.PAGE_END);
+    add(header, BorderLayout.PAGE_START);
 
     view = new OverlayMapView(city);
     view.connectView(map, scroll);
@@ -78,6 +89,7 @@ public final class MiniMapPanel extends JPanel {
     itemOf(view.getMapState()).setSelected(false);
     itemOf(state).setSelected(true);
     view.setMapState(state);
+    name.setText(itemOf(state).getText());
     showLegend(state);
   }
 

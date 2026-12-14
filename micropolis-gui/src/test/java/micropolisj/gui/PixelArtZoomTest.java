@@ -7,6 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.util.Objects;
 import java.util.Random;
 import javax.swing.Icon;
 import javax.swing.JComponent;
@@ -18,6 +19,7 @@ import micropolisj.engine.map.MapState;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.platform.InterfaceLook;
+import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
@@ -118,9 +120,14 @@ class PixelArtZoomTest {
   void enlargesTheOverlayLegend() {
     MicropolisDrawingArea area = CityPanels.drawingArea(city);
     MiniMapPanel miniMap = CityPanels.miniMapPanel(city, area, new JScrollPane(area));
-    JMenuBar menus = (JMenuBar) miniMap.getComponent(0);
+    JMenuBar menus = Snapshot.parts(miniMap, JMenuBar.class).findFirst().orElseThrow();
     menus.getMenu(1).getItem(0).doClick();
-    Icon legend = ((JLabel) menus.getComponent(menus.getComponentCount() - 1)).getIcon();
+    Icon legend =
+        Snapshot.parts(miniMap, JLabel.class)
+            .map(JLabel::getIcon)
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElseThrow();
     int zoomed = legend.getIconWidth();
     InterfaceLook.zoom(1);
 
