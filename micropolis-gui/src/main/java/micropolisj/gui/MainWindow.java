@@ -261,6 +261,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void bindKeys() {
+    SidePanes sidePanes = new SidePanes(notificationPane, evaluationPane, graphsPane);
     JComponent content = (JComponent) getContentPane();
     InputMap inputMap = content.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
     inputMap.put(KeyStroke.getKeyStroke("ADD"), "zoomIn");
@@ -277,8 +278,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             "escape",
             action(() -> {
               if (!tools.cancelStroke()) {
-                // dismiss any alerts currently visible
-                notificationPane.setVisible(false);
+                sidePanes.closeOne();
               }
             }));
   }
