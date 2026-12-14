@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
+import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class TileImagesTest {
@@ -49,6 +50,15 @@ class TileImagesTest {
     BufferedImage wiredRoad = nativeTiles().getTileImage(77);
 
     assertThat(pixels(wiredRoad)).isEqualTo(pixels(expected));
+  }
+
+  @Test
+  void drawsEachPlannedTileImageOnlyOnce() {
+    TileImages tileImages = nativeTiles();
+
+    BufferedImage planned = tileImages.getPreviewImage(TileConstants.ROADS);
+
+    assertThat(tileImages.getPreviewImage(TileConstants.ROADS)).isSameAs(planned);
   }
 
   private static TileImages nativeTiles() {

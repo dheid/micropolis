@@ -8,7 +8,6 @@
 
 package micropolisj.gui.render;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
 import static micropolisj.engine.map.TileConstants.LIGHTNINGBOLT;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
@@ -65,30 +64,25 @@ final class MapTileLayer {
     int maxX = Math.min(city.getWidth(), 1 + (clip.x + clip.width - 1) / tileWidth);
     int maxY = Math.min(city.getHeight(), 1 + (clip.y + clip.height - 1) / tileHeight);
 
+    PlannedTiles planned = preview == null ? null : new PlannedTiles(preview, images);
     for (int y = minY; y < maxY; y++) {
       for (int x = maxX - 1; x >= minX; x--) {
-        g.drawImage(
-            images.getTileImage(shownTile(city, preview, x, y)),
-            x * tileWidth + (shakeStep == 0 ? 0 : shakeOffset(y)),
-            y * tileHeight,
-            null);
+        int left = x * tileWidth + (shakeStep == 0 ? 0 : shakeOffset(y));
+        int top = y * tileHeight;
+        g.drawImage(images.getTileImage(builtTile(city, x, y)), left, top, null);
+        if (planned != null) {
+          planned.paint(g, x, y, left, top);
+        }
       }
     }
   }
 
-  private int shownTile(TileView city, @Nullable ToolPreview preview, int x, int y) {
+  private int builtTile(TileView city, int x, int y) {
     int cell = city.getTile(x, y);
     if (isZoneCenter(cell) && !city.isTilePowered(x, y)) {
       blinker.unpowered(x, y);
       if (blinker.isOn() || reducedMotion) {
         cell = LIGHTNINGBOLT;
-      }
-    }
-
-    if (preview != null) {
-      int previewed = preview.getTile(x, y);
-      if (previewed != CLEAR) {
-        cell = previewed;
       }
     }
     return cell;

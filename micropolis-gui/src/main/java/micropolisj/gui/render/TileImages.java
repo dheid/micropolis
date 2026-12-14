@@ -43,6 +43,7 @@ public final class TileImages {
   @Getter private final int tileHeight;
   private final InterpolationMode interpolationMode;
   private final BufferedImage[] images;
+  private final @Nullable BufferedImage[] previewImages;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
 
   private TileImages(int size, InterpolationMode interpolationMode) {
@@ -51,6 +52,7 @@ public final class TileImages {
     this.interpolationMode = interpolationMode;
 
     images = loadTileImages();
+    previewImages = new BufferedImage[images.length];
     loadSpriteImages();
   }
 
@@ -79,8 +81,25 @@ public final class TileImages {
   }
 
   public BufferedImage getTileImage(int cell) {
-    int tile = (cell & LOMASK) % images.length;
-    return images[tile];
+    return images[tileNumber(cell)];
+  }
+
+  /**
+   * Returns the ghost of a tile that is only planned: gray and partly transparent, so that the tile
+   * built there shows through. Each ghost is made once.
+   */
+  BufferedImage getPreviewImage(int cell) {
+    int tile = tileNumber(cell);
+    BufferedImage preview = previewImages[tile];
+    if (preview == null) {
+      preview = GhostImage.from(images[tile]);
+      previewImages[tile] = preview;
+    }
+    return preview;
+  }
+
+  private int tileNumber(int cell) {
+    return (cell & LOMASK) % images.length;
   }
 
   private BufferedImage[] loadTileImages() {
