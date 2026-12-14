@@ -4,6 +4,7 @@ import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ final class SettingsPanel extends JPanel {
   private final JComboBox<Integer> zoom = new JComboBox<>();
   private final JComboBox<Integer> uiScale = new JComboBox<>();
   private final JComboBox<InterfaceTheme> theme = new JComboBox<>(InterfaceTheme.values());
+  private final JComboBox<WheelMode> wheel = new JComboBox<>(WheelMode.values());
 
   /** The dialog's default button. */
   @Getter(AccessLevel.PACKAGE)
@@ -77,10 +79,9 @@ final class SettingsPanel extends JPanel {
 
   private void addFields() {
     form.setBorder(Spacing.border(16, 16, 16, 16));
-    addCheckBox(sound);
-    addCheckBox(smooth);
-    addCheckBox(reducedMotion);
-    addCheckBox(autosave);
+    addCheckBoxes(sound, smooth);
+    addCheckBoxes(reducedMotion);
+    addCheckBoxes(autosave);
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
@@ -93,8 +94,11 @@ final class SettingsPanel extends JPanel {
     }
     addRow("settings.difficulty", levelBox, levels.get(0));
 
-    theme.setRenderer(new ThemeRenderer());
+    theme.setRenderer(new ChoiceRenderer("settings.theme."));
     addRow("settings.theme", theme, theme);
+
+    wheel.setRenderer(new ChoiceRenderer("settings.wheel."));
+    addRow("settings.wheel", wheel, wheel);
 
     language.setRenderer(new LanguageRenderer());
     addRow("settings.language", language, language);
@@ -116,11 +120,16 @@ final class SettingsPanel extends JPanel {
     form.add(field, constraints(1, rows++));
   }
 
-  /** A check box names itself, so it may use the column of the labels too. */
-  private void addCheckBox(JCheckBox box) {
+  /** Check boxes name themselves, so they may use the column of the labels too. */
+  private void addCheckBoxes(JCheckBox... boxes) {
+    JPanel line = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+    for (JCheckBox box : boxes) {
+      box.setBorder(Spacing.border(2, 0, 2, 16));
+      line.add(box);
+    }
     GridBagConstraints c = constraints(0, rows++);
     c.gridwidth = 2;
-    form.add(box, c);
+    form.add(line, c);
   }
 
   private void addRow(String key, Component field, Component focusTarget) {
@@ -160,6 +169,7 @@ final class SettingsPanel extends JPanel {
     zoom.setSelectedItem(options.zoom());
     uiScale.setSelectedItem(options.uiScale());
     theme.setSelectedItem(options.theme());
+    wheel.setSelectedItem(options.wheel());
   }
 
   private GameOptions shownOptions() {
@@ -178,6 +188,7 @@ final class SettingsPanel extends JPanel {
         reducedMotion.isSelected(),
         (Integer) uiScale.getSelectedItem(),
         autosave.isSelected(),
-        (InterfaceTheme) theme.getSelectedItem());
+        (InterfaceTheme) theme.getSelectedItem(),
+        (WheelMode) wheel.getSelectedItem());
   }
 }

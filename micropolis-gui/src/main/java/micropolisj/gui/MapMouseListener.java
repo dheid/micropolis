@@ -1,21 +1,20 @@
 package micropolisj.gui;
 
-import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
-/** Hands the mouse input on the map to the tools and the zoom. */
+/** Hands the mouse input on the map to the tools and the wheel. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MapMouseListener extends MouseAdapter {
   private final ToolController tools;
   private final MicropolisDrawingArea map;
-  private final BiConsumer<Integer, Point> zoom;
+  private final Consumer<MouseWheelEvent> wheel;
   private final ErrorReporter errors;
 
   @Override
@@ -45,6 +44,6 @@ final class MapMouseListener extends MouseAdapter {
 
   @Override
   public void mouseWheelMoved(MouseWheelEvent event) {
-    errors.guard(() -> zoom.accept(event.getWheelRotation() < 0 ? 1 : -1, event.getPoint()));
+    errors.guard(() -> wheel.accept(event));
   }
 }

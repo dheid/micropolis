@@ -21,7 +21,8 @@ class UserSettingsTest {
           true,
           150,
           false,
-          InterfaceTheme.HIGH_CONTRAST);
+          InterfaceTheme.HIGH_CONTRAST,
+          WheelMode.PAN);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

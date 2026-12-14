@@ -13,21 +13,21 @@ import org.junit.jupiter.api.Test;
 class MapMouseListenerTest {
 
   @Test
-  void zoomsInWhenTheWheelTurnsUp() {
+  void handsTheWheelOn() {
     GameFixture game = new GameFixture();
-    List<Integer> directions = new ArrayList<>();
+    List<Integer> rotations = new ArrayList<>();
     MapMouseListener listener =
         new MapMouseListener(
             new ToolController(game.getMap(), game::getCity, new SilentEffects()),
             game.getMap(),
-            (direction, point) -> directions.add(direction),
+            event -> rotations.add(event.getWheelRotation()),
             new ErrorReporter(game.getPrompts(), () -> {}));
 
     listener.mouseWheelMoved(
         new MouseWheelEvent(
             game.getMap(), MouseWheelEvent.MOUSE_WHEEL, 0L, 0, 1, 1, 0, false, 0, 1, -1));
 
-    assertThat(directions).containsExactly(1);
+    assertThat(rotations).containsExactly(-1);
   }
 
   @Test
@@ -38,10 +38,7 @@ class MapMouseListenerTest {
     tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
         new MapMouseListener(
-            tools,
-            game.getMap(),
-            (direction, point) -> {},
-            new ErrorReporter(game.getPrompts(), () -> {}));
+            tools, game.getMap(), event -> {}, new ErrorReporter(game.getPrompts(), () -> {}));
 
     listener.mousePressed(click(game, MouseEvent.MOUSE_PRESSED));
     listener.mouseDragged(click(game, MouseEvent.MOUSE_DRAGGED));
