@@ -79,7 +79,14 @@ public enum MicropolisMessage {
   TRAFFIC_SOLVED_BY_RAIL(/* useNotificationPane= */ true, /* praise= */ true),
   UNEMPLOYMENT_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
   FIRE_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  FIRE_SOLVED_BY_FIRE_DEPARTMENT(/* useNotificationPane= */ true, /* praise= */ true);
+  FIRE_SOLVED_BY_FIRE_DEPARTMENT(/* useNotificationPane= */ true, /* praise= */ true),
+
+  // why a tool could not build where the player pointed it
+  CANNOT_BUILD_ON_WATER(/* useNotificationPane= */ false),
+  BUILDING_IN_THE_WAY(/* useNotificationPane= */ false),
+  RUBBLE_IN_THE_WAY(/* useNotificationPane= */ false),
+  TREES_IN_THE_WAY(/* useNotificationPane= */ false),
+  BEYOND_CITY_EDGE(/* useNotificationPane= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

@@ -14,6 +14,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.util.Objects;
+import java.util.Set;
 import javax.swing.JComponent;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
@@ -145,8 +146,9 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     }
   }
 
-  public void setToolCursor(CityRect newRect, MicropolisTool tool) {
-    replaceToolCursor(ToolCursor.forTool(newRect, tool));
+  /** Frames the tiles of the tool and crosses out those on which it cannot build. */
+  public void setToolCursor(CityRect newRect, MicropolisTool tool, Set<CityLocation> blocked) {
+    replaceToolCursor(ToolCursor.forTool(newRect, tool, blocked));
   }
 
   /** Frames the tiles without naming a tool, for example at the keyboard cursor. */

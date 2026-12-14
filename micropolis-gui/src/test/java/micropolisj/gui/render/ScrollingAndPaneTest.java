@@ -8,6 +8,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.util.Random;
+import java.util.Set;
 import javax.swing.AbstractButton;
 import javax.swing.SwingConstants;
 import micropolisj.engine.City;
@@ -55,7 +56,8 @@ class ScrollingAndPaneTest {
   void everyToolHasCursorColors(MicropolisTool tool) {
     MicropolisDrawingArea area = CityPanels.drawingArea(new City(new Random(1)));
 
-    assertThatNoException().isThrownBy(() -> area.setToolCursor(new CityRect(1, 1, 1, 1), tool));
+    assertThatNoException()
+        .isThrownBy(() -> area.setToolCursor(new CityRect(1, 1, 1, 1), tool, Set.of()));
   }
 
   @Test

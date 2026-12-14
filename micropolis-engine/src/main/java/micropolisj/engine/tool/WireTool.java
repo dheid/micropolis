@@ -28,7 +28,7 @@ import static micropolisj.engine.map.TileConstants.neutralizeRoad;
 /** Stroke of the power line tool. */
 class WireTool extends RoadLikeTool {
   WireTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
-    super(target, tool, xpos, ypos);
+    super(target, tool, xpos, ypos, LineNetwork.WIRE);
   }
 
   @Override

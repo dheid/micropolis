@@ -9,7 +9,12 @@
 package micropolisj.engine.tool;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import lombok.Getter;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -24,6 +29,8 @@ public class ToolPreview implements ToolContext {
   @Getter private int cost;
 
   @Getter private ToolResult toolResult;
+
+  private final Map<CityLocation, PlacementProblem> blocked = new LinkedHashMap<>();
 
   ToolPreview() {
     grid = new PreviewTiles();
@@ -58,6 +65,21 @@ public class ToolPreview implements ToolContext {
 
   int getHeight() {
     return grid.getHeight();
+  }
+
+  /** The tiles, relative like {@link #getTiles}, on which nothing can be built, and why. */
+  public Map<CityLocation, PlacementProblem> getBlocked() {
+    return Collections.unmodifiableMap(blocked);
+  }
+
+  /** The reason to tell the player if the tool could not build. */
+  public Optional<PlacementProblem> getProblem() {
+    return getBlocked().values().stream().min(Comparator.naturalOrder());
+  }
+
+  @Override
+  public void block(int dx, int dy, PlacementProblem problem) {
+    blocked.put(new CityLocation(dx, dy), problem);
   }
 
   @Override
