@@ -132,5 +132,34 @@ public final class GamePackages {
           "com.jme3..",
           "org.eclipse.swt..");
 
+  /**
+   * The services the views of the front end build on: look and platform, drawing the map, sound
+   * output and input mappings ({@code micropolis-gui-subsystems}). They know no view or window.
+   */
+  public static final List<String> FRONT_END_SUBSYSTEMS =
+      List.of(
+          "micropolisj.gui.platform..",
+          "micropolisj.gui.render..",
+          "micropolisj.gui.audio..",
+          "micropolisj.gui.input..");
+
+  /**
+   * What the front end shows around the map: panels, dialogs, prompts and settings ({@code
+   * micropolis-gui-views}). They build on the subsystems and know no window.
+   */
+  public static final List<String> FRONT_END_VIEWS =
+      List.of(
+          "micropolisj.gui.panel..",
+          "micropolisj.gui.dialog..",
+          "micropolisj.gui.prompt..",
+          "micropolisj.gui.setting..");
+
+  /**
+   * The main window with the controllers next to it and the secrets it finds ({@code
+   * micropolis-gui}): they wire the views and subsystems, and nothing below uses them.
+   */
+  public static final List<String> FRONT_END_WINDOW =
+      List.of("micropolisj.gui", "micropolisj.gui.secret..");
+
   private GamePackages() {}
 }
