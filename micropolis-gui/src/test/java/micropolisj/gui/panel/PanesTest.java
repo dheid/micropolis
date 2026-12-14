@@ -13,7 +13,7 @@ import java.util.Random;
 import java.util.ResourceBundle;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -32,8 +32,8 @@ class PanesTest {
     Locale.setDefault(Locale.ENGLISH);
   }
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(3));
+  private static City city() {
+    City city = new City(new Random(3));
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 24).apply();
     for (int i = 0; i < 400; i++) {
@@ -78,7 +78,7 @@ class PanesTest {
 
   @Test
   void notificationPaneShowsEveryMessage() {
-    Micropolis city = city();
+    City city = city();
     NotificationPane pane = CityPanels.notificationPane(city);
     ResourceBundle bundle = ResourceBundle.getBundle("strings.CityMessages", Locale.getDefault());
 
@@ -97,7 +97,7 @@ class PanesTest {
 
   @Test
   void notificationPaneShowsZoneStatus() {
-    Micropolis city = city();
+    City city = city();
     NotificationPane pane = CityPanels.notificationPane(city);
 
     pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
@@ -108,7 +108,7 @@ class PanesTest {
 
   @Test
   void notificationPaneCanBeDismissed() {
-    Micropolis city = city();
+    City city = city();
     NotificationPane pane = CityPanels.notificationPane(city);
     pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
 
@@ -119,7 +119,7 @@ class PanesTest {
 
   @Test
   void graphsPanePaintsAndSwitchesPeriodAndData() {
-    Micropolis city = city();
+    City city = city();
     GraphsPane pane = CityPanels.graphsPane(city);
     pane.censusChanged();
     paint(pane, 600, 300);

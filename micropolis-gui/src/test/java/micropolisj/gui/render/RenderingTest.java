@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Locale;
 import javax.swing.JComponent;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.ReferenceCity;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.MapState;
@@ -30,7 +30,7 @@ class RenderingTest {
     return image;
   }
 
-  private static MicropolisDrawingArea drawingArea(Micropolis city) {
+  private static MicropolisDrawingArea drawingArea(City city) {
     MicropolisDrawingArea area = CityPanels.drawingArea(city);
     // shows the bolt of unpowered zones without blinking
     area.setReducedMotion(true);
@@ -53,7 +53,7 @@ class RenderingTest {
   void drawsSpritesOnTopOfTiles() {
     ReferenceCity reference = ReferenceCity.build();
     reference.addSprites();
-    Micropolis city = reference.getCity();
+    City city = reference.getCity();
 
     BufferedImage image = renderCity(drawingArea(city));
 
@@ -64,7 +64,7 @@ class RenderingTest {
   void drawsZoomedPixelArt() {
     ReferenceCity reference = ReferenceCity.build();
     reference.addSprites();
-    Micropolis city = reference.getCity();
+    City city = reference.getCity();
     MicropolisDrawingArea area = drawingArea(city);
     area.setInterpolationMode(InterpolationMode.NEAREST_NEIGHBOR);
     area.selectTileSize(8);

@@ -10,7 +10,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.KeyStroke;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
@@ -23,7 +23,7 @@ class BudgetPanelCancelTest {
   /** A road funding that is no whole percentage, which the slider cannot show. */
   private static final double FINE_FUNDING = 0.555;
 
-  private final Micropolis city = new Micropolis(new Random(5));
+  private final City city = new City(new Random(5));
   private final AtomicInteger closed = new AtomicInteger();
 
   private BudgetPanel changedPanel() {

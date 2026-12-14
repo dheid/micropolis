@@ -9,6 +9,7 @@
 package micropolisj.gui.render;
 
 import java.awt.image.BufferedImage;
+import micropolisj.engine.view.MapSource;
 
 /** How a map state of the small map shows a tile. */
 @FunctionalInterface

@@ -5,6 +5,12 @@ import lombok.Setter;
 
 /** Time series of the city statistics shown in the graphs. */
 public class History implements HistoryView {
+
+  /**
+   * The short-term history gets an entry at every census, every four weeks ({@code CENSUSRATE}).
+   */
+  public static final int WEEKS_PER_CENSUS = 4;
+
   @Getter private final int[] res = new int[240];
 
   @Getter private final int[] com = new int[240];

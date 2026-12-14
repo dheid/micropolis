@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Deliberate, justified suppressions. Fix new findings instead of adding entries here. -->
 <FindBugsFilter>
-  <!-- The city is the shared model: views and engine parts must observe and change the very same
-       instance, so a defensive copy would be wrong. -->
-  <Match>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-    <Field type="micropolisj.engine.Micropolis"/>
-  </Match>
   <!-- Injected collaborators: the scans read the very map the city changes, report to its listeners
        and feed its growth rate; a copy would scan a stale city. -->
   <Match>

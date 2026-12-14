@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 /** Power supply and services of a small city. */
 class CityPowerAndServicesTest {
 
-  private static Micropolis unpoweredZone() {
-    Micropolis city = TestTown.flatCity(1);
+  private static City unpoweredZone() {
+    City city = TestTown.flatCity(1);
     TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
     TestTown.tick(city, 400);
     return city;
@@ -17,7 +17,7 @@ class CityPowerAndServicesTest {
 
   private static CityParts townWithServices() {
     CityParts parts = TestTown.flatParts(6);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
     TestTown.buildOk(city, MicropolisTool.FIRE, 40, 29);
     TestTown.buildOk(city, MicropolisTool.POLICE, 44, 29);
     TestTown.tick(city, 2000);
@@ -27,7 +27,7 @@ class CityPowerAndServicesTest {
   @Test
   void powerPlantIsRegisteredWithTheGrid() {
     CityParts parts = TestTown.flatParts(1);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
 
     TestTown.tick(city, 200);
 
@@ -36,7 +36,7 @@ class CityPowerAndServicesTest {
 
   @Test
   void censusCountsThePowerPlant() {
-    Micropolis city = TestTown.town(1);
+    City city = TestTown.town(1);
 
     TestTown.tick(city, 200);
 
@@ -45,7 +45,7 @@ class CityPowerAndServicesTest {
 
   @Test
   void zonesNextToWireArePowered() {
-    Micropolis city = TestTown.town(1);
+    City city = TestTown.town(1);
 
     TestTown.tick(city, 400);
 

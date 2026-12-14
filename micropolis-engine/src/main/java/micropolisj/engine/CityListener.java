@@ -6,9 +6,8 @@ import micropolisj.engine.map.CityLocation;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The listener interface for receiving miscellaneous events that occur in the Micropolis city. Use
- * the Micropolis class's addListener interface to register an object that implements this
- * interface.
+ * The listener interface for receiving miscellaneous events that occur in the city. Subscribe an
+ * object that implements it with {@link micropolisj.engine.view.CityEventSource#subscribe}.
  */
 public interface CityListener {
   void cityMessage(MicropolisMessage message, @Nullable CityLocation loc);

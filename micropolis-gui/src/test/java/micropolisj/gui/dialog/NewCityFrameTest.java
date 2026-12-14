@@ -7,7 +7,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.UIManager;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
@@ -22,7 +22,7 @@ class NewCityFrameTest {
         new NewCityPanel(
             /* showCancelOption= */ false,
             0,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(3)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(3)), city -> {}),
             new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 

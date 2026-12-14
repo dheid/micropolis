@@ -18,10 +18,10 @@ import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import lombok.Getter;
 import micropolisj.engine.map.MapState;
+import micropolisj.engine.view.MapSource;
 import micropolisj.gui.MenuKeys;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 

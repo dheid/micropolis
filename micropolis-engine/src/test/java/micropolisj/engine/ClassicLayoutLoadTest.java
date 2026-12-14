@@ -26,7 +26,7 @@ class ClassicLayoutLoadTest {
   /** The classic layout of a saved town, as the classic editions write it, padded to a size. */
   private Path savedTownPaddedTo(int size) throws IOException {
     Path file = dir.resolve("padded.cty");
-    CityStorage.save(TestTown.town(5), file);
+    TestTown.town(5).getStorage().save(file);
     byte[] city = Files.readAllBytes(file);
     byte[] padded = new byte[size];
     System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, CLASSIC_LENGTH);
@@ -39,7 +39,7 @@ class ClassicLayoutLoadTest {
   void fileOfAForeignSizeIsRejected(int size) throws IOException {
     Path file = savedTownPaddedTo(size);
 
-    assertThatThrownBy(() -> CityStorage.open(file, new Micropolis(new Random(1))))
+    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(file))
         .isInstanceOf(CityFileFormatException.class);
   }
 
@@ -47,9 +47,9 @@ class ClassicLayoutLoadTest {
   @ValueSource(ints = {CLASSIC_LENGTH, 27_248, 27_264})
   void classicFileLoadsTheCityItHolds(int size) throws IOException {
     Path file = savedTownPaddedTo(size);
-    Micropolis loaded = new Micropolis(new Random(1));
+    City loaded = new City(new Random(1));
 
-    CityStorage.open(file, loaded);
+    loaded.getStorage().open(file);
 
     assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TestTown.town(5)));
   }
@@ -68,16 +68,16 @@ class ClassicLayoutLoadTest {
   void fileOfAnEarlierReleaseLoadsUnchanged() throws IOException {
     byte[] earlier = earlierReleaseCity();
     Path file = Files.write(dir.resolve("earlier.cty"), earlier);
-    Micropolis loaded = new Micropolis(new Random(1));
+    City loaded = new City(new Random(1));
 
-    CityStorage.open(file, loaded);
+    loaded.getStorage().open(file);
 
     assertThat(classicLayout(loaded)).isEqualTo(earlier);
   }
 
   /** The saved city without the sections that follow the classic layout. */
-  private static byte[] classicLayout(Micropolis city) {
-    byte[] bytes = CityStorage.toBytes(city);
+  private static byte[] classicLayout(City city) {
+    byte[] bytes = city.getStorage().toBytes();
     int header = bytes.length == 27_248 ? 128 : 0;
     return Arrays.copyOfRange(bytes, header, header + CLASSIC_LENGTH);
   }

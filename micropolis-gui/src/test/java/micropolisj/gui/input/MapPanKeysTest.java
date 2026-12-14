@@ -15,7 +15,7 @@ import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class MapPanKeysTest {
   }
 
   private static Point pressOnAnotherView(String keys) {
-    MicropolisDrawingArea map = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea map = CityPanels.drawingArea(new City(new Random(1)));
     JScrollPane scroll = new JScrollPane(map);
     scroll.setBorder(null);
     scroll.setSize(320, 240);
@@ -55,7 +55,7 @@ class MapPanKeysTest {
   }
 
   private static Point press(String keys) {
-    MicropolisDrawingArea map = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea map = CityPanels.drawingArea(new City(new Random(1)));
     JScrollPane scroll = new JScrollPane(map);
     // without border and scroll bars, whose widths depend on the theme, the view is the whole pane
     scroll.setBorder(null);

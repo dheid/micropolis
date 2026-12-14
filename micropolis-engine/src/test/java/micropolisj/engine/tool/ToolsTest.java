@@ -4,7 +4,7 @@ import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.RIVER;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,8 +16,8 @@ class ToolsTest {
       "RESIDENTIAL|COMMERCIAL|INDUSTRIAL|FIRE|POLICE|STADIUM|SEAPORT|POWERPLANT|NUCLEAR|AIRPORT"
           + "|PARK|WIRE|ROADS|RAIL";
 
-  private static Micropolis emptyLandFor(MicropolisTool tool) {
-    Micropolis city = TestTown.flatCity(1);
+  private static City emptyLandFor(MicropolisTool tool) {
+    City city = TestTown.flatCity(1);
     // seaports must touch water
     if (tool == MicropolisTool.SEAPORT) {
       for (int y = 0; y < city.getCityMap().getHeight(); y++) {
@@ -31,7 +31,7 @@ class ToolsTest {
   @ParameterizedTest
   @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = BUILDING_TOOLS)
   void toolBuildsOnEmptyLand(MicropolisTool tool) {
-    Micropolis city = emptyLandFor(tool);
+    City city = emptyLandFor(tool);
 
     assertThat(TestTown.build(city, tool, 30, 30)).isEqualTo(ToolResult.SUCCESS);
   }
@@ -39,7 +39,7 @@ class ToolsTest {
   @ParameterizedTest
   @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = BUILDING_TOOLS)
   void toolChargesMoney(MicropolisTool tool) {
-    Micropolis city = emptyLandFor(tool);
+    City city = emptyLandFor(tool);
     int funds = city.getBudget().getTotalFunds();
 
     TestTown.build(city, tool, 30, 30);
@@ -50,7 +50,7 @@ class ToolsTest {
   @ParameterizedTest
   @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = BUILDING_TOOLS)
   void toolChangesThePointedTile(MicropolisTool tool) {
-    Micropolis city = emptyLandFor(tool);
+    City city = emptyLandFor(tool);
 
     TestTown.build(city, tool, 30, 30);
 
@@ -59,7 +59,7 @@ class ToolsTest {
 
   @Test
   void toolFailsWithInsufficientFunds() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     city.getBudget().setTotalFunds(10);
 
     ToolResult result = TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
@@ -69,7 +69,7 @@ class ToolsTest {
 
   @Test
   void unaffordableBuildingIsNotBuilt() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     city.getBudget().setTotalFunds(10);
 
     TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
@@ -79,7 +79,7 @@ class ToolsTest {
 
   @Test
   void unaffordableBuildingCostsNothing() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     city.getBudget().setTotalFunds(10);
 
     TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
@@ -89,14 +89,14 @@ class ToolsTest {
 
   @Test
   void toolFailsOutsideOfMap() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
 
     assertThat(TestTown.build(city, MicropolisTool.RESIDENTIAL, 0, 0)).isEqualTo(ToolResult.UH_OH);
   }
 
   @Test
   void zoneCannotBeBuiltOverAnotherZone() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
 
     ToolResult result = TestTown.build(city, MicropolisTool.COMMERCIAL, 30, 30);
@@ -106,7 +106,7 @@ class ToolsTest {
 
   @Test
   void refusedZoneCostsNothing() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
     int funds = city.getBudget().getTotalFunds();
 

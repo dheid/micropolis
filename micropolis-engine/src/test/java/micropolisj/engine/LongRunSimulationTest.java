@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 /** Long simulations that push zones through growth, decline, special buildings and disasters. */
 class LongRunSimulationTest {
 
-  private static Micropolis busyTown(long seed) {
-    Micropolis city = TestTown.town(seed);
+  private static City busyTown(long seed) {
+    City city = TestTown.town(seed);
     TestTown.buildOk(city, MicropolisTool.STADIUM, 70, 27);
     TestTown.buildOk(city, MicropolisTool.AIRPORT, 80, 29);
     TestTown.buildOk(city, MicropolisTool.NUCLEAR, 90, 27);
@@ -22,7 +22,7 @@ class LongRunSimulationTest {
     return city;
   }
 
-  private static void blackOut(Micropolis city) {
+  private static void blackOut(City city) {
     for (int x = 20; x < 24; x++) {
       for (int y = 24; y < 28; y++) {
         MicropolisTool.BULLDOZER.beginStroke(city.getToolTarget(), x, y).apply();
@@ -35,7 +35,7 @@ class LongRunSimulationTest {
 
   @Test
   void townGrowsWhilePowered() {
-    Micropolis city = busyTown(1);
+    City city = busyTown(1);
 
     TestTown.tick(city, 30_000);
 
@@ -44,7 +44,7 @@ class LongRunSimulationTest {
 
   @Test
   void townDeclinesAfterABlackout() {
-    Micropolis city = busyTown(1);
+    City city = busyTown(1);
     TestTown.tick(city, 30_000);
     int grownPopulation = city.getDemand().getTotalPopulation();
 
@@ -56,7 +56,7 @@ class LongRunSimulationTest {
 
   @Test
   void disastersDoNotBreakTheSimulation() {
-    Micropolis city = busyTown(9);
+    City city = busyTown(9);
     TestTown.tick(city, 5_000);
 
     city.getDisasters().fire();

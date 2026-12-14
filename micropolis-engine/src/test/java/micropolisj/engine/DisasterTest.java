@@ -12,13 +12,13 @@ import org.junit.jupiter.api.Test;
 
 class DisasterTest {
 
-  private static Micropolis town(long seed) {
+  private static City town(long seed) {
     return TestTown.buildTown(TestTown.flatCity(seed));
   }
 
   @Test
   void fireIgnitesATile() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.WOODS);
@@ -32,7 +32,7 @@ class DisasterTest {
 
   @Test
   void fireIsEventuallyBurnedOutWithoutCrashing() {
-    Micropolis city = town(1);
+    City city = town(1);
     city.getDisasters().fire();
 
     assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));
@@ -40,7 +40,7 @@ class DisasterTest {
 
   @Test
   void earthquakeNotifiesListeners() {
-    Micropolis city = town(2);
+    City city = town(2);
     AtomicInteger notified = new AtomicInteger();
     city.getMapEvents().addEarthquakeListener(notified::incrementAndGet);
 
@@ -51,7 +51,7 @@ class DisasterTest {
 
   @Test
   void earthquakeDamagesTheCity() {
-    Micropolis city = town(2);
+    City city = town(2);
 
     city.getDisasters().earthquake();
 
@@ -64,7 +64,7 @@ class DisasterTest {
   @Test
   void floodCreatesWaterNextToWater() {
     CityParts parts = TestTown.flatParts(3);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     for (int y = 40; y < 60; y++) {
       for (int x = 40; x < 60; x++) {
         city.getCityMap().setTile(x, y, TileConstants.RIVER);
@@ -85,7 +85,7 @@ class DisasterTest {
   @Test
   void meltdownOfANuclearPlantDoesNotFail() {
     CityParts parts = TestTown.flatParts(7);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     TestTown.buildOk(city, MicropolisTool.NUCLEAR, 30, 30);
     parts.getCensus().count(CensusCounter.NUCLEAR_PLANT);
     parts.getPowerGrid().getPlants();
@@ -95,7 +95,7 @@ class DisasterTest {
 
   @Test
   void disastersCanBeDisabled() {
-    Micropolis city = town(8);
+    City city = town(8);
     boolean before = city.getSettings().getOptions().noDisasters();
 
     city.getSettings().toggleDisasters();

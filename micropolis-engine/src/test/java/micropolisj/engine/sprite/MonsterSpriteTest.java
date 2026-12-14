@@ -2,8 +2,8 @@ package micropolisj.engine.sprite;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.TileConstants;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class MonsterSpriteTest {
   private final CityParts parts = TestTown.flatParts(1);
-  private final Micropolis city = new Micropolis(parts);
+  private final City city = new City(parts);
 
   @Test
   void appearsAsFarEastOfItsSpotAsInTheOriginal() {

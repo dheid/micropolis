@@ -3,7 +3,7 @@ package micropolisj.engine.tool;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,7 @@ class BulldozerTest {
 
   @Test
   void bulldozerDestroysBuildingWithExplosions() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
 
     TestTown.buildOk(city, MicropolisTool.BULLDOZER, 30, 30);
@@ -24,7 +24,7 @@ class BulldozerTest {
 
   @Test
   void bulldozerOnEmptyLandIsNotShortOfMoney() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
 
     ToolResult result = TestTown.build(city, MicropolisTool.BULLDOZER, 30, 30);
 
@@ -33,7 +33,7 @@ class BulldozerTest {
 
   @Test
   void bulldozerLeavesEmptyLandAlone() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
 
     TestTown.build(city, MicropolisTool.BULLDOZER, 30, 30);
 

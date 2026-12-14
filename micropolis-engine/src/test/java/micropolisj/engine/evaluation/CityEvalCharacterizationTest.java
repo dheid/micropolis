@@ -3,7 +3,7 @@ package micropolisj.engine.evaluation;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class CityEvalCharacterizationTest {
   void judgesTownsUnchanged() {
     StringBuilder judgements = new StringBuilder();
     for (int tax : TAX_RATES) {
-      Micropolis city = TestTown.town(7);
+      City city = TestTown.town(7);
       city.getBudget().setCityTax(tax);
       for (int round = 0; round < ROUNDS; round++) {
         TestTown.tick(city, TICKS_PER_ROUND);
@@ -28,7 +28,7 @@ class CityEvalCharacterizationTest {
     assertThat(judgements.toString().hashCode()).isEqualTo(1_317_695_124);
   }
 
-  private static void describe(Micropolis city, StringBuilder out) {
+  private static void describe(City city, StringBuilder out) {
     CityEval eval = city.getEvaluation();
     eval.cityEvaluation();
     out.append(eval.getCityScore())

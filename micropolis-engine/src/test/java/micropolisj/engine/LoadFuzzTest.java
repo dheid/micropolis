@@ -29,9 +29,9 @@ class LoadFuzzTest {
   @TempDir private Path dir;
 
   static Stream<Arguments> savedCities() {
-    Micropolis town = TestTown.town(1);
+    City town = TestTown.town(1);
     TestTown.tick(town, 1000);
-    byte[] saved = CityStorage.toBytes(town);
+    byte[] saved = town.getStorage().toBytes();
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
@@ -50,13 +50,13 @@ class LoadFuzzTest {
   @FuzzTest(maxDuration = "5m")
   void loadsAndSimulatesOrRejectsAnyFile(byte[] content) throws IOException {
     Path file = Files.write(dir.resolve("fuzzed.cty"), content);
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
     try {
-      CityStorage.open(file, city);
+      city.getStorage().open(file);
     } catch (IOException rejected) {
       return;
     }
     TestTown.tick(city, 64);
-    CityStorage.toBytes(city);
+    city.getStorage().toBytes();
   }
 }

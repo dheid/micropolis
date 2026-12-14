@@ -7,20 +7,20 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class AutosaveTest {
   private final MutableClock clock = new MutableClock();
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final List<Runnable> writes = new ArrayList<>();
   private boolean enabled = true;
   @TempDir private Path dir;
 
   private final Autosave autosave =
-      new Autosave(() -> new AutosaveFolder(dir), clock, writes::add, () -> city, () -> enabled);
+      new Autosave(
+          () -> new AutosaveFolder(dir), clock, writes::add, city::getStorage, () -> enabled);
 
   private void changeAfter(Duration wait) {
     clock.advance(wait);
@@ -39,7 +39,7 @@ class AutosaveTest {
     changeAfter(Duration.ofMinutes(5));
     writes.forEach(Runnable::run);
 
-    assertThat(dir.resolve("autosave-1.cty")).hasBinaryContent(CityStorage.toBytes(city));
+    assertThat(dir.resolve("autosave-1.cty")).hasBinaryContent(city.getStorage().toBytes());
   }
 
   @Test

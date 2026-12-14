@@ -10,7 +10,7 @@ class AirCrashTest {
   @Test
   void crashingAFlyingAirplaneBringsItDown() {
     CityParts parts = TestTown.flatParts(4);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     AirplaneSprite plane = new AirplaneSprite(parts, 10, 10);
     parts.getSprites().add(plane);
 
@@ -22,7 +22,7 @@ class AirCrashTest {
   @Test
   void crashReportsThatAnAirplaneWasFound() {
     CityParts parts = TestTown.flatParts(4);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     parts.getSprites().add(new AirplaneSprite(parts, 10, 10));
 
     assertThat(city.getDisasters().airCrash()).isTrue();
@@ -30,7 +30,7 @@ class AirCrashTest {
 
   @Test
   void crashWithoutAirplaneReportsFailure() {
-    Micropolis city = new Micropolis(TestTown.flatParts(4));
+    City city = new City(TestTown.flatParts(4));
 
     assertThat(city.getDisasters().airCrash()).isFalse();
   }

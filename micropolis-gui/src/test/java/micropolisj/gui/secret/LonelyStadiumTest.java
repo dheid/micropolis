@@ -5,14 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class LonelyStadiumTest {
   private final List<Secret> found = new ArrayList<>();
   private final SecretFinder finder = new SecretFinder(found::add);
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
 
   @Test
   void noticesAStadiumWithoutResidentialZones() {

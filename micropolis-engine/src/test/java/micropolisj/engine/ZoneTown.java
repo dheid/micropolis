@@ -27,7 +27,7 @@ public final class ZoneTown {
   /** A town whose zone at {@link #X}, {@link #Y} has the given center tile and is powered. */
   public static CityParts with(long seed, char center) {
     CityParts parts = TestTown.flatParts(seed);
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, PLANT_X, PLANT_Y);
     for (int x = PLANT_X + ZONE_SIZE; x < X + 10; x++) {
       TestTown.buildOk(city, MicropolisTool.WIRE, x, WIRE_Y);

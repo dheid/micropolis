@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.function.Consumer;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
@@ -14,11 +14,11 @@ import org.junit.jupiter.api.Test;
 class NewCityMapsTest {
   private static final String NEXT = "welcome.next_map";
 
-  private static NewCityPanel panel(Consumer<Micropolis> onPlay) {
+  private static NewCityPanel panel(Consumer<City> onPlay) {
     return new NewCityPanel(
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
-        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
         new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
   }
 
@@ -64,7 +64,7 @@ class NewCityMapsTest {
 
   @Test
   void showsAMapGeneratedIntoACityFromTheFactory() {
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
 
     NewCityPanel panel =
         new NewCityPanel(

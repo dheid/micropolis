@@ -11,6 +11,7 @@ package micropolisj;
 import java.util.Locale;
 import java.util.Random;
 import javax.swing.SwingUtilities;
+import micropolisj.engine.City;
 import micropolisj.gui.MainWindow;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.SwingTexts;
@@ -24,9 +25,7 @@ final class Micropolis {
     InterfaceLook.install(settings.getOptions().theme());
     InterfaceLook.zoom(zoom);
     SwingTexts.install(Locale.getDefault());
-    MainWindow win =
-        new MainWindow(
-            settings, () -> new micropolisj.engine.Micropolis(new Random()), System::exit);
+    MainWindow win = new MainWindow(settings, () -> new City(new Random()), System::exit);
     win.setVisible(true);
     win.start();
   }

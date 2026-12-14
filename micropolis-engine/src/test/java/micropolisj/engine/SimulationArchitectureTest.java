@@ -71,7 +71,7 @@ class SimulationArchitectureTest {
           .and()
           .resideOutsideOfPackage(SAVE_FORMAT)
           .and()
-          .doNotBelongToAnyOf(Micropolis.class)
+          .doNotBelongToAnyOf(City.class)
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(
@@ -167,7 +167,7 @@ class SimulationArchitectureTest {
           .belongToAnyOf(Disasters.class)
           .should()
           .dependOnClassesThat()
-          .belongToAnyOf(Micropolis.class)
+          .belongToAnyOf(City.class)
           .because(
               "the whole city as collaborator hides what a part of the simulation needs and couples"
                   + " it to everything");
@@ -176,7 +176,7 @@ class SimulationArchitectureTest {
     return describe(
         "change the city directly",
         call ->
-            call.getTargetOwner().isEquivalentTo(Micropolis.class)
+            call.getTargetOwner().isEquivalentTo(City.class)
                 && !QUERY.matcher(call.getName()).matches());
   }
 

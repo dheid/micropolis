@@ -15,7 +15,7 @@ import micropolisj.playtest.report.ReportFolder;
 final class RunnerFixture {
   static final String BUDGET = "{\"command\":\"budget\"}";
   static final String ONE_COMMAND = BUDGET + "\n";
-  static final String GAME_CLASS = "micropolisj.engine.Micropolis";
+  static final String GAME_CLASS = "micropolisj.engine.City";
 
   static final Observation NEGATIVE_FUNDS = Observation.ofCity(Check.FUNDS, "NEGATIVE", "funds -1");
 

@@ -9,8 +9,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.Micropolis;
-import micropolisj.gui.render.MapSource;
+import micropolisj.engine.City;
 import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
@@ -28,9 +27,9 @@ public final class SampleCityDialog extends JDialog {
     SampleCityPanel panel =
         new SampleCityPanel(
             sample -> {
-              Micropolis city = new Micropolis(new Random(0));
-              sample.loadInto(city);
-              return MapSource.from(city);
+              City city = new City(new Random(0));
+              sample.loadInto(city.getStorage());
+              return city.getMapSource();
             },
             city -> {
               chosen.set(city);

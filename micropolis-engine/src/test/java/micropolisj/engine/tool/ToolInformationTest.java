@@ -3,7 +3,7 @@ package micropolisj.engine.tool;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.CityRect;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /** Previews, zone queries and the properties of the tools, none of which change the city. */
 class ToolInformationTest {
 
-  private static ToolPreview previewZone(Micropolis city) {
+  private static ToolPreview previewZone(City city) {
     return MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 30).getPreview();
   }
 
@@ -22,7 +22,7 @@ class ToolInformationTest {
 
   @Test
   void previewDoesNotChangeTheMap() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
 
     previewZone(city);
 
@@ -31,7 +31,7 @@ class ToolInformationTest {
 
   @Test
   void previewCostsNothing() {
-    Micropolis city = TestTown.flatCity(1);
+    City city = TestTown.flatCity(1);
     int funds = city.getBudget().getTotalFunds();
 
     previewZone(city);
@@ -41,7 +41,7 @@ class ToolInformationTest {
 
   @Test
   void queryZoneStatusDescribesABuilding() {
-    Micropolis city = TestTown.town(1);
+    City city = TestTown.town(1);
 
     assertThat(city.getZoneQuery().statusAt(25, 23))
         .isNotNull()

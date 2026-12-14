@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Dimension;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.testing.CityPanels;
@@ -24,7 +24,7 @@ class FixedSizesTest {
 
   @Test
   void mapViewportSizeCannotBeChangedByCallers() {
-    MicropolisDrawingArea area = CityPanels.drawingArea(new Micropolis(new Random(1)));
+    MicropolisDrawingArea area = CityPanels.drawingArea(new City(new Random(1)));
     Dimension original = new Dimension(area.getPreferredScrollableViewportSize());
 
     area.getPreferredScrollableViewportSize().width++;

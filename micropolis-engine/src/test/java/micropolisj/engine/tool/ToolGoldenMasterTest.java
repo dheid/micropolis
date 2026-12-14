@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.ByteBuffer;
 import java.util.zip.CRC32C;
 import java.util.zip.Checksum;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import micropolisj.engine.map.Tiles;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class ToolGoldenMasterTest {
   private static final int Y = 30;
   private static final int[][] NEIGHBOURS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-  private final Micropolis city = TestTown.flatCity(7);
+  private final City city = TestTown.flatCity(7);
   private final Checksum digest = new CRC32C();
 
   private void clearSite() {

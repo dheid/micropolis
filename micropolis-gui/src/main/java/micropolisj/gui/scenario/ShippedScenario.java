@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.text.GuiStrings;
 
@@ -36,15 +35,15 @@ public final class ShippedScenario {
   }
 
   /**
-   * Replaces {@code city} with the city of the scenario and starts the scenario on it. The engine
-   * reads files only, so it loads a copy that is deleted again.
+   * Replaces the city of {@code storage} with the city of the scenario and starts the scenario on
+   * it. The engine reads files only, so it loads a copy that is deleted again.
    */
-  public static void startIn(Micropolis city, Scenario scenario) {
+  public static void startIn(CityStorage storage, Scenario scenario) {
     try (InputStream shipped = shippedFile(scenario)) {
       Path copy = Files.createTempFile("micropolis-scenario", ".cty");
       try {
         Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        CityStorage.openScenario(copy, scenario, city);
+        storage.openScenario(copy, scenario);
       } finally {
         Files.delete(copy);
       }

@@ -4,14 +4,21 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
-import micropolisj.engine.Micropolis;
+import java.util.function.Supplier;
+import micropolisj.engine.CitySettings;
+import micropolisj.engine.economy.BudgetControl;
+import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.engine.evaluation.EvaluationView;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.statistics.HistoryView;
+import micropolisj.engine.view.CityEventSource;
+import micropolisj.engine.view.MapSource;
+import micropolisj.engine.view.ZoneQuery;
 import micropolisj.gui.dialog.BudgetPanel;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
 import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.NotificationPane;
-import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;
@@ -26,43 +33,41 @@ final class PanelPicture {
 
   private PanelPicture() {}
 
-  static BufferedImage budget(Micropolis city) {
-    BudgetPanel panel =
-        new BudgetPanel(city.getBudget(), city::generateBudget, city.getSettings(), () -> {});
+  static BufferedImage budget(
+      BudgetControl budget, Supplier<BudgetNumbers> forecast, CitySettings settings) {
+    BudgetPanel panel = new BudgetPanel(budget, forecast, settings, () -> {});
     BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
     panel.dispose();
     return image;
   }
 
-  static BufferedImage evaluation(Micropolis city) {
+  static BufferedImage evaluation(
+      EvaluationView evaluation, CitySettings settings, CityEventSource events) {
     EvaluationPane panel =
-        new EvaluationPane(
-            city.getEvaluation(),
-            () -> city.getSettings().getOptions().gameLevel(),
-            city.getCityEvents());
+        new EvaluationPane(evaluation, () -> settings.getOptions().gameLevel(), events);
     BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
-    city.getCityEvents().unsubscribe(panel);
+    events.unsubscribe(panel);
     return image;
   }
 
-  static BufferedImage graphs(Micropolis city) {
-    GraphsPane panel = new GraphsPane(city.getHistory(), city.getCityEvents());
+  static BufferedImage graphs(HistoryView history, CityEventSource events) {
+    GraphsPane panel = new GraphsPane(history, events);
     BufferedImage image = Canvas.paint(panel, GRAPHS_SIZE);
-    city.getCityEvents().unsubscribe(panel);
+    events.unsubscribe(panel);
     return image;
   }
 
-  static BufferedImage zone(Micropolis city, PictureRequest request) {
+  static BufferedImage zone(MapSource map, ZoneQuery zones, PictureRequest request) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
-    NotificationPane panel = new NotificationPane(MapSource.from(city));
-    panel.showZoneStatus(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
+    NotificationPane panel = new NotificationPane(map);
+    panel.showZoneStatus(tile.x(), tile.y(), zones.statusAt(tile.x(), tile.y()));
     BufferedImage image = Canvas.paint(panel, ZONE_SIZE);
     panel.dispose();
     return image;
   }
 
-  static BufferedImage miniMap(Micropolis city, PictureRequest request) {
-    OverlayMapView map = OverlayMapView.still(MapSource.from(city));
+  static BufferedImage miniMap(MapSource source, PictureRequest request) {
+    OverlayMapView map = OverlayMapView.still(source);
     map.setMapState(request.overlay());
     return Canvas.paint(map, map.getPreferredSize());
   }

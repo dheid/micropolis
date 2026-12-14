@@ -6,7 +6,7 @@ import java.util.Random;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import lombok.Getter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.testing.CityPanels;
 
@@ -17,7 +17,7 @@ final class CursorFixture {
   static final int VIEW_WIDTH = 320;
   static final int VIEW_HEIGHT = 240;
 
-  private final MicropolisDrawingArea map = CityPanels.drawingArea(new Micropolis(new Random(1)));
+  private final MicropolisDrawingArea map = CityPanels.drawingArea(new City(new Random(1)));
   private final RecordingCursorTools tools = new RecordingCursorTools();
   private final MapCursor cursor = new MapCursor(map, tools);
 

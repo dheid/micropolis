@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import javax.swing.DefaultButtonModel;
 import javax.swing.JRadioButton;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
@@ -30,7 +30,7 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
             new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(
@@ -48,7 +48,7 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
             new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(
@@ -66,7 +66,7 @@ class NewCityPanelAccessibilityTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
             new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(find(panel, OverlayMapView.class).get(0).getAccessibleContext().getAccessibleName())

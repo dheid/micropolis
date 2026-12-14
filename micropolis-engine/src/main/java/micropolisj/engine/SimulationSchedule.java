@@ -14,6 +14,7 @@ import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.simulation.SimulationStep;
+import micropolisj.engine.statistics.History;
 
 /**
  * The sixteen phases of a simulated week, one for each simulation step. The table of phases is
@@ -99,9 +100,9 @@ final class SimulationSchedule implements SimulationStep {
 
   private void collectStatistics() {
     int cityTime = parts.getClock().getCityTime();
-    if (cityTime % Micropolis.CENSUSRATE == 0) {
+    if (cityTime % History.WEEKS_PER_CENSUS == 0) {
       parts.getRecorder().recordShortTerm();
-      if (cityTime % (Micropolis.CENSUSRATE * CENSUSES_PER_YEAR) == 0) {
+      if (cityTime % (History.WEEKS_PER_CENSUS * CENSUSES_PER_YEAR) == 0) {
         parts.getRecorder().recordLongTerm();
       }
       parts.getCityEvents().censusChanged();

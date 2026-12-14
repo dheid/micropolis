@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.function.Predicate;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,7 @@ class FocusIndicatorTest {
   @Test
   void aFocusedGraphButtonLooksDifferent() {
     JToggleButton data =
-        parts(CityPanels.graphsPane(new Micropolis(new Random(3))), JToggleButton.class)
+        parts(CityPanels.graphsPane(new City(new Random(3))), JToggleButton.class)
             .filter(button -> button.getIcon() != null)
             .findFirst()
             .orElseThrow();

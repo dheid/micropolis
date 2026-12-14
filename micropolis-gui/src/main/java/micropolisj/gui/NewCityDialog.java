@@ -13,7 +13,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.dialog.GeneratedMaps;
 import micropolisj.gui.dialog.NewCityActions;
 import micropolisj.gui.dialog.NewCityPanel;
@@ -29,7 +29,7 @@ final class NewCityDialog extends JDialog {
       Window owner,
       boolean showCancelOption,
       UserSettings settings,
-      Supplier<Micropolis> cities,
+      Supplier<City> cities,
       CityFiles files,
       Runnable quit) {
     super(owner);

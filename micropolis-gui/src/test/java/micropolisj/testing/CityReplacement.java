@@ -1,10 +1,9 @@
 package micropolisj.testing;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
-import micropolisj.gui.render.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
 
@@ -13,26 +12,26 @@ public final class CityReplacement {
 
   private CityReplacement() {}
 
-  public static void show(DemandIndicator view, Micropolis city) {
+  public static void show(DemandIndicator view, City city) {
     view.setCity(city.getDemand(), city.getCityEvents());
   }
 
-  public static void show(EvaluationPane view, Micropolis city) {
+  public static void show(EvaluationPane view, City city) {
     view.setCity(
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),
         city.getCityEvents());
   }
 
-  public static void show(GraphsPane view, Micropolis city) {
+  public static void show(GraphsPane view, City city) {
     view.setCity(city.getHistory(), city.getCityEvents());
   }
 
-  public static void show(OverlayMapView view, Micropolis city) {
-    view.setCity(MapSource.from(city));
+  public static void show(OverlayMapView view, City city) {
+    view.setCity(city.getMapSource());
   }
 
-  public static void show(MicropolisDrawingArea view, Micropolis city) {
-    view.setCity(MapSource.from(city));
+  public static void show(MicropolisDrawingArea view, City city) {
+    view.setCity(city.getMapSource());
   }
 }

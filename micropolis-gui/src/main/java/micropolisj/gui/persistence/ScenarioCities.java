@@ -6,7 +6,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.prompt.ScenarioChooser;
 import micropolisj.gui.scenario.ShippedScenario;
@@ -14,10 +14,10 @@ import micropolisj.gui.scenario.ShippedScenario;
 /** Starting the scenarios of the original. */
 @RequiredArgsConstructor
 public final class ScenarioCities {
-  private final Supplier<Micropolis> cities;
+  private final Supplier<City> cities;
   private final Consumer<Runnable> whilePaused;
   private final BooleanSupplier mayDiscard;
-  private final BiConsumer<Micropolis, Scenario> play;
+  private final BiConsumer<City, Scenario> play;
   private final ScenarioChooser prompts;
 
   /** Lets the player pick a scenario, after offering to save the current city. */
@@ -39,8 +39,8 @@ public final class ScenarioCities {
         chooser
             .chooseScenario()
             .ifPresent(scenario -> {
-              Micropolis city = cities.get();
-              ShippedScenario.startIn(city, scenario);
+              City city = cities.get();
+              ShippedScenario.startIn(city.getStorage(), scenario);
               play.accept(city, scenario);
               opened.set(true);
             }));

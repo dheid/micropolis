@@ -22,9 +22,9 @@ class EngineGoldenMasterTest {
   private static final int CLASSIC_LENGTH = 27_120;
 
   /** The digest of the classic layout of the saved city, which holds all simulation results. */
-  private static long digest(Micropolis city, Path dir) throws IOException {
+  private static long digest(City city, Path dir) throws IOException {
     Path file = dir.resolve("city.cty");
-    CityStorage.save(city, file);
+    city.getStorage().save(file);
     CRC32 crc = new CRC32();
     crc.update(Files.readAllBytes(file), 0, CLASSIC_LENGTH);
     return crc.getValue();
@@ -32,7 +32,7 @@ class EngineGoldenMasterTest {
 
   @Test
   void savedTownIsUnchanged(@TempDir Path dir) throws IOException {
-    Micropolis city = TestTown.town(7);
+    City city = TestTown.town(7);
     TestTown.tick(city, 20_000);
 
     assertThat(digest(city, dir)).isEqualTo(867_039_185L);
@@ -40,7 +40,7 @@ class EngineGoldenMasterTest {
 
   @Test
   void disastersUnfoldUnchanged(@TempDir Path dir) throws IOException {
-    Micropolis city = new Micropolis(new Random(5));
+    City city = new City(new Random(5));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(5);
     city.getBudget().setTotalFunds(1_000_000);
     city.getDisasters().fire();
@@ -55,7 +55,7 @@ class EngineGoldenMasterTest {
 
   @Test
   void poweredTilesAreUnchanged() {
-    Micropolis city = TestTown.town(7);
+    City city = TestTown.town(7);
     TestTown.tick(city, 2_000);
 
     assertThat(Arrays.deepHashCode(city.getCityMap().getTiles())).isEqualTo(1_017_129_699);
@@ -63,11 +63,11 @@ class EngineGoldenMasterTest {
 
   @Test
   void savingALoadedFileReproducesIt(@TempDir Path dir) throws IOException {
-    Micropolis city = TestTown.town(7);
+    City city = TestTown.town(7);
     TestTown.tick(city, 20_000);
     long saved = digest(city, dir);
-    Micropolis loaded = new Micropolis(new Random(1));
-    CityStorage.open(dir.resolve("city.cty"), loaded);
+    City loaded = new City(new Random(1));
+    loaded.getStorage().open(dir.resolve("city.cty"));
 
     assertThat(digest(loaded, dir)).isEqualTo(saved);
   }

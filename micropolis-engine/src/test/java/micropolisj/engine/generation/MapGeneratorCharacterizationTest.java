@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.LongStream;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import org.junit.jupiter.api.Test;
 
 /** Pins the generated terrain of many seeds, islands included. */
@@ -14,7 +14,7 @@ class MapGeneratorCharacterizationTest {
 
   @Test
   void generatesTheSameTerrainForEverySeed() {
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
     MapGenerator generator =
         new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents());
 

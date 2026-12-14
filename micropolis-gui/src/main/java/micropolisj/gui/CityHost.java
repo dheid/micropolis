@@ -1,12 +1,12 @@
 package micropolisj.gui;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 
 /** The part of the game that shows the city being played. */
 interface CityHost {
-  Micropolis city();
+  City city();
 
-  void play(Micropolis city);
+  void play(City city);
 
   void captionChanged(String caption);
 }

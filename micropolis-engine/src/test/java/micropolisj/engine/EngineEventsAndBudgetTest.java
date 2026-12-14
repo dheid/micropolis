@@ -13,7 +13,7 @@ class EngineEventsAndBudgetTest {
 
   @Test
   void listenersHearAboutTilesSpritesAndOptions() {
-    Micropolis city = TestTown.town(1);
+    City city = TestTown.town(1);
     RecordingListener recorder = new RecordingListener();
     city.getMapEvents().subscribe(recorder);
     city.getCityEvents().subscribe(recorder);
@@ -29,7 +29,7 @@ class EngineEventsAndBudgetTest {
 
   @Test
   void removedListenersAreNotNotifiedAnymore() {
-    Micropolis city = TestTown.flatCity(2);
+    City city = TestTown.flatCity(2);
     RecordingListener recorder = new RecordingListener();
     city.getMapEvents().subscribe(recorder);
     city.getCityEvents().subscribe(recorder);
@@ -45,13 +45,13 @@ class EngineEventsAndBudgetTest {
   @ParameterizedTest(name = "with {0} funds the budget never spends more than exists")
   @ValueSource(ints = {0, 10, 60, 120, 300, 1000})
   void budgetIsCutToTheAvailableFunds(int funds) {
-    Micropolis city = TestTown.town(3);
+    City city = TestTown.town(3);
     TestTown.buildOk(city, MicropolisTool.FIRE, 30, 28);
     TestTown.buildOk(city, MicropolisTool.POLICE, 40, 28);
     TestTown.tick(city, 3000);
     city.getBudget().setTotalFunds(funds);
 
-    BudgetNumbers budget = city.generateBudget();
+    BudgetNumbers budget = city.getBudgetNumbers().get();
 
     int spent = budget.getRoadFunded() + budget.getFireFunded() + budget.getPoliceFunded();
     assertThat(spent).isLessThanOrEqualTo(funds + budget.getTaxIncome());
@@ -59,7 +59,7 @@ class EngineEventsAndBudgetTest {
 
   @Test
   void zoneStatusDescribesEveryTile() {
-    Micropolis city = TestTown.flatCity(4);
+    City city = TestTown.flatCity(4);
     for (int tile = 0; tile < 1024; tile++) {
       city.getCityMap().setTile(10, 10, (char) tile);
       ZoneStatus status = city.getZoneQuery().statusAt(10, 10);

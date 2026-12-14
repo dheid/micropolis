@@ -25,6 +25,7 @@ import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolPreview;
+import micropolisj.engine.view.MapSource;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.Scheduler;
 import micropolisj.gui.platform.SwingScheduler;

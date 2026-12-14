@@ -33,7 +33,7 @@ class OverlayCharacterizationTest {
   @Test
   void overlaysOfATownAreUnchanged() {
     CityParts parts = TestTown.flatParts(7);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
     TestTown.buildOk(city, MicropolisTool.FIRE, 30, 30);
     TestTown.buildOk(city, MicropolisTool.POLICE, 40, 30);
     TestTown.tick(city, 5_000);
@@ -44,25 +44,26 @@ class OverlayCharacterizationTest {
     int[] traffic = new int[land.length];
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
-        land[y * city.getCityMap().getWidth() + x] = city.getOverlays().landValue().valueAt(x, y);
+        land[y * city.getCityMap().getWidth() + x] =
+            city.getMapSource().overlays().landValue().valueAt(x, y);
         traffic[y * city.getCityMap().getWidth() + x] =
-            city.getOverlays().trafficDensity().valueAt(x, y);
+            city.getMapSource().overlays().trafficDensity().valueAt(x, y);
       }
     }
 
     assertThat(
             Arrays.asList(
-                hash(city.getOverlays().pollution()),
-                hash(city.getOverlays().crime()),
-                hash(city.getOverlays().populationDensity()),
-                hash(city.getOverlays().growthRate()),
-                hash(city.getOverlays().fireCoverage()),
-                hash(city.getOverlays().policeCoverage()),
+                hash(city.getMapSource().overlays().pollution()),
+                hash(city.getMapSource().overlays().crime()),
+                hash(city.getMapSource().overlays().populationDensity()),
+                hash(city.getMapSource().overlays().growthRate()),
+                hash(city.getMapSource().overlays().fireCoverage()),
+                hash(city.getMapSource().overlays().policeCoverage()),
                 commercialRates(parts),
                 Arrays.hashCode(land),
                 Arrays.hashCode(traffic),
-                city.getOverlays().center().getCenterX(),
-                city.getOverlays().center().getCenterY(),
+                city.getMapSource().overlays().center().getCenterX(),
+                city.getMapSource().overlays().center().getCenterY(),
                 parts.getScans().getCrimeAverage(),
                 parts.getScans().getPollutionAverage(),
                 parts.getScans().getLandValueAverage(),

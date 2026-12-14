@@ -2,14 +2,14 @@ package micropolisj.playtest.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
 
 class SaveLoadCheckTest {
 
-  private final Micropolis city = BrokenCities.empty();
+  private final City city = BrokenCities.empty();
 
   @Test
   void findsNothingInACityThatLoadsAsSaved() {

@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.gui.text.GuiStrings;
@@ -23,11 +23,11 @@ import org.junit.jupiter.api.Test;
 class NewCityFooterTest {
 
   private static NewCityPanel panel(
-      boolean showCancelOption, Consumer<Micropolis> onPlay, Runnable onLeave) {
+      boolean showCancelOption, Consumer<City> onPlay, Runnable onLeave) {
     return new NewCityPanel(
         showCancelOption,
         GameLevel.MIN_LEVEL,
-        CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), onPlay),
+        CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
         new NewCityActions(() -> {}, () -> {}, () -> {}, onLeave));
   }
 
@@ -106,7 +106,7 @@ class NewCityFooterTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
             new NewCityActions(() -> {}, () -> {}, asked::incrementAndGet, () -> {}));
 
     NewCityPanelTest.button(panel, "welcome.scenarios").doClick();
@@ -121,7 +121,7 @@ class NewCityFooterTest {
         new NewCityPanel(
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new Micropolis(new Random(1)), city -> {}),
+            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
             new NewCityActions(() -> {}, asked::incrementAndGet, () -> {}, () -> {}));
 
     NewCityPanelTest.button(panel, "welcome.samples").doClick();

@@ -9,7 +9,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.playtest.picture.CityPainter;
 import micropolisj.playtest.picture.PictureRequest;
@@ -21,7 +21,7 @@ import micropolisj.playtest.picture.PictureRequest;
 public final class SwingCityPainter implements CityPainter {
 
   @Override
-  public byte[] paint(Micropolis city, PictureRequest request) throws IOException {
+  public byte[] paint(City city, PictureRequest request) throws IOException {
     FutureTask<byte[]> picture =
         new FutureTask<>(() -> {
           InterfaceLook.install();
@@ -41,7 +41,7 @@ public final class SwingCityPainter implements CityPainter {
   }
 
   // the panels read their texts and formats from the default locale
-  private static BufferedImage drawLocalized(Micropolis city, PictureRequest request) {
+  private static BufferedImage drawLocalized(City city, PictureRequest request) {
     Locale before = Locale.getDefault();
     Locale.setDefault(request.locale());
     try {
@@ -51,14 +51,16 @@ public final class SwingCityPainter implements CityPainter {
     }
   }
 
-  private static BufferedImage draw(Micropolis city, PictureRequest request) {
+  private static BufferedImage draw(City city, PictureRequest request) {
     return switch (request.view()) {
-      case MAP -> MapPicture.paint(city, request);
-      case MINIMAP -> PanelPicture.miniMap(city, request);
-      case BUDGET -> PanelPicture.budget(city);
-      case EVALUATION -> PanelPicture.evaluation(city);
-      case GRAPHS -> PanelPicture.graphs(city);
-      case ZONE -> PanelPicture.zone(city, request);
+      case MAP -> MapPicture.paint(city.getMapSource(), request);
+      case MINIMAP -> PanelPicture.miniMap(city.getMapSource(), request);
+      case BUDGET ->
+          PanelPicture.budget(city.getBudget(), city.getBudgetNumbers(), city.getSettings());
+      case EVALUATION ->
+          PanelPicture.evaluation(city.getEvaluation(), city.getSettings(), city.getCityEvents());
+      case GRAPHS -> PanelPicture.graphs(city.getHistory(), city.getCityEvents());
+      case ZONE -> PanelPicture.zone(city.getMapSource(), city.getZoneQuery(), request);
       case MESSAGES -> PanelPicture.messages(request);
     };
   }

@@ -3,7 +3,7 @@ package micropolisj.playtest.check;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ class InspectorTest {
 
   private final Findings findings = new Findings();
   private final Inspector inspector = new Inspector(findings, () -> 0);
-  private final Micropolis city = BrokenCities.empty();
+  private final City city = BrokenCities.empty();
 
   @Test
   void reportsABrokenStateWithTheTimeOfTheSimulation() {

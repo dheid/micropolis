@@ -3,7 +3,7 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class EarthquakeLoopTest {
   private static final String FIRST_FRAME = "shake 1";
 
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final FakeScheduler scheduler = new FakeScheduler();
   private final RecordingSimulationListener listener = new RecordingSimulationListener();
   private final SimulationLoop loop =

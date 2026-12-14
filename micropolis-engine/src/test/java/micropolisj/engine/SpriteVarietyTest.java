@@ -42,7 +42,7 @@ class SpriteVarietyTest {
 
   /** Moves the helicopter after a tornado and returns how far apart they end up, horizontally. */
   private static int chaseTornado(CityParts parts, HelicopterSprite copter) {
-    Micropolis city = new Micropolis(parts);
+    City city = new City(parts);
     for (int i = 0; i < 40; i++) {
       city.getSimulation().step().animate();
       copter.move();
@@ -50,7 +50,7 @@ class SpriteVarietyTest {
     return distanceToTornado(parts, copter);
   }
 
-  private static boolean isNear(Sprite sprite, Micropolis city) {
+  private static boolean isNear(Sprite sprite, City city) {
     return sprite.getX() >= -16 * 8
         && sprite.getX() <= 16 * (city.getCityMap().getWidth() + 8)
         && sprite.getY() >= -16 * 8
@@ -61,7 +61,7 @@ class SpriteVarietyTest {
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void monsterRampagesAndEventuallyLeaves(long seed) {
     CityParts parts = TestTown.flatParts(seed);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
     MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
     for (int i = 0; i < 3000 && !(i > 0 && monster.getFrame() == 0); i++) {
@@ -76,7 +76,7 @@ class SpriteVarietyTest {
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void helicopterWatchesTheCityThenLands(long seed) {
     CityParts parts = TestTown.flatParts(seed);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
     city.getDisasters().monster();
     HelicopterSprite copter = new HelicopterSprite(parts, 40, 40);
 
@@ -91,7 +91,7 @@ class SpriteVarietyTest {
   @Test
   void helicopterFollowsATornado() {
     CityParts parts = TestTown.townParts(1);
-    new Micropolis(parts).getDisasters().tornado();
+    new City(parts).getDisasters().tornado();
     HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
     int startDistance = distanceToTornado(parts, copter);
 
@@ -103,7 +103,7 @@ class SpriteVarietyTest {
   @Test
   void helicopterAndMonsterAcceptNewDestinations() {
     CityParts parts = TestTown.flatParts(2);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    City city = TestTown.buildTown(new City(parts));
     HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
     MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 

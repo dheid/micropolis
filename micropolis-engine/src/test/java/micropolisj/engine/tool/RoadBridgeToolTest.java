@@ -7,7 +7,7 @@ import static micropolisj.engine.map.TileConstants.ROADS;
 import static micropolisj.engine.map.TileConstants.VBRIDGE;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class RoadBridgeToolTest {
   private static final int X = 30;
   private static final int Y = 30;
 
-  private static int fundsSpentBuildingAt(Micropolis city, MicropolisTool tool) {
+  private static int fundsSpentBuildingAt(City city, MicropolisTool tool) {
     int before = city.getBudget().getTotalFunds();
     tool.beginStroke(city.getToolTarget(), X, Y).apply();
     return before - city.getBudget().getTotalFunds();
@@ -25,7 +25,7 @@ class RoadBridgeToolTest {
 
   @Test
   void roadNextToARoadOverWaterBuildsAHorizontalBridgeForFiftyFunds() {
-    Micropolis city = TestTown.flatCity(5);
+    City city = TestTown.flatCity(5);
     city.getCityMap().setTile(X - 1, Y, ROADS);
     city.getCityMap().setTile(X, Y, RIVER);
 
@@ -34,7 +34,7 @@ class RoadBridgeToolTest {
 
   @Test
   void roadNextToARoadOverWaterTurnsTheWaterIntoABridgeTile() {
-    Micropolis city = TestTown.flatCity(6);
+    City city = TestTown.flatCity(6);
     city.getCityMap().setTile(X - 1, Y, ROADS);
     city.getCityMap().setTile(X, Y, RIVER);
 
@@ -45,7 +45,7 @@ class RoadBridgeToolTest {
 
   @Test
   void roadOverChannelWithRoadToTheSouthBuildsAVerticalBridge() {
-    Micropolis city = TestTown.flatCity(7);
+    City city = TestTown.flatCity(7);
     city.getCityMap().setTile(X, Y + 1, VBRIDGE);
     city.getCityMap().setTile(X, Y, CHANNEL);
 
@@ -56,7 +56,7 @@ class RoadBridgeToolTest {
 
   @Test
   void roadOnWaterWithoutAnAdjacentRoadIsRejected() {
-    Micropolis city = TestTown.flatCity(8);
+    City city = TestTown.flatCity(8);
     city.getCityMap().setTile(X, Y, RIVER);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
@@ -66,7 +66,7 @@ class RoadBridgeToolTest {
 
   @Test
   void roadOnWaterWithoutAnAdjacentRoadLeavesTheWaterAlone() {
-    Micropolis city = TestTown.flatCity(9);
+    City city = TestTown.flatCity(9);
     city.getCityMap().setTile(X, Y, RIVER);
 
     MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();

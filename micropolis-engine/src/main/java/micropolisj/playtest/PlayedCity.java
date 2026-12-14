@@ -2,8 +2,7 @@ package micropolisj.playtest;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.playtest.answer.ActionOutcome;
 import micropolisj.playtest.answer.CityReport;
 import micropolisj.playtest.answer.DrainedEvents;
@@ -24,7 +23,7 @@ final class PlayedCity {
   @Getter(AccessLevel.PACKAGE)
   private final ShortStatus shortStatus = new ShortStatus();
 
-  private @Nullable Micropolis city;
+  private @Nullable City city;
   private @Nullable PlayedParts parts;
 
   @Getter(AccessLevel.PACKAGE)
@@ -41,8 +40,8 @@ final class PlayedCity {
     return parts;
   }
 
-  /** The played city as a whole, to save it and to take pictures of it. */
-  Micropolis wholeCity() throws CommandException {
+  /** The played city as a whole, to take pictures of it. */
+  City wholeCity() throws CommandException {
     if (city == null) {
       throw noCity();
     }
@@ -66,7 +65,7 @@ final class PlayedCity {
   }
 
   /** Makes the given city the one being played and returns its short status. */
-  ActionOutcome play(Micropolis next, long chosenSeed) {
+  ActionOutcome play(City next, long chosenSeed) {
     events.drain();
     events.forgetHistory();
     seed = chosenSeed;
@@ -90,7 +89,7 @@ final class PlayedCity {
     return parts == null ? null : CityReport.status(parts.reported());
   }
 
-  private static PlayedParts partsOf(Micropolis city) {
+  private static PlayedParts partsOf(City city) {
     return new PlayedParts(
         city.getCityMap(),
         city.getToolTarget(),
@@ -99,12 +98,13 @@ final class PlayedCity {
         city.getBudget(),
         city.getDisasters(),
         city.getSimulation(),
+        city.getStorage(),
         new ReportedCity(
             city.getSimulation()::time,
             city.getSettings()::getOptions,
             city.getBudget(),
-            city::generateBudget,
-            city::getCityPopulation,
+            city.getBudgetNumbers(),
+            city.getPopulation(),
             city.getDemand(),
             city.getEvaluation(),
             city.getCensus(),
@@ -112,9 +112,9 @@ final class PlayedCity {
         new InspectedCity(
             city.getSimulation()::time,
             city.getBudget(),
-            city::getCityPopulation,
+            city.getPopulation(),
             city.getCensus(),
             city.getCityMap(),
-            () -> CityStorage.toBytes(city)));
+            city.getStorage()::toBytes));
   }
 }

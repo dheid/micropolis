@@ -11,7 +11,6 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
 
 /**
  * Saves the city every few minutes while it changes. It has no timer of its own, so a paused or
@@ -24,7 +23,7 @@ public final class Autosave {
   private final Supplier<AutosaveFolder> folder;
   private final InstantSource clock;
   private final Executor writer;
-  private final Supplier<Micropolis> city;
+  private final Supplier<CityStorage> city;
   private final BooleanSupplier enabled;
   private Instant savedAt;
 
@@ -35,7 +34,7 @@ public final class Autosave {
       Supplier<AutosaveFolder> folder,
       InstantSource clock,
       Executor writer,
-      Supplier<Micropolis> city,
+      Supplier<CityStorage> city,
       BooleanSupplier enabled) {
     this.folder = folder;
     this.clock = clock;
@@ -52,7 +51,7 @@ public final class Autosave {
       return;
     }
     savedAt = now;
-    byte[] bytes = CityStorage.toBytes(city.get());
+    byte[] bytes = city.get().toBytes();
     AutosaveFolder target = folder.get();
     writer.execute(() -> write(target, bytes));
   }

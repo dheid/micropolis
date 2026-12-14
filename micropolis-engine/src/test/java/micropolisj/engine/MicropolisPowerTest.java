@@ -11,7 +11,7 @@ class MicropolisPowerTest {
 
   private final CityParts parts = new CityParts(new Random(1));
 
-  private final Micropolis micropolis = new Micropolis(parts);
+  private final City micropolis = new City(parts);
 
   /** A power plant with one wire next to it, after the power scan. */
   private void scanPlantWithWire() {

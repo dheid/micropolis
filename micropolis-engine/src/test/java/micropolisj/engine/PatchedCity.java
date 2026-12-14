@@ -14,18 +14,18 @@ final class PatchedCity {
 
   private PatchedCity() {}
 
-  static Micropolis withShort(Path dir, int offset, short value) throws IOException {
+  static City withShort(Path dir, int offset, short value) throws IOException {
     return with(dir, offset, ByteBuffer.allocate(2).putShort(value).array());
   }
 
-  static Micropolis with(Path dir, int offset, byte[] bytes) throws IOException {
+  static City with(Path dir, int offset, byte[] bytes) throws IOException {
     Path file = dir.resolve("patched.cty");
-    CityStorage.save(TestTown.town(1), file);
+    TestTown.town(1).getStorage().save(file);
     byte[] data = Files.readAllBytes(file);
     System.arraycopy(bytes, 0, data, offset, bytes.length);
     Files.write(file, data);
-    Micropolis loaded = new Micropolis(new Random(1));
-    CityStorage.open(file, loaded);
+    City loaded = new City(new Random(1));
+    loaded.getStorage().open(file);
     return loaded;
   }
 }

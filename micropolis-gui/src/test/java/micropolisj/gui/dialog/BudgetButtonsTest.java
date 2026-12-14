@@ -12,8 +12,8 @@ import javax.swing.AbstractButton;
 import javax.swing.JCheckBox;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
+import micropolisj.engine.City;
 import micropolisj.engine.CityOptions;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.text.GuiStrings;
@@ -37,8 +37,8 @@ class BudgetButtonsTest {
     return found;
   }
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(5));
+  private static City city() {
+    City city = new City(new Random(5));
     for (int i = 0; i < 600; i++) {
       city.getSimulation().step().animate();
     }
@@ -62,7 +62,7 @@ class BudgetButtonsTest {
 
   @Test
   void resetRestoresTheOriginalValues() {
-    Micropolis city = city();
+    City city = city();
     int originalTax = city.getBudget().getCityTax();
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JSpinner.class).get(0).setValue(originalTax + 3);
@@ -77,7 +77,7 @@ class BudgetButtonsTest {
 
   @Test
   void continueAppliesTheOptions() {
-    Micropolis city = city();
+    City city = city();
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     List<JCheckBox> boxes = find(panel, JCheckBox.class);
     boolean autoBudget = city.getSettings().getOptions().autoBudget();
@@ -103,7 +103,7 @@ class BudgetButtonsTest {
 
   @Test
   void continueResumesAPausedGameWhenUnchecked() {
-    Micropolis city = city();
+    City city = city();
     city.getSettings().setSpeed(Speed.PAUSED);
     BudgetPanel panel = CityPanels.budgetPanel(city, () -> {});
     find(panel, JCheckBox.class).get(1).setSelected(false);

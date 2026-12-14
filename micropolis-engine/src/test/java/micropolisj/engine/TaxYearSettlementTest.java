@@ -12,7 +12,7 @@ class TaxYearSettlementTest {
 
   @Test
   void spendingDuringTheYearDoesNotLeaveTheFundsNegativeAtItsSettlement() {
-    Micropolis city = TestTown.town(1);
+    City city = TestTown.town(1);
     // A long road network makes the yearly road costs larger than the money left after spending.
     for (int y = 30; y <= 40; y += 2) {
       for (int x = 20; x < 90; x++) {

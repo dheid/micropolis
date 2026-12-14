@@ -27,6 +27,7 @@ import java.util.function.IntPredicate;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.map.MapState;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.view.MapSource;
 
 /** Draws the tiles of the small map as the map state shows them. */
 @RequiredArgsConstructor

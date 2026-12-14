@@ -11,7 +11,7 @@ class RoamingDisasterTest {
 
   private static CityParts townWithMonster() {
     CityParts parts = TestTown.townParts(4);
-    new Micropolis(parts).getDisasters().monster();
+    new City(parts).getDisasters().monster();
     return parts;
   }
 
@@ -31,7 +31,7 @@ class RoamingDisasterTest {
     int x = monster.getX();
     int y = monster.getY();
 
-    TestTown.tick(new Micropolis(parts), 400);
+    TestTown.tick(new City(parts), 400);
 
     assertThat(
             !parts.getSprites().has(SpriteKind.GOD) || monster.getX() != x || monster.getY() != y)
@@ -42,14 +42,14 @@ class RoamingDisasterTest {
   void tornadoAppears() {
     CityParts parts = TestTown.townParts(6);
 
-    new Micropolis(parts).getDisasters().tornado();
+    new City(parts).getDisasters().tornado();
 
     assertThat(parts.getSprites().has(SpriteKind.TOR)).isTrue();
   }
 
   @Test
   void tornadoEventuallyLeavesWithoutCrashing() {
-    Micropolis city = TestTown.town(6);
+    City city = TestTown.town(6);
     city.getDisasters().tornado();
 
     assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));

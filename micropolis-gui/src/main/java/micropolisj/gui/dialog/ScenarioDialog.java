@@ -9,9 +9,8 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
-import micropolisj.gui.render.MapSource;
 import micropolisj.gui.scenario.ShippedScenario;
 import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
@@ -29,9 +28,9 @@ public final class ScenarioDialog extends JDialog {
     ScenarioPanel panel =
         new ScenarioPanel(
             scenario -> {
-              Micropolis city = new Micropolis(new Random(0));
-              ShippedScenario.startIn(city, scenario);
-              return MapSource.from(city);
+              City city = new City(new Random(0));
+              ShippedScenario.startIn(city.getStorage(), scenario);
+              return city.getMapSource();
             },
             scenario -> {
               chosen.set(scenario);

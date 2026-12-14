@@ -11,7 +11,7 @@ import javax.swing.AbstractButton;
 import javax.swing.JLabel;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.StatusPanel;
@@ -22,7 +22,7 @@ import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class MainWindowPartsTest {
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
 
   private static <T> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
@@ -55,7 +55,7 @@ class MainWindowPartsTest {
   @Test
   void theStatusShowsTheDate() {
     StatusPanel status = new StatusPanel();
-    status.showCensus(city.getSimulation().time(), city.getCityPopulation());
+    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
 
     assertThat(labels(status))
         .contains(GameFormats.date(city.getSimulation().time().getCityTime()));

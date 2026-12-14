@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JScrollPane;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.MessagesPane;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class CityViewsTest {
 
-  private static CityViews viewsOf(Micropolis city) {
+  private static CityViews viewsOf(City city) {
     MicropolisDrawingArea map = CityPanels.drawingArea(city);
     CityViews views =
         new CityViews(
@@ -36,19 +36,19 @@ class CityViewsTest {
   }
 
   private static ShownViews showFirstCity() {
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
     return new ShownViews(viewsOf(city), new ReleaseProbe(city));
   }
 
   private static ShownViews showFirstCityWithAMessage() {
-    Micropolis city = new Micropolis(new Random(1));
+    City city = new City(new Random(1));
     CityViews views = viewsOf(city);
     views.notification().showMessage(MicropolisMessage.MONSTER_REPORT, 10, 10);
     return new ShownViews(views, new ReleaseProbe(city));
   }
 
   private static void showAnotherCity(CityViews views) {
-    views.show(new Micropolis(new Random(2)));
+    views.show(new City(new Random(2)));
   }
 
   @Test
@@ -71,7 +71,7 @@ class CityViewsTest {
 
   @Test
   void clearsTheMessagesOfTheReplacedCity() {
-    CityViews views = viewsOf(new Micropolis(new Random(1)));
+    CityViews views = viewsOf(new City(new Random(1)));
     views.messages().appendCityMessage(MicropolisMessage.MONSTER_REPORT);
 
     showAnotherCity(views);
@@ -85,7 +85,7 @@ class CityViewsTest {
   }
 
   private static ReleaseProbe cityReplacedWhileTheSimulationRuns() {
-    AtomicReference<Micropolis> played = new AtomicReference<>(new Micropolis(new Random(1)));
+    AtomicReference<City> played = new AtomicReference<>(new City(new Random(1)));
     SimulationLoop simulation =
         new SimulationLoop(
             new FakeScheduler(),
@@ -94,7 +94,7 @@ class CityViewsTest {
             new GameFixture());
     ReleaseProbe first = new ReleaseProbe(played.get());
     simulation.start();
-    simulation.whilePaused(() -> played.set(new Micropolis(new Random(2))));
+    simulation.whilePaused(() -> played.set(new City(new Random(2))));
     return first;
   }
 }

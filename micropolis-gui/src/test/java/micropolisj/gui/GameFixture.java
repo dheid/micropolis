@@ -9,7 +9,7 @@ import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.AutosaveFolder;
@@ -27,7 +27,7 @@ import micropolisj.testing.CityPanels;
 @Getter
 public final class GameFixture implements CityHost, SimulationListener {
   @Getter(AccessLevel.NONE)
-  private Micropolis current = new Micropolis(new Random(1));
+  private City current = new City(new Random(1));
 
   private String shownCaption = "";
   private final List<MicropolisMessage> messages = new ArrayList<>();
@@ -49,7 +49,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           () -> new AutosaveFolder(autosaveDirectory),
           clock,
           autosaveWrites::add,
-          () -> current,
+          () -> city().getStorage(),
           () -> settings.getOptions().autosave());
   private final CityFiles files =
       new CityFiles(
@@ -59,14 +59,14 @@ public final class GameFixture implements CityHost, SimulationListener {
           changes,
           recent,
           autosave,
-          () -> new Micropolis(new Random(2)),
+          () -> new City(new Random(2)),
           // the scenario list is opened by its own tests, not through this fixture
           Optional::empty);
   private final AutosaveRestore restore =
       new AutosaveRestore(
           files,
           autosave,
-          new CityReader(() -> new Micropolis(new Random(3))),
+          new CityReader(() -> new City(new Random(3))),
           prompts,
           simulation,
           changes);
@@ -83,12 +83,12 @@ public final class GameFixture implements CityHost, SimulationListener {
       new SettingsActions(() -> city().getSettings(), settings, map, zoom, () -> {});
 
   @Override
-  public Micropolis city() {
+  public City city() {
     return current;
   }
 
   @Override
-  public void play(Micropolis newCity) {
+  public void play(City newCity) {
     current = newCity;
   }
 

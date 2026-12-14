@@ -8,8 +8,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.IntStream;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.persistence.MapSanitizer;
 import org.junit.jupiter.api.Test;
@@ -24,9 +23,9 @@ class SampleCityTest {
   private static final int WIDTH = 120;
   private static final int HEIGHT = 100;
 
-  private static Micropolis open(SampleCity sample) {
-    Micropolis city = new Micropolis(new Random(1));
-    sample.loadInto(city);
+  private static City open(SampleCity sample) {
+    City city = new City(new Random(1));
+    sample.loadInto(city.getStorage());
     return city;
   }
 
@@ -69,7 +68,7 @@ class SampleCityTest {
   @ParameterizedTest
   @EnumSource
   void opensWithTheTilesOfItsFile(SampleCity sample) throws IOException {
-    byte[] written = Arrays.copyOf(CityStorage.toBytes(open(sample)), 27_120);
+    byte[] written = Arrays.copyOf(open(sample).getStorage().toBytes(), 27_120);
 
     assertThat(tiles(written)).containsExactly(playable(tiles(shipped(sample))));
   }
@@ -77,20 +76,20 @@ class SampleCityTest {
   @ParameterizedTest
   @EnumSource
   void canBeSavedAndLoadedAgain(SampleCity sample, @TempDir Path dir) throws IOException {
-    Micropolis city = open(sample);
+    City city = open(sample);
     Path file = dir.resolve("mine.cty");
-    CityStorage.save(city, file);
-    Micropolis again = new Micropolis(new Random(2));
+    city.getStorage().save(file);
+    City again = new City(new Random(2));
 
-    CityStorage.open(file, again);
+    again.getStorage().open(file);
 
-    assertThat(CityStorage.toBytes(again)).isEqualTo(CityStorage.toBytes(city));
+    assertThat(again.getStorage().toBytes()).isEqualTo(city.getStorage().toBytes());
   }
 
   @ParameterizedTest
   @EnumSource
   void simulates(SampleCity sample) {
-    Micropolis city = open(sample);
+    City city = open(sample);
     int before = city.getSimulation().time().getCityTime();
 
     IntStream.range(0, 2_000).forEach(i -> city.getSimulation().step().animate());

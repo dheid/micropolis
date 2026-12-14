@@ -3,7 +3,7 @@ package micropolisj.engine.tool;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void dragMoreHorizontallyThanVerticallyConstrainsTheStrokeToARow() {
-    Micropolis city = TestTown.flatCity(13);
+    City city = TestTown.flatCity(13);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 10, Y + 3);
@@ -25,7 +25,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void dragMoreVerticallyThanHorizontallyConstrainsTheStrokeToAColumn() {
-    Micropolis city = TestTown.flatCity(14);
+    City city = TestTown.flatCity(14);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 3, Y + 10);
@@ -35,7 +35,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void draggingBackwardsCoversTheSameRowAsDraggingForwards() {
-    Micropolis city = TestTown.flatCity(15);
+    City city = TestTown.flatCity(15);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X - 10, Y);
@@ -45,7 +45,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void roadStrokeLeavesNoDirtOnTheDraggedTiles() {
-    Micropolis city = TestTown.flatCity(16);
+    City city = TestTown.flatCity(16);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
     stroke.dragTo(X + 4, Y);
 

@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.platform.FakeScheduler;
 import org.junit.jupiter.api.Test;
 
 class SimulationLoopTest {
-  private final Micropolis city = new Micropolis(new Random(1));
+  private final City city = new City(new Random(1));
   private final FakeScheduler scheduler = new FakeScheduler();
   private final RecordingSimulationListener listener = new RecordingSimulationListener();
   private final SimulationLoop loop =

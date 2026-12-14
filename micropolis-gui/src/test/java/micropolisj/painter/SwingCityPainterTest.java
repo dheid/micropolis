@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.plaf.metal.MetalLookAndFeel;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.map.MapState;
@@ -33,8 +33,8 @@ class SwingCityPainterTest {
 
   private final CityPainter painter = new SwingCityPainter();
 
-  private static Micropolis city() {
-    Micropolis city = new Micropolis(new Random(42));
+  private static City city() {
+    City city = new City(new Random(42));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(42);
     return city;
   }
@@ -50,7 +50,7 @@ class SwingCityPainterTest {
         Locale.US);
   }
 
-  private BufferedImage paint(Micropolis city, PictureRequest request) throws IOException {
+  private BufferedImage paint(City city, PictureRequest request) throws IOException {
     return ImageIO.read(new ByteArrayInputStream(painter.paint(city, request)));
   }
 
@@ -80,7 +80,7 @@ class SwingCityPainterTest {
   @ParameterizedTest
   @EnumSource(PictureView.class)
   void paintsTheSamePictureAgain(PictureView view) throws IOException {
-    Micropolis city = city();
+    City city = city();
     PictureRequest request = request(view, new Tile(12, 13));
 
     assertThat(painter.paint(city, request)).isEqualTo(painter.paint(city, request));

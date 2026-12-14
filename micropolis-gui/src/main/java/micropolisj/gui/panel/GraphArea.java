@@ -28,7 +28,7 @@ import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.statistics.History;
 import micropolisj.engine.statistics.HistoryView;
 import micropolisj.gui.platform.ThemeLineBorder;
 
@@ -105,7 +105,7 @@ final class GraphArea extends JComponent {
       int t = startTime + i * unitPeriod; // t might be negative
       if (t % hashPeriod == 0) {
         // year
-        int year = 1900 + t / (12 * Micropolis.CENSUSRATE);
+        int year = 1900 + t / (12 * History.WEEKS_PER_CENSUS);
         int numHashes = t / hashPeriod;
         int x = (int) Math.round(area.xOf(i));
         int y =
@@ -120,7 +120,7 @@ final class GraphArea extends JComponent {
   }
 
   private static int unitPeriod(boolean isOneTwenty) {
-    return isOneTwenty ? 12 * Micropolis.CENSUSRATE : Micropolis.CENSUSRATE;
+    return isOneTwenty ? 12 * History.WEEKS_PER_CENSUS : History.WEEKS_PER_CENSUS;
   }
 
   /** The curves of the chosen data, the one ending lowest first. */
