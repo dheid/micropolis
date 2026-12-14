@@ -200,6 +200,7 @@ public final class BudgetPanel extends JPanel {
     c2.weightx = 0.5;
     c2.anchor = GridBagConstraints.LINE_END;
     GridBagConstraints c3 = new GridBagConstraints();
+    c0.insets = c1.insets = c2.insets = c3.insets = Spacing.insets(1, 4, 1, 4);
     c3.gridx = 3;
     c3.weightx = 0.5;
     c3.anchor = GridBagConstraints.LINE_END;
@@ -236,6 +237,7 @@ public final class BudgetPanel extends JPanel {
 
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
+    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
 
     c0.gridx = 0;
     c1.gridx = 1;
@@ -258,6 +260,7 @@ public final class BudgetPanel extends JPanel {
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
     GridBagConstraints c2 = new GridBagConstraints();
+    c0.insets = c1.insets = c2.insets = Spacing.insets(1, 4, 1, 4);
 
     c0.gridx = 0;
     c0.anchor = GridBagConstraints.LINE_START;
@@ -308,6 +311,7 @@ public final class BudgetPanel extends JPanel {
 
     GridBagConstraints c0 = new GridBagConstraints();
     GridBagConstraints c1 = new GridBagConstraints();
+    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
 
     c0.anchor = GridBagConstraints.LINE_START;
     c0.weightx = 0.5;
