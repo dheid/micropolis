@@ -24,7 +24,8 @@ public record GameOptions(
     boolean autosave,
     boolean pauseInBackground,
     InterfaceTheme theme,
-    WheelMode wheel) {
+    WheelMode wheel,
+    @With boolean resumeLastCity) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -50,7 +51,8 @@ public record GameOptions(
         /* autosave= */ true,
         /* pauseInBackground= */ true,
         InterfaceTheme.LIGHT,
-        WheelMode.AUTOMATIC);
+        WheelMode.AUTOMATIC,
+        /* resumeLastCity= */ false);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -65,6 +67,7 @@ public record GameOptions(
         autosave,
         pauseInBackground,
         theme,
-        wheel);
+        wheel,
+        resumeLastCity);
   }
 }

@@ -62,6 +62,7 @@ import micropolisj.gui.panel.ToolPalette;
 import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.AutosaveFolder;
 import micropolisj.gui.persistence.CityReader;
+import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Spacing;
@@ -315,6 +316,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             }
           });
     }
+  }
+
+  /** Continues the last city, or asks the player what to play. */
+  public void start() {
+    new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */

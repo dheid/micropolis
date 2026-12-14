@@ -17,11 +17,15 @@ public final class CityFileNames {
     return file.getName().endsWith(SUFFIX) ? file : new File(file.getPath() + SUFFIX);
   }
 
+  /** The name of the city saved in {@code file}. */
+  public static String name(File file) {
+    String name = file.getName();
+    return name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name;
+  }
+
   /** The window title for the city saved in {@code file}, or for a new one. */
   public static String caption(Optional<File> file) {
-    return file.map(File::getName)
-        .map(name ->
-            name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name)
+    return file.map(CityFileNames::name)
         .map(name ->
             MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name))
         .orElseGet(() -> GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
