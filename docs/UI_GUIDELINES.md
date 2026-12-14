@@ -270,8 +270,7 @@ them.
 
 ### Keyboard shortcuts
 
-Never give one of these keys another meaning. Shortcuts are defined in the resource bundles (the additional zoom keys
-in `MainWindow` are still hard-coded).
+Never give one of these keys another meaning. Shortcuts are defined in the resource bundles.
 
 |     Command     |          Key           |
 |-----------------|------------------------|
@@ -280,6 +279,7 @@ in `MainWindow` are still hard-coded).
 | Undo, redo      | Ctrl+Z, Ctrl+Y         |
 | Settings        | Ctrl+,                 |
 | Help            | F1                     |
+| Pause, resume   | P                      |
 | Quit            | Ctrl+Q                 |
 | Cancel a dialog | Esc                    |
 | Close side pane | Esc                    |
