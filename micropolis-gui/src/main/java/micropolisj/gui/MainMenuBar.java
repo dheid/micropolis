@@ -109,6 +109,7 @@ final class MainMenuBar extends JMenuBar {
           }
         });
     items.add(menu, "menu.game.load", files::load);
+    items.add(menu, "menu.game.samples", () -> files.getSamples().load());
     items.add(menu, "menu.game.save", files::save);
     items.add(menu, "menu.game.save_as", files::saveAs);
     JMenuItem restore = items.add(menu, "menu.game.restore_autosave", autosaves::choose);

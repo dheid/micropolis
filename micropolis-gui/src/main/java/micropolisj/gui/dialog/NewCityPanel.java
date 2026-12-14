@@ -76,6 +76,7 @@ public final class NewCityPanel extends JPanel {
    * @param initialLevel the preselected difficulty
    * @param onPlay receives the chosen map, with game level and starting funds applied
    * @param onLoad called when the player wants to load a saved city instead
+   * @param onSamples called when the player wants to open a sample city instead
    * @param onLeave called by the cancel (or quit) button, and when the player dismisses the window
    *     that has a cancel option
    */
@@ -85,6 +86,7 @@ public final class NewCityPanel extends JPanel {
       Supplier<Micropolis> cities,
       Consumer<Micropolis> onPlay,
       Runnable onLoad,
+      Runnable onSamples,
       Runnable onLeave) {
     super(new BorderLayout());
 
@@ -145,12 +147,15 @@ public final class NewCityPanel extends JPanel {
     JButton loadBtn = new JButton(STRINGS.getString("welcome.load_city"));
     loadBtn.addActionListener(evt -> onLoad.run());
 
-    add(footer(loadBtn), BorderLayout.PAGE_END);
+    JButton samplesBtn = new JButton(STRINGS.getString("welcome.samples"));
+    samplesBtn.addActionListener(evt -> onSamples.run());
+
+    add(footer(loadBtn, samplesBtn), BorderLayout.PAGE_END);
     bindEscape();
   }
 
   /** Quit stays on the far side of the footer, cancel is the last button. */
-  private Box footer(JButton loadBtn) {
+  private Box footer(JButton loadBtn, JButton samplesBtn) {
     JButton leaveBtn =
         new JButton(STRINGS.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
     leaveBtn.addActionListener(evt -> onLeave.run());
@@ -166,6 +171,8 @@ public final class NewCityPanel extends JPanel {
     footer.add(playButton);
     footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
     footer.add(loadBtn);
+    footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
+    footer.add(samplesBtn);
     if (showCancelOption) {
       footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
       footer.add(leaveBtn);

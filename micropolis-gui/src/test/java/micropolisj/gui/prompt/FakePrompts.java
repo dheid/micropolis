@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.gui.sample.SampleCity;
 
 /** Answers the questions of the game the way a test tells it to. */
 @Getter
@@ -15,6 +16,7 @@ public class FakePrompts implements UserPrompts {
   @Setter private ErrorChoice errorChoice = ErrorChoice.CLOSE;
   @Setter private Optional<File> fileToSave = Optional.empty();
   @Setter private Optional<File> fileToOpen = Optional.empty();
+  @Setter private Optional<SampleCity> sampleToOpen = Optional.empty();
   @Setter private Optional<File> autosaveToOpen = Optional.empty();
   @Setter private boolean shutdownConfirmed;
   @Setter private boolean replaceConfirmed;
@@ -40,6 +42,11 @@ public class FakePrompts implements UserPrompts {
   @Override
   public Optional<File> chooseCityToOpen() {
     return fileToOpen;
+  }
+
+  @Override
+  public Optional<SampleCity> chooseSampleCity() {
+    return sampleToOpen;
   }
 
   @Override

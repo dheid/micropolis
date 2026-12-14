@@ -22,9 +22,13 @@ public final class CityFileNames {
     return file.map(File::getName)
         .map(name ->
             name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name)
-        .map(name ->
-            MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name))
+        .map(CityFileNames::namedCaption)
         .orElseGet(() -> GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
+  }
+
+  /** The window title for a city of this name. */
+  public static String namedCaption(String name) {
+    return MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name);
   }
 
   /** A message of the bundles about a file, which is named without its folder. */

@@ -21,6 +21,12 @@ final class NewCityChoice {
     close.run();
   }
 
+  void loadSample() {
+    if (files.getSamples().open(prompts)) {
+      close.run();
+    }
+  }
+
   void load() {
     if (files.openChosen(prompts)) {
       close.run();
