@@ -50,6 +50,7 @@ import micropolisj.engine.EarthquakeListener;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.setting.Speed;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.audio.CitySounds;
 import micropolisj.gui.audio.ClipSoundOutput;
@@ -409,7 +410,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
               sidePanes.closeOne();
             }
           },
-          actions::togglePause);
+          () -> actions.chooseSpeed(Speed.PAUSED));
+      ContentShortcuts.bindSpeeds(content, speed -> errors.guard(() -> actions.chooseSpeed(speed)));
     }
     ContentShortcuts.bindMap(drawingArea, cursor::apply);
     ContentShortcuts.bindCursor(drawingArea, cursor);

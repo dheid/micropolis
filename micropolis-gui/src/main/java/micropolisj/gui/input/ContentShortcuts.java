@@ -8,12 +8,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
+import micropolisj.engine.setting.Speed;
 
 /** The keys of the main window that have no menu item of their own. */
 public final class ContentShortcuts {
@@ -29,6 +31,13 @@ public final class ContentShortcuts {
 
   private static void bind(JComponent content, String name, Runnable body) {
     bindWhen(content, JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, name, body);
+  }
+
+  /** Binds the keys of the number pad that choose a speed, like the digits in the menu. */
+  public static void bindSpeeds(JComponent content, Consumer<Speed> choose) {
+    for (Speed speed : Speed.values()) {
+      bind(content, "main.speed." + speed.name(), () -> choose.accept(speed));
+    }
   }
 
   /**

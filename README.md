@@ -73,7 +73,8 @@ continued like any other city.
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings and Ctrl+Q to quit. 0 or the Pause key pauses and resumes the game. While its window
+another name, Ctrl+, for the settings and Ctrl+Q to quit. The digits choose the speed, on the number pad too: 1 Super Slow, 2 Slow, 3 Normal,
+4 Fast and 5 Super Fast; 0 or the Pause key pauses and resumes the game. While its window
 is minimized or another application is in front, the game waits; this can be switched off in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and

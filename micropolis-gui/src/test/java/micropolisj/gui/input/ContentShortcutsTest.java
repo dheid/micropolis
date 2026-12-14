@@ -10,6 +10,7 @@ import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import micropolisj.engine.setting.Speed;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -60,6 +61,26 @@ class ContentShortcutsTest {
 
     assertThat(content.getFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS))
         .containsExactly(KeyStroke.getKeyStroke("ctrl pressed TAB"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "NUMPAD0, PAUSED",
+    "NUMPAD1, SUPER_SLOW",
+    "NUMPAD2, SLOW",
+    "NUMPAD3, NORMAL",
+    "NUMPAD4, FAST",
+    "NUMPAD5, SUPER_FAST"
+  })
+  void choosesTheSpeedWithTheNumberPad(String keys, Speed speed) {
+    ContentShortcuts.bindSpeeds(content, chosen -> calls.add(chosen.name()));
+    Object name =
+        content
+            .getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+            .get(KeyStroke.getKeyStroke(keys));
+    content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, keys));
+
+    assertThat(calls).containsExactly(speed.name());
   }
 
   @Test
