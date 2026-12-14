@@ -34,6 +34,10 @@ class TextStyleTest {
   private static final Set<String> OWN_WRITING =
       Set.of("about.license_notice", "about.trademark", "zone.24");
 
+  /** Menu items whose dialog waits for input before anything happens. */
+  private static final Set<String> OPEN_A_DIALOG =
+      Set.of("menu.options.settings", "menu.windows.budget");
+
   private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY");
 
   private static final Set<String> MINOR_WORDS =
@@ -49,6 +53,13 @@ class TextStyleTest {
   @Test
   void usesTheEllipsisCharacter() {
     assertThat(texts(LANGUAGES)).filteredOn(text -> text.value().contains("...")).isEmpty();
+  }
+
+  @Test
+  void endsMenuItemsThatOpenDialogsWithAnEllipsis() {
+    assertThat(texts(LANGUAGES))
+        .filteredOn(text -> OPEN_A_DIALOG.contains(text.key()))
+        .allMatch(text -> text.value().endsWith("…"));
   }
 
   @Test

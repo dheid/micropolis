@@ -284,8 +284,8 @@ in `MainWindow` are still hard-coded).
 ### Menus
 
 - Keep menu items visible and disable those that do not apply; do not hide them (HIG).
-- A label ends in an ellipsis (…) only if the command needs more input before it acts: *Save City As…*, but not
-  *About* or *Settings* (GNOME).
+- A label ends in an ellipsis (…) only if the command needs more input before it acts: *Save City As…*, *Settings…*
+  and *Budget…* (their dialogs wait for a decision), but not *About* or *Graph* (GNOME).
 - A toggle shows its state with a check mark or changes its label.
 
 ### Dialogs
@@ -374,7 +374,7 @@ ones.
 - Headings, labels and single sentences take no final period. Write "for example", not "e.g.", and avoid other Latin
   abbreviations.
 - The ellipsis is one character (…), used only if a dialog, choice or further input is needed before the action
-  completes (*Save City As…*), not for windows such as *Settings*.
+  completes (*Save City As…*, *Settings…*), not for windows that only show something, such as *About*.
 - Never build a sentence out of two controls or concatenated strings; translations need the whole sentence.
 - Labels are usually a verb and at most one more word: *Play* instead of *Play This
   Map*, *Previous* and *Next* instead of *Previous Map* and *Next Map* when the context (a map preview) already says
