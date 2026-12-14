@@ -18,7 +18,10 @@ class IdlePauseTest {
   private final AtomicBoolean blinking = new AtomicBoolean();
   private final IdlePause idle =
       new IdlePause(
-          simulation, blinking::set, () -> pauseInBackground, () -> city.getOptions().simSpeed());
+          simulation,
+          blinking::set,
+          () -> pauseInBackground,
+          () -> city.getSettings().getOptions().simSpeed());
 
   private void startSimulation() {
     simulation.repeat(1, () -> {});

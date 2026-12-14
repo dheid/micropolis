@@ -79,13 +79,13 @@ class BudgetButtonsTest {
     Micropolis city = city();
     BudgetPanel panel = new BudgetPanel(city, () -> {});
     List<JCheckBox> boxes = find(panel, JCheckBox.class);
-    boolean autoBudget = city.getOptions().autoBudget();
+    boolean autoBudget = city.getSettings().getOptions().autoBudget();
     boxes.get(0).setSelected(!autoBudget);
     boxes.get(1).setSelected(true);
 
     button(panel, CONTINUE).doClick();
 
-    assertThat(city.getOptions())
+    assertThat(city.getSettings().getOptions())
         .extracting(CityOptions::autoBudget, CityOptions::simSpeed)
         .containsExactly(!autoBudget, Speed.PAUSED);
   }
@@ -109,6 +109,6 @@ class BudgetButtonsTest {
 
     button(panel, CONTINUE).doClick();
 
-    assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
+    assertThat(city.getSettings().getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
   }
 }

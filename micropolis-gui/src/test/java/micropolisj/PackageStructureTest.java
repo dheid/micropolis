@@ -19,6 +19,7 @@ import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import micropolisj.engine.CityParts;
+import micropolisj.engine.Micropolis;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -99,6 +100,23 @@ class PackageStructureTest {
           .dependOnClassesThat()
           .resideInAnyPackage(GAMEPLAY.toArray(String[]::new))
           .because("the state of a city must not depend on the rules that change it");
+
+  /** The map generator works on the map, so that it cannot run the simulation. */
+  private static final ArchRule GENERATION_WORKS_ON_THE_MAP =
+      noClasses()
+          .that()
+          .resideInAPackage("micropolisj.engine.generation..")
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(Micropolis.class)
+          .because("generating terrain must not advance the city, spend money or start disasters");
+
+  @Test
+  void generationWorksOnTheMap() {
+    assertThat(violationsOf(GENERATION_WORKS_ON_THE_MAP))
+        .as(GENERATION_WORKS_ON_THE_MAP.getDescription())
+        .isEmpty();
+  }
 
   @Test
   void simulationSubpackagesAreFreeOfCycles() {

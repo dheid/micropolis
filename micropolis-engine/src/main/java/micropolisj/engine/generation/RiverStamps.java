@@ -13,7 +13,7 @@ import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.RIVER;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 
 /** Puts round pieces of river onto the map. */
 final class RiverStamps {
@@ -37,12 +37,12 @@ final class RiverStamps {
     {0, 0, 3, 3, 0, 0}
   };
 
-  private final Micropolis engine;
+  private final CityMap cityMap;
   private final char[][] map;
 
-  RiverStamps(Micropolis engine) {
-    this.engine = engine;
-    map = engine.getMap();
+  RiverStamps(CityMap cityMap) {
+    this.cityMap = cityMap;
+    map = cityMap.getTiles();
   }
 
   void big(int left, int top) {
@@ -62,7 +62,7 @@ final class RiverStamps {
   }
 
   private void putOnMap(char mapChar, int x, int y) {
-    if (mapChar == 0 || !engine.testBounds(x, y)) {
+    if (mapChar == 0 || !cityMap.testBounds(x, y)) {
       return;
     }
 

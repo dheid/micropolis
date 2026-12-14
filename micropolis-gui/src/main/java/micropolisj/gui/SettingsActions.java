@@ -38,7 +38,8 @@ final class SettingsActions {
   GameOptions currentOptions() {
     return settings
         .getOptions()
-        .withDifficultyAndZoom(city.get().getOptions().gameLevel(), map.getTileWidth());
+        .withDifficultyAndZoom(
+            city.get().getSettings().getOptions().gameLevel(), map.getTileWidth());
   }
 
   void apply(GameOptions options) {

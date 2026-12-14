@@ -14,7 +14,7 @@ import static micropolisj.engine.map.TileConstants.WOODS;
 import static micropolisj.engine.map.TileConstants.isTree;
 
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 
 /** Scatters woods over the land. */
 final class Woods {
@@ -25,13 +25,13 @@ final class Woods {
     30, 31, 29, 37
   };
 
-  private final Micropolis engine;
+  private final CityMap cityMap;
   private final char[][] map;
   private final Random random;
 
-  Woods(Micropolis engine, Random random) {
-    this.engine = engine;
-    map = engine.getMap();
+  Woods(CityMap cityMap, Random random) {
+    this.cityMap = cityMap;
+    map = cityMap.getTiles();
     this.random = random;
   }
 
@@ -58,7 +58,7 @@ final class Woods {
       x += Compass.stepX(direction);
       y += Compass.stepY(direction);
 
-      if (!engine.testBounds(x, y)) {
+      if (!cityMap.testBounds(x, y)) {
         return;
       }
 
@@ -72,7 +72,7 @@ final class Woods {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         if (isTree(map[y][x])) {
-          char temp = TREE_EDGE_TABLE[Neighborhood.mask(engine, x, y, this::isWooded)];
+          char temp = TREE_EDGE_TABLE[Neighborhood.mask(cityMap, x, y, this::isWooded)];
           if (temp != 0 && temp != WOODS && (x + y & 1) != 0) {
             temp = (char) (temp - 8);
           }

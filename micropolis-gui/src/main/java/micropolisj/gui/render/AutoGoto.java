@@ -22,7 +22,9 @@ public final class AutoGoto {
    * the view, because scrolling would stretch it to wherever the pointer then is.
    */
   public void follow(@Nullable CityLocation location) {
-    if (location == null || !city.get().getOptions().autoGo() || drawing.getAsBoolean()) {
+    if (location == null
+        || !city.get().getSettings().getOptions().autoGo()
+        || drawing.getAsBoolean()) {
       return;
     }
     Rectangle tile = map.getTileBounds(location.getX(), location.getY());

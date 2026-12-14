@@ -171,7 +171,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             timers,
             drawingArea::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
-            () -> engine.getOptions().simSpeed());
+            () -> engine.getSettings().getOptions().simSpeed());
     secrets = new Secrets(settings, this::announceSecret);
     sounds =
         new CitySounds(

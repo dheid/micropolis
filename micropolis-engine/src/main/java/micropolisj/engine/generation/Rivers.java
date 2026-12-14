@@ -17,7 +17,7 @@ import static micropolisj.engine.map.TileConstants.WOODS_HIGH;
 import static micropolisj.engine.map.TileConstants.WOODS_LOW;
 
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 
 /** Lets rivers meander over the map and adds lakes. */
 final class Rivers {
@@ -47,7 +47,7 @@ final class Rivers {
   private static final int TURN_THRESHOLD = 90;
   private static final int TURN_RANGE = 201;
 
-  private final Micropolis engine;
+  private final CityMap cityMap;
   private final char[][] map;
   private final Random random;
   private final RiverStamps stamps;
@@ -56,9 +56,9 @@ final class Rivers {
   private int dir;
   private int lastDir;
 
-  Rivers(Micropolis engine, Random random, RiverStamps stamps) {
-    this.engine = engine;
-    map = engine.getMap();
+  Rivers(CityMap cityMap, Random random, RiverStamps stamps) {
+    this.cityMap = cityMap;
+    map = cityMap.getTiles();
     this.random = random;
     this.stamps = stamps;
   }
@@ -84,14 +84,14 @@ final class Rivers {
   }
 
   private void followBig() {
-    while (engine.testBounds(mapX + 4, mapY + 4)) {
+    while (cityMap.testBounds(mapX + 4, mapY + 4)) {
       stamps.big(mapX, mapY);
       meander();
     }
   }
 
   private void followSmall() {
-    while (engine.testBounds(mapX + 3, mapY + 3)) {
+    while (cityMap.testBounds(mapX + 3, mapY + 3)) {
       stamps.small(mapX, mapY);
       meander();
     }
@@ -138,7 +138,7 @@ final class Rivers {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         if (map[y][x] == REDGE) {
-          char temp = RIVER_EDGE_TABLE[Neighborhood.mask(engine, x, y, this::isWater)];
+          char temp = RIVER_EDGE_TABLE[Neighborhood.mask(cityMap, x, y, this::isWater)];
           if (temp != RIVER && random.nextInt(2) != 0) {
             temp++;
           }

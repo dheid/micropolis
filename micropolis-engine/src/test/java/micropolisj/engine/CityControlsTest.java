@@ -20,7 +20,7 @@ class CityControlsTest {
 
     TestTown.tick(city, 2000);
 
-    assertThat(city.getOptions())
+    assertThat(city.getSettings().getOptions())
         .extracting(CityOptions::gameLevel, CityOptions::simSpeed)
         .containsExactly(level, Speed.FAST);
   }
@@ -28,21 +28,21 @@ class CityControlsTest {
   @Test
   void autoBulldozeToggles() {
     Micropolis city = TestTown.town(8);
-    boolean before = city.getOptions().autoBulldoze();
+    boolean before = city.getSettings().getOptions().autoBulldoze();
 
     city.getSettings().toggleAutoBulldoze();
 
-    assertThat(city.getOptions().autoBulldoze()).isNotEqualTo(before);
+    assertThat(city.getSettings().getOptions().autoBulldoze()).isNotEqualTo(before);
   }
 
   @Test
   void autoBudgetToggles() {
     Micropolis city = TestTown.town(8);
-    boolean before = city.getOptions().autoBudget();
+    boolean before = city.getSettings().getOptions().autoBudget();
 
     city.getSettings().toggleAutoBudget();
 
-    assertThat(city.getOptions().autoBudget()).isNotEqualTo(before);
+    assertThat(city.getSettings().getOptions().autoBudget()).isNotEqualTo(before);
   }
 
   @Test
@@ -51,7 +51,7 @@ class CityControlsTest {
 
     city.getSettings().toggleAutoGo();
 
-    assertThat(city.getOptions().autoGo()).isTrue();
+    assertThat(city.getSettings().getOptions().autoGo()).isTrue();
   }
 
   @ParameterizedTest
