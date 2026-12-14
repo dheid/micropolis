@@ -26,6 +26,11 @@
         },
         {
           "type": "xml",
+          "path": "micropolis-playtest/pom.xml",
+          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
+        },
+        {
+          "type": "xml",
           "path": "micropolis-gui/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         }

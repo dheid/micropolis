@@ -6,21 +6,32 @@ rule, or when unsure where a class belongs.
 
 ## Modules
 
-`micropolis-testing` holds the test tools both modules use (`micropolisj.testing`: `ProductionClasses`, `GamePackages`,
-`ReleaseProbe`). It is a test-scoped dependency and depends on neither module, because that would be a Maven cycle;
-fixtures that need the city stay in the test sources of the module that uses them.
+The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. The module
+boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-Both `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
+|        Module         |                                Holds                                |    Depends on    |         Libraries at runtime          |
+|-----------------------|---------------------------------------------------------------------|------------------|---------------------------------------|
+| `micropolis-engine`   | core: city model, simulation, ports                                 | –                | Guava                                 |
+| `micropolis-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port | engine           | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-gui`      | adapter: Swing front end, painter, launcher; builds the player JAR  | engine, playtest | Guava, FlatLaf                        |
+| `micropolis-testing`  | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`     | –                | ArchUnit (a test dependency)          |
+
+gui depends on playtest only through `micropolisj.painter`, which implements the `CityPainter` service;
+[#534](https://github.com/dheid/micropolis/issues/534) moves it into a module of its own, so that gui and playtest
+build in parallel. `micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that
+need the city stay in the test sources of the module that uses them.
+
+The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
-packages with the code under test. Players get one JAR with both modules (`maven-shade-plugin`), written to `target/`
-in the repository root.
+packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in gui), written to
+`target/` in the repository root.
 
 ## Packages
 
 ```
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-gui)
-├── playtest              micropolis-engine: headless session driven by JSON commands, with checks that report
+├── playtest              micropolis-playtest: headless session driven by JSON commands, with checks that report
 │   │                     findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
 │   │                     session, its city and the classes that carry out the commands
 │   ├── command           the commands, how they are read, and the small interfaces (`Playing`) they act through
@@ -72,6 +83,8 @@ micropolisj
     └── text              GuiStrings, GameFormats
 micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+micropolis-playtest/src/main/resources
+└── micropolisj/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-gui/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
@@ -97,12 +110,13 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites,
   disasters and the evaluation never depend on `City`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
-- `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
+- `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
+- `ArchitectureTest` (gui, the only module that sees all others): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (gui): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
+- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)

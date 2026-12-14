@@ -21,6 +21,11 @@ class BuildInfoTest {
     assertThat(BuildInfo.from("2.2.0", build).build()).isEqualTo(BuildInfo.UNKNOWN);
   }
 
+  @Test
+  void readsTheVersionTheBuildWroteIntoTheGame() {
+    assertThat(BuildInfo.current().version()).isNotEqualTo(BuildInfo.UNKNOWN);
+  }
+
   @ParameterizedTest
   @NullAndEmptySource
   void replacesAMissingVersion(String version) {

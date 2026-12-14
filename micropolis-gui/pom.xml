@@ -32,6 +32,12 @@
       <artifactId>micropolis-engine</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- the painter draws the pictures of the playtest, and the player JAR runs the playtest too -->
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-playtest</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-testing</artifactId>
@@ -54,7 +60,7 @@
       </resource>
     </resources>
     <plugins>
-      <!-- coverage of both modules together: the tests of the front end run the engine too -->
+      <!-- coverage of all modules together: the tests of the front end run the engine and the playtest too -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>

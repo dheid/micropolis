@@ -100,8 +100,9 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 - Coverage report after `verify`: `micropolis-gui/target/site/jacoco-aggregate/index.html`; each module has its own
   gate and report in `<module>/target/site/jacoco/`.
-- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-gui` (the Swing front end) and
-  `micropolis-testing` (test tools of both). The runnable JAR with both is written to `target/` in the repository root.
+- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-playtest` (the headless playtest session),
+  `micropolis-gui` (the Swing front end) and `micropolis-testing` (shared test tools); see
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.
 
 ## 3. Work on it
 
@@ -175,7 +176,7 @@ in the package of the class under test. Practical help:
   with a small heap: `mvnd test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
 - The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (set in
-  `micropolis-engine/pom.xml` and `micropolis-gui/pom.xml`). Added lots of tests? Raise the numbers.
+  `micropolis-engine/pom.xml`, `micropolis-playtest/pom.xml` and `micropolis-gui/pom.xml`). Added lots of tests? Raise the numbers.
 
 ## 4. Open a pull request
 
