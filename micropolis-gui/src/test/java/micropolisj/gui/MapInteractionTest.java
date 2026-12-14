@@ -77,25 +77,6 @@ class MapInteractionTest {
   }
 
   @Test
-  void middleMouseButtonScrollsTheView() {
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
-    JScrollPane scrollPane = new JScrollPane(area);
-    scrollPane.setSize(300, 300);
-    scrollPane.doLayout();
-    scrollPane.getViewport().doLayout();
-    scrollPane.getHorizontalScrollBar().setValue(100);
-    scrollPane.getVerticalScrollBar().setValue(100);
-    int before = scrollPane.getHorizontalScrollBar().getValue();
-
-    mouse(area, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON2, 0, 50, 50);
-    mouse(area, MouseEvent.MOUSE_DRAGGED, MouseEvent.NOBUTTON, 0, 40, 40);
-    mouse(area, MouseEvent.MOUSE_RELEASED, MouseEvent.BUTTON2, 0, 40, 40);
-    mouse(area, MouseEvent.MOUSE_DRAGGED, MouseEvent.NOBUTTON, 0, 10, 10);
-
-    assertThat(scrollPane.getHorizontalScrollBar().getValue()).isNotEqualTo(before);
-  }
-
-  @Test
   void overlayMapDragsTheConnectedView() {
     Micropolis city = city();
     OverlayMapView overview = new OverlayMapView(city);

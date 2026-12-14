@@ -50,6 +50,9 @@ damages the previous file, even if it fails half way. Autosave can be switched o
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
 another name, Ctrl+, for the settings and Ctrl+Q to quit. P pauses and resumes the game.
 
+Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
+the left one.
+
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),

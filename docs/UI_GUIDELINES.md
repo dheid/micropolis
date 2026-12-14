@@ -164,7 +164,9 @@ buttons that are only an icon keep the focus ring (`FocusRing`). "Turn Off Shaki
 animations (`InterfaceLook.reduceMotion`). FlatLaf's smooth scrolling stays on, the map included, because it does not
 animate anything: it only follows precise wheels and touchpads. On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
-except where the system reports them as the wheel with Control.
+except where the system reports them as the wheel with Control. `DragPanner` drags the map with the middle button, or
+with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
+map, so that it still presses buttons elsewhere.
 
 - Text contrast at least 4.5:1; large text (36 px and up at 1080p) and inactive elements 3:1; a high-contrast
   mode 7:1 (XAG 102). Over the map, measure against the least contrasting area.

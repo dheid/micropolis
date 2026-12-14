@@ -16,6 +16,7 @@ import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
@@ -171,7 +172,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     restoreWindowBounds();
     bindKeys();
 
-    MouseAdapter mouse = new MapMouseListener(tools, drawingArea, wheel()::turn, errors);
+    MouseAdapter mouse = new MapMouseListener(tools, panner(), drawingArea, wheel()::turn, errors);
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
@@ -186,6 +187,25 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     reloadOptions();
     simulation.start();
     files.markSaved();
+  }
+
+  private DragPanner panner() {
+    SpaceKey space = new SpaceKey(() -> drawingArea.getMousePosition() != null);
+    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+    keyboard.addKeyEventDispatcher(space);
+    addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowDeactivated(WindowEvent e) {
+            space.reset();
+          }
+
+          @Override
+          public void windowClosed(WindowEvent e) {
+            keyboard.removeKeyEventDispatcher(space);
+          }
+        });
+    return new DragPanner(drawingAreaScroll, space::isHeld);
   }
 
   private MapWheel wheel() {
