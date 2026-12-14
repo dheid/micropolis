@@ -86,8 +86,7 @@ final class SettingsPanel extends JPanel {
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
-      JRadioButton radio = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
-      radio.setMnemonic(mnemonic("menu.difficulty." + level));
+      JRadioButton radio = difficultyButton(level);
       group.add(radio);
       levelBox.add(radio);
       levels.add(radio);
@@ -116,8 +115,15 @@ final class SettingsPanel extends JPanel {
     addRow("settings.ui_scale", uiScale, uiScale);
   }
 
-  private void addRow(Component field) {
-    form.add(field, constraints(1, rows++));
+  private static JRadioButton difficultyButton(int level) {
+    JRadioButton radio = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
+    radio.setMnemonic(mnemonic("menu.difficulty." + level));
+    return radio;
+  }
+
+  private void addField(Component field) {
+    form.add(field, constraints(1, rows));
+    rows++;
   }
 
   /** Check boxes name themselves, so they may use the column of the labels too. */
@@ -127,7 +133,8 @@ final class SettingsPanel extends JPanel {
       box.setBorder(Spacing.border(2, 0, 2, 16));
       line.add(box);
     }
-    GridBagConstraints c = constraints(0, rows++);
+    GridBagConstraints c = constraints(0, rows);
+    rows++;
     c.gridwidth = 2;
     form.add(line, c);
   }
@@ -137,7 +144,7 @@ final class SettingsPanel extends JPanel {
     label.setDisplayedMnemonic(mnemonic(key));
     label.setLabelFor(focusTarget);
     form.add(label, constraints(0, rows));
-    addRow(field);
+    addField(field);
   }
 
   private static GridBagConstraints constraints(int column, int row) {

@@ -8,25 +8,6 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.connectedRail;
-import static micropolisj.engine.map.TileConstants.connectedRoad;
-import static micropolisj.engine.map.TileConstants.connectedWire;
-import static micropolisj.engine.map.TileConstants.isRailDynamic;
-import static micropolisj.engine.map.TileConstants.isRoadDynamic;
-import static micropolisj.engine.map.TileConstants.isWireDynamic;
-import static micropolisj.engine.map.TileConstants.railConnectsEast;
-import static micropolisj.engine.map.TileConstants.railConnectsNorth;
-import static micropolisj.engine.map.TileConstants.railConnectsSouth;
-import static micropolisj.engine.map.TileConstants.railConnectsWest;
-import static micropolisj.engine.map.TileConstants.roadConnectsEast;
-import static micropolisj.engine.map.TileConstants.roadConnectsNorth;
-import static micropolisj.engine.map.TileConstants.roadConnectsSouth;
-import static micropolisj.engine.map.TileConstants.roadConnectsWest;
-import static micropolisj.engine.map.TileConstants.wireConnectsEast;
-import static micropolisj.engine.map.TileConstants.wireConnectsNorth;
-import static micropolisj.engine.map.TileConstants.wireConnectsSouth;
-import static micropolisj.engine.map.TileConstants.wireConnectsWest;
-
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.Micropolis;
@@ -35,6 +16,9 @@ import micropolisj.engine.map.CityRect;
 
 /** One use of a tool, from pressing the mouse button to releasing it. */
 public class ToolStroke {
+  /** Tools at least this wide build around the pointed tile instead of starting at it. */
+  private static final int CENTERED_TOOL_SIZE = 3;
+
   @Getter private final Micropolis city;
   @Getter private final MicropolisTool tool;
   @Getter @Setter private int xpos;
@@ -50,99 +34,6 @@ public class ToolStroke {
     this.ypos = ypos;
     xdest = xpos;
     ydest = ypos;
-  }
-
-  static void fixZone(ToolContext eff) {
-    fixSingle(eff);
-
-    // "fix" the cells to the north, west, east, and south
-    fixSingle(new TranslatedToolEffect(eff, 0, -1));
-    fixSingle(new TranslatedToolEffect(eff, -1, 0));
-    fixSingle(new TranslatedToolEffect(eff, 1, 0));
-    fixSingle(new TranslatedToolEffect(eff, 0, 1));
-  }
-
-  private static void fixSingle(ToolContext eff) {
-    int tile = eff.getTile(0, 0);
-
-    if (isRoadDynamic(tile)) {
-      // cleanup road
-      int adjTile = 0;
-
-      // check road to north
-      if (roadConnectsSouth(eff.getTile(0, -1))) {
-        adjTile |= 1;
-      }
-
-      // check road to east
-      if (roadConnectsWest(eff.getTile(1, 0))) {
-        adjTile |= 2;
-      }
-
-      // check road to south
-      if (roadConnectsNorth(eff.getTile(0, 1))) {
-        adjTile |= 4;
-      }
-
-      // check road to west
-      if (roadConnectsEast(eff.getTile(-1, 0))) {
-        adjTile |= 8;
-      }
-
-      eff.setTile(0, 0, connectedRoad(adjTile));
-    } // endif on a road tile
-    else if (isRailDynamic(tile)) {
-      // cleanup Rail
-      int adjTile = 0;
-
-      // check rail to north
-      if (railConnectsSouth(eff.getTile(0, -1))) {
-        adjTile |= 1;
-      }
-
-      // check rail to east
-      if (railConnectsWest(eff.getTile(1, 0))) {
-        adjTile |= 2;
-      }
-
-      // check rail to south
-      if (railConnectsNorth(eff.getTile(0, 1))) {
-        adjTile |= 4;
-      }
-
-      // check rail to west
-      if (railConnectsEast(eff.getTile(-1, 0))) {
-        adjTile |= 8;
-      }
-
-      eff.setTile(0, 0, connectedRail(adjTile));
-    } // end if on a rail tile
-    else if (isWireDynamic(tile)) {
-      // Cleanup Wire
-      int adjTile = 0;
-
-      // check wire to north
-      if (wireConnectsSouth(eff.getTile(0, -1))) {
-        adjTile |= 1;
-      }
-
-      // check wire to east
-      if (wireConnectsWest(eff.getTile(1, 0))) {
-        adjTile |= 2;
-      }
-
-      // check wire to south
-      if (wireConnectsNorth(eff.getTile(0, 1))) {
-        adjTile |= 4;
-      }
-
-      // check wire to west
-      if (wireConnectsEast(eff.getTile(-1, 0))) {
-        adjTile |= 8;
-      }
-
-      eff.setTile(0, 0, connectedWire(adjTile));
-    } // end if on a rail tile
   }
 
   public ToolPreview getPreview() {
@@ -173,9 +64,13 @@ public class ToolStroke {
 
     for (int i = 0; i < r.getHeight(); i += tool.getSize()) {
       for (int j = 0; j < r.getWidth(); j += tool.getSize()) {
-        apply1(new TranslatedToolEffect(eff, r.getX() + j, r.getY() + i));
+        applyAt(eff, r.getX() + j, r.getY() + i);
       }
     }
+  }
+
+  private void applyAt(ToolContext eff, int x, int y) {
+    apply1(new TranslatedToolEffect(eff, x, y));
   }
 
   /**
@@ -195,7 +90,7 @@ public class ToolStroke {
     CityRect r = new CityRect();
 
     r.setX(xpos);
-    if (tool.getSize() >= 3) {
+    if (tool.getSize() >= CENTERED_TOOL_SIZE) {
       r.setX(r.getX() - 1);
     }
     if (xdest >= xpos) {
@@ -206,7 +101,7 @@ public class ToolStroke {
     }
 
     r.setY(ypos);
-    if (tool.getSize() >= 3) {
+    if (tool.getSize() >= CENTERED_TOOL_SIZE) {
       r.setY(r.getY() - 1);
     }
     if (ydest >= ypos) {
@@ -221,16 +116,5 @@ public class ToolStroke {
 
   public CityLocation getLocation() {
     return new CityLocation(xpos, ypos);
-  }
-
-  static void fixBorder(ToolContext eff, int width, int height) {
-    for (int x = 0; x < width; x++) {
-      fixZone(new TranslatedToolEffect(eff, x, 0));
-      fixZone(new TranslatedToolEffect(eff, x, height - 1));
-    }
-    for (int y = 1; y < height - 1; y++) {
-      fixZone(new TranslatedToolEffect(eff, 0, y));
-      fixZone(new TranslatedToolEffect(eff, width - 1, y));
-    }
   }
 }

@@ -56,7 +56,7 @@ class ResidentialLotsTest {
   void keepsThePowerOfASplitZone() {
     CityParts parts = TestTown.flatParts(4);
     ZoneTown.set(parts.getMap(), X, Y, RZB);
-    parts.getMap().setTilePower(X, Y, true);
+    parts.getMap().setTilePower(X, Y, /* power= */ true);
 
     new ResidentialLots(parts.getMap(), parts.getRandom()).splitIntoHouses(X, Y, 0);
 

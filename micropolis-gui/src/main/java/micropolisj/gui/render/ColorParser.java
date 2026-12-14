@@ -11,7 +11,7 @@ package micropolisj.gui.render;
 import java.awt.Color;
 
 /** Reads colors written as {@code #rrggbb} or {@code rgba(r,g,b,alpha)} in resource strings. */
-public class ColorParser {
+public final class ColorParser {
   private ColorParser() {}
 
   public static Color parseColor(String str) {

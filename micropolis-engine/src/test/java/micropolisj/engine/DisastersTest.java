@@ -62,7 +62,7 @@ class DisastersTest {
     for (int x = 0; x < parts.getMap().getWidth(); x++) {
       for (int y = 0; y < parts.getMap().getHeight(); y++) {
         parts.getMap().setTile(x, y, tile);
-        parts.getMap().setTilePower(x, y, true);
+        parts.getMap().setTilePower(x, y, /* power= */ true);
       }
     }
   }

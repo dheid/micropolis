@@ -1,0 +1,76 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.Optional;
+import micropolisj.gui.text.GuiStrings;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** New and restored cities and the recent ones. */
+class CityStartTest {
+  private final GameFixture game = new GameFixture();
+
+  @TempDir private Path dir;
+
+  private File file(String name) {
+    return dir.resolve(name).toFile();
+  }
+
+  private File savedCity() {
+    game.getPrompts().setFileToSave(Optional.of(file("saved.cty")));
+    game.getFiles().saveAs();
+    return file("saved.cty");
+  }
+
+  @Test
+  void aNewCityIsUnnamed() {
+    savedCity();
+    game.getFiles().started(game.city(), Optional.empty());
+
+    assertThat(game.getShownCaption())
+        .isEqualTo(GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
+  }
+
+  @Test
+  void forgetsAllRecentCities() {
+    savedCity();
+    game.getRecent().clear();
+
+    assertThat(game.getSettings().getRecentCities()).isEmpty();
+  }
+
+  private File autosaved() {
+    File saved = savedCity();
+    game.getPrompts().setAutosaveToOpen(Optional.of(saved));
+    return saved;
+  }
+
+  @Test
+  void restoresAnAutosaveAsAnUnnamedCity() {
+    autosaved();
+    game.getRestore().choose();
+
+    assertThat(game.getShownCaption())
+        .isEqualTo(GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
+  }
+
+  @Test
+  void asksToSaveARestoredCityBeforeDiscardingIt() {
+    autosaved();
+    game.getRestore().choose();
+
+    assertThat(game.getFiles().mayDiscard()).isFalse();
+  }
+
+  @Test
+  void doesNotListAnAutosaveAsRecentCity() {
+    autosaved();
+    game.getRecent().clear();
+    game.getRestore().choose();
+
+    assertThat(game.getSettings().getRecentCities()).isEmpty();
+  }
+}

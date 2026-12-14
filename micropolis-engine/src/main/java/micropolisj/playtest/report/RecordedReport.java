@@ -18,14 +18,14 @@ import tools.jackson.core.type.TypeReference;
 record RecordedReport(SessionRecord session, List<Finding> findings) {
 
   static RecordedReport read(Path folder) throws IOException, CommandException {
-    SessionRecord session = read(folder, ReportFolder.SESSION_FILE, new TypeReference<>() {});
+    SessionRecord session = readJson(folder, ReportFolder.SESSION_FILE, new TypeReference<>() {});
     if (session == null
         || Stream.of(session.version(), session.build()).anyMatch(Objects::isNull)
         || session.maxSteps() <= 0
         || session.maxCommands() <= 0) {
       throw new CommandException("not a report: no session in " + ReportFolder.SESSION_FILE);
     }
-    List<Finding> findings = read(folder, ReportFolder.FINDINGS_FILE, new TypeReference<>() {});
+    List<Finding> findings = readJson(folder, ReportFolder.FINDINGS_FILE, new TypeReference<>() {});
     if (findings == null || !findings.stream().allMatch(RecordedReport::isComplete)) {
       throw new CommandException("not a report: no findings in " + ReportFolder.FINDINGS_FILE);
     }
@@ -44,7 +44,7 @@ record RecordedReport(SessionRecord session, List<Finding> findings) {
             .allMatch(Objects::nonNull);
   }
 
-  private static <T> T read(Path folder, String file, TypeReference<T> type)
+  private static <T> T readJson(Path folder, String file, TypeReference<T> type)
       throws IOException, CommandException {
     try {
       return Protocol.JSON.readValue(Files.readString(folder.resolve(file), UTF_8), type);

@@ -189,9 +189,12 @@
             <showWarnings>true</showWarnings>
             <failOnWarning>true</failOnWarning>
             <compilerArgs>
+              <!-- left out: processing (annotations without processor), serial (banned, AGENTS.md section 8), exports and
+                   missing-explicit-ctor (internal packages and Lombok make them deliberate) -->
+              <arg>-Xlint:all,-processing,-serial,-exports,-missing-explicit-ctor</arg>
               <arg>-XDcompilePolicy=simple</arg>
               <arg>--should-stop=ifError=FLOW</arg>
-              <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -Xep:MethodCanBeStatic:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
+              <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:BooleanParameter:ERROR -Xep:DeduplicateConstants:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:DefaultLocale:ERROR -Xep:FieldCanBeStatic:ERROR -Xep:IdentifierName:ERROR -Xep:InconsistentOverloads:ERROR -Xep:InitializeInline:ERROR -Xep:MultiVariableDeclaration:ERROR -Xep:NonFinalStaticField:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:UngroupedOverloads:ERROR -Xep:UnnecessarilyFullyQualified:ERROR -Xep:UnnecessaryFinal:ERROR -Xep:UnsafeLocaleUsage:ERROR -Xep:VoidMissingNullable:ERROR -Xep:WildcardImport:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
             </compilerArgs>
             <annotationProcessorPaths>
               <path>

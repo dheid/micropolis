@@ -63,7 +63,7 @@ class IsTileDozeableTest {
       }
 
       @Override
-      public void toolResult(ToolResult tr) {
+      public void setToolResult(ToolResult tr) {
         throw new UnsupportedOperationException();
       }
     };

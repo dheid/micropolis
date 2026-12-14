@@ -10,7 +10,7 @@ class SettingsCleanupTest {
   @Test
   void clearingWindowBoundsRemovesTheStoredOnes() {
     FakePreferenceStore store = new FakePreferenceStore();
-    new WindowBounds(1, 2, 800, 600, true).saveTo(store);
+    new WindowBounds(1, 2, 800, 600, /* maximized= */ true).saveTo(store);
 
     WindowBounds.clear(store);
 

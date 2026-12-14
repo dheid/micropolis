@@ -1,7 +1,7 @@
 package micropolisj.engine;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.List;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 /** Tells the {@link CityListener}s what happens in the city. */
 public final class CityEvents {
 
-  private final Collection<CityListener> listeners = new ArrayList<>();
+  private final List<CityListener> listeners = new ArrayList<>();
 
   public void addListener(CityListener listener) {
     listeners.add(listener);

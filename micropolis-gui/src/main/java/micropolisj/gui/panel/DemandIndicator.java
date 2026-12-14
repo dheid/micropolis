@@ -89,59 +89,34 @@ public class DemandIndicator extends JComponent implements CityListener {
   @Override
   protected void paintComponent(Graphics g) {
     Graphics2D gr = PixelArt.graphics(g);
-    paintChart(gr);
+    gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
+
+    if (engine != null) {
+      int resValve = engine.getDemand().getResValve();
+      // only the residential bar is limited, as in the original
+      int resLength = Math.max(-MAX_LENGTH, Math.min(-(resValve / 100), MAX_LENGTH));
+      drawBar(gr, RES_LEFT, resValve, resLength, "Micropolis.demand.residential");
+
+      int comValve = engine.getDemand().getComValve();
+      drawBar(gr, COM_LEFT, comValve, -(comValve / 100), "Micropolis.demand.commercial");
+
+      int indValve = engine.getDemand().getIndValve();
+      drawBar(gr, IND_LEFT, indValve, -(indValve / 100), "Micropolis.demand.industrial");
+    }
     gr.dispose();
   }
 
-  private void paintChart(Graphics2D gr) {
-    gr.drawImage(BACKGROUND_IMAGE, 0, 0, null);
-
-    if (engine == null) {
+  /** Draws a bar from the edge of the sign of the valve, upwards for a negative length. */
+  private static void drawBar(Graphics2D gr, int left, int valve, int length, String colorKey) {
+    if (length == 0) {
       return;
     }
-
-    int resValve = engine.getDemand().getResValve();
-    int ry0 = resValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int ry1 = ry0 - resValve / 100;
-
-    if (ry1 - ry0 > MAX_LENGTH) {
-      ry1 = ry0 + MAX_LENGTH;
-    }
-    if (ry1 - ry0 < -MAX_LENGTH) {
-      ry1 = ry0 - MAX_LENGTH;
-    }
-
-    int comValve = engine.getDemand().getComValve();
-    int cy0 = comValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int cy1 = cy0 - comValve / 100;
-
-    int indValve = engine.getDemand().getIndValve();
-    int iy0 = indValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int iy1 = iy0 - indValve / 100;
-
-    if (ry0 != ry1) {
-      Shape resRect = new Rectangle(RES_LEFT, Math.min(ry0, ry1), BAR_WIDTH, Math.abs(ry1 - ry0));
-      gr.setColor(UIManager.getColor("Micropolis.demand.residential"));
-      gr.fill(resRect);
-      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
-      gr.draw(resRect);
-    }
-
-    if (cy0 != cy1) {
-      Shape comRect = new Rectangle(COM_LEFT, Math.min(cy0, cy1), BAR_WIDTH, Math.abs(cy1 - cy0));
-      gr.setColor(UIManager.getColor("Micropolis.demand.commercial"));
-      gr.fill(comRect);
-      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
-      gr.draw(comRect);
-    }
-
-    if (iy0 != iy1) {
-      Shape indRect = new Rectangle(IND_LEFT, Math.min(iy0, iy1), BAR_WIDTH, Math.abs(iy1 - iy0));
-      gr.setColor(UIManager.getColor("Micropolis.demand.industrial"));
-      gr.fill(indRect);
-      gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
-      gr.draw(indRect);
-    }
+    int start = valve <= 0 ? LOWER_EDGE : UPPER_EDGE;
+    Shape bar = new Rectangle(left, Math.min(start, start + length), BAR_WIDTH, Math.abs(length));
+    gr.setColor(UIManager.getColor(colorKey));
+    gr.fill(bar);
+    gr.setColor(UIManager.getColor("Micropolis.demand.outline"));
+    gr.draw(bar);
   }
 
   @Override

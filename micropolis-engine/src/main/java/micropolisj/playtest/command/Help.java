@@ -40,10 +40,13 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
                 new FundingCommand(Department.ROAD, 100), names(Department.values()) + ", 0-100"),
-            new HelpEntry(new SetCommand(CityOption.AUTOBUDGET, true), names(CityOption.values())),
+            new HelpEntry(
+                new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
+                names(CityOption.values())),
             new HelpEntry(new DifficultyCommand(Difficulty.HARD), "change the difficulty"),
             new HelpEntry(
-                new StatusCommand(false), "changes since the last answer, or everything if full"),
+                new StatusCommand(/* full= */ false),
+                "changes since the last answer, or everything if full"),
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score and problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),

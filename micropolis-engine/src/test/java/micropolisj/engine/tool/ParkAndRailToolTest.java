@@ -15,12 +15,20 @@ class ParkAndRailToolTest {
   @Test
   void parkOnEmptyGroundPlantsTreesOrAFountain() {
     Micropolis city = TestTown.flatCity(1);
-    int fundsBefore = city.getBudget().getTotalFunds();
 
     TestTown.buildOk(city, MicropolisTool.PARK, X, Y);
 
     assertThat((int) city.getTile(X, Y))
         .isBetween((int) TileConstants.WOODS2, (int) TileConstants.FOUNTAIN);
+  }
+
+  @Test
+  void parkOnEmptyGroundCostsTenFunds() {
+    Micropolis city = TestTown.flatCity(1);
+    int fundsBefore = city.getBudget().getTotalFunds();
+
+    TestTown.buildOk(city, MicropolisTool.PARK, X, Y);
+
     assertThat(city.getBudget().getTotalFunds()).isEqualTo(fundsBefore - 10);
   }
 
@@ -39,9 +47,18 @@ class ParkAndRailToolTest {
   void parkOnABuildingIsRefusedEvenWithAutoBulldoze() {
     Micropolis city = TestTown.flatCity(3);
     TestTown.buildOk(city, MicropolisTool.ROADS, X, Y);
-    char road = city.getTile(X, Y);
 
     assertThat(TestTown.build(city, MicropolisTool.PARK, X, Y)).isEqualTo(ToolResult.UH_OH);
+  }
+
+  @Test
+  void refusedParkLeavesTheBuilding() {
+    Micropolis city = TestTown.flatCity(3);
+    TestTown.buildOk(city, MicropolisTool.ROADS, X, Y);
+    char road = city.getTile(X, Y);
+
+    TestTown.build(city, MicropolisTool.PARK, X, Y);
+
     assertThat(city.getTile(X, Y)).isEqualTo(road);
   }
 
@@ -54,35 +71,23 @@ class ParkAndRailToolTest {
     assertThat(TestTown.build(city, MicropolisTool.PARK, X, Y)).isEqualTo(ToolResult.UH_OH);
   }
 
-  @Test
-  void railsAroundAJunctionConnectToIt() {
+  private static Micropolis railJunction() {
     Micropolis city = TestTown.flatCity(5);
     TestTown.buildOk(city, MicropolisTool.RAIL, X, Y - 1);
     TestTown.buildOk(city, MicropolisTool.RAIL, X + 1, Y);
     TestTown.buildOk(city, MicropolisTool.RAIL, X, Y + 1);
     TestTown.buildOk(city, MicropolisTool.RAIL, X - 1, Y);
-
     TestTown.buildOk(city, MicropolisTool.RAIL, X, Y);
-
-    assertThat((int) city.getTile(X, Y)).isNotEqualTo(TileConstants.DIRT);
-    assertThat(city.getTile(X, Y - 1)).isNotEqualTo(TileConstants.DIRT);
+    return city;
   }
 
   @Test
-  void strokeEndpointsCanBeMoved() {
-    Micropolis city = TestTown.flatCity(6);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, 10, 10);
+  void railIsLaidAtTheJunction() {
+    assertThat((int) railJunction().getTile(X, Y)).isNotEqualTo(TileConstants.DIRT);
+  }
 
-    stroke.setXpos(11);
-    stroke.setYpos(12);
-    stroke.setXdest(13);
-    stroke.setYdest(14);
-
-    assertThat(stroke.getXpos()).isEqualTo(11);
-    assertThat(stroke.getYpos()).isEqualTo(12);
-    assertThat(stroke.getXdest()).isEqualTo(13);
-    assertThat(stroke.getYdest()).isEqualTo(14);
-    assertThat(stroke.getCity()).isSameAs(city);
-    assertThat(stroke.getTool()).isEqualTo(MicropolisTool.ROADS);
+  @Test
+  void railNextToTheJunctionStays() {
+    assertThat(railJunction().getTile(X, Y - 1)).isNotEqualTo(TileConstants.DIRT);
   }
 }

@@ -19,10 +19,10 @@ final class MenuItems {
   }
 
   JMenuItem add(JMenu menu, String key, Runnable action) {
-    return add(menu, new JMenuItem(), key, action);
+    return addItem(menu, new JMenuItem(), key, action);
   }
 
-  JMenuItem add(JMenu menu, JMenuItem item, String key, Runnable action) {
+  JMenuItem addItem(JMenu menu, JMenuItem item, String key, Runnable action) {
     item.setText(GuiStrings.STRINGS.getString(key));
     MenuKeys.apply(item, key);
     onClick(item, action);

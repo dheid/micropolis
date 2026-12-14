@@ -3,6 +3,7 @@ package micropolisj.gui.panel;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.text.NumberFormat;
+import java.util.Locale;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.engine.Micropolis;
@@ -26,7 +27,9 @@ public final class StatusPanel extends JPanel {
 
   public void showCensus(Micropolis city) {
     date.setText(GameFormats.date(city.getCityTime()));
-    population.setText(NumberFormat.getInstance().format(city.getCityPopulation()));
+    population.setText(
+        NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT))
+            .format(city.getCityPopulation()));
   }
 
   public void showFunds(Micropolis city) {

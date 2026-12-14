@@ -34,8 +34,8 @@ class RailTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    final int railCost = 20;
-    final int tunnelCost = 100;
+    int railCost = 20;
+    int tunnelCost = 100;
 
     char tile = neutralizeRoad(eff.getTile(0, 0));
     return switch (tile) {

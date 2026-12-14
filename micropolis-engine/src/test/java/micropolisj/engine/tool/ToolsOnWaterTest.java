@@ -39,9 +39,8 @@ class ToolsOnWaterTest {
   void toolOverWaterConnectsToItsOwnKind(MicropolisTool tool, int dx, int dy, int expectedTile) {
     Micropolis city = riverWithNeighbour(tool, dx, dy);
 
-    ToolResult result = TestTown.build(city, tool, X, Y);
+    TestTown.buildOk(city, tool, X, Y);
 
-    assertThat(result).isEqualTo(ToolResult.SUCCESS);
     assertThat((int) city.getTile(X, Y)).isEqualTo(expectedTile);
   }
 
@@ -57,9 +56,23 @@ class ToolsOnWaterTest {
   void toolOverWaterIsRefusedNextToOtherKinds(MicropolisTool tool, MicropolisTool neighbour) {
     Micropolis city = riverWithNeighbour(neighbour, 1, 0);
 
-    ToolResult result = TestTown.build(city, tool, X, Y);
+    assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
+  }
 
-    assertThat(result).isEqualTo(ToolResult.NONE);
+  @ParameterizedTest(name = "refused {0} next to {1} leaves the water")
+  @CsvSource({
+    "WIRE, RAIL",
+    "WIRE, ROADS",
+    "RAIL, WIRE",
+    "RAIL, ROADS",
+    "ROADS, WIRE",
+    "ROADS, RAIL"
+  })
+  void refusedToolLeavesTheWater(MicropolisTool tool, MicropolisTool neighbour) {
+    Micropolis city = riverWithNeighbour(neighbour, 1, 0);
+
+    TestTown.build(city, tool, X, Y);
+
     assertThat((int) city.getTile(X, Y)).isEqualTo(TileConstants.RIVER);
   }
 

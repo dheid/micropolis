@@ -1,4 +1,7 @@
 // The Swing front end of the game.
+import micropolisj.painter.SwingCityPainter;
+import micropolisj.playtest.picture.CityPainter;
+
 module micropolis.gui {
   requires com.formdev.flatlaf;
   requires com.google.common;
@@ -12,6 +15,6 @@ module micropolis.gui {
   opens micropolisj.gui.platform to
       com.formdev.flatlaf;
 
-  provides micropolisj.playtest.picture.CityPainter with
-      micropolisj.painter.SwingCityPainter;
+  provides CityPainter with
+      SwingCityPainter;
 }

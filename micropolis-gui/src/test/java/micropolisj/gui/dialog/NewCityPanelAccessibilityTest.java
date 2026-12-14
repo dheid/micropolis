@@ -27,7 +27,7 @@ class NewCityPanelAccessibilityTest {
   void difficultyButtonsShareOneButtonGroup() {
     NewCityPanel panel =
         new NewCityPanel(
-            true,
+            /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},
@@ -47,7 +47,7 @@ class NewCityPanelAccessibilityTest {
   void difficultyGroupIsNamedForScreenReaders() {
     NewCityPanel panel =
         new NewCityPanel(
-            true,
+            /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},
@@ -67,7 +67,7 @@ class NewCityPanelAccessibilityTest {
   void mapPreviewHasAnAccessibleName() {
     NewCityPanel panel =
         new NewCityPanel(
-            true,
+            /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},

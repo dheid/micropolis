@@ -26,6 +26,12 @@ class Bulldozer extends ToolStroke {
   /** Stadium, seaport, airport and power plants; zones and stations are three tiles wide. */
   private static final int LARGE_BUILDING_WIDTH = 4;
 
+  /** Buildings covering at least this many tiles explode with a deeper sound. */
+  private static final int MEDIUM_BUILDING_AREA = 16;
+
+  /** Buildings covering at least this many tiles explode with both sounds. */
+  private static final int HUGE_BUILDING_AREA = 36;
+
   Bulldozer(Micropolis city, int xpos, int ypos) {
     super(city, MicropolisTool.BULLDOZER, xpos, ypos);
   }
@@ -52,23 +58,28 @@ class Bulldozer extends ToolStroke {
     // scan selection area for rubble, forest, etc...
     for (int y = 0; y < b.getHeight(); y++) {
       for (int x = 0; x < b.getWidth(); x++) {
-
-        ToolContext subEff = new TranslatedToolEffect(eff, b.getX() + x, b.getY() + y);
-        if (subEff.isTileDozeable()) {
-
-          dozeField(subEff);
-        }
+        dozeIfDozeable(eff, b.getX() + x, b.getY() + y);
       }
     }
 
     // scan selection area for zones...
     for (int y = 0; y < b.getHeight(); y++) {
       for (int x = 0; x < b.getWidth(); x++) {
-
-        if (isZoneCenter(eff.getTile(b.getX() + x, b.getY() + y))) {
-          dozeZone(new TranslatedToolEffect(eff, b.getX() + x, b.getY() + y));
-        }
+        dozeIfZoneCenter(eff, b.getX() + x, b.getY() + y);
       }
+    }
+  }
+
+  private static void dozeIfDozeable(ToolContext eff, int x, int y) {
+    ToolContext field = new TranslatedToolEffect(eff, x, y);
+    if (field.isTileDozeable()) {
+      dozeField(field);
+    }
+  }
+
+  private void dozeIfZoneCenter(ToolContext eff, int x, int y) {
+    if (isZoneCenter(eff.getTile(x, y))) {
+      dozeZone(new TranslatedToolEffect(eff, x, y));
     }
   }
 
@@ -87,9 +98,9 @@ class Bulldozer extends ToolStroke {
     // make explosion sound;
     // bigger zones => bigger explosions
 
-    if (dim.width() * dim.height() < 16) {
+    if (dim.width() * dim.height() < MEDIUM_BUILDING_AREA) {
       eff.makeSound(0, 0, Sound.EXPLOSION_HIGH);
-    } else if (dim.width() * dim.height() < 36) {
+    } else if (dim.width() * dim.height() < HUGE_BUILDING_AREA) {
       eff.makeSound(0, 0, Sound.EXPLOSION_LOW);
     } else {
       eff.makeSound(0, 0, Sound.EXPLOSION_BOTH);
@@ -109,7 +120,7 @@ class Bulldozer extends ToolStroke {
       eff.setTile(0, 0, DIRT);
     }
 
-    fixZone(eff);
+    Connections.fixZone(eff);
     eff.spend(1);
   }
 
@@ -128,6 +139,6 @@ class Bulldozer extends ToolStroke {
         }
       }
     }
-    fixBorder(eff, w, h);
+    Connections.fixBorder(eff, w, h);
   }
 }

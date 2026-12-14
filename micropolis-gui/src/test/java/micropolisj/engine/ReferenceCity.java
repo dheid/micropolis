@@ -47,14 +47,14 @@ public final class ReferenceCity {
     // inhabited zones, which give the city a center and therefore land value
     building(city, TileConstants.RZB, 2, 5);
     building(city, TileConstants.CZB, 6, 5);
-    zone(city, MicropolisTool.INDUSTRIAL, 10, 5, true);
-    zone(city, MicropolisTool.RESIDENTIAL, 14, 5, false);
-    zone(city, MicropolisTool.FIRE, 18, 5, true);
-    zone(city, MicropolisTool.POLICE, 22, 5, true);
-    zone(city, MicropolisTool.POWERPLANT, 2, 12, true);
-    zone(city, MicropolisTool.NUCLEAR, 7, 12, true);
-    zone(city, MicropolisTool.STADIUM, 12, 12, true);
-    zone(city, MicropolisTool.SEAPORT, 17, 12, true);
+    zone(city, MicropolisTool.INDUSTRIAL, 10, 5, /* powered= */ true);
+    zone(city, MicropolisTool.RESIDENTIAL, 14, 5, /* powered= */ false);
+    zone(city, MicropolisTool.FIRE, 18, 5, /* powered= */ true);
+    zone(city, MicropolisTool.POLICE, 22, 5, /* powered= */ true);
+    zone(city, MicropolisTool.POWERPLANT, 2, 12, /* powered= */ true);
+    zone(city, MicropolisTool.NUCLEAR, 7, 12, /* powered= */ true);
+    zone(city, MicropolisTool.STADIUM, 12, 12, /* powered= */ true);
+    zone(city, MicropolisTool.SEAPORT, 17, 12, /* powered= */ true);
     city.setTile(21, 11, TileConstants.FIRE);
     city.setTile(22, 11, TileConstants.RUBBLE);
     city.setTile(23, 11, TileConstants.FLOOD);
@@ -70,7 +70,7 @@ public final class ReferenceCity {
         city.setTile(x + dx, y + dy, (char) (center + dy * 3 + dx));
       }
     }
-    city.setTilePower(x, y, true);
+    city.setTilePower(x, y, /* power= */ true);
   }
 
   /** Adds visible trains, ships, planes, monsters, tornadoes and explosions. */

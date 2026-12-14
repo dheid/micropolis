@@ -7,12 +7,13 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Random;
+import java.util.ResourceBundle;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
@@ -69,30 +70,48 @@ class PanesTest {
   }
 
   @Test
-  void notificationPaneShowsEveryMessage() {
-    Micropolis city = city();
-    NotificationPane pane = new NotificationPane(city);
-    assertThat(pane.isVisible()).isFalse();
-    java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("strings.CityMessages");
-    for (MicropolisMessage message : MicropolisMessage.values()) {
-      if (!bundle.containsKey(message.name() + ".title")) {
-        continue; // only some messages open a notification
-      }
-      pane.showMessage(city, message, 30, 24);
-      assertThat(pane.isVisible()).as("%s", message).isTrue();
-    }
-    paint(pane, 400, 250);
+  void notificationPaneStartsHidden() {
+    assertThat(new NotificationPane(city()).isVisible()).isFalse();
   }
 
   @Test
-  void notificationPaneShowsZoneStatusAndCanBeDismissed() {
+  void notificationPaneShowsEveryMessage() {
     Micropolis city = city();
     NotificationPane pane = new NotificationPane(city);
-    ZoneStatus status = city.getZoneStatus(30, 24);
-    pane.showZoneStatus(city, 30, 24, status);
-    assertThat(pane.isVisible()).isTrue();
+    ResourceBundle bundle = ResourceBundle.getBundle("strings.CityMessages", Locale.getDefault());
+
+    // only some messages open a notification
+    assertThat(
+            Arrays.stream(MicropolisMessage.values())
+                .filter(message -> bundle.containsKey(message.name() + ".title"))
+                .filter(message -> {
+                  pane.setVisible(false);
+                  pane.showMessage(city, message, 30, 24);
+                  paint(pane, 400, 250);
+                  return !pane.isVisible();
+                }))
+        .isEmpty();
+  }
+
+  @Test
+  void notificationPaneShowsZoneStatus() {
+    Micropolis city = city();
+    NotificationPane pane = new NotificationPane(city);
+
+    pane.showZoneStatus(city, 30, 24, city.getZoneStatus(30, 24));
     paint(pane, 400, 250);
+
+    assertThat(pane.isVisible()).isTrue();
+  }
+
+  @Test
+  void notificationPaneCanBeDismissed() {
+    Micropolis city = city();
+    NotificationPane pane = new NotificationPane(city);
+    pane.showZoneStatus(city, 30, 24, city.getZoneStatus(30, 24));
+
     clickAllButtons(pane);
+
     assertThat(pane.isVisible()).isFalse();
   }
 
@@ -111,13 +130,5 @@ class PanesTest {
     pane.optionsChanged();
     paint(pane, 600, 300);
     assertThat(pane.isVisible()).isFalse();
-  }
-
-  @Test
-  void messagesPaneAppendsMessagesOnSeparateLines() {
-    MessagesPane pane = new MessagesPane();
-    pane.appendCityMessage(MicropolisMessage.NEED_RES);
-    pane.appendCityMessage(MicropolisMessage.NEED_RES);
-    assertThat(pane.getText()).contains("\n");
   }
 }

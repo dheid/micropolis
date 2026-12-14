@@ -18,7 +18,7 @@ class MapMouseListenerTest {
     List<Integer> rotations = new ArrayList<>();
     MapMouseListener listener =
         new MapMouseListener(
-            new ToolController(game.getMap(), game::getCity, new SilentEffects()),
+            new ToolController(game.getMap(), game::city, new SilentEffects()),
             game.getMap(),
             event -> rotations.add(event.getWheelRotation()),
             new ErrorReporter(game.getPrompts(), () -> {}));
@@ -33,8 +33,8 @@ class MapMouseListenerTest {
   @Test
   void buildsWhereTheSelectedToolIsClicked() {
     GameFixture game = new GameFixture();
-    game.getCity().setFunds(1_000);
-    ToolController tools = new ToolController(game.getMap(), game::getCity, new SilentEffects());
+    game.city().setFunds(1_000);
+    ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
     tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
         new MapMouseListener(
@@ -46,7 +46,7 @@ class MapMouseListenerTest {
     listener.mouseMoved(click(game, MouseEvent.MOUSE_MOVED));
     listener.mouseExited(click(game, MouseEvent.MOUSE_EXITED));
 
-    assertThat(game.getCity().getBudget().getTotalFunds()).isLessThan(1_000);
+    assertThat(game.city().getBudget().getTotalFunds()).isLessThan(1_000);
   }
 
   private static MouseEvent click(GameFixture game, int type) {
