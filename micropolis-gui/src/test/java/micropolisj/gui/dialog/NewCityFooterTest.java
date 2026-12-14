@@ -12,10 +12,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
-import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

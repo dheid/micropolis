@@ -3,6 +3,7 @@ package micropolisj.gui.setting;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
+import micropolisj.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** Which locale the chosen language yields. */

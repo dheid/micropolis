@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.function.ToIntFunction;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import micropolisj.gui.text.GuiStrings;
+import micropolisj.client.text.GuiStrings;
 
 /** The file chooser for city files. */
 public final class CityChooser {

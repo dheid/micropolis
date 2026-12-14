@@ -17,6 +17,22 @@ class GameActionsTest {
   }
 
   @Test
+  void togglingTheAutoBudgetChangesTheCity() {
+    boolean before = game.city().getSettings().getOptions().autoBudget();
+    game.getActions().toggleAutoBudget();
+
+    assertThat(game.city().getSettings().getOptions().autoBudget()).isNotEqualTo(before);
+  }
+
+  @Test
+  void togglingTheAutoBulldozerChangesTheCity() {
+    boolean before = game.city().getSettings().getOptions().autoBulldoze();
+    game.getActions().toggleAutoBulldoze();
+
+    assertThat(game.city().getSettings().getOptions().autoBulldoze()).isNotEqualTo(before);
+  }
+
+  @Test
   void togglingSoundIsStored() {
     boolean before = game.getSettings().getOptions().sound();
     game.getPreferences().toggleSound();

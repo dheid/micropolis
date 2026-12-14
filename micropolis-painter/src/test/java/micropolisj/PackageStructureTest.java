@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static micropolisj.testing.GamePackages.CITY_MODEL;
+import static micropolisj.testing.GamePackages.CLIENT_SLICES;
 import static micropolisj.testing.GamePackages.FRONT_END_SLICES;
 import static micropolisj.testing.GamePackages.GAMEPLAY;
 import static micropolisj.testing.GamePackages.PAINTER;
@@ -61,6 +62,13 @@ class PackageStructureTest {
    * {@code module-info.java} does not export them, and this rule also covers the tests, which run
    * on the class path.
    */
+  private static final ArchRule CLIENT_SUBPACKAGES_ARE_FREE_OF_CYCLES =
+      slices()
+          .matching(CLIENT_SLICES)
+          .should()
+          .beFreeOfCycles()
+          .because("a part of the presentation must remain replaceable and testable on its own");
+
   private static final ArchRule SIMULATION_INTERNALS_STAY_INSIDE =
       noClasses()
           .that()
@@ -156,6 +164,13 @@ class PackageStructureTest {
   void frontEndSubpackagesAreFreeOfCycles() {
     assertThat(violationsOf(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES))
         .as(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void clientSubpackagesAreFreeOfCycles() {
+    assertThat(violationsOf(CLIENT_SUBPACKAGES_ARE_FREE_OF_CYCLES))
+        .as(CLIENT_SUBPACKAGES_ARE_FREE_OF_CYCLES.getDescription())
         .isEmpty();
   }
 

@@ -24,6 +24,8 @@ public final class GamePackages {
   /** The front end: windows, rendering, sound output, input handling and settings. */
   public static final String FRONT_END = "micropolisj.gui..";
 
+  public static final String CLIENT = "micropolisj.client..";
+
   /** The headless playtest session: a second front end that reads commands as text. */
   public static final String PLAYTEST = "micropolisj.playtest..";
 
@@ -44,6 +46,8 @@ public final class GamePackages {
 
   /** One slice per subpackage of the front end; the window and its controllers are in none. */
   public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
+
+  public static final String CLIENT_SLICES = "micropolisj.client.(*)..";
 
   /**
    * What a city is made of and remembers: map, money, statistics, messages, settings, the scenario

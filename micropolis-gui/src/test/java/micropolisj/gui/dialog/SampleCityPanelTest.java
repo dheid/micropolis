@@ -14,10 +14,10 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
+import micropolisj.client.sample.SampleCity;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.gui.render.OverlayMapView;
-import micropolisj.gui.sample.SampleCity;
-import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

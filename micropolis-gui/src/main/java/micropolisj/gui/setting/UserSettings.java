@@ -6,6 +6,10 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.client.setting.FoundSecretList;
+import micropolisj.client.setting.JavaPreferenceStore;
+import micropolisj.client.setting.PreferenceStore;
+import micropolisj.client.setting.RecentCityList;
 import micropolisj.gui.platform.DisplayScaling;
 import org.jspecify.annotations.Nullable;
 

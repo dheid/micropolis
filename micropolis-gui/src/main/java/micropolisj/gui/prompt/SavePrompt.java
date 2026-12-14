@@ -4,6 +4,7 @@ import java.awt.Component;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 import lombok.RequiredArgsConstructor;
+import micropolisj.client.prompt.SaveChoice;
 
 /** Asks what to do with unsaved changes: Don't Save, Cancel or Save. */
 @RequiredArgsConstructor

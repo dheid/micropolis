@@ -17,10 +17,10 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ResourceBundle;
 import java.util.Set;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.gui.text.GuiStrings;
 
 /**
  * The frame around the tiles the current tool would change, with a cross on those on which it

@@ -11,9 +11,9 @@ import javax.swing.text.JTextComponent;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.build.BuildInfo;
 import micropolisj.gui.platform.RuntimeInfo;
-import micropolisj.gui.text.GuiStrings;
 
 /** An About panel with a browser and a clipboard that only remember what they were given. */
 @Getter(AccessLevel.PACKAGE)

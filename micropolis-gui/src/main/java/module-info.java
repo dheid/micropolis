@@ -2,6 +2,7 @@
 module micropolis.gui {
   requires com.formdev.flatlaf;
   requires com.google.common;
+  requires micropolis.client;
   requires micropolis.engine;
   requires java.desktop;
   requires java.prefs;

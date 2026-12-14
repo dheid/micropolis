@@ -1,0 +1,22 @@
+package micropolisj.client.audio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.engine.event.Sound;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class SoundFilesTest {
+
+  @ParameterizedTest
+  @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "BULLDOZE")
+  void shipsAFileForEveryAudibleSound(Sound sound) {
+    assertThat(SoundFiles.find(sound)).isPresent();
+  }
+
+  @Test
+  void hasNoFileForTheSilentBulldozer() {
+    assertThat(SoundFiles.find(Sound.BULLDOZE)).isEmpty();
+  }
+}

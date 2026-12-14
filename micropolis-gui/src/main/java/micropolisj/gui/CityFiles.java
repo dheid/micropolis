@@ -9,14 +9,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.client.persistence.Autosave;
+import micropolisj.client.persistence.CityFileNames;
+import micropolisj.client.persistence.CityReader;
+import micropolisj.client.persistence.SampleCities;
+import micropolisj.client.persistence.ScenarioCities;
+import micropolisj.client.prompt.ScenarioChooser;
+import micropolisj.client.prompt.UserPrompts;
 import micropolisj.engine.City;
-import micropolisj.gui.persistence.Autosave;
-import micropolisj.gui.persistence.CityFileNames;
-import micropolisj.gui.persistence.CityReader;
-import micropolisj.gui.persistence.SampleCities;
-import micropolisj.gui.persistence.ScenarioCities;
-import micropolisj.gui.prompt.ScenarioChooser;
-import micropolisj.gui.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */

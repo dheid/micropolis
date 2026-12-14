@@ -7,6 +7,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static micropolisj.testing.GamePackages.CLIENT;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.GamePackages.LAUNCHER;
 import static micropolisj.testing.GamePackages.PAINTER;
@@ -37,6 +38,7 @@ class ArchitectureTest {
 
   private static final String LAUNCHER_LAYER = "Launcher";
   private static final String FRONT_END_LAYER = "Front end";
+  private static final String CLIENT_LAYER = "Client";
   private static final String SIMULATION_LAYER = "Simulation";
   private static final String PLAYTEST_LAYER = "Playtest";
   private static final String PAINTER_LAYER = "Painter";
@@ -52,6 +54,8 @@ class ArchitectureTest {
           .definedBy(LAUNCHER)
           .layer(FRONT_END_LAYER)
           .definedBy(FRONT_END)
+          .layer(CLIENT_LAYER)
+          .definedBy(CLIENT)
           .layer(SIMULATION_LAYER)
           .definedBy(SIMULATION)
           .layer(PLAYTEST_LAYER)
@@ -66,8 +70,11 @@ class ArchitectureTest {
           .mayNotBeAccessedByAnyLayer()
           .whereLayer(FRONT_END_LAYER)
           .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, PAINTER_LAYER)
+          .whereLayer(CLIENT_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER)
           .whereLayer(SIMULATION_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER, PAINTER_LAYER)
+          .mayOnlyBeAccessedByLayers(
+              LAUNCHER_LAYER, CLIENT_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER, PAINTER_LAYER)
           .because("the simulation knows nothing about how it is shown");
 
   /** Cycles between packages would tie them together, so that none could be split off again. */

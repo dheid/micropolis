@@ -3,6 +3,8 @@ package micropolisj.testing;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.JScrollPane;
+import micropolisj.client.sample.SampleCity;
+import micropolisj.client.scenario.ShippedScenario;
 import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.dialog.BudgetPanel;
@@ -16,8 +18,6 @@ import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
-import micropolisj.gui.sample.SampleCity;
-import micropolisj.gui.scenario.ShippedScenario;
 
 /** The panels and views of a city, built from its parts as the main window does. */
 public final class CityPanels {

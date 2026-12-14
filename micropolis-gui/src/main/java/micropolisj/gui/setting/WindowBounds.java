@@ -13,6 +13,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.awt.Rectangle;
 import java.util.Collection;
 import java.util.Optional;
+import micropolisj.client.setting.PreferenceStore;
 
 /**
  * The normal (non-maximized) bounds of the main window plus its maximized state, persisted in the

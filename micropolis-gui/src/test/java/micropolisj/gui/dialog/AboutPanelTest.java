@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Dimension;
 import java.text.MessageFormat;
 import javax.swing.JTabbedPane;
-import micropolisj.gui.text.GuiStrings;
+import micropolisj.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
 class AboutPanelTest {

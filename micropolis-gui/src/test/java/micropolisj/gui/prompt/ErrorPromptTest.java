@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.JScrollPane;
 import javax.swing.JToggleButton;
+import micropolisj.client.prompt.ErrorChoice;
 import org.junit.jupiter.api.Test;
 
 class ErrorPromptTest {

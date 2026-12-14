@@ -6,8 +6,8 @@ import java.awt.Font;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.gui.platform.InterfaceLook;
-import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

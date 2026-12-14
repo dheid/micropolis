@@ -1,5 +1,7 @@
 package micropolisj.gui.setting;
 
+import micropolisj.client.setting.PreferenceStore;
+import micropolisj.client.setting.WheelMode;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 

@@ -13,14 +13,14 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.gui.dialog.GeneratedMaps;
 import micropolisj.gui.dialog.NewCityActions;
 import micropolisj.gui.dialog.NewCityPanel;
 import micropolisj.gui.dialog.ScenarioDialog;
-import micropolisj.gui.persistence.LastCity;
+import micropolisj.gui.setting.LastCity;
 import micropolisj.gui.setting.UserSettings;
-import micropolisj.gui.text.GuiStrings;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 final class NewCityDialog extends JDialog {

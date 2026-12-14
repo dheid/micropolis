@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.gui.setting.InMemorySettings;
-import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
 class SecretsTest {

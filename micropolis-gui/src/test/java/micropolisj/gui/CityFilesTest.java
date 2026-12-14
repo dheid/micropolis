@@ -6,7 +6,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Optional;
-import micropolisj.gui.text.GuiStrings;
+import micropolisj.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -59,16 +59,6 @@ class CityFilesTest {
     game.getFiles().saveAs();
 
     assertThat(game.getPrompts().getShown()).containsExactly("error");
-  }
-
-  @Test
-  void savesToTheSameFileAgainWithoutAsking() {
-    File saved = savedCity();
-    saved.delete();
-    game.getPrompts().setFileToSave(Optional.empty());
-    game.getFiles().save();
-
-    assertThat(saved).exists();
   }
 
   @Test

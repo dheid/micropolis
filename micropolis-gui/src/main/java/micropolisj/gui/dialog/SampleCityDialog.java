@@ -9,9 +9,9 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
+import micropolisj.client.sample.SampleCity;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
-import micropolisj.gui.sample.SampleCity;
-import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
 /** Window around the {@link SampleCityPanel}. */

@@ -14,10 +14,10 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.gui.text.GuiStrings;
 
 /** Modal-style window around the {@link BudgetPanel}. */
 public final class BudgetDialog extends JDialog {
