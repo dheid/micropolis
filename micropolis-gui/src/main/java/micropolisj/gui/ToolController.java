@@ -98,9 +98,10 @@ final class ToolController implements CursorTools {
     lastX = x;
     lastY = y;
     if (current == null) {
-      map.setToolCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE));
+      map.setToolCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE), ToolCursorPalette.plain());
     } else {
-      map.setToolCursor(current.areaAt(x, y), current, blockedAt(current, x, y));
+      map.setToolCursor(
+          current.areaAt(x, y), ToolCursorPalette.forTool(current), blockedAt(current, x, y));
     }
   }
 
@@ -177,7 +178,8 @@ final class ToolController implements CursorTools {
   // the stroke keeps its tool, even if a key selects another one in the meantime
   private void preview(ToolStroke drawn) {
     ToolPreview plan = drawn.getPreview();
-    map.setToolCursor(drawn.getBounds(), drawn.getTool(), plan.getBlocked().keySet());
+    map.setToolCursor(
+        drawn.getBounds(), ToolCursorPalette.forTool(drawn.getTool()), plan.getBlocked().keySet());
     map.setToolPreview(plan);
   }
 }

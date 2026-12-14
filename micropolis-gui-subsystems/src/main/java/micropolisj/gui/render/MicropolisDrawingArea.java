@@ -25,7 +25,6 @@ import micropolisj.engine.MapListener;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.PlannedTilesView;
-import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.view.MapSource;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.Scheduler;
@@ -146,14 +145,14 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     }
   }
 
-  /** Frames the tiles of the tool and crosses out those on which it cannot build. */
-  public void setToolCursor(CityRect newRect, MicropolisTool tool, Set<CityLocation> blocked) {
-    replaceToolCursor(ToolCursor.forTool(newRect, tool, blocked));
+  /** Frames the tiles in the colors given and crosses out those on which the tool cannot build. */
+  public void setToolCursor(CityRect newRect, ToolCursorColors colors, Set<CityLocation> blocked) {
+    replaceToolCursor(new ToolCursor(newRect, colors, Set.copyOf(blocked)));
   }
 
-  /** Frames the tiles without naming a tool, for example at the keyboard cursor. */
-  public void setToolCursor(CityRect newRect) {
-    replaceToolCursor(ToolCursor.plain(newRect));
+  /** Frames the tiles in the colors given, for example at the keyboard cursor. */
+  public void setToolCursor(CityRect newRect, ToolCursorColors colors) {
+    replaceToolCursor(new ToolCursor(newRect, colors, Set.of()));
   }
 
   public void clearToolCursor() {
