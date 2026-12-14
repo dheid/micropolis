@@ -11,16 +11,16 @@ Swing, the client holds what any front end shows, stores and asks, without a UI 
 adapter ([#537](https://github.com/dheid/micropolis/issues/537)). The module boundaries show that, so that the compiler
 keeps the core free of the adapters and their libraries:
 
-|           Module            |                                                            Holds                                                            |                Depends on                 |         Libraries at runtime          |
-|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|---------------------------------------|
-| `micropolis-engine`         | core: city model, simulation, ports                                                                                         | –                                         | Guava                                 |
-| `micropolis-client`         | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                             | engine                                    | Guava                                 |
-| `micropolis-playtest`       | adapter: commands, answers, checks, reports, the `CityPainter` port                                                         | engine                                    | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-gui-subsystems` | adapter, [front end](#layers-of-the-front-end) subsystems: look and platform, drawing the map, sound output, input mappings | client, engine                            | Guava, FlatLaf                        |
-| `micropolis-gui-views`      | adapter, front end views: panels, dialogs, prompts, settings                                                                | gui-subsystems, client, engine            | Guava, FlatLaf                        |
-| `micropolis-gui`            | adapter, front end window: main window, its controllers, the launcher                                                       | gui-views, gui-subsystems, client, engine | –                                     |
-| `micropolis-painter`        | draws the playtest pictures with the front end; builds the player JAR                                                       | gui, gui-views, gui-subsystems, playtest  | Guava                                 |
-| `micropolis-testing`        | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                             | –                                         | ArchUnit (a test dependency)          |
+|           Module            |                                                    Holds                                                    |                Depends on                 |         Libraries at runtime          |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------|-------------------------------------------|---------------------------------------|
+| `micropolis-engine`         | core: city model, simulation, ports                                                                         | –                                         | Guava                                 |
+| `micropolis-client`         | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                             | engine                                    | Guava                                 |
+| `micropolis-playtest`       | adapter: commands, answers, checks, reports, the `CityPainter` port                                         | engine                                    | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-gui-subsystems` | adapter, [front end](#layers-of-the-front-end) subsystems: look and platform, drawing the map, sound output | client, engine                            | Guava, FlatLaf                        |
+| `micropolis-gui-views`      | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                | gui-subsystems, client, engine            | Guava, FlatLaf                        |
+| `micropolis-gui`            | adapter, front end window: main window, its controllers, the launcher                                       | gui-views, gui-subsystems, client, engine | –                                     |
+| `micropolis-painter`        | draws the playtest pictures with the front end; builds the player JAR                                       | gui, gui-views, gui-subsystems, playtest  | Guava                                 |
+| `micropolis-testing`        | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                             | –                                         | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel. `micropolis-painter`
 joins them: it implements the `CityPainter` service of the playtest with the views and panels of the front end, which
@@ -98,7 +98,7 @@ micropolisj
     ├── setting           micropolis-gui-views: UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
     ├── prompt            micropolis-gui-views: ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     ├── render            micropolis-gui-subsystems: map drawing, tile images, overlays, zoom levels, scrolling
-    ├── input             micropolis-gui-subsystems: key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
+    ├── input             micropolis-gui-views: key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
     ├── audio             micropolis-gui-subsystems: ClipSoundOutput
     └── platform          micropolis-gui-subsystems: look, Scheduler, Browser, DisplayScaling, icon
 micropolis-engine/src/main/resources
@@ -138,17 +138,16 @@ platform). A new subpackage of the engine joins a layer in `micropolisj.testing.
 ## Layers of the front end
 
 The Swing front end is one adapter in three layers, each a Maven module of its own, so that the compiler keeps a lower
-layer from using a higher one. Drawing, sound and input serve every view without knowing one, and a view can be shown
+layer from using a higher one. Drawing and sound serve every view without knowing one, and a view can be shown
 (by the painter of the playtest, for example) without the window.
 
-|   Layer    |                Packages                |           Module            |    Used by    |
-|------------|----------------------------------------|-----------------------------|---------------|
-| Window     | `micropolisj.gui`, `secret`            | `micropolis-gui`            | launcher      |
-| Views      | `panel`, `dialog`, `prompt`, `setting` | `micropolis-gui-views`      | window        |
-| Subsystems | `platform`, `render`, `audio`, `input` | `micropolis-gui-subsystems` | views, window |
+|   Layer    |                    Packages                     |           Module            |    Used by    |
+|------------|-------------------------------------------------|-----------------------------|---------------|
+| Window     | `micropolisj.gui`, `secret`                     | `micropolis-gui`            | launcher      |
+| Views      | `panel`, `dialog`, `prompt`, `setting`, `input` | `micropolis-gui-views`      | window        |
+| Subsystems | `platform`, `render`, `audio`                   | `micropolis-gui-subsystems` | views, window |
 
-An interface a subsystem needs from a view belongs to the subsystem, which the view implements (`input.ToolSelection`,
-implemented by `panel.ToolPalette`). A new subpackage of the front end joins a layer in
+An interface a subsystem needs from a view belongs to the subsystem, which the view implements. A new subpackage of the front end joins a layer in
 `micropolisj.testing.GamePackages` and the module of that layer, or `FrontEndLayersArchitectureTest` fails.
 
 ## The simulation of the original

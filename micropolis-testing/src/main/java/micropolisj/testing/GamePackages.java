@@ -134,25 +134,22 @@ public final class GamePackages {
 
   /**
    * The services the views of the front end build on: look and platform, drawing the map, sound
-   * output and input mappings ({@code micropolis-gui-subsystems}). They know no view or window.
+   * output ({@code micropolis-gui-subsystems}). They know no view or window.
    */
   public static final List<String> FRONT_END_SUBSYSTEMS =
-      List.of(
-          "micropolisj.gui.platform..",
-          "micropolisj.gui.render..",
-          "micropolisj.gui.audio..",
-          "micropolisj.gui.input..");
+      List.of("micropolisj.gui.platform..", "micropolisj.gui.render..", "micropolisj.gui.audio..");
 
   /**
-   * What the front end shows around the map: panels, dialogs, prompts and settings ({@code
-   * micropolis-gui-views}). They build on the subsystems and know no window.
+   * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings
+   * ({@code micropolis-gui-views}). They build on the subsystems and know no window.
    */
   public static final List<String> FRONT_END_VIEWS =
       List.of(
           "micropolisj.gui.panel..",
           "micropolisj.gui.dialog..",
           "micropolisj.gui.prompt..",
-          "micropolisj.gui.setting..");
+          "micropolisj.gui.setting..",
+          "micropolisj.gui.input..");
 
   /**
    * The main window with the controllers next to it and the secrets it finds ({@code

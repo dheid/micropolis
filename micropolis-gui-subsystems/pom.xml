@@ -9,7 +9,7 @@
   </parent>
 
   <artifactId>micropolis-gui-subsystems</artifactId>
-  <description>Subsystems of the Swing front end: look and platform, drawing the map, sound output and input mappings</description>
+  <description>Subsystems of the Swing front end: look and platform, drawing the map, sound output</description>
 
   <properties>
     <spotbugs.skip>false</spotbugs.skip>
