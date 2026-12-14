@@ -686,6 +686,9 @@ milestones.
    (`.claude/settings.json`) refuses such a push.
 10. **Update this file** if you learned something future agents need (section 11).
 
+In Claude Code, the project skills `/work-on-issue <n>` and `/triage-issue <n>` (`.claude/skills/`) walk through these
+steps and the issue rules with ready commands; they refer to this file instead of repeating it.
+
 GitHub tooling: `gh pr edit` and `gh issue view` fail with a GraphQL "Projects (classic)" error on this repository –
 use the REST API instead, e.g. `gh api -X PATCH repos/dheid/micropolis/pulls/<n> -f title="…"`.
 
@@ -767,4 +770,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
   and the like, interfaces included – name the methods of a role interface that views keep after the task
   (`subscribe`, `fundRoads`), instead of suppressing the finding.
+- 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a
+  heading underline), so project skills under `.claude/skills/` have none – Claude Code then takes the name from the
+  directory and the description from the first paragraph, which must say when to use the skill.
 
