@@ -21,9 +21,10 @@ import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
+import org.jspecify.annotations.Nullable;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */
-public final class ToolPalette extends JToolBar {
+public final class ToolPalette extends JToolBar implements ToolSelection {
   private static final long serialVersionUID = 1L;
 
   private static final List<List<MicropolisTool>> ROWS =
@@ -39,9 +40,10 @@ public final class ToolPalette extends JToolBar {
   private final Map<MicropolisTool, JToggleButton> buttons = new EnumMap<>(MicropolisTool.class);
   private final JLabel name = new JLabel(" ");
   private final JLabel cost = new JLabel(" ");
-  private final transient Consumer<MicropolisTool> onSelect;
+  private final transient Consumer<@Nullable MicropolisTool> onSelect;
+  private @Nullable MicropolisTool current;
 
-  public ToolPalette(Consumer<MicropolisTool> onSelect) {
+  public ToolPalette(Consumer<@Nullable MicropolisTool> onSelect) {
     super(STRINGS.getString("main.tools_caption"), VERTICAL);
     this.onSelect = onSelect;
     setFloatable(false);
@@ -100,10 +102,17 @@ public final class ToolPalette extends JToolBar {
     return PixelArt.icon(new ImageIcon(ToolPalette.class.getResource(resource)));
   }
 
-  private void select(MicropolisTool tool) {
+  @Override
+  public @Nullable MicropolisTool selected() {
+    return current;
+  }
+
+  @Override
+  public void select(@Nullable MicropolisTool tool) {
+    current = tool;
     buttons.forEach((each, button) -> button.setSelected(each == tool));
-    name.setText(text("tool." + tool.name() + ".name", tool.name()));
-    int price = tool.getCost();
+    name.setText(tool == null ? " " : text("tool." + tool.name() + ".name", tool.name()));
+    int price = tool == null ? 0 : tool.getCost();
     cost.setText(price == 0 ? " " : GameFormats.funds(price));
     onSelect.accept(tool);
   }

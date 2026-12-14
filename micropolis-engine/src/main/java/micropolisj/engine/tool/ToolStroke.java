@@ -27,6 +27,9 @@ public class ToolStroke {
   @Getter @Setter private int ydest;
   @Getter private boolean inPreview;
 
+  /** Whether the player wants a straight line; only tools that fill an area care. */
+  @Getter @Setter private boolean straight;
+
   ToolStroke(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
     this.city = city;
     this.tool = tool;
@@ -112,6 +115,14 @@ public class ToolStroke {
     }
 
     return r;
+  }
+
+  /** The straight line, horizontal or vertical, that comes closest to what was dragged. */
+  CityRect lineBounds() {
+    if (Math.abs(xdest - xpos) >= Math.abs(ydest - ypos)) {
+      return new CityRect(Math.min(xpos, xdest), ypos, Math.abs(xdest - xpos) + 1, 1);
+    }
+    return new CityRect(xpos, Math.min(ypos, ydest), 1, Math.abs(ydest - ypos) + 1);
   }
 
   public CityLocation getLocation() {

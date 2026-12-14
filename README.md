@@ -48,8 +48,13 @@ autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Auto
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings and Ctrl+Q to quit. P pauses and resumes the game. While its window
+another name, Ctrl+, for the settings and Ctrl+Q to quit. 0 or the Pause key pauses and resumes the game. While its window
 is minimized or another application is in front, the game waits; this can be switched off in the settings.
+
+As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
+Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. After a click on the map, Tab
+applies the current tool at the mouse pointer; Shift+Tab or Ctrl+Tab move the focus away from the map again. Hold Ctrl
+while dragging the park tool to plant a straight line.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
 the left one.
