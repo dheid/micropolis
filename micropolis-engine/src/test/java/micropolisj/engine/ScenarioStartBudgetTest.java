@@ -65,12 +65,12 @@ class ScenarioStartBudgetTest {
 
   @Test
   void startsOnTheEasiestDifficulty() {
-    assertThat(started.getOptions().gameLevel()).isZero();
+    assertThat(started.getSettings().getOptions().gameLevel()).isZero();
   }
 
   @Test
   void startsAtNormalSpeed() {
-    assertThat(started.getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
+    assertThat(started.getSettings().getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
   }
 
   @Test

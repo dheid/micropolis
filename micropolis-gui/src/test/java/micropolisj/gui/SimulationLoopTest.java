@@ -21,7 +21,7 @@ class SimulationLoopTest {
     loop.start();
 
     assertThat(scheduler.getRequestedDelay())
-        .isEqualTo(city.getOptions().simSpeed().getAnimationDelay());
+        .isEqualTo(city.getSettings().getOptions().simSpeed().getAnimationDelay());
   }
 
   @Test

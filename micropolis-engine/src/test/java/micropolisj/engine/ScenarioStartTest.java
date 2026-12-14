@@ -60,10 +60,10 @@ class ScenarioStartTest {
   void keepsTheOptionsThePlayerHadChosen() throws IOException {
     Micropolis city = TestTown.flatCity(5);
     city.getSettings().toggleAutoBudget();
-    boolean chosen = city.getOptions().autoBudget();
+    boolean chosen = city.getSettings().getOptions().autoBudget();
 
     city.startScenario(file, PLAYED);
 
-    assertThat(city.getOptions().autoBudget()).isEqualTo(chosen);
+    assertThat(city.getSettings().getOptions().autoBudget()).isEqualTo(chosen);
   }
 }

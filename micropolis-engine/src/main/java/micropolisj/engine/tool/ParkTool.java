@@ -33,7 +33,7 @@ class ParkTool extends ToolStroke {
 
     if (eff.getTile(0, 0) != DIRT) {
       // some sort of bulldozing is necessary
-      if (!getCity().getOptions().autoBulldoze()) {
+      if (!getCity().getSettings().getOptions().autoBulldoze()) {
         eff.setToolResult(ToolResult.UH_OH);
         return;
       }

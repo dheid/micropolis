@@ -36,19 +36,20 @@ final class BudgetOptions {
 
     new GridColumns(column(0), column(1)).addRow(optionsPane, 0, autoBudgetBtn, pauseBtn);
 
-    autoBudgetBtn.setSelected(engine.getOptions().autoBudget());
-    pauseBtn.setSelected(engine.getOptions().simSpeed() == Speed.PAUSED);
+    autoBudgetBtn.setSelected(engine.getSettings().getOptions().autoBudget());
+    pauseBtn.setSelected(engine.getSettings().getOptions().simSpeed() == Speed.PAUSED);
 
     return optionsPane;
   }
 
   void apply() {
-    if (autoBudgetBtn.isSelected() != engine.getOptions().autoBudget()) {
+    if (autoBudgetBtn.isSelected() != engine.getSettings().getOptions().autoBudget()) {
       engine.getSettings().toggleAutoBudget();
     }
-    if (pauseBtn.isSelected() && engine.getOptions().simSpeed() != Speed.PAUSED) {
+    if (pauseBtn.isSelected() && engine.getSettings().getOptions().simSpeed() != Speed.PAUSED) {
       engine.getSettings().setSpeed(Speed.PAUSED);
-    } else if (!pauseBtn.isSelected() && engine.getOptions().simSpeed() == Speed.PAUSED) {
+    } else if (!pauseBtn.isSelected()
+        && engine.getSettings().getOptions().simSpeed() == Speed.PAUSED) {
       engine.getSettings().setSpeed(Speed.NORMAL);
     }
   }

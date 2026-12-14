@@ -57,7 +57,7 @@ final class GameActions {
 
   /** Pauses the game, or resumes it at the speed it had before. */
   void togglePause() {
-    Speed speed = city.get().getOptions().simSpeed();
+    Speed speed = city.get().getSettings().getOptions().simSpeed();
     if (speed == Speed.PAUSED) {
       setSpeed(speedBeforePause);
     } else {

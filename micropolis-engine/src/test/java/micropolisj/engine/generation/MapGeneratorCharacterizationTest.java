@@ -15,7 +15,8 @@ class MapGeneratorCharacterizationTest {
   @Test
   void generatesTheSameTerrainForEverySeed() {
     Micropolis city = new Micropolis(new Random(1));
-    MapGenerator generator = new MapGenerator(city);
+    MapGenerator generator =
+        new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents());
 
     long digest =
         LongStream.range(0, SEEDS)

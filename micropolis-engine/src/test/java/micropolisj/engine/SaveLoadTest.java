@@ -31,7 +31,7 @@ class SaveLoadTest {
         property("city time", Micropolis::getCityTime),
         property("tax rate", city -> city.getBudget().getCityTax()),
         property("funds", city -> city.getBudget().getTotalFunds()),
-        property("game level", city -> city.getOptions().gameLevel()),
+        property("game level", city -> city.getSettings().getOptions().gameLevel()),
         property("residential history", city -> city.getHistory().getRes()));
   }
 

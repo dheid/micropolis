@@ -51,7 +51,7 @@ final class CityClock {
       return StopReason.FUNDS;
     }
     if (stops.contains(StopReason.BUDGET)
-        && !city.getOptions().autoBudget()
+        && !city.getSettings().getOptions().autoBudget()
         && city.isBudgetTime()) {
       return StopReason.BUDGET;
     }

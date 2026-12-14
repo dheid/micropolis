@@ -96,10 +96,10 @@ class DisasterTest {
   @Test
   void disastersCanBeDisabled() {
     Micropolis city = town(8);
-    boolean before = city.getOptions().noDisasters();
+    boolean before = city.getSettings().getOptions().noDisasters();
 
     city.getSettings().toggleDisasters();
 
-    assertThat(city.getOptions().noDisasters()).isNotEqualTo(before);
+    assertThat(city.getSettings().getOptions().noDisasters()).isNotEqualTo(before);
   }
 }

@@ -8,7 +8,7 @@
 
 package micropolisj.engine.generation;
 
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CityMap;
 
 /** Tells which of the four orthogonal neighbors of a tile are of a kind. */
 final class Neighborhood {
@@ -18,13 +18,13 @@ final class Neighborhood {
   private Neighborhood() {}
 
   /** Returns a bit per neighbor: west 8, south 4, east 2, north 1. */
-  static int mask(Micropolis engine, int x, int y, TileKind kind) {
+  static int mask(CityMap cityMap, int x, int y, TileKind kind) {
     int bits = 0;
     for (int z = 0; z < DX.length; z++) {
       bits <<= 1;
       int neighborX = x + DX[z];
       int neighborY = y + DY[z];
-      if (engine.testBounds(neighborX, neighborY) && kind.test(neighborX, neighborY)) {
+      if (cityMap.testBounds(neighborX, neighborY) && kind.test(neighborX, neighborY)) {
         bits |= 1;
       }
     }

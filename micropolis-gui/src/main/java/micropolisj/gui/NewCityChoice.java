@@ -19,7 +19,7 @@ final class NewCityChoice {
   private final Runnable close;
 
   void play(Micropolis city) {
-    settings.rememberDifficulty(city.getOptions().gameLevel());
+    settings.rememberDifficulty(city.getSettings().getOptions().gameLevel());
     files.started(city, Optional.empty());
     close.run();
   }

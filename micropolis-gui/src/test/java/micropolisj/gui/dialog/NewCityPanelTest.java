@@ -79,7 +79,9 @@ class NewCityPanelTest {
     panel.getPlayButton().doClick();
 
     assertThat(List.of(played.get()))
-        .extracting(city -> city.getOptions().gameLevel(), city -> city.getBudget().getTotalFunds())
+        .extracting(
+            city -> city.getSettings().getOptions().gameLevel(),
+            city -> city.getBudget().getTotalFunds())
         .containsExactly(
             tuple(GameLevel.MIN_LEVEL + 1, GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1)));
   }
@@ -137,6 +139,6 @@ class NewCityPanelTest {
 
     panel.getPlayButton().doClick();
 
-    assertThat(played.get().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
+    assertThat(played.get().getSettings().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
   }
 }

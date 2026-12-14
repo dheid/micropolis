@@ -45,17 +45,17 @@ final class OptionCommands implements CityDecisions {
     Micropolis city = played.current();
     switch (option) {
       case AUTOBUDGET -> {
-        if (city.getOptions().autoBudget() != on) {
+        if (city.getSettings().getOptions().autoBudget() != on) {
           city.getSettings().toggleAutoBudget();
         }
       }
       case AUTOBULLDOZE -> {
-        if (city.getOptions().autoBulldoze() != on) {
+        if (city.getSettings().getOptions().autoBulldoze() != on) {
           city.getSettings().toggleAutoBulldoze();
         }
       }
       case DISASTERS -> {
-        if (city.getOptions().noDisasters() == on) {
+        if (city.getSettings().getOptions().noDisasters() == on) {
           city.getSettings().toggleDisasters();
         }
       }

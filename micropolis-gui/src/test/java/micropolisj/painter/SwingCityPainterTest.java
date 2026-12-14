@@ -35,7 +35,7 @@ class SwingCityPainterTest {
 
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(42));
-    new MapGenerator(city).generateNewCity(42);
+    new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(42);
     return city;
   }
 

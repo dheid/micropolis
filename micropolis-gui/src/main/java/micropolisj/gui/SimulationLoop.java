@@ -30,7 +30,7 @@ final class SimulationLoop {
   /** Starts ticking; does nothing if the loop already runs or the game is paused. */
   void start() {
     Micropolis engine = city.get();
-    Speed speed = engine.getOptions().simSpeed();
+    Speed speed = engine.getSettings().getOptions().simSpeed();
     if (isRunning() || speed == Speed.PAUSED) {
       return;
     }
@@ -108,7 +108,7 @@ final class SimulationLoop {
   private void tick(Micropolis engine, int steps) {
     for (int i = 0; i < steps; i++) {
       engine.animate();
-      if (!engine.getOptions().autoBudget() && engine.isBudgetTime()) {
+      if (!engine.getSettings().getOptions().autoBudget() && engine.isBudgetTime()) {
         listener.budgetDue();
         return;
       }
