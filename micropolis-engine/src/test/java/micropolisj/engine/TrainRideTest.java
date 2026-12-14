@@ -11,7 +11,8 @@ class TrainRideTest {
 
   private static CityParts cityWithDeadEndTrack() {
     CityParts parts = TestTown.flatParts(5);
-    ToolStroke rail = MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 20, 30);
+    ToolStroke rail =
+        MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 20, 30);
     rail.dragTo(40, 30);
     rail.apply();
     return parts;

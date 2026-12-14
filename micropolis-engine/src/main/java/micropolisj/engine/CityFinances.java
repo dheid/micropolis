@@ -8,8 +8,6 @@
 
 package micropolisj.engine;
 
-import java.util.ArrayList;
-import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -21,17 +19,12 @@ import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.overlay.OverlayScans;
-import micropolisj.engine.statistics.FinancialHistory;
 
 /** The money of a city: the taxes it collects, what it spends and what its budget allows. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class CityFinances {
 
   @Getter private final CityBudget budget = new CityBudget();
-
-  /** The results of the past tax years, the latest first. */
-  @Getter(AccessLevel.PACKAGE)
-  private final List<FinancialHistory> history = new ArrayList<>();
 
   private final TaxCollector taxCollector = new TaxCollector(budget);
   private final Census census;
@@ -58,7 +51,7 @@ public final class CityFinances {
             budget.getTotalFunds()));
   }
 
-  void spend(int amount) {
+  public void spend(int amount) {
     budget.setTotalFunds(budget.getTotalFunds() - amount);
     events.fundsChanged();
   }
@@ -71,7 +64,7 @@ public final class CityFinances {
 
   /** Closes the tax year. */
   void collect(int cityTime) {
-    history.addFirst(taxCollector.collect(cityTime));
+    budget.addToHistory(taxCollector.collect(cityTime));
     events.fundsChanged();
   }
 }

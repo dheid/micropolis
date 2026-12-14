@@ -16,7 +16,7 @@ class MicropolisSpendingTest {
   void spendingChangesTheFundsByTheAmount(int funds, int amount, int left) {
     micropolis.getBudget().setTotalFunds(funds);
 
-    micropolis.spend(amount);
+    micropolis.getToolTarget().spend(amount);
 
     assertThat(micropolis.getBudget().getTotalFunds()).isEqualTo(left);
   }
@@ -25,9 +25,9 @@ class MicropolisSpendingTest {
   void spendingSeveralTimesAccumulates() {
     micropolis.getBudget().setTotalFunds(1000);
 
-    micropolis.spend(100);
-    micropolis.spend(250);
-    micropolis.spend(50);
+    micropolis.getToolTarget().spend(100);
+    micropolis.getToolTarget().spend(250);
+    micropolis.getToolTarget().spend(50);
 
     assertThat(micropolis.getBudget().getTotalFunds()).isEqualTo(600);
   }
@@ -37,7 +37,7 @@ class MicropolisSpendingTest {
     CountingCityListener listener = new CountingCityListener();
     micropolis.getCityEvents().addListener(listener);
 
-    micropolis.spend(100);
+    micropolis.getToolTarget().spend(100);
 
     assertThat(listener.getFundsChanges()).hasValue(1);
   }

@@ -11,13 +11,12 @@ package micropolisj.engine.tool;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.canAutoBulldozeRrw;
 
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityRect;
 
 /** Stroke of a tool that draws a straight line of road, rail or wire. */
 abstract class RoadLikeTool extends ToolStroke {
-  RoadLikeTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
-    super(city, tool, xpos, ypos);
+  RoadLikeTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+    super(target, tool, xpos, ypos);
   }
 
   @Override
@@ -97,7 +96,7 @@ abstract class RoadLikeTool extends ToolStroke {
     if (tile == DIRT) {
       return build(eff, newTile, cost);
     }
-    if (getCity().getSettings().getOptions().autoBulldoze() && canAutoBulldozeRrw(tile)) {
+    if (getTarget().isAutoBulldoze() && canAutoBulldozeRrw(tile)) {
       return build(eff, newTile, cost + 1); // autodoze cost
     }
     return false;

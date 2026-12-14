@@ -24,12 +24,10 @@ import static micropolisj.engine.map.TileConstants.VRAIL;
 import static micropolisj.engine.map.TileConstants.VRAILROAD;
 import static micropolisj.engine.map.TileConstants.neutralizeRoad;
 
-import micropolisj.engine.Micropolis;
-
 /** Stroke of the rail tool. */
 class RailTool extends RoadLikeTool {
-  RailTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
-    super(city, tool, xpos, ypos);
+  RailTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+    super(target, tool, xpos, ypos);
   }
 
   @Override

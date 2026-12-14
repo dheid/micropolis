@@ -10,14 +10,13 @@ package micropolisj.engine.tool;
 
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 
 /** One use of a tool, from pressing the mouse button to releasing it. */
 public class ToolStroke {
 
-  @Getter private final Micropolis city;
+  @Getter private final ToolTarget target;
   @Getter private final MicropolisTool tool;
   @Getter @Setter private int xpos;
   @Getter @Setter private int ypos;
@@ -28,8 +27,8 @@ public class ToolStroke {
   /** Whether the player wants a straight line; only tools that fill an area care. */
   @Getter @Setter private boolean straight;
 
-  ToolStroke(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
-    this.city = city;
+  ToolStroke(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+    this.target = target;
     this.tool = tool;
     this.xpos = xpos;
     this.ypos = ypos;
@@ -38,7 +37,7 @@ public class ToolStroke {
   }
 
   public ToolPreview getPreview() {
-    ToolEffect eff = new ToolEffect(city);
+    ToolEffect eff = new ToolEffect(target);
     inPreview = true;
     try {
       applyArea(eff);
@@ -55,7 +54,7 @@ public class ToolStroke {
   }
 
   public ToolResult apply() {
-    ToolEffect eff = new ToolEffect(city);
+    ToolEffect eff = new ToolEffect(target);
     applyArea(eff);
     return eff.apply();
   }

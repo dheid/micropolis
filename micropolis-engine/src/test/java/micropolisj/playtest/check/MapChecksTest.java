@@ -26,8 +26,8 @@ class MapChecksTest {
 
   @Test
   void findsNothingInNewBuildings() {
-    MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
-    MicropolisTool.AIRPORT.beginStroke(city, 30, 30).apply();
+    MicropolisTool.POWERPLANT.beginStroke(city.getToolTarget(), 10, 10).apply();
+    MicropolisTool.AIRPORT.beginStroke(city.getToolTarget(), 30, 30).apply();
 
     assertThat(MapChecks.inspect(city.getCityMap())).isEmpty();
   }

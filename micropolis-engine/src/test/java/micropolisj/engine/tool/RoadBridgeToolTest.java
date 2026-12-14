@@ -19,7 +19,7 @@ class RoadBridgeToolTest {
 
   private static int fundsSpentBuildingAt(Micropolis city, MicropolisTool tool) {
     int before = city.getBudget().getTotalFunds();
-    tool.beginStroke(city, X, Y).apply();
+    tool.beginStroke(city.getToolTarget(), X, Y).apply();
     return before - city.getBudget().getTotalFunds();
   }
 
@@ -38,7 +38,7 @@ class RoadBridgeToolTest {
     city.getCityMap().setTile(X - 1, Y, ROADS);
     city.getCityMap().setTile(X, Y, RIVER);
 
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(HBRIDGE);
   }
@@ -49,7 +49,7 @@ class RoadBridgeToolTest {
     city.getCityMap().setTile(X, Y + 1, VBRIDGE);
     city.getCityMap().setTile(X, Y, CHANNEL);
 
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(VBRIDGE);
   }
@@ -59,7 +59,7 @@ class RoadBridgeToolTest {
     Micropolis city = TestTown.flatCity(8);
     city.getCityMap().setTile(X, Y, RIVER);
 
-    ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    ToolResult result = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(result).isEqualTo(ToolResult.NONE);
   }
@@ -69,7 +69,7 @@ class RoadBridgeToolTest {
     Micropolis city = TestTown.flatCity(9);
     city.getCityMap().setTile(X, Y, RIVER);
 
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(RIVER);
   }

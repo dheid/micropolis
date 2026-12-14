@@ -131,7 +131,7 @@ public final class ReferenceCity {
   }
 
   private static void zone(Micropolis city, MicropolisTool tool, int x, int y, boolean powered) {
-    tool.beginStroke(city, x, y).apply();
+    tool.beginStroke(city.getToolTarget(), x, y).apply();
     city.getCityMap().setTilePower(x, y, powered);
   }
 

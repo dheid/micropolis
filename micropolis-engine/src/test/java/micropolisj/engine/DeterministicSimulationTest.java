@@ -24,7 +24,7 @@ class DeterministicSimulationTest {
   }
 
   private static void build(Micropolis city, MicropolisTool tool, int x, int y) {
-    assertThat(tool.beginStroke(city, x, y).apply()).isEqualTo(ToolResult.SUCCESS);
+    assertThat(tool.beginStroke(city.getToolTarget(), x, y).apply()).isEqualTo(ToolResult.SUCCESS);
   }
 
   /** A small town on flat ground: power plant, roads, wires and one zone of each type. */

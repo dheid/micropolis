@@ -26,7 +26,8 @@ final class PlayCommands implements PlayerActions {
     if (tool == MicropolisTool.QUERY) {
       throw new CommandException("use the command \"query\"");
     }
-    ToolStroke stroke = tool.beginStroke(city, column(city, command.x()), row(city, command.y()));
+    ToolStroke stroke =
+        tool.beginStroke(city.getToolTarget(), column(city, command.x()), row(city, command.y()));
     if (toX != null || toY != null) {
       if (toX == null || toY == null) {
         throw new CommandException("toX and toY go together");

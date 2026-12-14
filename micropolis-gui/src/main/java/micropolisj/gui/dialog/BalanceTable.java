@@ -47,7 +47,7 @@ final class BalanceTable {
         STRINGS.getString("budgetdlg.period_ending"),
         ROWS.stream().map(STRINGS::getString).toList());
 
-    List<FinancialHistory> history = engine.getFinancialHistory();
+    List<FinancialHistory> history = engine.getBudget().getHistory();
     for (int i = 0; i < SHOWN_YEARS && i + 1 < history.size(); i++) {
       addYear(table, i + 1, history.get(i), history.get(i + 1));
     }

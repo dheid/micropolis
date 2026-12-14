@@ -33,7 +33,7 @@ class PanesTest {
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(3));
     city.getBudget().setTotalFunds(1_000_000);
-    MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
+    MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 24).apply();
     for (int i = 0; i < 400; i++) {
       city.getSimulation().step().animate();
     }

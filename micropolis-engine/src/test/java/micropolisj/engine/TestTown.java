@@ -31,7 +31,7 @@ public final class TestTown {
   }
 
   public static ToolResult build(Micropolis city, MicropolisTool tool, int x, int y) {
-    return tool.beginStroke(city, x, y).apply();
+    return tool.beginStroke(city.getToolTarget(), x, y).apply();
   }
 
   public static void buildOk(Micropolis city, MicropolisTool tool, int x, int y) {

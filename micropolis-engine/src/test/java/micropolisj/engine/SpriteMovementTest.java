@@ -70,7 +70,8 @@ class SpriteMovementTest {
   @Test
   void trainFollowsTheRails() {
     CityParts parts = TestTown.flatParts(4);
-    ToolStroke rail = MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 20, 30);
+    ToolStroke rail =
+        MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 20, 30);
     rail.dragTo(60, 30);
     rail.apply();
     TrainSprite sprite = new TrainSprite(parts, 25 * 16, 30 * 16);

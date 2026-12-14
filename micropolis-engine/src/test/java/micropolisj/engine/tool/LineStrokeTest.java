@@ -15,7 +15,7 @@ class LineStrokeTest {
 
   private static ToolResult drag(
       Micropolis city, MicropolisTool tool, int x, int y, int xdest, int ydest) {
-    ToolStroke stroke = tool.beginStroke(city, x, y);
+    ToolStroke stroke = tool.beginStroke(city.getToolTarget(), x, y);
     stroke.dragTo(xdest, ydest);
     return stroke.apply();
   }

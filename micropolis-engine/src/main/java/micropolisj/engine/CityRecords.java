@@ -22,7 +22,9 @@ import micropolisj.engine.persistence.Dozeable;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.engine.setting.Speed;
+import micropolisj.engine.tool.CityToolTarget;
 import micropolisj.engine.tool.ToolEffect;
+import micropolisj.engine.tool.ToolTarget;
 
 /**
  * Copies the values of a city file between its record and the parts of a city, each of which checks
@@ -157,27 +159,24 @@ final class CityRecords {
   }
 
   /** Writes the city to a file; a failure leaves an existing file as it was. */
-  static void write(Path file, Micropolis city, CityParts parts, CityEval evaluation)
-      throws IOException {
+  static void write(Path file, CityParts parts, CityEval evaluation) throws IOException {
     CityFile.write(
         file,
         capture(parts, evaluation),
         parts.getHistory(),
-        city.getCityMap().getTiles(),
-        dozeable(city));
+        parts.getMap().getTiles(),
+        dozeable(parts));
   }
 
   /** The city as it is written to a file. */
-  static byte[] toBytes(Micropolis city, CityParts parts, CityEval evaluation) {
+  static byte[] toBytes(CityParts parts, CityEval evaluation) {
     return CityFile.toBytes(
-        capture(parts, evaluation),
-        parts.getHistory(),
-        city.getCityMap().getTiles(),
-        dozeable(city));
+        capture(parts, evaluation), parts.getHistory(), parts.getMap().getTiles(), dozeable(parts));
   }
 
   /** Tells the writer which tiles the bulldozer would clear, because the file stores that bit. */
-  private static Dozeable dozeable(Micropolis city) {
-    return (x, y) -> new ToolEffect(city, x, y).isTileDozeable();
+  private static Dozeable dozeable(CityParts parts) {
+    ToolTarget target = new CityToolTarget(parts);
+    return (x, y) -> ToolEffect.isDozeableAt(target, x, y);
   }
 }

@@ -16,7 +16,7 @@ class RoadStrokeShapeTest {
   @Test
   void dragMoreHorizontallyThanVerticallyConstrainsTheStrokeToARow() {
     Micropolis city = TestTown.flatCity(13);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 10, Y + 3);
 
@@ -26,7 +26,7 @@ class RoadStrokeShapeTest {
   @Test
   void dragMoreVerticallyThanHorizontallyConstrainsTheStrokeToAColumn() {
     Micropolis city = TestTown.flatCity(14);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 3, Y + 10);
 
@@ -36,7 +36,7 @@ class RoadStrokeShapeTest {
   @Test
   void draggingBackwardsCoversTheSameRowAsDraggingForwards() {
     Micropolis city = TestTown.flatCity(15);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X - 10, Y);
 
@@ -46,7 +46,7 @@ class RoadStrokeShapeTest {
   @Test
   void roadStrokeLeavesNoDirtOnTheDraggedTiles() {
     Micropolis city = TestTown.flatCity(16);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
     stroke.dragTo(X + 4, Y);
 
     stroke.apply();
