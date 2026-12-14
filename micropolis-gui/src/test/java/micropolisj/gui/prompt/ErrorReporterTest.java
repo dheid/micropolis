@@ -64,11 +64,13 @@ class ErrorReporterTest {
   }
 
   @Test
-  void showsTheStackTraceOnRequest() {
-    prompts.setErrorChoice(ErrorChoice.SHOW_DETAILS);
+  void offersTheStackTraceAsDetails() {
     errors.guard(this::fail);
 
-    assertThat(prompts.getShown()).last().asString().contains("IllegalStateException: boom");
+    assertThat(prompts.getDetails())
+        .singleElement()
+        .asString()
+        .contains("IllegalStateException: boom");
   }
 
   @Test

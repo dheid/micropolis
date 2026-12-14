@@ -18,6 +18,7 @@ public final class ErrorReporter {
 
   private final UserPrompts prompts;
   private final Runnable shutdown;
+  private boolean reporting;
 
   /** Runs {@code action} and reports anything it throws instead of letting it get lost. */
   @SuppressWarnings("PMD.AvoidCatchingGenericException") // the last line of defense
@@ -31,14 +32,24 @@ public final class ErrorReporter {
 
   private void report(Throwable error) {
     LOG.log(Level.ERROR, "Unexpected error", error);
-    switch (prompts.showUnexpectedError(STRINGS.getString("main.error_unexpected_message"))) {
-      case SHOW_DETAILS -> prompts.showErrorDetails(stackTraceOf(error));
-      case SHUT_DOWN -> {
-        if (prompts.confirmShutdown()) {
-          shutdown.run();
-        }
-      }
-      case CLOSE -> {}
+    // the open dialog keeps handling events, which may fail again; those are only logged
+    if (reporting) {
+      return;
+    }
+    reporting = true;
+    try {
+      ask(error);
+    } finally {
+      reporting = false;
+    }
+  }
+
+  private void ask(Throwable error) {
+    ErrorChoice choice =
+        prompts.showUnexpectedError(
+            STRINGS.getString("main.error_unexpected_message"), stackTraceOf(error));
+    if (choice == ErrorChoice.SHUT_DOWN && prompts.confirmShutdown()) {
+      shutdown.run();
     }
   }
 

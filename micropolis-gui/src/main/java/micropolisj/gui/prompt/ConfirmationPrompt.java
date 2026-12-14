@@ -46,6 +46,14 @@ public final class ConfirmationPrompt {
         strings.getString("demolish.confirm"));
   }
 
+  public static ConfirmationPrompt shutdown(ResourceBundle strings) {
+    return new ConfirmationPrompt(
+        strings,
+        strings.getString("main.error_unexpected"),
+        strings.getString("error.shutdown_query"),
+        strings.getString("main.error_shutdown"));
+  }
+
   public boolean confirm(Component parent) {
     JOptionPane pane = pane();
     JDialog dialog = pane.createDialog(parent, title);

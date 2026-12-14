@@ -22,7 +22,7 @@ public final class SettingsDialog extends JDialog {
 
     SettingsPanel panel = new SettingsPanel(current, onOk, this::dispose);
     getContentPane().add(panel);
-    getRootPane().setDefaultButton(panel.getOkButton());
+    getRootPane().setDefaultButton(panel.getSaveButton());
     getRootPane()
         .registerKeyboardAction(
             evt -> dispose(),

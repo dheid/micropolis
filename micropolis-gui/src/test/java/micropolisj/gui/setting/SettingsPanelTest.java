@@ -53,8 +53,14 @@ class SettingsPanelTest {
   }
 
   @Test
-  void okHandsOverTheShownOptions() {
-    click(panel(), "settings.ok");
+  void namesTheActionOnItsDefaultButton() {
+    assertThat(panel().getSaveButton().getText())
+        .isEqualTo(GuiStrings.STRINGS.getString("settings.save"));
+  }
+
+  @Test
+  void saveHandsOverTheShownOptions() {
+    click(panel(), "settings.save");
 
     assertThat(accepted.get()).isEqualTo(CUSTOM);
   }
@@ -64,7 +70,7 @@ class SettingsPanelTest {
     SettingsPanel panel = panel();
 
     click(panel, "settings.reset");
-    click(panel, "settings.ok");
+    click(panel, "settings.save");
 
     assertThat(accepted.get()).isEqualTo(GameOptions.defaults());
   }

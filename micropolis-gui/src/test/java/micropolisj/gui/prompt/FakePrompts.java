@@ -18,6 +18,11 @@ public class FakePrompts implements UserPrompts {
   @Setter private Optional<File> autosaveToOpen = Optional.empty();
   @Setter private boolean shutdownConfirmed;
   @Setter private boolean replaceConfirmed;
+
+  /** Runs while the dialog of an unexpected error is open, once. */
+  @Setter private Runnable whileShown = () -> {};
+
+  private final List<String> details = new ArrayList<>();
   private final List<String> shown = new ArrayList<>();
   private final List<String> errors = new ArrayList<>();
 
@@ -55,14 +60,13 @@ public class FakePrompts implements UserPrompts {
   }
 
   @Override
-  public ErrorChoice showUnexpectedError(String message) {
+  public ErrorChoice showUnexpectedError(String message, String stackTrace) {
     shown.add("unexpected " + message);
+    details.add(stackTrace);
+    Runnable meanwhile = whileShown;
+    whileShown = () -> {};
+    meanwhile.run();
     return errorChoice;
-  }
-
-  @Override
-  public void showErrorDetails(String stackTrace) {
-    shown.add(stackTrace);
   }
 
   @Override

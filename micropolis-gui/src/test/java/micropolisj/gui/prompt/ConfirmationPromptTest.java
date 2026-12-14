@@ -6,7 +6,6 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 import micropolisj.engine.Disaster;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -21,11 +20,6 @@ class ConfirmationPromptTest {
   private static final ResourceBundle ENGLISH = ResourceBundle.getBundle(BUNDLE, Locale.ENGLISH);
 
   private final ConfirmationPrompt prompt = ConfirmationPrompt.replaceCity(ENGLISH, FILE);
-
-  @BeforeAll
-  static void headless() {
-    System.setProperty("java.awt.headless", "true");
-  }
 
   @Test
   void namesTheFile() {
@@ -78,6 +72,12 @@ class ConfirmationPromptTest {
   void namesTheDisasterOnItsButton(Disaster disaster) {
     assertThat(ConfirmationPrompt.disaster(ENGLISH, disaster).pane().getOptions())
         .containsExactly(ENGLISH.getString("disaster." + disaster.name() + ".start"), CANCEL);
+  }
+
+  @Test
+  void namesTheShutdownOnItsButton() {
+    assertThat(ConfirmationPrompt.shutdown(ENGLISH).pane().getOptions())
+        .containsExactly("Quit", CANCEL);
   }
 
   @Test
