@@ -43,6 +43,8 @@
     <module>micropolis-engine</module>
     <module>micropolis-client</module>
     <module>micropolis-playtest</module>
+    <module>micropolis-gui-subsystems</module>
+    <module>micropolis-gui-views</module>
     <module>micropolis-gui</module>
     <module>micropolis-painter</module>
   </modules>

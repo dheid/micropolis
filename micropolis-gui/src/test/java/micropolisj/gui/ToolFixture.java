@@ -6,13 +6,13 @@ import java.util.Random;
 import lombok.Getter;
 import micropolisj.engine.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityMaps;
 
 /** A tool controller on a map, driven with the mouse or with the keys. */
 @Getter
 class ToolFixture {
   private final City city = new City(new Random(1));
-  private final MicropolisDrawingArea map = CityPanels.drawingArea(city);
+  private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolController tools =
       new ToolController(map, city::getToolTarget, city::getCityMap, feedback);

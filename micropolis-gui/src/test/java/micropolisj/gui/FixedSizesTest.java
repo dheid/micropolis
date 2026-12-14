@@ -7,7 +7,7 @@ import java.util.Random;
 import micropolisj.engine.City;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 
 class FixedSizesTest {
@@ -24,7 +24,7 @@ class FixedSizesTest {
 
   @Test
   void mapViewportSizeCannotBeChangedByCallers() {
-    MicropolisDrawingArea area = CityPanels.drawingArea(new City(new Random(1)));
+    MicropolisDrawingArea area = CityMaps.drawingArea(new City(new Random(1)));
     Dimension original = new Dimension(area.getPreferredScrollableViewportSize());
 
     area.getPreferredScrollableViewportSize().width++;

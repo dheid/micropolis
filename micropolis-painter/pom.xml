@@ -33,9 +33,20 @@
       <artifactId>micropolis-engine</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- the window and the launcher of the player JAR; the painter itself draws with the views -->
     <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-gui</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-subsystems</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-views</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>

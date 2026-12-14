@@ -11,11 +11,11 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 
 class DragPannerTest {
-  private final MicropolisDrawingArea area = CityPanels.drawingArea(new City(new Random(1)));
+  private final MicropolisDrawingArea area = CityMaps.drawingArea(new City(new Random(1)));
   private final JScrollPane scroll = new JScrollPane(area);
 
   @Test

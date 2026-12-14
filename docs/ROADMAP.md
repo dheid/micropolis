@@ -39,6 +39,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Playtest adapter in its own module `micropolis-playtest`, so the engine needs neither Jackson nor picocli (#533).
 - [x] Playtest painter in its own module `micropolis-painter`, so the front end and the playtest do not know each other
   (#534).
+- [x] Swing front end in three layered modules `micropolis-gui-subsystems`, `micropolis-gui-views` and `micropolis-gui`,
+  so that drawing, sound and input know no view and the views know no window.
 - [ ] Toolkit-neutral presentation module `micropolis-client`, so Swing becomes a thin adapter (#537): module, rule and
   the packages that were already free of Swing are done; controllers, panel models and the render model follow.
 - [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of

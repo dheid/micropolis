@@ -9,24 +9,15 @@
   </parent>
 
   <artifactId>micropolis-gui</artifactId>
-  <description>Swing front end of the game</description>
+  <description>Window of the Swing front end: main window, its controllers and the launcher</description>
 
   <properties>
     <spotbugs.skip>false</spotbugs.skip>
-    <!-- the engine and the playtest have their own, higher gates -->
-    <jacoco.minimum.line.coverage>0.835</jacoco.minimum.line.coverage>
+    <!-- the window and the adapters around it, which only wire (AGENTS.md 5.4a): 62.63 %, 2026-12-14; the views and subsystems have their own, higher gates; never lower -->
+    <jacoco.minimum.line.coverage>0.626</jacoco.minimum.line.coverage>
   </properties>
 
   <dependencies>
-    <dependency>
-      <groupId>com.formdev</groupId>
-      <artifactId>flatlaf</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.google.guava</groupId>
-      <artifactId>guava</artifactId>
-      <version>${guava.version}</version>
-    </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-client</artifactId>
@@ -39,7 +30,31 @@
     </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-subsystems</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-views</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-client</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-subsystems</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-gui-views</artifactId>
       <version>${project.version}</version>
       <type>test-jar</type>
       <scope>test</scope>
@@ -51,20 +66,5 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
-
-  <build>
-    <resources>
-      <resource>
-        <directory>src/main/resources</directory>
-      </resource>
-      <!-- the About dialog shows the license offline -->
-      <resource>
-        <directory>${root.dir}</directory>
-        <includes>
-          <include>LICENSE</include>
-        </includes>
-      </resource>
-    </resources>
-  </build>
 
 </project>
