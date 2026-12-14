@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.ErrorReporter;
 import micropolisj.client.text.GuiStrings;
+import micropolisj.gui.input.MenuKeys;
 
 /** Creates localized menu entries whose actions report their failures. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

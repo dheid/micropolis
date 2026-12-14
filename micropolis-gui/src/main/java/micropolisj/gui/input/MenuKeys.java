@@ -1,4 +1,4 @@
-package micropolisj.gui;
+package micropolisj.gui.input;
 
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;

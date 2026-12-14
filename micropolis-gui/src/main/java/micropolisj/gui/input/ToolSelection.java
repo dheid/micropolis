@@ -1,4 +1,4 @@
-package micropolisj.gui.panel;
+package micropolisj.gui.input;
 
 import micropolisj.engine.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;

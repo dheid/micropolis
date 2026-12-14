@@ -19,7 +19,7 @@ import javax.swing.JScrollPane;
 import lombok.Getter;
 import micropolisj.engine.map.MapState;
 import micropolisj.engine.view.MapSource;
-import micropolisj.gui.MenuKeys;
+import micropolisj.gui.input.MenuKeys;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;

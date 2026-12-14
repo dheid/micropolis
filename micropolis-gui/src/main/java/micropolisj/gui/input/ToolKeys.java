@@ -12,7 +12,6 @@ import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.text.JTextComponent;
 import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.gui.panel.ToolSelection;
 import org.jspecify.annotations.Nullable;
 
 /**
