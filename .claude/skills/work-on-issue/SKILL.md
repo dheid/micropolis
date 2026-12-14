@@ -44,7 +44,7 @@ For each behavior: write the test, run it alone and see it fail **on its asserti
 passes, then refactor with the tests green.
 
 ```bash
-mvnd -B test -pl micropolis-engine -am -Dtest=<TestClass>#<method>   # or -pl micropolis-gui
+mvnd -B test -pl micropolis-gameplay -am -Dtest=<TestClass>#<method>   # or -pl micropolis-presentation-window
 ```
 
 One assertion per test, fixed seeds, explicit `Locale`, no `var`, honest APIs (no `@VisibleForTesting`, no reflection).
@@ -66,7 +66,7 @@ line:
 { <commands above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
 ```
 
-- Engine changes that touch packages, dependencies or `module-info.java` also need the gui module (architecture tests).
+- Engine changes that touch packages, dependencies or `module-info.java` also need the painter module (architecture tests).
 - A full `mvnd -B verify` only for `pom.xml`, the build or API used by another module.
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.

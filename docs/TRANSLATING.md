@@ -11,12 +11,12 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
 ## How
 
 1. Find the [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) of your language, lower case (`it`, `pl`, `nl` …).
-2. Fork the repository, then copy every `*.properties` file in `micropolis-client/src/main/resources/strings` without a language suffix
+2. Fork the repository, then copy every `*.properties` file in `micropolis-presentation-client/src/main/resources/strings` without a language suffix
    and give the copy your code. This does it for Italian:
 
    ```bash
    export language_code=it
-   cd micropolis-client/src/main/resources/strings
+   cd micropolis-presentation-client/src/main/resources/strings
    for f in $(ls *.properties | grep -v '_'); do cp "$f" "${f%.properties}_$language_code.properties"; done
    ```
 3. Translate the values (right of the `=`), never the keys. Keep placeholders such as `{0}` and
@@ -28,7 +28,7 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    the settings, which wins over `-Duser.language`).
    Fonts come from the system, the game ships none, so check that your script is drawn and not shown as empty boxes.
    Java's file chooser and message boxes are not translated into every language; for one it lacks, add
-   `SwingStrings_<code>.properties` to `micropolis-gui-subsystems/src/main/resources/strings` with the keys listed in `SwingTexts`.
+   `SwingStrings_<code>.properties` to `micropolis-subsystems/src/main/resources/strings` with the keys listed in `SwingTexts`.
 5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
 6. Open a pull request titled `feat: add Italian translation`.
    Every offered language has to be complete; the build fails on a missing or empty text

@@ -26,37 +26,37 @@
         },
         {
           "type": "xml",
-          "path": "micropolis-engine/pom.xml",
+          "path": "micropolis-gameplay/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-client/pom.xml",
+          "path": "micropolis-presentation-client/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-playtest/pom.xml",
+          "path": "micropolis-presentation-playtest/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-gui-subsystems/pom.xml",
+          "path": "micropolis-subsystems/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-gui-views/pom.xml",
+          "path": "micropolis-presentation-views/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-gui/pom.xml",
+          "path": "micropolis-presentation-window/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         },
         {
           "type": "xml",
-          "path": "micropolis-painter/pom.xml",
+          "path": "micropolis-presentation-painter/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         }
       ]

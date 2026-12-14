@@ -21,7 +21,7 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   it saves you a rejected PR.
 - **Write in English.** Issues, pull requests, comments, commit messages, code, code comments, release notes and
   documentation are all in English, so every contributor can follow. Only the translation files under
-  `micropolis-client/src/main/resources/strings` contain other languages.
+  `micropolis-presentation-client/src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
 Rules for every issue a maintainer or an agent opens or triages:
@@ -67,16 +67,16 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|                                Command                                 |                                                 What it does                                                  |
-|------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| `mvnd verify`                                                          | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses |
-| `mvnd verify -pl micropolis-engine -am`                                | One module and the modules it needs (always with `-am`)                                                       |
-| `mvnd test-compile pmd:check spotbugs:check -pl micropolis-engine -am` | PMD and SpotBugs of one module in seconds, without tests                                                      |
-| `mvnd test -Dtest=ToolsTest`                                           | One test class (`#method` for a single test)                                                                  |
-| `mvnd spotless:check`                                                  | Is everything formatted? (`spotless:apply` fixes it)                                                          |
-| `packaging/package.sh`                                                 | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                       |
-| `packaging/check-metadata.sh`                                          | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)            |
-| `packaging/smoke-test.sh`                                              | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)                             |
+|                                 Command                                  |                                                 What it does                                                  |
+|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| `mvnd verify`                                                            | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses |
+| `mvnd verify -pl micropolis-gameplay -am`                                | One module and the modules it needs (always with `-am`)                                                       |
+| `mvnd test-compile pmd:check spotbugs:check -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                      |
+| `mvnd test -Dtest=ToolsTest`                                             | One test class (`#method` for a single test)                                                                  |
+| `mvnd spotless:check`                                                    | Is everything formatted? (`spotless:apply` fixes it)                                                          |
+| `packaging/package.sh`                                                   | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                       |
+| `packaging/check-metadata.sh`                                            | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)            |
+| `packaging/smoke-test.sh`                                                | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)                             |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -98,13 +98,13 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
-- Coverage report after `verify`: `micropolis-painter/target/site/jacoco-aggregate/index.html`; each module has its own
+- Coverage report after `verify`: `micropolis-presentation-painter/target/site/jacoco-aggregate/index.html`; each module has its own
   gate and report in `<module>/target/site/jacoco/`.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
-  `micropolis-engine` (the simulation, no UI), `micropolis-client` (the presentation without a UI toolkit),
-  `micropolis-playtest` (the headless playtest session),
-  `micropolis-gui-subsystems`, `micropolis-gui-views` and `micropolis-gui` (the layers of the Swing front end),
-  `micropolis-painter` (the pictures of the playtest) and `micropolis-testing`
+  `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
+  `micropolis-presentation-playtest` (the headless playtest session),
+  `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window` (the layers of the Swing front end),
+  `micropolis-presentation-painter` (the pictures of the playtest) and `micropolis-testing`
   (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.
 
@@ -166,8 +166,8 @@ in the package of the class under test. Practical help:
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
-  with the images in `micropolis-gui-subsystems/src/test/resources/rendering/`. A differing image is written to
-  `micropolis-gui-subsystems/target/rendering/`. Look at it:
+  with the images in `micropolis-subsystems/src/test/resources/rendering/`. A differing image is written to
+  `micropolis-subsystems/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or

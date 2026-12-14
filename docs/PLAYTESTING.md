@@ -42,7 +42,7 @@ a year 768; the budget is due once a year.
 ## Scenarios
 
 A scenario is a playtest with a goal. Its file `scenarios/NAME.json` (next to the program's resources in
-`micropolis-playtest`) holds `goal`, `maxSteps`, `maxCommands`, `tokenBudget` (for a model that plays it) and `script`,
+`micropolis-presentation-playtest`) holds `goal`, `maxSteps`, `maxCommands`, `tokenBudget` (for a model that plays it) and `script`,
 the lines of commands that start it; the first one founds the city with its seed. The scripted moves need no model,
 and `--max-steps` and `--max-commands` override the limits. The commands of `--script` or of the standard input follow
 them, so close the input to play only the script:
@@ -64,7 +64,7 @@ token budget. Each runs in under a second, so all of them belong to the normal t
 workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
 
 `PlaytestFlowTest` also plays the command files in
-`micropolis-playtest/src/test/resources/micropolisj/playtest/flows`. Longer games check which messages the city
+`micropolis-presentation-playtest/src/test/resources/micropolisj/playtest/flows`. Longer games check which messages the city
 reports, such as population milestones or missing funding; the others check one part of the game each, such as
 building rules, power supply, disasters, the budget or saving and loading, by the answers that follow the commands.
 Add a file and its case in the test.
@@ -144,7 +144,7 @@ Java's `Dialog` font (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so the
 an installed font: on a Linux machine without fonts Java draws no text. Maps need none of that. Panels
 show the state of the city, not of a window of the game, and are in English unless `locale` asks otherwise.
 
-The painter (module `micropolis-painter`) draws with the front end and is found as a service (`CityPainter`), so
+The painter (module `micropolis-presentation-painter`) draws with the front end and is found as a service (`CityPainter`), so
 pictures need the game JAR.
 
 ## Answers and exit codes
@@ -253,7 +253,7 @@ silently misbehave.
 
 ## Token budget
 
-The reference playtest (`micropolis-playtest/src/test/resources/micropolisj/playtest/reference-playtest.jsonl`: 20 game
+The reference playtest (`micropolis-presentation-playtest/src/test/resources/micropolisj/playtest/reference-playtest.jsonl`: 20 game
 years of a small city with overview, map section, evaluation and budget) reads about 1700 characters of commands and
 writes about 8500 characters of answers, roughly 2100 tokens at 4 characters per token (an estimate, not counted with
 a model's tokenizer). A test keeps the answers below 10000 characters. The scripted moves of each scenario answer

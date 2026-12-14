@@ -206,8 +206,8 @@ of the owner under the [Micropolis Public Name License](MicropolisPublicNameLice
 Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
 Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
 
-The [sample cities](micropolis-client/src/main/resources/cities/SOURCE.md) and the
-[scenarios](micropolis-client/src/main/resources/scenarios/SOURCE.md) come from the GPL release of the original.
+The [sample cities](micropolis-presentation-client/src/main/resources/cities/SOURCE.md) and the
+[scenarios](micropolis-presentation-client/src/main/resources/scenarios/SOURCE.md) come from the GPL release of the original.
 
 The application icon is original artwork of this project (GPL-3.0). Its editable master is
 [`packaging/icons/micropolis.svg`](packaging/icons/micropolis.svg); run
