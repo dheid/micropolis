@@ -43,6 +43,7 @@
     <module>micropolis-engine</module>
     <module>micropolis-playtest</module>
     <module>micropolis-gui</module>
+    <module>micropolis-painter</module>
   </modules>
 
   <scm>

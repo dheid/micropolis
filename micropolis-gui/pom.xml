@@ -13,7 +13,7 @@
 
   <properties>
     <spotbugs.skip>false</spotbugs.skip>
-    <!-- the engine has its own, higher gate -->
+    <!-- the engine and the playtest have their own, higher gates -->
     <jacoco.minimum.line.coverage>0.835</jacoco.minimum.line.coverage>
   </properties>
 
@@ -30,12 +30,6 @@
     <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-engine</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <!-- the painter draws the pictures of the playtest, and the player JAR runs the playtest too -->
-    <dependency>
-      <groupId>org.drjekyll</groupId>
-      <artifactId>micropolis-playtest</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
@@ -59,70 +53,6 @@
         </includes>
       </resource>
     </resources>
-    <plugins>
-      <!-- coverage of all modules together: the tests of the front end run the engine and the playtest too -->
-      <plugin>
-        <groupId>org.jacoco</groupId>
-        <artifactId>jacoco-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>report-aggregate</id>
-            <goals>
-              <goal>report-aggregate</goal>
-            </goals>
-            <phase>verify</phase>
-            <configuration>
-              <includeCurrentProject>true</includeCurrentProject>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <!-- players get one runnable JAR with the engine inside, in target/ of the repository root -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-shade-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>shade</goal>
-            </goals>
-            <phase>package</phase>
-            <configuration>
-              <createDependencyReducedPom>false</createDependencyReducedPom>
-              <outputFile>${root.dir}/target/micropolis-${project.version}.jar</outputFile>
-              <filters>
-                <filter>
-                  <artifact>*:*</artifact>
-                  <excludes>
-                    <exclude>module-info.class</exclude>
-                    <exclude>META-INF/versions/*/module-info.class</exclude>
-                    <exclude>META-INF/MANIFEST.MF</exclude>
-                  </excludes>
-                </filter>
-              </filters>
-              <transformers>
-                <!-- the licenses and notices of all libraries stay in the JAR, one after the other -->
-                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                  <resource>META-INF/LICENSE</resource>
-                </transformer>
-                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                  <resource>META-INF/NOTICE</resource>
-                </transformer>
-                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>micropolisj.Micropolis</mainClass>
-                  <manifestEntries>
-                    <!-- without it Java ignores the classes FlatLaf has for newer Java versions -->
-                    <Multi-Release>true</Multi-Release>
-                    <!-- FlatLaf loads its native library; Java 24 and later warn without it -->
-                    <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
-                  </manifestEntries>
-                </transformer>
-              </transformers>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
   </build>
 
 </project>

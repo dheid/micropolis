@@ -27,7 +27,7 @@ import java.io.ObjectOutputStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Architecture rules of the whole game, checked in every build. They live in the front end module,
+ * Architecture rules of the whole game, checked in every build. They live in the painter module,
  * because only there all modules are on the class path. Rules for the inside of the simulation are
  * in {@code micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end
  * in {@code micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in

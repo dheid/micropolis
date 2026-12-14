@@ -9,21 +9,23 @@ rule, or when unsure where a class belongs.
 The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. The module
 boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-|        Module         |                                Holds                                |    Depends on    |         Libraries at runtime          |
-|-----------------------|---------------------------------------------------------------------|------------------|---------------------------------------|
-| `micropolis-engine`   | core: city model, simulation, ports                                 | –                | Guava                                 |
-| `micropolis-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port | engine           | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-gui`      | adapter: Swing front end, painter, launcher; builds the player JAR  | engine, playtest | Guava, FlatLaf                        |
-| `micropolis-testing`  | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`     | –                | ArchUnit (a test dependency)          |
+|        Module         |                                Holds                                |  Depends on   |         Libraries at runtime          |
+|-----------------------|---------------------------------------------------------------------|---------------|---------------------------------------|
+| `micropolis-engine`   | core: city model, simulation, ports                                 | –             | Guava                                 |
+| `micropolis-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port | engine        | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-gui`      | adapter: Swing front end and launcher                               | engine        | Guava, FlatLaf                        |
+| `micropolis-painter`  | draws the playtest pictures with gui; builds the player JAR         | gui, playtest | Guava                                 |
+| `micropolis-testing`  | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`     | –             | ArchUnit (a test dependency)          |
 
-gui depends on playtest only through `micropolisj.painter`, which implements the `CityPainter` service;
-[#534](https://github.com/dheid/micropolis/issues/534) moves it into a module of its own, so that gui and playtest
-build in parallel. `micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that
+The two adapters do not know each other, so gui and playtest build in parallel. `micropolis-painter` joins them: it
+implements the `CityPainter` service of the playtest with the views and panels of gui, which gui exports for it
+(`ArchitectureTest` keeps every other package out of them); as the only module that sees all others, it also holds the
+architecture tests of the whole game, the player JAR and the coverage report of all modules. `micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that
 need the city stay in the test sources of the module that uses them.
 
 The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
-packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in gui), written to
+packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in painter), written to
 `target/` in the repository root.
 
 ## Packages
@@ -40,7 +42,7 @@ micropolisj
 │   ├── report            the report folder and its replay
 │   ├── picture           what the painter is asked to draw (`CityPainter`), the only exported playtest package
 │   └── protocol          the JSON mapper and `CommandException`
-├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
+├── painter               micropolis-painter: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
 │   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
@@ -111,12 +113,12 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   disasters and the evaluation never depend on `City`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
-- `ArchitectureTest` (gui, the only module that sees all others): layers launcher → gui → engine, playtest → engine and
+- `ArchitectureTest` (painter, the only module that sees all others): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
-- `CityPartsArchitectureTest` (gui): only the classes that found, load, switch or paint whole cities know the composition
+- `CityPartsArchitectureTest` (painter): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (gui): no cycles between the subpackages of engine or gui; the city model in `map`,
+- `PackageStructureTest` (painter): no cycles between the subpackages of engine or gui; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
