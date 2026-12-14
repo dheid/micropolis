@@ -21,7 +21,7 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   it saves you a rejected PR.
 - **Write in English.** Issues, pull requests, comments, commit messages, code, code comments, release notes and
   documentation are all in English, so every contributor can follow. Only the translation files under
-  `micropolis-gui/src/main/resources/strings` contain other languages.
+  `micropolis-client/src/main/resources/strings` contain other languages.
 - **Small fix?** A pull request without an issue is fine for typos, docs and obvious one-liners.
 
 Rules for every issue a maintainer or an agent opens or triages:
@@ -100,7 +100,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 - Coverage report after `verify`: `micropolis-painter/target/site/jacoco-aggregate/index.html`; each module has its own
   gate and report in `<module>/target/site/jacoco/`.
-- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-playtest` (the headless playtest session),
+- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-client` (the presentation without a UI toolkit),
+  `micropolis-playtest` (the headless playtest session),
   `micropolis-gui` (the Swing front end), `micropolis-painter` (the pictures of the playtest) and `micropolis-testing`
   (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.

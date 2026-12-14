@@ -18,14 +18,14 @@ import javax.swing.JRootPane;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
+import micropolisj.client.scenario.ShippedScenario;
+import micropolisj.client.text.GameFormats;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.view.MapSource;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;
-import micropolisj.gui.scenario.ShippedScenario;
-import micropolisj.gui.text.GameFormats;
-import micropolisj.gui.text.GuiStrings;
 
 /**
  * The list of scenarios with the city, the facts and the briefing of the selected one. Free of

@@ -6,22 +6,29 @@ rule, or when unsure where a class belongs.
 
 ## Modules
 
-The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. The module
-boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
+The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. Between engine and
+Swing, the client holds what any front end shows, stores and asks, without a UI toolkit, so that Swing becomes a thin
+adapter ([#537](https://github.com/dheid/micropolis/issues/537)). The module boundaries show that, so that the compiler
+keeps the core free of the adapters and their libraries:
 
-|        Module         |                                Holds                                |  Depends on   |         Libraries at runtime          |
-|-----------------------|---------------------------------------------------------------------|---------------|---------------------------------------|
-| `micropolis-engine`   | core: city model, simulation, ports                                 | –             | Guava                                 |
-| `micropolis-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port | engine        | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-gui`      | adapter: Swing front end and launcher                               | engine        | Guava, FlatLaf                        |
-| `micropolis-painter`  | draws the playtest pictures with gui; builds the player JAR         | gui, playtest | Guava                                 |
-| `micropolis-testing`  | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`     | –             | ArchUnit (a test dependency)          |
+|        Module         |                                      Holds                                      |   Depends on   |         Libraries at runtime          |
+|-----------------------|---------------------------------------------------------------------------------|----------------|---------------------------------------|
+| `micropolis-engine`   | core: city model, simulation, ports                                             | –              | Guava                                 |
+| `micropolis-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files | engine         | Guava                                 |
+| `micropolis-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port             | engine         | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-gui`      | adapter: Swing front end and launcher                                           | client, engine | Guava, FlatLaf                        |
+| `micropolis-painter`  | draws the playtest pictures with gui; builds the player JAR                     | gui, playtest  | Guava                                 |
+| `micropolis-testing`  | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                 | –              | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so gui and playtest build in parallel. `micropolis-painter` joins them: it
 implements the `CityPainter` service of the playtest with the views and panels of gui, which gui exports for it
 (`ArchitectureTest` keeps every other package out of them); as the only module that sees all others, it also holds the
 architecture tests of the whole game, the player JAR and the coverage report of all modules. `micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that
-need the city stay in the test sources of the module that uses them.
+need the city stay in the test sources of the module that uses them. The fakes of the client (`FakePrompts`,
+`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`) serve the tests of gui too: the client packs its test classes
+into a test JAR (`maven-jar-plugin` goal `test-jar`), which gui uses in test scope and `ProductionClasses` leaves out.
+A new module also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a
+release.
 
 The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
@@ -68,31 +75,37 @@ micropolisj
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
+├── client                micropolis-client: the presentation without a UI toolkit, shared by every front end
+│   ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities
+│   ├── sample            SampleCity: the shipped cities of the original
+│   ├── scenario          ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
+│   ├── setting           PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
+│   ├── prompt            UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
+│   ├── audio             CitySounds, SoundFiles, SoundOutput (which sound plays when; a front end plays it)
+│   └── text              GuiStrings, LocalizedBundle, GameFormats
 └── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
     │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
     ├── render            map drawing, tile images, overlays, zoom levels, scrolling
     ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
     ├── dialog            about, budget, new city, sample city and scenario panels and dialogs
-    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity, SampleCities, ScenarioCities
-    ├── sample            SampleCity: the shipped cities of the original
-    ├── scenario          ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
-    ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
+    ├── setting           UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
+    ├── prompt            ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey, MapCursor)
-    ├── audio             CitySounds, SoundOutput, ClipSoundOutput
+    ├── audio             ClipSoundOutput
     ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
-    ├── platform          Scheduler, Browser, DisplayScaling, icon
-    └── text              GuiStrings, GameFormats
+    └── platform          Scheduler, Browser, DisplayScaling, icon
 micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-playtest/src/main/resources
 └── micropolisj/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
-micropolis-gui/src/main/resources
+micropolis-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
-├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
-└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), SwingStrings (hi, bn)
+└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
+micropolis-gui/src/main/resources
+├── graphics/             tiles, sprites, zone images
+└── strings/              SwingStrings (hi, bn): the texts of Swing itself
 micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
@@ -113,12 +126,13 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   disasters and the evaluation never depend on `City`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
-- `ArchitectureTest` (painter, the only module that sees all others): layers launcher → gui → engine, playtest → engine and
-  painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object
-  deserialization or class loading by name
+- `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no gui and no launcher
+- `ArchitectureTest` (painter, the only module that sees all others): layers launcher → gui → client → engine, playtest →
+  engine and painter → gui, client, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only,
+  no object deserialization or class loading by name
 - `CityPartsArchitectureTest` (painter): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (painter): no cycles between the subpackages of engine or gui; the city model in `map`,
+- `PackageStructureTest` (painter): no cycles between the subpackages of engine, client or gui; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)

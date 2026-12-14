@@ -3,6 +3,7 @@ package micropolisj.gui.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
+import micropolisj.client.setting.WheelMode;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;

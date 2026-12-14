@@ -2,7 +2,8 @@ package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.gui.prompt.SaveChoice;
+import java.io.File;
+import micropolisj.client.prompt.SaveChoice;
 import org.junit.jupiter.api.Test;
 
 /** Asking before an unsaved city is discarded. */
@@ -29,6 +30,13 @@ class CityDiscardTest {
     game.getPrompts().setSaveChoice(SaveChoice.DISCARD);
 
     assertThat(game.getFiles().mayDiscard()).isTrue();
+  }
+
+  @Test
+  void opensNoRecentCityWhenThePlayerCancels() {
+    game.getChanges().playerActed();
+
+    assertThat(game.getFiles().openRecent(new File("recent.cty"))).isFalse();
   }
 
   @Test

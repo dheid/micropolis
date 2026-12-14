@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JRadioButton;
 import javax.swing.JRootPane;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
-import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

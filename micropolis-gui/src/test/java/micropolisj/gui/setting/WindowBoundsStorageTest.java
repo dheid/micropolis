@@ -2,6 +2,8 @@ package micropolisj.gui.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.client.setting.FakePreferenceStore;
+import micropolisj.client.setting.PreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** Window bounds in the preferences. */

@@ -10,6 +10,7 @@ import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.client.prompt.ErrorChoice;
 import micropolisj.gui.platform.Spacing;
 
 /**

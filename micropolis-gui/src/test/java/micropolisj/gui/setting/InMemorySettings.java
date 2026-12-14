@@ -1,5 +1,7 @@
 package micropolisj.gui.setting;
 
+import micropolisj.client.setting.FakePreferenceStore;
+
 /** Creates user settings for tests of other packages, backed by memory instead of the system. */
 public final class InMemorySettings {
   private InMemorySettings() {}

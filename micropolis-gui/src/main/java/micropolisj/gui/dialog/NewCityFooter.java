@@ -9,8 +9,8 @@ import javax.swing.JButton;
 import javax.swing.JRootPane;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
 /**

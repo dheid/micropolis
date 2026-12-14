@@ -1,12 +1,12 @@
 package micropolisj.gui.dialog;
 
+import static micropolisj.client.text.GuiStrings.STRINGS;
 import static micropolisj.gui.dialog.AboutWidgets.addTab;
 import static micropolisj.gui.dialog.AboutWidgets.button;
 import static micropolisj.gui.dialog.AboutWidgets.column;
 import static micropolisj.gui.dialog.AboutWidgets.row;
 import static micropolisj.gui.dialog.AboutWidgets.stack;
 import static micropolisj.gui.dialog.AboutWidgets.text;
-import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;

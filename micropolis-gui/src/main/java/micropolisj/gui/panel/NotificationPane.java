@@ -21,6 +21,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JViewport;
 import javax.swing.SwingConstants;
+import micropolisj.client.text.GuiStrings;
+import micropolisj.client.text.LocalizedBundle;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.CityLocation;
@@ -28,8 +30,6 @@ import micropolisj.engine.view.MapSource;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.gui.text.GuiStrings;
-import micropolisj.gui.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
 /** Panel that explains an event and shows where it happened. */

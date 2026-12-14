@@ -59,7 +59,7 @@ class FrontEndArchitectureTest {
       onlyAdaptersUse(
           "the preferences of the system",
           resideInAPackage("java.util.prefs.."),
-          "micropolisj.gui.setting.JavaPreferenceStore",
+          "micropolisj.client.setting.JavaPreferenceStore",
           "micropolisj.gui.setting.UserSettings");
 
   /** Tests must not open a browser; logic opens links through {@code Browser}. */

@@ -9,10 +9,10 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
+import micropolisj.client.scenario.ShippedScenario;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
-import micropolisj.gui.scenario.ShippedScenario;
-import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
 /** Window around the {@link ScenarioPanel}. */

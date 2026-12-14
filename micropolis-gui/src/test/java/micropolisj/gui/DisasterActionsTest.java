@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Disasters the player starts. */
 class DisasterActionsTest {
@@ -24,6 +26,15 @@ class DisasterActionsTest {
     game.getActions().invoke(Disaster.AIR_CRASH);
 
     assertThat(game.getMessages()).containsExactly(MicropolisMessage.NO_AIRPLANE);
+  }
+
+  @ParameterizedTest
+  @EnumSource(names = {"FIRE", "FLOOD", "MONSTER", "TORNADO", "EARTHQUAKE"})
+  void aConfirmedDisasterNeedsSaving(Disaster disaster) {
+    game.getDestruction().setDisasterConfirmed(true);
+    game.getActions().invoke(disaster);
+
+    assertThat(game.getChanges().isDirty()).isTrue();
   }
 
   @Test

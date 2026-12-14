@@ -8,7 +8,7 @@
 
 package micropolisj.gui.panel;
 
-import static micropolisj.gui.text.GuiStrings.STRINGS;
+import static micropolisj.client.text.GuiStrings.STRINGS;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -16,10 +16,10 @@ import java.util.ResourceBundle;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import micropolisj.client.text.LocalizedBundle;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.text.LocalizedBundle;
 
 /** What a query tells about a place of the city. */
 final class ZoneStatusTable {

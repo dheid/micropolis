@@ -1,6 +1,6 @@
 package micropolisj.gui.panel;
 
-import static micropolisj.gui.text.GuiStrings.STRINGS;
+import static micropolisj.client.text.GuiStrings.STRINGS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Component;
@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
+import micropolisj.client.text.GameFormats;
 import micropolisj.engine.City;
-import micropolisj.gui.text.GameFormats;
 import org.junit.jupiter.api.Test;
 
 class DisplayButtonLookTest {

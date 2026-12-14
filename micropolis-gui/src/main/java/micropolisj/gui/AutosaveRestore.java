@@ -4,9 +4,9 @@ import java.io.File;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.gui.persistence.Autosave;
-import micropolisj.gui.persistence.CityReader;
-import micropolisj.gui.prompt.UserPrompts;
+import micropolisj.client.persistence.Autosave;
+import micropolisj.client.persistence.CityReader;
+import micropolisj.client.prompt.UserPrompts;
 
 /**
  * Brings back an autosaved city. It is played as an unsaved one, so that saving never overwrites

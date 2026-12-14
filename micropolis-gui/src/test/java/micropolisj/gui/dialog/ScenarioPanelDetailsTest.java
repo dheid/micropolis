@@ -6,11 +6,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import micropolisj.client.scenario.ShippedScenario;
+import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.render.OverlayMapView;
-import micropolisj.gui.scenario.ShippedScenario;
-import micropolisj.gui.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

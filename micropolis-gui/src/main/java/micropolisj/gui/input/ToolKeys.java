@@ -1,6 +1,6 @@
 package micropolisj.gui.input;
 
-import static micropolisj.gui.text.GuiStrings.STRINGS;
+import static micropolisj.client.text.GuiStrings.STRINGS;
 
 import java.awt.KeyEventDispatcher;
 import java.awt.event.KeyEvent;

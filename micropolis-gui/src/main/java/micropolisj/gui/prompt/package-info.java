@@ -1,4 +1,4 @@
-/** Questions and messages to the player: confirmations, destruction warnings and error reports. */
+/** The Swing dialogs of the prompts: confirmations, saving, errors and the city chooser. */
 @NullMarked
 package micropolisj.gui.prompt;
 

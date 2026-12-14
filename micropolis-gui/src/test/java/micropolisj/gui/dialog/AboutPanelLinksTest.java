@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
 import java.text.MessageFormat;
-import micropolisj.gui.text.GuiStrings;
+import micropolisj.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
 class AboutPanelLinksTest {

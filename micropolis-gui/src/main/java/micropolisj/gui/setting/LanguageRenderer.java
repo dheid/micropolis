@@ -1,6 +1,6 @@
 package micropolisj.gui.setting;
 
-import static micropolisj.gui.text.GuiStrings.STRINGS;
+import static micropolisj.client.text.GuiStrings.STRINGS;
 
 import java.awt.Component;
 import java.util.Locale;
