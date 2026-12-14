@@ -60,7 +60,7 @@ micropolisj
     ├── sample            SampleCity: the shipped cities of the original
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
-    ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
+    ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey, MapCursor)
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
     ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── platform          Scheduler, Browser, DisplayScaling, icon

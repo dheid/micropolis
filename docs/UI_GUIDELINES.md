@@ -167,8 +167,17 @@ zooms with the wheel; the setting decides where the system cannot tell them apar
 except where the system reports them as the wheel with Control. `DragPanner` drags the map with the middle button, or
 with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
 map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
-`ToolKeys`; they are additional shortcuts only, every tool stays selectable without holding a key. Tab applies the tool
-while the map has the focus (a click gives it), so Ctrl+Tab and Shift+Tab leave the map.
+`ToolKeys`; they are additional shortcuts only, every tool stays selectable without holding a key. Tab and Enter apply
+the tool while the map has the focus (a click gives it too), so Ctrl+Tab and Shift+Tab leave the map. Space stays the
+drag key of the mouse and applies nothing, because it would mean two things over the map.
+
+`MapCursor` is the tile the keyboard builds on: the arrow keys move it (with Shift by a screenful), the view follows it
+and `MicropolisDrawingArea` frames it with the tool cursor, also for the query tool and without a tool. It mirrors the
+mouse through `CursorTools`, which `ToolController` implements: the apply key presses, the arrows drag and the apply key
+releases again, so a line needs no key held; Esc cancels the stroke. The cursor appears in the middle of the view when
+the map takes the focus, and follows the pointer while the mouse is used, so that both ways of playing agree. The mini
+map takes the focus too (it shows a focus ring of its own, as it has no border) and moves the view with the same arrow
+keys.
 
 - Text contrast at least 4.5:1; large text (36 px and up at 1080p) and inactive elements 3:1; a high-contrast
   mode 7:1 (XAG 102). Over the map, measure against the least contrasting area.

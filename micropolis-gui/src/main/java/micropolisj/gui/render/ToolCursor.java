@@ -23,15 +23,23 @@ record ToolCursor(CityRect rect, Color borderColor, Color fillColor) {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String KEY_PREFIX = "tool.";
 
+  /** The name of the colors that every tool shares. */
+  private static final String ANY_TOOL = "*";
+
   /** The cursor in the colors of the tool. */
   static ToolCursor forTool(CityRect rect, MicropolisTool tool) {
-    return new ToolCursor(rect, color(tool, ".border"), color(tool, ".bgcolor"));
+    return new ToolCursor(rect, color(tool.name(), ".border"), color(tool.name(), ".bgcolor"));
   }
 
-  private static Color color(MicropolisTool tool, String suffix) {
-    String key = KEY_PREFIX + tool.name() + suffix;
+  /** The cursor in the colors that every tool shares. */
+  static ToolCursor plain(CityRect rect) {
+    return new ToolCursor(rect, color(ANY_TOOL, ".border"), color(ANY_TOOL, ".bgcolor"));
+  }
+
+  private static Color color(String tool, String suffix) {
+    String key = KEY_PREFIX + tool + suffix;
     return parseColor(
-        STRINGS.getString(STRINGS.containsKey(key) ? key : KEY_PREFIX + "*" + suffix));
+        STRINGS.getString(STRINGS.containsKey(key) ? key : KEY_PREFIX + ANY_TOOL + suffix));
   }
 
   /** The pixels the cursor covers on a map with tiles of this size. */
