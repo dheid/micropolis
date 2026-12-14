@@ -758,4 +758,9 @@ once they turn into a general rule; delete them once fixed.
   type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – Swing delivers component events (`setSize`, `doLayout`) later on the event thread, even headless; a test
   that lays out and then scrolls on its own thread races with it – do both on the event thread (`WheelFixture`).
+- 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.engine` package
+  at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
+  `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
+  `engine.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
+  (`CityParts`, `CityEval`, `Micropolis`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
 

@@ -10,6 +10,7 @@ import java.time.InstantSource;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 
 /**
@@ -51,7 +52,7 @@ public final class Autosave {
       return;
     }
     savedAt = now;
-    byte[] bytes = city.get().toBytes();
+    byte[] bytes = CityStorage.toBytes(city.get());
     AutosaveFolder target = folder.get();
     writer.execute(() -> write(target, bytes));
   }

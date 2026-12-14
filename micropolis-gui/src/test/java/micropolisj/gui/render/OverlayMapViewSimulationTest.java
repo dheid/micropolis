@@ -3,6 +3,7 @@ package micropolisj.gui.render;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class OverlayMapViewSimulationTest {
     run(watched);
     run(unwatched);
 
-    assertThat(watched.toBytes()).isEqualTo(unwatched.toBytes());
+    assertThat(CityStorage.toBytes(watched)).isEqualTo(CityStorage.toBytes(unwatched));
   }
 
   private static Micropolis town() {

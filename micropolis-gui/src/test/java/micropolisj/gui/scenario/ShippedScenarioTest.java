@@ -2,11 +2,11 @@ package micropolisj.gui.scenario;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Random;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,13 +52,13 @@ class ShippedScenarioTest {
   @EnumSource(Scenario.class)
   void canBeSavedAndLoadedAgain(Scenario scenario, @TempDir Path dir) throws IOException {
     Micropolis city = started(scenario);
-    File file = dir.resolve("mine.cty").toFile();
-    city.save(file);
+    Path file = dir.resolve("mine.cty");
+    CityStorage.save(city, file);
     Micropolis again = new Micropolis(new Random(2));
 
-    again.load(file);
+    CityStorage.open(file, again);
 
-    assertThat(again.toBytes()).isEqualTo(city.toBytes());
+    assertThat(CityStorage.toBytes(again)).isEqualTo(CityStorage.toBytes(city));
   }
 
   @ParameterizedTest
@@ -66,11 +66,11 @@ class ShippedScenarioTest {
   void keepsPlayingTheScenarioAfterBeingSavedAndLoaded(Scenario scenario, @TempDir Path dir)
       throws IOException {
     Micropolis city = started(scenario);
-    File file = dir.resolve("mine.cty").toFile();
-    city.save(file);
+    Path file = dir.resolve("mine.cty");
+    CityStorage.save(city, file);
     Micropolis again = new Micropolis(new Random(2));
 
-    again.load(file);
+    CityStorage.open(file, again);
 
     assertThat(again.getEvaluation().getScenario().getProgress())
         .contains(city.getEvaluation().getScenario().getProgress().orElseThrow());

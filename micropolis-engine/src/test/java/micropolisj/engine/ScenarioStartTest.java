@@ -2,7 +2,6 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import micropolisj.engine.scenario.Scenario;
@@ -21,20 +20,20 @@ class ScenarioStartTest {
 
   @TempDir private Path dir;
 
-  private File file;
+  private Path file;
 
   @BeforeEach
   void writeCityFile() throws IOException {
     Micropolis saved = TestTown.town(5);
     saved.getBudget().setTotalFunds(123_456);
     TestTown.tick(saved, 64);
-    file = dir.resolve("scenario-city.cty").toFile();
-    saved.save(file);
+    file = dir.resolve("scenario-city.cty");
+    CityStorage.save(saved, file);
   }
 
   private Micropolis started() throws IOException {
     Micropolis city = TestTown.flatCity(5);
-    city.startScenario(file, PLAYED);
+    CityStorage.openScenario(file, PLAYED, city);
     return city;
   }
 
@@ -46,7 +45,7 @@ class ScenarioStartTest {
   @Test
   void takesTheMapFromTheCityFile() throws IOException {
     Micropolis opened = TestTown.flatCity(5);
-    opened.load(file);
+    CityStorage.open(file, opened);
 
     assertThat(started().getCityMap().getTiles()).isEqualTo(opened.getCityMap().getTiles());
   }
@@ -62,7 +61,7 @@ class ScenarioStartTest {
     city.getSettings().toggleAutoBudget();
     boolean chosen = city.getSettings().getOptions().autoBudget();
 
-    city.startScenario(file, PLAYED);
+    CityStorage.openScenario(file, PLAYED, city);
 
     assertThat(city.getSettings().getOptions().autoBudget()).isEqualTo(chosen);
   }

@@ -2,7 +2,6 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import micropolisj.engine.scenario.Scenario;
@@ -41,11 +40,11 @@ class ScenarioStartBudgetTest {
     saved.getBudget().setRoadPercent(SAVED_FUNDING);
     saved.getSettings().setSpeed(Speed.SUPER_FAST);
     saved.getSettings().setGameLevel(2);
-    File file = dir.resolve("scenario-city.cty").toFile();
-    saved.save(file);
+    Path file = dir.resolve("scenario-city.cty");
+    CityStorage.save(saved, file);
 
     started = TestTown.flatCity(5);
-    started.startScenario(file, PLAYED);
+    CityStorage.openScenario(file, PLAYED, started);
   }
 
   @Test

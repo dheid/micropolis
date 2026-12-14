@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.gui.text.GuiStrings;
@@ -43,7 +44,7 @@ public final class ShippedScenario {
       Path copy = Files.createTempFile("micropolis-scenario", ".cty");
       try {
         Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        city.startScenario(copy.toFile(), scenario);
+        CityStorage.openScenario(copy, scenario, city);
       } finally {
         Files.delete(copy);
       }

@@ -24,7 +24,7 @@ class EngineGoldenMasterTest {
   /** The digest of the classic layout of the saved city, which holds all simulation results. */
   private static long digest(Micropolis city, Path dir) throws IOException {
     Path file = dir.resolve("city.cty");
-    city.save(file.toFile());
+    CityStorage.save(city, file);
     CRC32 crc = new CRC32();
     crc.update(Files.readAllBytes(file), 0, CLASSIC_LENGTH);
     return crc.getValue();
@@ -67,7 +67,7 @@ class EngineGoldenMasterTest {
     TestTown.tick(city, 20_000);
     long saved = digest(city, dir);
     Micropolis loaded = new Micropolis(new Random(1));
-    loaded.load(dir.resolve("city.cty").toFile());
+    CityStorage.open(dir.resolve("city.cty"), loaded);
 
     assertThat(digest(loaded, dir)).isEqualTo(saved);
   }

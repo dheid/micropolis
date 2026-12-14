@@ -7,6 +7,7 @@ import java.lang.System.Logger.Level;
 import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.persistence.CityFileFormatException;
 import micropolisj.engine.persistence.NewerCityFileException;
@@ -24,7 +25,7 @@ public final class CityReader {
   public Optional<Micropolis> read(File file, UserPrompts errors) {
     try {
       Micropolis city = cities.get();
-      city.load(file);
+      CityStorage.open(file.toPath(), city);
       return Optional.of(city);
     } catch (CityFileFormatException | RuntimeException e) {
       LOG.log(Level.ERROR, "Damaged or foreign city file " + file, e);

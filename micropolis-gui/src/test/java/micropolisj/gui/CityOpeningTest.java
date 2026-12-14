@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Optional;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
@@ -69,7 +70,7 @@ class CityOpeningTest {
 
   @Test
   void saysThatACityOfANewerFormatNeedsANewerGame() throws IOException {
-    byte[] classic = Arrays.copyOf(game.city().toBytes(), CLASSIC_LENGTH);
+    byte[] classic = Arrays.copyOf(CityStorage.toBytes(game.city()), CLASSIC_LENGTH);
     byte[] newer = Arrays.copyOf(classic, CLASSIC_LENGTH + NEWER_FORMAT.length);
     System.arraycopy(NEWER_FORMAT, 0, newer, CLASSIC_LENGTH, NEWER_FORMAT.length);
     game.getPrompts().setFileToOpen(Optional.of(Files.write(file(OTHER).toPath(), newer).toFile()));

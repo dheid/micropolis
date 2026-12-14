@@ -8,9 +8,8 @@
 
 package micropolisj.engine;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.random.RandomGenerator;
+import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.census.ReadOnlyCensus;
 import micropolisj.engine.economy.BudgetNumbers;
@@ -18,7 +17,6 @@ import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.evaluation.CityReadings;
 import micropolisj.engine.evaluation.ScenarioRun;
-import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.simulation.Simulation;
 import micropolisj.engine.statistics.History;
 import micropolisj.engine.tool.CityToolTarget;
@@ -33,6 +31,8 @@ import micropolisj.engine.view.ZoneQuery;
 public final class Micropolis {
   public static final int CENSUSRATE = 4;
 
+  /** The parts of this city, for {@link CityStorage} to load and save them. */
+  @Getter(AccessLevel.PACKAGE)
   private final CityParts parts;
 
   /** What tools act on. */
@@ -127,53 +127,6 @@ public final class Micropolis {
   /** Calculate the current budget numbers. */
   public BudgetNumbers generateBudget() {
     return parts.getFinances().generateBudget();
-  }
-
-  /**
-   * Replaces this city with the one stored in a file.
-   *
-   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
-   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
-   * @throws IOException if the file cannot be read
-   */
-  public void load(File filename) throws IOException {
-    CityRecords.open(filename.toPath(), parts, evaluation);
-    opened();
-  }
-
-  /**
-   * Replaces this city with the city of a scenario, which starts in the year, with the funds and
-   * with the deadline of that scenario. The options the player chose stay as they are.
-   *
-   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
-   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
-   * @throws IOException if the file cannot be read
-   */
-  public void startScenario(File filename, Scenario toPlay) throws IOException {
-    CityRecords.openScenario(filename.toPath(), toPlay, parts, evaluation);
-    opened();
-  }
-
-  /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
-  private void opened() {
-    parts.getPowerGrid().restore();
-    // the original scans when it opens a city; the center and the commerce rates are not saved
-    parts.getScans().scanPopulationDensity();
-    evaluation.forgetProgress();
-
-    parts.getMapEvents().wholeMapChanged();
-    parts.getCityEvents().demandChanged();
-    parts.getCityEvents().fundsChanged();
-  }
-
-  /** Saves the city; a failure leaves an existing file as it was. */
-  public void save(File filename) throws IOException {
-    CityRecords.write(filename.toPath(), parts, evaluation);
-  }
-
-  /** The city as it is written to a file. */
-  public byte[] toBytes() {
-    return CityRecords.toBytes(parts, evaluation);
   }
 
   public SpriteView[] getSprites() {

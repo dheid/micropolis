@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.engine.setting.GameLevel;
@@ -64,7 +65,7 @@ final class SessionCommands implements SessionControl {
   public ActionOutcome load(long seed, String file) throws CommandException {
     Micropolis loaded = new Micropolis(new Random(seed));
     try {
-      loaded.load(files.toRead(file).toFile());
+      CityStorage.open(files.toRead(file), loaded);
       files.loaded(file);
     } catch (IOException e) {
       throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
@@ -75,7 +76,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public SaveOutcome save(String file) throws CommandException {
     try {
-      played.current().save(files.toWrite(file).toFile());
+      CityStorage.save(played.current(), files.toWrite(file));
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }

@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import micropolisj.engine.CityStorage;
 import micropolisj.gui.sample.SampleCity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -75,7 +76,7 @@ class NewCityChoiceTest {
   @Test
   void continuingClosesTheDialog(@TempDir Path dir) throws IOException {
     File file = dir.resolve("town.cty").toFile();
-    game.city().save(file);
+    CityStorage.save(game.city(), file.toPath());
     game.getSettings().addRecentCity(file.getPath());
 
     choice.resume();
