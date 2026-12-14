@@ -87,6 +87,13 @@ class BudgetPanelTest {
   }
 
   @Test
+  void offersApplyAsTheDefaultButton() {
+    BudgetPanel panel = new BudgetPanel(city(), () -> {});
+
+    assertThat(panel.getApplyButton()).isSameAs(button(panel, "budgetdlg.continue"));
+  }
+
+  @Test
   void resetRestoresTheOriginalValues() {
     Micropolis city = city();
     int originalTax = city.getBudget().getCityTax();

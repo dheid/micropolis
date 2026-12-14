@@ -27,6 +27,7 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeListener;
+import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.setting.Speed;
@@ -58,6 +59,9 @@ public final class BudgetPanel extends JPanel {
   private final JLabel taxRevenueLbl = new JLabel();
   private final JCheckBox autoBudgetBtn = new JCheckBox(STRINGS.getString("budgetdlg.auto_budget"));
   private final JCheckBox pauseBtn = new JCheckBox(STRINGS.getString("budgetdlg.pause_game"));
+
+  /** The primary action, which the dialog makes its default button. */
+  @Getter private final JButton applyButton = new JButton(STRINGS.getString("budgetdlg.continue"));
 
   private final Runnable onClose;
 
@@ -105,13 +109,13 @@ public final class BudgetPanel extends JPanel {
     JPanel buttonPane = new JPanel();
     add(buttonPane, BorderLayout.PAGE_END);
 
-    JButton continueBtn = new JButton(STRINGS.getString("budgetdlg.continue"));
-    continueBtn.addActionListener(ev -> onContinueClicked());
-    buttonPane.add(continueBtn);
-
     JButton resetBtn = new JButton(STRINGS.getString("budgetdlg.reset"));
     resetBtn.addActionListener(ev -> onResetClicked());
     buttonPane.add(resetBtn);
+
+    // the primary action stands at the far right
+    applyButton.addActionListener(ev -> onContinueClicked());
+    buttonPane.add(applyButton);
 
     loadBudgetNumbers(true);
 

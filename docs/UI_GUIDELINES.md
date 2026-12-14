@@ -78,7 +78,8 @@ behavior on all operating systems, without platform variants, so there is only o
 visual styles, icons and fonts are not copied (AGENTS.md section 8). These rules apply to new and changed UI.
 
 - **Shortcuts**: the standard keys for standard commands (Ctrl-based); never reassign them.
-- **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…) only when more input is needed.
+- **Menus**: disable items that do not apply instead of hiding them; an ellipsis (…, one character) only when more
+  input is needed; frequent commands on top, groups set apart by separators.
 - **Dialogs**: buttons name the action instead of Yes/No/OK; primary action at the far right, secondary actions to
   its left, Cancel/Quit or a destructive alternative at the far left, set apart; Esc cancels; Enter never confirms
   something destructive; no dialog only to inform and no stacked dialogs.
@@ -87,12 +88,15 @@ visual styles, icons and fonts are not copied (AGENTS.md section 8). These rules
 - **Layout**: the same window margin on all sides (16 px), 8 px between related controls, 16 px between groups, from
   shared constants; window sized from its content, no large empty areas; controls sit next to what they act on
   (preview navigation under the preview), and every group of options has a label naming the setting.
-- **Controls**: radio buttons (2–5 options) left-aligned under their label, or a segmented control; compact arrow
+- **Labels**: a label is linked to its field (`setLabelFor`, mnemonic), and combo boxes show the current value.
+- **Controls**: check boxes name the state they switch, without double negation; radio buttons always form a group
+  for exactly one of several options, phrased in parallel, with a sensible preselection; radio buttons (2–5 options)
+  left-aligned under their label, or a segmented control; compact arrow
   buttons with tooltip and accessible name for stepping through items; generous button padding; previews in a
   hairline frame with slightly rounded corners instead of bevel borders.
-- **Wording**: in English, title case for menu items, buttons, titles and tooltips, sentence case for other labels
-  and messages; labels short and action-oriented (*Play*, *Next*), without words the context already gives; never
-  assemble sentences from fragments.
+- **Wording**: in English, title case for all UI elements and sentence case for full sentences; labels short and
+  action-oriented (*Play*, *Next*), without words the context already gives; one verb per action (*Close*, *Quit*);
+  never assemble sentences from fragments ([Writing](#writing)).
 - **Targets and spacing**: controls at least 24 × 24 px at 100 % scaling, spacing on an 8 px grid, a tooltip on every
   icon-only control.
 
@@ -353,11 +357,23 @@ accent-colored default button *Play* at the far right.
 
 ### Writing
 
-- English: title case for menu items, buttons, titles and tooltips; sentence case for check boxes, radio buttons,
-  field labels, messages and dialog text (HIG, GNOME). Other languages follow their own capitalization.
-- Headings, labels and single sentences take no final period. Write "for example", not "e.g.".
+These rules hold for every player-facing text in all bundles and languages; `TextStyleTest` checks the mechanical
+ones.
+
+- English: title case for all UI elements (menus, menu items, buttons, titles, tooltips, check boxes, radio buttons,
+  field labels, options and alert headings); sentence case for full sentences (messages, questions, hints). Other
+  languages follow their own capitalization. No all capitals.
+- Short, precise and unambiguous, in a neutral, factual tone: no chatty wording, no first person (*My settings*), no
+  filler words, no articles in labels and menu items. In German, often nominal (*Einstellungen*).
+- Commands and buttons start with a verb or verb phrase (*Save*, *Export*, *Cancel*). Use the same word for the same
+  action everywhere: *Close* for a window or pane, *Quit* for the game.
+- Window and dialog titles describe their content or task and fit the question that the buttons answer.
+- Headings, labels and single sentences take no final period. Write "for example", not "e.g.", and avoid other Latin
+  abbreviations.
+- The ellipsis is one character (…), used only if a dialog, choice or further input is needed before the action
+  completes (*Save City As…*), not for windows such as *Settings*.
 - Never build a sentence out of two controls or concatenated strings; translations need the whole sentence.
-- Labels are short and action-oriented, usually a verb and at most one more word: *Play* instead of *Play This
+- Labels are usually a verb and at most one more word: *Play* instead of *Play This
   Map*, *Previous* and *Next* instead of *Previous Map* and *Next Map* when the context (a map preview) already says
   what they act on. The accessible name and tooltip may add the object (*Next map*) for screen readers.
 
