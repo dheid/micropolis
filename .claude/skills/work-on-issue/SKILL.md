@@ -59,6 +59,13 @@ without it):
 mvnd -B test-compile pmd:check spotbugs:check -pl <modules> -am && mvnd -B verify -pl <modules> -am
 ```
 
+A `verify` prints thousands of lines, so keep only what matters; the pipe hides the exit status, so read the `BUILD`
+line:
+
+```bash
+{ <commands above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
+```
+
 - Engine changes that touch packages, dependencies or `module-info.java` also need the gui module (architecture tests).
 - A full `mvnd -B verify` only for `pom.xml`, the build or API used by another module.
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
