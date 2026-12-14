@@ -10,6 +10,7 @@ import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JLabel;
 import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JScrollPane;
 import micropolisj.engine.City;
 import micropolisj.engine.tool.MicropolisTool;
@@ -79,12 +80,23 @@ class MainWindowPartsTest {
   }
 
   @Test
+  void theMiniMapNamesTheChosenOverlay() {
+    MicropolisDrawingArea map = CityPanels.drawingArea(city);
+    MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
+    JMenuItem pollution = find(miniMap, JMenuBar.class).getFirst().getMenu(1).getItem(4);
+    pollution.doClick();
+
+    assertThat(find(miniMap, JLabel.class))
+        .anyMatch(label -> pollution.getText().equals(label.getText()));
+  }
+
+  @Test
   void theMiniMapShowsTheLegendOfTheChosenOverlay() {
     MicropolisDrawingArea map = CityPanels.drawingArea(city);
     MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
     JMenuBar menus = find(miniMap, JMenuBar.class).getFirst();
     menus.getMenu(1).getItem(0).doClick();
 
-    assertThat(find(menus, JLabel.class)).anyMatch(label -> label.getIcon() != null);
+    assertThat(find(miniMap, JLabel.class)).anyMatch(label -> label.getIcon() != null);
   }
 }
