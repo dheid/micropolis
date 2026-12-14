@@ -1,12 +1,13 @@
-package micropolisj.engine;
+package micropolisj.engine.sprite;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.MicropolisMessage;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class SpriteKindTest {
+class CrashReportsTest {
 
   @ParameterizedTest
   @CsvSource({
@@ -17,12 +18,12 @@ class SpriteKindTest {
     "COP, COPTER_CRASH_REPORT"
   })
   void vehiclesReportTheirCrash(SpriteKind kind, MicropolisMessage message) {
-    assertThat(kind.crashReport()).contains(message);
+    assertThat(CrashReports.reportFor(kind)).contains(message);
   }
 
   @ParameterizedTest
   @CsvSource({"GOD", "TOR", "EXP"})
   void otherSpritesCrashSilently(SpriteKind kind) {
-    assertThat(kind.crashReport()).isEmpty();
+    assertThat(CrashReports.reportFor(kind)).isEmpty();
   }
 }
