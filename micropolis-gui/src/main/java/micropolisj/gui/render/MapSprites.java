@@ -13,7 +13,7 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
-import micropolisj.engine.Sprite;
+import micropolisj.engine.view.SpriteView;
 
 /** Where the sprites of the city are on a map with tiles of a given size, and how they look. */
 final class MapSprites {
@@ -21,7 +21,7 @@ final class MapSprites {
 
   private MapSprites() {}
 
-  static void draw(Graphics g, Sprite sprite, TileImages images) {
+  static void draw(Graphics g, SpriteView sprite, TileImages images) {
     assert sprite.isVisible();
 
     Point p =
@@ -41,7 +41,7 @@ final class MapSprites {
   }
 
   /** The pixels of the sprite if it stood at this place of the city. */
-  static Rectangle bounds(Sprite sprite, int x, int y, TileImages images) {
+  static Rectangle bounds(SpriteView sprite, int x, int y, TileImages images) {
     return new Rectangle(
         (x + sprite.getOffx()) * images.getTileWidth() / SPRITE_UNITS_PER_TILE,
         (y + sprite.getOffy()) * images.getTileHeight() / SPRITE_UNITS_PER_TILE,

@@ -3,6 +3,7 @@ package micropolisj.engine;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.view.SpriteView;
 
 @Getter(AccessLevel.PACKAGE)
 final class CountingMapListener implements MapListener {
@@ -14,7 +15,7 @@ final class CountingMapListener implements MapListener {
   }
 
   @Override
-  public void spriteMoved(Sprite sprite) {
+  public void spriteMoved(SpriteView sprite) {
     // nothing to do
   }
 

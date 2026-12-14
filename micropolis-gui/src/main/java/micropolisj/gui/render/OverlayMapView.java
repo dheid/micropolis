@@ -32,8 +32,8 @@ import javax.swing.UIManager;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.Sprite;
 import micropolisj.engine.map.MapState;
+import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 
@@ -253,7 +253,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   }
 
   @Override
-  public void spriteMoved(Sprite sprite) {
+  public void spriteMoved(SpriteView sprite) {
     // nothing to do
   }
 
@@ -278,7 +278,8 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   private void dragViewToCityCenter() {
     dragViewTo(
         new Point(
-            TILE_WIDTH * engine.getCenterMassX() + 1, TILE_HEIGHT * engine.getCenterMassY() + 1));
+            TILE_WIDTH * engine.getOverlays().center().getCenterX() + 1,
+            TILE_HEIGHT * engine.getOverlays().center().getCenterY() + 1));
   }
 
   public void connectView(MicropolisDrawingArea view, JScrollPane scrollPane) {

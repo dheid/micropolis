@@ -64,7 +64,10 @@ public final class OverlayScans {
             populationScan.getDensity(),
             growthRate.getRates(),
             fireCoverage.getCoverage(),
-            policeCoverage.getCoverage());
+            policeCoverage.getCoverage(),
+            landScan.getLandValue(),
+            traffic.getDensity(),
+            populationScan);
   }
 
   /** The center of mass of the city as of the last population scan, in tiles. */

@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import micropolisj.engine.view.CityCenter;
+
 /** The overlays of a city for the front end. */
 public record CityOverlays(
     OverlayView pollution,
@@ -15,4 +17,7 @@ public record CityOverlays(
     OverlayView populationDensity,
     OverlayView growthRate,
     OverlayView fireCoverage,
-    OverlayView policeCoverage) {}
+    OverlayView policeCoverage,
+    OverlayView landValue,
+    OverlayView trafficDensity,
+    CityCenter center) {}

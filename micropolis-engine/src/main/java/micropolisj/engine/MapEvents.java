@@ -2,6 +2,7 @@ package micropolisj.engine;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import micropolisj.engine.view.SpriteView;
 
 /** Tells the listeners of the map what moves and changes on it. */
 public final class MapEvents {
@@ -49,7 +50,7 @@ public final class MapEvents {
     }
   }
 
-  void spriteMoved(Sprite sprite) {
+  void spriteMoved(SpriteView sprite) {
     for (MapListener l : listeners) {
       l.spriteMoved(sprite);
     }

@@ -21,12 +21,13 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.Zones;
+import micropolisj.engine.view.CityCenter;
 
 /**
  * Finds out how densely the city is populated and where its center is, and from that how attractive
  * each place is for commerce.
  */
-final class PopulationDensityScan {
+final class PopulationDensityScan implements CityCenter {
 
   private static final int MAX_ZONE_DENSITY = 254;
 

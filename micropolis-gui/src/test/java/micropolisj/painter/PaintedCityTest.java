@@ -76,10 +76,10 @@ class PaintedCityTest {
   void leavesTheSimulationOfTheCityAsItIs() throws IOException {
     Micropolis city = city();
     city.getCityMap().setTile(2, 2, (char) 244);
-    int before = city.getCenterMassX();
+    int before = city.getOverlays().center().getCenterX();
 
     painter.paint(city, request(PictureView.MINIMAP, null));
 
-    assertThat(city.getCenterMassX()).isEqualTo(before);
+    assertThat(city.getOverlays().center().getCenterX()).isEqualTo(before);
   }
 }

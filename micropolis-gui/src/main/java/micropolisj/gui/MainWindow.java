@@ -625,7 +625,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void queried(int x, int y) {
-        notificationPane.showZoneStatus(engine, x, y, engine.getZoneStatus(x, y));
+        notificationPane.showZoneStatus(engine, x, y, engine.getZoneQuery().statusAt(x, y));
         secrets.getFinder().queried(x, y);
       }
 

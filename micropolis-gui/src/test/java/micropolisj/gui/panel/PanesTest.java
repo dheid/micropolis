@@ -98,7 +98,7 @@ class PanesTest {
     Micropolis city = city();
     NotificationPane pane = new NotificationPane(city);
 
-    pane.showZoneStatus(city, 30, 24, city.getZoneStatus(30, 24));
+    pane.showZoneStatus(city, 30, 24, city.getZoneQuery().statusAt(30, 24));
     paint(pane, 400, 250);
 
     assertThat(pane.isVisible()).isTrue();
@@ -108,7 +108,7 @@ class PanesTest {
   void notificationPaneCanBeDismissed() {
     Micropolis city = city();
     NotificationPane pane = new NotificationPane(city);
-    pane.showZoneStatus(city, 30, 24, city.getZoneStatus(30, 24));
+    pane.showZoneStatus(city, 30, 24, city.getZoneQuery().statusAt(30, 24));
 
     clickAllButtons(pane);
 

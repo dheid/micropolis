@@ -44,8 +44,9 @@ class OverlayCharacterizationTest {
     int[] traffic = new int[land.length];
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
-        land[y * city.getCityMap().getWidth() + x] = city.getLandValue(x, y);
-        traffic[y * city.getCityMap().getWidth() + x] = city.getTrafficDensity(x, y);
+        land[y * city.getCityMap().getWidth() + x] = city.getOverlays().landValue().valueAt(x, y);
+        traffic[y * city.getCityMap().getWidth() + x] =
+            city.getOverlays().trafficDensity().valueAt(x, y);
       }
     }
 
@@ -60,8 +61,8 @@ class OverlayCharacterizationTest {
                 commercialRates(parts),
                 Arrays.hashCode(land),
                 Arrays.hashCode(traffic),
-                city.getCenterMassX(),
-                city.getCenterMassY(),
+                city.getOverlays().center().getCenterX(),
+                city.getOverlays().center().getCenterY(),
                 city.getCrimeAverage(),
                 city.getPollutionAverage(),
                 city.getLandValueAverage(),

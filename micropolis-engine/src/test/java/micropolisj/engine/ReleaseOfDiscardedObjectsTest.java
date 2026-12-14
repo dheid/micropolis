@@ -6,6 +6,7 @@ import java.util.Random;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.view.SpriteView;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -89,7 +90,7 @@ class ReleaseOfDiscardedObjectsTest {
           }
 
           @Override
-          public void spriteMoved(Sprite sprite) {
+          public void spriteMoved(SpriteView sprite) {
             // nothing to do
           }
 
@@ -123,7 +124,7 @@ class ReleaseOfDiscardedObjectsTest {
 
   private ReleaseProbe finishedExplosion() {
     parts.getSpawner().explodeAt(50, 50);
-    Sprite explosion = city.getSprites()[0];
+    SpriteView explosion = city.getSprites()[0];
     while (city.getSprites().length > 0) {
       city.getSimulation().step().animate();
     }

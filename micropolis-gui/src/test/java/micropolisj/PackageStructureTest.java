@@ -6,6 +6,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 import static micropolisj.testing.GamePackages.CITY_MODEL;
 import static micropolisj.testing.GamePackages.FRONT_END_SLICES;
 import static micropolisj.testing.GamePackages.GAMEPLAY;
+import static micropolisj.testing.GamePackages.PAINTER;
 import static micropolisj.testing.GamePackages.PLAYTEST_SLICES;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SIMULATION_INTERNALS;
@@ -15,9 +16,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.regex.Pattern;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Micropolis;
@@ -33,6 +36,10 @@ import org.junit.jupiter.api.Test;
  * controllers next to it. Splitting these hubs is a refactoring of its own.
  */
 class PackageStructureTest {
+
+  /** How the names of the methods of the simulation that change something start. */
+  private static final Pattern CHANGING_METHOD =
+      Pattern.compile("(set|spend|load|start|save|animate|scan|generate|make)\\w*");
 
   /** Subpackages of the simulation depend on each other in one direction only. */
   private static final ArchRule SIMULATION_SUBPACKAGES_ARE_FREE_OF_CYCLES =
@@ -125,10 +132,34 @@ class PackageStructureTest {
           .callMethod(CityMap.class, "getTiles")
           .because("a player changes the map with tools, which charge for it");
 
+  /** Drawing reads the city; what it shows must not depend on who is looking. */
+  private static final ArchRule DRAWING_CHANGES_NOTHING =
+      noClasses()
+          .that()
+          .resideInAnyPackage("micropolisj.gui.render..", PAINTER)
+          .should()
+          .callMethodWhere(
+              DescribedPredicate.describe(
+                  "change the simulation",
+                  (JavaMethodCall call) ->
+                      call.getTargetOwner().getPackageName().startsWith("micropolisj.engine")
+                          // tiles and their images: loading them changes no city
+                          && !"micropolisj.engine.map"
+                              .equals(call.getTargetOwner().getPackageName())
+                          && CHANGING_METHOD.matcher(call.getName()).matches()))
+          .because("rendering reads state and never mutates it");
+
   @Test
   void onlyTheSimulationWritesTiles() {
     assertThat(violationsOf(ONLY_THE_SIMULATION_WRITES_TILES))
         .as(ONLY_THE_SIMULATION_WRITES_TILES.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void drawingChangesNothing() {
+    assertThat(violationsOf(DRAWING_CHANGES_NOTHING))
+        .as(DRAWING_CHANGES_NOTHING.getDescription())
         .isEmpty();
   }
 

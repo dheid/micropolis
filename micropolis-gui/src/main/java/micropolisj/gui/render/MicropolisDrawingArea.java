@@ -22,11 +22,11 @@ import javax.swing.event.AncestorListener;
 import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.Sprite;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolPreview;
+import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.Scheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
@@ -135,7 +135,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   protected void paintComponent(Graphics g) {
     tiles.paint(g, m.getCityMap(), tileImages, toolPreview);
 
-    for (Sprite sprite : m.getSprites()) {
+    for (SpriteView sprite : m.getSprites()) {
       if (sprite.isVisible()) {
         MapSprites.draw(g, sprite, tileImages);
       }
@@ -228,7 +228,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   }
 
   @Override
-  public void spriteMoved(Sprite sprite) {
+  public void spriteMoved(SpriteView sprite) {
     repaint(MapSprites.bounds(sprite, sprite.getLastX(), sprite.getLastY(), tileImages));
     repaint(MapSprites.bounds(sprite, sprite.getX(), sprite.getY(), tileImages));
   }

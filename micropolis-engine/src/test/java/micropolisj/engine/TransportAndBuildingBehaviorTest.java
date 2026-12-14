@@ -8,6 +8,7 @@ import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.engine.view.SpriteView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,7 +20,7 @@ class TransportAndBuildingBehaviorTest {
     Set<SpriteKind> seen = EnumSet.noneOf(SpriteKind.class);
     for (int i = 0; i < ticks; i++) {
       city.getSimulation().step().animate();
-      for (Sprite sprite : city.getSprites()) {
+      for (SpriteView sprite : city.getSprites()) {
         seen.add(sprite.getKind());
       }
     }
