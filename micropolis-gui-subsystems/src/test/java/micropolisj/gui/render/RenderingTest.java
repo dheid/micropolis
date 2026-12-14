@@ -2,6 +2,7 @@ package micropolisj.gui.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Locale;
@@ -11,7 +12,6 @@ import micropolisj.engine.City;
 import micropolisj.engine.ReferenceCity;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.MapState;
-import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.GoldenImage;
 import org.junit.jupiter.api.Test;
@@ -78,7 +78,10 @@ class RenderingTest {
   @Test
   void drawsTheToolCursor() {
     MicropolisDrawingArea area = drawingArea(ReferenceCity.build().getCity());
-    area.setToolCursor(new CityRect(5, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
+    area.setToolCursor(
+        new CityRect(5, 10, 3, 3),
+        new ToolCursorColors(new Color(0, 255, 0), new Color(0, 255, 0, 96)),
+        Set.of());
 
     BufferedImage image = renderCity(area);
 

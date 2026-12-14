@@ -3,6 +3,7 @@ package micropolisj.gui.render;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -60,9 +61,13 @@ class MapInteractionTest {
       city.getSimulation().step().animate();
     }
     MicropolisDrawingArea area = CityMaps.drawingArea(city);
-    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
-    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
-    area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER, Set.of());
+    ToolCursorColors residential =
+        new ToolCursorColors(new Color(0, 255, 0), new Color(0, 255, 0, 96));
+    ToolCursorColors bulldozer =
+        new ToolCursorColors(new Color(0xbf, 0x79, 0x00), new Color(0, 0, 0, 0));
+    area.setToolCursor(new CityRect(10, 10, 3, 3), residential, Set.of());
+    area.setToolCursor(new CityRect(10, 10, 3, 3), residential, Set.of());
+    area.setToolCursor(new CityRect(12, 12, 1, 1), bulldozer, Set.of());
     area.setToolPreview(MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 5, 5).getPreview());
     area.spriteMoved(city.getMapSource().sprites().get()[0]);
 
