@@ -52,9 +52,10 @@ class MainWindowPartsTest {
   @Test
   void theStatusShowsTheDate() {
     StatusPanel status = new StatusPanel();
-    status.showCensus(city);
+    status.showCensus(city.getSimulation().time(), city.getCityPopulation());
 
-    assertThat(labels(status)).contains(GameFormats.date(city.getCityTime()));
+    assertThat(labels(status))
+        .contains(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

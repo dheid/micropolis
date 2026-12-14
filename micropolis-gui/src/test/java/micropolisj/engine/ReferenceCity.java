@@ -117,7 +117,7 @@ public final class ReferenceCity {
   public void simulate() {
     city.calculateCenterMass();
     for (int i = 0; i < 32; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
   }
 

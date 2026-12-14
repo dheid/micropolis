@@ -23,7 +23,7 @@ class TrainRideTest {
     int startX = train.getX();
     boolean moved = false;
     for (int i = 0; i < times; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       train.move();
       moved |= train.getX() != startX;
     }

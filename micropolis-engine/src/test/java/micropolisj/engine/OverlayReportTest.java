@@ -16,7 +16,7 @@ class OverlayReportTest {
 
   private int overlayReportsOfNextFrame() {
     listener.getEvents().clear();
-    city.animate();
+    city.getSimulation().step().animate();
     return Collections.frequency(listener.getEvents(), "overlay");
   }
 

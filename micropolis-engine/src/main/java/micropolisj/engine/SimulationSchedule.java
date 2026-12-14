@@ -13,12 +13,13 @@ import micropolisj.engine.disaster.RandomDisasters;
 import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.simulation.SimulationStep;
 
 /**
  * The sixteen phases of a simulated week, one for each simulation step. The table of phases is
  * fixed, so that their order, and with it the outcome of the simulation, cannot change by accident.
  */
-final class SimulationSchedule {
+final class SimulationSchedule implements SimulationStep {
 
   /** The map scan takes eight steps, one band of columns each. */
   private static final int BANDS = 8;
@@ -67,7 +68,8 @@ final class SimulationSchedule {
   }
 
   /** Advances one animation frame: the simulation, if it takes a step, the sprites and tiles. */
-  void animate() {
+  @Override
+  public void animate() {
     SimulationClock clock = parts.getClock();
     if (clock.animate()) {
       phases[clock.step()].run();

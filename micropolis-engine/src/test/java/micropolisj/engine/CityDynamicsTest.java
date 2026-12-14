@@ -66,7 +66,7 @@ class CityDynamicsTest {
 
   @Test
   void timeAdvancesWhileTheCityRuns() {
-    assertThat(grownTown(2).getCityTime()).isGreaterThan(1000);
+    assertThat(grownTown(2).getSimulation().time().getCityTime()).isGreaterThan(1000);
   }
 
   @Test

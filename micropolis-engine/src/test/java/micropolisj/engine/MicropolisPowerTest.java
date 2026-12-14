@@ -20,7 +20,7 @@ class MicropolisPowerTest {
     // 22 animate() calls trigger 11 simulation steps, enough for one
     // mapScan pass (registers the plant) followed by one powerScan pass
     for (int i = 0; i < 22; i++) {
-      micropolis.animate();
+      micropolis.getSimulation().step().animate();
     }
   }
 

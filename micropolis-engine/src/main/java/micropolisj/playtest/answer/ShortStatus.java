@@ -18,7 +18,7 @@ public final class ShortStatus {
   public StatusChanges changes(Micropolis city) {
     StatusChanges current =
         new StatusChanges(
-            CityReport.date(city),
+            CityReport.date(city.getSimulation().time()),
             city.getBudget().getTotalFunds(),
             city.getCityPopulation(),
             CityReport.demand(city),

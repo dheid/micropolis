@@ -14,7 +14,7 @@ class TileAnimationTest {
     city.setTile(60, 50, TileConstants.FIRE);
     city.setTilePower(60, 50, /* power= */ true);
 
-    city.animate();
+    city.getSimulation().step().animate();
 
     assertThat(city.isTilePowered(60, 50)).isTrue();
   }

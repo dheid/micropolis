@@ -3,10 +3,12 @@ package micropolisj.engine;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.engine.economy.TaxCollector;
+import micropolisj.engine.simulation.SimulationTime;
 
 /** The time of a city and the cycles that decide what happens in which frame and step. */
 @Getter
-public final class SimulationClock {
+public final class SimulationClock implements SimulationTime {
 
   private static final int ANIMATION_CYCLE = 960;
   private static final int FRAMES_PER_STEP = 2;
@@ -46,10 +48,10 @@ public final class SimulationClock {
     cityTime++;
   }
 
-  /** Checks whether the next animation frame collects the taxes. */
-  boolean isBudgetTime(int taxFrequency) {
+  @Override
+  public boolean isBudgetTime() {
     return cityTime != 0
-        && cityTime % taxFrequency == 0
+        && cityTime % TaxCollector.TAXFREQ == 0
         && (fcycle + 1) % STEPS_PER_WEEK == TAX_STEP
         && (acycle + 1) % FRAMES_PER_STEP == 0;
   }

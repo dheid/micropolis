@@ -7,6 +7,7 @@ import java.util.Locale;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.simulation.SimulationTime;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
 
@@ -25,11 +26,10 @@ public final class StatusPanel extends JPanel {
     addRow(2, "main.population_label", population);
   }
 
-  public void showCensus(Micropolis city) {
-    date.setText(GameFormats.date(city.getCityTime()));
+  public void showCensus(SimulationTime time, int cityPopulation) {
+    date.setText(GameFormats.date(time.getCityTime()));
     population.setText(
-        NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT))
-            .format(city.getCityPopulation()));
+        NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT)).format(cityPopulation));
   }
 
   public void showFunds(Micropolis city) {

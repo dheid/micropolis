@@ -40,7 +40,7 @@ class ScenarioStartTest {
 
   @Test
   void startsInTheYearOfTheScenario() throws IOException {
-    assertThat(started().getCityTime()).isEqualTo(PLAYED.startCityTime());
+    assertThat(started().getSimulation().time().getCityTime()).isEqualTo(PLAYED.startCityTime());
   }
 
   @Test

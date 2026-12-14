@@ -63,7 +63,7 @@ public final class Inspector {
 
   private void report(List<Observation> seen, Micropolis city) {
     for (Observation observation : seen) {
-      findings.report(observation, city.getCityTime());
+      findings.report(observation, city.getSimulation().time().getCityTime());
     }
   }
 }

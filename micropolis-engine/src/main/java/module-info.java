@@ -22,6 +22,7 @@ module micropolis.engine {
   exports micropolisj.engine.persistence;
   exports micropolisj.engine.scenario;
   exports micropolisj.engine.setting;
+  exports micropolisj.engine.simulation;
   exports micropolisj.engine.statistics;
   exports micropolisj.engine.tool;
   // the painter of the front end implements the service of the playtest

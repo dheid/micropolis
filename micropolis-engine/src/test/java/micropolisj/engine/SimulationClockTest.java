@@ -42,7 +42,7 @@ class SimulationClockTest {
     IntStream.range(0, 9).forEach(i -> clock.step());
     clock.animate();
 
-    assertThat(clock.isBudgetTime(48)).isTrue();
+    assertThat(clock.isBudgetTime()).isTrue();
   }
 
   @Test
@@ -50,6 +50,6 @@ class SimulationClockTest {
     IntStream.range(0, 9).forEach(i -> clock.step());
     clock.animate();
 
-    assertThat(clock.isBudgetTime(48)).isFalse();
+    assertThat(clock.isBudgetTime()).isFalse();
   }
 }

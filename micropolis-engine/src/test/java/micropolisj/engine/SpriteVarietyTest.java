@@ -44,7 +44,7 @@ class SpriteVarietyTest {
   private static int chaseTornado(CityParts parts, HelicopterSprite copter) {
     Micropolis city = new Micropolis(parts);
     for (int i = 0; i < 40; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       copter.move();
     }
     return distanceToTornado(parts, copter);
@@ -65,7 +65,7 @@ class SpriteVarietyTest {
     MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
     for (int i = 0; i < 3000 && !(i > 0 && monster.getFrame() == 0); i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       monster.move();
     }
 
@@ -81,7 +81,7 @@ class SpriteVarietyTest {
     HelicopterSprite copter = new HelicopterSprite(parts, 40, 40);
 
     for (int i = 0; i < 5000 && !(copter.getFrame() == 0 && i > 0); i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       copter.move();
     }
 
@@ -115,7 +115,7 @@ class SpriteVarietyTest {
     monster.setSoundCount(0);
     monster.setFlag(true);
     for (int i = 0; i < 600; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       copter.move();
       monster.move();
     }
