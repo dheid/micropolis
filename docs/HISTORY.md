@@ -9,7 +9,8 @@ Will Wright created the city simulation in the 1980s; Maxis published it in 1989
 title was *Micropolis*. The game was ported to many systems, among them Unix workstations, where Don Hopkins made it
 run under the HyperLook user interface environment and turned it into a multiplayer game: several players on a
 network edited one city together and voted on expensive decisions. It was shown at the ACM InterCHI conference in
-Amsterdam in 1993.
+Amsterdam in 1993
+([proposal](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/historical/1993-interchi-simcitynet-proposal.md)).
 
 ## The free release
 
@@ -20,6 +21,8 @@ Rather than repeat that for every release, Don Hopkins asked Will Wright for ano
 the old working title: *Micropolis*. The GPL release therefore comes with additional terms: it grants no rights to the
 publisher's trademarks, and its derivatives must not use the commercial title or claim an affiliation with the
 publisher. This is why this project never uses that title (see [AGENTS.md, section 8](../AGENTS.md#8-security-and-robustness)).
+Don Hopkins told the story of the release in his talk at the Hacking at Random conference in 2009
+([transcript and slides](https://github.com/SimHacker/MicropolisCore/tree/main/documentation/talks/har-2009)).
 
 The monster has a story of its own: a film studio once claimed that the monster of the commercial game resembled its
 famous movie monster, after a few reviews had called it by that name, and Maxis paid a settlement. In Micropolis it is

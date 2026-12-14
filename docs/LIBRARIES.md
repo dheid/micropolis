@@ -74,3 +74,18 @@ section 7, so adapted text keeps both notices, is marked as modified and uses no
   `MicropolisTool`.
 - The pages contain no images ([#128](https://github.com/dheid/micropolis/issues/128) provides them).
 
+### Documentation of MicropolisCore (checked 2026-12-14)
+
+[`documentation/`](https://github.com/SimHacker/MicropolisCore/tree/main/documentation) in MicropolisCore states no
+licence of its own; the repository licenses only its code under GPL-3.0. Text is therefore taken over only where its
+origin in the GPL release is proven, as for the tile sets above; ideas and facts are free, and links are always fine.
+
+|                                   Content                                   |                                                Origin                                                |                                                                                       Decision                                                                                        |
+|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `manual/`                                                                   | identical with `micropolis-activity/manual/` of the GPL release; only the credits add Albert Hofkamp | use the copy of the GPL release, see [above](#manual-of-the-gpl-release-287-checked-2026-12-14)                                                                                       |
+| `notes/engine/SIMULATOR.txt`, `Tiles.txt`                                   | C++ engine of the GPL release (2008; `Tiles.txt` by Albert Hofkamp)                                  | usable as references; `SimulationSchedule`, `TileConstants` and `tiles.rc` stay the source of truth                                                                                   |
+| other files of `notes/engine/` and `notes/legacy/` that the GPL release has | GPL release                                                                                          | usable, but outdated (Tcl, Python, OLPC); not taken over                                                                                                                              |
+| `talks/har-2009/`, `historical/`, `designs/`                                | writing of Don Hopkins and others, no licence                                                        | link only ([HISTORY.md](HISTORY.md)); designs serve as ideas, as in [#380](https://github.com/dheid/micropolis/issues/380) and [#459](https://github.com/dheid/micropolis/issues/459) |
+| `box-art/`, `teachers-guides/`, `notes/legacy/outline.txt`                  | copyright of the publisher and of third parties                                                      | do not take                                                                                                                                                                           |
+| `notes/city-save-files.md`                                                  | MicropolisCore                                                                                       | do not take: it calls the funding values floats and the map row-major; [SAVE_FORMAT.md](SAVE_FORMAT.md) is right                                                                      |
+
