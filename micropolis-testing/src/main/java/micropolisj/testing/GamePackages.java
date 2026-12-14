@@ -64,6 +64,29 @@ public final class GamePackages {
           SAVE_FORMAT);
 
   /**
+   * What the rules of the simulation measure and move: census and demand, overlays, sprites and the
+   * read-only views of a running city. They read the city model and know no rule.
+   */
+  public static final List<String> SIMULATION_SERVICES =
+      List.of(
+          "micropolisj.engine.census..",
+          "micropolisj.engine.overlay..",
+          "micropolisj.engine.sprite..",
+          "micropolisj.engine.view..");
+
+  /**
+   * The rules that change the city: tile behaviors, disasters, tools, the evaluation and the map
+   * generator. They build on the services and the city model; nothing below uses them.
+   */
+  public static final List<String> SIMULATION_RULES =
+      List.of(
+          "micropolisj.engine.building..",
+          "micropolisj.engine.disaster..",
+          "micropolisj.engine.tool..",
+          "micropolisj.engine.evaluation..",
+          "micropolisj.engine.generation..");
+
+  /**
    * The parts of the simulation that only the simulation itself uses: tile behaviors, overlays,
    * sprites, census and demand, and disasters. {@code module-info.java} does not export them.
    */

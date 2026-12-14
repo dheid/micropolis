@@ -109,6 +109,23 @@ micropolis-gui/src/main/resources
 micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
+## Layers of the simulation
+
+The subpackages of `micropolisj.engine` form three layers. A layer uses only the layers below it, so the state of a
+city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
+
+|        Layer        |                                   Packages                                    |     Used by     |
+|---------------------|-------------------------------------------------------------------------------|-----------------|
+| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                    | –               |
+| Simulation services | `census`, `overlay`, `sprite`, `view`                                         | rules           |
+| City model          | `map`, `economy`, `statistics`, `event`, `setting`, `scenario`, `persistence` | services, rules |
+
+The parent package `micropolisj.engine` is the hub that builds the city from all layers and is in none; `build` and
+`simulation` are ports that only front ends use. Platform, threads and graphics need no layer of their own: the JDK
+covers them, and the engine talks to the outside only through its listeners and views (hexagonal, not stacked on a
+platform). A new subpackage of the engine joins a layer in `micropolisj.testing.GamePackages`, or
+`SimulationLayersArchitectureTest` fails.
+
 ## The simulation of the original
 
 The engine follows the C simulation of the GPL release. Chaim Gingold's
@@ -124,6 +141,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
   game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites,
   disasters and the evaluation never depend on `City`
+- `SimulationLayersArchitectureTest` (engine): the [layers of the simulation](#layers-of-the-simulation)
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
 - `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no gui and no launcher
@@ -133,7 +151,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `CityPartsArchitectureTest` (painter): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
 - `PackageStructureTest` (painter): no cycles between the subpackages of engine, client or gui; the city model in `map`,
-  `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
+  `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
 
