@@ -24,6 +24,7 @@ class NewCityFrameTest {
             () -> new Micropolis(new Random(3)),
             city -> {},
             () -> {},
+            () -> {},
             () -> {});
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 

@@ -55,8 +55,9 @@ micropolisj
     │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
     ├── render            map drawing, tile images, overlays, zoom levels, scrolling
     ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
-    ├── dialog            about, budget and new city panels and dialogs
+    ├── dialog            about, budget, new city and sample city panels and dialogs
     ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity
+    ├── sample            SampleCity: the shipped cities of the original
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
     ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
@@ -67,6 +68,7 @@ micropolisj
 micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-gui/src/main/resources
+├── cities/               the sample cities of the original (SOURCE.md there)
 ├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), SwingStrings (hi, bn)

@@ -49,6 +49,7 @@ class NewCityPanelTest {
         () -> new Micropolis(new Random(1)),
         onPlay,
         () -> {},
+        () -> {},
         () -> {});
   }
 
@@ -96,6 +97,7 @@ class NewCityPanelTest {
             () -> new Micropolis(new Random(1)),
             m -> {},
             loads::incrementAndGet,
+            () -> {},
             () -> {});
 
     button(panel, "welcome.load_city").doClick();
@@ -113,6 +115,7 @@ class NewCityPanelTest {
             () -> new Micropolis(new Random(1)),
             m -> {},
             () -> {},
+            () -> {},
             leaves::incrementAndGet);
 
     button(panel, "welcome.cancel").doClick();
@@ -129,6 +132,7 @@ class NewCityPanelTest {
             () -> new Micropolis(new Random(1)),
             m -> {},
             () -> {},
+            () -> {},
             () -> {});
     assertThat(button(panel, "welcome.quit")).isNotNull();
   }
@@ -142,6 +146,7 @@ class NewCityPanelTest {
             GameLevel.MAX_LEVEL,
             () -> new Micropolis(new Random(1)),
             played::set,
+            () -> {},
             () -> {},
             () -> {});
 

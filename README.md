@@ -48,6 +48,10 @@ While the city changes, the game saves it automatically every 5 minutes and keep
 autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
 
+**Sample Cities…** in the Game menu and in the start window opens one of 23 cities of the original, such as
+Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
+it is.
+
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
 another name, Ctrl+, for the settings and Ctrl+Q to quit. 0 or the Pause key pauses and resumes the game. While its window
 is minimized or another application is in front, the game waits; this can be switched off in the settings.
@@ -58,7 +62,7 @@ applies the current tool at the mouse pointer; Shift+Tab or Ctrl+Tab move the fo
 while dragging the park tool to plant a straight line.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
-the left one.
+the left one. While the map has the focus, the arrow keys move it by a few tiles, with Shift by a whole screen.
 
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
@@ -164,6 +168,8 @@ of the owner under the [Micropolis Public Name License](MicropolisPublicNameLice
 
 Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
 Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
+
+The [sample cities](micropolis-gui/src/main/resources/cities/SOURCE.md) come from the GPL release of the original.
 
 The application icon is original artwork of this project (GPL-3.0). Its editable master is
 [`packaging/icons/micropolis.svg`](packaging/icons/micropolis.svg); run

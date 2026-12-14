@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import micropolisj.gui.sample.SampleCity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +32,22 @@ class NewCityChoiceTest {
     choice.play(game.city());
 
     assertThat(game.getSettings().getOptions().difficulty()).isEqualTo(2);
+  }
+
+  @Test
+  void openingASampleCityClosesTheDialog() {
+    game.getPrompts().setSampleToOpen(Optional.of(SampleCity.RADIAL));
+
+    choice.loadSample();
+
+    assertThat(closed).hasSize(1);
+  }
+
+  @Test
+  void staysOpenWhenNoSampleCityIsChosen() {
+    choice.loadSample();
+
+    assertThat(closed).isEmpty();
   }
 
   @Test

@@ -7,10 +7,13 @@ import java.lang.System.Logger.Level;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.CityFileNames;
 import micropolisj.gui.persistence.CityReader;
+import micropolisj.gui.persistence.SampleCities;
 import micropolisj.gui.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +27,12 @@ final class CityFiles {
   private final RecentCities recent;
   private final Autosave autosave;
   private final CityReader reader;
+
+  @Getter(AccessLevel.PACKAGE)
+  private final SampleCities samples;
+
   private @Nullable File currentFile;
+
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
 
   CityFiles(
@@ -42,6 +50,16 @@ final class CityFiles {
     this.recent = recent;
     this.autosave = autosave;
     this.reader = new CityReader(cities);
+    this.samples =
+        new SampleCities(
+            cities,
+            simulation::whilePaused,
+            this::mayDiscard,
+            (city, title) -> {
+              started(city, Optional.empty());
+              game.captionChanged(CityFileNames.namedCaption(title));
+            },
+            prompts);
   }
 
   /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */

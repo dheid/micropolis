@@ -11,6 +11,8 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 
 /** The keys of the main window that have no menu item of their own. */
@@ -38,6 +40,29 @@ public final class ContentShortcuts {
         KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS,
         Set.of(KeyStroke.getKeyStroke(KeyEvent.VK_TAB, InputEvent.CTRL_DOWN_MASK)));
     bindWhen(map, JComponent.WHEN_FOCUSED, "main.apply_tool", apply);
+  }
+
+  /** Binds the keys that move the view of the map while it has the focus. */
+  public static void bindPan(JComponent map, JScrollPane scroll) {
+    bindDirection(map, scroll.getHorizontalScrollBar(), "left", -1);
+    bindDirection(map, scroll.getHorizontalScrollBar(), "right", 1);
+    bindDirection(map, scroll.getVerticalScrollBar(), "up", -1);
+    bindDirection(map, scroll.getVerticalScrollBar(), "down", 1);
+  }
+
+  // setting the value moves at once, so there is no animation that "reduce motion" would have to
+  // stop
+  private static void bindDirection(JComponent map, JScrollBar bar, String way, int sign) {
+    bindWhen(
+        map,
+        JComponent.WHEN_FOCUSED,
+        "main.pan_" + way,
+        () -> bar.setValue(bar.getValue() + sign * bar.getUnitIncrement(sign)));
+    bindWhen(
+        map,
+        JComponent.WHEN_FOCUSED,
+        "main.pan_screen_" + way,
+        () -> bar.setValue(bar.getValue() + sign * bar.getBlockIncrement(sign)));
   }
 
   private static void bindWhen(JComponent content, int condition, String name, Runnable body) {

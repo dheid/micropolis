@@ -353,6 +353,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           actions::togglePause);
     }
     ContentShortcuts.bindMap(drawingArea, () -> atPointer(tools::applyAt));
+    ContentShortcuts.bindPan(drawingArea, drawingAreaScroll);
   }
 
   private void useTool(@Nullable MicropolisTool tool) {

@@ -8,6 +8,7 @@ import java.awt.Rectangle;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
@@ -27,6 +28,7 @@ class NewCityFooterTest {
         GameLevel.MIN_LEVEL,
         () -> new Micropolis(new Random(1)),
         onPlay,
+        () -> {},
         () -> {},
         onLeave);
   }
@@ -67,7 +69,10 @@ class NewCityFooterTest {
 
     assertThat(footer(panel))
         .containsExactly(
-            text("welcome.quit"), text("welcome.play_this_map"), text("welcome.load_city"));
+            text("welcome.quit"),
+            text("welcome.play_this_map"),
+            text("welcome.load_city"),
+            text("welcome.samples"));
   }
 
   @Test
@@ -76,7 +81,10 @@ class NewCityFooterTest {
 
     assertThat(footer(panel))
         .containsExactly(
-            text("welcome.play_this_map"), text("welcome.load_city"), text("welcome.cancel"));
+            text("welcome.play_this_map"),
+            text("welcome.load_city"),
+            text("welcome.samples"),
+            text("welcome.cancel"));
   }
 
   @Test
@@ -89,5 +97,23 @@ class NewCityFooterTest {
     Rectangle next = bounds(panel, (Component) NewCityPanelTest.button(panel, "welcome.next_map"));
 
     assertThat(next.y).isGreaterThanOrEqualTo(map.y + map.height);
+  }
+
+  @Test
+  void offersTheSampleCities() {
+    AtomicInteger asked = new AtomicInteger();
+    NewCityPanel panel =
+        new NewCityPanel(
+            /* showCancelOption= */ true,
+            GameLevel.MIN_LEVEL,
+            () -> new Micropolis(new Random(1)),
+            city -> {},
+            () -> {},
+            asked::incrementAndGet,
+            () -> {});
+
+    NewCityPanelTest.button(panel, "welcome.samples").doClick();
+
+    assertThat(asked).hasValue(1);
   }
 }

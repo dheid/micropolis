@@ -26,9 +26,13 @@ public final class CityFileNames {
   /** The window title for the city saved in {@code file}, or for a new one. */
   public static String caption(Optional<File> file) {
     return file.map(CityFileNames::name)
-        .map(name ->
-            MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name))
+        .map(CityFileNames::namedCaption)
         .orElseGet(() -> GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
+  }
+
+  /** The window title for a city of this name. */
+  public static String namedCaption(String name) {
+    return MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name);
   }
 
   /** A message of the bundles about a file, which is named without its folder. */
