@@ -2,6 +2,7 @@ package micropolisj.gui.panel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import javax.swing.text.BadLocationException;
 import micropolisj.engine.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ class MessagesPaneTest {
     MessagesPane pane = new MessagesPane();
     pane.appendCityMessage(MicropolisMessage.NEED_RES);
     pane.appendCityMessage(MicropolisMessage.NEED_COM);
-    assertThat(pane.getText()).contains("\n");
+    assertThat(text(pane)).contains("\n");
   }
 
   @Test
@@ -21,7 +22,7 @@ class MessagesPaneTest {
     MessagesPane pane = new MessagesPane();
     pane.append(BULLDOZE_MESSAGE);
     pane.append(BULLDOZE_MESSAGE);
-    assertThat(pane.getText()).doesNotContain("\n");
+    assertThat(text(pane)).doesNotContain("\n");
   }
 
   @Test
@@ -30,7 +31,7 @@ class MessagesPaneTest {
     pane.append(BULLDOZE_MESSAGE);
     pane.append(BULLDOZE_MESSAGE);
     pane.append(BULLDOZE_MESSAGE);
-    assertThat(pane.getText()).contains("(x3)");
+    assertThat(text(pane)).contains("(x3)");
   }
 
   @Test
@@ -39,7 +40,7 @@ class MessagesPaneTest {
     pane.append("A");
     pane.append("A");
     pane.append("B");
-    assertThat(pane.getText()).startsWith("A (x2)\nB");
+    assertThat(text(pane)).startsWith("A (x2)\nB");
   }
 
   @Test
@@ -48,7 +49,7 @@ class MessagesPaneTest {
     pane.append("A");
     pane.append("B");
     pane.append("B");
-    assertThat(pane.getText()).endsWith("B (x2)");
+    assertThat(text(pane)).endsWith("B (x2)");
   }
 
   @Test
@@ -58,6 +59,15 @@ class MessagesPaneTest {
     pane.append("A");
     pane.clear();
     pane.append("A");
-    assertThat(pane.getText()).isEqualTo("A");
+    assertThat(text(pane)).isEqualTo("A");
+  }
+
+  /** Reads the document itself: JTextPane.getText() joins lines with the platform separator. */
+  private static String text(MessagesPane pane) {
+    try {
+      return pane.getDocument().getText(0, pane.getDocument().getLength());
+    } catch (BadLocationException e) {
+      throw new IllegalStateException("unexpected", e);
+    }
   }
 }
