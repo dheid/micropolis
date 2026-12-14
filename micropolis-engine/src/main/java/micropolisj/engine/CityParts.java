@@ -50,6 +50,9 @@ public final class CityParts {
   private final SpriteSpawner spawner;
   private final Disasters disasters;
 
+  /** Answers what the query tool tells about a tile. */
+  @Getter private final ZoneStatusQuery zoneStatus;
+
   /** Creates the parts of a city that takes its chance from the given generator. */
   CityParts(RandomGenerator random) {
     this.random = checkNotNull(random, "random");
@@ -61,5 +64,6 @@ public final class CityParts {
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);
+    zoneStatus = new ZoneStatusQuery(map, scans);
   }
 }

@@ -63,7 +63,11 @@ public enum MicropolisMessage {
 
   // added by Jason
   NO_NUCLEAR_PLANTS(/* useNotificationPane= */ false),
-  NO_AIRPLANE(/* useNotificationPane= */ false);
+  NO_AIRPLANE(/* useNotificationPane= */ false),
+
+  // the verdict of a scenario, which the original shows as a picture
+  SCENARIO_WON(/* useNotificationPane= */ true),
+  SCENARIO_LOST(/* useNotificationPane= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

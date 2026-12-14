@@ -23,7 +23,7 @@ class TaxYearSettlementTest {
     // Weeks of the year pass with the roads funded in full; their costs are booked as escrow.
     TestTown.tick(city, 400);
     // The player spends nearly all the money in the middle of the year.
-    city.setFunds(45);
+    city.getBudget().setTotalFunds(45);
 
     // Run on through the settlement of the year and record the lowest funds on the way.
     int lowest = Integer.MAX_VALUE;

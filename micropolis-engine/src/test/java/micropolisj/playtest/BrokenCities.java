@@ -10,7 +10,7 @@ public final class BrokenCities {
 
   public static Micropolis empty() {
     Micropolis city = new Micropolis(new Random(1));
-    city.setFunds(20_000);
+    city.getBudget().setTotalFunds(20_000);
     return city;
   }
 }

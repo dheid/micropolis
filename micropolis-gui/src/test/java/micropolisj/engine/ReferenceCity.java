@@ -142,6 +142,6 @@ public final class ReferenceCity {
         city.setTile(x, y, TileConstants.DIRT);
       }
     }
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
   }
 }

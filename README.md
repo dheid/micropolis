@@ -52,6 +52,25 @@ damages the previous file, even if it fails half way. Autosave can be switched o
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.
 
+### Scenarios
+
+**Scenarios…** in the Game menu and in the start window starts one of the seven scenarios of the original: a city in
+trouble, often a disaster on its way, and a deadline by which you have to have solved the problem. At the deadline the
+city is judged by the rule of the original and you win or are voted out of office; a scenario can be saved and
+continued like any other city.
+
+|     Scenario      | Year |                   Problem                    | Deadline |
+|-------------------|------|----------------------------------------------|----------|
+| Dullsville, USA   | 1900 | A town that bores its residents              | 30 years |
+| San Francisco, CA | 1906 | An earthquake and the fires after it         | 5 years  |
+| Bern, Switzerland | 1965 | Streets that get more congested every day    | 10 years |
+| Tokyo, Japan      | 1957 | A monster drawn to the industrial pollution  | 5 years  |
+| Detroit, MI       | 1972 | Recession, falling land values and crime     | 10 years |
+| Boston, MA        | 2010 | A nuclear meltdown in the middle of the city | 5 years  |
+| Rio de Janeiro    | 2047 | A coast flooded by the rising sea            | 10 years |
+
+The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
+
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
 another name, Ctrl+, for the settings and Ctrl+Q to quit. 0 or the Pause key pauses and resumes the game. While its window
 is minimized or another application is in front, the game waits; this can be switched off in the settings.
@@ -166,7 +185,8 @@ of the owner under the [Micropolis Public Name License](MicropolisPublicNameLice
 Licensed under the [GNU GPL v3](LICENSE), with additional terms for the EA-derived parts.
 Copyright © 2013 Jason Long, portions © 1989–2007 Electronic Arts Inc.
 
-The [sample cities](micropolis-gui/src/main/resources/cities/SOURCE.md) come from the GPL release of the original.
+The [sample cities](micropolis-gui/src/main/resources/cities/SOURCE.md) and the
+[scenarios](micropolis-gui/src/main/resources/scenarios/SOURCE.md) come from the GPL release of the original.
 
 The application icon is original artwork of this project (GPL-3.0). Its editable master is
 [`packaging/icons/micropolis.svg`](packaging/icons/micropolis.svg); run

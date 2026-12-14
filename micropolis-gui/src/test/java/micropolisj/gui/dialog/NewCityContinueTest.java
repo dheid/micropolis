@@ -20,10 +20,7 @@ class NewCityContinueTest {
           /* showCancelOption= */ false,
           GameLevel.MIN_LEVEL,
           () -> new Micropolis(new Random(1)),
-          m -> {},
-          () -> {},
-          () -> {},
-          () -> {});
+          new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
   private final JRootPane rootPane = new JRootPane();
 
   private void offer(boolean opens) {

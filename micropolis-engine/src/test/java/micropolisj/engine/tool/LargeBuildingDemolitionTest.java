@@ -19,7 +19,7 @@ class LargeBuildingDemolitionTest {
         city.setTile(x, y, TileConstants.DIRT);
       }
     }
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     building.beginStroke(city, CENTER, CENTER).apply();
     return MicropolisTool.BULLDOZER.beginStroke(city, CENTER, CENTER).demolishesLargeBuilding();
   }

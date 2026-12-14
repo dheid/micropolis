@@ -46,18 +46,20 @@ micropolisj
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
+│   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── build             version and commit of the game (BuildInfo)
 │   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
-│   ├── evaluation        CityEval, CityProblem
+│   ├── evaluation        CityEval, CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 └── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
     │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
     ├── render            map drawing, tile images, overlays, zoom levels, scrolling
     ├── panel             panels around the map (demand, graphs, messages, mini map, tools)
-    ├── dialog            about, budget, new city and sample city panels and dialogs
-    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity
+    ├── dialog            about, budget, new city, sample city and scenario panels and dialogs
+    ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, LastCity, SampleCities, ScenarioCities
     ├── sample            SampleCity: the shipped cities of the original
+    ├── scenario          ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
     ├── input             keys without a menu item (ContentShortcuts, ToolKeys, SpaceKey)
@@ -69,6 +71,7 @@ micropolis-engine/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-gui/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
+├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
 ├── graphics/             tiles, sprites, zone images
 ├── sounds/               sound effects
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), SwingStrings (hi, bn)

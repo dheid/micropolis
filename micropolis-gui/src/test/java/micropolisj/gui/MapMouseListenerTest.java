@@ -35,7 +35,7 @@ class MapMouseListenerTest {
   @Test
   void buildsWhereTheSelectedToolIsClicked() {
     GameFixture game = new GameFixture();
-    game.city().setFunds(1_000);
+    game.city().getBudget().setTotalFunds(1_000);
     ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
     tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =
@@ -58,7 +58,7 @@ class MapMouseListenerTest {
   @Test
   void buildsNothingWhileSpaceDragsTheMap() {
     GameFixture game = new GameFixture();
-    game.city().setFunds(1_000);
+    game.city().getBudget().setTotalFunds(1_000);
     ToolController tools = new ToolController(game.getMap(), game::city, new SilentEffects());
     tools.setTool(MicropolisTool.PARK);
     MapMouseListener listener =

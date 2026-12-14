@@ -61,7 +61,6 @@ public final class RandomDisasters {
   }
 
   public void strike() {
-    disasters.recede();
     if (settings.getOptions().noDisasters()
         || random.nextInt(CHANCE_BY_LEVEL[settings.getOptions().gameLevel()] + 1) != 0) {
       return;

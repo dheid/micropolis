@@ -15,7 +15,10 @@ import lombok.Setter;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.Micropolis;
 
-/** Contains the code for performing a city evaluation. */
+/**
+ * Contains the code for performing a city evaluation. It also holds the {@link ScenarioRun} of the
+ * city, because a scenario judges the city by the same numbers at its deadline.
+ */
 public final class CityEval {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
@@ -31,6 +34,9 @@ public final class CityEval {
   private final RandomGenerator random;
 
   private final ProblemSurvey survey;
+
+  /** The scenario the city plays, if any, with its event and its deadline. */
+  @Getter private final ScenarioRun scenario;
 
   /** Percentage of population "approving" the mayor. Derived from cityScore. */
   @Getter private int cityYes;
@@ -62,6 +68,7 @@ public final class CityEval {
 
     assert random != null;
     survey = new ProblemSurvey(engine, random);
+    scenario = new ScenarioRun(engine);
   }
 
   /** City's top 4 (or fewer) problems as reported by citizens. */

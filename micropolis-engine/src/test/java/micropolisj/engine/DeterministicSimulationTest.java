@@ -18,7 +18,7 @@ class DeterministicSimulationTest {
   private static Micropolis buildCity(long seed) {
     Micropolis city = new Micropolis(new Random(seed));
     new MapGenerator(city).generateNewCity(seed);
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     return city;
   }
 
@@ -34,7 +34,7 @@ class DeterministicSimulationTest {
         city.setTile(x, y, TileConstants.DIRT);
       }
     }
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     build(city, MicropolisTool.POWERPLANT, 20, 24);
     for (int x = 23; x < 60; x++) {
       build(city, MicropolisTool.WIRE, x, 25);

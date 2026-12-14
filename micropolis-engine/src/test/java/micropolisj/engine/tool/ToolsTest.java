@@ -60,7 +60,7 @@ class ToolsTest {
   @Test
   void toolFailsWithInsufficientFunds() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(10);
+    city.getBudget().setTotalFunds(10);
 
     ToolResult result = TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
 
@@ -70,7 +70,7 @@ class ToolsTest {
   @Test
   void unaffordableBuildingIsNotBuilt() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(10);
+    city.getBudget().setTotalFunds(10);
 
     TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
 
@@ -80,7 +80,7 @@ class ToolsTest {
   @Test
   void unaffordableBuildingCostsNothing() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(10);
+    city.getBudget().setTotalFunds(10);
 
     TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
 

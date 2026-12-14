@@ -18,7 +18,7 @@ class InspectorTest {
 
   @Test
   void reportsABrokenStateWithTheTimeOfTheSimulation() {
-    city.setFunds(-1);
+    city.getBudget().setTotalFunds(-1);
 
     inspector.inspect(city);
 
@@ -64,7 +64,7 @@ class InspectorTest {
 
   @Test
   void checksTheFundsAfterEveryStep() {
-    city.setFunds(-1);
+    city.getBudget().setTotalFunds(-1);
     inspector.startSteps(city);
 
     inspector.stepped(city, 0);
@@ -74,7 +74,7 @@ class InspectorTest {
 
   @Test
   void reportsACityThatDoesNotSurviveSaving() {
-    city.setFunds(-1);
+    city.getBudget().setTotalFunds(-1);
 
     inspector.inspectSaveAndLoad(city);
 

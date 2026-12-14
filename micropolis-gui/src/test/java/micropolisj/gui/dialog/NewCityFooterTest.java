@@ -27,10 +27,7 @@ class NewCityFooterTest {
         showCancelOption,
         GameLevel.MIN_LEVEL,
         () -> new Micropolis(new Random(1)),
-        onPlay,
-        () -> {},
-        () -> {},
-        onLeave);
+        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, onLeave));
   }
 
   private static void layOut(Container root) {
@@ -72,7 +69,8 @@ class NewCityFooterTest {
             text("welcome.quit"),
             text("welcome.play_this_map"),
             text("welcome.load_city"),
-            text("welcome.samples"));
+            text("welcome.samples"),
+            text("welcome.scenarios"));
   }
 
   @Test
@@ -84,6 +82,7 @@ class NewCityFooterTest {
             text("welcome.play_this_map"),
             text("welcome.load_city"),
             text("welcome.samples"),
+            text("welcome.scenarios"),
             text("welcome.cancel"));
   }
 
@@ -100,6 +99,21 @@ class NewCityFooterTest {
   }
 
   @Test
+  void offersTheScenarios() {
+    AtomicInteger asked = new AtomicInteger();
+    NewCityPanel panel =
+        new NewCityPanel(
+            /* showCancelOption= */ true,
+            GameLevel.MIN_LEVEL,
+            () -> new Micropolis(new Random(1)),
+            new NewCityActions(city -> {}, () -> {}, () -> {}, asked::incrementAndGet, () -> {}));
+
+    NewCityPanelTest.button(panel, "welcome.scenarios").doClick();
+
+    assertThat(asked).hasValue(1);
+  }
+
+  @Test
   void offersTheSampleCities() {
     AtomicInteger asked = new AtomicInteger();
     NewCityPanel panel =
@@ -107,10 +121,7 @@ class NewCityFooterTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
-            city -> {},
-            () -> {},
-            asked::incrementAndGet,
-            () -> {});
+            new NewCityActions(city -> {}, () -> {}, asked::incrementAndGet, () -> {}, () -> {}));
 
     NewCityPanelTest.button(panel, "welcome.samples").doClick();
 

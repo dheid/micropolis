@@ -23,10 +23,7 @@ class NewCityDismissTest {
         showCancelOption,
         GameLevel.MIN_LEVEL,
         () -> new Micropolis(new Random(1)),
-        onPlay,
-        () -> {},
-        () -> {},
-        onLeave);
+        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, onLeave));
   }
 
   private static void pressEscape(NewCityPanel panel) {

@@ -46,8 +46,8 @@ public final class GamePackages {
   public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
 
   /**
-   * What a city is made of and remembers: map, money, statistics, messages, settings and its save
-   * file. These packages describe the city without running it.
+   * What a city is made of and remembers: map, money, statistics, messages, settings, the scenario
+   * it plays and its save file. These packages describe the city without running it.
    */
   public static final List<String> CITY_MODEL =
       List.of(
@@ -56,6 +56,7 @@ public final class GamePackages {
           "micropolisj.engine.statistics..",
           "micropolisj.engine.event..",
           "micropolisj.engine.setting..",
+          "micropolisj.engine.scenario..",
           SAVE_FORMAT);
 
   /**

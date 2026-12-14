@@ -25,7 +25,7 @@ class MapInteractionTest {
 
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(11));
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
     for (int i = 0; i < 50; i++) {
       city.animate();

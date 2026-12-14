@@ -33,7 +33,7 @@ class ToolGoldenMasterTest {
         city.setTile(x, y, DIRT);
       }
     }
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
   }
 
   private void record(MicropolisTool tool) {

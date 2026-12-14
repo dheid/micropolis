@@ -32,6 +32,6 @@ class ToolFixture {
         city.setTile(x, y, (char) 0);
       }
     }
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
   }
 }

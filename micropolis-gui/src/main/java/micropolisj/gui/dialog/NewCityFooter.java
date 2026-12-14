@@ -35,6 +35,7 @@ public final class NewCityFooter {
       JButton playButton,
       Runnable onLoad,
       Runnable onSamples,
+      Runnable onScenarios,
       Runnable onLeave) {
     this.playButton = playButton;
 
@@ -42,6 +43,8 @@ public final class NewCityFooter {
     loadButton.addActionListener(evt -> onLoad.run());
     JButton samplesButton = new JButton(GuiStrings.STRINGS.getString("welcome.samples"));
     samplesButton.addActionListener(evt -> onSamples.run());
+    JButton scenariosButton = new JButton(GuiStrings.STRINGS.getString("welcome.scenarios"));
+    scenariosButton.addActionListener(evt -> onScenarios.run());
     JButton leaveButton =
         new JButton(
             GuiStrings.STRINGS.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
@@ -59,6 +62,8 @@ public final class NewCityFooter {
     bar.add(loadButton);
     bar.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
     bar.add(samplesButton);
+    bar.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
+    bar.add(scenariosButton);
     if (showCancelOption) {
       bar.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
       bar.add(leaveButton);

@@ -42,7 +42,7 @@ class MainWindowPartsTest {
 
   @Test
   void theStatusShowsTheFunds() {
-    city.setFunds(1234);
+    city.getBudget().setTotalFunds(1234);
     StatusPanel status = new StatusPanel();
     status.showFunds(city);
 
