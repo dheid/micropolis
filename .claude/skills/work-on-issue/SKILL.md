@@ -1,0 +1,100 @@
+Implement a GitHub issue of dheid/micropolis from reading it to an open pull request, following the project workflow
+(fresh branch, test-driven, targeted mvnd checks, PR template). Use when asked to work on, implement, fix or close an
+issue of this repository; the argument is the issue number.
+
+<!-- No YAML front matter: Spotless' Markdown formatter (flexmark) breaks it, so Claude Code takes the name from the
+directory and the description from the first paragraph. -->
+
+# Work on an issue
+
+Issue: `#$ARGUMENTS`. The rules are in [AGENTS.md](../../../AGENTS.md); this skill gives the order of the steps and the
+commands. Where a step names a section, that section decides.
+
+## 1. Understand the issue
+
+`gh issue view` fails on this repository, so read it through the REST API, comments included:
+
+```bash
+gh api repos/dheid/micropolis/issues/<n> --jq '{title, state, labels: [.labels[].name], milestone: .milestone.title, body}'
+gh api repos/dheid/micropolis/issues/<n>/comments --jq '.[] | {user: .user.login, body}'
+gh api repos/dheid/micropolis/issues/<n>/timeline --paginate --jq '.[] | select(.event=="cross-referenced")
+  | .source.issue | select(.pull_request) | "#\(.number) [\(.state)] \(.title)"'   # linked pull requests
+```
+
+- Stop and ask if the issue is closed, already has an open pull request, or lacks the labels from
+  [CONTRIBUTING.md section 1](../../../CONTRIBUTING.md#1-start-with-an-issue) (then run `/triage-issue <n>` first).
+- Size `L` and larger, or a change to how the game plays: the approach must be agreed in the issue. If it is not,
+  propose it to the user before writing code.
+- Find the code with Grep and read only the relevant lines, its tests and `git log` of the files.
+- Read the topic guide the change needs: `docs/ARCHITECTURE.md` (new package or module), `docs/UI_GUIDELINES.md`
+  (UI), `docs/GAME_DESIGN.md` (gameplay, look, sound), `docs/PERFORMANCE.md` (hot paths), `docs/SAVE_FORMAT.md` (save
+  files), `docs/SUPPLY_CHAIN.md` (`.github/`, plugins, `packaging/`), `docs/LIBRARIES.md` (before writing own code for
+  a known technique, 5.7).
+
+## 2. Start from a fresh main
+
+```bash
+git fetch origin main
+git switch -c <branch> origin/main   # or keep the session's branch if it already starts at origin/main
+```
+
+## 3. Test first, in small steps (5.4)
+
+For each behavior: write the test, run it alone and see it fail **on its assertion**, then write the least code that
+passes, then refactor with the tests green.
+
+```bash
+mvnd -B test -pl micropolis-engine -am -Dtest=<TestClass>#<method>   # or -pl micropolis-gui
+```
+
+One assertion per test, fixed seeds, explicit `Locale`, no `var`, honest APIs (no `@VisibleForTesting`, no reflection).
+User-visible text goes into the bundles of all shipped locales (`# TODO translate` where unsure).
+
+## 4. Check everything the change affects (section 3)
+
+Static analysis first, because `verify` runs it only after all tests (the hook in `.claude/hooks/` refuses a `verify`
+without it):
+
+```bash
+mvnd -B test-compile pmd:check spotbugs:check -pl <modules> -am && mvnd -B verify -pl <modules> -am
+```
+
+- Engine changes that touch packages, dependencies or `module-info.java` also need the gui module (architecture tests).
+- A full `mvnd -B verify` only for `pom.xml`, the build or API used by another module.
+- Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
+  change is deliberate; then explain it in the PR.
+- Zero failures, zero warnings. Fix findings; never suppress or baseline them (5.3b).
+
+## 5. Review the own diff
+
+```bash
+git diff origin/main...HEAD --stat && git diff origin/main...HEAD
+```
+
+Review it as a strict reviewer against section 10 step 6 and 5.6 (edge cases, determinism, save compatibility,
+threading, localization, Clean Code). Grep the Markdown files and `.github/` for statements the change makes wrong and
+fix them in the same change (section 4, item 7); add learnings to `AGENTS.md` section 12 and mark finished roadmap items
+in `docs/ROADMAP.md`.
+
+## 6. Commit
+
+Conventional Commits, imperative, ≤ 72 characters, body explaining why (section 10, step 8). Tests before or together
+with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks of step 4 if code changed since.
+
+## 7. Pull request
+
+Pushing and opening the pull request are visible to everyone: ask the user first, unless they already asked for a
+pull request.
+
+```bash
+git push -u origin HEAD
+gh pr create --base main --title '<type>: <subject>' --body-file <body file>
+```
+
+- The title type is one of `feat fix perf refactor docs test build ci chore revert` (no `style`).
+- Fill in every item of `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<n>` (or `Part of #<n>`), how the test failed
+  before the change, which commands ran, what could not be tested, justified dependencies and suppressions.
+- Never approve or merge the own pull request (8.1).
+- Before pushing more commits later, check that the pull request was not merged meanwhile:
+  `test "$(gh api repos/dheid/micropolis/pulls/<pr> --jq .merged)" = false && git push`.
+
