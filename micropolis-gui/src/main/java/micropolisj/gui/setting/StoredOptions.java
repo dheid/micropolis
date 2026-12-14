@@ -15,6 +15,7 @@ final class StoredOptions {
   private static final String REDUCED_MOTION_KEY = "reduced_motion";
   private static final String UI_SCALE_KEY = "ui_scale";
   private static final String AUTOSAVE_KEY = "autosave";
+  private static final String PAUSE_IN_BACKGROUND_KEY = "pause_in_background";
   private static final String THEME_KEY = "theme";
   private static final String WHEEL_KEY = "wheel";
 
@@ -32,6 +33,7 @@ final class StoredOptions {
         preferences.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()),
         preferences.getInt(UI_SCALE_KEY, defaults.uiScale()),
         preferences.getBoolean(AUTOSAVE_KEY, defaults.autosave()),
+        preferences.getBoolean(PAUSE_IN_BACKGROUND_KEY, defaults.pauseInBackground()),
         readEnum(preferences, THEME_KEY, InterfaceTheme.class, defaults.theme()),
         readEnum(preferences, WHEEL_KEY, WheelMode.class, defaults.wheel()));
   }
@@ -53,6 +55,7 @@ final class StoredOptions {
     preferences.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
     preferences.putInt(UI_SCALE_KEY, options.uiScale());
     preferences.putBoolean(AUTOSAVE_KEY, options.autosave());
+    preferences.putBoolean(PAUSE_IN_BACKGROUND_KEY, options.pauseInBackground());
     preferences.put(THEME_KEY, options.theme().name());
     preferences.put(WHEEL_KEY, options.wheel().name());
     if (options.language().isEmpty()) {

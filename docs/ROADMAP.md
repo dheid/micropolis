@@ -18,8 +18,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   larger text ([#291](https://github.com/dheid/micropolis/issues/291)).
 - [x] Localized, actionable message for unexpected errors and failed loading or saving; the exception goes to the
   log and the details (AGENTS.md 6.6, [#164](https://github.com/dheid/micropolis/issues/164)).
-- [ ] Option to pause while the window is minimized or in the background (AGENTS.md 6.8).
-- [ ] Stop the blink timer of the map while paused or minimized (AGENTS.md 6.8).
+- [x] Option to pause while the window is minimized or in the background, and no blinking while paused or minimized
+  (AGENTS.md 6.8, [#165](https://github.com/dheid/micropolis/issues/165)).
 
 **Gameplay depth (classic-compatible, switchable)**
 

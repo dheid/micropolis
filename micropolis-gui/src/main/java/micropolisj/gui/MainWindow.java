@@ -24,6 +24,7 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.beans.PropertyChangeListener;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Arrays;
@@ -64,6 +65,7 @@ import micropolisj.gui.persistence.CityReader;
 import micropolisj.gui.platform.AppIcon;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.gui.platform.SuspendableScheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -74,6 +76,8 @@ import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
+
+  private static final String ACTIVE_WINDOW = "activeWindow";
 
   private final UserSettings settings;
   private final Supplier<Micropolis> cityFactory;
@@ -91,6 +95,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final SwingDestructionPrompts destructionPrompts = new SwingDestructionPrompts(this);
   private final SimulationLoop simulation;
   private final CitySounds sounds;
+  private final IdlePause idle;
   private final ToolController tools;
   private final ZoomController zoom;
   private final GameActions actions;
@@ -142,8 +147,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> engine,
             () -> settings.getOptions().autosave());
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
-    simulation =
-        new SimulationLoop(new SwingScheduler(errors::guard), () -> engine, loopListener(changes));
+    SuspendableScheduler timers = new SuspendableScheduler(new SwingScheduler(errors::guard));
+    simulation = new SimulationLoop(timers, () -> engine, loopListener(changes));
+    idle =
+        new IdlePause(
+            timers,
+            drawingArea::setBlinking,
+            () -> settings.getOptions().pauseInBackground(),
+            () -> engine.getOptions().simSpeed());
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
@@ -182,6 +193,18 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea.addMouseWheelListener(mouse);
     addWindowListener(closingListener());
     addWindowStateListener(e -> trackBounds());
+    addWindowStateListener(e -> idle.setMinimized((e.getNewState() & ICONIFIED) != 0));
+    // the active window of the application, so that our own dialogs do not count as background
+    PropertyChangeListener foreground = e -> idle.setInForeground(e.getNewValue() != null);
+    KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+    focus.addPropertyChangeListener(ACTIVE_WINDOW, foreground);
+    addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosed(WindowEvent e) {
+            focus.removePropertyChangeListener(ACTIVE_WINDOW, foreground);
+          }
+        });
     addComponentListener(boundsTracker());
 
     // start things up
@@ -400,6 +423,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void reloadOptions() {
     menuBar.showOptions(engine, settings.getOptions().sound(), drawingArea.getInterpolationMode());
+    idle.update();
   }
 
   private void showBudgetWindow() {

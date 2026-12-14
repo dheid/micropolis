@@ -17,6 +17,7 @@ class UserSettingsTest {
           /* reducedMotion= */ true,
           150,
           /* autosave= */ false,
+          /* pauseInBackground= */ false,
           InterfaceTheme.HIGH_CONTRAST,
           WheelMode.PAN);
 

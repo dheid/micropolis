@@ -33,8 +33,9 @@ needs to change on screen:
 - A paused game should be close to 0 % CPU.
 - Faster simulation speeds are the player's choice; the default stays moderate.
 
-State today: **Paused** stops the simulation timer, but the game keeps simulating when the window is minimized or
-loses focus, and the blink timer of the map keeps firing while paused. These are roadmap items ([ROADMAP.md](ROADMAP.md)).
+State today: **Paused** stops the simulation timer and the blink timer of the map, a minimized window stops the blink
+timer, and by default the game halts the simulation while it is minimized or another application is in front
+(`IdlePause`).
 
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.

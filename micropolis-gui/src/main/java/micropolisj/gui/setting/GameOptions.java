@@ -22,6 +22,7 @@ public record GameOptions(
     @With boolean reducedMotion,
     int uiScale,
     boolean autosave,
+    boolean pauseInBackground,
     InterfaceTheme theme,
     WheelMode wheel) {
 
@@ -47,6 +48,7 @@ public record GameOptions(
         /* reducedMotion= */ false,
         UiScale.AUTOMATIC,
         /* autosave= */ true,
+        /* pauseInBackground= */ true,
         InterfaceTheme.LIGHT,
         WheelMode.AUTOMATIC);
   }
@@ -61,6 +63,7 @@ public record GameOptions(
         reducedMotion,
         uiScale,
         autosave,
+        pauseInBackground,
         theme,
         wheel);
   }
