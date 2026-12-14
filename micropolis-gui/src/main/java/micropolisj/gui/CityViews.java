@@ -8,6 +8,7 @@ import micropolisj.gui.panel.GraphsPane;
 import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
+import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
@@ -18,7 +19,8 @@ record CityViews(
     DemandIndicator demand,
     GraphsPane graphs,
     NotificationPane notification,
-    MessagesPane messages) {
+    MessagesPane messages,
+    StatusPanel status) {
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
@@ -33,5 +35,12 @@ record CityViews(
     graphs.setCity(city.getHistory(), city.getCityEvents());
     notification.showCity(shown);
     messages.clear();
+    showStatus(city);
+  }
+
+  /** Fills the status panel, which would otherwise stay empty until the simulation steps. */
+  void showStatus(City city) {
+    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
+    status.showFunds(city.getBudget());
   }
 }

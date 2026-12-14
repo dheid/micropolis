@@ -770,4 +770,6 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a
   heading underline), so project skills under `.claude/skills/` have none – Claude Code then takes the name from the
   directory and the description from the first paragraph, which must say when to use the skill.
+- 2026-12-14 – A map scan clears the census and fills it over the following steps of the week, and a city file stores
+  the counts as they are – zone populations of a loaded city can be partial (`HistoryRecorder.restorePopulation`).
 

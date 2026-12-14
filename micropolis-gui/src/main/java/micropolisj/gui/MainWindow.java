@@ -160,7 +160,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             demandInd,
             graphsPane,
             notificationPane,
-            messagesPane);
+            messagesPane,
+            status);
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -265,7 +266,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     // start things up
     engine.getCityEvents().subscribe(this);
     engine.getMapEvents().addEarthquakeListener(this);
-    status.showFunds(engine.getBudget());
+    views.showStatus(engine);
     reloadOptions();
     simulation.start();
     files.markSaved();
@@ -613,7 +614,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           simulation.cancelEarthquake();
 
           views.show(engine);
-          status.showFunds(engine.getBudget());
           reloadOptions();
         });
       }

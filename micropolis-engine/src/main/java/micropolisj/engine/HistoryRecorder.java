@@ -10,6 +10,7 @@ package micropolisj.engine;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.census.Advisor;
 import micropolisj.engine.census.Census;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.overlay.OverlayScans;
@@ -106,5 +107,19 @@ final class HistoryRecorder {
       history.getPollution()[i + 1] = history.getPollution()[i];
       history.getMoney()[i + 1] = history.getMoney()[i];
     }
+  }
+
+  /**
+   * Tells the advisor the population of a loaded city, so that it is known before the first step. A
+   * file saved during a map scan holds only a part of the zone populations, so the latest values of
+   * the history count where they are higher.
+   */
+  void restorePopulation(Advisor advisor) {
+    advisor.restorePopulation(
+        Math.max(
+            census.get(CensusCounter.RESIDENTIAL_POPULATION),
+            history.getRes()[0] * RESIDENTS_PER_UNIT),
+        Math.max(census.get(CensusCounter.COMMERCIAL_POPULATION), history.getCom()[0]),
+        Math.max(census.get(CensusCounter.INDUSTRIAL_POPULATION), history.getInd()[0]));
   }
 }

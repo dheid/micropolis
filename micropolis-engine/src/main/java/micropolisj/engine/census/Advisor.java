@@ -62,12 +62,21 @@ public final class Advisor {
     }
   }
 
+  /** Takes over the zone populations of a loaded city, which counts them again only later. */
+  public void restorePopulation(int residential, int commercial, int industrial) {
+    cityPopulation = populationOf(residential, commercial, industrial);
+  }
+
+  private static int populationOf(int residential, int commercial, int industrial) {
+    return (residential + commercial * 8 + industrial * 8) * 20;
+  }
+
   private void checkGrowth() {
     int population =
-        (census.get(CensusCounter.RESIDENTIAL_POPULATION)
-                + census.get(CensusCounter.COMMERCIAL_POPULATION) * 8
-                + census.get(CensusCounter.INDUSTRIAL_POPULATION) * 8)
-            * 20;
+        populationOf(
+            census.get(CensusCounter.RESIDENTIAL_POPULATION),
+            census.get(CensusCounter.COMMERCIAL_POPULATION),
+            census.get(CensusCounter.INDUSTRIAL_POPULATION));
     if (cityPopulation != 0) {
       MicropolisMessage milestone = milestone(cityPopulation, population);
       if (milestone != null && milestone != lastMilestone) {
