@@ -57,15 +57,17 @@ final class GameActions {
     simulation.start();
   }
 
-  /** Pauses the game, or resumes it at the speed it had before. */
-  void togglePause() {
-    Speed speed = choices.get().getOptions().simSpeed();
-    if (speed == Speed.PAUSED) {
+  /** Changes to the speed. Choosing the pause again resumes the game at the speed it had before. */
+  void chooseSpeed(Speed wanted) {
+    Speed current = choices.get().getOptions().simSpeed();
+    if (wanted == Speed.PAUSED && current == Speed.PAUSED) {
       setSpeed(speedBeforePause);
-    } else {
-      speedBeforePause = speed;
-      setSpeed(Speed.PAUSED);
+      return;
     }
+    if (wanted == Speed.PAUSED) {
+      speedBeforePause = current;
+    }
+    setSpeed(wanted);
   }
 
   /** Starts the disaster if the player confirms it; a single click must not damage the city. */
