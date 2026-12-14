@@ -48,7 +48,8 @@ autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Auto
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
 
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
-high contrast), zoom,
+high contrast), zoom (and whether
+the mouse wheel and two fingers zoom or move the map),
 interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
 (**Game → Recent Cities**) are remembered between sessions.
 

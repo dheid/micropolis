@@ -24,7 +24,8 @@ class SettingsPanelTest {
           true,
           0,
           false,
-          InterfaceTheme.DARK);
+          InterfaceTheme.DARK,
+          WheelMode.PAN);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);

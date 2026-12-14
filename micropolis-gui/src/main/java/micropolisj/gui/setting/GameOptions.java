@@ -22,7 +22,8 @@ public record GameOptions(
     @With boolean reducedMotion,
     int uiScale,
     boolean autosave,
-    InterfaceTheme theme) {
+    InterfaceTheme theme,
+    WheelMode wheel) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -30,6 +31,7 @@ public record GameOptions(
     checkNotNull(language, "language");
     checkNotNull(interpolation, "interpolation");
     checkNotNull(theme, "theme");
+    checkNotNull(wheel, "wheel");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
@@ -45,7 +47,8 @@ public record GameOptions(
         false,
         UiScale.AUTOMATIC,
         true,
-        InterfaceTheme.LIGHT);
+        InterfaceTheme.LIGHT,
+        WheelMode.AUTOMATIC);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -58,6 +61,7 @@ public record GameOptions(
         reducedMotion,
         uiScale,
         autosave,
-        theme);
+        theme,
+        wheel);
   }
 }

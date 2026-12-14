@@ -175,7 +175,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     restoreWindowBounds();
     bindKeys();
 
-    MouseAdapter mouse = new MapMouseListener(tools, drawingArea, zoom::step, errors);
+    MouseAdapter mouse = new MapMouseListener(tools, drawingArea, wheel()::turn, errors);
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
@@ -190,6 +190,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     reloadOptions();
     simulation.start();
     files.markSaved();
+  }
+
+  private MapWheel wheel() {
+    return new MapWheel(() -> settings.getOptions().wheel(), zoom::step, drawingAreaScroll);
   }
 
   // a daemon, so that it never keeps the game running; an interrupted write damages nothing

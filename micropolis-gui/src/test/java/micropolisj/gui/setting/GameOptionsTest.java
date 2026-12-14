@@ -21,7 +21,8 @@ class GameOptionsTest {
                 false,
                 0,
                 true,
-                InterfaceTheme.LIGHT));
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC));
   }
 
   @Test
@@ -37,7 +38,8 @@ class GameOptionsTest {
                 false,
                 0,
                 true,
-                InterfaceTheme.LIGHT));
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC));
   }
 
   @Test
@@ -45,7 +47,16 @@ class GameOptionsTest {
     assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
         .isEqualTo(
             new GameOptions(
-                true, 2, "", 24, InterpolationMode.BILINEAR, false, 0, true, InterfaceTheme.LIGHT));
+                true,
+                2,
+                "",
+                24,
+                InterpolationMode.BILINEAR,
+                false,
+                0,
+                true,
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC));
   }
 
   @Test

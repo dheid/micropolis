@@ -37,6 +37,7 @@ public class UserSettings {
   private static final String UI_SCALE_KEY = "ui_scale";
   private static final String AUTOSAVE_KEY = "autosave";
   private static final String THEME_KEY = "theme";
+  private static final String WHEEL_KEY = "wheel";
   private static final String RECENT_COUNT_KEY = "recent.cities.count";
   private static final String RECENT_CITY_KEY_PREFIX = "recent.city.";
 
@@ -98,7 +99,8 @@ public class UserSettings {
         store.getBoolean(REDUCED_MOTION_KEY, defaults.reducedMotion()),
         store.getInt(UI_SCALE_KEY, defaults.uiScale()),
         store.getBoolean(AUTOSAVE_KEY, defaults.autosave()),
-        readTheme(defaults.theme()));
+        readTheme(defaults.theme()),
+        readWheelMode(defaults.wheel()));
   }
 
   private InterpolationMode readInterpolationMode(InterpolationMode fallback) {
@@ -112,6 +114,14 @@ public class UserSettings {
   private InterfaceTheme readTheme(InterfaceTheme fallback) {
     try {
       return InterfaceTheme.valueOf(store.get(THEME_KEY, fallback.name()));
+    } catch (IllegalArgumentException e) {
+      return fallback;
+    }
+  }
+
+  private WheelMode readWheelMode(WheelMode fallback) {
+    try {
+      return WheelMode.valueOf(store.get(WHEEL_KEY, fallback.name()));
     } catch (IllegalArgumentException e) {
       return fallback;
     }
@@ -146,6 +156,7 @@ public class UserSettings {
     store.putInt(UI_SCALE_KEY, options.uiScale());
     store.putBoolean(AUTOSAVE_KEY, options.autosave());
     store.put(THEME_KEY, options.theme().name());
+    store.put(WHEEL_KEY, options.wheel().name());
     if (options.language().isEmpty()) {
       store.remove(LANGUAGE_KEY);
     } else {
