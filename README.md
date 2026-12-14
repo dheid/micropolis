@@ -58,7 +58,8 @@ the left one.
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
-(**Game → Recent Cities**) are remembered between sessions.
+(**Game → Recent Cities**) are remembered between sessions. At the start, **Continue** (or just Enter) resumes the city
+played last; the setting **Open the Last City at Start** skips the question.
 
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off

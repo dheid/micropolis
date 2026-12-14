@@ -28,7 +28,7 @@ final class Micropolis {
         new MainWindow(
             settings, () -> new micropolisj.engine.Micropolis(new Random()), System::exit);
     win.setVisible(true);
-    win.doNewCity(true);
+    win.start();
   }
 
   public static void main(String[] args) {

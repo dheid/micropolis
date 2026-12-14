@@ -26,7 +26,6 @@ import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -46,12 +45,6 @@ public final class NewCityPanel extends JPanel {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String DISMISS_ACTION = "dismiss";
 
-  /** Spacing of the interface grid. */
-  private static final int SPACING = 8;
-
-  /** Keeps the quit button visibly apart from the buttons that go on. */
-  private static final int QUIT_GAP = 6 * SPACING;
-
   private final boolean showCancelOption;
   private final Consumer<Micropolis> onPlay;
   private final Runnable onLeave;
@@ -62,6 +55,8 @@ public final class NewCityPanel extends JPanel {
   private final JButton playButton;
 
   private final JButton nextMapBtn;
+
+  @Getter private final NewCityFooter footer;
   private final Deque<Micropolis> previousMaps = new ArrayDeque<>();
   private final Deque<Micropolis> nextMaps = new ArrayDeque<>();
   private final OverlayMapView mapPane;
@@ -142,35 +137,9 @@ public final class NewCityPanel extends JPanel {
     playButton = new JButton(STRINGS.getString("welcome.play_this_map"));
     playButton.addActionListener(evt -> play());
 
-    JButton loadBtn = new JButton(STRINGS.getString("welcome.load_city"));
-    loadBtn.addActionListener(evt -> onLoad.run());
-
-    add(footer(loadBtn), BorderLayout.PAGE_END);
+    footer = new NewCityFooter(showCancelOption, playButton, onLoad, onLeave);
+    add(footer.getBar(), BorderLayout.PAGE_END);
     bindEscape();
-  }
-
-  /** Quit stays on the far side of the footer, cancel is the last button. */
-  private Box footer(JButton loadBtn) {
-    JButton leaveBtn =
-        new JButton(STRINGS.getString(showCancelOption ? "welcome.cancel" : "welcome.quit"));
-    leaveBtn.addActionListener(evt -> onLeave.run());
-
-    Box footer = new Box(BoxLayout.LINE_AXIS);
-    footer.setBorder(Spacing.border(SPACING, 2 * SPACING, SPACING, 2 * SPACING));
-    if (!showCancelOption) {
-      leaveBtn.setContentAreaFilled(false);
-      footer.add(leaveBtn);
-      footer.add(Box.createHorizontalStrut(Spacing.length(QUIT_GAP)));
-    }
-    footer.add(Box.createHorizontalGlue());
-    footer.add(playButton);
-    footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
-    footer.add(loadBtn);
-    if (showCancelOption) {
-      footer.add(Box.createHorizontalStrut(Spacing.length(SPACING)));
-      footer.add(leaveBtn);
-    }
-    return footer;
   }
 
   private void bindEscape() {
@@ -203,16 +172,6 @@ public final class NewCityPanel extends JPanel {
     engine.getSettings().setGameLevel(getSelectedGameLevel());
     engine.setFunds(GameLevel.getStartingFunds(engine.getOptions().gameLevel()));
     onPlay.accept(engine);
-  }
-
-  /** Makes Play the default button of {@code rootPane}, so that Enter starts the game. */
-  public void makePlayTheDefaultButtonOf(JRootPane rootPane) {
-    rootPane.setDefaultButton(playButton);
-  }
-
-  /** Moves the keyboard focus to Play, so that the first key press acts on it. */
-  public void focusPlayButton() {
-    playButton.requestFocusInWindow();
   }
 
   private void onPreviousMapClicked() {
