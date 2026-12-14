@@ -17,8 +17,8 @@ import java.awt.Rectangle;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Setter;
+import micropolisj.engine.map.PlannedTilesView;
 import micropolisj.engine.map.TileView;
-import micropolisj.engine.tool.ToolPreview;
 import micropolisj.gui.platform.Scheduler;
 import org.jspecify.annotations.Nullable;
 
@@ -55,7 +55,7 @@ final class MapTileLayer {
   }
 
   /** Draws the tiles within the clip, with the preview of the tool over them. */
-  void paint(Graphics g, TileView city, TileImages images, @Nullable ToolPreview preview) {
+  void paint(Graphics g, TileView city, TileImages images, @Nullable PlannedTilesView preview) {
     Rectangle clip = g.getClipBounds();
     int tileWidth = images.getTileWidth();
     int tileHeight = images.getTileHeight();

@@ -69,7 +69,7 @@ micropolisj
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
-│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView (TileConstants, TileSpec, TileRecipe, CityLocation)
+│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── economy           budget and taxes (CityBudget, the read-only BudgetView, BudgetCalculation, TaxCollector)
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)

@@ -24,8 +24,8 @@ import lombok.Getter;
 import micropolisj.engine.MapListener;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
+import micropolisj.engine.map.PlannedTilesView;
 import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.engine.tool.ToolPreview;
 import micropolisj.engine.view.MapSource;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.gui.platform.Scheduler;
@@ -41,7 +41,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
   @Getter private InterpolationMode interpolationMode = InterpolationMode.BILINEAR;
   private MapSource m;
   private @Nullable ToolCursor toolCursor;
-  private @Nullable ToolPreview toolPreview;
+  private @Nullable PlannedTilesView toolPreview;
   private TileImages tileImages;
   @Getter private int tileWidth;
   private int tileHeight;
@@ -176,7 +176,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     }
   }
 
-  public void setToolPreview(@Nullable ToolPreview newPreview) {
+  public void setToolPreview(@Nullable PlannedTilesView newPreview) {
     repaintPreview();
     toolPreview = newPreview;
     repaintPreview();

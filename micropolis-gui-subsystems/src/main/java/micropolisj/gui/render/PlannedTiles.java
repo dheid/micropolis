@@ -13,7 +13,7 @@ import static micropolisj.engine.map.TileConstants.CLEAR;
 import java.awt.Color;
 import java.awt.Graphics;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.tool.ToolPreview;
+import micropolisj.engine.map.PlannedTilesView;
 
 /**
  * Draws what the tool plans over what is built: ghosts of the planned tiles in a frame. The frame
@@ -22,7 +22,7 @@ import micropolisj.engine.tool.ToolPreview;
  */
 @RequiredArgsConstructor
 final class PlannedTiles {
-  private final ToolPreview preview;
+  private final PlannedTilesView preview;
   private final TileImages images;
 
   /** Draws over the tile at {@code x}, {@code y}, whose top left corner is at the given pixel. */
