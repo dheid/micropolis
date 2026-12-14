@@ -10,7 +10,7 @@ import micropolisj.engine.setting.Speed;
 /**
  * The choices of the player for a city; all but the disasters are saved with it.
  *
- * @param autoGo read from and written to city files of the original, without effect here
+ * @param autoGo the view follows messages that have a location (Auto Goto of the original)
  */
 @With
 public record CityOptions(

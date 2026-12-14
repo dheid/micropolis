@@ -36,6 +36,6 @@ public interface CityListener {
   /** Fired whenever the mayor's money changes. */
   void fundsChanged();
 
-  /** Fired whenever autoBulldoze, autoBudget, noDisasters, or simSpeed change. */
+  /** Fired whenever autoBulldoze, autoBudget, autoGo, noDisasters, or simSpeed change. */
   void optionsChanged();
 }

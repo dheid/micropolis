@@ -35,6 +35,10 @@ public final class CitySettings {
     change(options.withAutoBulldoze(!options.autoBulldoze()));
   }
 
+  public void toggleAutoGo() {
+    change(options.withAutoGo(!options.autoGo()));
+  }
+
   public void toggleDisasters() {
     change(options.withNoDisasters(!options.noDisasters()));
   }
