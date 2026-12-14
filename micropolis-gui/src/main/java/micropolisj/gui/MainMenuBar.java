@@ -39,6 +39,7 @@ final class MainMenuBar extends JMenuBar {
   private JMenuItem disasters;
   private JMenuItem sound;
   private JMenuItem smoothScaling;
+  private final JMenuItem secrets;
 
   MainMenuBar(
       GameActions game,
@@ -61,7 +62,14 @@ final class MainMenuBar extends JMenuBar {
     addWindowsMenu(windows);
     JMenu help = MenuItems.menu("menu.help");
     items.add(help, "menu.help.about", windows::about);
+    secrets = items.add(help, "menu.help.secrets", windows::secrets);
+    secrets.setVisible(false);
     add(help);
+  }
+
+  /** Offers the list of secrets only once there is one to show. */
+  void setSecretsVisible(boolean anyFound) {
+    secrets.setVisible(anyFound);
   }
 
   /** Ticks the items that describe the given state. */

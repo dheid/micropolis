@@ -69,9 +69,12 @@ import micropolisj.gui.platform.SuspendableScheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.secret.SecretFinder;
+import micropolisj.gui.secret.Secrets;
 import micropolisj.gui.setting.SettingsDialog;
 import micropolisj.gui.setting.UserSettings;
 import micropolisj.gui.setting.WindowBounds;
+import micropolisj.gui.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
@@ -104,6 +107,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MainMenuBar menuBar;
   private final WindowPlacement placement;
   private final CityViews views;
+  private final Secrets secrets;
   private final Autosave autosave;
   private Micropolis engine;
 
@@ -155,6 +159,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             drawingArea::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
             () -> engine.getOptions().simSpeed());
+    secrets = new Secrets(settings, this::announceSecret);
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
@@ -235,6 +240,24 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return new DragPanner(drawingAreaScroll, space::isHeld);
   }
 
+  private void watchTypedKeys() {
+    SecretFinder secretFinder = secrets.getFinder();
+    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+    keyboard.addKeyEventDispatcher(secretFinder);
+    addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosed(WindowEvent e) {
+            keyboard.removeKeyEventDispatcher(secretFinder);
+          }
+        });
+  }
+
+  private void announceSecret(String announcement) {
+    messagesPane.append(announcement);
+    menuBar.setSecretsVisible(true);
+  }
+
   private MapWheel wheel() {
     return new MapWheel(() -> settings.getOptions().wheel(), zoom::step, drawingAreaScroll);
   }
@@ -304,6 +327,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void bindKeys() {
+    watchTypedKeys();
     SidePanes sidePanes = new SidePanes(notificationPane, evaluationPane, graphsPane);
     if (getContentPane() instanceof JComponent content) {
       ContentShortcuts.bind(
@@ -403,6 +427,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   @Override
+  public void censusChanged() {
+    secrets.getFinder().scanned(engine);
+  }
+
+  @Override
   public void fundsChanged() {
     status.showFunds(engine);
   }
@@ -423,6 +452,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void reloadOptions() {
     menuBar.showOptions(engine, settings.getOptions().sound(), drawingArea.getInterpolationMode());
+    menuBar.setSecretsVisible(secrets.isAnyFound());
     idle.update();
   }
 
@@ -498,6 +528,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void queried(int x, int y) {
         notificationPane.showZoneStatus(engine, x, y, engine.getZoneStatus(x, y));
+        secrets.getFinder().queried(x, y);
       }
 
       @Override
@@ -550,6 +581,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void about() {
         simulation.whilePaused(() -> new AboutDialog(MainWindow.this).setVisible(true));
+      }
+
+      @Override
+      public void secrets() {
+        simulation.whilePaused(() ->
+            prompts.showInformation(GuiStrings.STRINGS.getString("secrets.title"), secrets.list()));
       }
 
       @Override

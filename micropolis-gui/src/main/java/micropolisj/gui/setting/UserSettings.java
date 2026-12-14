@@ -2,6 +2,7 @@ package micropolisj.gui.setting;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +10,8 @@ import micropolisj.gui.platform.DisplayScaling;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Persistent user settings: the {@link GameOptions}, the window bounds and the recent cities.
+ * Persistent user settings: the {@link GameOptions}, the window bounds, the recent cities and the
+ * found secrets.
  *
  * <p>Changes are kept in memory until {@link #store()} writes them to the {@link PreferenceStore}.
  */
@@ -22,6 +24,7 @@ public class UserSettings {
 
   private final PreferenceStore preferences;
   private final RecentCityList recentCities;
+  private final FoundSecretList foundSecrets;
 
   @Getter @Setter private GameOptions options;
 
@@ -32,6 +35,7 @@ public class UserSettings {
     this.options = StoredOptions.read(preferences);
     this.windowBounds = WindowBounds.loadFrom(preferences).orElse(null);
     this.recentCities = RecentCityList.read(preferences);
+    this.foundSecrets = FoundSecretList.read(preferences);
   }
 
   /** Loads the settings from the user preference node. */
@@ -74,6 +78,7 @@ public class UserSettings {
     }
     StoredOptions.write(preferences, options);
     recentCities.write(preferences);
+    foundSecrets.write(preferences);
     preferences.flush();
   }
 
@@ -86,6 +91,24 @@ public class UserSettings {
   public void rememberDifficulty(int difficulty) {
     setOptions(options.withDifficultyAndZoom(difficulty, options.zoom()));
     store();
+  }
+
+  /** Names of the secrets found so far. Unmodifiable. */
+  public Set<String> getFoundSecrets() {
+    return foundSecrets.names();
+  }
+
+  /**
+   * Keeps a found secret and stores it at once, so that it is never lost.
+   *
+   * @return whether it is new
+   */
+  public boolean rememberSecret(String name) {
+    boolean added = foundSecrets.add(name);
+    if (added) {
+      store();
+    }
+    return added;
   }
 
   public void addRecentCity(String path) {

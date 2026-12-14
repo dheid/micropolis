@@ -14,5 +14,7 @@ interface MenuWindows {
 
   void about();
 
+  void secrets();
+
   void exit();
 }

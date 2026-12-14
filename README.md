@@ -31,7 +31,8 @@ You do **not** need to install Java – the installers bring their own.
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
 gear there when it is started from the JAR or the portable archive without the `.deb` or `.rpm` installed.
 
-Micropolis is played with mouse and keyboard. It works offline and collects no data.
+Micropolis is played with mouse and keyboard. It works offline and collects no data. Curious mayors may stumble over
+secrets; once you have found one, the Help menu counts how many are still hidden.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once

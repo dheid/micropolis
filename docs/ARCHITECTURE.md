@@ -60,6 +60,7 @@ micropolisj
     ├── setting           UserSettings, GameOptions, PreferenceStore, settings dialog
     ├── prompt            UserPrompts, DestructionPrompts, ConfirmationPrompt, CityChooser, ErrorReporter
     ├── audio             CitySounds, SoundOutput, ClipSoundOutput
+    ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── platform          Scheduler, Browser, DisplayScaling, icon
     └── text              GuiStrings, GameFormats
 micropolis-engine/src/main/resources
