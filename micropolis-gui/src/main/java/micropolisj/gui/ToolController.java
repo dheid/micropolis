@@ -1,5 +1,6 @@
 package micropolisj.gui;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Setter;
@@ -38,6 +39,8 @@ final class ToolController implements CursorTools {
   // the tile the tool was last used on, which the cursor returns to after a stroke
   private int lastX;
   private int lastY;
+  // the tile asked about last, so that resting on it does not ask again
+  private @Nullable CityLocation queried;
 
   ToolController(
       MicropolisDrawingArea map,
@@ -76,7 +79,15 @@ final class ToolController implements CursorTools {
 
   /** Answers what stands on that tile, whatever tool is selected. */
   void query(CityLocation at) {
+    queried = at;
     outcome.query(at);
+  }
+
+  /** Answers it for the tile the pointer has moved on to, if that is another one. */
+  void queryNext(CityLocation at) {
+    if (!Objects.equals(at, queried)) {
+      query(at);
+    }
   }
 
   @Override

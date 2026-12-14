@@ -19,7 +19,7 @@ class ToolFixture {
   private final MouseStrokes strokes = new MouseStrokes(map, tools);
 
   MouseEvent mouse(int id, int button, int x) {
-    int modifiers = button == MouseEvent.BUTTON1 ? InputEvent.BUTTON1_DOWN_MASK : 0;
+    int modifiers = button == MouseEvent.NOBUTTON ? 0 : InputEvent.getMaskForButton(button);
     int pixel = x * map.getTileWidth() + 1;
     return new MouseEvent(map, id, 0L, modifiers, pixel, pixel, 1, false, button);
   }

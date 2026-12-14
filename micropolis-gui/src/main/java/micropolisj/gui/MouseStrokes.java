@@ -29,6 +29,9 @@ final class MouseStrokes {
   }
 
   void drag(MouseEvent event) {
+    if ((event.getModifiersEx() & InputEvent.BUTTON3_DOWN_MASK) != 0) {
+      tools.queryNext(tileAt(event.getPoint()));
+    }
     if ((event.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK) == 0) {
       return;
     }
@@ -38,6 +41,10 @@ final class MouseStrokes {
   }
 
   void release(MouseEvent event) {
+    // a query neither ends the stroke of the selected tool nor moves its cursor
+    if (event.getButton() == MouseEvent.BUTTON3) {
+      return;
+    }
     tools.setStraightLine(isStraight(event));
     tools.finishDrawing();
   }
