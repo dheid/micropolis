@@ -12,9 +12,45 @@ upper limit allows padding to a multiple of 128 bytes).
 | 0x05A0 | History of crime levels                                  |
 | 0x0780 | History of pollution levels                              |
 | 0x0960 | History of cash flow                                     |
-| 0x0B40 | Miscellaneous values (funds, city time, tax, …)          |
+| 0x0B40 | Miscellaneous values, see [below](#miscellaneous-values) |
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 | 0x69F0 | Sections (format version 1 and later)                    |
+
+## Miscellaneous values
+
+The block at 0x0B40 holds 120 big-endian 16-bit values; value `i` lies at offset 0x0B40 + 2 × `i`. Values marked
+32 bit take two consecutive values, high word first. Numbers are read from `CityFileCodec.readRecord`; the loader
+replaces the values listed in the last column as described in [loading](#loading-and-saving).
+
+| Index  | Width |                      Content                      |                 Loading                  |
+|--------|-------|---------------------------------------------------|------------------------------------------|
+| 0      | 16    | Unused, written as 0                              | Ignored                                  |
+| 1      | 16    | External market, not kept by this edition         | Ignored, written as 0                    |
+| 2–4    | 16    | Residential, commercial and industrial population | As stored                                |
+| 5–7    | 16    | Residential, commercial and industrial valve      | As stored                                |
+| 8–9    | 32    | City time in weeks                                | Negative values set to 0                 |
+| 10     | 16    | Crime ramp                                        | Negative values set to 0                 |
+| 11     | 16    | Pollution ramp                                    | Negative values set to 0                 |
+| 12     | 16    | Land value average                                | Negative values set to 0                 |
+| 13     | 16    | Crime average                                     | Negative values set to 0                 |
+| 14     | 16    | Pollution average                                 | Negative values set to 0                 |
+| 15     | 16    | Game level                                        | As stored                                |
+| 16     | 16    | City class, 0 (village) to 5                      | Other values set to 0 (village)          |
+| 17     | 16    | City score, 1 to 999                              | Other values set to 500                  |
+| 18–49  | 16    | Unused, written as 0                              | Ignored                                  |
+| 50–51  | 32    | Funds                                             | Clamped to 0 to 1,000,000,000            |
+| 52     | 16    | Auto-bulldoze flag, 0 or 1                        | Non-zero means on                        |
+| 53     | 16    | Auto-budget flag, 0 or 1                          | Non-zero means on                        |
+| 54     | 16    | Auto-goto flag, 0 or 1                            | Non-zero means on                        |
+| 55     | 16    | Sound flag, written as 1                          | Ignored, sound is not stored in the file |
+| 56     | 16    | Tax rate in percent, 0 to 20                      | Other values set to 7                    |
+| 57     | 16    | Simulation speed, the ordinal of `Speed`          | Unknown values set to normal speed       |
+| 58–59  | 32    | Police funding, fixed-point (value / 65,536)      | Clamped to 0 to 1 (0 to 100 %)           |
+| 60–61  | 32    | Fire funding, fixed-point (value / 65,536)        | Clamped to 0 to 1 (0 to 100 %)           |
+| 62–63  | 32    | Road funding, fixed-point (value / 65,536)        | Clamped to 0 to 1 (0 to 100 %)           |
+| 64–119 | 16    | Unused, written as 0                              | Ignored                                  |
+
+The tax year that is booked every week is stored in the section `BDGT` (see below), not here.
 
 ## Sections
 
