@@ -788,4 +788,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
   shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
   take a new gate from the last `LINE` counter in `<module>/target/site/jacoco/jacoco.xml`.
+- 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
+  part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
+  the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
+  `micropolis-painter/target/site/jacoco-aggregate/jacoco.csv` against `main`.
 
