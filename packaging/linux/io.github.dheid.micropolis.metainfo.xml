@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata of the Linux packages, completed by packaging/package.sh -->
+<component type="desktop-application">
+  <id>io.github.dheid.micropolis</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Micropolis</name>
+  <summary>Open source city simulation</summary>
+  <developer id="io.github.dheid">
+    <name>Daniel Heid</name>
+  </developer>
+  <description>
+@DESCRIPTION@
+  </description>
+  <launchable type="desktop-id">micropolis-Micropolis.desktop</launchable>
+  <icon type="stock">io.github.dheid.micropolis</icon>
+  <categories>
+    <category>Game</category>
+    <category>Simulation</category>
+  </categories>
+  <url type="homepage">https://github.com/dheid/micropolis</url>
+  <url type="bugtracker">https://github.com/dheid/micropolis/issues</url>
+  <url type="vcs-browser">https://github.com/dheid/micropolis</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

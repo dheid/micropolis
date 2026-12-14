@@ -40,7 +40,7 @@ common=(
   --app-version "$app_version"
   --vendor "Daniel Heid"
   --description "Micropolis - open source city simulation based on the classic city-building game"
-  --copyright "GNU General Public License v3.0"
+  --copyright "Copyright (C) 1989-2007 Electronic Arts Inc., 2013 Jason Long, 2020-2026 Daniel Heid"
   --icon "$icon"
   --input "$input"
   --main-jar "micropolis-$version.jar"
@@ -54,7 +54,9 @@ platform_opts=()
 case "$os" in
   windows) platform_opts=(--win-menu --win-shortcut --win-dir-chooser --win-per-user-install) ;;
   linux)   platform_opts=(--linux-shortcut --linux-menu-group Game --linux-app-category games
-             --resource-dir packaging/linux) ;;
+             --resource-dir target/jpackage-resources)
+           source packaging/linux-metadata.sh
+           prepare_linux_metadata "$app_version" ;;
   macos)   platform_opts=(--mac-package-name Micropolis) ;;
 esac
 
@@ -75,7 +77,17 @@ esac
 for type in "${types[@]}"; do
   echo "==> Installer ($type)"
   rm -rf target/jpackage-work
-  jpackage "${common[@]}" "${platform_opts[@]}" --license-file LICENSE --type "$type" --dest "$dist"
+  type_opts=()
+  case "$type" in
+    deb) type_opts=(--linux-deb-maintainer mail@daniel-heid.de) ;;
+    rpm) type_opts=(--linux-rpm-license-type GPL-3.0-only); prepare_rpm_spec ;;
+  esac
+  # ${array[@]+...}: an empty array is "unbound" for the old bash of macOS
+  jpackage "${common[@]}" "${platform_opts[@]}" ${type_opts[@]+"${type_opts[@]}"} \
+    --about-url https://github.com/dheid/micropolis --license-file LICENSE --type "$type" --dest "$dist"
+  if [[ "$type" == deb ]]; then
+    complete_deb "$(echo "$dist"/micropolis_*.deb)"
+  fi
 done
 
 rm -rf target/app-image-out
