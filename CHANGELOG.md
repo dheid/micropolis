@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/dheid/micropolis/compare/v2.4.0...v2.4.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* write German compounds as one word ([#466](https://github.com/dheid/micropolis/issues/466)) ([b4d664b](https://github.com/dheid/micropolis/commit/b4d664be194aa5368d3f7d010b7cf65b6b704f1c))
+
 ## [2.4.0](https://github.com/dheid/micropolis/compare/v2.3.0...v2.4.0) (2026-12-14)
 
 
