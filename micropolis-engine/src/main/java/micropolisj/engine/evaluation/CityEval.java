@@ -8,12 +8,14 @@
 
 package micropolisj.engine.evaluation;
 
+import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.Micropolis;
+import micropolisj.engine.event.MicropolisMessage;
 
 /** Contains the code for performing a city evaluation. */
 public final class CityEval {
@@ -31,6 +33,8 @@ public final class CityEval {
   private final RandomGenerator random;
 
   private final ProblemSurvey survey;
+
+  private final ProblemProgress progress = new ProblemProgress();
 
   /** Percentage of population "approving" the mayor. Derived from cityScore. */
   @Getter private int cityYes;
@@ -74,18 +78,28 @@ public final class CityEval {
     return survey.getProblemVotes();
   }
 
+  /** Forgets what was a problem before, so that the next city earns no praise for old work. */
+  public void forgetProgress() {
+    progress.forget();
+  }
+
   /** Perform an evaluation. */
   public void cityEvaluation() {
+    List<MicropolisMessage> praise = List.of();
     if (engine.getTotalPop() == 0) {
       evalInit();
     } else {
       calculateAssValue();
       doPopNum();
       survey.conduct();
+      praise =
+          progress.judge(
+              List.of(survey.getProblemOrder()), survey.severities(), CityServices.capture(engine));
       calculateScore();
       doVotes();
     }
     engine.getCityEvents().evaluationChanged();
+    praise.forEach(message -> engine.getCityEvents().cityMessage(message, null));
   }
 
   /** Evaluate an empty city. */
@@ -97,6 +111,7 @@ public final class CityEval {
     cityScore = NEUTRAL_SCORE;
     deltaCityScore = 0;
     survey.clear();
+    progress.forget();
   }
 
   private void calculateAssValue() {

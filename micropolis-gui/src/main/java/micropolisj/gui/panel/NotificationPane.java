@@ -136,6 +136,9 @@ public final class NotificationPane extends JPanel {
   }
 
   private static String kindOf(MicropolisMessage message) {
+    if (message.isPraise()) {
+      return "milestone";
+    }
     return switch (message) {
       case POP_2K_REACHED, POP_10K_REACHED, POP_50K_REACHED, POP_100K_REACHED, POP_500K_REACHED ->
           "milestone";
