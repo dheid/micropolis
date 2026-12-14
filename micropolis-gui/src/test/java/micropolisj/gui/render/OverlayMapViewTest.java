@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.awt.Graphics2D;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.image.BufferedImage;
 import java.util.Random;
+import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.MapState;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,52 @@ class OverlayMapViewTest {
 
     // three pixels per tile
     assertThat(image.getRGB(2 * 3, 2 * 3)).isEqualTo(0xffff0000);
+  }
+
+  private static BufferedImage painted(OverlayMapView view) {
+    view.setSize(view.getPreferredSize());
+    BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setClip(0, 0, 16, 16);
+    view.paint(graphics);
+    graphics.dispose();
+    return image;
+  }
+
+  // a window would have to be open for the focus itself, which no headless test has
+  private static void focus(OverlayMapView view, int event) {
+    FocusListener listener = view.getFocusListeners()[0];
+    if (event == FocusEvent.FOCUS_GAINED) {
+      listener.focusGained(new FocusEvent(view, event));
+    } else {
+      listener.focusLost(new FocusEvent(view, event));
+    }
+  }
+
+  @Test
+  void showsAFocusRingWhileItHasTheFocus() {
+    OverlayMapView view = new OverlayMapView(new Micropolis(new Random(1)));
+
+    focus(view, FocusEvent.FOCUS_GAINED);
+
+    assertThat(painted(view).getRGB(0, 0))
+        .isEqualTo(UIManager.getColor("Component.focusColor").getRGB());
+  }
+
+  @Test
+  void dropsTheFocusRingWithTheFocus() {
+    OverlayMapView view = new OverlayMapView(new Micropolis(new Random(1)));
+    focus(view, FocusEvent.FOCUS_GAINED);
+
+    focus(view, FocusEvent.FOCUS_LOST);
+
+    assertThat(painted(view).getRGB(0, 0))
+        .isNotEqualTo(UIManager.getColor("Component.focusColor").getRGB());
+  }
+
+  @Test
+  void takesTheKeyboardFocusSoThatItsKeysWork() {
+    assertThat(new OverlayMapView(new Micropolis(new Random(1))).isFocusable()).isTrue();
   }
 
   @Test

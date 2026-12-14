@@ -6,13 +6,15 @@ import java.awt.event.MouseWheelEvent;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
 /** Hands the mouse input on the map to the panning, the tools and the wheel. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MapMouseListener extends MouseAdapter {
-  private final ToolController tools;
+  private final MouseStrokes strokes;
+  private final MapCursor cursor;
   private final DragPanner panner;
   private final MicropolisDrawingArea map;
   private final Consumer<MouseWheelEvent> wheel;
@@ -24,7 +26,8 @@ final class MapMouseListener extends MouseAdapter {
       // the keys that act on the map need the focus
       map.requestFocusInWindow();
       if (!panner.press(event)) {
-        tools.press(event);
+        follow(event);
+        strokes.press(event);
       }
     });
   }
@@ -33,7 +36,7 @@ final class MapMouseListener extends MouseAdapter {
   public void mouseReleased(MouseEvent event) {
     errors.guard(() -> {
       if (!panner.release(event)) {
-        tools.release(event);
+        strokes.release(event);
       }
     });
   }
@@ -42,14 +45,18 @@ final class MapMouseListener extends MouseAdapter {
   public void mouseDragged(MouseEvent event) {
     errors.guard(() -> {
       if (!panner.drag(event)) {
-        tools.drag(event);
+        follow(event);
+        strokes.drag(event);
       }
     });
   }
 
   @Override
   public void mouseMoved(MouseEvent event) {
-    errors.guard(() -> tools.pointAt(event.getPoint()));
+    errors.guard(() -> {
+      follow(event);
+      strokes.pointAt(event.getPoint());
+    });
   }
 
   @Override
@@ -60,5 +67,10 @@ final class MapMouseListener extends MouseAdapter {
   @Override
   public void mouseWheelMoved(MouseWheelEvent event) {
     errors.guard(() -> wheel.accept(event));
+  }
+
+  // the keys carry on where the mouse last acted
+  private void follow(MouseEvent event) {
+    cursor.placeAt(strokes.tileAt(event.getPoint()));
   }
 }
