@@ -116,10 +116,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     this.tiles = tiles;
   }
 
-  /**
-   * A map for one picture: it does not follow the city and, unlike the map of the window, does not
-   * compute its center, which would change the simulation.
-   */
+  /** A map for one picture: it does not follow the city. */
   public static OverlayMapView still(Micropolis engine) {
     return new OverlayMapView(engine, newTiles());
   }
@@ -140,7 +137,6 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
     invalidate(); // map size may have changed
     repaint();
-    engine.calculateCenterMass();
     dragViewToCityCenter();
   }
 
@@ -271,7 +267,6 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   @Override
   public void wholeMapChanged() {
     repaint();
-    engine.calculateCenterMass();
     dragViewToCityCenter();
   }
 
