@@ -10,7 +10,6 @@ package micropolisj.engine.tool;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.TileConstants;
 
@@ -22,98 +21,98 @@ import micropolisj.engine.map.TileConstants;
 public enum MicropolisTool {
   BULLDOZER(1, 1) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new Bulldozer(engine, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new Bulldozer(target, xpos, ypos);
     }
   },
   WIRE(1, 5) { // cost=25 for underwater
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new WireTool(engine, this, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new WireTool(target, this, xpos, ypos);
     }
   },
   ROADS(1, 10) { // cost=50 for over water
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new RoadTool(engine, this, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new RoadTool(target, this, xpos, ypos);
     }
   },
   RAIL(1, 20) { // cost=100 for underwater
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new RailTool(engine, this, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new RailTool(target, this, xpos, ypos);
     }
   },
   RESIDENTIAL(3, 100) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new ZoneTool(engine, this, xpos, ypos, TileConstants.RESCLR);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ZoneTool(target, this, xpos, ypos, TileConstants.RESCLR);
     }
   },
   COMMERCIAL(3, 100) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new ZoneTool(engine, this, xpos, ypos, TileConstants.COMCLR);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ZoneTool(target, this, xpos, ypos, TileConstants.COMCLR);
     }
   },
   INDUSTRIAL(3, 100) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new ZoneTool(engine, this, xpos, ypos, TileConstants.INDCLR);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ZoneTool(target, this, xpos, ypos, TileConstants.INDCLR);
     }
   },
   FIRE(3, 500) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.FIRESTATION);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.FIRESTATION);
     }
   },
   POLICE(3, 500) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.POLICESTATION);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.POLICESTATION);
     }
   },
   STADIUM(4, 5000) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.STADIUM);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.STADIUM);
     }
   },
   PARK(1, 10) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new ParkTool(engine, this, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ParkTool(target, this, xpos, ypos);
     }
   },
   SEAPORT(4, 3000) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.PORT);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.PORT);
     }
   },
   POWERPLANT(4, 3000) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.POWERPLANT);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.POWERPLANT);
     }
   },
   NUCLEAR(4, 5000) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.NUCLEAR);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.NUCLEAR);
     }
   },
   AIRPORT(6, 10_000) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new BuildingTool(engine, this, xpos, ypos, TileConstants.AIRPORT);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.AIRPORT);
     }
   },
   QUERY(1, 0) {
     @Override
-    public ToolStroke beginStroke(Micropolis engine, int xpos, int ypos) {
-      return new ToolStroke(engine, this, xpos, ypos);
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ToolStroke(target, this, xpos, ypos);
     }
   };
 
@@ -136,5 +135,5 @@ public enum MicropolisTool {
   }
 
   /** Starts using this tool at the given place; drag and apply the returned stroke. */
-  public abstract ToolStroke beginStroke(Micropolis engine, int xpos, int ypos);
+  public abstract ToolStroke beginStroke(ToolTarget target, int xpos, int ypos);
 }

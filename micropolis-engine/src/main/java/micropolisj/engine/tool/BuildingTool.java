@@ -8,12 +8,10 @@
 
 package micropolisj.engine.tool;
 
-import micropolisj.engine.Micropolis;
-
 /** Stroke of a tool that places a whole building at once. */
 class BuildingTool extends ZoneTool {
-  BuildingTool(Micropolis city, MicropolisTool tool, int xpos, int ypos, int base) {
-    super(city, tool, xpos, ypos, base);
+  BuildingTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos, int base) {
+    super(target, tool, xpos, ypos, base);
   }
 
   @Override

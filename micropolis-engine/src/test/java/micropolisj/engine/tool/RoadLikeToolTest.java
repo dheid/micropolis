@@ -31,7 +31,7 @@ class RoadLikeToolTest {
 
   private static int fundsSpentBuildingAt(Micropolis city, MicropolisTool tool) {
     int before = city.getBudget().getTotalFunds();
-    tool.beginStroke(city, X, Y).apply();
+    tool.beginStroke(city.getToolTarget(), X, Y).apply();
     return before - city.getBudget().getTotalFunds();
   }
 
@@ -57,7 +57,7 @@ class RoadLikeToolTest {
     Micropolis city = TestTown.flatCity(1);
     city.getCityMap().setTile(X, Y, existing);
 
-    tool.beginStroke(city, X, Y).apply();
+    tool.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(expected);
   }
@@ -97,7 +97,7 @@ class RoadLikeToolTest {
     city.getSettings().toggleAutoBulldoze();
     city.getCityMap().setTile(X, Y, RUBBLE);
 
-    ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    ToolResult result = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(result).isEqualTo(ToolResult.NONE);
   }
@@ -108,7 +108,7 @@ class RoadLikeToolTest {
     city.getSettings().toggleAutoBulldoze();
     city.getCityMap().setTile(X, Y, RUBBLE);
 
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
+    MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y).apply();
 
     assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(RUBBLE);
   }

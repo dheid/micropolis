@@ -17,7 +17,6 @@ import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.map.TileConstants.isOverWater;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.CityRect;
@@ -32,8 +31,8 @@ class Bulldozer extends ToolStroke {
   /** Buildings covering at least this many tiles explode with both sounds. */
   private static final int HUGE_BUILDING_AREA = 36;
 
-  Bulldozer(Micropolis city, int xpos, int ypos) {
-    super(city, MicropolisTool.BULLDOZER, xpos, ypos);
+  Bulldozer(ToolTarget target, int xpos, int ypos) {
+    super(target, MicropolisTool.BULLDOZER, xpos, ypos);
   }
 
   @Override
@@ -41,10 +40,9 @@ class Bulldozer extends ToolStroke {
     CityRect b = getBounds();
     for (int y = b.getY(); y < b.getY() + b.getHeight(); y++) {
       for (int x = b.getX(); x < b.getX() + b.getWidth(); x++) {
-        if (getCity().getCityMap().testBounds(x, y)
-            && isZoneCenter(getCity().getCityMap().getTile(x, y))
-            && getZoneSizeFor(getCity().getCityMap().getTile(x, y)).width()
-                >= LARGE_BUILDING_WIDTH) {
+        if (getTarget().testBounds(x, y)
+            && isZoneCenter(getTarget().getTile(x, y))
+            && getZoneSizeFor(getTarget().getTile(x, y)).width() >= LARGE_BUILDING_WIDTH) {
           return true;
         }
       }
@@ -134,7 +132,7 @@ class Bulldozer extends ToolStroke {
         }
 
         if (tile != RADTILE && tile != DIRT) {
-          int z = isInPreview() ? 0 : getCity().getRandom().nextInt(3);
+          int z = isInPreview() ? 0 : getTarget().getRandom().nextInt(3);
           int nTile = TINYEXP + z;
           eff.setTile(xx, yy, nTile);
         }

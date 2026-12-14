@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class ToolInformationTest {
 
   private static ToolPreview previewZone(Micropolis city) {
-    return MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 30).getPreview();
+    return MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 30).getPreview();
   }
 
   @Test

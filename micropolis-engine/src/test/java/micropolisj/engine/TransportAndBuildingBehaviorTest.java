@@ -69,7 +69,8 @@ class TransportAndBuildingBehaviorTest {
 
   @Test
   void draggingABuildingToolMovesTheBuilding() {
-    ToolStroke stroke = MicropolisTool.POWERPLANT.beginStroke(TestTown.flatCity(4), 10, 10);
+    ToolStroke stroke =
+        MicropolisTool.POWERPLANT.beginStroke(TestTown.flatCity(4).getToolTarget(), 10, 10);
     stroke.dragTo(40, 50);
 
     assertThat(stroke.getBounds()).isEqualTo(new CityRect(39, 49, 4, 4));

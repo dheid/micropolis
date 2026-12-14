@@ -37,7 +37,7 @@ class ToolGoldenMasterTest {
   }
 
   private void record(MicropolisTool tool) {
-    ToolResult result = tool.beginStroke(city, X, Y).apply();
+    ToolResult result = tool.beginStroke(city.getToolTarget(), X, Y).apply();
     ByteBuffer outcome = ByteBuffer.allocate(8 + 2 * 12 * 12);
     outcome.putInt(result.name().hashCode()).putInt(city.getBudget().getTotalFunds());
     for (int y = Y - 3; y <= Y + 8; y++) {

@@ -38,7 +38,7 @@ class MicropolisListenersTest {
     CountingCityListener listener = new CountingCityListener();
     city.getCityEvents().addListener(listener);
 
-    city.spend(5);
+    city.getToolTarget().spend(5);
 
     assertThat(listener.getFundsChanges().get()).isPositive();
   }
@@ -50,7 +50,7 @@ class MicropolisListenersTest {
     city.getCityEvents().addListener(listener);
     city.getCityEvents().removeListener(listener);
 
-    city.spend(5);
+    city.getToolTarget().spend(5);
 
     assertThat(listener.getFundsChanges()).hasValue(0);
   }

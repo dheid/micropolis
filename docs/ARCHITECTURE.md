@@ -51,7 +51,7 @@ micropolisj
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── build             version and commit of the game (BuildInfo)
-│   ├── tool              player actions, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
+│   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval, CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 └── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic

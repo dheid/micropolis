@@ -43,7 +43,7 @@ class StrokeCostTest {
 
   private static int fundsSpentByStroke(Micropolis city, MicropolisTool tool, int fromX, int toX) {
     int before = city.getBudget().getTotalFunds();
-    ToolStroke stroke = tool.beginStroke(city, fromX, Y);
+    ToolStroke stroke = tool.beginStroke(city.getToolTarget(), fromX, Y);
     stroke.dragTo(toX, Y);
     stroke.apply();
     return before - city.getBudget().getTotalFunds();
@@ -88,7 +88,7 @@ class StrokeCostTest {
   @Test
   void previewCostIsTheFundsThatApplyCharges() {
     Micropolis city = richFlatCity();
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);
     int previewCost = stroke.getPreview().getCost();
     int before = city.getBudget().getTotalFunds();
@@ -102,7 +102,7 @@ class StrokeCostTest {
   void unaffordableRoadStrokeIsRejectedAsAWhole() {
     Micropolis city = TestTown.flatCity(1);
     city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 
     assertThat(stroke.apply()).isEqualTo(ToolResult.INSUFFICIENT_FUNDS);
@@ -113,7 +113,7 @@ class StrokeCostTest {
     Micropolis city = TestTown.flatCity(1);
     int funds = ROAD_COST * TILES_IN_STROKE - 1;
     city.getBudget().setTotalFunds(funds);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 
     stroke.apply();
@@ -125,7 +125,7 @@ class StrokeCostTest {
   void unaffordableRoadStrokeLeavesTheDraggedTilesUnbuilt() {
     Micropolis city = TestTown.flatCity(1);
     city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
+    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 
     stroke.apply();

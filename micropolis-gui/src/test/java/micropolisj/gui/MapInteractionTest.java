@@ -26,7 +26,7 @@ class MapInteractionTest {
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(11));
     city.getBudget().setTotalFunds(1_000_000);
-    MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
+    MicropolisTool.RESIDENTIAL.beginStroke(city.getToolTarget(), 30, 24).apply();
     for (int i = 0; i < 50; i++) {
       city.getSimulation().step().animate();
     }
@@ -63,7 +63,7 @@ class MapInteractionTest {
     area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
     area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
     area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER);
-    area.setToolPreview(MicropolisTool.ROADS.beginStroke(city, 5, 5).getPreview());
+    area.setToolPreview(MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 5, 5).getPreview());
     area.spriteMoved(city.getSprites()[0]);
 
     assertThatCode(

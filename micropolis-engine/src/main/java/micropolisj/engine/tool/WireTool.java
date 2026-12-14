@@ -25,12 +25,10 @@ import static micropolisj.engine.map.TileConstants.VROADPOWER;
 import static micropolisj.engine.map.TileConstants.isConductive;
 import static micropolisj.engine.map.TileConstants.neutralizeRoad;
 
-import micropolisj.engine.Micropolis;
-
 /** Stroke of the power line tool. */
 class WireTool extends RoadLikeTool {
-  WireTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
-    super(city, tool, xpos, ypos);
+  WireTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+    super(target, tool, xpos, ypos);
   }
 
   @Override

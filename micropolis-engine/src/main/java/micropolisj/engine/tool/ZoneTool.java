@@ -15,7 +15,6 @@ import static micropolisj.engine.map.TileConstants.canAutoBulldozeZ;
 import static micropolisj.engine.map.TileConstants.isZoneCenter;
 
 import java.util.OptionalInt;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.BuildingInfo;
 import micropolisj.engine.map.Tiles;
 
@@ -23,8 +22,8 @@ import micropolisj.engine.map.Tiles;
 class ZoneTool extends ToolStroke {
   private final int base;
 
-  ZoneTool(Micropolis city, MicropolisTool tool, int xpos, int ypos, int base) {
-    super(city, tool, xpos, ypos);
+  ZoneTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos, int base) {
+    super(target, tool, xpos, ypos);
     this.base = base;
   }
 
@@ -53,8 +52,7 @@ class ZoneTool extends ToolStroke {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
         int tileValue = eff.getTile(columnNum, rowNum) & LOMASK;
         if (tileValue != DIRT) {
-          if (!getCity().getSettings().getOptions().autoBulldoze()
-              || !canAutoBulldozeZ((char) tileValue)) {
+          if (!getTarget().isAutoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
             return OptionalInt.empty();
           }
           cost++;

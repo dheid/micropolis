@@ -109,15 +109,15 @@ class PackageStructureTest {
           .resideInAnyPackage(GAMEPLAY.toArray(String[]::new))
           .because("the state of a city must not depend on the rules that change it");
 
-  /** The map generator works on the map, so that it cannot run the simulation. */
-  private static final ArchRule GENERATION_WORKS_ON_THE_MAP =
+  /** The map generator works on the map and tools on their target, not on the whole city. */
+  private static final ArchRule GENERATION_AND_TOOLS_WORK_ON_PARTS =
       noClasses()
           .that()
-          .resideInAPackage("micropolisj.engine.generation..")
+          .resideInAnyPackage("micropolisj.engine.generation..", "micropolisj.engine.tool..")
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(Micropolis.class)
-          .because("generating terrain must not advance the city, spend money or start disasters");
+          .because("they must not advance the city or start disasters");
 
   /** Front ends read tiles; only the simulation and its tools change them. */
   private static final ArchRule ONLY_THE_SIMULATION_WRITES_TILES =
@@ -164,9 +164,9 @@ class PackageStructureTest {
   }
 
   @Test
-  void generationWorksOnTheMap() {
-    assertThat(violationsOf(GENERATION_WORKS_ON_THE_MAP))
-        .as(GENERATION_WORKS_ON_THE_MAP.getDescription())
+  void generationAndToolsWorkOnParts() {
+    assertThat(violationsOf(GENERATION_AND_TOOLS_WORK_ON_PARTS))
+        .as(GENERATION_AND_TOOLS_WORK_ON_PARTS.getDescription())
         .isEmpty();
   }
 

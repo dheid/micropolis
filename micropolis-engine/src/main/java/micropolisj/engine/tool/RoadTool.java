@@ -25,12 +25,10 @@ import static micropolisj.engine.map.TileConstants.VRAILROAD;
 import static micropolisj.engine.map.TileConstants.VROADPOWER;
 import static micropolisj.engine.map.TileConstants.neutralizeRoad;
 
-import micropolisj.engine.Micropolis;
-
 /** Stroke of the road tool. */
 class RoadTool extends RoadLikeTool {
-  RoadTool(Micropolis city, MicropolisTool tool, int xpos, int ypos) {
-    super(city, tool, xpos, ypos);
+  RoadTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+    super(target, tool, xpos, ypos);
   }
 
   @Override

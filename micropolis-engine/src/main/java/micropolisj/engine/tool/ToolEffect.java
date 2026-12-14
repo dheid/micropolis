@@ -11,7 +11,6 @@ package micropolisj.engine.tool;
 import static micropolisj.engine.map.TileConstants.CLEAR;
 
 import lombok.Getter;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.Sound;
 
 /**
@@ -20,19 +19,24 @@ import micropolisj.engine.event.Sound;
  */
 public class ToolEffect implements ToolContext {
   @Getter private final ToolPreview preview;
-  private final Micropolis city;
+  private final ToolTarget target;
   private final int originX;
   private final int originY;
 
-  public ToolEffect(Micropolis city) {
-    this(city, 0, 0);
+  ToolEffect(ToolTarget target) {
+    this(target, 0, 0);
   }
 
-  public ToolEffect(Micropolis city, int xpos, int ypos) {
-    this.city = city;
+  ToolEffect(ToolTarget target, int xpos, int ypos) {
+    this.target = target;
     preview = new ToolPreview();
     originX = xpos;
     originY = ypos;
+  }
+
+  /** Whether the bulldozer would clear the tile at this place; a city file stores that. */
+  public static boolean isDozeableAt(ToolTarget target, int xpos, int ypos) {
+    return new ToolEffect(target, xpos, ypos).isTileDozeable();
   }
 
   @Override
@@ -44,8 +48,8 @@ public class ToolEffect implements ToolContext {
 
     // tiles outside city's boundary assumed to be
     // tile #0 (dirt).
-    return city.getCityMap().testBounds(originX + dx, originY + dy)
-        ? city.getCityMap().getTile(originX + dx, originY + dy)
+    return target.testBounds(originX + dx, originY + dy)
+        ? target.getTile(originX + dx, originY + dy)
         : 0;
   }
 
@@ -74,18 +78,18 @@ public class ToolEffect implements ToolContext {
       return ToolResult.UH_OH;
     }
 
-    if (city.getBudget().getTotalFunds() < preview.getCost()) {
+    if (target.getTotalFunds() < preview.getCost()) {
       return ToolResult.INSUFFICIENT_FUNDS;
     }
 
     boolean anyFound = applyTiles();
 
     for (SoundInfo si : preview.getSounds()) {
-      city.getCityEvents().citySound(si.getSound(), si.getLocation());
+      target.citySound(si.getSound(), si.getLocation());
     }
 
     if (anyFound && preview.getCost() != 0) {
-      city.spend(preview.getCost());
+      target.spend(preview.getCost());
       return ToolResult.SUCCESS;
     } else {
       return preview.getToolResult();
@@ -96,9 +100,9 @@ public class ToolEffect implements ToolContext {
     int left = originX - preview.getOffsetX();
     int top = originY - preview.getOffsetY();
     return left < 0
-        || left + preview.getWidth() > city.getCityMap().getWidth()
+        || left + preview.getWidth() > target.getWidth()
         || top < 0
-        || top + preview.getHeight() > city.getCityMap().getHeight();
+        || top + preview.getHeight() > target.getHeight();
   }
 
   private boolean applyTiles() {
@@ -107,9 +111,8 @@ public class ToolEffect implements ToolContext {
       for (int x = 0; x < preview.getTiles()[y].length; x++) {
         int c = preview.getTiles()[y][x];
         if (c != CLEAR) {
-          city.getCityMap()
-              .setTile(
-                  originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
+          target.setTile(
+              originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
           anyFound = true;
         }
       }

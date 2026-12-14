@@ -25,11 +25,11 @@ class LongRunSimulationTest {
   private static void blackOut(Micropolis city) {
     for (int x = 20; x < 24; x++) {
       for (int y = 24; y < 28; y++) {
-        MicropolisTool.BULLDOZER.beginStroke(city, x, y).apply();
+        MicropolisTool.BULLDOZER.beginStroke(city.getToolTarget(), x, y).apply();
       }
     }
     for (int x = 23; x < 60; x++) {
-      MicropolisTool.BULLDOZER.beginStroke(city, x, 25).apply();
+      MicropolisTool.BULLDOZER.beginStroke(city.getToolTarget(), x, 25).apply();
     }
   }
 

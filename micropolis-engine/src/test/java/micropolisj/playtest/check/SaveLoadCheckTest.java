@@ -13,7 +13,7 @@ class SaveLoadCheckTest {
 
   @Test
   void findsNothingInACityThatLoadsAsSaved() {
-    MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
+    MicropolisTool.POWERPLANT.beginStroke(city.getToolTarget(), 10, 10).apply();
     city.getEvaluation().setCityScore(500);
     city.getSimulation().step().animate();
 

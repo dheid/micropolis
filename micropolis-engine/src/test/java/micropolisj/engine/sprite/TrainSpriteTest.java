@@ -20,7 +20,7 @@ class TrainSpriteTest {
   private static CityParts cityWithTrack(long seed) {
     CityParts parts = TestTown.flatParts(seed);
     Micropolis city = new Micropolis(parts);
-    ToolStroke rail = MicropolisTool.RAIL.beginStroke(city, 20, TRACK_Y);
+    ToolStroke rail = MicropolisTool.RAIL.beginStroke(city.getToolTarget(), 20, TRACK_Y);
     rail.dragTo(60, TRACK_Y);
     rail.apply();
     return parts;
@@ -89,7 +89,7 @@ class TrainSpriteTest {
   @Test
   void trainAtTheLeftBorderFindsNoTrackBeyondIt() {
     CityParts parts = TestTown.flatParts(7);
-    MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 0, TRACK_Y).apply();
+    MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 0, TRACK_Y).apply();
     TrainSprite train = new TrainSprite(parts, 0, TRACK_Y);
 
     train.move();
@@ -100,7 +100,7 @@ class TrainSpriteTest {
   @Test
   void trainAtTheTopBorderFindsNoTrackBeyondIt() {
     CityParts parts = TestTown.flatParts(8);
-    MicropolisTool.RAIL.beginStroke(new Micropolis(parts), 25, 0).apply();
+    MicropolisTool.RAIL.beginStroke(new Micropolis(parts).getToolTarget(), 25, 0).apply();
     TrainSprite train = new TrainSprite(parts, 25, 0);
 
     train.move();

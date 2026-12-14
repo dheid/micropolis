@@ -10,7 +10,6 @@ package micropolisj.engine;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.engine.census.ReadOnlyCensus;
@@ -19,8 +18,9 @@ import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.simulation.Simulation;
-import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.engine.statistics.History;
+import micropolisj.engine.tool.CityToolTarget;
+import micropolisj.engine.tool.ToolTarget;
 import micropolisj.engine.view.SpriteView;
 import micropolisj.engine.view.ZoneQuery;
 
@@ -32,6 +32,9 @@ public final class Micropolis {
   public static final int CENSUSRATE = 4;
 
   private final CityParts parts;
+
+  /** What tools act on. */
+  @Getter private final ToolTarget toolTarget;
 
   /** How the city is judged: the yearly evaluation and the scenario it plays, if any. */
   @Getter private final CityEval evaluation;
@@ -53,6 +56,7 @@ public final class Micropolis {
   /** Creates the city that consists of the given parts. */
   public Micropolis(CityParts parts) {
     this.parts = parts;
+    toolTarget = new CityToolTarget(parts);
     census = new ReadOnlyCensus(parts.getCensus());
     evaluation = new CityEval(this);
     simulation = new Simulation(new SimulationSchedule(parts, evaluation), parts.getClock());
@@ -64,10 +68,6 @@ public final class Micropolis {
 
   public History getHistory() {
     return parts.getHistory();
-  }
-
-  public List<FinancialHistory> getFinancialHistory() {
-    return parts.getFinances().getHistory();
   }
 
   public RandomGenerator getRandom() {
@@ -106,10 +106,6 @@ public final class Micropolis {
 
   public int getTrafficAverage() {
     return parts.getScans().getTrafficAverage();
-  }
-
-  public void spend(int amount) {
-    parts.getFinances().spend(amount);
   }
 
   /** Tells the city listeners what happens in the city. */
@@ -180,12 +176,12 @@ public final class Micropolis {
 
   /** Saves the city; a failure leaves an existing file as it was. */
   public void save(File filename) throws IOException {
-    CityRecords.write(filename.toPath(), this, parts, evaluation);
+    CityRecords.write(filename.toPath(), parts, evaluation);
   }
 
   /** The city as it is written to a file. */
   public byte[] toBytes() {
-    return CityRecords.toBytes(this, parts, evaluation);
+    return CityRecords.toBytes(parts, evaluation);
   }
 
   public SpriteView[] getSprites() {

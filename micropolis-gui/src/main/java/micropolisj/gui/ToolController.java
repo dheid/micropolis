@@ -96,7 +96,7 @@ final class ToolController implements CursorTools {
       outcome.query(new CityLocation(x, y));
       stroke = null;
     } else {
-      ToolStroke begun = current.beginStroke(city.get(), x, y);
+      ToolStroke begun = current.beginStroke(city.get().getToolTarget(), x, y);
       begun.setStraight(straightLine);
       stroke = begun;
       preview(begun);

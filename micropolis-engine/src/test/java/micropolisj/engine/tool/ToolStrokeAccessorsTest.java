@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class ToolStrokeAccessorsTest {
 
   private static ToolStroke roadStroke(Micropolis city) {
-    return MicropolisTool.ROADS.beginStroke(city, 10, 10);
+    return MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 10, 10);
   }
 
   @Test
@@ -25,13 +25,6 @@ class ToolStrokeAccessorsTest {
         .extracting(
             ToolStroke::getXpos, ToolStroke::getYpos, ToolStroke::getXdest, ToolStroke::getYdest)
         .containsExactly(11, 12, 13, 14);
-  }
-
-  @Test
-  void strokeKnowsItsCity() {
-    Micropolis city = TestTown.flatCity(6);
-
-    assertThat(roadStroke(city).getCity()).isSameAs(city);
   }
 
   @Test

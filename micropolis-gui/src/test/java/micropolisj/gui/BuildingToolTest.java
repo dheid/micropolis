@@ -12,7 +12,7 @@ class BuildingToolTest {
 
   private void bulldozePowerPlant() {
     fixture.flatLand();
-    MicropolisTool.POWERPLANT.beginStroke(fixture.getCity(), 10, 10).apply();
+    MicropolisTool.POWERPLANT.beginStroke(fixture.getCity().getToolTarget(), 10, 10).apply();
     fixture.getTools().setTool(MicropolisTool.BULLDOZER);
     fixture.click(MouseEvent.BUTTON1);
   }

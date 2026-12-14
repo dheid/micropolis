@@ -20,7 +20,7 @@ class ToolStrokeBoundsTest {
   })
   void boundsCoverTheDraggedArea(
       MicropolisTool tool, int toX, int toY, int left, int top, int width, int height) {
-    ToolStroke stroke = tool.beginStroke(TestTown.flatCity(1), 10, 10);
+    ToolStroke stroke = tool.beginStroke(TestTown.flatCity(1).getToolTarget(), 10, 10);
     stroke.dragTo(toX, toY);
 
     assertThat(stroke.getBounds()).isEqualTo(new CityRect(left, top, width, height));
@@ -28,7 +28,10 @@ class ToolStrokeBoundsTest {
 
   @Test
   void locationIsTheStartOfTheStroke() {
-    assertThat(MicropolisTool.ROADS.beginStroke(TestTown.flatCity(1), 10, 12).getLocation())
+    assertThat(
+            MicropolisTool.ROADS
+                .beginStroke(TestTown.flatCity(1).getToolTarget(), 10, 12)
+                .getLocation())
         .isEqualTo(new CityLocation(10, 12));
   }
 }

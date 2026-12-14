@@ -8,12 +8,19 @@
 
 package micropolisj.engine.economy;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.engine.statistics.FinancialHistory;
 
 /** Money of the city and the funding levels of its departments. */
 public class CityBudget {
+  /** The results of the past tax years, the latest first. */
+  private final List<FinancialHistory> history = new ArrayList<>();
+
   private static final int DEFAULT_TAX = 7;
   private static final int MAX_TAX = 20;
 
@@ -80,6 +87,16 @@ public class CityBudget {
 
   /** Amount of prepaid police station maintenance (in 1/TAXFREQ's). */
   @Getter @Setter private int policeFundEscrow;
+
+  /** The results of the past tax years, the latest first. */
+  public List<FinancialHistory> getHistory() {
+    return Collections.unmodifiableList(history);
+  }
+
+  /** Remembers the result of the tax year that just ended. */
+  public void addToHistory(FinancialHistory year) {
+    history.addFirst(year);
+  }
 
   /** The running tax year, as a city file keeps it. */
   public TaxYear getTaxYear() {

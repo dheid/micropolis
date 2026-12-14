@@ -27,16 +27,16 @@ class OverlayMapViewSimulationTest {
   private static Micropolis town() {
     Micropolis city = new Micropolis(new Random(7));
     city.getBudget().setTotalFunds(1_000_000);
-    MicropolisTool.POWERPLANT.beginStroke(city, 20, 24).apply();
+    MicropolisTool.POWERPLANT.beginStroke(city.getToolTarget(), 20, 24).apply();
     for (int x = 23; x < 60; x++) {
-      MicropolisTool.WIRE.beginStroke(city, x, 25).apply();
+      MicropolisTool.WIRE.beginStroke(city.getToolTarget(), x, 25).apply();
     }
     for (int i = 0; i < 9; i++) {
       MicropolisTool tool =
           i % 3 == 0
               ? MicropolisTool.RESIDENTIAL
               : i % 3 == 1 ? MicropolisTool.COMMERCIAL : MicropolisTool.INDUSTRIAL;
-      tool.beginStroke(city, 25 + i * 4, 23).apply();
+      tool.beginStroke(city.getToolTarget(), 25 + i * 4, 23).apply();
     }
     return city;
   }

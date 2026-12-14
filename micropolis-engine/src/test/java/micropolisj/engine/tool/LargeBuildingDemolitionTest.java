@@ -20,8 +20,10 @@ class LargeBuildingDemolitionTest {
       }
     }
     city.getBudget().setTotalFunds(1_000_000);
-    building.beginStroke(city, CENTER, CENTER).apply();
-    return MicropolisTool.BULLDOZER.beginStroke(city, CENTER, CENTER).demolishesLargeBuilding();
+    building.beginStroke(city.getToolTarget(), CENTER, CENTER).apply();
+    return MicropolisTool.BULLDOZER
+        .beginStroke(city.getToolTarget(), CENTER, CENTER)
+        .demolishesLargeBuilding();
   }
 
   @ParameterizedTest
