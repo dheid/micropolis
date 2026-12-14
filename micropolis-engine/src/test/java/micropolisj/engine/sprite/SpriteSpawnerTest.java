@@ -1,12 +1,12 @@
 package micropolisj.engine.sprite;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TestTown;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 class SpriteSpawnerTest {

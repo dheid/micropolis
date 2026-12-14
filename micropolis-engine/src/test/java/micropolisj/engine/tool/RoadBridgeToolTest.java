@@ -1,10 +1,10 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.ROADS;
-import static micropolisj.engine.map.TileConstants.VBRIDGE;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.HBRIDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.VBRIDGE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.City;

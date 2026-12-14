@@ -1,7 +1,7 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
+import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
+import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CityParts;

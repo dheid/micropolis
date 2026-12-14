@@ -2,7 +2,7 @@ package micropolisj.gui;
 
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 
 /** What using a tool causes outside of the map. */
 interface ToolFeedback {

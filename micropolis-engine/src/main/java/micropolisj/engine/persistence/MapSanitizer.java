@@ -1,12 +1,12 @@
 package micropolisj.engine.persistence;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
 
-import micropolisj.engine.map.CityDimension;
-import micropolisj.engine.map.TileSpec;
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.CityDimension;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 
 /**
  * Removes tiles from a loaded map that the game can never create, because the simulation relies on

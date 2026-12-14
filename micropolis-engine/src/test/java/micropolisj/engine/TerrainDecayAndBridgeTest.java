@@ -2,19 +2,20 @@ package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-import static micropolisj.engine.map.TileConstants.BRWH;
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FLOOD;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.ROADS;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.BRWH;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.FLOOD;
+import static micropolisj.foundation.map.TileConstants.HBRIDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.building.TerrainBehavior;
 import micropolisj.engine.building.TerrainKind;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 class TerrainDecayAndBridgeTest {

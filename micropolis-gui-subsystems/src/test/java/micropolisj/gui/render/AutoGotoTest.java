@@ -6,7 +6,7 @@ import java.awt.Point;
 import java.util.Random;
 import javax.swing.JViewport;
 import micropolisj.engine.City;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.testing.CityMaps;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;

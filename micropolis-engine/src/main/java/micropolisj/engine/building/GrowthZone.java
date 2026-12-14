@@ -12,8 +12,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.census.Demand;
-import micropolisj.engine.map.ZoneType;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.foundation.map.ZoneType;
 
 /** Base of the residential, commercial and industrial zones, which grow and shrink. */
 abstract class GrowthZone extends BuildingBehavior {

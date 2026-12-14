@@ -8,15 +8,15 @@
 
 package micropolisj.gui.render;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.isConductive;
-import static micropolisj.engine.map.TileConstants.isConstructed;
-import static micropolisj.engine.map.TileConstants.isRailAny;
-import static micropolisj.engine.map.TileConstants.isRoadAny;
-import static micropolisj.engine.map.TileConstants.isZoneAny;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.CLEAR;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.isConductive;
+import static micropolisj.foundation.map.TileConstants.isConstructed;
+import static micropolisj.foundation.map.TileConstants.isRailAny;
+import static micropolisj.foundation.map.TileConstants.isRoadAny;
+import static micropolisj.foundation.map.TileConstants.isZoneAny;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.awt.Color;
 import java.awt.Rectangle;
@@ -25,9 +25,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.IntPredicate;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.MapState;
-import micropolisj.engine.map.TileConstants;
-import micropolisj.engine.view.MapSource;
+import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.MapSource;
 
 /** Draws the tiles of the small map as the map state shows them. */
 @RequiredArgsConstructor

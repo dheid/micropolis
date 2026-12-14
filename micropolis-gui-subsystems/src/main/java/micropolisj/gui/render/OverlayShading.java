@@ -14,10 +14,10 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntFunction;
-import micropolisj.engine.map.MapState;
-import micropolisj.engine.view.CityOverlays;
-import micropolisj.engine.view.MapSource;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.view.CityOverlays;
+import micropolisj.foundation.view.MapSource;
+import micropolisj.foundation.view.OverlayView;
 import org.jspecify.annotations.Nullable;
 
 /** The colors of the values on the small map and the shading of its overlays. */

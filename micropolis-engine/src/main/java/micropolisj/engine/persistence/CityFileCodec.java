@@ -8,11 +8,11 @@
 
 package micropolisj.engine.persistence;
 
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.isAnimated;
-import static micropolisj.engine.map.TileConstants.isCombustible;
-import static micropolisj.engine.map.TileConstants.isConductive;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.isAnimated;
+import static micropolisj.foundation.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.isConductive;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.io.DataInput;
 import java.io.DataOutput;

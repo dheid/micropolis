@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import micropolisj.engine.City;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

@@ -27,8 +27,8 @@ safer or faster – never worse in any of these dimensions.
 
 - **Language / runtime**: Java 25 (`maven.compiler.release`), OpenJDK/Temurin
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
-  `micropolis-engine`, `micropolis-client`, `micropolis-playtest`, `micropolis-gui-subsystems`, `micropolis-gui-views`,
-  `micropolis-gui` and `micropolis-painter` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer
+  `micropolis-foundation`, `micropolis-engine`, `micropolis-client`, `micropolis-playtest`,
+  `micropolis-gui-subsystems`, `micropolis-gui-views`, `micropolis-gui` and `micropolis-painter` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer
   requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7
@@ -41,8 +41,9 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Eight Maven modules: `micropolis-engine` (the core: simulation, no Jackson or picocli), `micropolis-client` (the
-presentation without a UI toolkit: texts, stored settings, prompts, sounds, city files), `micropolis-playtest` (the
+Nine Maven modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+subsystems share; it knows neither), `micropolis-engine` (the core: simulation, no Jackson or picocli),
+`micropolis-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city files), `micropolis-playtest` (the
 headless playtest adapter), the Swing front end in three layers – `micropolis-gui-subsystems` (look and platform,
 drawing the map, sound output), `micropolis-gui-views` (panels, dialogs, prompts, settings, input mappings) and
 `micropolis-gui` (main window, controllers, launcher) –, `micropolis-painter` (draws the playtest pictures with the
@@ -115,7 +116,8 @@ it for every pull request anyway (maintainer decision).
 
 Coverage report (after `verify`): `micropolis-painter/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
-all its packages: 97.5 % for the engine (`micropolis-engine/pom.xml`), 96.9 % for the client
+all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 97.5 % for the engine
+(`micropolis-engine/pom.xml`), 96.9 % for the client
 (`micropolis-client/pom.xml`), 96.8 % for the playtest
 (`micropolis-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-gui-subsystems/pom.xml`), 89.4 % for the
 views (`micropolis-gui-views/pom.xml`), 62.6 % for the window, which holds the untested adapters (5.4a,

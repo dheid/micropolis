@@ -1,15 +1,15 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.HTRFBASE;
-import static micropolisj.engine.map.TileConstants.ROADBASE;
-import static micropolisj.engine.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.HBRIDGE;
+import static micropolisj.foundation.map.TileConstants.HTRFBASE;
+import static micropolisj.foundation.map.TileConstants.ROADBASE;
+import static micropolisj.foundation.map.TileConstants.ROADS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the road, bridge and rail tiles. */

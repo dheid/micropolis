@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.Iterator;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TestTown;
+import micropolisj.foundation.view.SpriteKind;
 import micropolisj.testing.ReleaseProbe;
 import org.junit.jupiter.api.Test;
 

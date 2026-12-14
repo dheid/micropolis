@@ -8,8 +8,8 @@
 
 package micropolisj.engine.tool;
 
-import micropolisj.engine.map.CityRect;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.TileConstants;
 
 /** Lines whose tiles change their shape to join the neighboring tiles of the same network. */
 enum LineNetwork {

@@ -8,22 +8,22 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.HRAILROAD;
-import static micropolisj.engine.map.TileConstants.HROADPOWER;
-import static micropolisj.engine.map.TileConstants.INTERSECTION;
-import static micropolisj.engine.map.TileConstants.LHPOWER;
-import static micropolisj.engine.map.TileConstants.LHRAIL;
-import static micropolisj.engine.map.TileConstants.LVPOWER;
-import static micropolisj.engine.map.TileConstants.LVRAIL;
-import static micropolisj.engine.map.TileConstants.REDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.ROADS;
-import static micropolisj.engine.map.TileConstants.VBRIDGE;
-import static micropolisj.engine.map.TileConstants.VRAILROAD;
-import static micropolisj.engine.map.TileConstants.VROADPOWER;
-import static micropolisj.engine.map.TileConstants.neutralizeRoad;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.HBRIDGE;
+import static micropolisj.foundation.map.TileConstants.HRAILROAD;
+import static micropolisj.foundation.map.TileConstants.HROADPOWER;
+import static micropolisj.foundation.map.TileConstants.INTERSECTION;
+import static micropolisj.foundation.map.TileConstants.LHPOWER;
+import static micropolisj.foundation.map.TileConstants.LHRAIL;
+import static micropolisj.foundation.map.TileConstants.LVPOWER;
+import static micropolisj.foundation.map.TileConstants.LVRAIL;
+import static micropolisj.foundation.map.TileConstants.REDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.VBRIDGE;
+import static micropolisj.foundation.map.TileConstants.VRAILROAD;
+import static micropolisj.foundation.map.TileConstants.VROADPOWER;
+import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 
 /** Stroke of the road tool. */
 class RoadTool extends RoadLikeTool {

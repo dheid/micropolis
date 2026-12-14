@@ -4,11 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.EnumSet;
 import java.util.Set;
-import micropolisj.engine.map.CityRect;
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolStroke;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.SpriteKind;
+import micropolisj.foundation.view.SpriteView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

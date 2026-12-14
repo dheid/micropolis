@@ -4,15 +4,8 @@ import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
-import static micropolisj.testing.GamePackages.CLIENT;
-import static micropolisj.testing.GamePackages.FRONT_END;
-import static micropolisj.testing.GamePackages.LAUNCHER;
-import static micropolisj.testing.GamePackages.PAINTER;
-import static micropolisj.testing.GamePackages.PLAYTEST;
-import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.TOP_LEVEL_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,53 +22,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Architecture rules of the whole game, checked in every build. They live in the painter module,
- * because only there all modules are on the class path. Rules for the inside of the simulation are
- * in {@code micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end
- * in {@code micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in
- * {@code micropolisj.playtest.PlaytestArchitectureTest}.
+ * because only there all modules are on the class path. The layers are checked by {@code
+ * LayersArchitectureTest}, rules for the inside of the simulation are in {@code
+ * micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end in {@code
+ * micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in {@code
+ * micropolisj.playtest.PlaytestArchitectureTest}.
  */
 class ArchitectureTest {
-
-  private static final String LAUNCHER_LAYER = "Launcher";
-  private static final String FRONT_END_LAYER = "Front end";
-  private static final String CLIENT_LAYER = "Client";
-  private static final String SIMULATION_LAYER = "Simulation";
-  private static final String PLAYTEST_LAYER = "Playtest";
-  private static final String PAINTER_LAYER = "Painter";
-
-  /**
-   * Dependencies point from the launcher to the front end to the simulation, never back, so that
-   * the simulation can be tested headless and driven by another front end or a simulation runner.
-   */
-  private static final ArchRule LAYERS_DEPEND_DOWNWARDS_ONLY =
-      layeredArchitecture()
-          .consideringOnlyDependenciesInLayers()
-          .layer(LAUNCHER_LAYER)
-          .definedBy(LAUNCHER)
-          .layer(FRONT_END_LAYER)
-          .definedBy(FRONT_END)
-          .layer(CLIENT_LAYER)
-          .definedBy(CLIENT)
-          .layer(SIMULATION_LAYER)
-          .definedBy(SIMULATION)
-          .layer(PLAYTEST_LAYER)
-          .definedBy(PLAYTEST)
-          .layer(PAINTER_LAYER)
-          .definedBy(PAINTER)
-          .whereLayer(PAINTER_LAYER)
-          .mayNotBeAccessedByAnyLayer()
-          .whereLayer(PLAYTEST_LAYER)
-          .mayOnlyBeAccessedByLayers(PAINTER_LAYER)
-          .whereLayer(LAUNCHER_LAYER)
-          .mayNotBeAccessedByAnyLayer()
-          .whereLayer(FRONT_END_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, PAINTER_LAYER)
-          .whereLayer(CLIENT_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER)
-          .whereLayer(SIMULATION_LAYER)
-          .mayOnlyBeAccessedByLayers(
-              LAUNCHER_LAYER, CLIENT_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER, PAINTER_LAYER)
-          .because("the simulation knows nothing about how it is shown");
 
   /** Cycles between packages would tie them together, so that none could be split off again. */
   private static final ArchRule TOP_LEVEL_PACKAGES_ARE_FREE_OF_CYCLES =
@@ -168,13 +121,6 @@ class ArchitectureTest {
         "load a class by name",
         call ->
             call.getTargetOwner().isEquivalentTo(Class.class) && "forName".equals(call.getName()));
-  }
-
-  @Test
-  void layersDependDownwardsOnly() {
-    assertThat(violationsOf(LAYERS_DEPEND_DOWNWARDS_ONLY))
-        .as(LAYERS_DEPEND_DOWNWARDS_ONLY.getDescription())
-        .isEmpty();
   }
 
   @Test

@@ -10,8 +10,8 @@ package micropolisj.engine.tool;
 
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 
 /** One use of a tool, from pressing the mouse button to releasing it. */
 public class ToolStroke {

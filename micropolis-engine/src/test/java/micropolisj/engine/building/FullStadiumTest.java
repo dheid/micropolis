@@ -1,7 +1,7 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.FULLSTADIUM;
-import static micropolisj.engine.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
+import static micropolisj.foundation.map.TileConstants.STADIUM;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;

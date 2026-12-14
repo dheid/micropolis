@@ -8,10 +8,10 @@
 
 package micropolisj.engine.generation;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.WOODS;
-import static micropolisj.engine.map.TileConstants.isTree;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.WOODS;
+import static micropolisj.foundation.map.TileConstants.isTree;
 
 import java.util.Random;
 import micropolisj.engine.CityMap;

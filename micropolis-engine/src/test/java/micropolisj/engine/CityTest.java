@@ -1,7 +1,7 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FIRE;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.FIRE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 

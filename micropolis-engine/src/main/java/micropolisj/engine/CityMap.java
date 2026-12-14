@@ -9,14 +9,14 @@
 package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static micropolisj.engine.map.TileConstants.ALLBITS;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.PWRBIT;
+import static micropolisj.foundation.map.TileConstants.ALLBITS;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
 import lombok.Getter;
-import micropolisj.engine.map.TileSpec;
-import micropolisj.engine.map.TileView;
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.map.Tiles;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
 public final class CityMap implements TileView {

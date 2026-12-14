@@ -10,23 +10,23 @@ package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.engine.map.TileConstants.HHTHR;
-import static micropolisj.engine.map.TileConstants.LHTHR;
-import static micropolisj.engine.map.TileConstants.NUCLEAR;
-import static micropolisj.engine.map.TileConstants.POWERPLANT;
-import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
-import static micropolisj.engine.map.TileConstants.isAnimated;
-import static micropolisj.engine.map.TileConstants.isIndestructible;
-import static micropolisj.engine.map.TileConstants.isIndestructible2;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.HHTHR;
+import static micropolisj.foundation.map.TileConstants.LHTHR;
+import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
+import static micropolisj.foundation.map.TileConstants.isAnimated;
+import static micropolisj.foundation.map.TileConstants.isIndestructible;
+import static micropolisj.foundation.map.TileConstants.isIndestructible2;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.BuildingInfo;
-import micropolisj.engine.map.CityDimension;
-import micropolisj.engine.map.TileSpec;
-import micropolisj.engine.map.Tiles;
 import micropolisj.engine.overlay.GrowthRateMap;
+import micropolisj.foundation.map.BuildingInfo;
+import micropolisj.foundation.map.CityDimension;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 import org.jspecify.annotations.Nullable;
 
 /** Operations on the zones of a city, which cover several tiles around their center. */

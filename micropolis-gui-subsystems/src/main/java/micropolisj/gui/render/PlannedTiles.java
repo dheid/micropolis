@@ -8,12 +8,12 @@
 
 package micropolisj.gui.render;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
+import static micropolisj.foundation.map.TileConstants.CLEAR;
 
 import java.awt.Color;
 import java.awt.Graphics;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.PlannedTilesView;
+import micropolisj.foundation.map.PlannedTilesView;
 
 /**
  * Draws what the tool plans over what is built: ghosts of the planned tiles in a frame. The frame

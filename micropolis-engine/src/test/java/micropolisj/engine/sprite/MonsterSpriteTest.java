@@ -6,7 +6,7 @@ import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class MonsterSpriteTest {

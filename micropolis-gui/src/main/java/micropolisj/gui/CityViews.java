@@ -1,7 +1,7 @@
 package micropolisj.gui;
 
 import micropolisj.engine.City;
-import micropolisj.engine.view.MapSource;
+import micropolisj.foundation.view.MapSource;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;

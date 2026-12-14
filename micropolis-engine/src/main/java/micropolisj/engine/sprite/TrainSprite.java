@@ -8,14 +8,14 @@
 
 package micropolisj.engine.sprite;
 
-import static micropolisj.engine.map.TileConstants.LASTRAIL;
-import static micropolisj.engine.map.TileConstants.RAILBASE;
-import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
+import static micropolisj.foundation.map.TileConstants.LASTRAIL;
+import static micropolisj.foundation.map.TileConstants.RAILBASE;
+import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
+import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
 
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
+import micropolisj.foundation.view.SpriteKind;
 
 /**
  * Implements the commuter train. The commuter train appears if the city has a certain amount of

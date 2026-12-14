@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import micropolisj.engine.map.TileConstants;
-import micropolisj.engine.map.TileView;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.map.TileView;
 import micropolisj.playtest.answer.MapSection;
 
 /** The map as rows of text, one character per tile. */

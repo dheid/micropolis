@@ -13,7 +13,7 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.view.SpriteView;
 
 /** Where the sprites of the city are on a map with tiles of a given size, and how they look. */
 final class MapSprites {

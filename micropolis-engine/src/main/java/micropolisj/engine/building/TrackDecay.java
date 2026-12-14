@@ -8,10 +8,10 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.isConductive;
-import static micropolisj.engine.map.TileConstants.isOverWater;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.isConductive;
+import static micropolisj.foundation.map.TileConstants.isOverWater;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityMap;

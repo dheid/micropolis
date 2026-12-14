@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.drjekyll</groupId>
+    <artifactId>micropolis</artifactId>
+    <version>2.4.1</version>
+  </parent>
+
+  <artifactId>micropolis-foundation</artifactId>
+  <description>Tile data, geometry and the read and event contracts that simulation, drawing and presentation share</description>
+
+  <properties>
+    <spotbugs.skip>false</spotbugs.skip>
+    <!-- the coverage of its own tests when it left the engine (98.91 %, 2026-12-15); never lower -->
+    <jacoco.minimum.line.coverage>0.989</jacoco.minimum.line.coverage>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+  </dependencies>
+
+</project>

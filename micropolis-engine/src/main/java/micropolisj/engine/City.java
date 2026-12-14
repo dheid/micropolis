@@ -22,8 +22,8 @@ import micropolisj.engine.simulation.Simulation;
 import micropolisj.engine.statistics.History;
 import micropolisj.engine.tool.CityToolTarget;
 import micropolisj.engine.tool.ToolTarget;
-import micropolisj.engine.view.MapSource;
 import micropolisj.engine.view.ZoneQuery;
+import micropolisj.foundation.view.MapSource;
 
 /**
  * The composition root of a city: it builds the parts, the evaluation, the simulation schedule and

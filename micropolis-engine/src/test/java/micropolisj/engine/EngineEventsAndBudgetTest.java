@@ -3,8 +3,8 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

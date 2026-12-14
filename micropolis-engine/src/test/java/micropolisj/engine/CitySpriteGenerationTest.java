@@ -1,8 +1,9 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 /** Creation rules for sprites that the engine spawns on its own. */

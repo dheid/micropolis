@@ -8,18 +8,18 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FIRE;
-import static micropolisj.engine.map.TileConstants.FLOOD;
-import static micropolisj.engine.map.TileConstants.LASTZONE;
-import static micropolisj.engine.map.TileConstants.NUCLEAR;
-import static micropolisj.engine.map.TileConstants.RADTILE;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.isCombustible;
-import static micropolisj.engine.map.TileConstants.isFloodable;
-import static micropolisj.engine.map.TileConstants.isRiverEdge;
-import static micropolisj.engine.map.TileConstants.isVulnerable;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.FIRE;
+import static micropolisj.foundation.map.TileConstants.FLOOD;
+import static micropolisj.foundation.map.TileConstants.LASTZONE;
+import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.RADTILE;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.isFloodable;
+import static micropolisj.foundation.map.TileConstants.isRiverEdge;
+import static micropolisj.foundation.map.TileConstants.isVulnerable;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,9 +29,9 @@ import micropolisj.engine.disaster.AirCrash;
 import micropolisj.engine.disaster.RoamingDisasters;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.sprite.SpriteSpawner;
+import micropolisj.foundation.map.CityLocation;
 
 /** Disasters that strike by chance or on the order of the player. */
 public final class Disasters {

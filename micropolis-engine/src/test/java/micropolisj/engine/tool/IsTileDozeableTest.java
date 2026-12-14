@@ -1,8 +1,8 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.event.Sound;

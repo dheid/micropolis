@@ -13,9 +13,9 @@ import lombok.Getter;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.MapEvents;
 import micropolisj.engine.Zones;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.view.CityAverages;
-import micropolisj.engine.view.CityOverlays;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.CityOverlays;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
 public final class OverlayScans implements CityAverages {

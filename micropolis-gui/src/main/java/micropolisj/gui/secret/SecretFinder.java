@@ -12,8 +12,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import javax.swing.text.JTextComponent;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.TileConstants;
-import micropolisj.engine.map.TileView;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.map.TileView;
 
 /**
  * Notices when the player has stumbled over a secret. It only watches what the player does and

@@ -10,8 +10,8 @@ package micropolisj.engine.disaster;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.sprite.Sprites;
+import micropolisj.foundation.view.SpriteKind;
 
 /** Crashes an airplane on the order of the player, as the original game did. */
 @RequiredArgsConstructor

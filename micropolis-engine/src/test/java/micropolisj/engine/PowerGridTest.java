@@ -2,8 +2,8 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.foundation.map.CityLocation;
 import org.junit.jupiter.api.Test;
 
 class PowerGridTest {

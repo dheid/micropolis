@@ -23,9 +23,9 @@ import javax.swing.JToggleButton;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.statistics.HistoryView;
 import micropolisj.engine.view.CityEventSource;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gui.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 

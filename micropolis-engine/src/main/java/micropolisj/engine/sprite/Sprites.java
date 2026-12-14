@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
+import micropolisj.foundation.view.SpriteKind;
 import org.jspecify.annotations.Nullable;
 
 /** The moving objects of a city, such as ships, planes and explosions. */

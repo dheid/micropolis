@@ -4,8 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.stream.LongStream;
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.sprite.ShipSprite;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 /** Where ships are created and how they sail. */

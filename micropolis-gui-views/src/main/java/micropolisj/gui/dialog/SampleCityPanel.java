@@ -22,7 +22,7 @@ import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import micropolisj.client.sample.SampleCity;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.view.MapSource;
+import micropolisj.foundation.view.MapSource;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;

@@ -8,13 +8,13 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.COMCLR;
-import static micropolisj.engine.map.TileConstants.CZB;
-import static micropolisj.engine.map.TileConstants.commercialZonePop;
+import static micropolisj.foundation.map.TileConstants.COMCLR;
+import static micropolisj.foundation.map.TileConstants.CZB;
+import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.map.ZoneType;
+import micropolisj.foundation.map.ZoneType;
 
 /** A commercial zone. */
 final class CommercialZone extends GrowthZone {

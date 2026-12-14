@@ -10,8 +10,8 @@ package micropolisj.engine.tool;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.CityRect;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.TileConstants;
 
 /**
  * Enumerates the various tools that can be applied to the map by the user. Call the tool's apply()

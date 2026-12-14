@@ -8,13 +8,13 @@
 
 package micropolisj.engine.generation;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.REDGE;
-import static micropolisj.engine.map.TileConstants.RIVEDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.WOODS_HIGH;
-import static micropolisj.engine.map.TileConstants.WOODS_LOW;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.REDGE;
+import static micropolisj.foundation.map.TileConstants.RIVEDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.WOODS_HIGH;
+import static micropolisj.foundation.map.TileConstants.WOODS_LOW;
 
 import java.util.Random;
 import micropolisj.engine.CityMap;

@@ -1,7 +1,7 @@
 package micropolisj.playtest.command;
 
 import java.util.Locale;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.playtest.answer.PictureOutcome;
 import micropolisj.playtest.picture.PictureView;
 import micropolisj.playtest.protocol.CommandException;

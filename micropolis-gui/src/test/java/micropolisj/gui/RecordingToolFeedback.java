@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 
 /** Records what the tools report and answers the question about demolitions. */
 class RecordingToolFeedback implements ToolFeedback {

@@ -4,7 +4,7 @@ import java.awt.Rectangle;
 import java.util.function.BooleanSupplier;
 import javax.swing.JViewport;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import org.jspecify.annotations.Nullable;
 
 /** The option "Auto Goto" of the original: the view follows messages to where they happened. */

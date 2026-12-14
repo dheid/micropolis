@@ -1,7 +1,7 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RIVER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.City;

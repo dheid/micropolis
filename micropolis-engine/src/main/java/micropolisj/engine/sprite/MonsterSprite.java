@@ -12,10 +12,10 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.SpriteKind;
 
 /** Implements a monster (one of the Micropolis disasters). */
 public final class MonsterSprite extends Sprite {

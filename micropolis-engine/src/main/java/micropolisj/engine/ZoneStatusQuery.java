@@ -1,11 +1,11 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
+import static micropolisj.foundation.map.TileConstants.getDescriptionNumber;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.overlay.OverlayScans;
-import micropolisj.engine.view.CityOverlays;
 import micropolisj.engine.view.ZoneQuery;
+import micropolisj.foundation.view.CityOverlays;
 
 /** Answers the query tool: what stands on a tile and how its surroundings rate. */
 @RequiredArgsConstructor

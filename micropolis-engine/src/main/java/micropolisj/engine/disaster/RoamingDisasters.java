@@ -8,19 +8,19 @@
 
 package micropolisj.engine.disaster;
 
-import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.RIVER;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityEvents;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.overlay.OverlayScans;
 import micropolisj.engine.sprite.MonsterSprite;
 import micropolisj.engine.sprite.Sprites;
 import micropolisj.engine.sprite.TornadoSprite;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.SpriteKind;
 
 /** The disasters that wander across the city as sprites. */
 public final class RoamingDisasters {

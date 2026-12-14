@@ -2,6 +2,7 @@ package micropolisj.engine;
 
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static micropolisj.testing.GamePackages.CITY_MODEL;
+import static micropolisj.testing.GamePackages.FOUNDATION;
 import static micropolisj.testing.GamePackages.SIMULATION_RULES;
 import static micropolisj.testing.GamePackages.SIMULATION_SERVICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
@@ -24,13 +25,17 @@ class SimulationLayersArchitectureTest {
   /**
    * The parent package is the hub that wires the layers, and {@code build} and {@code simulation}
    * are ports that only front ends use, so they belong to no layer; every other package of the
-   * engine must join one.
+   * engine must join one. The foundation lies below all of them, and {@code ArchitectureTest} keeps
+   * it free of the simulation.
    */
   private static final ArchRule SIMULATION_IS_LAYERED =
       layeredArchitecture()
           .consideringOnlyDependenciesInLayers()
           .ensureAllClassesAreContainedInArchitectureIgnoring(
-              "micropolisj.engine", "micropolisj.engine.build..", "micropolisj.engine.simulation..")
+              FOUNDATION,
+              "micropolisj.engine",
+              "micropolisj.engine.build..",
+              "micropolisj.engine.simulation..")
           .layer(CITY_MODEL_LAYER)
           .definedBy(CITY_MODEL.toArray(String[]::new))
           .layer(SERVICES_LAYER)

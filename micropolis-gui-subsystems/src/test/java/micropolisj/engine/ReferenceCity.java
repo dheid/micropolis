@@ -3,7 +3,6 @@ package micropolisj.engine;
 import java.util.Random;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.overlay.OverlayGrid;
 import micropolisj.engine.sprite.AirplaneSprite;
 import micropolisj.engine.sprite.ExplosionSprite;
@@ -13,7 +12,8 @@ import micropolisj.engine.sprite.ShipSprite;
 import micropolisj.engine.sprite.TornadoSprite;
 import micropolisj.engine.sprite.TrainSprite;
 import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.OverlayView;
 
 /**
  * A small hand-built city in the top left corner of the map, showing what the game draws. Lives in

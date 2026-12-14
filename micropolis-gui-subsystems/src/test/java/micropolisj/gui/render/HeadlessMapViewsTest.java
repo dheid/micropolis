@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.stream.IntStream;
 import javax.swing.SwingConstants;
 import micropolisj.engine.City;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.MapReplacement;
 import org.junit.jupiter.api.Test;

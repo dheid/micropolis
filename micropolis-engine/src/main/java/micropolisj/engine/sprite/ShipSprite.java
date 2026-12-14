@@ -8,19 +8,19 @@
 
 package micropolisj.engine.sprite;
 
-import static micropolisj.engine.map.TileConstants.BRWH;
-import static micropolisj.engine.map.TileConstants.BRWV;
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.POWERBASE;
-import static micropolisj.engine.map.TileConstants.RAILBASE;
-import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.BRWH;
+import static micropolisj.foundation.map.TileConstants.BRWV;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.POWERBASE;
+import static micropolisj.foundation.map.TileConstants.RAILBASE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
 
 import micropolisj.engine.CityParts;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.SpriteKind;
 
 /**
  * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows

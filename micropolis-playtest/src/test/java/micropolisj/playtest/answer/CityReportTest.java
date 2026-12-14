@@ -1,7 +1,7 @@
 package micropolisj.playtest.answer;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RIVER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;

@@ -30,10 +30,10 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import lombok.Getter;
-import micropolisj.engine.map.MapState;
-import micropolisj.engine.view.MapListener;
-import micropolisj.engine.view.MapSource;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.view.MapListener;
+import micropolisj.foundation.view.MapSource;
+import micropolisj.foundation.view.SpriteView;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
 

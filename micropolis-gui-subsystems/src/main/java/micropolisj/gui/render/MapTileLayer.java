@@ -8,8 +8,8 @@
 
 package micropolisj.gui.render;
 
-import static micropolisj.engine.map.TileConstants.LIGHTNINGBOLT;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.LIGHTNINGBOLT;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.awt.Graphics;
 import java.awt.Point;
@@ -17,8 +17,8 @@ import java.awt.Rectangle;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Setter;
-import micropolisj.engine.map.PlannedTilesView;
-import micropolisj.engine.map.TileView;
+import micropolisj.foundation.map.PlannedTilesView;
+import micropolisj.foundation.map.TileView;
 import micropolisj.gui.platform.Scheduler;
 import org.jspecify.annotations.Nullable;
 

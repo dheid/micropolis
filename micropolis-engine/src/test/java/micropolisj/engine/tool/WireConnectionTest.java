@@ -1,12 +1,12 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.HPOWER;
-import static micropolisj.engine.map.TileConstants.LHPOWER;
-import static micropolisj.engine.map.TileConstants.LVPOWER;
-import static micropolisj.engine.map.TileConstants.VPOWER;
+import static micropolisj.foundation.map.TileConstants.HPOWER;
+import static micropolisj.foundation.map.TileConstants.LHPOWER;
+import static micropolisj.foundation.map.TileConstants.LVPOWER;
+import static micropolisj.foundation.map.TileConstants.VPOWER;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Which neighbors a power line reaches, so that new wire joins it correctly. */

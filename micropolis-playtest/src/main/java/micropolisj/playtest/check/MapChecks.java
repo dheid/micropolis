@@ -1,13 +1,13 @@
 package micropolisj.playtest.check;
 
-import static micropolisj.engine.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
 
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.engine.map.CityDimension;
-import micropolisj.engine.map.TileSpec;
-import micropolisj.engine.map.TileView;
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.CityDimension;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.map.Tiles;
 import org.jspecify.annotations.Nullable;
 
 /** Invariants of the map. */

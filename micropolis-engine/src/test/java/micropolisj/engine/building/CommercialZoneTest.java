@@ -1,7 +1,7 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.COMCLR;
-import static micropolisj.engine.map.TileConstants.CZB;
+import static micropolisj.foundation.map.TileConstants.COMCLR;
+import static micropolisj.foundation.map.TileConstants.CZB;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;

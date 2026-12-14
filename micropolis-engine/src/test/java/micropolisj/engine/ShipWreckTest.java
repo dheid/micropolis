@@ -2,8 +2,9 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.sprite.ShipSprite;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 /** How ships get wrecked or leave the map. */

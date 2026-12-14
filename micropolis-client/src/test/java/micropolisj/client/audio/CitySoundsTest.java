@@ -6,7 +6,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.map.CityLocation;
 import org.junit.jupiter.api.Test;
 
 class CitySoundsTest {

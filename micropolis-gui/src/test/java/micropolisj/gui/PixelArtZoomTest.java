@@ -15,7 +15,7 @@ import javax.swing.JLabel;
 import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
 import micropolisj.engine.City;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.platform.InterfaceLook;

@@ -7,19 +7,19 @@
 // See the README file, included in this distribution, for details.
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.BRWH;
-import static micropolisj.engine.map.TileConstants.BRWV;
-import static micropolisj.engine.map.TileConstants.HBRDG0;
-import static micropolisj.engine.map.TileConstants.HBRDG1;
-import static micropolisj.engine.map.TileConstants.HBRDG2;
-import static micropolisj.engine.map.TileConstants.HBRDG3;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.VBRDG0;
-import static micropolisj.engine.map.TileConstants.VBRDG1;
-import static micropolisj.engine.map.TileConstants.VBRDG2;
-import static micropolisj.engine.map.TileConstants.VBRDG3;
-import static micropolisj.engine.map.TileConstants.VBRIDGE;
+import static micropolisj.foundation.map.TileConstants.BRWH;
+import static micropolisj.foundation.map.TileConstants.BRWV;
+import static micropolisj.foundation.map.TileConstants.HBRDG0;
+import static micropolisj.foundation.map.TileConstants.HBRDG1;
+import static micropolisj.foundation.map.TileConstants.HBRDG2;
+import static micropolisj.foundation.map.TileConstants.HBRDG3;
+import static micropolisj.foundation.map.TileConstants.HBRIDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.VBRDG0;
+import static micropolisj.foundation.map.TileConstants.VBRDG1;
+import static micropolisj.foundation.map.TileConstants.VBRDG2;
+import static micropolisj.foundation.map.TileConstants.VBRDG3;
+import static micropolisj.foundation.map.TileConstants.VBRIDGE;
 
 import com.google.common.primitives.ImmutableIntArray;
 import lombok.RequiredArgsConstructor;

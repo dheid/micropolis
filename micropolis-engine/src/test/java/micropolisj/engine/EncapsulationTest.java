@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Iterator;
 import java.util.Random;
-import micropolisj.engine.map.BuildingInfo;
 import micropolisj.engine.sprite.MonsterSprite;
+import micropolisj.foundation.map.BuildingInfo;
 import org.junit.jupiter.api.Test;
 
 class EncapsulationTest {

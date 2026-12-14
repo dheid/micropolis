@@ -8,7 +8,7 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
+import static micropolisj.foundation.map.TileConstants.CLEAR;
 
 import lombok.Getter;
 import micropolisj.engine.event.Sound;

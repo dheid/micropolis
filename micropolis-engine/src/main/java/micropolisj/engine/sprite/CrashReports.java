@@ -9,8 +9,8 @@
 package micropolisj.engine.sprite;
 
 import java.util.Optional;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.foundation.view.SpriteKind;
 
 /** What the player is told when a sprite crashes. */
 public final class CrashReports {

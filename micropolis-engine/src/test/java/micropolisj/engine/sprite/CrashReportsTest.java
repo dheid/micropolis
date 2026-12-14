@@ -2,8 +2,8 @@ package micropolisj.engine.sprite;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 

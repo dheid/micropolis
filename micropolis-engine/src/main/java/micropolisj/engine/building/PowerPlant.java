@@ -8,13 +8,13 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 
 import java.util.List;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Disasters;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 
 /** A power plant: the source of a line of the power grid. */
 class PowerPlant extends BuildingBehavior {

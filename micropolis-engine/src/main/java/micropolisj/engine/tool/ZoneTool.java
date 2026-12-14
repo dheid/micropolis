@@ -9,14 +9,14 @@
 package micropolisj.engine.tool;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.canAutoBulldozeZ;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.canAutoBulldozeZ;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.OptionalInt;
-import micropolisj.engine.map.BuildingInfo;
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.BuildingInfo;
+import micropolisj.foundation.map.Tiles;
 
 /** Stroke of a tool that places zones, one for every zone-sized square of the dragged area. */
 class ZoneTool extends ToolStroke {

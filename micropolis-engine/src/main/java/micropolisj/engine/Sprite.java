@@ -8,25 +8,26 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.RZB;
-import static micropolisj.engine.map.TileConstants.TINYEXP;
-import static micropolisj.engine.map.TileConstants.TREEBASE;
-import static micropolisj.engine.map.TileConstants.checkWet;
-import static micropolisj.engine.map.TileConstants.isBridge;
-import static micropolisj.engine.map.TileConstants.isCombustible;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.RZB;
+import static micropolisj.foundation.map.TileConstants.TINYEXP;
+import static micropolisj.foundation.map.TileConstants.TREEBASE;
+import static micropolisj.foundation.map.TileConstants.checkWet;
+import static micropolisj.foundation.map.TileConstants.isBridge;
+import static micropolisj.foundation.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.sprite.CrashReports;
 import micropolisj.engine.sprite.SpriteSpawner;
 import micropolisj.engine.sprite.Sprites;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.SpriteKind;
+import micropolisj.foundation.view.SpriteView;
 
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number

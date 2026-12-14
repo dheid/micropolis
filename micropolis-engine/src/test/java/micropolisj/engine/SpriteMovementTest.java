@@ -3,13 +3,14 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
-import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.sprite.AirplaneSprite;
 import micropolisj.engine.sprite.HelicopterSprite;
 import micropolisj.engine.sprite.ShipSprite;
 import micropolisj.engine.sprite.TrainSprite;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

@@ -22,7 +22,7 @@ import micropolisj.client.scenario.ShippedScenario;
 import micropolisj.client.text.GameFormats;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.scenario.Scenario;
-import micropolisj.engine.view.MapSource;
+import micropolisj.foundation.view.MapSource;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;

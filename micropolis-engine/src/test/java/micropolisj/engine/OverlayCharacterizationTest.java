@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.view.OverlayView;
 import org.junit.jupiter.api.Test;
 
 /** Pins every overlay of a simulated town, so that the scans can be restructured safely. */

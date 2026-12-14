@@ -8,10 +8,10 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.FOOTBALLGAME1;
-import static micropolisj.engine.map.TileConstants.FOOTBALLGAME2;
-import static micropolisj.engine.map.TileConstants.FULLSTADIUM;
-import static micropolisj.engine.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.FOOTBALLGAME1;
+import static micropolisj.foundation.map.TileConstants.FOOTBALLGAME2;
+import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
+import static micropolisj.foundation.map.TileConstants.STADIUM;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;

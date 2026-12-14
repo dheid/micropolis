@@ -5,7 +5,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
 /** Turns what the mouse does on the map into strokes of the selected tool. */

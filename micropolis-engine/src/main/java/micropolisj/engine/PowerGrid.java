@@ -8,9 +8,9 @@
 
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.NUCLEAR;
-import static micropolisj.engine.map.TileConstants.POWERPLANT;
-import static micropolisj.engine.map.TileConstants.isConductive;
+import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,7 +18,7 @@ import java.util.List;
 import lombok.Getter;
 import micropolisj.engine.census.Census;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 
 /** Distributes the power of the plants along the conducting tiles. */
 public final class PowerGrid {

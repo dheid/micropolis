@@ -25,6 +25,11 @@
     </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-foundation</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-testing</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

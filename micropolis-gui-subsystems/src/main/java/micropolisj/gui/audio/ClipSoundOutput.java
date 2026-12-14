@@ -12,7 +12,7 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
-import micropolisj.client.audio.SoundOutput;
+import micropolisj.foundation.audio.SoundOutput;
 
 /** Plays sounds on the audio device of the computer. */
 public final class ClipSoundOutput implements SoundOutput {

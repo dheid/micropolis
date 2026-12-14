@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 /** The disasters that roam the map as sprites. */

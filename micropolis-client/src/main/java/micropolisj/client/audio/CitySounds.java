@@ -4,7 +4,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.map.CityLocation;
 
 /** Chooses which of the sounds of the city the player gets to hear. */
 @RequiredArgsConstructor

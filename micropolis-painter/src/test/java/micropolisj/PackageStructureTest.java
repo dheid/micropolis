@@ -134,7 +134,7 @@ class PackageStructureTest {
                   (JavaMethodCall call) ->
                       call.getTargetOwner().getPackageName().startsWith("micropolisj.engine")
                           // tiles and their images: loading them changes no city
-                          && !"micropolisj.engine.map"
+                          && !"micropolisj.foundation.map"
                               .equals(call.getTargetOwner().getPackageName())
                           && CHANGING_METHOD.matcher(call.getName()).matches()))
           .because("rendering reads state and never mutates it");
