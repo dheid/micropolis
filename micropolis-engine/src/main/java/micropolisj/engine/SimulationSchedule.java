@@ -125,7 +125,7 @@ final class SimulationSchedule implements SimulationStep {
       scans.getGrowthRate().decay();
     }
     scans.decayTraffic();
-    evaluation.getScenario().countDownToJudgement();
+    evaluation.countDownToJudgement();
     parts
         .getAdvisor()
         .advise(

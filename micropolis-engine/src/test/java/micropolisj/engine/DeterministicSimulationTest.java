@@ -58,7 +58,7 @@ class DeterministicSimulationTest {
     }
     return new SimulationSnapshot(
         city.getSimulation().time().getCityTime(),
-        city.getTotalPop(),
+        city.getDemand().getTotalPopulation(),
         city.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION),
         city.getCensus().get(CensusCounter.COMMERCIAL_POPULATION),
         city.getCensus().get(CensusCounter.INDUSTRIAL_POPULATION),

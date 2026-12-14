@@ -152,13 +152,15 @@ class SimulationArchitectureTest {
           .because("trains, planes, monsters and disasters share one recognizable kind of name");
 
   /**
-   * The internal parts of the simulation, sprites and disasters get only the parts of the city they
-   * need, never the whole city, which would hide what they depend on.
+   * The internal parts of the simulation, sprites, disasters and the evaluation get only the parts
+   * of the city they need, never the whole city, which would hide what they depend on.
    */
-  private static final ArchRule BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS =
+  private static final ArchRule PARTS_OF_THE_SIMULATION_USE_NARROW_PARTS =
       noClasses()
           .that()
           .resideInAnyPackage(SIMULATION_INTERNALS.toArray(String[]::new))
+          .or()
+          .resideInAPackage("micropolisj.engine.evaluation..")
           .or()
           .areAssignableTo(Sprite.class)
           .or()
@@ -228,9 +230,9 @@ class SimulationArchitectureTest {
   }
 
   @Test
-  void behaviorsSpritesAndDisastersUseNarrowParts() {
-    assertThat(violationsOf(BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS))
-        .as(BEHAVIORS_SPRITES_AND_DISASTERS_USE_NARROW_PARTS.getDescription())
+  void partsOfTheSimulationUseNarrowParts() {
+    assertThat(violationsOf(PARTS_OF_THE_SIMULATION_USE_NARROW_PARTS))
+        .as(PARTS_OF_THE_SIMULATION_USE_NARROW_PARTS.getDescription())
         .isEmpty();
   }
 }

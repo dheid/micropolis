@@ -12,15 +12,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import micropolisj.engine.CensusCounter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.CensusView;
+import micropolisj.engine.CityEvents;
 import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.engine.scenario.CityStanding;
+import micropolisj.engine.view.CityAverages;
 
 /**
  * Contains the code for performing a city evaluation. It also holds the {@link ScenarioRun} of the
  * city, because a scenario judges the city by the same numbers at its deadline.
  */
+@RequiredArgsConstructor
 public final class CityEval {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
@@ -31,14 +36,19 @@ public final class CityEval {
   private static final int VOTERS = 100;
   private static final int APPROVAL_RANGE = 1001;
 
-  private final Micropolis engine;
-
-  private final RandomGenerator random;
-
-  private final ProblemSurvey survey;
+  /** The parts of the city the numbers are read from. */
+  private final CityReadings city;
 
   /** The scenario the city plays, if any, with its event and its deadline. */
   @Getter private final ScenarioRun scenario;
+
+  /** Where the evaluation tells about a new result and about progress. */
+  private final CityEvents events;
+
+  /** Decides the votes of the citizens. */
+  private final RandomGenerator random;
+
+  private final ProblemSurvey survey = new ProblemSurvey();
 
   private final ProblemProgress progress = new ProblemProgress();
 
@@ -66,15 +76,6 @@ public final class CityEval {
   /** Classification of city size. 0==village, 1==town, etc. */
   @Getter @Setter private int cityClass; // 0..5
 
-  public CityEval(Micropolis engine) {
-    this.engine = engine;
-    random = engine.getRandom();
-
-    assert random != null;
-    survey = new ProblemSurvey(engine, random);
-    scenario = new ScenarioRun(engine);
-  }
-
   /** City's top 4 (or fewer) problems as reported by citizens. */
   public CityProblem[] getProblemOrder() {
     return survey.getProblemOrder();
@@ -93,20 +94,35 @@ public final class CityEval {
   /** Perform an evaluation. */
   public void cityEvaluation() {
     List<MicropolisMessage> praise = List.of();
-    if (engine.getTotalPop() == 0) {
+    if (city.demand().getTotalPopulation() == 0) {
       evalInit();
     } else {
       calculateAssValue();
       doPopNum();
-      survey.conduct();
+      survey.conduct(city, random);
       praise =
           progress.judge(
-              List.of(survey.getProblemOrder()), survey.severities(), CityServices.capture(engine));
+              List.of(survey.getProblemOrder()), survey.severities(), CityServices.capture(city));
       calculateScore();
       doVotes();
     }
-    engine.getCityEvents().evaluationChanged();
-    praise.forEach(message -> engine.getCityEvents().cityMessage(message, null));
+    events.evaluationChanged();
+    praise.forEach(message -> events.cityMessage(message, null));
+  }
+
+  /**
+   * Counts one week down towards the deadline of the scenario and judges the city by the numbers of
+   * this evaluation once it is reached. Called once a week, after the evaluation of the same week.
+   */
+  public void countDownToJudgement() {
+    scenario.countDownToJudgement(this::standing);
+  }
+
+  /** The numbers the goal of a scenario is judged by. */
+  private CityStanding standing() {
+    CityAverages averages = city.averages();
+    return new CityStanding(
+        cityClass, cityScore, averages.getTrafficAverage(), averages.getCrimeAverage());
   }
 
   /** Evaluate an empty city. */
@@ -122,23 +138,24 @@ public final class CityEval {
   }
 
   private void calculateAssValue() {
+    CensusView census = city.census();
     int z = 0;
-    z += engine.getCensus().get(CensusCounter.ROAD) * 5;
-    z += engine.getCensus().get(CensusCounter.RAIL) * 10;
-    z += engine.getCensus().get(CensusCounter.POLICE_STATION) * 1000;
-    z += engine.getCensus().get(CensusCounter.FIRE_STATION) * 1000;
-    z += engine.getCensus().get(CensusCounter.HOSPITAL) * 400;
-    z += engine.getCensus().get(CensusCounter.STADIUM) * 3000;
-    z += engine.getCensus().get(CensusCounter.SEAPORT) * 5000;
-    z += engine.getCensus().get(CensusCounter.AIRPORT) * 10_000;
-    z += engine.getCensus().get(CensusCounter.COAL_PLANT) * 3000;
-    z += engine.getCensus().get(CensusCounter.NUCLEAR_PLANT) * 6000;
+    z += census.get(CensusCounter.ROAD) * 5;
+    z += census.get(CensusCounter.RAIL) * 10;
+    z += census.get(CensusCounter.POLICE_STATION) * 1000;
+    z += census.get(CensusCounter.FIRE_STATION) * 1000;
+    z += census.get(CensusCounter.HOSPITAL) * 400;
+    z += census.get(CensusCounter.STADIUM) * 3000;
+    z += census.get(CensusCounter.SEAPORT) * 5000;
+    z += census.get(CensusCounter.AIRPORT) * 10_000;
+    z += census.get(CensusCounter.COAL_PLANT) * 3000;
+    z += census.get(CensusCounter.NUCLEAR_PLANT) * 6000;
     cityAssValue = z * 1000;
   }
 
   private void doPopNum() {
     int oldCityPop = cityPop;
-    cityPop = engine.getCityPopulation();
+    cityPop = city.cityPopulation().getAsInt();
     deltaCityPop = cityPop - oldCityPop;
 
     cityClass = classOf(cityPop);
@@ -154,7 +171,7 @@ public final class CityEval {
 
   private void calculateScore() {
     int oldCityScore = cityScore;
-    double z = ScoreAssessment.assess(engine, survey, cityPop, deltaCityPop);
+    double z = ScoreAssessment.assess(city, survey, cityPop, deltaCityPop);
     cityScore = (int) Math.round((cityScore + z) / 2.0);
     deltaCityScore = cityScore - oldCityScore;
   }

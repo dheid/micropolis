@@ -1,10 +1,11 @@
 package micropolisj.engine.evaluation;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import micropolisj.engine.CityEvents;
 import micropolisj.engine.Disasters;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.scenario.CityStanding;
 import micropolisj.engine.scenario.Scenario;
@@ -24,7 +25,9 @@ import org.jspecify.annotations.Nullable;
 @RequiredArgsConstructor
 public final class ScenarioRun {
 
-  private final Micropolis city;
+  private final CityEvents events;
+
+  private final Disasters disasters;
 
   /** How far the scenario has come; {@code null} means the city plays none. */
   @Setter private @Nullable ScenarioProgress progress;
@@ -55,10 +58,10 @@ public final class ScenarioRun {
   }
 
   /**
-   * Counts one week down towards the deadline and judges the city once it is reached. Called once a
-   * week, after the yearly evaluation of the same week.
+   * Counts one week down towards the deadline and judges the city by its standing once it is
+   * reached. Called once a week, after the yearly evaluation of the same week.
    */
-  public void countDownToJudgement() {
+  public void countDownToJudgement(Supplier<CityStanding> standing) {
     ScenarioProgress awaiting = progress;
     if (awaiting == null || !awaiting.isAwaitingJudgement()) {
       return;
@@ -66,30 +69,17 @@ public final class ScenarioRun {
     ScenarioProgress counted = awaiting.afterDeadlineWeek();
     progress = counted;
     if (!counted.isAwaitingJudgement()) {
-      judge(counted.scenario());
+      judge(counted.scenario(), standing.get());
     }
   }
 
-  private void judge(Scenario scenario) {
-    boolean won = scenario.getGoal().isMetBy(standing());
-    city.getCityEvents()
-        .cityMessage(
-            won ? MicropolisMessage.SCENARIO_WON : MicropolisMessage.SCENARIO_LOST,
-            /* loc= */ null);
-  }
-
-  /** The numbers the goal of the scenario is judged by. */
-  private CityStanding standing() {
-    CityEval evaluation = city.getEvaluation();
-    return new CityStanding(
-        evaluation.getCityClass(),
-        evaluation.getCityScore(),
-        city.getTrafficAverage(),
-        city.getCrimeAverage());
+  private void judge(Scenario scenario, CityStanding standing) {
+    boolean won = scenario.getGoal().isMetBy(standing);
+    events.cityMessage(
+        won ? MicropolisMessage.SCENARIO_WON : MicropolisMessage.SCENARIO_LOST, /* loc= */ null);
   }
 
   private void letStrike(ScenarioEvent event) {
-    Disasters disasters = city.getDisasters();
     switch (event) {
       case EARTHQUAKE -> disasters.earthquake();
       case MONSTER -> disasters.monster();

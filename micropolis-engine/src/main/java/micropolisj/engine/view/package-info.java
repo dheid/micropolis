@@ -1,4 +1,4 @@
-/** What front ends read of a running city without being able to change it. */
+/** What front ends and the evaluation read of a running city without being able to change it. */
 @NullMarked
 package micropolisj.engine.view;
 

@@ -42,17 +42,17 @@ micropolisj
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView (TileConstants, TileSpec, TileRecipe, CityLocation)
-│   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
+│   ├── economy           budget and taxes (CityBudget, the read-only BudgetView, BudgetCalculation, TaxCollector)
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
-│   ├── view              read-only views of a running city for the front end (SpriteView, ZoneQuery, CityCenter)
+│   ├── view              read-only views of a running city for the front end and the evaluation (SpriteView, ZoneQuery, CityCenter, CityAverages)
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── build             version and commit of the game (BuildInfo)
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
-│   ├── evaluation        CityEval, CityProblem, ScenarioRun (lets a scenario strike and judges it)
+│   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 └── gui                   micropolis-gui: Swing front end; MainWindow wires, the controllers next to it hold the logic
     │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
@@ -93,8 +93,8 @@ names of the C code and may be linked, not copied.
 ArchUnit tests check the structural rules of AGENTS.md in every build:
 
 - `SimulationArchitectureTest` (engine): headless, file access only in loading and saving, save format independent of
-  game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites and
-  disasters never depend on `Micropolis`
+  game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites,
+  disasters and the evaluation never depend on `Micropolis`
 - `DeterminismArchitectureTest` (engine): no wall clock, no hidden randomness, no threads
 - `ArchitectureTest` (gui (the only module that sees both)): layers launcher → gui → engine, playtest → engine and
   painter → gui, engine, playtest; no package cycles, no mutable static fields, `System.Logger` only, no object

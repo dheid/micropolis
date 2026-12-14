@@ -31,9 +31,10 @@ import org.junit.jupiter.api.Test;
  * grouping by topic does not erode into a tangle again.
  *
  * <p>The parent packages {@code micropolisj.engine} and {@code micropolisj.gui} are left out of the
- * cycle checks on purpose: {@code engine.Micropolis} is the city that tools and the evaluation act
- * on and that calls them back, and {@code gui.MainWindow} wires all parts of the front end with the
- * controllers next to it. Splitting these hubs is a refactoring of its own.
+ * cycle checks on purpose: {@code engine.Micropolis} and {@code engine.CityParts} create the parts
+ * in the subpackages, which read the views and events of the parent package back, and {@code
+ * gui.MainWindow} wires all parts of the front end with the controllers next to it. Splitting these
+ * hubs is a refactoring of its own.
  */
 class PackageStructureTest {
 

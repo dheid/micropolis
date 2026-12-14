@@ -9,9 +9,9 @@
 package micropolisj.engine.evaluation;
 
 import micropolisj.engine.CensusCounter;
+import micropolisj.engine.CensusView;
 import micropolisj.engine.DemandView;
-import micropolisj.engine.Micropolis;
-import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.economy.BudgetView;
 
 /** How well the mayor is doing right now, from 0 to 1000. */
 final class ScoreAssessment {
@@ -24,23 +24,23 @@ final class ScoreAssessment {
 
   private ScoreAssessment() {}
 
-  static double assess(Micropolis engine, ProblemSurvey survey, int cityPop, int deltaCityPop) {
+  static double assess(CityReadings city, ProblemSurvey survey, int cityPop, int deltaCityPop) {
     int severity = Math.min(MAX_AVERAGE_SEVERITY, survey.totalSeverity() / 3);
     double z = clamp((MAX_AVERAGE_SEVERITY - severity) * 4);
 
-    DemandView demand = engine.getDemand();
+    DemandView demand = city.demand();
     z = penalize(z, demand.isResCap());
     z = penalize(z, demand.isComCap());
     z = penalize(z, demand.isIndCap());
-    z = fundServices(z, engine.getBudget());
+    z = fundServices(z, city.budget());
     z = penalize(z, demand.getResValve() < LOW_DEMAND);
     z = penalize(z, demand.getComValve() < LOW_DEMAND);
     z = penalize(z, demand.getIndValve() < LOW_DEMAND);
 
     z *= growthFactor(cityPop, deltaCityPop);
-    z -= ProblemSurvey.fireSeverity(engine);
-    z -= engine.getBudget().getCityTax();
-    z *= poweredShare(engine);
+    z -= ProblemSurvey.fireSeverity(city.census());
+    z -= city.budget().getCityTax();
+    z *= poweredShare(city.census());
 
     return clamp(z);
   }
@@ -53,7 +53,7 @@ final class ScoreAssessment {
     return deserved ? PENALTY_FACTOR * score : score;
   }
 
-  private static double fundServices(double score, CityBudget budget) {
+  private static double fundServices(double score, BudgetView budget) {
     double z = score;
     if (budget.getRoadEffect() < FULL_ROAD_EFFECT) {
       z -= FULL_ROAD_EFFECT - budget.getRoadEffect();
@@ -79,9 +79,9 @@ final class ScoreAssessment {
     return factor;
   }
 
-  private static double poweredShare(Micropolis engine) {
-    int powered = engine.getCensus().get(CensusCounter.POWERED_ZONE);
-    int zones = engine.getCensus().get(CensusCounter.UNPOWERED_ZONE) + powered;
+  private static double poweredShare(CensusView census) {
+    int powered = census.get(CensusCounter.POWERED_ZONE);
+    int zones = census.get(CensusCounter.UNPOWERED_ZONE) + powered;
     return zones == 0 ? 1.0 : (double) powered / zones;
   }
 }

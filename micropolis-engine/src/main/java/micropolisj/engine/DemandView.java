@@ -28,4 +28,7 @@ public interface DemandView {
 
   /** Industry demands a seaport, which caps the industrial valve at 0. */
   boolean isIndCap();
+
+  /** The population as of the last update of the valves. */
+  int getTotalPopulation();
 }
