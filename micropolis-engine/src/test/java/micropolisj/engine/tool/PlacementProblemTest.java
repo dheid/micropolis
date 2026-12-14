@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.entry;
 
 import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

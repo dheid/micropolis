@@ -8,20 +8,20 @@
 
 package micropolisj.engine.overlay;
 
-import static micropolisj.engine.map.TileConstants.COMBASE;
-import static micropolisj.engine.map.TileConstants.INDBASE;
-import static micropolisj.engine.map.TileConstants.PORTBASE;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.commercialZonePop;
-import static micropolisj.engine.map.TileConstants.industrialZonePop;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
-import static micropolisj.engine.map.TileConstants.residentialZonePop;
+import static micropolisj.foundation.map.TileConstants.COMBASE;
+import static micropolisj.foundation.map.TileConstants.INDBASE;
+import static micropolisj.foundation.map.TileConstants.PORTBASE;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.commercialZonePop;
+import static micropolisj.foundation.map.TileConstants.industrialZonePop;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.residentialZonePop;
 
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.Zones;
-import micropolisj.engine.view.CityCenter;
+import micropolisj.foundation.view.CityCenter;
 
 /**
  * Finds out how densely the city is populated and where its center is, and from that how attractive

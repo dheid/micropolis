@@ -8,8 +8,8 @@
 
 package micropolisj.engine.disaster;
 
-import static micropolisj.engine.map.TileConstants.FIRE;
-import static micropolisj.engine.map.TileConstants.isArsonable;
+import static micropolisj.foundation.map.TileConstants.FIRE;
+import static micropolisj.foundation.map.TileConstants.isArsonable;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -19,8 +19,8 @@ import micropolisj.engine.CityParts;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.Disasters;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.foundation.map.CityLocation;
 
 /** Lets disasters strike by chance, more often at higher difficulty. */
 public final class RandomDisasters {

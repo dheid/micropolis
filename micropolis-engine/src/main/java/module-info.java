@@ -1,6 +1,7 @@
 // The city simulation. It needs no desktop module, so it runs without a display.
 module micropolis.engine {
   requires com.google.common;
+  requires transitive micropolis.foundation;
   requires java.logging;
   requires static lombok;
   requires static org.jspecify;
@@ -11,7 +12,6 @@ module micropolis.engine {
   exports micropolisj.engine.evaluation;
   exports micropolisj.engine.event;
   exports micropolisj.engine.generation;
-  exports micropolisj.engine.map;
   exports micropolisj.engine.persistence;
   exports micropolisj.engine.scenario;
   exports micropolisj.engine.setting;

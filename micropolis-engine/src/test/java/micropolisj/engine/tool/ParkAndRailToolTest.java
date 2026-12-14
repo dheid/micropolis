@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.TileConstants;
+import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class ParkAndRailToolTest {

@@ -3,8 +3,7 @@
 module micropolis.gui.subsystems {
   requires com.formdev.flatlaf;
   requires com.google.common;
-  requires micropolis.client;
-  requires micropolis.engine;
+  requires transitive micropolis.foundation;
   requires java.desktop;
   requires static lombok;
   requires static org.jspecify;

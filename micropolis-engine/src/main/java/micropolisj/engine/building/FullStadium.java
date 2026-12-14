@@ -8,7 +8,7 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.STADIUM;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;

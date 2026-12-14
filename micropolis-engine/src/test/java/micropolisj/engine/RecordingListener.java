@@ -6,9 +6,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.view.MapListener;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.MapListener;
+import micropolisj.foundation.view.SpriteView;
 import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("PMD.TooManyMethods") // one method per event of both listeners

@@ -33,6 +33,12 @@
       <artifactId>micropolis-engine</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- named here, although the engine brings it, because the coverage of all modules counts only direct dependencies -->
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-foundation</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- the window and the launcher of the player JAR; the painter itself draws with the views -->
     <dependency>
       <groupId>org.drjekyll</groupId>

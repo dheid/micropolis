@@ -8,21 +8,21 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.HRAIL;
-import static micropolisj.engine.map.TileConstants.HRAILROAD;
-import static micropolisj.engine.map.TileConstants.LHPOWER;
-import static micropolisj.engine.map.TileConstants.LHRAIL;
-import static micropolisj.engine.map.TileConstants.LVPOWER;
-import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
-import static micropolisj.engine.map.TileConstants.REDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.ROADS;
-import static micropolisj.engine.map.TileConstants.ROADS2;
-import static micropolisj.engine.map.TileConstants.VRAIL;
-import static micropolisj.engine.map.TileConstants.VRAILROAD;
-import static micropolisj.engine.map.TileConstants.neutralizeRoad;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.HRAIL;
+import static micropolisj.foundation.map.TileConstants.HRAILROAD;
+import static micropolisj.foundation.map.TileConstants.LHPOWER;
+import static micropolisj.foundation.map.TileConstants.LHRAIL;
+import static micropolisj.foundation.map.TileConstants.LVPOWER;
+import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
+import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
+import static micropolisj.foundation.map.TileConstants.REDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.ROADS2;
+import static micropolisj.foundation.map.TileConstants.VRAIL;
+import static micropolisj.foundation.map.TileConstants.VRAILROAD;
+import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 
 /** Stroke of the rail tool. */
 class RailTool extends RoadLikeTool {

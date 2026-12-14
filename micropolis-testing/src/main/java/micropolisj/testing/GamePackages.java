@@ -18,6 +18,12 @@ public final class GamePackages {
   /** The entry point that wires front end and simulation; the package itself only. */
   public static final String LAUNCHER = "micropolisj";
 
+  /**
+   * Tile data, geometry and the read and event contracts that the simulation, the subsystems of the
+   * front end and the presentation share ({@code micropolis-foundation}); it knows none of them.
+   */
+  public static final String FOUNDATION = "micropolisj.foundation..";
+
   /** The simulation: city state, rules, tools, sprites, loading and saving. */
   public static final String SIMULATION = "micropolisj.engine..";
 
@@ -50,12 +56,12 @@ public final class GamePackages {
   public static final String CLIENT_SLICES = "micropolisj.client.(*)..";
 
   /**
-   * What a city is made of and remembers: map, money, statistics, messages, settings, the scenario
-   * it plays and its save file. These packages describe the city without running it.
+   * What a city is made of and remembers on top of its map in the foundation: money, statistics,
+   * messages, settings, the scenario it plays and its save file. These packages describe the city
+   * without running it.
    */
   public static final List<String> CITY_MODEL =
       List.of(
-          "micropolisj.engine.map..",
           "micropolisj.engine.economy..",
           "micropolisj.engine.statistics..",
           "micropolisj.engine.event..",

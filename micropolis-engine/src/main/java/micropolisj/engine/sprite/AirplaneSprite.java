@@ -11,7 +11,7 @@ package micropolisj.engine.sprite;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
+import micropolisj.foundation.view.SpriteKind;
 
 /**
  * Implements the airplane. The airplane appears if the city contains an airport. It first takes

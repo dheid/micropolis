@@ -3,7 +3,7 @@ package micropolisj.gui.input;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gui.render.MicropolisDrawingArea;
 
 /**

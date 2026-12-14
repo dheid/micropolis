@@ -1,13 +1,13 @@
 package micropolisj.engine.sprite;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CityParts;
 import micropolisj.engine.MessageRecorder;
 import micropolisj.engine.Sprite;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the cargo ship. */

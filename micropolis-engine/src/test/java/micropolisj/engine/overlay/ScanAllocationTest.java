@@ -7,7 +7,7 @@ import java.lang.management.ManagementFactory;
 import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.view.OverlayView;
 import org.junit.jupiter.api.Test;
 
 class ScanAllocationTest {

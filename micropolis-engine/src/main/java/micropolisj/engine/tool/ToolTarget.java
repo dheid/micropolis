@@ -2,8 +2,8 @@ package micropolisj.engine.tool;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.TileView;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.TileView;
 
 /** What a tool may do to a city: change tiles, pay for it and report it. */
 public interface ToolTarget extends TileView {

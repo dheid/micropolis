@@ -1,18 +1,18 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.HRAILROAD;
-import static micropolisj.engine.map.TileConstants.HROADPOWER;
-import static micropolisj.engine.map.TileConstants.LHPOWER;
-import static micropolisj.engine.map.TileConstants.LHRAIL;
-import static micropolisj.engine.map.TileConstants.LVPOWER;
-import static micropolisj.engine.map.TileConstants.LVRAIL;
-import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
-import static micropolisj.engine.map.TileConstants.ROADS;
-import static micropolisj.engine.map.TileConstants.ROADS2;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.VRAILROAD;
-import static micropolisj.engine.map.TileConstants.VROADPOWER;
+import static micropolisj.foundation.map.TileConstants.HRAILROAD;
+import static micropolisj.foundation.map.TileConstants.HROADPOWER;
+import static micropolisj.foundation.map.TileConstants.LHPOWER;
+import static micropolisj.foundation.map.TileConstants.LHRAIL;
+import static micropolisj.foundation.map.TileConstants.LVPOWER;
+import static micropolisj.foundation.map.TileConstants.LVRAIL;
+import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
+import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
+import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.ROADS2;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.VRAILROAD;
+import static micropolisj.foundation.map.TileConstants.VROADPOWER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;

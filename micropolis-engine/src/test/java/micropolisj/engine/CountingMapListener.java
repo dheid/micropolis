@@ -3,8 +3,8 @@ package micropolisj.engine;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.view.MapListener;
-import micropolisj.engine.view.SpriteView;
+import micropolisj.foundation.view.MapListener;
+import micropolisj.foundation.view.SpriteView;
 
 @Getter(AccessLevel.PACKAGE)
 final class CountingMapListener implements MapListener {

@@ -8,13 +8,13 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.INDCLR;
-import static micropolisj.engine.map.TileConstants.IZB;
-import static micropolisj.engine.map.TileConstants.industrialZonePop;
+import static micropolisj.foundation.map.TileConstants.INDCLR;
+import static micropolisj.foundation.map.TileConstants.IZB;
+import static micropolisj.foundation.map.TileConstants.industrialZonePop;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.map.ZoneType;
+import micropolisj.foundation.map.ZoneType;
 
 /** An industrial zone. Its value class is random, not taken from the land value. */
 final class IndustrialZone extends GrowthZone {

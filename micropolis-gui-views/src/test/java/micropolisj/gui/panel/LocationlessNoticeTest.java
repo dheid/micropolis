@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import javax.swing.JViewport;
 import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

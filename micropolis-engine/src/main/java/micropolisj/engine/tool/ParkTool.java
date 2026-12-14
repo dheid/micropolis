@@ -8,13 +8,13 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FOUNTAIN;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileConstants.WOODS2;
-import static micropolisj.engine.map.TileConstants.isRubble;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.FOUNTAIN;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.WOODS2;
+import static micropolisj.foundation.map.TileConstants.isRubble;
 
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityRect;
 
 /** Stroke of the park tool, which plants trees or a fountain. */
 class ParkTool extends ToolStroke {

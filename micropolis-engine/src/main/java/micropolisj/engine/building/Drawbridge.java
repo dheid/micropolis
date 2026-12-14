@@ -7,16 +7,16 @@
 // See the README file, included in this distribution, for details.
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.BRWH;
-import static micropolisj.engine.map.TileConstants.BRWV;
-import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.BRWH;
+import static micropolisj.foundation.map.TileConstants.BRWV;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.sprite.Sprites;
+import micropolisj.foundation.view.SpriteKind;
 
 /**
  * The draw bridge of a road over water. For it to open, there must be a boat on the water, the boat

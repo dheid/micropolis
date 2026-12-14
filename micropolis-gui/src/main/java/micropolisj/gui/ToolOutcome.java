@@ -7,11 +7,11 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.engine.tool.PlacementProblem;
 import micropolisj.engine.tool.ToolPreview;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.foundation.map.CityLocation;
 
 /** Uses a tool on the city and tells the player what came of it. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

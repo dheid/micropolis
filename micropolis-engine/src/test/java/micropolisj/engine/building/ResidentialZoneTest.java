@@ -1,9 +1,9 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.CHURCH;
-import static micropolisj.engine.map.TileConstants.HOUSE;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.RZB;
+import static micropolisj.foundation.map.TileConstants.CHURCH;
+import static micropolisj.foundation.map.TileConstants.HOUSE;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.RZB;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;

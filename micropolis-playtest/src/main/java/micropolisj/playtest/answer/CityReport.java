@@ -7,9 +7,9 @@ import micropolisj.engine.CensusCounter;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.evaluation.CityProblem;
 import micropolisj.engine.evaluation.EvaluationView;
-import micropolisj.engine.map.TileConstants;
-import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.map.TileView;
 
 /** Describes a city in words and quantities. */
 public final class CityReport {

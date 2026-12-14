@@ -8,20 +8,20 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.LASTRAIL;
-import static micropolisj.engine.map.TileConstants.POWERBASE;
-import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
-import static micropolisj.engine.map.TileConstants.ROADBASE;
+import static micropolisj.foundation.map.TileConstants.LASTRAIL;
+import static micropolisj.foundation.map.TileConstants.POWERBASE;
+import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
+import static micropolisj.foundation.map.TileConstants.ROADBASE;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.ZoneType;
 import micropolisj.engine.overlay.TrafficMap;
 import micropolisj.engine.sprite.Sprites;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.ZoneType;
 
 /** Contains the code for generating city traffic. */
 final class TrafficGen {

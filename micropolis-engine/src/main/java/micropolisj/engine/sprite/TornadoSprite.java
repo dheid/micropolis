@@ -11,7 +11,7 @@ package micropolisj.engine.sprite;
 import lombok.Setter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Sprite;
-import micropolisj.engine.SpriteKind;
+import micropolisj.foundation.view.SpriteKind;
 
 /** Implements a tornado (one of the Micropolis disasters). */
 public final class TornadoSprite extends Sprite {

@@ -3,7 +3,7 @@ package micropolisj.playtest.picture;
 import java.util.List;
 import java.util.Locale;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import org.jspecify.annotations.Nullable;
 
 /**

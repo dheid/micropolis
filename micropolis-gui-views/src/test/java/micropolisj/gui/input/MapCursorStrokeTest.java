@@ -8,7 +8,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.function.Consumer;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import org.junit.jupiter.api.Test;
 
 /** The cursor stands on the tile 41, 38 in the middle of the view, where the keys use the tool. */

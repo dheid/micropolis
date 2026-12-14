@@ -1,11 +1,11 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.FIRE;
-import static micropolisj.engine.map.TileConstants.FLOOD;
-import static micropolisj.engine.map.TileConstants.RADTILE;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.WOODS;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.FIRE;
+import static micropolisj.foundation.map.TileConstants.FLOOD;
+import static micropolisj.foundation.map.TileConstants.RADTILE;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.WOODS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;

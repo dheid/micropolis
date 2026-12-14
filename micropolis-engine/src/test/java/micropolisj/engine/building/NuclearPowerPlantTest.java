@@ -1,6 +1,6 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;

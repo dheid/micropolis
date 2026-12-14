@@ -1,0 +1,157 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.foundation.map;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import org.jspecify.annotations.Nullable;
+
+/** Properties of one tile as defined in the tile resources. */
+public final class TileSpec {
+  private static final String[] IMAGES = new String[0];
+
+  @Getter private final int tileNumber;
+
+  private final String name;
+
+  private final Map<String, String> attributes;
+
+  private final List<String> images;
+
+  @Getter @Setter private @Nullable TileSpec owner;
+
+  @Getter @Setter private int ownerOffsetX;
+
+  @Getter @Setter private int ownerOffsetY;
+
+  @Getter
+  @Setter(AccessLevel.PACKAGE)
+  private @Nullable TileSpec animNext;
+
+  @Getter
+  @Setter(AccessLevel.PACKAGE)
+  private @Nullable TileSpec onPower;
+
+  @Getter
+  @Setter(AccessLevel.PACKAGE)
+  private @Nullable TileSpec onShutdown;
+
+  @Getter private final boolean canBulldoze;
+
+  @Getter private final boolean canBurn;
+
+  @Getter private final boolean canConduct;
+
+  @Getter private final boolean overWater;
+
+  @Getter private final boolean zone;
+
+  @Getter
+  @Setter(AccessLevel.PACKAGE)
+  private @Nullable BuildingInfo buildingInfo;
+
+  private TileSpec(int tileNumber, String tileName, TileSpecNotation notation) {
+    this.tileNumber = tileNumber;
+    name = tileName;
+    attributes = notation.attributes();
+    images = notation.images();
+    canBulldoze = getBooleanAttribute("bulldozable");
+    canBurn = !getBooleanAttribute("noburn");
+    canConduct = getBooleanAttribute("conducts");
+    overWater = getBooleanAttribute("overwater");
+    zone = getBooleanAttribute("zone");
+  }
+
+  public static TileSpec parse(int tileNumber, String tileName, String inStr, Properties tilesRc) {
+    return new TileSpec(tileNumber, tileName, TileSpecNotation.read(inStr, tilesRc));
+  }
+
+  public static String[] generateTileNames(Map<?, ?> recipe) {
+    int ntiles = recipe.size();
+    String[] tileNames = new String[ntiles];
+    ntiles = 0;
+    for (int i = 0; recipe.containsKey(Integer.toString(i)); i++) {
+      tileNames[ntiles] = Integer.toString(i);
+      ntiles++;
+    }
+    int naturalNumberTiles = ntiles;
+
+    for (Object key : recipe.keySet()) {
+      String n = (String) key;
+      if (n.matches("^\\d+$")) {
+        int x = Integer.parseInt(n);
+        if (x >= 0 && x < naturalNumberTiles) {
+          assert tileNames[x].equals(n);
+          continue;
+        }
+      }
+      assert ntiles < tileNames.length;
+      tileNames[ntiles] = n;
+      ntiles++;
+    }
+    assert ntiles == tileNames.length;
+    return tileNames;
+  }
+
+  public @Nullable String getAttribute(String key) {
+    return attributes.get(key);
+  }
+
+  public boolean getBooleanAttribute(String key) {
+    String v = getAttribute(key);
+    return "true".equals(v);
+  }
+
+  public @Nullable CityDimension getBuildingSize() {
+    return buildingInfo != null
+        ? new CityDimension(buildingInfo.width(), buildingInfo.height())
+        : null;
+  }
+
+  public int getDescriptionNumber() {
+    String v = getAttribute("description");
+    if (v != null && !v.isEmpty() && v.charAt(0) == '#') {
+      return Integer.parseInt(v.substring(1));
+    }
+    if (owner != null) {
+      return owner.getDescriptionNumber();
+    }
+    return -1;
+  }
+
+  public String[] getImages() {
+    return images.toArray(IMAGES);
+  }
+
+  public int getPollutionValue() {
+    String v = getAttribute("pollution");
+    if (v != null) {
+      return Integer.parseInt(v);
+    } else if (owner != null) {
+      // pollution inherits from building tile
+      return owner.getPollutionValue();
+    } else {
+      return 0;
+    }
+  }
+
+  public int getPopulation() {
+    String v = getAttribute("population");
+    return v != null ? Integer.parseInt(v) : 0;
+  }
+
+  @Override
+  public String toString() {
+    return "{tile:" + name + "}";
+  }
+}

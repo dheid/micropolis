@@ -8,18 +8,18 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RADTILE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.TINYEXP;
-import static micropolisj.engine.map.TileConstants.getZoneSizeFor;
-import static micropolisj.engine.map.TileConstants.isOverWater;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.CLEAR;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RADTILE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.TINYEXP;
+import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
+import static micropolisj.foundation.map.TileConstants.isOverWater;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityDimension;
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityDimension;
+import micropolisj.foundation.map.CityRect;
 
 class Bulldozer extends ToolStroke {
   /** Stadium, seaport, airport and power plants; zones and stations are three tiles wide. */

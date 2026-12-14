@@ -100,7 +100,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 - Coverage report after `verify`: `micropolis-painter/target/site/jacoco-aggregate/index.html`; each module has its own
   gate and report in `<module>/target/site/jacoco/`.
-- Modules: `micropolis-engine` (the simulation, no UI), `micropolis-client` (the presentation without a UI toolkit),
+- Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
+  `micropolis-engine` (the simulation, no UI), `micropolis-client` (the presentation without a UI toolkit),
   `micropolis-playtest` (the headless playtest session),
   `micropolis-gui-subsystems`, `micropolis-gui-views` and `micropolis-gui` (the layers of the Swing front end),
   `micropolis-painter` (the pictures of the playtest) and `micropolis-testing`

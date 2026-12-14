@@ -8,8 +8,8 @@ import micropolisj.engine.DemandView;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.BudgetView;
 import micropolisj.engine.evaluation.EvaluationView;
-import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
+import micropolisj.foundation.map.TileView;
 
 /** What the answers tell about a city. */
 public record ReportedCity(

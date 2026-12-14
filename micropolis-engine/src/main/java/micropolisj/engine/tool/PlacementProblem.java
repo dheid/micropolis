@@ -1,13 +1,13 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.REDGE;
-import static micropolisj.engine.map.TileConstants.RIVER;
-import static micropolisj.engine.map.TileConstants.isRubble;
-import static micropolisj.engine.map.TileConstants.isTree;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.REDGE;
+import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.isRubble;
+import static micropolisj.foundation.map.TileConstants.isTree;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.Tiles;
 
 /**
  * What on a tile keeps a tool from building there, declared in the order in which the player should

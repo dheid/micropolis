@@ -9,9 +9,9 @@
 package micropolisj.gui.render;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.LOMASK;
-import static micropolisj.engine.map.TileSpec.generateTileNames;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileSpec.generateTileNames;
 
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.Properties;
 import javax.swing.ImageIcon;
 import lombok.Getter;
-import micropolisj.engine.SpriteKind;
-import micropolisj.engine.map.TileRecipe;
-import micropolisj.engine.map.TileSpec;
+import micropolisj.foundation.map.TileRecipe;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.view.SpriteKind;
 import org.jspecify.annotations.Nullable;
 
 /** Images of the tiles, scaled to one tile size. */

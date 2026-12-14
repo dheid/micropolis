@@ -8,11 +8,11 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.FIRE;
-import static micropolisj.engine.map.TileConstants.IZB;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.isCombustible;
-import static micropolisj.engine.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.FIRE;
+import static micropolisj.foundation.map.TileConstants.IZB;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityMap;

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.view.CityEventSource;
+import micropolisj.foundation.map.CityLocation;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the {@link CityListener}s what happens in the city. */

@@ -10,7 +10,7 @@ package micropolisj.engine.overlay;
 
 import java.util.Arrays;
 import lombok.Getter;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.view.OverlayView;
 
 /** The values of an overlay and its scale. Coordinates are tiles unless a method says otherwise. */
 public final class OverlayGrid implements OverlayView {

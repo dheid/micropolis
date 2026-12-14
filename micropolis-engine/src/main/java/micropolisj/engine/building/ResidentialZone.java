@@ -8,16 +8,16 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.CHURCH;
-import static micropolisj.engine.map.TileConstants.HOSPITAL;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.RZB;
-import static micropolisj.engine.map.TileConstants.residentialZonePop;
+import static micropolisj.foundation.map.TileConstants.CHURCH;
+import static micropolisj.foundation.map.TileConstants.HOSPITAL;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.RZB;
+import static micropolisj.foundation.map.TileConstants.residentialZonePop;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.census.Census;
-import micropolisj.engine.map.ZoneType;
+import micropolisj.foundation.map.ZoneType;
 
 /**
  * A residential zone: up to eight single houses, or one full-size building. New hospitals and

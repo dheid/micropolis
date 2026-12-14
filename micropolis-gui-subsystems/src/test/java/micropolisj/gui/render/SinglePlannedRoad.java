@@ -1,11 +1,11 @@
 package micropolisj.gui.render;
 
-import static micropolisj.engine.map.TileConstants.CLEAR;
-import static micropolisj.engine.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.CLEAR;
+import static micropolisj.foundation.map.TileConstants.ROADS;
 
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.map.CityRect;
-import micropolisj.engine.map.PlannedTilesView;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.PlannedTilesView;
 
 /** A plan of one road tile. */
 @RequiredArgsConstructor

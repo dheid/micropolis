@@ -8,13 +8,13 @@
 
 package micropolisj.engine.sprite;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.CHANNEL;
 
 import java.util.random.RandomGenerator;
 import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.census.Demand;
+import micropolisj.foundation.view.SpriteKind;
 
 /** Brings new moving objects into a map. */
 public final class SpriteSpawner {

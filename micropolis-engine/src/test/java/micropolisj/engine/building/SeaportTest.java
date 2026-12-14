@@ -1,12 +1,12 @@
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.PORT;
+import static micropolisj.foundation.map.TileConstants.PORT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TestTown;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 class SeaportTest {

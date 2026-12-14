@@ -2,7 +2,7 @@ package micropolisj.engine;
 
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import org.jspecify.annotations.Nullable;
 
 /**

@@ -7,7 +7,7 @@ import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 
 /** The parts of a city that tools act on. */
 public final class CityToolTarget implements ToolTarget {

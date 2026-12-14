@@ -2,6 +2,7 @@ package micropolisj.gui;
 
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static micropolisj.testing.GamePackages.CLIENT;
+import static micropolisj.testing.GamePackages.FOUNDATION;
 import static micropolisj.testing.GamePackages.FRONT_END_SUBSYSTEMS;
 import static micropolisj.testing.GamePackages.FRONT_END_VIEWS;
 import static micropolisj.testing.GamePackages.FRONT_END_WINDOW;
@@ -29,7 +30,8 @@ class FrontEndLayersArchitectureTest {
   private static final ArchRule FRONT_END_IS_LAYERED =
       layeredArchitecture()
           .consideringOnlyDependenciesInLayers()
-          .ensureAllClassesAreContainedInArchitectureIgnoring(LAUNCHER, CLIENT, SIMULATION)
+          .ensureAllClassesAreContainedInArchitectureIgnoring(
+              LAUNCHER, CLIENT, SIMULATION, FOUNDATION)
           .layer(SUBSYSTEMS_LAYER)
           .definedBy(FRONT_END_SUBSYSTEMS.toArray(String[]::new))
           .layer(VIEWS_LAYER)

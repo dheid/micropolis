@@ -8,13 +8,13 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.PORT;
+import static micropolisj.foundation.map.TileConstants.PORT;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.SpriteKind;
 import micropolisj.engine.sprite.SpriteSpawner;
 import micropolisj.engine.sprite.Sprites;
+import micropolisj.foundation.view.SpriteKind;
 
 /** A powered seaport sends out a ship when none is under way. */
 final class Seaport extends BuildingBehavior {

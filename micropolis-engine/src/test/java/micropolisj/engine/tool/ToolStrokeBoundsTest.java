@@ -3,8 +3,8 @@ package micropolisj.engine.tool;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

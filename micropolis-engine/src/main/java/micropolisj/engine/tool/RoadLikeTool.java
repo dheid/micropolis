@@ -8,10 +8,10 @@
 
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.canAutoBulldozeRrw;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.canAutoBulldozeRrw;
 
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityRect;
 
 /** Stroke of a tool that draws a straight line of road, rail or wire. */
 abstract class RoadLikeTool extends ToolStroke {

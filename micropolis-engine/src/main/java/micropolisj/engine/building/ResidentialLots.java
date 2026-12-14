@@ -8,14 +8,14 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.HHTHR;
-import static micropolisj.engine.map.TileConstants.HOUSE;
-import static micropolisj.engine.map.TileConstants.LHTHR;
-import static micropolisj.engine.map.TileConstants.RESCLR;
-import static micropolisj.engine.map.TileConstants.isRail;
-import static micropolisj.engine.map.TileConstants.isResidentialClear;
-import static micropolisj.engine.map.TileConstants.isRoadAny;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.HHTHR;
+import static micropolisj.foundation.map.TileConstants.HOUSE;
+import static micropolisj.foundation.map.TileConstants.LHTHR;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.isRail;
+import static micropolisj.foundation.map.TileConstants.isResidentialClear;
+import static micropolisj.foundation.map.TileConstants.isRoadAny;
 
 import java.util.random.RandomGenerator;
 import lombok.RequiredArgsConstructor;

@@ -8,12 +8,12 @@
 
 package micropolisj.engine.building;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.HTRFBASE;
-import static micropolisj.engine.map.TileConstants.LTRFBASE;
-import static micropolisj.engine.map.TileConstants.ROADBASE;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.HTRFBASE;
+import static micropolisj.foundation.map.TileConstants.LTRFBASE;
+import static micropolisj.foundation.map.TileConstants.ROADBASE;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.isCombustible;
 
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;

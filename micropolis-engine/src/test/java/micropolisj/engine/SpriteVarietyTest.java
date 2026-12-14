@@ -11,6 +11,7 @@ import micropolisj.engine.sprite.MonsterSprite;
 import micropolisj.engine.sprite.ShipSprite;
 import micropolisj.engine.sprite.TornadoSprite;
 import micropolisj.engine.sprite.TrainSprite;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

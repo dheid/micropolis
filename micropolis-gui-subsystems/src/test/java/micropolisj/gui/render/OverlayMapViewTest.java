@@ -10,7 +10,7 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.UIManager;
 import micropolisj.engine.City;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

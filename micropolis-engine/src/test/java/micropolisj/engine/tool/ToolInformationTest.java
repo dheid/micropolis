@@ -1,11 +1,11 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.City;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityRect;
 import org.junit.jupiter.api.Test;
 
 /** Previews, zone queries and the properties of the tools, none of which change the city. */

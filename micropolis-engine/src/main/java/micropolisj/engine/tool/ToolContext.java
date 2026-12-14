@@ -9,8 +9,8 @@
 package micropolisj.engine.tool;
 
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.TileSpec;
-import micropolisj.engine.map.Tiles;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 
 /** What a tool sees of and does to the city, relative to the tile it is applied to. */
 public interface ToolContext {

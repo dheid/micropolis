@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.playtest.check.Findings;
 import micropolisj.playtest.command.Command;
 import micropolisj.playtest.command.CommandReader;

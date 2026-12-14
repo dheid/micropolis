@@ -1,7 +1,7 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.POWERBASE;
-import static micropolisj.engine.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.POWERBASE;
+import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;

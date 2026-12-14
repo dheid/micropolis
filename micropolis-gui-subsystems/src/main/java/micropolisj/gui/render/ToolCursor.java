@@ -14,8 +14,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.Set;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.CityRect;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 
 /**
  * The frame around the tiles the current tool would change, with a cross on those on which it

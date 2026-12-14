@@ -17,9 +17,9 @@ import java.util.Map;
 import java.util.Optional;
 import lombok.Getter;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.map.CityRect;
-import micropolisj.engine.map.PlannedTilesView;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.PlannedTilesView;
 
 /** Effects of a tool collected before they are applied to the city. */
 public class ToolPreview implements ToolContext, PlannedTilesView {

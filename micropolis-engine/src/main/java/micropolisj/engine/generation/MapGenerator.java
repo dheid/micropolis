@@ -9,8 +9,8 @@
 package micropolisj.engine.generation;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RIVER;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RIVER;
 
 import java.util.Arrays;
 import java.util.Random;

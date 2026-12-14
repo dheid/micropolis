@@ -11,7 +11,7 @@ import java.util.Set;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
-import micropolisj.engine.map.CityLocation;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.playtest.answer.CityEvent;
 import micropolisj.playtest.answer.DrainedEvents;
 import micropolisj.playtest.answer.StopReason;

@@ -8,17 +8,17 @@
 
 package micropolisj.engine.overlay;
 
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.getPollutionValue;
-import static micropolisj.engine.map.TileConstants.isConstructed;
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.getPollutionValue;
+import static micropolisj.foundation.map.TileConstants.isConstructed;
 
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.CityMap;
-import micropolisj.engine.map.CityLocation;
-import micropolisj.engine.view.OverlayView;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.OverlayView;
 
 /**
  * Rates the pollution (0-255) and the land value (0-250) of each part of the city and collects its

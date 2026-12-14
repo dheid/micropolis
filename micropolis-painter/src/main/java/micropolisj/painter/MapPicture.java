@@ -4,7 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import micropolisj.engine.view.MapSource;
+import micropolisj.foundation.view.MapSource;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;

@@ -9,7 +9,7 @@ import java.util.Random;
 import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.generation.MapGenerator;
-import micropolisj.engine.map.MapState;
+import micropolisj.foundation.map.MapState;
 import micropolisj.playtest.picture.CityPainter;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.PictureView;

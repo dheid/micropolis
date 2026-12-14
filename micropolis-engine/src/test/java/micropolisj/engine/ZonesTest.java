@@ -1,9 +1,9 @@
 package micropolisj.engine;
 
-import static micropolisj.engine.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.RESCLR;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.map.CityDimension;
+import micropolisj.foundation.map.CityDimension;
 import org.junit.jupiter.api.Test;
 
 class ZonesTest {

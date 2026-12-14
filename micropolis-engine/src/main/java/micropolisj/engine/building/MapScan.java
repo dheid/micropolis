@@ -9,7 +9,7 @@
 package micropolisj.engine.building;
 
 import static java.util.Map.entry;
-import static micropolisj.engine.map.TileConstants.getTileBehavior;
+import static micropolisj.foundation.map.TileConstants.getTileBehavior;
 
 import java.util.Map;
 import micropolisj.engine.CityMap;
