@@ -71,6 +71,14 @@ micropolis-gui/src/main/resources
 micropolis-engine/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
+## The simulation of the original
+
+The engine follows the C simulation of the GPL release. Chaim Gingold's
+[reverse diagrams](https://smalltalkzoo.computerhistory.org/users/Dan/uploads/SimCityReverseDiagrams.pdf)
+draw it on six pages: the simulation loop, the data flow between the maps, the maps, the map scan, traffic and the
+animated characters. They are the quickest way into `SimulationSchedule` and the `building` package; they use the
+names of the C code and may be linked, not copied.
+
 ## Architecture tests
 
 ArchUnit tests check the structural rules of AGENTS.md in every build:

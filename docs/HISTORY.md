@@ -11,8 +11,17 @@ run under the HyperLook user interface environment and turned it into a multipla
 network edited one city together and voted on expensive decisions. It was shown at the ACM InterCHI conference in
 Amsterdam in 1993
 ([proposal](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/historical/1993-interchi-simcitynet-proposal.md)).
+From 1991 Don Hopkins ported the game to X11 for DUX Software, which had licensed the Unix version from Maxis for ten
+years and sold the multiplayer edition from 1993.
 
 ## The free release
+
+When that licence had run out, Don Hopkins proposed to Maxis in 2002 to publish the Unix version for schools and
+universities; Columbia University wanted to use it to teach civil and environmental engineering. Maxis was interested
+but never answered
+([proposal](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/historical/drupal-blog/2004-02-07-educational-simcity-linux-proposal.md)).
+The educational idea found its home a few years later in the One Laptop per Child project, which builds on Seymour
+Papert's view that children learn best by making things.
 
 For the One Laptop per Child project, Don Hopkins persuaded Electronic Arts, which had bought Maxis, to release the
 source code under the GNU GPL version 3 in 2008. The publisher allowed the original commercial name only if the game
@@ -53,3 +62,9 @@ game under the [Micropolis Public Name License](../MicropolisPublicNameLicense.m
 uses the name to credit the trademark, to keep the license with the code, and not to use the name in a way that could
 be confused with the products of its owner. The notice is in the [README](../README.md#-credits-and-license) and on the
 Credits tab of the About dialog.
+
+## Further reading
+
+Chaim Gingold tells the story of the original game and explains its simulation in his
+[book](https://mitpress.mit.edu/9780262046021/building-simcity/) (MIT Press, 2024). Its diagrams of the simulation are
+linked in [ARCHITECTURE.md](ARCHITECTURE.md#the-simulation-of-the-original).
