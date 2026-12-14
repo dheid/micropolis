@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.persistence.LastCity;
+import micropolisj.gui.prompt.ScenarioChooser;
 import micropolisj.gui.prompt.UserPrompts;
 import micropolisj.gui.setting.UserSettings;
 
@@ -14,6 +15,7 @@ final class NewCityChoice {
   private final UserSettings settings;
   private final CityFiles files;
   private final UserPrompts prompts;
+  private final ScenarioChooser scenarios;
   private final Runnable close;
 
   void play(Micropolis city) {
@@ -24,6 +26,12 @@ final class NewCityChoice {
 
   void loadSample() {
     if (files.getSamples().open(prompts)) {
+      close.run();
+    }
+  }
+
+  void startScenario() {
+    if (files.getScenarios().open(scenarios)) {
       close.run();
     }
   }

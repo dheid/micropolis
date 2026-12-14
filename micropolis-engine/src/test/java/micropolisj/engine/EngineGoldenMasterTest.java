@@ -42,7 +42,7 @@ class EngineGoldenMasterTest {
   void disastersUnfoldUnchanged(@TempDir Path dir) throws IOException {
     Micropolis city = new Micropolis(new Random(5));
     new MapGenerator(city).generateNewCity(5);
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     city.getDisasters().fire();
     city.getDisasters().flood();
     city.getDisasters().tornado();

@@ -14,7 +14,7 @@ final class HeadlessRendering {
 
   static Micropolis city() {
     Micropolis city = new Micropolis(new Random(7));
-    city.setFunds(1_000_000);
+    city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.POWERPLANT.beginStroke(city, 20, 24).apply();
     MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
     for (int i = 0; i < 300; i++) {

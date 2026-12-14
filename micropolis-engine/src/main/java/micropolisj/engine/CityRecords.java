@@ -8,12 +8,21 @@
 
 package micropolisj.engine;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import micropolisj.engine.census.Census;
 import micropolisj.engine.census.Demand;
 import micropolisj.engine.economy.CityBudget;
+import micropolisj.engine.economy.TaxYear;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.persistence.CityFile;
 import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.persistence.Dozeable;
+import micropolisj.engine.scenario.Scenario;
+import micropolisj.engine.setting.GameLevel;
+import micropolisj.engine.setting.Speed;
+import micropolisj.engine.tool.ToolEffect;
 
 /**
  * Copies the values of a city file between its record and the parts of a city, each of which checks
@@ -21,10 +30,70 @@ import micropolisj.engine.persistence.CityRecord;
  */
 final class CityRecords {
 
+  /** The tax rate a scenario starts with, as {@code LoadScenario} of the original sets it. */
+  private static final int SCENARIO_TAX = 7;
+
+  /** A scenario starts with every department fully funded, as {@code InitFundingLevel} does. */
+  private static final double FULL_FUNDING = 1.0;
+
   private CityRecords() {}
 
+  /**
+   * Reads a city file into the parts of a city.
+   *
+   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
+   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
+   * @throws IOException if the file cannot be read
+   */
+  static void open(Path file, CityParts parts, CityEval evaluation) throws IOException {
+    restore(read(file, parts), parts, evaluation);
+  }
+
+  /**
+   * Reads the city file of a scenario into the parts of a city and starts the scenario on it.
+   *
+   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
+   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
+   * @throws IOException if the file cannot be read
+   */
+  static void openScenario(Path file, Scenario scenario, CityParts parts, CityEval evaluation)
+      throws IOException {
+    CityRecord started =
+        startingScenario(read(file, parts), scenario, parts.getSettings().getOptions());
+    restore(started, parts, evaluation);
+  }
+
+  private static CityRecord read(Path file, CityParts parts) throws IOException {
+    return CityFile.read(file, parts.getMap().getTiles(), parts.getHistory());
+  }
+
+  /**
+   * The values of a scenario city as it starts: the map, history and census of its city file, but
+   * the date, funds, tax rate and funding of the scenario, and the options the player already had.
+   * The original reads a scenario with its low-level loader, which ignores those values of the
+   * file, and then sets them itself.
+   */
+  private static CityRecord startingScenario(
+      CityRecord loaded, Scenario scenario, CityOptions options) {
+    return loaded
+        .withCityTime(scenario.startCityTime())
+        .withTotalFunds(scenario.getStartFunds())
+        .withCityTax(SCENARIO_TAX)
+        .withTaxYear(TaxYear.unbooked(SCENARIO_TAX))
+        .withGameLevel(GameLevel.MIN_LEVEL)
+        // the port plays every city at normal speed, where the original forces its own speed 3
+        .withSimSpeed(Speed.NORMAL)
+        .withAutoBulldoze(options.autoBulldoze())
+        .withAutoBudget(options.autoBudget())
+        .withAutoGo(options.autoGo())
+        .withPolicePercent(FULL_FUNDING)
+        .withFirePercent(FULL_FUNDING)
+        .withRoadPercent(FULL_FUNDING)
+        .withScenario(scenario.start());
+  }
+
   /** The values of the city as they are written to a file. */
-  static CityRecord capture(CityParts parts, CityEval evaluation) {
+  private static CityRecord capture(CityParts parts, CityEval evaluation) {
     Census census = parts.getCensus();
     Demand demand = parts.getDemand();
     OverlayScans scans = parts.getScans();
@@ -56,11 +125,12 @@ final class CityRecords {
         budget.getFirePercent(),
         budget.getRoadPercent(),
         budget.getTaxYear(),
+        evaluation.getScenario().getProgress().orElse(null),
         parts.getSettings().getFileHeader());
   }
 
   /** Takes over the values of a loaded city. */
-  static void restore(CityRecord city, CityParts parts, CityEval evaluation) {
+  private static void restore(CityRecord city, CityParts parts, CityEval evaluation) {
     Census census = parts.getCensus();
     census.restore(CensusCounter.RESIDENTIAL_POPULATION, city.resPop());
     census.restore(CensusCounter.COMMERCIAL_POPULATION, city.comPop());
@@ -72,6 +142,7 @@ final class CityRecords {
     evaluation.setCityClass(city.cityClass());
     evaluation.setCityScore(city.cityScore());
     parts.getSettings().restore(city);
+    evaluation.getScenario().setProgress(city.scenario());
     restoreBudget(city, parts.getFinances().getBudget());
   }
 
@@ -83,5 +154,23 @@ final class CityRecords {
     budget.setRoadPercent(city.roadPercent());
     budget.restore(city.taxYear());
     budget.sanitizeLoaded();
+  }
+
+  /** Writes the city to a file; a failure leaves an existing file as it was. */
+  static void write(Path file, Micropolis city, CityParts parts, CityEval evaluation)
+      throws IOException {
+    CityFile.write(
+        file, capture(parts, evaluation), parts.getHistory(), city.getMap(), dozeable(city));
+  }
+
+  /** The city as it is written to a file. */
+  static byte[] toBytes(Micropolis city, CityParts parts, CityEval evaluation) {
+    return CityFile.toBytes(
+        capture(parts, evaluation), parts.getHistory(), city.getMap(), dozeable(city));
+  }
+
+  /** Tells the writer which tiles the bulldozer would clear, because the file stores that bit. */
+  private static Dozeable dozeable(Micropolis city) {
+    return (x, y) -> new ToolEffect(city, x, y).isTileDozeable();
   }
 }

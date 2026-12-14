@@ -20,6 +20,7 @@ module micropolis.engine {
   exports micropolisj.engine.generation;
   exports micropolisj.engine.map;
   exports micropolisj.engine.persistence;
+  exports micropolisj.engine.scenario;
   exports micropolisj.engine.setting;
   exports micropolisj.engine.statistics;
   exports micropolisj.engine.tool;

@@ -55,6 +55,7 @@ import micropolisj.gui.audio.CitySounds;
 import micropolisj.gui.audio.ClipSoundOutput;
 import micropolisj.gui.dialog.AboutDialog;
 import micropolisj.gui.dialog.BudgetDialog;
+import micropolisj.gui.dialog.ScenarioDialog;
 import micropolisj.gui.input.ContentShortcuts;
 import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.input.SpaceKey;
@@ -79,6 +80,7 @@ import micropolisj.gui.platform.SuspendableScheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.scenario.ScenarioVerdict;
 import micropolisj.gui.secret.SecretFinder;
 import micropolisj.gui.secret.Secrets;
 import micropolisj.gui.setting.SettingsDialog;
@@ -113,6 +115,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MapCursor cursor;
   private final ZoomController zoom;
   private final GameActions actions;
+  private final ScenarioVerdict verdicts;
   private final SettingsActions preferences;
   private final CityFiles files;
   private final MainMenuBar menuBar;
@@ -134,10 +137,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     setIconImages(AppIcon.windowImages());
 
     drawingArea = new MicropolisDrawingArea(engine);
-    drawingArea.selectTileSize(settings.getOptions().zoom());
-    drawingArea.setReducedMotion(settings.getOptions().reducedMotion());
-    InterfaceLook.reduceMotion(settings.getOptions().reducedMotion());
-    drawingArea.setInterpolationMode(settings.getOptions().interpolation());
+    applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
     graphsPane = new GraphsPane(engine);
     evaluationPane = new EvaluationPane(engine);
@@ -185,10 +185,22 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             settings,
             messagesPane::appendCityMessage,
             destructionPrompts);
+    verdicts =
+        new ScenarioVerdict(
+            actions::setSpeed, () -> SwingUtilities.invokeLater(() -> doNewCity(false)));
     preferences =
         new SettingsActions(() -> engine, settings, drawingArea, zoom, this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
-    files = new CityFiles(shownCity(), prompts, simulation, changes, recent, autosave, cities);
+    files =
+        new CityFiles(
+            shownCity(),
+            prompts,
+            simulation,
+            changes,
+            recent,
+            autosave,
+            cities,
+            () -> ScenarioDialog.choose(this));
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     menuBar =
@@ -492,6 +504,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       messagesPane.appendCityMessage(message);
       notificationPane.cityMessage(engine, message, loc);
     }
+    verdicts.received(message);
   }
 
   @Override
@@ -516,6 +529,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void showRecentCities() {
     menuBar.showRecentCities(settings.getRecentCities());
+  }
+
+  /** Applies the stored options that say how the map is drawn. */
+  private void applyViewOptions() {
+    drawingArea.selectTileSize(settings.getOptions().zoom());
+    drawingArea.setReducedMotion(settings.getOptions().reducedMotion());
+    InterfaceLook.reduceMotion(settings.getOptions().reducedMotion());
+    drawingArea.setInterpolationMode(settings.getOptions().interpolation());
   }
 
   private void reloadOptions() {

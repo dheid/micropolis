@@ -29,7 +29,7 @@ class BuildingToolTest {
   @Test
   void missingFundsAreExplained() {
     fixture.flatLand();
-    fixture.getCity().setFunds(0);
+    fixture.getCity().getBudget().setTotalFunds(0);
     fixture.getTools().setTool(MicropolisTool.ROADS);
     fixture.click(MouseEvent.BUTTON1);
 

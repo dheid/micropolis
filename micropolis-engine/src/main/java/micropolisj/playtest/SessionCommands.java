@@ -55,7 +55,7 @@ final class SessionCommands implements SessionControl {
     Micropolis founded = new Micropolis(new Random(seed));
     new MapGenerator(founded).generateNewCity(seed);
     founded.getSettings().setGameLevel(difficulty);
-    founded.setFunds(GameLevel.getStartingFunds(difficulty));
+    founded.getBudget().setTotalFunds(GameLevel.getStartingFunds(difficulty));
     return played.play(founded, seed);
   }
 

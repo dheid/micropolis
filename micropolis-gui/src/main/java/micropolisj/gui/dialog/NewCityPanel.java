@@ -69,20 +69,13 @@ public final class NewCityPanel extends JPanel {
   /**
    * @param cities creates the empty cities that the maps are generated into
    * @param initialLevel the preselected difficulty
-   * @param onPlay receives the chosen map, with game level and starting funds applied
-   * @param onLoad called when the player wants to load a saved city instead
-   * @param onSamples called when the player wants to open a sample city instead
-   * @param onLeave called by the cancel (or quit) button, and when the player dismisses the window
-   *     that has a cancel option
+   * @param actions what the buttons of the panel do
    */
   public NewCityPanel(
       boolean showCancelOption,
       int initialLevel,
       Supplier<Micropolis> cities,
-      Consumer<Micropolis> onPlay,
-      Runnable onLoad,
-      Runnable onSamples,
-      Runnable onLeave) {
+      NewCityActions actions) {
     super(new BorderLayout());
 
     JPanel p1 = new JPanel(new BorderLayout());
@@ -90,8 +83,8 @@ public final class NewCityPanel extends JPanel {
     add(p1, BorderLayout.CENTER);
 
     this.showCancelOption = showCancelOption;
-    this.onPlay = onPlay;
-    this.onLeave = onLeave;
+    this.onPlay = actions.onPlay();
+    this.onLeave = actions.onLeave();
     this.cities = cities;
     engine = newMap();
 
@@ -139,7 +132,14 @@ public final class NewCityPanel extends JPanel {
     playButton = new JButton(STRINGS.getString("welcome.play_this_map"));
     playButton.addActionListener(evt -> play());
 
-    footer = new NewCityFooter(showCancelOption, playButton, onLoad, onSamples, onLeave);
+    footer =
+        new NewCityFooter(
+            showCancelOption,
+            playButton,
+            actions.onLoad(),
+            actions.onSamples(),
+            actions.onScenarios(),
+            actions.onLeave());
     add(footer.getBar(), BorderLayout.PAGE_END);
     bindEscape();
   }
@@ -172,7 +172,7 @@ public final class NewCityPanel extends JPanel {
 
   private void play() {
     engine.getSettings().setGameLevel(getSelectedGameLevel());
-    engine.setFunds(GameLevel.getStartingFunds(engine.getOptions().gameLevel()));
+    engine.getBudget().setTotalFunds(GameLevel.getStartingFunds(engine.getOptions().gameLevel()));
     onPlay.accept(engine);
   }
 

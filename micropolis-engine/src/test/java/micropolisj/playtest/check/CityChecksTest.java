@@ -17,7 +17,7 @@ class CityChecksTest {
 
   @Test
   void findsNegativeFunds() {
-    city.setFunds(-1);
+    city.getBudget().setTotalFunds(-1);
 
     assertThat(CityChecks.inspect(city))
         .extracting(Observation::check)

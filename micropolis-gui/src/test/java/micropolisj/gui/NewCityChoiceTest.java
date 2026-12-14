@@ -17,7 +17,11 @@ class NewCityChoiceTest {
   private final List<String> closed = new ArrayList<>();
   private final NewCityChoice choice =
       new NewCityChoice(
-          game.getSettings(), game.getFiles(), game.getPrompts(), () -> closed.add("closed"));
+          game.getSettings(),
+          game.getFiles(),
+          game.getPrompts(),
+          Optional::empty,
+          () -> closed.add("closed"));
 
   @Test
   void playingClosesTheDialog() {

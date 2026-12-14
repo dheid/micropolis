@@ -18,11 +18,9 @@ import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.evaluation.CityEval;
-import micropolisj.engine.persistence.CityFile;
-import micropolisj.engine.persistence.CityFileFormatException;
+import micropolisj.engine.scenario.Scenario;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.engine.statistics.History;
-import micropolisj.engine.tool.ToolEffect;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -32,9 +30,11 @@ public final class Micropolis {
   public static final int CENSUSRATE = 4;
 
   private final CityParts parts;
+
+  /** How the city is judged: the yearly evaluation and the scenario it plays, if any. */
   @Getter private final CityEval evaluation;
+
   private final SimulationSchedule schedule;
-  private final ZoneStatusQuery zoneStatus;
 
   /** The numbers of the last map scan. */
   @Getter private final CensusView census;
@@ -53,7 +53,6 @@ public final class Micropolis {
     census = new ReadOnlyCensus(parts.getCensus());
     evaluation = new CityEval(this);
     schedule = new SimulationSchedule(parts, evaluation);
-    zoneStatus = new ZoneStatusQuery(parts.getMap(), parts.getScans());
   }
 
   public CityBudget getBudget() {
@@ -203,12 +202,29 @@ public final class Micropolis {
    * Replaces this city with the one stored in a file.
    *
    * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
-   * @throws CityFileFormatException if the file is not a city file
+   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
    * @throws IOException if the file cannot be read
    */
   public void load(File filename) throws IOException {
-    CityRecords.restore(
-        CityFile.read(filename.toPath(), getMap(), parts.getHistory()), parts, evaluation);
+    CityRecords.open(filename.toPath(), parts, evaluation);
+    opened();
+  }
+
+  /**
+   * Replaces this city with the city of a scenario, which starts in the year, with the funds and
+   * with the deadline of that scenario. The options the player chose stay as they are.
+   *
+   * @throws micropolisj.engine.persistence.NewerCityFileException if a newer game wrote the file
+   * @throws micropolisj.engine.persistence.CityFileFormatException if it is not a city file
+   * @throws IOException if the file cannot be read
+   */
+  public void startScenario(File filename, Scenario toPlay) throws IOException {
+    CityRecords.openScenario(filename.toPath(), toPlay, parts, evaluation);
+    opened();
+  }
+
+  /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
+  private void opened() {
     parts.getPowerGrid().restore();
     evaluation.forgetProgress();
 
@@ -219,21 +235,12 @@ public final class Micropolis {
 
   /** Saves the city; a failure leaves an existing file as it was. */
   public void save(File filename) throws IOException {
-    CityFile.write(
-        filename.toPath(),
-        CityRecords.capture(parts, evaluation),
-        parts.getHistory(),
-        getMap(),
-        (x, y) -> new ToolEffect(this, x, y).isTileDozeable());
+    CityRecords.write(filename.toPath(), this, parts, evaluation);
   }
 
   /** The city as it is written to a file. */
   public byte[] toBytes() {
-    return CityFile.toBytes(
-        CityRecords.capture(parts, evaluation),
-        parts.getHistory(),
-        getMap(),
-        (x, y) -> new ToolEffect(this, x, y).isTileDozeable());
+    return CityRecords.toBytes(this, parts, evaluation);
   }
 
   public int getCityTime() {
@@ -254,10 +261,6 @@ public final class Micropolis {
 
   /** What the query tool tells about a tile. */
   public ZoneStatus getZoneStatus(int xpos, int ypos) {
-    return zoneStatus.statusAt(xpos, ypos);
-  }
-
-  public void setFunds(int totalFunds) {
-    getBudget().setTotalFunds(totalFunds);
+    return parts.getZoneStatus().statusAt(xpos, ypos);
   }
 }

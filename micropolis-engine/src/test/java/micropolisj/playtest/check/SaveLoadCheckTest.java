@@ -23,7 +23,7 @@ class SaveLoadCheckTest {
   @Test
   void findsACityThatLoadsDifferently() {
     // no city file stores debts, so loading clears them
-    city.setFunds(-1);
+    city.getBudget().setTotalFunds(-1);
 
     assertThat(SaveLoadCheck.inspect(city))
         .extracting(Observation::kind)

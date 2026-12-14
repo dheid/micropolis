@@ -18,10 +18,7 @@ class NewCityMapsTest {
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
         () -> new Micropolis(new Random(1)),
-        onPlay,
-        () -> {},
-        () -> {},
-        () -> {});
+        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, () -> {}));
   }
 
   @Test
@@ -73,10 +70,7 @@ class NewCityMapsTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> city,
-            m -> {},
-            () -> {},
-            () -> {},
-            () -> {});
+            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
 
     assertThat(panel.getEngine()).isSameAs(city);
   }

@@ -10,12 +10,16 @@ package micropolisj.engine.persistence;
 
 import lombok.With;
 import micropolisj.engine.economy.TaxYear;
+import micropolisj.engine.scenario.ScenarioProgress;
 import micropolisj.engine.setting.Speed;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The values of a city file besides the history and the map. The tax year is kept in a section
- * after the classic layout; a file without it starts an unbooked year. The file header is the one
- * that a classic edition wrote in front of the city.
+ * The values of a city file besides the history and the map. The tax year and the scenario are kept
+ * in sections after the classic layout; a file without them starts an unbooked year and plays no
+ * scenario. The file header is the one that a classic edition wrote in front of the city.
+ *
+ * @param scenario the scenario being played, {@code null} for an ordinary city
  */
 @With
 public record CityRecord(
@@ -44,4 +48,5 @@ public record CityRecord(
     double firePercent,
     double roadPercent,
     TaxYear taxYear,
+    @Nullable ScenarioProgress scenario,
     ClassicHeader fileHeader) {}

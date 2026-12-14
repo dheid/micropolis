@@ -47,10 +47,7 @@ class NewCityPanelTest {
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
         () -> new Micropolis(new Random(1)),
-        onPlay,
-        () -> {},
-        () -> {},
-        () -> {});
+        new NewCityActions(onPlay, () -> {}, () -> {}, () -> {}, () -> {}));
   }
 
   @Test
@@ -95,10 +92,7 @@ class NewCityPanelTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
-            m -> {},
-            loads::incrementAndGet,
-            () -> {},
-            () -> {});
+            new NewCityActions(m -> {}, loads::incrementAndGet, () -> {}, () -> {}, () -> {}));
 
     button(panel, "welcome.load_city").doClick();
 
@@ -113,10 +107,7 @@ class NewCityPanelTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
-            m -> {},
-            () -> {},
-            () -> {},
-            leaves::incrementAndGet);
+            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
 
     button(panel, "welcome.cancel").doClick();
 
@@ -130,10 +121,7 @@ class NewCityPanelTest {
             /* showCancelOption= */ false,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
-            m -> {},
-            () -> {},
-            () -> {},
-            () -> {});
+            new NewCityActions(m -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
     assertThat(button(panel, "welcome.quit")).isNotNull();
   }
 
@@ -145,10 +133,7 @@ class NewCityPanelTest {
             /* showCancelOption= */ true,
             GameLevel.MAX_LEVEL,
             () -> new Micropolis(new Random(1)),
-            played::set,
-            () -> {},
-            () -> {},
-            () -> {});
+            new NewCityActions(played::set, () -> {}, () -> {}, () -> {}, () -> {}));
 
     panel.getPlayButton().doClick();
 

@@ -140,7 +140,12 @@ public final class NotificationPane extends JPanel {
       return "milestone";
     }
     return switch (message) {
-      case POP_2K_REACHED, POP_10K_REACHED, POP_50K_REACHED, POP_100K_REACHED, POP_500K_REACHED ->
+      case POP_2K_REACHED,
+          POP_10K_REACHED,
+          POP_50K_REACHED,
+          POP_100K_REACHED,
+          POP_500K_REACHED,
+          SCENARIO_WON ->
           "milestone";
       default -> "alert";
     };

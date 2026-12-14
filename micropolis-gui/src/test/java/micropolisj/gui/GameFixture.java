@@ -3,6 +3,7 @@ package micropolisj.gui;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import javax.swing.JScrollPane;
 import lombok.AccessLevel;
@@ -56,7 +57,9 @@ public final class GameFixture implements CityHost, SimulationListener {
           changes,
           recent,
           autosave,
-          () -> new Micropolis(new Random(2)));
+          () -> new Micropolis(new Random(2)),
+          // the scenario list is opened by its own tests, not through this fixture
+          Optional::empty);
   private final AutosaveRestore restore =
       new AutosaveRestore(
           files,

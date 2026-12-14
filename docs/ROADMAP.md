@@ -23,7 +23,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 **Gameplay depth (classic-compatible, switchable)**
 
-- [ ] Scenario mode with goals and time limits, defined in data files.
+- [x] The seven scenarios of the original, with their events, deadlines and win conditions as data
+  ([#278](https://github.com/dheid/micropolis/issues/278)); own scenarios in data files are still open.
 - [ ] Advisors that explain the top city problems with concrete, clickable suggestions
   (based on `CityEval`/`CityProblem`).
 - [ ] Query tool tooltips showing why a zone does not grow (power, traffic, pollution, crime,

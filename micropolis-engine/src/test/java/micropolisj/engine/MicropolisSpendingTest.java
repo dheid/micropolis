@@ -14,7 +14,7 @@ class MicropolisSpendingTest {
   @ParameterizedTest(name = "spending {1} of {0} leaves {2}")
   @CsvSource({"1000, 300, 700", "500, 0, 500", "500, -200, 700", "100, 150, -50"})
   void spendingChangesTheFundsByTheAmount(int funds, int amount, int left) {
-    micropolis.setFunds(funds);
+    micropolis.getBudget().setTotalFunds(funds);
 
     micropolis.spend(amount);
 
@@ -23,7 +23,7 @@ class MicropolisSpendingTest {
 
   @Test
   void spendingSeveralTimesAccumulates() {
-    micropolis.setFunds(1000);
+    micropolis.getBudget().setTotalFunds(1000);
 
     micropolis.spend(100);
     micropolis.spend(250);

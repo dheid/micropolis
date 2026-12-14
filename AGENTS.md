@@ -753,6 +753,9 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
   matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
   a plain JAR start cannot show the icon without writing files.
+- 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
+  those used inside method bodies, and `Micropolis` and `CityParts` both sit exactly at its threshold of 20 – a new
+  type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – Swing delivers component events (`setSize`, `doLayout`) later on the event thread, even headless; a test
   that lays out and then scrolls on its own thread races with it – do both on the event thread (`WheelFixture`).
 

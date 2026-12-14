@@ -37,7 +37,7 @@ class StrokeCostTest {
 
   private static Micropolis richFlatCity() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(RICH_TOWN_FUNDS);
+    city.getBudget().setTotalFunds(RICH_TOWN_FUNDS);
     return city;
   }
 
@@ -101,7 +101,7 @@ class StrokeCostTest {
   @Test
   void unaffordableRoadStrokeIsRejectedAsAWhole() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(ROAD_COST * TILES_IN_STROKE - 1);
+    city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 
@@ -112,7 +112,7 @@ class StrokeCostTest {
   void unaffordableRoadStrokeChargesNothing() {
     Micropolis city = TestTown.flatCity(1);
     int funds = ROAD_COST * TILES_IN_STROKE - 1;
-    city.setFunds(funds);
+    city.getBudget().setTotalFunds(funds);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 
@@ -124,7 +124,7 @@ class StrokeCostTest {
   @Test
   void unaffordableRoadStrokeLeavesTheDraggedTilesUnbuilt() {
     Micropolis city = TestTown.flatCity(1);
-    city.setFunds(ROAD_COST * TILES_IN_STROKE - 1);
+    city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, FROM_X, Y);
     stroke.dragTo(TO_X, Y);
 

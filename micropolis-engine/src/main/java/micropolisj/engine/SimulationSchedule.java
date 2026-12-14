@@ -123,6 +123,7 @@ final class SimulationSchedule {
       scans.getGrowthRate().decay();
     }
     scans.decayTraffic();
+    evaluation.getScenario().countDownToJudgement();
     parts
         .getAdvisor()
         .advise(
@@ -141,6 +142,9 @@ final class SimulationSchedule {
 
   private void spreadFireCoverageAndStrike() {
     parts.getScans().spreadFireCoverage();
+    parts.getDisasters().recede();
+    // a scenario strikes before the random disasters and even when the player switched those off
+    evaluation.getScenario().strike();
     randomDisasters.strike();
   }
 }

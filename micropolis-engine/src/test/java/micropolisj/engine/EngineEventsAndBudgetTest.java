@@ -49,7 +49,7 @@ class EngineEventsAndBudgetTest {
     TestTown.buildOk(city, MicropolisTool.FIRE, 30, 28);
     TestTown.buildOk(city, MicropolisTool.POLICE, 40, 28);
     TestTown.tick(city, 3000);
-    city.setFunds(funds);
+    city.getBudget().setTotalFunds(funds);
 
     BudgetNumbers budget = city.generateBudget();
 

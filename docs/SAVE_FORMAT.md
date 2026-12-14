@@ -100,6 +100,23 @@ A file without the section starts with nothing booked, full effects and the tax 
 classic game loads a city. The loader clamps values out of range and ignores values that a newer game appends to the
 section.
 
+### `SCEN`: the running scenario
+
+A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster
+strikes and when it is judged, because a player may save in the middle of it and continue later. The section holds
+four 32-bit integers:
+
+|      Value       |                              Content                               |
+|------------------|--------------------------------------------------------------------|
+| Scenario         | Number of the scenario in the original game, 1 to 8                |
+| Disaster running | 1 while the disaster of the scenario can still strike, otherwise 0 |
+| Disaster weeks   | Weeks until it strikes, 0 to 96                                    |
+| Deadline weeks   | Weeks until the city is judged, 0 to 1,440                         |
+
+A file without the section plays no scenario, which is what every city built by the player does. The loader drops a
+scenario number it does not know, so such a city keeps playing without a verdict instead of being refused, and
+clamps both counters into the ranges above.
+
 ## Loading and saving
 
 City files are untrusted input. The loader rejects files of any other size or with damaged sections, reads no more

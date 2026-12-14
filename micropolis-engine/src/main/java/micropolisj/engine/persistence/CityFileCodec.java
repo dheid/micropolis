@@ -119,6 +119,7 @@ public final class CityFileCodec {
         firePercent,
         roadPercent,
         TaxYear.unbooked(cityTax),
+        /* scenario= */ null,
         ClassicHeader.NONE);
   }
 

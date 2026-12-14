@@ -14,7 +14,9 @@ import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
 import micropolisj.engine.Micropolis;
+import micropolisj.gui.dialog.NewCityActions;
 import micropolisj.gui.dialog.NewCityPanel;
+import micropolisj.gui.dialog.ScenarioDialog;
 import micropolisj.gui.persistence.LastCity;
 import micropolisj.gui.setting.UserSettings;
 import micropolisj.gui.text.GuiStrings;
@@ -34,16 +36,23 @@ final class NewCityDialog extends JDialog {
     setModal(true);
 
     NewCityChoice choice =
-        new NewCityChoice(settings, files, new SwingUserPrompts(this), this::dispose);
+        new NewCityChoice(
+            settings,
+            files,
+            new SwingUserPrompts(this),
+            () -> ScenarioDialog.choose(this),
+            this::dispose);
     NewCityPanel panel =
         new NewCityPanel(
             showCancelOption,
             settings.getOptions().difficulty(),
             cities,
-            choice::play,
-            choice::load,
-            choice::loadSample,
-            showCancelOption ? this::dispose : quit);
+            new NewCityActions(
+                choice::play,
+                choice::load,
+                choice::loadSample,
+                choice::startScenario,
+                showCancelOption ? this::dispose : quit));
     getContentPane().add(panel);
     if (!showCancelOption) {
       new LastCity(settings, files::openRecent)

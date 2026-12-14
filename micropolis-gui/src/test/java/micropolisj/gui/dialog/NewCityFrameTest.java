@@ -22,10 +22,7 @@ class NewCityFrameTest {
             /* showCancelOption= */ false,
             0,
             () -> new Micropolis(new Random(3)),
-            city -> {},
-            () -> {},
-            () -> {},
-            () -> {});
+            new NewCityActions(city -> {}, () -> {}, () -> {}, () -> {}, () -> {}));
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 
     BufferedImage image = Snapshot.picture(preview, preview.getPreferredSize());

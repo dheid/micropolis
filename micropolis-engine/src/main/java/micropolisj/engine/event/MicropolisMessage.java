@@ -65,6 +65,10 @@ public enum MicropolisMessage {
   NO_NUCLEAR_PLANTS(/* useNotificationPane= */ false),
   NO_AIRPLANE(/* useNotificationPane= */ false),
 
+  // the verdict of a scenario, which the original shows as a picture
+  SCENARIO_WON(/* useNotificationPane= */ true),
+  SCENARIO_LOST(/* useNotificationPane= */ true),
+
   // a problem that left the top problems of the city, so the player learns what worked
   CRIME_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
   CRIME_SOLVED_BY_POLICE(/* useNotificationPane= */ true, /* praise= */ true),

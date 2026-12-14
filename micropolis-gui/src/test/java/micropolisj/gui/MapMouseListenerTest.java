@@ -66,7 +66,7 @@ class MapMouseListenerTest {
   @Test
   void buildsWhereTheSelectedToolIsClicked() {
     GameFixture game = new GameFixture();
-    game.city().setFunds(1_000);
+    game.city().getBudget().setTotalFunds(1_000);
     MapMouseListener listener =
         listener(game, parkTool(game), MapMouseListenerTest::notDragging, event -> {});
 
@@ -82,7 +82,7 @@ class MapMouseListenerTest {
   @Test
   void buildsNothingWhileSpaceDragsTheMap() {
     GameFixture game = new GameFixture();
-    game.city().setFunds(1_000);
+    game.city().getBudget().setTotalFunds(1_000);
     MapMouseListener listener =
         listener(game, parkTool(game), MapMouseListenerTest::dragging, event -> {});
 

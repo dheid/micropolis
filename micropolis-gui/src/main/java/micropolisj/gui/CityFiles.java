@@ -14,6 +14,8 @@ import micropolisj.gui.persistence.Autosave;
 import micropolisj.gui.persistence.CityFileNames;
 import micropolisj.gui.persistence.CityReader;
 import micropolisj.gui.persistence.SampleCities;
+import micropolisj.gui.persistence.ScenarioCities;
+import micropolisj.gui.prompt.ScenarioChooser;
 import micropolisj.gui.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
 
@@ -31,6 +33,9 @@ final class CityFiles {
   @Getter(AccessLevel.PACKAGE)
   private final SampleCities samples;
 
+  @Getter(AccessLevel.PACKAGE)
+  private final ScenarioCities scenarios;
+
   private @Nullable File currentFile;
 
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
@@ -42,7 +47,8 @@ final class CityFiles {
       UnsavedChanges changes,
       RecentCities recent,
       Autosave autosave,
-      Supplier<Micropolis> cities) {
+      Supplier<Micropolis> cities,
+      ScenarioChooser scenarioChooser) {
     this.game = game;
     this.prompts = prompts;
     this.simulation = simulation;
@@ -60,6 +66,16 @@ final class CityFiles {
               game.captionChanged(CityFileNames.namedCaption(title));
             },
             prompts);
+    this.scenarios =
+        new ScenarioCities(
+            cities,
+            simulation::whilePaused,
+            this::mayDiscard,
+            (city, scenario) -> {
+              started(city, Optional.empty());
+              game.captionChanged(CityFileNames.namedCaption(scenario.getTitle()));
+            },
+            scenarioChooser);
   }
 
   /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */

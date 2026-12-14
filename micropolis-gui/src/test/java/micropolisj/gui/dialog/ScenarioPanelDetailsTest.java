@@ -1,0 +1,60 @@
+package micropolisj.gui.dialog;
+
+import static micropolisj.gui.dialog.NewCityPanelTest.find;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Random;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.scenario.Scenario;
+import micropolisj.gui.render.OverlayMapView;
+import micropolisj.gui.scenario.ShippedScenario;
+import micropolisj.gui.text.GuiStrings;
+import org.junit.jupiter.api.Test;
+
+class ScenarioPanelDetailsTest {
+  private final ScenarioPanel panel =
+      new ScenarioPanel(() -> new Micropolis(new Random(1)), scenario -> {}, () -> {});
+
+  private JList<?> list() {
+    return find(panel, JList.class).get(0);
+  }
+
+  @Test
+  void briefsAboutTheSelectedScenario() {
+    list().setSelectedValue(Scenario.TOKYO, false);
+
+    assertThat(find(panel, JLabel.class))
+        .extracting(JLabel::getText)
+        .anyMatch(text -> text.contains(ShippedScenario.briefing(Scenario.TOKYO)));
+  }
+
+  @Test
+  void showsTheGoalOfTheSelectedScenario() {
+    list().setSelectedValue(Scenario.DETROIT, false);
+
+    assertThat(find(panel, JLabel.class))
+        .extracting(JLabel::getText)
+        .anyMatch(text ->
+            text.contains(GuiStrings.STRINGS.getString("scenarios.goal.CRIME_UNDER_CONTROL")));
+  }
+
+  @Test
+  void showsTheYearOfTheSelectedScenario() {
+    list().setSelectedValue(Scenario.RIO_DE_JANEIRO, false);
+
+    assertThat(find(panel, JLabel.class))
+        .extracting(JLabel::getText)
+        .anyMatch(text -> text.contains("2047"));
+  }
+
+  @Test
+  void showsTheCityOfTheSelectedScenario() {
+    OverlayMapView before = find(panel, OverlayMapView.class).get(0);
+
+    list().setSelectedValue(Scenario.BOSTON, false);
+
+    assertThat(find(panel, OverlayMapView.class)).singleElement().isNotSameAs(before);
+  }
+}
