@@ -72,33 +72,10 @@ public final class TileImages {
   private static List<FrameSpec> parseLayers(TileSpec spec) {
     List<FrameSpec> layers = new ArrayList<>();
 
-    for (String layerStr : spec.getImages()) {
-
-      String[] parts = layerStr.split("@", 2);
-      SourceImage image = loadImage(parts[0]);
-      int offsetX = 0;
-      int offsetY = 0;
-
-      if (parts.length >= 2) {
-        String offsetInfo = parts[1];
-        parts = offsetInfo.split(",");
-        if (parts.length >= 1) {
-          offsetX = Integer.parseInt(parts[0]);
-        }
-        if (parts.length >= 2) {
-          offsetY = Integer.parseInt(parts[1]);
-        }
-      } // endif something given after '@' in image specifier
-      layers.add(new FrameSpec(image, offsetX, offsetY));
-    } // end foreach layer in image specification
-
+    for (String layer : spec.getImages()) {
+      layers.add(FrameSpec.parse(layer));
+    }
     return layers;
-  }
-
-  private static SourceImage loadImage(String fileName) {
-    URL pngFile = TileImages.class.getResource("/graphics/" + fileName + ".png");
-    ImageIcon ii = new ImageIcon(pngFile);
-    return new SourceImage(ii.getImage());
   }
 
   public BufferedImage getTileImage(int cell) {
@@ -154,15 +131,19 @@ public final class TileImages {
   private void loadSpriteImages() {
     spriteImages = new EnumMap<>(SpriteKind.class);
     for (SpriteKind kind : SpriteKind.values()) {
-      Map<Integer, Image> imgs = new HashMap<>();
-      for (int i = 0; i < kind.getNumFrames(); i++) {
-        Image img = loadSpriteImage(kind, i);
-        if (img != null) {
-          imgs.put(i, img);
-        }
-      }
-      spriteImages.put(kind, imgs);
+      spriteImages.put(kind, loadSpriteFrames(kind));
     }
+  }
+
+  private Map<Integer, Image> loadSpriteFrames(SpriteKind kind) {
+    Map<Integer, Image> frames = new HashMap<>();
+    for (int i = 0; i < kind.getNumFrames(); i++) {
+      Image img = loadSpriteImage(kind, i);
+      if (img != null) {
+        frames.put(i, img);
+      }
+    }
+    return frames;
   }
 
   private @Nullable Image loadSpriteImage(SpriteKind kind, int frameNo) {

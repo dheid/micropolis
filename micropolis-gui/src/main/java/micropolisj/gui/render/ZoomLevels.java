@@ -20,4 +20,27 @@ public final class ZoomLevels {
     }
     return best;
   }
+
+  /**
+   * Returns the next zoom level in pixels for {@code direction} (positive zooms in, negative zooms
+   * out), clamped to the smallest and largest levels. Sizes between levels move to the next level
+   * in the requested direction.
+   */
+  public static int next(int currentSize, int direction) {
+    int[] levels = LEVELS;
+    if (direction > 0) {
+      for (int level : levels) {
+        if (level > currentSize) {
+          return level;
+        }
+      }
+      return levels[levels.length - 1];
+    }
+    for (int i = levels.length - 1; i >= 0; i--) {
+      if (levels[i] < currentSize) {
+        return levels[i];
+      }
+    }
+    return levels[0];
+  }
 }

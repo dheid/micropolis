@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Random;
 import java.util.zip.CRC32;
 import micropolisj.engine.generation.MapGenerator;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class EngineGoldenMasterTest {
 
   @Test
   void disastersUnfoldUnchanged(@TempDir Path dir) throws IOException {
-    Micropolis city = new Micropolis(new java.util.Random(5));
+    Micropolis city = new Micropolis(new Random(5));
     new MapGenerator(city).generateNewCity(5);
     city.setFunds(1_000_000);
     city.getDisasters().fire();
@@ -65,7 +66,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 20_000);
     long saved = digest(city, dir);
-    Micropolis loaded = new Micropolis(new java.util.Random(1));
+    Micropolis loaded = new Micropolis(new Random(1));
     loaded.load(dir.resolve("city.cty").toFile());
 
     assertThat(digest(loaded, dir)).isEqualTo(saved);

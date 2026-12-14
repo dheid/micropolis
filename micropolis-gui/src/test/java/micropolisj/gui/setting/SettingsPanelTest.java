@@ -16,14 +16,14 @@ class SettingsPanelTest {
 
   private static final GameOptions CUSTOM =
       new GameOptions(
-          false,
+          /* sound= */ false,
           2,
           "de",
           24,
           InterpolationMode.NEAREST_NEIGHBOR,
-          true,
+          /* reducedMotion= */ true,
           0,
-          false,
+          /* autosave= */ false,
           InterfaceTheme.DARK,
           WheelMode.PAN);
 

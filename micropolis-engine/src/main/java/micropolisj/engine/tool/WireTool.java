@@ -35,8 +35,8 @@ class WireTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    final int wireCost = 5;
-    final int underwaterWireCost = 25;
+    int wireCost = 5;
+    int underwaterWireCost = 25;
 
     char tile = neutralizeRoad(eff.getTile(0, 0));
     return switch (tile) {

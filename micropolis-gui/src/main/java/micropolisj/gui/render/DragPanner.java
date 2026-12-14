@@ -32,8 +32,7 @@ final class DragPanner extends MouseAdapter {
 
   @Override
   public void mouseDragged(MouseEvent e) {
-    if (dragging) {
-      JScrollPane js = (JScrollPane) view.getParent().getParent();
+    if (dragging && view.getParent().getParent() instanceof JScrollPane js) {
       js.getHorizontalScrollBar()
           .setValue(js.getHorizontalScrollBar().getValue() - (e.getX() - dragX));
       js.getVerticalScrollBar().setValue(js.getVerticalScrollBar().getValue() - (e.getY() - dragY));

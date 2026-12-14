@@ -29,6 +29,7 @@ public final class HelicopterSprite extends Sprite {
   private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
 
   private static final int SOUND_FREQ = 200;
+  private static final int LANDING_DISTANCE = 30;
 
   private final int origX;
 
@@ -66,21 +67,8 @@ public final class HelicopterSprite extends Sprite {
     }
 
     if (count == 0) {
-
-      // attract copter to monster and tornado so it blows up more often
-      Sprite target = getSprites().find(SpriteKind.GOD);
-      if (target == null) {
-        target = getSprites().find(SpriteKind.TOR);
-      }
-      if (target != null) {
-        destX = target.getX();
-        destY = target.getY();
-      } else {
-        destX = origX;
-        destY = origY;
-      }
-
-      if (getDis(getX(), getY(), origX, origY) < 30) {
+      headForTarget();
+      if (getDis(getX(), getY(), origX, origY) < LANDING_DISTANCE) {
         // made it back to airport, go ahead and land.
         setFrame(0);
         return;
@@ -88,15 +76,7 @@ public final class HelicopterSprite extends Sprite {
     }
 
     if (getClock().getAcycle() % SOUND_FREQ == 0) {
-      // send report, if hovering over high traffic area
-      int xpos = toTile(getX());
-      int ypos = toTile(getY());
-
-      if (scans.getTrafficDensity(xpos, ypos) > 170 && getRandom().nextInt(8) == 0) {
-        getEvents()
-            .cityMessage(MicropolisMessage.HEAVY_TRAFFIC_REPORT, new CityLocation(xpos, ypos));
-        getEvents().citySound(Sound.HEAVYTRAFFIC, new CityLocation(xpos, ypos));
-      }
+      reportHeavyTraffic();
     }
 
     int z = getFrame();
@@ -107,5 +87,31 @@ public final class HelicopterSprite extends Sprite {
     }
     setX(getX() + CD_X[z]);
     setY(getY() + CD_Y[z]);
+  }
+
+  /** Attracts the copter to monster and tornado, so that it blows up more often. */
+  private void headForTarget() {
+    Sprite target = getSprites().find(SpriteKind.GOD);
+    if (target == null) {
+      target = getSprites().find(SpriteKind.TOR);
+    }
+    if (target != null) {
+      destX = target.getX();
+      destY = target.getY();
+    } else {
+      destX = origX;
+      destY = origY;
+    }
+  }
+
+  /** Sends a report if the copter hovers over an area with much traffic. */
+  private void reportHeavyTraffic() {
+    int xpos = toTile(getX());
+    int ypos = toTile(getY());
+
+    if (scans.getTrafficDensity(xpos, ypos) > 170 && getRandom().nextInt(8) == 0) {
+      getEvents().cityMessage(MicropolisMessage.HEAVY_TRAFFIC_REPORT, new CityLocation(xpos, ypos));
+      getEvents().citySound(Sound.HEAVYTRAFFIC, new CityLocation(xpos, ypos));
+    }
   }
 }

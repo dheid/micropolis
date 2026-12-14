@@ -17,8 +17,11 @@ import micropolisj.engine.SpriteKind;
 public final class TornadoSprite extends Sprite {
   private static final int[] CD_X = {2, 3, 2, 0, -2, -3};
   private static final int[] CD_Y = {-2, 0, 2, 3, 2, 0};
+  private static final int FIRST_FRAME = 1;
+  private static final int MIDDLE_FRAME = 2;
+  private static final int LAST_FRAME = 3;
   @Setter private int count;
-  private boolean flag;
+  private boolean fromFirstFrame;
 
   public TornadoSprite(CityParts parts, int xpos, int ypos) {
     super(parts, SpriteKind.TOR);
@@ -29,22 +32,13 @@ public final class TornadoSprite extends Sprite {
     setOffx(-24);
     setOffy(-40);
 
-    setFrame(1);
+    setFrame(FIRST_FRAME);
     count = 200;
   }
 
   @Override
   protected void moveImpl() {
-    int z = getFrame();
-
-    if (z == 2) {
-      // cycle animation
-
-      z = flag ? 3 : 1;
-    } else {
-      flag = z == 1;
-      z = 2;
-    }
+    int z = nextAnimationFrame();
 
     if (count > 0) {
       count--;
@@ -52,15 +46,7 @@ public final class TornadoSprite extends Sprite {
 
     setFrame(z);
 
-    for (Sprite s : getSprites().toArray()) {
-      if (checkSpriteCollision(s)
-          && (s.getKind() == SpriteKind.AIR
-              || s.getKind() == SpriteKind.COP
-              || s.getKind() == SpriteKind.SHI
-              || s.getKind() == SpriteKind.TRA)) {
-        s.explodeSprite();
-      }
-    }
+    explodeCollidingVehicles();
 
     int zz = getRandom().nextInt(CD_X.length);
     setX(getX() + CD_X[zz]);
@@ -79,5 +65,14 @@ public final class TornadoSprite extends Sprite {
     }
 
     destroyTile(toTile(getX()), toTile(getY()));
+  }
+
+  /** Cycles the animation through the first, middle, last and again the middle frame. */
+  private int nextAnimationFrame() {
+    if (getFrame() == MIDDLE_FRAME) {
+      return fromFirstFrame ? LAST_FRAME : FIRST_FRAME;
+    }
+    fromFirstFrame = getFrame() == FIRST_FRAME;
+    return MIDDLE_FRAME;
   }
 }

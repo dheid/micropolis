@@ -6,6 +6,7 @@ import java.awt.Point;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Random;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.Micropolis;
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class DragPannerTest {
   private final MicropolisDrawingArea area =
-      new MicropolisDrawingArea(new Micropolis(new java.util.Random(1)));
+      new MicropolisDrawingArea(new Micropolis(new Random(1)));
   private final JScrollPane scrollPane = new JScrollPane(area);
 
   @Test

@@ -3,18 +3,59 @@ package micropolisj.engine;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.function.Function;
+import java.util.stream.Stream;
 import micropolisj.engine.sprite.AirplaneSprite;
 import micropolisj.engine.sprite.HelicopterSprite;
 import micropolisj.engine.sprite.MonsterSprite;
 import micropolisj.engine.sprite.ShipSprite;
 import micropolisj.engine.sprite.TornadoSprite;
 import micropolisj.engine.sprite.TrainSprite;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Runs the roaming sprites over several seeded towns so each of their random branches is taken. */
 class SpriteVarietyTest {
+
+  private static Named<Function<CityParts, Sprite>> factory(
+      String name, Function<CityParts, Sprite> factory) {
+    return Named.of(name, factory);
+  }
+
+  private static Stream<Named<Function<CityParts, Sprite>>> factories() {
+    return Stream.of(
+        factory("helicopter", c -> new HelicopterSprite(c, 40, 40)),
+        factory("airplane", c -> new AirplaneSprite(c, 40, 40)),
+        factory("ship", c -> new ShipSprite(c, 40, 40, 3)),
+        factory("train", c -> new TrainSprite(c, 40, 40)),
+        factory("monster", c -> new MonsterSprite(c, 40, 40)),
+        factory("tornado", c -> new TornadoSprite(c, 40, 40)));
+  }
+
+  private static int distanceToTornado(CityParts parts, Sprite copter) {
+    Sprite tornado = checkNotNull(parts.getSprites().find(SpriteKind.TOR), "no tornado");
+    return Math.abs(copter.getX() - tornado.getX());
+  }
+
+  /** Moves the helicopter after a tornado and returns how far apart they end up, horizontally. */
+  private static int chaseTornado(CityParts parts, HelicopterSprite copter) {
+    Micropolis city = new Micropolis(parts);
+    for (int i = 0; i < 40; i++) {
+      city.animate();
+      copter.move();
+    }
+    return distanceToTornado(parts, copter);
+  }
+
+  private static boolean isNear(Sprite sprite, Micropolis city) {
+    return sprite.getX() >= -16 * 8
+        && sprite.getX() <= 16 * (city.getWidth() + 8)
+        && sprite.getY() >= -16 * 8
+        && sprite.getY() <= 16 * (city.getHeight() + 8);
+  }
 
   @ParameterizedTest(name = "monster in town {0} stays inside the map")
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
@@ -28,8 +69,7 @@ class SpriteVarietyTest {
       monster.move();
     }
 
-    assertThat(monster.getX()).isBetween(-16 * 8, 16 * (city.getWidth() + 8));
-    assertThat(monster.getY()).isBetween(-16 * 8, 16 * (city.getHeight() + 8));
+    assertThat(monster).matches(sprite -> isNear(sprite, city), "stays near the map");
   }
 
   @ParameterizedTest(name = "helicopter in town {0} circles and lands")
@@ -50,20 +90,14 @@ class SpriteVarietyTest {
 
   @Test
   void helicopterFollowsATornado() {
-    CityParts parts = TestTown.flatParts(1);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
-    city.getDisasters().tornado();
-    Sprite tornado = checkNotNull(parts.getSprites().find(SpriteKind.TOR));
+    CityParts parts = TestTown.townParts(1);
+    new Micropolis(parts).getDisasters().tornado();
     HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
-    int startDistance = Math.abs(copter.getX() - tornado.getX());
+    int startDistance = distanceToTornado(parts, copter);
 
-    for (int i = 0; i < 40; i++) {
-      city.animate();
-      copter.move();
-    }
+    int distance = chaseTornado(parts, copter);
 
-    assertThat(parts.getSprites().has(SpriteKind.TOR)).isTrue();
-    assertThat(Math.abs(copter.getX() - tornado.getX())).isLessThan(startDistance + 400);
+    assertThat(distance).isLessThan(startDistance + 400);
   }
 
   @Test
@@ -89,24 +123,23 @@ class SpriteVarietyTest {
     assertThat(monster.getFrame()).isZero();
   }
 
-  @Test
-  void everyKindOfSpriteDisappearsInAnExplosion() {
-    java.util.List<java.util.function.Function<CityParts, Sprite>> factories =
-        java.util.List.of(
-            c -> new HelicopterSprite(c, 40, 40),
-            c -> new AirplaneSprite(c, 40, 40),
-            c -> new ShipSprite(c, 40, 40, 3),
-            c -> new TrainSprite(c, 40, 40),
-            c -> new MonsterSprite(c, 40, 40),
-            c -> new TornadoSprite(c, 40, 40));
-    for (java.util.function.Function<CityParts, Sprite> factory : factories) {
-      CityParts parts = TestTown.townParts(3);
-      Sprite sprite = factory.apply(parts);
+  @ParameterizedTest
+  @MethodSource("factories")
+  void explodingSpriteDisappears(Function<CityParts, Sprite> factory) {
+    Sprite sprite = factory.apply(TestTown.townParts(3));
 
-      sprite.explodeSprite();
+    sprite.explodeSprite();
 
-      assertThat(sprite.getFrame()).as("%s", sprite.getKind()).isZero();
-      assertThat(parts.getSprites().has(SpriteKind.EXP)).as("%s", sprite.getKind()).isTrue();
-    }
+    assertThat(sprite.getFrame()).isZero();
+  }
+
+  @ParameterizedTest
+  @MethodSource("factories")
+  void explodingSpriteLeavesAnExplosion(Function<CityParts, Sprite> factory) {
+    CityParts parts = TestTown.townParts(3);
+
+    factory.apply(parts).explodeSprite();
+
+    assertThat(parts.getSprites().has(SpriteKind.EXP)).isTrue();
   }
 }

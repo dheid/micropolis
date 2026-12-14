@@ -1,6 +1,7 @@
 package micropolisj.engine;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 import static micropolisj.engine.map.TileConstants.BRWH;
 import static micropolisj.engine.map.TileConstants.CHANNEL;
 import static micropolisj.engine.map.TileConstants.DIRT;
@@ -33,8 +34,24 @@ class TerrainDecayAndBridgeTest {
     Micropolis city = TestTown.buildTown(new Micropolis(parts));
     city.getBudget().setRoadPercent(0.0);
     TestTown.tick(city, 3000);
-    assertThat(city.getBudget().getRoadEffect()).isLessThan(30);
+    checkState(city.getBudget().getRoadEffect() < 30, "the roads are still funded");
     return parts;
+  }
+
+  private static void startFlood(CityParts parts) {
+    Micropolis city = new Micropolis(parts);
+    for (int i = 0; i < 20_000 && parts.getDisasters().getFloodCnt() == 0; i++) {
+      city.getDisasters().flood();
+    }
+    checkState(parts.getDisasters().getFloodCnt() > 0, "no flood started");
+  }
+
+  /** Lets a ship appear and returns the column it is in. */
+  private static int generateShipColumn(CityParts parts) {
+    for (int i = 0; i < 100 && !parts.getSprites().has(SpriteKind.SHI); i++) {
+      parts.getSpawner().generateShip();
+    }
+    return checkNotNull(parts.getSprites().find(SpriteKind.SHI)).getX() / 16;
   }
 
   private static boolean isRubble(int tile) {
@@ -67,10 +84,7 @@ class TerrainDecayAndBridgeTest {
     CityParts parts = TestTown.flatParts(4);
     Micropolis city = new Micropolis(parts);
     city.setTile(60, 50, (char) 5); // first river edge tile, from which makeFlood starts
-    for (int i = 0; i < 20_000 && parts.getDisasters().getFloodCnt() == 0; i++) {
-      city.getDisasters().flood();
-    }
-    assertThat(parts.getDisasters().getFloodCnt()).isPositive();
+    startFlood(parts);
     city.setTile(50, 50, FLOOD);
     city.setTile(51, 50, DIRT);
 
@@ -86,11 +100,7 @@ class TerrainDecayAndBridgeTest {
     for (int x = 5; x < 100; x++) {
       city.setTile(x, 0, CHANNEL);
     }
-    for (int i = 0; i < 100 && !parts.getSprites().has(SpriteKind.SHI); i++) {
-      parts.getSpawner().generateShip();
-    }
-    assertThat(parts.getSprites().has(SpriteKind.SHI)).isTrue();
-    int x = checkNotNull(parts.getSprites().find(SpriteKind.SHI)).getX() / 16;
+    int x = generateShipColumn(parts);
     city.setTile(x, 4, CHANNEL);
     city.setTile(x, 5, HBRIDGE);
 

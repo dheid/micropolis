@@ -21,32 +21,35 @@ class WindowPlacementTest {
 
   @Test
   void restoresNothingThatNoScreenShows() {
-    settings.setWindowBounds(new WindowBounds(5000, 5000, 600, 400, false));
+    settings.setWindowBounds(new WindowBounds(5000, 5000, 600, 400, /* maximized= */ false));
 
     assertThat(placement.restorable()).isEmpty();
   }
 
   @Test
   void persistsTheCurrentBoundsOfANormalWindow() {
-    placement.persist(new Rectangle(10, 20, 600, 400), false);
+    placement.persist(new Rectangle(10, 20, 600, 400), /* maximized= */ false);
 
-    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, false));
+    assertThat(settings.getWindowBounds())
+        .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ false));
   }
 
   @Test
   void persistsTheNormalBoundsOfAMaximizedWindow() {
-    placement.track(new Rectangle(10, 20, 600, 400), false);
-    placement.persist(new Rectangle(0, 0, 1000, 800), true);
+    placement.track(new Rectangle(10, 20, 600, 400), /* maximized= */ false);
+    placement.persist(new Rectangle(0, 0, 1000, 800), /* maximized= */ true);
 
-    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, true));
+    assertThat(settings.getWindowBounds())
+        .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ true));
   }
 
   @Test
   void ignoresScreenFillingBoundsAsNormalOnes() {
     placement.setNormalBounds(new Rectangle(10, 20, 600, 400));
-    placement.track(new Rectangle(0, 0, 1000, 800), false);
-    placement.persist(new Rectangle(0, 0, 1000, 800), true);
+    placement.track(new Rectangle(0, 0, 1000, 800), /* maximized= */ false);
+    placement.persist(new Rectangle(0, 0, 1000, 800), /* maximized= */ true);
 
-    assertThat(settings.getWindowBounds()).isEqualTo(new WindowBounds(10, 20, 600, 400, true));
+    assertThat(settings.getWindowBounds())
+        .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ true));
   }
 }

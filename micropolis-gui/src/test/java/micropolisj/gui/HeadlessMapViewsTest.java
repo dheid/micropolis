@@ -1,0 +1,104 @@
+package micropolisj.gui;
+
+import static micropolisj.gui.HeadlessRendering.city;
+import static micropolisj.gui.HeadlessRendering.paintsContent;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+
+import java.awt.Rectangle;
+import java.util.Arrays;
+import java.util.stream.IntStream;
+import javax.swing.SwingConstants;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.MapState;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.render.OverlayMapView;
+import org.junit.jupiter.api.Test;
+
+/** Renders the map views into images; needs no display. */
+class HeadlessMapViewsTest {
+
+  @Test
+  void overlayMapViewPaintsEveryMapState() {
+    OverlayMapView view = new OverlayMapView(city());
+
+    assertThat(
+            Arrays.stream(MapState.values())
+                .filter(state -> {
+                  view.setMapState(state);
+                  return view.getMapState() != state || !paintsContent(view);
+                }))
+        .isEmpty();
+  }
+
+  @Test
+  void overlayMapViewReactsToEngineEvents() {
+    Micropolis city = city();
+    OverlayMapView view = new OverlayMapView(city);
+    city.getDisasters().monster();
+
+    assertThatCode(
+            () -> {
+              view.tileChanged(3, 3);
+              view.wholeMapChanged();
+              view.mapOverlayDataChanged();
+              view.spriteMoved(city.getSprites()[0]);
+              view.setEngine(city());
+            })
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void overlayMapViewKeepsItsOwnSizeInAScrollPane() {
+    OverlayMapView view = new OverlayMapView(city());
+
+    assertThat(view)
+        .extracting(
+            OverlayMapView::getScrollableTracksViewportWidth,
+            OverlayMapView::getScrollableTracksViewportHeight)
+        .containsOnly(false);
+  }
+
+  @Test
+  void drawingAreaPaintsAtAllTileSizes() {
+    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+
+    assertThat(
+            IntStream.of(8, 16, 32)
+                .filter(size -> {
+                  area.selectTileSize(size);
+                  return area.getTileWidth() != size || !paintsContent(area);
+                })
+                .boxed())
+        .isEmpty();
+  }
+
+  @Test
+  void drawingAreaHandlesEventsAndShake() {
+    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+
+    assertThatCode(
+            () -> {
+              area.tileChanged(1, 1);
+              area.wholeMapChanged();
+              area.mapOverlayDataChanged();
+              area.shake(3);
+              paintsContent(area);
+              area.shake(0);
+              area.setEngine(city());
+            })
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void drawingAreaScrollsByMoreThanNothing() {
+    MicropolisDrawingArea area = new MicropolisDrawingArea(city());
+    Rectangle visible = new Rectangle(0, 0, 50, 50);
+
+    assertThat(
+            IntStream.of(
+                area.getScrollableBlockIncrement(visible, SwingConstants.VERTICAL, 1),
+                area.getScrollableUnitIncrement(visible, SwingConstants.VERTICAL, 1)))
+        .allMatch(increment -> increment > 0);
+  }
+}

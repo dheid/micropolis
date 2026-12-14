@@ -53,7 +53,8 @@ public final class GraphsPane extends JPanel implements CityListener {
     b1.add(toolsPane, BorderLayout.LINE_START);
 
     GridBagConstraints c = new GridBagConstraints();
-    c.gridx = c.gridy = 0;
+    c.gridx = 0;
+    c.gridy = 0;
     c.gridwidth = 2;
     c.fill = GridBagConstraints.BOTH;
     c.insets = Spacing.insets(1, 1, 1, 1);

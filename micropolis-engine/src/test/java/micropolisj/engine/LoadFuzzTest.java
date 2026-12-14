@@ -1,7 +1,6 @@
 package micropolisj.engine;
 
 import com.code_intelligence.jazzer.junit.FuzzTest;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,14 +26,12 @@ class LoadFuzzTest {
   /** The length of a city that the C++ engine saved, with its map overlay. */
   private static final int OVERLAY_FILE_LENGTH = 51_120;
 
-  @TempDir static Path dir;
+  @TempDir private Path dir;
 
-  static Stream<Arguments> savedCities() throws IOException {
-    File file = dir.resolve("seed.cty").toFile();
+  static Stream<Arguments> savedCities() {
     Micropolis town = TestTown.town(1);
     TestTown.tick(town, 1000);
-    town.save(file);
-    byte[] saved = Files.readAllBytes(file.toPath());
+    byte[] saved = town.toBytes();
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);

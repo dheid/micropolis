@@ -17,7 +17,6 @@ import java.util.ResourceBundle;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -31,7 +30,7 @@ import javax.swing.event.ChangeListener;
 import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
@@ -55,8 +54,7 @@ public final class BudgetPanel extends JPanel {
   private final JLabel fireFundAlloc = new JLabel();
   private final JSlider fireFundEntry;
   private final JLabel taxRevenueLbl = new JLabel();
-  private final JCheckBox autoBudgetBtn = new JCheckBox(STRINGS.getString("budgetdlg.auto_budget"));
-  private final JCheckBox pauseBtn = new JCheckBox(STRINGS.getString("budgetdlg.pause_game"));
+  private final BudgetOptions options;
 
   /** The primary action, which the dialog makes its default button. */
   @Getter private final JButton applyButton = new JButton(STRINGS.getString("budgetdlg.continue"));
@@ -68,6 +66,7 @@ public final class BudgetPanel extends JPanel {
     this.onClose = onClose;
     this.engine = engine;
     originalRates = BudgetRates.from(engine.getBudget());
+    options = new BudgetOptions(engine);
 
     // give text fields of the fund-level spinners a minimum size
     taxRateEntry = new JSpinner(new SpinnerNumberModel(7, 0, 20, 1));
@@ -99,7 +98,7 @@ public final class BudgetPanel extends JPanel {
     JSeparator sep2 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep2);
 
-    mainBox.add(makeOptionsPane());
+    mainBox.add(options.pane());
 
     JPanel buttonPane = new JPanel();
     add(buttonPane, BorderLayout.PAGE_END);
@@ -191,113 +190,70 @@ public final class BudgetPanel extends JPanel {
     JPanel fundingRatesPane = new JPanel(new GridBagLayout());
     fundingRatesPane.setBorder(Spacing.border(8, 0, 8, 0));
 
-    GridBagConstraints c0 = new GridBagConstraints();
-    c0.gridx = 0;
-    c0.weightx = 0.25;
-    c0.anchor = GridBagConstraints.LINE_START;
-    GridBagConstraints c1 = new GridBagConstraints();
-    c1.gridx = 1;
-    c1.weightx = 0.25;
-    c1.anchor = GridBagConstraints.LINE_END;
-    GridBagConstraints c2 = new GridBagConstraints();
-    c2.gridx = 2;
-    c2.weightx = 0.5;
-    c2.anchor = GridBagConstraints.LINE_END;
-    GridBagConstraints c3 = new GridBagConstraints();
-    c0.insets = c1.insets = c2.insets = c3.insets = Spacing.insets(1, 4, 1, 4);
-    c3.gridx = 3;
-    c3.weightx = 0.5;
-    c3.anchor = GridBagConstraints.LINE_END;
+    GridColumns grid =
+        new GridColumns(
+            column(0, 0.25, GridBagConstraints.LINE_START),
+            column(1, 0.25, GridBagConstraints.LINE_END),
+            column(2, 0.5, GridBagConstraints.LINE_END),
+            column(3, 0.5, GridBagConstraints.LINE_END));
 
-    c1.gridy = c2.gridy = c3.gridy = 0;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.funding_level_hdr")), c1);
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.requested_hdr")), c2);
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.allocation_hdr")), c3);
+    grid.add(fundingRatesPane, 1, 0, new JLabel(STRINGS.getString("budgetdlg.funding_level_hdr")));
+    grid.add(fundingRatesPane, 2, 0, new JLabel(STRINGS.getString("budgetdlg.requested_hdr")));
+    grid.add(fundingRatesPane, 3, 0, new JLabel(STRINGS.getString("budgetdlg.allocation_hdr")));
 
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 1;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.road_fund")), c0);
-    fundingRatesPane.add(roadFundEntry, c1);
-    fundingRatesPane.add(roadFundRequest, c2);
-    fundingRatesPane.add(roadFundAlloc, c3);
-
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 2;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.police_fund")), c0);
-    fundingRatesPane.add(policeFundEntry, c1);
-    fundingRatesPane.add(policeFundRequest, c2);
-    fundingRatesPane.add(policeFundAlloc, c3);
-
-    c0.gridy = c1.gridy = c2.gridy = c3.gridy = 3;
-    fundingRatesPane.add(new JLabel(STRINGS.getString("budgetdlg.fire_fund")), c0);
-    fundingRatesPane.add(fireFundEntry, c1);
-    fundingRatesPane.add(fireFundRequest, c2);
-    fundingRatesPane.add(fireFundAlloc, c3);
+    grid.addRow(
+        fundingRatesPane,
+        1,
+        new JLabel(STRINGS.getString("budgetdlg.road_fund")),
+        roadFundEntry,
+        roadFundRequest,
+        roadFundAlloc);
+    grid.addRow(
+        fundingRatesPane,
+        2,
+        new JLabel(STRINGS.getString("budgetdlg.police_fund")),
+        policeFundEntry,
+        policeFundRequest,
+        policeFundAlloc);
+    grid.addRow(
+        fundingRatesPane,
+        3,
+        new JLabel(STRINGS.getString("budgetdlg.fire_fund")),
+        fireFundEntry,
+        fireFundRequest,
+        fireFundAlloc);
 
     return fundingRatesPane;
   }
 
-  private JComponent makeOptionsPane() {
-    JPanel optionsPane = new JPanel(new GridBagLayout());
-    optionsPane.setBorder(Spacing.border(8, 0, 0, 0));
-
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
-
-    c0.gridx = 0;
-    c1.gridx = 1;
-    c0.anchor = c1.anchor = GridBagConstraints.LINE_START;
-    c0.gridy = c1.gridy = 0;
-    c0.weightx = c1.weightx = 0.5;
-    optionsPane.add(autoBudgetBtn, c0);
-    optionsPane.add(pauseBtn, c1);
-
-    autoBudgetBtn.setSelected(engine.getOptions().autoBudget());
-    pauseBtn.setSelected(engine.getOptions().simSpeed() == Speed.PAUSED);
-
-    return optionsPane;
+  private static GridBagConstraints column(int gridx, double weightx, int anchor) {
+    return GridColumns.column(gridx, weightx, anchor, Spacing.insets(1, 4, 1, 4));
   }
 
   private JComponent makeTaxPane() {
     JPanel pane = new JPanel(new GridBagLayout());
     pane.setBorder(Spacing.border(0, 0, 8, 0));
 
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    GridBagConstraints c2 = new GridBagConstraints();
-    c0.insets = c1.insets = c2.insets = Spacing.insets(1, 4, 1, 4);
+    GridColumns grid =
+        new GridColumns(
+            column(0, 0.25, GridBagConstraints.LINE_START),
+            column(1, 0.25, GridBagConstraints.LINE_END),
+            column(2, 0.5, GridBagConstraints.LINE_END));
 
-    c0.gridx = 0;
-    c0.anchor = GridBagConstraints.LINE_START;
-    c0.weightx = 0.25;
-    c1.gridx = 1;
-    c1.anchor = GridBagConstraints.LINE_END;
-    c1.weightx = 0.25;
-    c2.gridx = 2;
-    c2.anchor = GridBagConstraints.LINE_END;
-    c2.weightx = 0.5;
-
-    c0.gridy = c1.gridy = c2.gridy = 0;
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_rate_hdr")), c1);
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.annual_receipts_hdr")), c2);
-
-    c0.gridy = c1.gridy = c2.gridy = 1;
-    pane.add(new JLabel(STRINGS.getString("budgetdlg.tax_revenue")), c0);
-    pane.add(taxRateEntry, c1);
-    pane.add(taxRevenueLbl, c2);
+    grid.add(pane, 1, 0, new JLabel(STRINGS.getString("budgetdlg.tax_rate_hdr")));
+    grid.add(pane, 2, 0, new JLabel(STRINGS.getString("budgetdlg.annual_receipts_hdr")));
+    grid.addRow(
+        pane,
+        1,
+        new JLabel(STRINGS.getString("budgetdlg.tax_revenue")),
+        taxRateEntry,
+        taxRevenueLbl);
 
     return pane;
   }
 
   private void onContinueClicked() {
-    if (autoBudgetBtn.isSelected() != engine.getOptions().autoBudget()) {
-      engine.getSettings().toggleAutoBudget();
-    }
-    if (pauseBtn.isSelected() && engine.getOptions().simSpeed() != Speed.PAUSED) {
-      engine.getSettings().setSpeed(Speed.PAUSED);
-    } else if (!pauseBtn.isSelected() && engine.getOptions().simSpeed() == Speed.PAUSED) {
-      engine.getSettings().setSpeed(Speed.NORMAL);
-    }
-
+    options.apply();
     onClose.run();
   }
 

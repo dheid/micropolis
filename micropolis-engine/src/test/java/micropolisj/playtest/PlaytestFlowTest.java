@@ -110,7 +110,7 @@ class PlaytestFlowTest {
             outcome("INSUFFICIENT_FUNDS"),
             "\"difficulty\":\"HARD\",\"funds\":1998",
             NOTHING_REJECTED),
-        feature("power-supply", powered(false), powered(true), powered(false), "\"rejected\":0"),
+        feature("power-supply", powered(false), powered(true), powered(false), NOTHING_REJECTED),
         feature(
             "disaster-reports",
             "no nuclear power plant",
@@ -139,7 +139,7 @@ class PlaytestFlowTest {
             "\"autoBudget\":true",
             "\"building\":\"RESIDENTIAL\"",
             NOTHING_REJECTED),
-        feature("harbor-demand", event("NEED_SEAPORT"), outcome(SUCCESS), "\"rejected\":0"),
+        feature("harbor-demand", event("NEED_SEAPORT"), outcome(SUCCESS), NOTHING_REJECTED),
         feature(
             "first-milestone",
             "\"stoppedBy\":\"MILESTONE\"",

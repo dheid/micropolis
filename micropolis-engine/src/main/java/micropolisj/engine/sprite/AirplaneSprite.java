@@ -23,6 +23,9 @@ public final class AirplaneSprite extends Sprite {
   //    9-11 used for Taking off
   private static final int[] CD_X = {0, 0, 6, 8, 6, 0, -6, -8, -6, 8, 8, 8};
   private static final int[] CD_Y = {0, -8, -6, 0, 6, 8, 6, 0, -6, 0, 0, 0};
+  private static final int FIRST_TAKE_OFF_FRAME = 9;
+  private static final int CLIMBING_FRAME = 3;
+  private static final int ARRIVAL_DISTANCE = 50;
   private int destX;
   private int destY;
 
@@ -49,44 +52,53 @@ public final class AirplaneSprite extends Sprite {
 
   @Override
   protected void moveImpl() {
-    int z = getFrame();
+    int z = steer();
 
-    if (getClock().getAcycle() % 5 == 0) {
-      if (z > 8) { // plane is still taking off
-        z--;
-        if (z < 9) {
-          z = 3;
-        }
-      } else { // go to destination
-        int d = getDir(getX(), getY(), destX, destY);
-        z = turnTo(z, d);
-      }
-      setFrame(z);
-    }
-
-    if (getDis(getX(), getY(), destX, destY) < 50) { // at destination
+    if (getDis(getX(), getY(), destX, destY) < ARRIVAL_DISTANCE) { // at destination
       // FIXME- original code allows destination to be off-the-map
       destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
       destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
     }
 
     if (!settings.getOptions().noDisasters()) {
-      boolean explode = false;
-
-      for (Sprite s : getSprites().toArray()) {
-        if (s != this
-            && (s.getKind() == SpriteKind.AIR || s.getKind() == SpriteKind.COP)
-            && checkSpriteCollision(s)) {
-          s.explodeSprite();
-          explode = true;
-        }
-      }
-      if (explode) {
-        explodeSprite();
-      }
+      crashIntoAircraft();
     }
 
     setX(getX() + CD_X[z]);
     setY(getY() + CD_Y[z]);
+  }
+
+  /** Takes off or turns towards the destination and returns the frame to fly with. */
+  private int steer() {
+    int z = getFrame();
+
+    if (getClock().getAcycle() % 5 == 0) {
+      if (z >= FIRST_TAKE_OFF_FRAME) { // plane is still taking off
+        z--;
+        if (z < FIRST_TAKE_OFF_FRAME) {
+          z = CLIMBING_FRAME;
+        }
+      } else { // go to destination
+        z = turnTo(z, getDir(getX(), getY(), destX, destY));
+      }
+      setFrame(z);
+    }
+    return z;
+  }
+
+  private void crashIntoAircraft() {
+    boolean explode = false;
+
+    for (Sprite s : getSprites().toArray()) {
+      if (!equals(s)
+          && (s.getKind() == SpriteKind.AIR || s.getKind() == SpriteKind.COP)
+          && checkSpriteCollision(s)) {
+        s.explodeSprite();
+        explode = true;
+      }
+    }
+    if (explode) {
+      explodeSprite();
+    }
   }
 }

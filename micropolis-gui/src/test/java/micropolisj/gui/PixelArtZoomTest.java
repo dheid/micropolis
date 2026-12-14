@@ -82,7 +82,7 @@ class PixelArtZoomTest {
   @Test
   void drawsTheMiniMapOverlaysEnlarged() {
     city.setTile(2, 2, RESIDENTIAL_CENTER);
-    city.setTilePower(2, 2, true);
+    city.setTilePower(2, 2, /* power= */ true);
     OverlayMapView view = new OverlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
 

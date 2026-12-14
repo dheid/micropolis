@@ -35,6 +35,7 @@ public final class ShipSprite extends Sprite {
   private static final int[] BOAT_CLEAR_TABLE = {
     RIVER, CHANNEL, POWERBASE, POWERBASE + 1, RAILBASE, RAILBASE + 1, BRWH, BRWV
   };
+  private static final int NO_COURSE = 10;
   private int newDir;
   private int count;
   private int soundCount;
@@ -50,33 +51,28 @@ public final class ShipSprite extends Sprite {
     setOffy(-24);
     setFrame(edge);
     newDir = edge;
-    setDir(10);
+    setDir(NO_COURSE);
     count = 1;
   }
 
   private static boolean tryOther(int tile, int oldDir, int newDir) {
-    int z = oldDir + 4;
-    if (z > 8) {
-      z -= 8;
-    }
-    if (newDir != z) {
+    if (newDir != opposite(oldDir)) {
       return false;
     }
 
     return tile == POWERBASE || tile == POWERBASE + 1 || tile == RAILBASE || tile == RAILBASE + 1;
   }
 
+  private static int opposite(int heading) {
+    int turned = heading + HALF_TURN;
+    return turned > HEADINGS ? turned - HEADINGS : turned;
+  }
+
   @Override
   protected void moveImpl() {
     int t = RIVER;
 
-    soundCount--;
-    if (soundCount <= 0) {
-      if (getRandom().nextInt(4) == 0) {
-        getEvents().citySound(Sound.HONKHONK_LOW, new CityLocation(toTile(getX()), toTile(getY())));
-      }
-      soundCount = 200;
-    }
+    honk();
 
     count--;
     if (count <= 0) {
@@ -85,35 +81,7 @@ public final class ShipSprite extends Sprite {
         setFrame(turnTo(getFrame(), newDir));
         return;
       }
-      int tem = getRandom().nextInt(8);
-      int pem;
-      for (pem = tem; pem < tem + 8; pem++) {
-        int z = pem % 8 + 1;
-        if (z == getDir()) {
-          continue;
-        }
-
-        int xpos = toTile(getX()) + BD_X[z];
-        int ypos = toTile(getY()) + BD_Y[z];
-
-        if (getMap().testBounds(xpos, ypos)) {
-          t = getMap().getTile(xpos, ypos);
-          if (t == CHANNEL || t == BRWH || t == BRWV || tryOther(t, getDir(), z)) {
-            newDir = z;
-            setFrame(turnTo(getFrame(), newDir));
-            setDir(z + 4);
-            if (getDir() > 8) {
-              setDir(getDir() - 8);
-            }
-            break;
-          }
-        }
-      }
-
-      if (pem == tem + 8) {
-        setDir(10);
-        newDir = getRandom().nextInt(8) + 1;
-      }
+      t = chooseCourse();
     } else {
       int z = getFrame();
       if (z == newDir) {
@@ -127,19 +95,59 @@ public final class ShipSprite extends Sprite {
       return;
     }
 
-    boolean found = false;
-    for (int z : BOAT_CLEAR_TABLE) {
-      if (t == z) {
-        found = true;
-        break;
+    if (!isNavigable(t) && !settings.getOptions().noDisasters()) {
+      explodeSprite();
+      destroyTile(toTile(getX()), toTile(getY()));
+    }
+  }
+
+  private void honk() {
+    soundCount--;
+    if (soundCount <= 0) {
+      if (getRandom().nextInt(4) == 0) {
+        getEvents().citySound(Sound.HONKHONK_LOW, new CityLocation(toTile(getX()), toTile(getY())));
+      }
+      soundCount = 200;
+    }
+  }
+
+  /**
+   * Looks for water ahead, beginning with a random heading.
+   *
+   * @return the last tile that was looked at
+   */
+  private int chooseCourse() {
+    int t = RIVER;
+    int tem = getRandom().nextInt(HEADINGS);
+    for (int pem = tem; pem < tem + HEADINGS; pem++) {
+      int z = pem % HEADINGS + 1;
+      int xpos = toTile(getX()) + BD_X[z];
+      int ypos = toTile(getY()) + BD_Y[z];
+      if (z == getDir() || !getMap().testBounds(xpos, ypos)) {
+        continue;
+      }
+
+      t = getMap().getTile(xpos, ypos);
+      if (t == CHANNEL || t == BRWH || t == BRWV || tryOther(t, getDir(), z)) {
+        newDir = z;
+        setFrame(turnTo(getFrame(), newDir));
+        setDir(opposite(z));
+        return t;
       }
     }
-    if (!found) {
-      if (!settings.getOptions().noDisasters()) {
-        explodeSprite();
-        destroyTile(toTile(getX()), toTile(getY()));
+
+    setDir(NO_COURSE);
+    newDir = getRandom().nextInt(HEADINGS) + 1;
+    return t;
+  }
+
+  private static boolean isNavigable(int tile) {
+    for (int clear : BOAT_CLEAR_TABLE) {
+      if (tile == clear) {
+        return true;
       }
     }
+    return false;
   }
 
   private boolean spriteInBounds() {

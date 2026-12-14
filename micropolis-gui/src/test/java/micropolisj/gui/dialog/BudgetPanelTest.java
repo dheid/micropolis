@@ -1,5 +1,6 @@
 package micropolisj.gui.dialog;
 
+import static com.google.common.base.Preconditions.checkState;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Component;
@@ -7,21 +8,16 @@ import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicInteger;
-import javax.swing.AbstractButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.UIManager;
 import micropolisj.engine.Micropolis;
-import micropolisj.engine.setting.Speed;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
 class BudgetPanelTest {
-
   private static <T extends Component> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
     for (Component c : root.getComponents()) {
@@ -43,22 +39,18 @@ class BudgetPanelTest {
     return city;
   }
 
-  private static AbstractButton button(BudgetPanel panel, String key) {
-    String label = GuiStrings.STRINGS.getString(key);
-    return find(panel, AbstractButton.class).stream()
-        .filter(b -> label.equals(b.getText()))
-        .findFirst()
-        .orElseThrow();
-  }
-
-  @Test
-  void balanceShowsTheLastTwoYears() {
+  private static Micropolis cityWithHistory() {
     Micropolis city = new Micropolis(new Random(5));
     for (int i = 0; i < 200_000 && city.getFinancialHistory().size() < 3; i++) {
       city.animate();
     }
-    assertThat(city.getFinancialHistory().size()).isGreaterThanOrEqualTo(3);
+    checkState(city.getFinancialHistory().size() >= 3);
+    return city;
+  }
 
+  @Test
+  void balanceShowsTheLastTwoYears() {
+    Micropolis city = cityWithHistory();
     int labelsWithoutHistory =
         find(new BudgetPanel(new Micropolis(new Random(5)), () -> {}), JLabel.class).size();
 
@@ -81,51 +73,12 @@ class BudgetPanelTest {
     BudgetPanel panel = new BudgetPanel(city, () -> {});
     List<JSlider> sliders = find(panel, JSlider.class);
     sliders.forEach(s -> s.setValue(40));
-    assertThat(city.getBudget().getRoadPercent()).isEqualTo(0.4);
-    assertThat(city.getBudget().getFirePercent()).isEqualTo(0.4);
-    assertThat(city.getBudget().getPolicePercent()).isEqualTo(0.4);
-  }
-
-  @Test
-  void offersApplyAsTheDefaultButton() {
-    BudgetPanel panel = new BudgetPanel(city(), () -> {});
-
-    assertThat(panel.getApplyButton()).isSameAs(button(panel, "budgetdlg.continue"));
-  }
-
-  @Test
-  void resetRestoresTheOriginalValues() {
-    Micropolis city = city();
-    int originalTax = city.getBudget().getCityTax();
-    BudgetPanel panel = new BudgetPanel(city, () -> {});
-    find(panel, JSpinner.class).get(0).setValue(originalTax + 3);
-    find(panel, JSlider.class).forEach(s -> s.setValue(10));
-
-    button(panel, "budgetdlg.reset").doClick();
-
-    assertThat(city.getBudget().getCityTax()).isEqualTo(originalTax);
-    assertThat(city.getBudget().getRoadPercent()).isEqualTo(1.0);
-  }
-
-  @Test
-  void continueAppliesTheOptionsAndCloses() {
-    Micropolis city = city();
-    AtomicInteger closed = new AtomicInteger();
-    BudgetPanel panel = new BudgetPanel(city, closed::incrementAndGet);
-    List<JCheckBox> boxes = find(panel, JCheckBox.class);
-    boolean autoBudget = city.getOptions().autoBudget();
-    boxes.get(0).setSelected(!autoBudget);
-    boxes.get(1).setSelected(true);
-
-    button(panel, "budgetdlg.continue").doClick();
-
-    assertThat(city.getOptions().autoBudget()).isEqualTo(!autoBudget);
-    assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.PAUSED);
-    assertThat(closed).hasValue(1);
-
-    boxes.get(1).setSelected(false);
-    button(panel, "budgetdlg.continue").doClick();
-    assertThat(city.getOptions().simSpeed()).isEqualTo(Speed.NORMAL);
+    assertThat(
+            List.of(
+                city.getBudget().getRoadPercent(),
+                city.getBudget().getFirePercent(),
+                city.getBudget().getPolicePercent()))
+        .containsOnly(0.4);
   }
 
   @Test

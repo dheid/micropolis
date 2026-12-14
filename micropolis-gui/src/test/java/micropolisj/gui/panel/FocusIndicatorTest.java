@@ -26,7 +26,8 @@ class FocusIndicatorTest {
     JToggleButton tool =
         parts(new ToolPalette(selected -> {}), JToggleButton.class).findFirst().orElseThrow();
 
-    assertThat(painted(tool, true)).isNotEqualTo(painted(tool, false));
+    assertThat(painted(tool, /* focused= */ true))
+        .isNotEqualTo(painted(tool, /* focused= */ false));
   }
 
   @Test
@@ -37,6 +38,7 @@ class FocusIndicatorTest {
             .findFirst()
             .orElseThrow();
 
-    assertThat(painted(data, true)).isNotEqualTo(painted(data, false));
+    assertThat(painted(data, /* focused= */ true))
+        .isNotEqualTo(painted(data, /* focused= */ false));
   }
 }

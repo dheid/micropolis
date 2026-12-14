@@ -13,14 +13,14 @@ class GameOptionsTest {
     assertThat(GameOptions.defaults().withSound(false))
         .isEqualTo(
             new GameOptions(
-                false,
+                /* sound= */ false,
                 0,
                 "",
                 16,
                 InterpolationMode.BILINEAR,
-                false,
+                /* reducedMotion= */ false,
                 0,
-                true,
+                /* autosave= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }
@@ -30,14 +30,14 @@ class GameOptionsTest {
     assertThat(GameOptions.defaults().withInterpolation(InterpolationMode.NEAREST_NEIGHBOR))
         .isEqualTo(
             new GameOptions(
-                true,
+                /* sound= */ true,
                 0,
                 "",
                 16,
                 InterpolationMode.NEAREST_NEIGHBOR,
-                false,
+                /* reducedMotion= */ false,
                 0,
-                true,
+                /* autosave= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }
@@ -47,14 +47,14 @@ class GameOptionsTest {
     assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
         .isEqualTo(
             new GameOptions(
-                true,
+                /* sound= */ true,
                 2,
                 "",
                 24,
                 InterpolationMode.BILINEAR,
-                false,
+                /* reducedMotion= */ false,
                 0,
-                true,
+                /* autosave= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }

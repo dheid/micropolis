@@ -37,13 +37,13 @@ class ZoneTool extends ToolStroke {
 
     OptionalInt cost = constructionCost(eff, bi);
     if (cost.isEmpty()) {
-      eff.toolResult(ToolResult.UH_OH);
+      eff.setToolResult(ToolResult.UH_OH);
       return;
     }
 
     eff.spend(cost.getAsInt());
     place(eff, bi);
-    fixBorder(eff, bi.width(), bi.height());
+    Connections.fixBorder(eff, bi.width(), bi.height());
   }
 
   /** The price including clearing the site, empty if something there cannot be cleared. */

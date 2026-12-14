@@ -66,7 +66,7 @@ final class Drawbridge {
 
   private void closeAfterShip(int xpos, int ypos, BridgeAxis axis) {
     if (random.nextInt(CLOSING_CHANCE) == 0 && distanceToShip(xpos, ypos) > CLOSING_DISTANCE) {
-      toggle(xpos, ypos, axis, false);
+      toggle(xpos, ypos, axis, /* opening= */ false);
     }
   }
 
@@ -79,7 +79,7 @@ final class Drawbridge {
     if (!isChannelBeside(xpos, ypos, axis)) {
       return false;
     }
-    toggle(xpos, ypos, axis, true);
+    toggle(xpos, ypos, axis, /* opening= */ true);
     return true;
   }
 

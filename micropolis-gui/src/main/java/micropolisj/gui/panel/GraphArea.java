@@ -15,9 +15,13 @@ import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.Stroke;
 import java.awt.geom.Path2D;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -33,6 +37,7 @@ final class GraphArea extends JComponent {
   private static final int TOP_MARGIN = 2;
   private static final int BOTTOM_MARGIN = 2;
   private static final int LEGEND_PADDING = 6;
+  private static final Stroke CURVE_STROKE = new BasicStroke(2);
   private final transient Supplier<Micropolis> city;
   private final transient BooleanSupplier oneTwentyYears;
   private final Map<GraphData, JToggleButton> dataBtns;
@@ -57,103 +62,107 @@ final class GraphArea extends JComponent {
     gr.setColor(UIManager.getColor("Micropolis.graph.background"));
     gr.fill(gr.getClipBounds());
 
-    // determine length of longest label
-    int maxLabelWidth = 0;
-    for (GraphData gd : GraphData.values()) {
-      String labelStr = STRINGS.getString("graph_label." + gd.name());
-      int adv = fm.stringWidth(labelStr);
-      if (adv > maxLabelWidth) {
-        maxLabelWidth = adv;
-      }
-    }
-
-    int leftEdge = getInsets().left + LEFT_MARGIN;
-    int topEdge = getInsets().top + TOP_MARGIN + fm.getHeight() * 2;
-    int bottomEdge = getHeight() - getInsets().bottom - getInsets().top - BOTTOM_MARGIN;
-    int rightEdge =
-        getWidth()
-            - getInsets().right
-            - getInsets().left
-            - RIGHT_MARGIN
-            - maxLabelWidth
-            - LEGEND_PADDING;
-
+    PlotArea area = plotArea(fm);
     // draw graph lower, upper borders
     gr.setColor(UIManager.getColor("Micropolis.graph.axis"));
-    gr.drawLine(leftEdge, topEdge, rightEdge, topEdge);
-    gr.drawLine(leftEdge, bottomEdge, rightEdge, bottomEdge);
+    gr.drawLine(area.left(), area.top(), area.right(), area.top());
+    gr.drawLine(area.left(), area.bottom(), area.right(), area.bottom());
 
-    // draw vertical bars and label the dates
     boolean isOneTwenty = oneTwentyYears.getAsBoolean();
+    drawYears(gr, area, isOneTwenty);
+    drawCurves(gr, area, curves(area, isOneTwenty));
+  }
+
+  private PlotArea plotArea(FontMetrics fm) {
+    // the legend needs room for the longest label
+    int maxLabelWidth =
+        Arrays.stream(GraphData.values())
+            .mapToInt(data -> fm.stringWidth(label(data)))
+            .max()
+            .orElse(0);
+    Insets insets = getInsets();
+    return new PlotArea(
+        insets.left + LEFT_MARGIN,
+        insets.top + TOP_MARGIN + fm.getHeight() * 2,
+        getWidth() - insets.right - insets.left - RIGHT_MARGIN - maxLabelWidth - LEGEND_PADDING,
+        getHeight() - insets.bottom - insets.top - BOTTOM_MARGIN);
+  }
+
+  private static String label(GraphData data) {
+    return STRINGS.getString("graph_label." + data.name());
+  }
+
+  /** Draws the vertical bars and labels the dates. */
+  private void drawYears(Graphics2D gr, PlotArea area, boolean isOneTwenty) {
+    FontMetrics fm = gr.getFontMetrics();
     Micropolis engine = city.get();
-    int unitPeriod = isOneTwenty ? 12 * Micropolis.CENSUSRATE : Micropolis.CENSUSRATE;
+    int unitPeriod = unitPeriod(isOneTwenty);
     int hashPeriod = isOneTwenty ? 10 * unitPeriod : 12 * unitPeriod;
     int startTime = (engine.getHistory().getCityTime() / unitPeriod - 119) * unitPeriod;
 
-    double xInterval = (rightEdge - leftEdge) / 120.0;
     for (int i = 0; i < 120; i++) {
       int t = startTime + i * unitPeriod; // t might be negative
       if (t % hashPeriod == 0) {
         // year
         int year = 1900 + t / (12 * Micropolis.CENSUSRATE);
         int numHashes = t / hashPeriod;
-        int x = (int) Math.round(leftEdge + i * xInterval);
+        int x = (int) Math.round(area.xOf(i));
         int y =
             getInsets().top
                 + TOP_MARGIN
                 + (numHashes % 2 == 0 ? fm.getHeight() : 0)
                 + fm.getAscent();
         gr.drawString(Integer.toString(year), x, y);
-        gr.drawLine(x, topEdge, x, bottomEdge);
+        gr.drawLine(x, area.top(), x, area.bottom());
       }
     }
+  }
 
+  private static int unitPeriod(boolean isOneTwenty) {
+    return isOneTwenty ? 12 * Micropolis.CENSUSRATE : Micropolis.CENSUSRATE;
+  }
+
+  /** The curves of the chosen data, the one ending lowest first. */
+  private List<Curve> curves(PlotArea area, boolean isOneTwenty) {
     int history = isOneTwenty ? 239 : 119;
-    Curve[] curves = new Curve[dataBtns.size()];
-    int curveCount = 0;
     double scale = Math.max(256.0, getHistoryMax());
-    for (Map.Entry<GraphData, JToggleButton> button : dataBtns.entrySet()) {
-      if (button.getValue().isSelected()) {
-        GraphData gd = button.getKey();
+    return dataBtns.entrySet().stream()
+        .filter(button -> button.getValue().isSelected())
+        .map(button -> curve(button.getKey(), area, history, scale))
+        .sorted(
+            Comparator.comparingDouble((Curve curve) -> curve.path().getCurrentPoint().getY())
+                .reversed())
+        .toList();
+  }
 
-        Path2D.Double path = new Path2D.Double();
-        for (int i = 0; i < 120; i++) {
-          double xp = leftEdge + i * xInterval;
-          double yp = bottomEdge - gd.series(engine)[history - i] * (bottomEdge - topEdge) / scale;
-          if (i == 0) {
-            path.moveTo(xp, yp);
-          } else {
-            path.lineTo(xp, yp);
-          }
-        }
-        curves[curveCount] = new Curve(gd, path);
-        curveCount++;
+  private Curve curve(GraphData data, PlotArea area, int history, double scale) {
+    int[] series = data.series(city.get());
+    Path2D.Double path = new Path2D.Double();
+    for (int i = 0; i < 120; i++) {
+      double xp = area.xOf(i);
+      double yp = area.bottom() - series[history - i] * (area.bottom() - area.top()) / scale;
+      if (i == 0) {
+        path.moveTo(xp, yp);
+      } else {
+        path.lineTo(xp, yp);
       }
     }
+    return new Curve(data, path);
+  }
 
-    Arrays.sort(
-        curves,
-        0,
-        curveCount,
-        (a, b) -> {
-          double y0 = a.path().getCurrentPoint().getY();
-          double y1 = b.path().getCurrentPoint().getY();
-          return Double.compare(y1, y0);
-        });
-
-    int lbottom = bottomEdge;
-    for (int i = 0; i < curveCount; i++) {
-      GraphData gd = curves[i].graph();
-      String labelStr = STRINGS.getString("graph_label." + gd.name());
-      Color col = UIManager.getColor("Micropolis.graph." + gd.name());
-      Path2D.Double path = curves[i].path();
+  private static void drawCurves(Graphics2D gr, PlotArea area, List<Curve> curves) {
+    FontMetrics fm = gr.getFontMetrics();
+    int lbottom = area.bottom();
+    for (Curve curve : curves) {
+      String labelStr = label(curve.graph());
+      Color col = UIManager.getColor("Micropolis.graph." + curve.graph().name());
 
       gr.setColor(col);
-      gr.setStroke(new BasicStroke(2));
-      gr.draw(path);
+      gr.setStroke(CURVE_STROKE);
+      gr.draw(curve.path());
 
-      int x = rightEdge + LEGEND_PADDING;
-      int y = (int) Math.round(path.getCurrentPoint().getY() + fm.getAscent() / 2.0);
+      int x = area.right() + LEGEND_PADDING;
+      int y = (int) Math.round(curve.path().getCurrentPoint().getY() + fm.getAscent() / 2.0);
       y = Math.min(lbottom, y);
       lbottom = y - fm.getAscent();
 
@@ -170,8 +179,9 @@ final class GraphArea extends JComponent {
     Micropolis engine = city.get();
     int max = 0;
     for (GraphData g : GraphData.values()) {
+      int[] series = g.series(engine);
       for (int pos = 0; pos < 240; pos++) {
-        max = Math.max(max, g.series(engine)[pos]);
+        max = Math.max(max, series[pos]);
       }
     }
     return max;

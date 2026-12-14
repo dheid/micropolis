@@ -44,21 +44,21 @@ public final class CityFile {
   public static void write(
       Path file, CityRecord city, History history, char[][] map, Dozeable dozeable)
       throws IOException {
-    AtomicFile.write(file, out -> write(out, city, history, map, dozeable));
+    AtomicFile.write(file, out -> writeTo(out, city, history, map, dozeable));
   }
 
   /** The bytes of the city file, as {@link #write} stores them. */
   public static byte[] toBytes(CityRecord city, History history, char[][] map, Dozeable dozeable) {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try {
-      write(bytes, city, history, map, dozeable);
+      writeTo(bytes, city, history, map, dozeable);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot write the city to memory", e);
     }
     return bytes.toByteArray();
   }
 
-  private static void write(
+  private static void writeTo(
       OutputStream target, CityRecord city, History history, char[][] map, Dozeable dozeable)
       throws IOException {
     DataOutputStream out = new DataOutputStream(target);
