@@ -19,9 +19,10 @@ import lombok.Getter;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
+import micropolisj.engine.map.PlannedTilesView;
 
 /** Effects of a tool collected before they are applied to the city. */
-public class ToolPreview implements ToolContext {
+public class ToolPreview implements ToolContext, PlannedTilesView {
   @Getter private final List<SoundInfo> sounds;
 
   private final PreviewTiles grid;
@@ -55,6 +56,7 @@ public class ToolPreview implements ToolContext {
     return grid.getTiles();
   }
 
+  @Override
   public CityRect getBounds() {
     return new CityRect(-getOffsetX(), -getOffsetY(), getWidth(), getHeight());
   }
