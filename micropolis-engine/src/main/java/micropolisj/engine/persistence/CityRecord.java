@@ -14,7 +14,8 @@ import micropolisj.engine.setting.Speed;
 
 /**
  * The values of a city file besides the history and the map. The tax year is kept in a section
- * after the classic layout; a file without it starts an unbooked year.
+ * after the classic layout; a file without it starts an unbooked year. The file header is the one
+ * that a classic edition wrote in front of the city.
  */
 @With
 public record CityRecord(
@@ -42,4 +43,5 @@ public record CityRecord(
     double policePercent,
     double firePercent,
     double roadPercent,
-    TaxYear taxYear) {}
+    TaxYear taxYear,
+    ClassicHeader fileHeader) {}

@@ -33,13 +33,16 @@ class ClassicCityFileTest {
   }
 
   @Test
-  void skipsTheClassic128ByteHeader() throws IOException {
+  void readsTheCityAfterTheClassic128ByteHeader() throws IOException {
     byte[] plain = Arrays.copyOf(savedTown(), CLASSIC_LENGTH);
     ByteArrayOutputStream withHeader = new ByteArrayOutputStream();
     withHeader.write(new byte[128]);
     withHeader.write(plain);
 
-    assertThat(loadAndSaveAgain(withHeader.toByteArray())).isEqualTo(loadAndSaveAgain(plain));
+    byte[] savedWithHeader = loadAndSaveAgain(withHeader.toByteArray());
+
+    assertThat(Arrays.copyOfRange(savedWithHeader, 128, savedWithHeader.length))
+        .isEqualTo(Arrays.copyOf(loadAndSaveAgain(plain), CLASSIC_LENGTH));
   }
 
   @Test

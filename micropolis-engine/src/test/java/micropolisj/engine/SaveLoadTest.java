@@ -130,7 +130,9 @@ class SaveLoadTest {
 
   /** The saved city without the sections that follow the classic layout. */
   private static byte[] classicLayout(Micropolis city) {
-    return Arrays.copyOf(city.toBytes(), CLASSIC_LENGTH);
+    byte[] bytes = city.toBytes();
+    int header = bytes.length == 27_248 ? 128 : 0;
+    return Arrays.copyOfRange(bytes, header, header + CLASSIC_LENGTH);
   }
 
   @Test

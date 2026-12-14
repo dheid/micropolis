@@ -118,7 +118,8 @@ public final class CityFileCodec {
         policePercent,
         firePercent,
         roadPercent,
-        TaxYear.unbooked(cityTax));
+        TaxYear.unbooked(cityTax),
+        ClassicHeader.NONE);
   }
 
   public static void writeRecord(CityRecord city, DataOutput out) throws IOException {

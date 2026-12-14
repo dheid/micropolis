@@ -12,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.persistence.CityRecord;
+import micropolisj.engine.persistence.ClassicHeader;
 import micropolisj.engine.setting.Speed;
 
 /** The current choices of the player for a city; tells the listeners when one changes. */
@@ -21,6 +22,10 @@ public final class CitySettings {
   private final CityEvents events;
 
   @Getter private CityOptions options = CityOptions.initial();
+
+  /** The header of the file the city was loaded from, to be saved with it. */
+  @Getter(AccessLevel.PACKAGE)
+  private ClassicHeader fileHeader = ClassicHeader.NONE;
 
   public void toggleAutoBudget() {
     change(options.withAutoBudget(!options.autoBudget()));
@@ -42,9 +47,10 @@ public final class CitySettings {
     change(options.withGameLevel(newLevel));
   }
 
-  /** Takes over the options of a city file, without telling the listeners. */
+  /** Takes over the options and the header of a city file, without telling the listeners. */
   void restore(CityRecord city) {
     options = options.restoredFrom(city);
+    fileHeader = city.fileHeader();
   }
 
   private void change(CityOptions changed) {

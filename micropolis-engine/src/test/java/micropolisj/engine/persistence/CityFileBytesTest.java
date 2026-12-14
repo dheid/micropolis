@@ -17,7 +17,7 @@ class CityFileBytesTest {
   @TempDir private Path dir;
 
   private byte[] read(byte[] content) throws IOException {
-    return CityFileBytes.read(Files.write(dir.resolve("city.cty"), content));
+    return CityFileBytes.read(Files.write(dir.resolve("city.cty"), content)).city().readAllBytes();
   }
 
   private static byte[] withOverlay(int length) {
