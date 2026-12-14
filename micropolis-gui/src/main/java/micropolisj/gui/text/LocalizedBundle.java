@@ -3,6 +3,7 @@ package micropolisj.gui.text;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +32,6 @@ public final class LocalizedBundle extends ResourceBundle {
   }
 
   private ResourceBundle current() {
-    return getBundle(name);
+    return getBundle(name, Locale.getDefault());
   }
 }

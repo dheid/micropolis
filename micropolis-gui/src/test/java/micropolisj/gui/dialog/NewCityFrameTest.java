@@ -19,7 +19,12 @@ class NewCityFrameTest {
   void framesTheMapPreview() {
     NewCityPanel panel =
         new NewCityPanel(
-            false, 0, () -> new Micropolis(new Random(3)), city -> {}, () -> {}, () -> {});
+            /* showCancelOption= */ false,
+            0,
+            () -> new Micropolis(new Random(3)),
+            city -> {},
+            () -> {},
+            () -> {});
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 
     BufferedImage image = Snapshot.picture(preview, preview.getPreferredSize());

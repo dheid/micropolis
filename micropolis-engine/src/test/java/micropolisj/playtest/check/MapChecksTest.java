@@ -69,7 +69,7 @@ class MapChecksTest {
   @Test
   void acceptsAnAnimationOfPowerWithPower() {
     city.setTile(5, 5, SMOKING_ZONE);
-    city.setTilePower(5, 5, true);
+    city.setTilePower(5, 5, /* power= */ true);
     city.setTile(4, 4, (char) (SMOKE & ~PWRBIT));
 
     assertThat(MapChecks.inspect(city)).isEmpty();

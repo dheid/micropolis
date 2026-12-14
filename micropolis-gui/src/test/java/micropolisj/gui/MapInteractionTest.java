@@ -1,11 +1,11 @@
 package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.Random;
@@ -60,9 +60,14 @@ class MapInteractionTest {
     area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER);
     area.setToolPreview(MicropolisTool.ROADS.beginStroke(city, 5, 5).getPreview());
     area.spriteMoved(city.getSprites()[0]);
-    paint(area);
-    area.setToolPreview(null);
-    paint(area);
+
+    assertThatCode(
+            () -> {
+              paint(area);
+              area.setToolPreview(null);
+              paint(area);
+            })
+        .doesNotThrowAnyException();
   }
 
   @Test
@@ -76,33 +81,38 @@ class MapInteractionTest {
     assertThat(area.getAncestorListeners()).hasSize(1);
   }
 
-  @Test
-  void overlayMapDragsTheConnectedView() {
-    Micropolis city = city();
-    OverlayMapView overview = new OverlayMapView(city);
-    MicropolisDrawingArea area = new MicropolisDrawingArea(city);
+  private static JScrollPane connect(OverlayMapView overview, MicropolisDrawingArea area) {
     JScrollPane scrollPane = new JScrollPane(area);
     scrollPane.setSize(200, 200);
     scrollPane.doLayout();
     scrollPane.getViewport().doLayout();
     overview.connectView(area, scrollPane);
     overview.setSize(overview.getPreferredSize());
+    return scrollPane;
+  }
+
+  @Test
+  void overlayMapDragsTheConnectedView() {
+    Micropolis city = city();
+    OverlayMapView overview = new OverlayMapView(city);
+    JScrollPane scrollPane = connect(overview, new MicropolisDrawingArea(city));
 
     mouse(overview, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 0, 300, 250);
-    Point afterPress = scrollPane.getViewport().getViewPosition();
-    mouse(
-        overview,
-        MouseEvent.MOUSE_DRAGGED,
-        MouseEvent.NOBUTTON,
-        InputEvent.BUTTON1_DOWN_MASK,
-        100,
-        100);
+
+    assertThat(scrollPane.getViewport().getViewPosition()).isNotEqualTo(new Point(0, 0));
+  }
+
+  @Test
+  void overlayMapIgnoresOtherMouseButtons() {
+    Micropolis city = city();
+    OverlayMapView overview = new OverlayMapView(city);
+    JScrollPane scrollPane = connect(overview, new MicropolisDrawingArea(city));
+    scrollPane.getViewport().setViewPosition(new Point(5, 5));
+
     mouse(overview, MouseEvent.MOUSE_DRAGGED, MouseEvent.NOBUTTON, 0, 10, 10);
     mouse(overview, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON2, 0, 10, 10);
-    scrollPane.getViewport().setViewPosition(new Point(5, 5));
     paint(overview);
 
-    assertThat(afterPress).isNotEqualTo(new Point(0, 0));
-    assertThat(scrollPane.getViewport().getViewPosition()).isNotNull();
+    assertThat(scrollPane.getViewport().getViewPosition()).isEqualTo(new Point(5, 5));
   }
 }

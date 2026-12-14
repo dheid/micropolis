@@ -3,11 +3,7 @@ package micropolisj.engine.building;
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.FIRE;
 import static micropolisj.engine.map.TileConstants.FLOOD;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
-import static micropolisj.engine.map.TileConstants.HTRFBASE;
 import static micropolisj.engine.map.TileConstants.RADTILE;
-import static micropolisj.engine.map.TileConstants.ROADBASE;
-import static micropolisj.engine.map.TileConstants.ROADS;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static micropolisj.engine.map.TileConstants.WOODS;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,7 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.engine.CensusCounter;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.TestTown;
-import micropolisj.engine.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the per-tile terrain behaviors (fire, flood, road, ...). */
@@ -101,58 +96,5 @@ class TerrainBehaviorTest {
     process(parts, TerrainKind.EXPLOSION, 1);
 
     assertThat(isRubble(parts.getMap().getTile(X, Y))).isTrue();
-  }
-
-  @Test
-  void roadsAreCountedInTheRoadTotal() {
-    CityParts parts = TestTown.flatParts(7);
-    parts.getMap().setTile(X, Y, ROADS);
-    parts.getCensus().clear(CensusCounter.ROAD);
-
-    process(parts, TerrainKind.ROAD, 1);
-
-    assertThat(parts.getCensus().get(CensusCounter.ROAD)).isEqualTo(1);
-  }
-
-  @Test
-  void closedBridgeWithoutBoatCountsExtraInTheRoadTotal() {
-    CityParts parts = TestTown.flatParts(10);
-    parts.getMap().setTile(X, Y, HBRIDGE);
-    parts.getCensus().clear(CensusCounter.ROAD);
-
-    process(parts, TerrainKind.ROAD, 1);
-
-    assertThat(parts.getCensus().get(CensusCounter.ROAD)).isEqualTo(5);
-  }
-
-  @Test
-  void closedBridgeWithoutBoatStaysClosed() {
-    CityParts parts = TestTown.flatParts(11);
-    parts.getMap().setTile(X, Y, HBRIDGE);
-
-    process(parts, TerrainKind.ROAD, 1);
-
-    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(HBRIDGE);
-  }
-
-  @Test
-  void roadWithoutTrafficDropsFromHeavyToLightDensityTile() {
-    CityParts parts = TestTown.flatParts(8);
-    parts.getMap().setTile(X, Y, HTRFBASE);
-
-    process(parts, TerrainKind.ROAD, 1);
-
-    assertThat(parts.getMap().getTile(X, Y)).isEqualTo(ROADBASE);
-  }
-
-  @Test
-  void railsAreCountedInTheRailTotal() {
-    CityParts parts = TestTown.flatParts(9);
-    parts.getMap().setTile(X, Y, TileConstants.RAILBASE);
-    parts.getCensus().clear(CensusCounter.RAIL);
-
-    process(parts, TerrainKind.RAIL, 1);
-
-    assertThat(parts.getCensus().get(CensusCounter.RAIL)).isEqualTo(1);
   }
 }

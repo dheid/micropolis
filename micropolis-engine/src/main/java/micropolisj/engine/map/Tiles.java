@@ -16,44 +16,52 @@ import java.util.Properties;
 import org.jspecify.annotations.Nullable;
 
 /** Provides global methods for loading tile specifications. */
-public class Tiles {
-  static final Map<String, TileSpec> TILES_BY_NAME = new HashMap<>();
-  private static final TileSpec[] TILES = loadTiles();
+public final class Tiles {
+  private static final TileSpec[] SPECS = loadTiles();
+
+  private Tiles() {}
 
   private static TileSpec[] loadTiles() {
     Properties tilesRc = TileRecipe.load();
 
     String[] tileNames = TileSpec.generateTileNames(tilesRc);
     TileSpec[] specs = new TileSpec[tileNames.length];
+    Map<String, TileSpec> tilesByName = new HashMap<>();
 
     for (int i = 0; i < tileNames.length; i++) {
       String tileName = tileNames[i];
       String rawSpec = checkNotNull(tilesRc.getProperty(tileName), "No tile: %s", tileName);
 
       TileSpec ts = TileSpec.parse(i, tileName, rawSpec, tilesRc);
-      TILES_BY_NAME.put(tileName, ts);
+      tilesByName.put(tileName, ts);
       specs[i] = ts;
     }
 
+    TileReferences references = new TileReferences(tilesByName);
     for (TileSpec tile : specs) {
-      tile.resolveReferences();
-
-      BuildingInfo bi = tile.getBuildingInfo();
-      if (bi != null) {
-        for (int j = 0; j < bi.memberCount(); j++) {
-          int tid = bi.member(j);
-          int offx = (bi.width() >= 3 ? -1 : 0) + j % bi.width();
-          int offy = (bi.height() >= 3 ? -1 : 0) + j / bi.width();
-
-          if (specs[tid].getOwner() == null && (offx != 0 || offy != 0)) {
-            specs[tid].setOwner(tile);
-            specs[tid].setOwnerOffsetX(offx);
-            specs[tid].setOwnerOffsetY(offy);
-          }
-        }
-      }
+      references.resolve(tile);
+      claimMembers(tile, specs);
     }
     return specs;
+  }
+
+  /** Makes the tile the owner of the other tiles of its building. */
+  private static void claimMembers(TileSpec tile, TileSpec... specs) {
+    BuildingInfo bi = tile.getBuildingInfo();
+    if (bi == null) {
+      return;
+    }
+    for (int j = 0; j < bi.memberCount(); j++) {
+      TileSpec member = specs[bi.member(j)];
+      int offx = bi.offsetX(j);
+      int offy = bi.offsetY(j);
+
+      if (member.getOwner() == null && (offx != 0 || offy != 0)) {
+        member.setOwner(tile);
+        member.setOwnerOffsetX(offx);
+        member.setOwnerOffsetY(offy);
+      }
+    }
   }
 
   /**
@@ -71,6 +79,6 @@ public class Tiles {
    * @return a tile specification, or null if there is no tile with the given number
    */
   public static @Nullable TileSpec get(int tileNumber) {
-    return tileNumber >= 0 && tileNumber < TILES.length ? TILES[tileNumber] : null;
+    return tileNumber >= 0 && tileNumber < SPECS.length ? SPECS[tileNumber] : null;
   }
 }

@@ -108,10 +108,10 @@ public final class Zones {
         zoneTile == NUCLEAR || zoneTile == POWERPLANT || powerGrid.isPowered(xpos, ypos);
 
     if (powered && !wasPowered) {
-      map.setTilePower(xpos, ypos, true);
+      map.setTilePower(xpos, ypos, /* power= */ true);
       power(xpos, ypos, getZoneSizeFor(zoneTile));
     } else if (!powered && wasPowered) {
-      map.setTilePower(xpos, ypos, false);
+      map.setTilePower(xpos, ypos, /* power= */ false);
       shutdown(xpos, ypos, getZoneSizeFor(zoneTile));
     }
 
@@ -187,7 +187,7 @@ public final class Zones {
         tile++;
       }
     }
-    map.setTilePower(xpos, ypos, true);
+    map.setTilePower(xpos, ypos, /* power= */ true);
   }
 
   /** Counts the single houses that make up the population of an empty residential zone. */

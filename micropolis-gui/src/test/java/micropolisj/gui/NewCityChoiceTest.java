@@ -15,15 +15,15 @@ class NewCityChoiceTest {
 
   @Test
   void playingClosesTheDialog() {
-    choice.play(game.getCity());
+    choice.play(game.city());
 
     assertThat(closed).hasSize(1);
   }
 
   @Test
   void playingPreselectsTheDifficultyNextTime() {
-    game.getCity().getSettings().setGameLevel(2);
-    choice.play(game.getCity());
+    game.city().getSettings().setGameLevel(2);
+    choice.play(game.city());
 
     assertThat(game.getSettings().getOptions().difficulty()).isEqualTo(2);
   }

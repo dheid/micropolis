@@ -22,28 +22,36 @@ class LongRunSimulationTest {
     return city;
   }
 
-  @Test
-  void townGrowsWhilePoweredAndDeclinesAfterABlackout() {
-    for (long seed = 1; seed <= 1; seed++) {
-      Micropolis city = busyTown(seed);
-      TestTown.tick(city, 30_000);
-      int grownPopulation = city.getTotalPop();
-      assertThat(grownPopulation).as("grown, seed %d", seed).isPositive();
-
-      for (int x = 20; x < 24; x++) {
-        for (int y = 24; y < 28; y++) {
-          MicropolisTool.BULLDOZER.beginStroke(city, x, y).apply();
-        }
+  private static void blackOut(Micropolis city) {
+    for (int x = 20; x < 24; x++) {
+      for (int y = 24; y < 28; y++) {
+        MicropolisTool.BULLDOZER.beginStroke(city, x, y).apply();
       }
-      for (int x = 23; x < 60; x++) {
-        MicropolisTool.BULLDOZER.beginStroke(city, x, 25).apply();
-      }
-      TestTown.tick(city, 60_000);
-
-      assertThat(city.getTotalPop())
-          .as("after blackout, seed %d", seed)
-          .isLessThan(grownPopulation);
     }
+    for (int x = 23; x < 60; x++) {
+      MicropolisTool.BULLDOZER.beginStroke(city, x, 25).apply();
+    }
+  }
+
+  @Test
+  void townGrowsWhilePowered() {
+    Micropolis city = busyTown(1);
+
+    TestTown.tick(city, 30_000);
+
+    assertThat(city.getTotalPop()).isPositive();
+  }
+
+  @Test
+  void townDeclinesAfterABlackout() {
+    Micropolis city = busyTown(1);
+    TestTown.tick(city, 30_000);
+    int grownPopulation = city.getTotalPop();
+
+    blackOut(city);
+    TestTown.tick(city, 60_000);
+
+    assertThat(city.getTotalPop()).isLessThan(grownPopulation);
   }
 
   @Test

@@ -1,0 +1,37 @@
+package micropolisj.gui;
+
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
+import java.util.Random;
+import lombok.Getter;
+import micropolisj.engine.Micropolis;
+import micropolisj.gui.render.MicropolisDrawingArea;
+
+/** A tool controller on a map, driven with the mouse. */
+@Getter
+class ToolFixture {
+  private final Micropolis city = new Micropolis(new Random(1));
+  private final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
+  private final RecordingToolFeedback feedback = new RecordingToolFeedback();
+  private final ToolController tools = new ToolController(map, () -> city, feedback);
+
+  MouseEvent mouse(int id, int button, int x) {
+    int modifiers = button == MouseEvent.BUTTON1 ? InputEvent.BUTTON1_DOWN_MASK : 0;
+    int pixel = x * map.getTileWidth() + 1;
+    return new MouseEvent(map, id, 0L, modifiers, pixel, pixel, 1, false, button);
+  }
+
+  void click(int button) {
+    tools.press(mouse(MouseEvent.MOUSE_PRESSED, button, 10));
+    tools.release(mouse(MouseEvent.MOUSE_RELEASED, button, 10));
+  }
+
+  void flatLand() {
+    for (int x = 0; x < city.getWidth(); x++) {
+      for (int y = 0; y < city.getHeight(); y++) {
+        city.setTile(x, y, (char) 0);
+      }
+    }
+    city.setFunds(1_000_000);
+  }
+}

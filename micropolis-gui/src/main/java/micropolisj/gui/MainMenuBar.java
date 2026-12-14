@@ -144,19 +144,21 @@ final class MainMenuBar extends JMenuBar {
     }
     menu.add(levels);
     autoBudget =
-        items.add(
+        items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.auto_budget", game::toggleAutoBudget);
     autoBulldoze =
-        items.add(
+        items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.auto_bulldoze", game::toggleAutoBulldoze);
     disasters =
-        items.add(menu, new JCheckBoxMenuItem(), "menu.options.disasters", game::toggleDisasters);
+        items.addItem(
+            menu, new JCheckBoxMenuItem(), "menu.options.disasters", game::toggleDisasters);
     sound =
-        items.add(menu, new JCheckBoxMenuItem(), "menu.options.sound", preferences::toggleSound);
+        items.addItem(
+            menu, new JCheckBoxMenuItem(), "menu.options.sound", preferences::toggleSound);
     menu.addSeparator();
     items.add(menu, "menu.options.settings", windows::settings);
     smoothScaling = new JCheckBoxMenuItem();
-    items.add(
+    items.addItem(
         menu,
         smoothScaling,
         "menu.options.smooth_scaling",
@@ -167,7 +169,7 @@ final class MainMenuBar extends JMenuBar {
   }
 
   private JMenuItem difficultyItem(JMenu menu, int level) {
-    return items.add(
+    return items.addItem(
         menu,
         new JRadioButtonMenuItem(),
         "menu.difficulty." + level,
@@ -176,7 +178,7 @@ final class MainMenuBar extends JMenuBar {
 
   private JMenuItem speedItem(JMenu menu, Speed speed) {
     Runnable choose = speed == Speed.PAUSED ? game::togglePause : () -> game.setSpeed(speed);
-    return items.add(menu, new JRadioButtonMenuItem(), "menu.speed." + speed.name(), choose);
+    return items.addItem(menu, new JRadioButtonMenuItem(), "menu.speed." + speed.name(), choose);
   }
 
   private void addDisastersMenu() {

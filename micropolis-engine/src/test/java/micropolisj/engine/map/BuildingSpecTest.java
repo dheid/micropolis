@@ -3,6 +3,7 @@ package micropolisj.engine.map;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Map;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,7 @@ class BuildingSpecTest {
 
   private static TileSpec parse(int tileNumber, String spec, Properties recipe) {
     TileSpec ts = TileSpec.parse(tileNumber, "t", spec, recipe);
-    ts.resolveReferences();
+    new TileReferences(Map.of()).resolve(ts);
     return ts;
   }
 

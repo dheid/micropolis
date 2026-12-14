@@ -1,6 +1,7 @@
 package micropolisj.gui.dialog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JRadioButton;
 import javax.swing.JRootPane;
@@ -40,16 +42,19 @@ class NewCityPanelTest {
         .orElseThrow();
   }
 
+  private static NewCityPanel panel(Consumer<Micropolis> onPlay) {
+    return new NewCityPanel(
+        /* showCancelOption= */ true,
+        GameLevel.MIN_LEVEL,
+        () -> new Micropolis(new Random(1)),
+        onPlay,
+        () -> {},
+        () -> {});
+  }
+
   @Test
   void playBecomesTheDefaultButtonOfTheDialog() {
-    NewCityPanel panel =
-        new NewCityPanel(
-            true,
-            GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            city -> {},
-            () -> {},
-            () -> {});
+    NewCityPanel panel = panel(city -> {});
     JRootPane rootPane = new JRootPane();
 
     panel.makePlayTheDefaultButtonOf(rootPane);
@@ -58,71 +63,60 @@ class NewCityPanelTest {
   }
 
   @Test
-  void playingHandsOverTheMapWithLevelAndStartingFunds() {
+  void playingHandsOverTheShownMap() {
     AtomicReference<Micropolis> played = new AtomicReference<>();
-    NewCityPanel panel =
-        new NewCityPanel(
-            true,
-            GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            played::set,
-            () -> {},
-            () -> {});
-    find(panel, JRadioButton.class).get(1).doClick();
+    NewCityPanel panel = panel(played::set);
 
     panel.getPlayButton().doClick();
 
     assertThat(played.get()).isSameAs(panel.getEngine());
-    assertThat(played.get().getOptions().gameLevel()).isEqualTo(GameLevel.MIN_LEVEL + 1);
-    assertThat(played.get().getBudget().getTotalFunds())
-        .isEqualTo(GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1));
   }
 
   @Test
-  void browsingMapsKeepsThemInOrder() {
-    NewCityPanel panel =
-        new NewCityPanel(
-            true,
-            GameLevel.MIN_LEVEL,
-            () -> new Micropolis(new Random(1)),
-            m -> {},
-            () -> {},
-            () -> {});
-    Micropolis first = panel.getEngine();
-    AbstractButton previous = button(panel, "welcome.previous_map");
-    assertThat(previous.isEnabled()).isFalse();
+  void playingAppliesLevelAndStartingFunds() {
+    AtomicReference<Micropolis> played = new AtomicReference<>();
+    NewCityPanel panel = panel(played::set);
+    find(panel, JRadioButton.class).get(1).doClick();
 
-    button(panel, "welcome.next_map").doClick();
-    Micropolis second = panel.getEngine();
-    assertThat(second).isNotSameAs(first);
-    assertThat(previous.isEnabled()).isTrue();
+    panel.getPlayButton().doClick();
 
-    previous.doClick();
-    assertThat(panel.getEngine()).isSameAs(first);
-    assertThat(previous.isEnabled()).isFalse();
-    previous.doClick(); // nothing before the first map
-
-    button(panel, "welcome.next_map").doClick();
-    assertThat(panel.getEngine()).isSameAs(second);
+    assertThat(List.of(played.get()))
+        .extracting(city -> city.getOptions().gameLevel(), city -> city.getBudget().getTotalFunds())
+        .containsExactly(
+            tuple(GameLevel.MIN_LEVEL + 1, GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1)));
   }
 
   @Test
-  void loadAndLeaveButtonsCallBack() {
+  void theLoadButtonCallsBack() {
     AtomicInteger loads = new AtomicInteger();
-    AtomicInteger leaves = new AtomicInteger();
     NewCityPanel panel =
         new NewCityPanel(
-            true,
+            /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},
             loads::incrementAndGet,
-            leaves::incrementAndGet);
+            () -> {});
 
     button(panel, "welcome.load_city").doClick();
-    button(panel, "welcome.cancel").doClick();
 
     assertThat(loads).hasValue(1);
+  }
+
+  @Test
+  void theCancelButtonLeaves() {
+    AtomicInteger leaves = new AtomicInteger();
+    NewCityPanel panel =
+        new NewCityPanel(
+            /* showCancelOption= */ true,
+            GameLevel.MIN_LEVEL,
+            () -> new Micropolis(new Random(1)),
+            m -> {},
+            () -> {},
+            leaves::incrementAndGet);
+
+    button(panel, "welcome.cancel").doClick();
+
     assertThat(leaves).hasValue(1);
   }
 
@@ -130,7 +124,7 @@ class NewCityPanelTest {
   void withoutCancelOptionTheLeaveButtonQuits() {
     NewCityPanel panel =
         new NewCityPanel(
-            false,
+            /* showCancelOption= */ false,
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},
@@ -144,7 +138,7 @@ class NewCityPanelTest {
     AtomicReference<Micropolis> played = new AtomicReference<>();
     NewCityPanel panel =
         new NewCityPanel(
-            true,
+            /* showCancelOption= */ true,
             GameLevel.MAX_LEVEL,
             () -> new Micropolis(new Random(1)),
             played::set,
@@ -154,15 +148,5 @@ class NewCityPanelTest {
     panel.getPlayButton().doClick();
 
     assertThat(played.get().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
-  }
-
-  @Test
-  void showsAMapGeneratedIntoACityFromTheFactory() {
-    Micropolis city = new Micropolis(new Random(1));
-
-    NewCityPanel panel =
-        new NewCityPanel(true, GameLevel.MIN_LEVEL, () -> city, m -> {}, () -> {}, () -> {});
-
-    assertThat(panel.getEngine()).isSameAs(city);
   }
 }

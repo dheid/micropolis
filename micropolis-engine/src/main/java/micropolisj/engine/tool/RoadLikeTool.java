@@ -9,7 +9,7 @@
 package micropolisj.engine.tool;
 
 import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.canAutoBulldozeRRW;
+import static micropolisj.engine.map.TileConstants.canAutoBulldozeRrw;
 
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityRect;
@@ -38,8 +38,7 @@ abstract class RoadLikeTool extends ToolStroke {
     CityRect b = getBounds();
     for (int i = b.getHeight() - 1; i >= 0; i--) {
       for (int j = b.getWidth() - 1; j >= 0; j--) {
-        ToolContext tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
-        anyChange = anyChange || applySingle(tte);
+        anyChange = anyChange || applySingle(eff, b.getX() + j, b.getY() + i);
       }
     }
     return anyChange;
@@ -51,8 +50,7 @@ abstract class RoadLikeTool extends ToolStroke {
     CityRect b = getBounds();
     for (int i = 0; i < b.getHeight(); i++) {
       for (int j = 0; j < b.getWidth(); j++) {
-        ToolContext tte = new TranslatedToolEffect(eff, b.getX() + j, b.getY() + i);
-        anyChange = anyChange || applySingle(tte);
+        anyChange = anyChange || applySingle(eff, b.getX() + j, b.getY() + i);
       }
     }
     return anyChange;
@@ -83,11 +81,12 @@ abstract class RoadLikeTool extends ToolStroke {
     }
   }
 
-  private boolean applySingle(ToolContext eff) {
+  private boolean applySingle(ToolContext base, int x, int y) {
+    ToolContext eff = new TranslatedToolEffect(base, x, y);
     if (!lay(eff)) {
       return false;
     }
-    fixZone(eff);
+    Connections.fixZone(eff);
     return true;
   }
 
@@ -101,7 +100,7 @@ abstract class RoadLikeTool extends ToolStroke {
   /** Puts {@code newTile} at the origin of {@code eff} and charges for it. */
   static boolean build(ToolContext eff, int newTile, int cost) {
     eff.setTile(0, 0, newTile);
-    return charge(eff, true, cost);
+    return charge(eff, /* built= */ true, cost);
   }
 
   /** Charges {@code cost} if something was built. */
@@ -117,7 +116,7 @@ abstract class RoadLikeTool extends ToolStroke {
     if (tile == DIRT) {
       return build(eff, newTile, cost);
     }
-    if (getCity().getOptions().autoBulldoze() && canAutoBulldozeRRW(tile)) {
+    if (getCity().getOptions().autoBulldoze() && canAutoBulldozeRrw(tile)) {
       return build(eff, newTile, cost + 1); // autodoze cost
     }
     return false;

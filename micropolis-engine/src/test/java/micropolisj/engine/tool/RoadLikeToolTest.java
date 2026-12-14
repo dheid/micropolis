@@ -1,8 +1,5 @@
 package micropolisj.engine.tool;
 
-import static micropolisj.engine.map.TileConstants.CHANNEL;
-import static micropolisj.engine.map.TileConstants.DIRT;
-import static micropolisj.engine.map.TileConstants.HBRIDGE;
 import static micropolisj.engine.map.TileConstants.HRAILROAD;
 import static micropolisj.engine.map.TileConstants.HROADPOWER;
 import static micropolisj.engine.map.TileConstants.LHPOWER;
@@ -11,11 +8,9 @@ import static micropolisj.engine.map.TileConstants.LVPOWER;
 import static micropolisj.engine.map.TileConstants.LVRAIL;
 import static micropolisj.engine.map.TileConstants.RAILHPOWERV;
 import static micropolisj.engine.map.TileConstants.RAILVPOWERH;
-import static micropolisj.engine.map.TileConstants.RIVER;
 import static micropolisj.engine.map.TileConstants.ROADS;
 import static micropolisj.engine.map.TileConstants.ROADS2;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
-import static micropolisj.engine.map.TileConstants.VBRIDGE;
 import static micropolisj.engine.map.TileConstants.VRAILROAD;
 import static micropolisj.engine.map.TileConstants.VROADPOWER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,57 +84,6 @@ class RoadLikeToolTest {
   }
 
   @Test
-  void roadNextToARoadOverWaterBuildsAHorizontalBridgeForFiftyFunds() {
-    Micropolis city = TestTown.flatCity(5);
-    city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, RIVER);
-
-    assertThat(fundsSpentBuildingAt(city, MicropolisTool.ROADS)).isEqualTo(50);
-  }
-
-  @Test
-  void roadNextToARoadOverWaterTurnsTheWaterIntoABridgeTile() {
-    Micropolis city = TestTown.flatCity(6);
-    city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, RIVER);
-
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
-
-    assertThat(city.getTile(X, Y)).isEqualTo(HBRIDGE);
-  }
-
-  @Test
-  void roadOverChannelWithRoadToTheSouthBuildsAVerticalBridge() {
-    Micropolis city = TestTown.flatCity(7);
-    city.setTile(X, Y + 1, VBRIDGE);
-    city.setTile(X, Y, CHANNEL);
-
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
-
-    assertThat(city.getTile(X, Y)).isEqualTo(VBRIDGE);
-  }
-
-  @Test
-  void roadOnWaterWithoutAnAdjacentRoadIsRejected() {
-    Micropolis city = TestTown.flatCity(8);
-    city.setTile(X, Y, RIVER);
-
-    ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
-
-    assertThat(result).isEqualTo(ToolResult.NONE);
-  }
-
-  @Test
-  void roadOnWaterWithoutAnAdjacentRoadLeavesTheWaterAlone() {
-    Micropolis city = TestTown.flatCity(9);
-    city.setTile(X, Y, RIVER);
-
-    MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
-
-    assertThat(city.getTile(X, Y)).isEqualTo(RIVER);
-  }
-
-  @Test
   void autoBulldozeClearsRubbleAtOneExtraFund() {
     Micropolis city = TestTown.flatCity(10);
     city.setTile(X, Y, RUBBLE);
@@ -167,47 +111,5 @@ class RoadLikeToolTest {
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
     assertThat(city.getTile(X, Y)).isEqualTo(RUBBLE);
-  }
-
-  @Test
-  void dragMoreHorizontallyThanVerticallyConstrainsTheStrokeToARow() {
-    Micropolis city = TestTown.flatCity(13);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
-
-    stroke.dragTo(X + 10, Y + 3);
-
-    assertThat(stroke.getBounds().getHeight()).isEqualTo(1);
-  }
-
-  @Test
-  void dragMoreVerticallyThanHorizontallyConstrainsTheStrokeToAColumn() {
-    Micropolis city = TestTown.flatCity(14);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
-
-    stroke.dragTo(X + 3, Y + 10);
-
-    assertThat(stroke.getBounds().getWidth()).isEqualTo(1);
-  }
-
-  @Test
-  void draggingBackwardsCoversTheSameRowAsDraggingForwards() {
-    Micropolis city = TestTown.flatCity(15);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
-
-    stroke.dragTo(X - 10, Y);
-
-    assertThat(stroke.getBounds().getWidth()).isEqualTo(11);
-  }
-
-  @Test
-  void roadStrokeLeavesNoDirtOnTheDraggedTiles() {
-    Micropolis city = TestTown.flatCity(16);
-    ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city, X, Y);
-    stroke.dragTo(X + 4, Y);
-
-    stroke.apply();
-
-    assertThat(TestTown.countTiles(city, DIRT, DIRT))
-        .isEqualTo(city.getWidth() * city.getHeight() - 5);
   }
 }

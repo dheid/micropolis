@@ -47,7 +47,7 @@ public final class TrainSprite extends Sprite {
 
   @Override
   protected void moveImpl() {
-    if (getFrame() == 3 || getFrame() == 4) {
+    if (getFrame() == FRAME_NW_SE || getFrame() == FRAME_SW_NE) {
       setFrame(TRAIN_PIC_2[getDir()]);
     }
     setX(getX() + D_X[getDir()]);
@@ -56,40 +56,48 @@ public final class TrainSprite extends Sprite {
       // should be at the center of a cell, if not, correct it
       setX(toTile(getX()) * 16 + TRA_GROOVE_X);
       setY(toTile(getY()) * 16 + TRA_GROOVE_Y);
-      int d1 = getRandom().nextInt(4);
-      for (int z = d1; z < d1 + 4; z++) {
-        int d2 = z % 4;
-        if (getDir() != DIR_NONE) { // impossible?
-          if (d2 == (getDir() + 2) % 4) {
-            continue;
-          }
-        }
+      followTrack();
+    }
+  }
 
-        int c = getChar(getX() + C_X[d2], getY() + C_Y[d2]);
-        if ((c >= RAILBASE && c <= LASTRAIL)
-            || // track?
-            c == RAILVPOWERH
-            || c == RAILHPOWERV) {
-          if (getDir() == d2 || getDir() == DIR_NONE) {
-            setFrame(TRAIN_PIC_2[d2]);
-          } else {
-            setFrame(getDir() + d2 == 3 ? FRAME_NW_SE : FRAME_SW_NE);
-          }
-
-          if (c == RAILBASE || c == RAILBASE + 1) {
-            // underwater
-            setFrame(FRAME_UNDERWATER);
-          }
-          setDir(d2);
-          return;
-        }
+  /** Turns onto a neighboring track, stops at a dead end, or retires if it stood still already. */
+  private void followTrack() {
+    int d1 = getRandom().nextInt(4);
+    for (int z = d1; z < d1 + 4; z++) {
+      int d2 = z % 4;
+      if (getDir() != DIR_NONE && d2 == (getDir() + 2) % 4) {
+        continue;
       }
-      if (getDir() == DIR_NONE) {
-        // train has nowhere to go, so retire
-        setFrame(0);
+
+      int c = getChar(getX() + C_X[d2], getY() + C_Y[d2]);
+      if (isTrack(c)) {
+        turnOnto(d2, c);
         return;
       }
-      setDir(DIR_NONE);
     }
+    if (getDir() == DIR_NONE) {
+      // train has nowhere to go, so retire
+      setFrame(0);
+      return;
+    }
+    setDir(DIR_NONE);
+  }
+
+  private static boolean isTrack(int tile) {
+    return (tile >= RAILBASE && tile <= LASTRAIL) || tile == RAILVPOWERH || tile == RAILHPOWERV;
+  }
+
+  private void turnOnto(int heading, int tile) {
+    if (getDir() == heading || getDir() == DIR_NONE) {
+      setFrame(TRAIN_PIC_2[heading]);
+    } else {
+      setFrame(getDir() + heading == 3 ? FRAME_NW_SE : FRAME_SW_NE);
+    }
+
+    if (tile == RAILBASE || tile == RAILBASE + 1) {
+      // underwater
+      setFrame(FRAME_UNDERWATER);
+    }
+    setDir(heading);
   }
 }

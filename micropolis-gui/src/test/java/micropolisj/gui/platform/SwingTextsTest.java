@@ -21,7 +21,7 @@ class SwingTextsTest {
   @ParameterizedTest
   @ValueSource(strings = {"hi", "bn"})
   void translatesTheTextsTheJdkHasNot(String language) {
-    SwingTexts.install(Locale.of(language));
+    SwingTexts.install(Locale.forLanguageTag(language));
 
     assertThat(UIManager.getString(YES)).isNotEqualTo("Yes");
   }
@@ -35,7 +35,7 @@ class SwingTextsTest {
 
   @Test
   void leavesLanguagesOfTheJdkAlone() {
-    SwingTexts.install(Locale.of("hi"));
+    SwingTexts.install(Locale.forLanguageTag("hi"));
     SwingTexts.install(Locale.GERMAN);
 
     assertThat(UIManager.getDefaults().get(YES, Locale.GERMAN)).isEqualTo("Ja");

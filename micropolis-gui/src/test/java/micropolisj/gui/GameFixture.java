@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JScrollPane;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.Micropolis;
@@ -21,10 +22,11 @@ import micropolisj.gui.setting.InMemorySettings;
 import micropolisj.gui.setting.UserSettings;
 
 /** The parts of a running game without its windows. */
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName") // the fake holds what it answers
 @Getter
-public class GameFixture implements CityHost, SimulationListener {
-  private Micropolis city = new Micropolis(new Random(1));
+public final class GameFixture implements CityHost, SimulationListener {
+  @Getter(AccessLevel.NONE)
+  private Micropolis current = new Micropolis(new Random(1));
+
   private String shownCaption = "";
   private final List<MicropolisMessage> messages = new ArrayList<>();
   private final FakePrompts prompts = new FakePrompts();
@@ -33,8 +35,8 @@ public class GameFixture implements CityHost, SimulationListener {
   private final MutableClock clock = new MutableClock();
   private final UnsavedChanges changes = new UnsavedChanges();
   private final UserSettings settings = InMemorySettings.create();
-  private final SimulationLoop simulation = new SimulationLoop(scheduler, () -> city, this);
-  private final MicropolisDrawingArea map = new MicropolisDrawingArea(city);
+  private final SimulationLoop simulation = new SimulationLoop(scheduler, () -> current, this);
+  private final MicropolisDrawingArea map = new MicropolisDrawingArea(current);
   private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
   private final RecentCities recent = new RecentCities(settings, () -> {});
   private final List<Runnable> autosaveWrites = new ArrayList<>();
@@ -44,7 +46,7 @@ public class GameFixture implements CityHost, SimulationListener {
           () -> new AutosaveFolder(autosaveDirectory),
           clock,
           autosaveWrites::add,
-          () -> city,
+          () -> current,
           () -> settings.getOptions().autosave());
   private final CityFiles files =
       new CityFiles(
@@ -64,18 +66,18 @@ public class GameFixture implements CityHost, SimulationListener {
           simulation,
           changes);
   private final GameActions actions =
-      new GameActions(() -> city, changes, simulation, settings, messages::add, destruction);
+      new GameActions(() -> current, changes, simulation, settings, messages::add, destruction);
   private final SettingsActions preferences =
-      new SettingsActions(() -> city, settings, map, zoom, () -> {});
+      new SettingsActions(() -> current, settings, map, zoom, () -> {});
 
   @Override
   public Micropolis city() {
-    return city;
+    return current;
   }
 
   @Override
   public void play(Micropolis newCity) {
-    city = newCity;
+    current = newCity;
   }
 
   @Override

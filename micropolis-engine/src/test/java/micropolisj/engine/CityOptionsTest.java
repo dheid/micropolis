@@ -15,7 +15,15 @@ class CityOptionsTest {
 
   @Test
   void aNewCityBulldozesAutomaticallyAtNormalSpeed() {
-    assertThat(options).isEqualTo(new CityOptions(true, false, false, Speed.NORMAL, false, 0));
+    assertThat(options)
+        .isEqualTo(
+            new CityOptions(
+                /* autoBulldoze= */ true,
+                /* autoBudget= */ false,
+                /* autoGo= */ false,
+                Speed.NORMAL,
+                /* noDisasters= */ false,
+                0));
   }
 
   @Test
@@ -43,9 +51,9 @@ class CityOptionsTest {
             0,
             500,
             0,
-            false,
-            true,
-            true,
+            /* autoBulldoze= */ false,
+            /* autoBudget= */ true,
+            /* autoGo= */ true,
             7,
             Speed.FAST,
             1,
@@ -55,6 +63,13 @@ class CityOptionsTest {
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))
-        .isEqualTo(new CityOptions(false, true, true, Speed.FAST, true, 0));
+        .isEqualTo(
+            new CityOptions(
+                /* autoBulldoze= */ false,
+                /* autoBudget= */ true,
+                /* autoGo= */ true,
+                Speed.FAST,
+                /* noDisasters= */ true,
+                0));
   }
 }

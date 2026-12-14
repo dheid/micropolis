@@ -27,7 +27,13 @@ public record CityOptions(
 
   /** The options of a new city. */
   static CityOptions initial() {
-    return new CityOptions(true, false, false, Speed.NORMAL, false, 0);
+    return new CityOptions(
+        /* autoBulldoze= */ true,
+        /* autoBudget= */ false,
+        /* autoGo= */ false,
+        Speed.NORMAL,
+        /* noDisasters= */ false,
+        0);
   }
 
   /** These options with those of a city file, which is untrusted. */

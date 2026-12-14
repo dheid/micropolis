@@ -122,21 +122,22 @@ final class TrafficGen {
     lastdir = 5;
     positions.clear();
 
-    for (int z = 0; z < MAX_TRAFFIC_DISTANCE; z++) // maximum distance to try
-    {
+    int z = 0;
+    while (z < MAX_TRAFFIC_DISTANCE) { // maximum distance to try
       if (tryGo(z)) {
         // got a road
         if (driveDone(sourceZone)) {
           // destination reached
           return true;
         }
+        z++;
       } else {
         // deadend, try backing up
         if (positions.isEmpty()) {
           return false;
         } else {
           positions.pop();
-          z += 3;
+          z += 4; // backing up costs extra distance
         }
       }
     }

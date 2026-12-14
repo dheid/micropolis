@@ -9,7 +9,7 @@
 package micropolisj.engine.setting;
 
 /** Difficulty levels and the values that depend on them. */
-public class GameLevel {
+public final class GameLevel {
   public static final int MIN_LEVEL = 0;
   public static final int MAX_LEVEL = 2;
 

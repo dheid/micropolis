@@ -4,6 +4,7 @@ import static micropolisj.gui.text.GuiStrings.STRINGS;
 
 import java.awt.Component;
 import java.text.NumberFormat;
+import java.util.Locale;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
 import micropolisj.gui.platform.UiScale;
@@ -18,7 +19,8 @@ final class UiScaleRenderer extends DefaultListCellRenderer {
     String name =
         percent == UiScale.AUTOMATIC
             ? STRINGS.getString("settings.ui_scale.automatic")
-            : NumberFormat.getPercentInstance().format(percent / 100.0);
+            : NumberFormat.getPercentInstance(Locale.getDefault(Locale.Category.FORMAT))
+                .format(percent / 100.0);
     return super.getListCellRendererComponent(list, name, index, selected, focused);
   }
 }

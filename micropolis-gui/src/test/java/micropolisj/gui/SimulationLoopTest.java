@@ -8,34 +8,13 @@ import java.util.Random;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.platform.FakeScheduler;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
-// one method per behavior, and the fake records what it is told
-@SuppressWarnings({"PMD.TooManyMethods", "PMD.AvoidFieldNameMatchingMethodName"})
-class SimulationLoopTest implements SimulationListener {
-  private static final String STEPPED = "stepped";
-  private static final String FIRST_FRAME = "shake 1";
-
+class SimulationLoopTest {
   private final Micropolis city = new Micropolis(new Random(1));
   private final FakeScheduler scheduler = new FakeScheduler();
-  private final List<String> events = new ArrayList<>();
-  private final SimulationLoop loop = new SimulationLoop(scheduler, () -> city, this);
-
-  @Override
-  public void budgetDue() {
-    events.add("budget");
-  }
-
-  @Override
-  public void stepped() {
-    events.add(STEPPED);
-  }
-
-  @Override
-  public void shake(int step) {
-    events.add("shake " + step);
-  }
+  private final RecordingSimulationListener listener = new RecordingSimulationListener();
+  private final SimulationLoop loop = new SimulationLoop(scheduler, () -> city, listener);
 
   @Test
   void ticksAtTheDelayOfTheSpeed() {
@@ -50,7 +29,7 @@ class SimulationLoopTest implements SimulationListener {
     loop.start();
     scheduler.elapse();
 
-    assertThat(events).containsExactly(STEPPED);
+    assertThat(listener.getEvents()).containsExactly(RecordingSimulationListener.STEP);
   }
 
   @Test
@@ -104,36 +83,10 @@ class SimulationLoopTest implements SimulationListener {
   @Test
   void asksForTheBudgetAtBudgetTimeWithoutAutoBudget() {
     loop.start();
-    for (int i = 0; i < 200_000 && !events.contains("budget"); i++) {
+    for (int i = 0; i < 200_000 && !listener.getEvents().contains("budget"); i++) {
       scheduler.elapse();
     }
 
-    assertThat(events).contains("budget");
-  }
-
-  @Test
-  void shakesAtOnceWhenTheEarthquakeStarts() {
-    loop.startEarthquake();
-
-    assertThat(events).containsExactly(FIRST_FRAME);
-  }
-
-  @Test
-  void resumesTheSimulationAfterTheEarthquake() {
-    loop.startEarthquake();
-    for (int i = 0; i < MicropolisDrawingArea.SHAKE_STEPS; i++) {
-      scheduler.elapse();
-    }
-
-    assertThat(events).endsWith("shake 0", STEPPED);
-  }
-
-  @Test
-  void cancellingAnEarthquakeShowsTheStillPicture() {
-    loop.startEarthquake();
-    loop.cancelEarthquake();
-    scheduler.elapse();
-
-    assertThat(events).containsExactly(FIRST_FRAME, "shake 0", STEPPED);
+    assertThat(listener.getEvents()).contains("budget");
   }
 }

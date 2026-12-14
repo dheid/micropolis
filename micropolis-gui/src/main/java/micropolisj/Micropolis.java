@@ -16,14 +16,17 @@ import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.SwingTexts;
 import micropolisj.gui.setting.UserSettings;
 
-class Micropolis {
-  private static void createAndShowGUI(UserSettings settings, float zoom) {
+final class Micropolis {
+  private Micropolis() {}
+
+  private static void createAndShowGui(UserSettings settings, float zoom) {
     settings.applyLanguage();
     InterfaceLook.install(settings.getOptions().theme());
     InterfaceLook.zoom(zoom);
     SwingTexts.install(Locale.getDefault());
     MainWindow win =
-        new MainWindow(settings, () -> new micropolisj.engine.Micropolis(new Random()));
+        new MainWindow(
+            settings, () -> new micropolisj.engine.Micropolis(new Random()), System::exit);
     win.setVisible(true);
     win.doNewCity(true);
   }
@@ -31,6 +34,6 @@ class Micropolis {
   public static void main(String[] args) {
     UserSettings settings = UserSettings.load();
     float zoom = settings.applyUiScale();
-    SwingUtilities.invokeLater(() -> createAndShowGUI(settings, zoom));
+    SwingUtilities.invokeLater(() -> createAndShowGui(settings, zoom));
   }
 }

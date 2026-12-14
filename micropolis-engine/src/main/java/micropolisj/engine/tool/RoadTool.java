@@ -35,8 +35,8 @@ class RoadTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    final int roadCost = 10;
-    final int bridgeCost = 50;
+    int roadCost = 10;
+    int bridgeCost = 50;
 
     char tile = (char) eff.getTile(0, 0);
     return switch (tile) {

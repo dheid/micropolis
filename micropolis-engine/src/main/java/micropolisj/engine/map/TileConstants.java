@@ -8,6 +8,7 @@
 
 package micropolisj.engine.map;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.jspecify.annotations.Nullable;
@@ -36,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>AutoDozeZ - automatically bulldoze when placing Zone
  * </ul>
  */
-public class TileConstants {
+public final class TileConstants {
   //
   // terrain mapping
   //
@@ -186,7 +187,7 @@ public class TileConstants {
   private TileConstants() {}
 
   /** Checks whether the tile can be auto-bulldozed for placement of road, rail, or wire. */
-  public static boolean canAutoBulldozeRRW(int tileValue) {
+  public static boolean canAutoBulldozeRrw(int tileValue) {
     // can we autobulldoze this tile?
     return (tileValue >= FIRSTRIVEDGE && tileValue <= LASTRUBBLE)
         || (tileValue >= TINYEXP && tileValue <= LASTTINYEXP);
@@ -204,7 +205,7 @@ public class TileConstants {
 
   // used by scanTile
   public static @Nullable String getTileBehavior(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.get(tile);
     return ts != null ? ts.getAttribute("behavior") : null;
@@ -212,21 +213,21 @@ public class TileConstants {
 
   // used by queryZoneStatus
   public static int getDescriptionNumber(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.get(tile);
     return ts != null ? ts.getDescriptionNumber() : -1;
   }
 
   public static int getPollutionValue(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null ? spec.getPollutionValue() : 0;
   }
 
   public static boolean isAnimated(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.getAnimNext() != null;
@@ -234,7 +235,7 @@ public class TileConstants {
 
   // used by setFire()
   public static boolean isArsonable(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return !isZoneCenter(tile) && tile >= LHTHR && tile <= LASTZONE;
   }
@@ -245,14 +246,14 @@ public class TileConstants {
   }
 
   public static boolean isCombustible(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.isCanBurn();
   }
 
   public static boolean isConductive(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.isCanConduct();
@@ -260,46 +261,46 @@ public class TileConstants {
 
   /** Used in repairZone(). */
   public static boolean isIndestructible(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RUBBLE && tile < ROADBASE;
   }
 
   /** Used in zonePlop(). */
   public static boolean isIndestructible2(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= FLOOD && tile < ROADBASE;
   }
 
   public static boolean isOverWater(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.isOverWater();
   }
 
   public static boolean isRubble(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RUBBLE && tile <= LASTRUBBLE;
   }
 
   public static boolean isTree(char tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= WOODS_LOW && tile <= WOODS_HIGH;
   }
 
   // used by makeEarthquake
   public static boolean isVulnerable(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RESBASE && tile <= LASTZONE && !isZoneCenter(tile);
   }
 
   public static boolean checkWet(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile == POWERBASE
         || tile == POWERBASE + 1
@@ -310,34 +311,34 @@ public class TileConstants {
   }
 
   public static CityDimension getZoneSizeFor(int tile) {
-    assert isZoneCenter(tile);
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
+    checkArgument(isZoneCenter(tile));
 
     TileSpec spec = Tiles.get(tile);
     return checkNotNull(spec != null ? spec.getBuildingSize() : null, "Not a zone: %s", tile);
   }
 
   public static boolean isConstructed(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= ROADBASE;
   }
 
   public static boolean isRiverEdge(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= FIRSTRIVEDGE && tile <= LASTRIVEDGE;
   }
 
   private static boolean isDozeable(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.isCanBulldoze();
   }
 
   public static boolean isFloodable(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile == DIRT || (isDozeable(tile) && isCombustible(tile));
   }
@@ -348,13 +349,13 @@ public class TileConstants {
    * @see #isRoadAny
    */
   private static boolean isRoad(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= ROADBASE && tile < POWERBASE;
   }
 
   public static boolean isRoadAny(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return (tile >= ROADBASE && tile < POWERBASE) || tile == HRAILROAD || tile == VRAILROAD;
   }
@@ -369,89 +370,89 @@ public class TileConstants {
   }
 
   public static boolean roadConnectsEast(int tile) {
-    tile = neutralizeRoad(tile);
-    return (tile == VRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
-        && tile != VROADPOWER
-        && tile != VBRIDGE;
+    int road = neutralizeRoad(tile);
+    return (road == VRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
+        && road != VROADPOWER
+        && road != VBRIDGE;
   }
 
   public static boolean roadConnectsNorth(int tile) {
-    tile = neutralizeRoad(tile);
-    return (tile == HRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
-        && tile != HROADPOWER
-        && tile != ROADBASE;
+    int road = neutralizeRoad(tile);
+    return (road == HRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
+        && road != HROADPOWER
+        && road != ROADBASE;
   }
 
   public static boolean roadConnectsSouth(int tile) {
-    tile = neutralizeRoad(tile);
-    return (tile == HRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
-        && tile != HROADPOWER
-        && tile != ROADBASE;
+    int road = neutralizeRoad(tile);
+    return (road == HRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
+        && road != HROADPOWER
+        && road != ROADBASE;
   }
 
   public static boolean roadConnectsWest(int tile) {
-    tile = neutralizeRoad(tile);
-    return (tile == VRAILROAD || (tile >= ROADBASE && tile <= VROADPOWER))
-        && tile != VROADPOWER
-        && tile != VBRIDGE;
+    int road = neutralizeRoad(tile);
+    return (road == VRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
+        && road != VROADPOWER
+        && road != VBRIDGE;
   }
 
   public static boolean isRail(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RAILBASE && tile < RESBASE;
   }
 
   public static boolean isRailAny(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return (tile >= RAILBASE && tile < RESBASE) || tile == RAILHPOWERV || tile == RAILVPOWERH;
   }
 
   public static boolean isRailDynamic(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= LHRAIL && tile <= LVRAIL10;
   }
 
   public static boolean railConnectsEast(int tile) {
-    tile = neutralizeRoad(tile);
-    return tile >= RAILHPOWERV
-        && tile <= VRAILROAD
-        && tile != RAILVPOWERH
-        && tile != VRAILROAD
-        && tile != VRAIL;
+    int road = neutralizeRoad(tile);
+    return road >= RAILHPOWERV
+        && road <= VRAILROAD
+        && road != RAILVPOWERH
+        && road != VRAILROAD
+        && road != VRAIL;
   }
 
   public static boolean railConnectsNorth(int tile) {
-    tile = neutralizeRoad(tile);
-    return tile >= RAILHPOWERV
-        && tile <= VRAILROAD
-        && tile != RAILHPOWERV
-        && tile != HRAILROAD
-        && tile != HRAIL;
+    int road = neutralizeRoad(tile);
+    return road >= RAILHPOWERV
+        && road <= VRAILROAD
+        && road != RAILHPOWERV
+        && road != HRAILROAD
+        && road != HRAIL;
   }
 
   public static boolean railConnectsSouth(int tile) {
-    tile = neutralizeRoad(tile);
-    return tile >= RAILHPOWERV
-        && tile <= VRAILROAD
-        && tile != RAILHPOWERV
-        && tile != HRAILROAD
-        && tile != HRAIL;
+    int road = neutralizeRoad(tile);
+    return road >= RAILHPOWERV
+        && road <= VRAILROAD
+        && road != RAILHPOWERV
+        && road != HRAILROAD
+        && road != HRAIL;
   }
 
   public static boolean railConnectsWest(int tile) {
-    tile = neutralizeRoad(tile);
-    return tile >= RAILHPOWERV
-        && tile <= VRAILROAD
-        && tile != RAILVPOWERH
-        && tile != VRAILROAD
-        && tile != VRAIL;
+    int road = neutralizeRoad(tile);
+    return road >= RAILHPOWERV
+        && road <= VRAILROAD
+        && road != RAILVPOWERH
+        && road != VRAILROAD
+        && road != VRAIL;
   }
 
   public static boolean isWireDynamic(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= LHPOWER && tile <= LVPOWER10;
   }
@@ -477,7 +478,7 @@ public class TileConstants {
   }
 
   public static boolean isCommercialZone(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
@@ -495,7 +496,7 @@ public class TileConstants {
    * of this function erroneously included the coal power plant smoke as an industrial zone.
    */
   public static boolean isIndustrialZone(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
@@ -509,14 +510,14 @@ public class TileConstants {
   }
 
   public static boolean isResidentialClear(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RESBASE && tile <= RESBASE + 8;
   }
 
   // includes hospital/church.
   public static boolean isResidentialZoneAny(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.get(tile);
     if (ts != null) {
@@ -531,13 +532,13 @@ public class TileConstants {
 
   /** Tile represents a part of any sort of building. */
   public static boolean isZoneAny(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     return tile >= RESBASE;
   }
 
   public static boolean isZoneCenter(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec spec = Tiles.get(tile);
     return spec != null && spec.isZone();
@@ -545,12 +546,10 @@ public class TileConstants {
 
   /** Converts a road tile value with traffic to the equivalent road tile without traffic. */
   public static char neutralizeRoad(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
-    if (tile >= ROADBASE && tile <= LASTROAD) {
-      tile = (tile - ROADBASE & 0xf) + ROADBASE;
-    }
-    return (char) tile;
+    boolean hasTraffic = tile >= ROADBASE && tile <= LASTROAD;
+    return (char) (hasTraffic ? (tile - ROADBASE & 0xf) + ROADBASE : tile);
   }
 
   /**
@@ -560,7 +559,7 @@ public class TileConstants {
    * @return int multiple of 8 between 16 and 40.
    */
   public static int residentialZonePop(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.require(tile);
     return ts.getPopulation();
@@ -572,7 +571,7 @@ public class TileConstants {
    * @return int between 0 and 5.
    */
   public static int commercialZonePop(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.require(tile);
     return ts.getPopulation() / 8;
@@ -584,7 +583,7 @@ public class TileConstants {
    * @return int between 0 and 4.
    */
   public static int industrialZonePop(int tile) {
-    assert (tile & LOMASK) == tile;
+    checkArgument((tile & LOMASK) == tile);
 
     TileSpec ts = Tiles.require(tile);
     return ts.getPopulation() / 8;

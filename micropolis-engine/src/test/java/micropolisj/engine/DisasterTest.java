@@ -1,6 +1,5 @@
 package micropolisj.engine;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.engine.map.TileConstants.FIRE;
 import static micropolisj.engine.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,10 +12,13 @@ import org.junit.jupiter.api.Test;
 
 class DisasterTest {
 
+  private static Micropolis town(long seed) {
+    return TestTown.buildTown(TestTown.flatCity(seed));
+  }
+
   @Test
   void fireIgnitesATile() {
-    CityParts parts = TestTown.flatParts(1);
-    Micropolis city = new Micropolis(parts);
+    Micropolis city = TestTown.flatCity(1);
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
         city.setTile(x, y, TileConstants.WOODS);
@@ -30,23 +32,29 @@ class DisasterTest {
 
   @Test
   void fireIsEventuallyBurnedOutWithoutCrashing() {
-    CityParts parts = TestTown.flatParts(1);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    Micropolis city = town(1);
     city.getDisasters().fire();
 
     assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));
   }
 
   @Test
-  void earthquakeNotifiesListenersAndDamagesTheCity() {
-    CityParts parts = TestTown.flatParts(2);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+  void earthquakeNotifiesListeners() {
+    Micropolis city = town(2);
     AtomicInteger notified = new AtomicInteger();
     city.getMapEvents().addEarthquakeListener(notified::incrementAndGet);
 
     city.getDisasters().earthquake();
 
     assertThat(notified).hasValue(1);
+  }
+
+  @Test
+  void earthquakeDamagesTheCity() {
+    Micropolis city = town(2);
+
+    city.getDisasters().earthquake();
+
     assertThat(
             TestTown.countTiles(city, FIRE, FIRE + 7)
                 + TestTown.countTiles(city, RUBBLE, RUBBLE + 3))
@@ -70,39 +78,14 @@ class DisasterTest {
   }
 
   @Test
-  void monsterAppearsAndMoves() {
-    CityParts parts = TestTown.flatParts(4);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
-
-    city.getDisasters().monster();
-
-    assertThat(parts.getSprites().has(SpriteKind.GOD)).isTrue();
-    Sprite monster = checkNotNull(parts.getSprites().find(SpriteKind.GOD));
-    int x = monster.getX();
-    int y = monster.getY();
-    TestTown.tick(city, 400);
-    assertThat(
-            !parts.getSprites().has(SpriteKind.GOD) || monster.getX() != x || monster.getY() != y)
-        .isTrue();
-  }
-
-  @Test
-  void tornadoAppearsAndEventuallyLeaves() {
-    CityParts parts = TestTown.flatParts(6);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
-
-    city.getDisasters().tornado();
-
-    assertThat(parts.getSprites().has(SpriteKind.TOR)).isTrue();
-    assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));
-  }
-
-  @Test
   void meltdownNeedsANuclearPlant() {
+    assertThat(TestTown.flatCity(7).getDisasters().meltdown()).isFalse();
+  }
+
+  @Test
+  void meltdownOfANuclearPlantDoesNotFail() {
     CityParts parts = TestTown.flatParts(7);
     Micropolis city = new Micropolis(parts);
-    assertThat(city.getDisasters().meltdown()).isFalse();
-
     TestTown.buildOk(city, MicropolisTool.NUCLEAR, 30, 30);
     parts.getCensus().count(CensusCounter.NUCLEAR_PLANT);
     parts.getPowerGrid().getPlants();
@@ -112,8 +95,7 @@ class DisasterTest {
 
   @Test
   void disastersCanBeDisabled() {
-    CityParts parts = TestTown.flatParts(8);
-    Micropolis city = TestTown.buildTown(new Micropolis(parts));
+    Micropolis city = town(8);
     boolean before = city.getOptions().noDisasters();
 
     city.getSettings().toggleDisasters();

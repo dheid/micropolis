@@ -39,7 +39,7 @@ class TranslatedToolEffect implements ToolContext {
   }
 
   @Override
-  public void toolResult(ToolResult tr) {
-    base.toolResult(tr);
+  public void setToolResult(ToolResult tr) {
+    base.setToolResult(tr);
   }
 }

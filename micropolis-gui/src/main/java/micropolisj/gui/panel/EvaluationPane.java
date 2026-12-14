@@ -15,6 +15,7 @@ import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.stream.Stream;
 import javax.swing.Box;
@@ -31,6 +32,7 @@ import micropolisj.engine.evaluation.CityProblem;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
@@ -107,7 +109,8 @@ public final class EvaluationPane extends JPanel implements CityListener {
     GridBagConstraints c3 = new GridBagConstraints();
 
     // c1 is for the full-width headers
-    c1.gridx = c1.gridy = 0;
+    c1.gridx = 0;
+    c1.gridy = 0;
     c1.gridwidth = 2;
     c1.gridheight = 1;
     c1.weightx = 1.0;
@@ -126,37 +129,22 @@ public final class EvaluationPane extends JPanel implements CityListener {
     me.add(new JLabel(GUI_STRINGS.getString("public-opinion-2")), c1);
 
     c2.gridx = 0;
-    c2.gridy = 2;
-    c2.gridwidth = c2.gridheight = 1;
+    c2.gridwidth = 1;
     c2.weightx = 1.0;
     c2.anchor = GridBagConstraints.LINE_END;
     c2.insets = Spacing.insets(0, 0, 0, 4);
 
-    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-yes")), c2);
-
-    c2.gridy = 3;
-    me.add(new JLabel(GUI_STRINGS.getString("public-opinion-no")), c2);
-
     c3.gridx = 1;
-    c3.gridwidth = c3.gridheight = 1;
+    c3.gridwidth = 1;
     c3.weightx = 1.0;
     c3.anchor = GridBagConstraints.LINE_START;
     c3.insets = Spacing.insets(0, 4, 0, 0);
 
-    c3.gridy = 2;
-    me.add(yesLbl, c3);
-
-    c3.gridy = 3;
-    me.add(noLbl, c3);
-
-    c2.gridy = c3.gridy = 5;
-
+    GridColumns grid = new GridColumns(c2, c3);
+    grid.addRow(me, 2, new JLabel(GUI_STRINGS.getString("public-opinion-yes")), yesLbl);
+    grid.addRow(me, 3, new JLabel(GUI_STRINGS.getString("public-opinion-no")), noLbl);
     for (int i = 0; i < SHOWN_PROBLEMS; i++) {
-      me.add(voterProblemLbl[i], c2);
-
-      me.add(voterCountLbl[i], c3);
-
-      c2.gridy = ++c3.gridy;
+      grid.addRow(me, 5 + i, voterProblemLbl[i], voterCountLbl[i]);
     }
 
     // add glue so that everything will align towards the top
@@ -173,7 +161,8 @@ public final class EvaluationPane extends JPanel implements CityListener {
     GridBagConstraints c2 = new GridBagConstraints();
     GridBagConstraints c3 = new GridBagConstraints();
 
-    c1.gridx = c1.gridy = 0;
+    c1.gridx = 0;
+    c1.gridy = 0;
     c1.gridwidth = 2;
     c1.gridheight = 1;
     c1.weightx = 1.0;
@@ -192,47 +181,26 @@ public final class EvaluationPane extends JPanel implements CityListener {
     me.add(header2Lbl, c1);
 
     c2.gridx = 0;
-    c2.gridwidth = c2.gridheight = 1;
+    c2.gridwidth = 1;
     c2.weightx = 0.5;
     c2.anchor = GridBagConstraints.LINE_END;
     c2.insets = Spacing.insets(0, 0, 0, 4);
 
     c3.gridx = 1;
-    c3.gridwidth = c3.gridheight = 1;
+    c3.gridwidth = 1;
     c3.weightx = 0.5;
     c3.anchor = GridBagConstraints.LINE_START;
     c3.insets = Spacing.insets(0, 4, 0, 0);
 
-    c2.gridy = c3.gridy = 1;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-population")), c2);
-    me.add(popLbl, c3);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-net-migration")), c2);
-    me.add(deltaLbl, c3);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-last-year")), c2);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-assessed-value")), c2);
-    me.add(assessLbl, c3);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-category")), c2);
-    me.add(cityClassLbl, c3);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("stats-game-level")), c2);
-    me.add(gameLevelLbl, c3);
-
-    c2.gridy = c3.gridy = 21;
-    me.add(new JLabel(GUI_STRINGS.getString("city-score-current")), c2);
-    me.add(scoreLbl, c3);
-
-    c2.gridy = ++c3.gridy;
-    me.add(new JLabel(GUI_STRINGS.getString("city-score-change")), c2);
-    me.add(scoreDeltaLbl, c3);
+    GridColumns grid = new GridColumns(c2, c3);
+    grid.addRow(me, 1, new JLabel(GUI_STRINGS.getString("stats-population")), popLbl);
+    grid.addRow(me, 2, new JLabel(GUI_STRINGS.getString("stats-net-migration")), deltaLbl);
+    grid.addRow(me, 3, new JLabel(GUI_STRINGS.getString("stats-last-year")));
+    grid.addRow(me, 4, new JLabel(GUI_STRINGS.getString("stats-assessed-value")), assessLbl);
+    grid.addRow(me, 5, new JLabel(GUI_STRINGS.getString("stats-category")), cityClassLbl);
+    grid.addRow(me, 6, new JLabel(GUI_STRINGS.getString("stats-game-level")), gameLevelLbl);
+    grid.addRow(me, 21, new JLabel(GUI_STRINGS.getString("city-score-current")), scoreLbl);
+    grid.addRow(me, 22, new JLabel(GUI_STRINGS.getString("city-score-change")), scoreDeltaLbl);
 
     // add glue so that everything will align towards the top
     c1.gridy = 999;
@@ -269,7 +237,8 @@ public final class EvaluationPane extends JPanel implements CityListener {
   }
 
   private void loadEvaluation() {
-    NumberFormat pctFmt = NumberFormat.getPercentInstance();
+    NumberFormat pctFmt =
+        NumberFormat.getPercentInstance(Locale.getDefault(Locale.Category.FORMAT));
     yesLbl.setText(pctFmt.format(0.01 * engine.getEvaluation().getCityYes()));
     noLbl.setText(pctFmt.format(0.01 * engine.getEvaluation().getCityNo()));
 
@@ -291,7 +260,7 @@ public final class EvaluationPane extends JPanel implements CityListener {
       }
     }
 
-    NumberFormat nf = NumberFormat.getInstance();
+    NumberFormat nf = NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT));
     popLbl.setText(nf.format(engine.getEvaluation().getCityPop()));
     deltaLbl.setText(nf.format(engine.getEvaluation().getDeltaCityPop()));
     assessLbl.setText(GameFormats.funds(engine.getEvaluation().getCityAssValue()));

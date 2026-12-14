@@ -9,36 +9,38 @@ import org.junit.jupiter.api.Test;
 
 class JavaPreferenceStoreTest {
 
+  private static final String KEY = "key";
+
   private final JavaPreferenceStore store = new JavaPreferenceStore(new UnwritableNode());
 
   @Test
   void readsBackText() {
-    store.put("key", "value");
+    store.put(KEY, "value");
 
-    assertThat(store.get("key", "")).isEqualTo("value");
+    assertThat(store.get(KEY, "")).isEqualTo("value");
   }
 
   @Test
   void readsBackNumbers() {
-    store.putInt("key", 7);
+    store.putInt(KEY, 7);
 
-    assertThat(store.getInt("key", 0)).isEqualTo(7);
+    assertThat(store.getInt(KEY, 0)).isEqualTo(7);
   }
 
   @Test
   void readsBackFlags() {
-    store.putBoolean("key", true);
+    store.putBoolean(KEY, true);
 
-    assertThat(store.getBoolean("key", false)).isTrue();
+    assertThat(store.getBoolean(KEY, false)).isTrue();
   }
 
   @Test
   void forgetsRemovedKeys() {
-    store.put("key", "value");
+    store.put(KEY, "value");
 
-    store.remove("key");
+    store.remove(KEY);
 
-    assertThat(store.get("key", "gone")).isEqualTo("gone");
+    assertThat(store.get(KEY, "gone")).isEqualTo("gone");
   }
 
   @Test
