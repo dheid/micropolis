@@ -46,7 +46,9 @@ class MainWindowPartsTest {
     StatusPanel status = new StatusPanel();
     status.showFunds(city);
 
-    assertThat(labels(status)).contains(GameFormats.funds(1234));
+    assertThat(find(status, AbstractButton.class))
+        .extracting(AbstractButton::getText)
+        .containsExactly(GameFormats.funds(1234));
   }
 
   @Test
