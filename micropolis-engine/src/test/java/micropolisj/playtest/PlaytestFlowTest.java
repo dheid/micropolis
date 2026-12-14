@@ -123,8 +123,8 @@ class PlaytestFlowTest {
             "\"rejected\":1"),
         feature(
             "budget-decisions",
-            "\"taxPercent\":7,\"taxIncome\":37,\"roads\":{\"percent\":100,\"funded\":11",
-            "\"roads\":{\"percent\":50,\"funded\":6,\"requested\":11}",
+            "\"taxPercent\":7,\"taxIncome\":40,\"roads\":{\"percent\":100,\"funded\":10",
+            "\"roads\":{\"percent\":50,\"funded\":5,\"requested\":10}",
             "\"police\":{\"percent\":0,\"funded\":0,\"requested\":100}",
             "\"taxPercent\":0,\"taxIncome\":0",
             NOTHING_REJECTED),

@@ -3,6 +3,7 @@ package micropolisj.engine.overlay;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class TrafficMapTest {
@@ -24,12 +25,28 @@ class TrafficMapTest {
   }
 
   @Test
+  void neverExceedsTheJamDensity() {
+    trips(20);
+
+    assertThat(traffic.getDensity().valueAt(0, 0)).isEqualTo(240);
+  }
+
+  @Test
+  void reportsAJammedPlaceOnEverySixthTrip() {
+    trips(5);
+
+    long jams = IntStream.range(0, 6000).filter(i -> traffic.addTrip(0, 0, random)).count();
+
+    assertThat(jams).isBetween(900L, 1100L);
+  }
+
+  @Test
   void decaysFasterWhenHeavy() {
     trips(5);
 
     traffic.decay();
 
-    assertThat(traffic.getDensity().valueAt(0, 0)).isEqualTo(216);
+    assertThat(traffic.getDensity().valueAt(0, 0)).isEqualTo(206);
   }
 
   @Test

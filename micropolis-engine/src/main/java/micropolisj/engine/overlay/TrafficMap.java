@@ -14,7 +14,7 @@ import lombok.Getter;
 import micropolisj.engine.OverlayView;
 
 /**
- * The traffic density of each part of the city (0-255). Below 64 no cars are animated, up to 192
+ * The traffic density of each part of the city (0-240). Below 64 no cars are animated, up to 192
  * the traffic is light, above it is heavy.
  */
 public final class TrafficMap {
@@ -43,9 +43,9 @@ public final class TrafficMap {
    */
   public boolean addTrip(int xpos, int ypos, RandomGenerator random) {
     int value = density.valueAt(xpos, ypos) + TRIP;
-    // as in the original, the density is capped only by chance
     boolean jammed = value > JAM && random.nextInt(JAM_ODDS) == 0;
-    density.setValue(xpos, ypos, jammed ? JAM : value);
+    // the original caps only when jammed and lets its byte wrap around, so jams looked empty
+    density.setValue(xpos, ypos, Math.min(value, JAM));
     return jammed;
   }
 
