@@ -64,13 +64,13 @@ class BudgetPanelCancelTest {
 
   @Test
   void escapeDropsTheOptions() {
-    boolean autoBudget = city.getOptions().autoBudget();
+    boolean autoBudget = city.getSettings().getOptions().autoBudget();
     BudgetPanel panel = changedPanel();
     Snapshot.parts(panel, JCheckBox.class).forEach(box -> box.setSelected(!autoBudget));
 
     pressEscape(panel);
 
-    assertThat(city.getOptions().autoBudget()).isEqualTo(autoBudget);
+    assertThat(city.getSettings().getOptions().autoBudget()).isEqualTo(autoBudget);
   }
 
   @Test

@@ -86,6 +86,9 @@ sets the start of the stroke, the arrows then draw it tile by tile, and Enter bu
 abandons it. The query tool answers at once. The tool palette and the mini map are reached with Tab as well: on the
 mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again.
 
+With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
+that has one; it stays put while you are drawing with a tool. The city file stores the choice.
+
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
 the left one.
 

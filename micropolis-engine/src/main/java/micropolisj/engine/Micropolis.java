@@ -76,8 +76,9 @@ public final class Micropolis {
     return parts.getDemand();
   }
 
-  public CityOptions getOptions() {
-    return parts.getSettings().getOptions();
+  /** The map of the city, for work that needs nothing else of it. */
+  public CityMap getCityMap() {
+    return parts.getMap();
   }
 
   /** The tiles of the city, row by row, with their flags in the upper bits. */

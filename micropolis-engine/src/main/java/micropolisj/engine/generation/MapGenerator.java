@@ -14,7 +14,9 @@ import static micropolisj.engine.map.TileConstants.RIVER;
 
 import java.util.Arrays;
 import java.util.Random;
-import micropolisj.engine.Micropolis;
+import java.util.random.RandomGenerator;
+import micropolisj.engine.CityMap;
+import micropolisj.engine.MapEvents;
 
 /** Contains the code for generating a random map terrain. */
 public final class MapGenerator {
@@ -26,20 +28,24 @@ public final class MapGenerator {
   /** Out of a hundred maps, this many become islands. */
   private static final int ISLAND_CHANCE = 10;
 
-  private final Micropolis engine;
+  /** Draws the seed of a map whose seed the caller does not choose. */
+  private final RandomGenerator seeds;
+
+  private final Runnable reportWholeMapChanged;
   private final char[][] map;
   private final Random random = new Random(INITIAL_SEED);
   private final RiverStamps stamps;
   private final Rivers rivers;
   private final Woods woods;
 
-  public MapGenerator(Micropolis engine) {
-    checkNotNull(engine);
-    this.engine = engine;
-    map = engine.getMap();
-    stamps = new RiverStamps(engine);
-    rivers = new Rivers(engine, random, stamps);
-    woods = new Woods(engine, random);
+  public MapGenerator(CityMap cityMap, RandomGenerator seeds, MapEvents events) {
+    checkNotNull(cityMap);
+    this.seeds = checkNotNull(seeds);
+    reportWholeMapChanged = events::wholeMapChanged;
+    map = cityMap.getTiles();
+    stamps = new RiverStamps(cityMap);
+    rivers = new Rivers(cityMap, random, stamps);
+    woods = new Woods(cityMap, random);
   }
 
   private int getWidth() {
@@ -52,7 +58,7 @@ public final class MapGenerator {
 
   /** Generate a random map terrain. */
   public void generateNewCity() {
-    generateNewCity(engine.getRandom().nextLong());
+    generateNewCity(seeds.nextLong());
   }
 
   /** Generates a random map terrain that is fully determined by the given seed. */
@@ -64,7 +70,7 @@ public final class MapGenerator {
     } else {
       makeMainland();
     }
-    engine.getMapEvents().wholeMapChanged();
+    reportWholeMapChanged.run();
   }
 
   private void makeMainland() {

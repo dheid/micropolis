@@ -17,7 +17,8 @@ class DeterministicSimulationTest {
 
   private static Micropolis buildCity(long seed) {
     Micropolis city = new Micropolis(new Random(seed));
-    new MapGenerator(city).generateNewCity(seed);
+    new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents())
+        .generateNewCity(seed);
     city.getBudget().setTotalFunds(1_000_000);
     return city;
   }

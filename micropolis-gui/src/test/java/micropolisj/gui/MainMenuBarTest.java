@@ -47,7 +47,15 @@ class MainMenuBarTest {
   void selectsTheSuperSlowSpeed() {
     fixture.item(SPEED, "menu.speed.SUPER_SLOW").doClick();
 
-    assertThat(fixture.getGame().city().getOptions().simSpeed()).isEqualTo(Speed.SUPER_SLOW);
+    assertThat(fixture.getGame().city().getSettings().getOptions().simSpeed())
+        .isEqualTo(Speed.SUPER_SLOW);
+  }
+
+  @Test
+  void switchesAutoGotoOn() {
+    fixture.item(OPTIONS, "menu.options.auto_goto").doClick();
+
+    assertThat(fixture.getGame().city().getSettings().getOptions().autoGo()).isTrue();
   }
 
   @Test
@@ -65,6 +73,6 @@ class MainMenuBarTest {
             fixture.getGame().city(), /* soundOn= */ true, InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(fixture.item(OPTIONS, "menu.options.auto_budget").isSelected())
-        .isEqualTo(fixture.getGame().city().getOptions().autoBudget());
+        .isEqualTo(fixture.getGame().city().getSettings().getOptions().autoBudget());
   }
 }

@@ -80,6 +80,7 @@ import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.SuspendableScheduler;
 import micropolisj.gui.platform.SwingScheduler;
 import micropolisj.gui.prompt.ErrorReporter;
+import micropolisj.gui.render.AutoGoto;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.scenario.ScenarioVerdict;
 import micropolisj.gui.secret.SecretFinder;
@@ -115,6 +116,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final IdlePause idle;
   private final ToolController tools;
   private final MapCursor cursor;
+  private final AutoGoto autoGoto;
   private final ZoomController zoom;
   private final GameActions actions;
   private final ScenarioVerdict verdicts;
@@ -171,13 +173,15 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             timers,
             drawingArea::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
-            () -> engine.getOptions().simSpeed());
+            () -> engine.getSettings().getOptions().simSpeed());
     secrets = new Secrets(settings, this::announceSecret);
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
     tools = new ToolController(drawingArea, () -> engine, toolFeedback(changes));
     cursor = new MapCursor(drawingArea, tools);
+    autoGoto =
+        new AutoGoto(() -> engine, tools::isDrawing, drawingArea, drawingAreaScroll.getViewport());
     zoom = new ZoomController(drawingArea, drawingAreaScroll, settings);
     actions =
         new GameActions(
@@ -507,6 +511,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     if (settings.getOptions().shows(message)) {
       messagesPane.appendCityMessage(message);
       notificationPane.cityMessage(engine, message, loc);
+      autoGoto.follow(loc);
     }
     verdicts.received(message);
   }

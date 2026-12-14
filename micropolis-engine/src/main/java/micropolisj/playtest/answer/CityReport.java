@@ -59,7 +59,7 @@ public final class CityReport {
     return new StatusReport(
         date(city),
         city.getCityTime(),
-        Difficulty.forLevel(city.getOptions().gameLevel()),
+        Difficulty.forLevel(city.getSettings().getOptions().gameLevel()),
         city.getBudget().getTotalFunds(),
         city.getCityPopulation(),
         demand(city),
@@ -67,9 +67,9 @@ public final class CityReport {
         city.getEvaluation().getCityScore(),
         problems(city),
         city.getCensus().get(CensusCounter.UNPOWERED_ZONE),
-        city.getOptions().autoBudget(),
-        city.getOptions().autoBulldoze(),
-        !city.getOptions().noDisasters(),
+        city.getSettings().getOptions().autoBudget(),
+        city.getSettings().getOptions().autoBulldoze(),
+        !city.getSettings().getOptions().noDisasters(),
         String.format(Locale.ROOT, "%08x", Arrays.deepHashCode(city.getMap())));
   }
 

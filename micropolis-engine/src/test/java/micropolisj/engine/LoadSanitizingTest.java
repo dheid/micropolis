@@ -39,7 +39,7 @@ class LoadSanitizingTest {
   void outOfRangeGameLevelBecomesEasy() throws IOException {
     Micropolis loaded = PatchedCity.withShort(dir, GAME_LEVEL_OFFSET, (short) 9);
 
-    assertThat(loaded.getOptions().gameLevel()).isZero();
+    assertThat(loaded.getSettings().getOptions().gameLevel()).isZero();
   }
 
   @Test

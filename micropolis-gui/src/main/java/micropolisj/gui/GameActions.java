@@ -34,6 +34,11 @@ final class GameActions {
     city.get().getSettings().toggleAutoBulldoze();
   }
 
+  void toggleAutoGo() {
+    changes.playerActed();
+    city.get().getSettings().toggleAutoGo();
+  }
+
   void toggleDisasters() {
     changes.playerActed();
     city.get().getSettings().toggleDisasters();
@@ -52,7 +57,7 @@ final class GameActions {
 
   /** Pauses the game, or resumes it at the speed it had before. */
   void togglePause() {
-    Speed speed = city.get().getOptions().simSpeed();
+    Speed speed = city.get().getSettings().getOptions().simSpeed();
     if (speed == Speed.PAUSED) {
       setSpeed(speedBeforePause);
     } else {

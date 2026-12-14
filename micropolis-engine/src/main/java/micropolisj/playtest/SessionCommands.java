@@ -53,7 +53,8 @@ final class SessionCommands implements SessionControl {
   public ActionOutcome found(long seed, @Nullable Difficulty chosen) {
     int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
     Micropolis founded = new Micropolis(new Random(seed));
-    new MapGenerator(founded).generateNewCity(seed);
+    new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
+        .generateNewCity(seed);
     founded.getSettings().setGameLevel(difficulty);
     founded.getBudget().setTotalFunds(GameLevel.getStartingFunds(difficulty));
     return played.play(founded, seed);

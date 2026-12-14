@@ -172,7 +172,9 @@ public final class NewCityPanel extends JPanel {
 
   private void play() {
     engine.getSettings().setGameLevel(getSelectedGameLevel());
-    engine.getBudget().setTotalFunds(GameLevel.getStartingFunds(engine.getOptions().gameLevel()));
+    engine
+        .getBudget()
+        .setTotalFunds(GameLevel.getStartingFunds(engine.getSettings().getOptions().gameLevel()));
     onPlay.accept(engine);
   }
 
@@ -190,7 +192,7 @@ public final class NewCityPanel extends JPanel {
 
   private Micropolis newMap() {
     Micropolis map = cities.get();
-    new MapGenerator(map).generateNewCity();
+    new MapGenerator(map.getCityMap(), map.getRandom(), map.getMapEvents()).generateNewCity();
     return map;
   }
 

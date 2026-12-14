@@ -36,6 +36,7 @@ final class MainMenuBar extends JMenuBar {
   private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
   private JMenuItem autoBudget;
   private JMenuItem autoBulldoze;
+  private JMenuItem autoGoto;
   private JMenuItem disasters;
   private JMenuItem sound;
   private JMenuItem smoothScaling;
@@ -74,13 +75,16 @@ final class MainMenuBar extends JMenuBar {
 
   /** Ticks the items that describe the given state. */
   void showOptions(Micropolis city, boolean soundOn, InterpolationMode interpolation) {
-    autoBudget.setSelected(city.getOptions().autoBudget());
-    autoBulldoze.setSelected(city.getOptions().autoBulldoze());
-    disasters.setSelected(!city.getOptions().noDisasters());
+    autoBudget.setSelected(city.getSettings().getOptions().autoBudget());
+    autoBulldoze.setSelected(city.getSettings().getOptions().autoBulldoze());
+    autoGoto.setSelected(city.getSettings().getOptions().autoGo());
+    disasters.setSelected(!city.getSettings().getOptions().noDisasters());
     sound.setSelected(soundOn);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
-    speeds.forEach((speed, item) -> item.setSelected(city.getOptions().simSpeed() == speed));
-    difficulties.forEach((level, item) -> item.setSelected(city.getOptions().gameLevel() == level));
+    speeds.forEach(
+        (speed, item) -> item.setSelected(city.getSettings().getOptions().simSpeed() == speed));
+    difficulties.forEach(
+        (level, item) -> item.setSelected(city.getSettings().getOptions().gameLevel() == level));
   }
 
   void showRecentCities(List<String> paths) {
@@ -159,6 +163,8 @@ final class MainMenuBar extends JMenuBar {
     autoBulldoze =
         items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.auto_bulldoze", game::toggleAutoBulldoze);
+    autoGoto =
+        items.addItem(menu, new JCheckBoxMenuItem(), "menu.options.auto_goto", game::toggleAutoGo);
     disasters =
         items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.disasters", game::toggleDisasters);

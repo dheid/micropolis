@@ -28,7 +28,8 @@ class MainMenuShortcutsTest {
   void pausesTheGame() {
     fixture.item(SPEED, "menu.speed.PAUSED").doClick();
 
-    assertThat(fixture.getGame().city().getOptions().simSpeed()).isEqualTo(Speed.PAUSED);
+    assertThat(fixture.getGame().city().getSettings().getOptions().simSpeed())
+        .isEqualTo(Speed.PAUSED);
   }
 
   @Test
@@ -37,6 +38,7 @@ class MainMenuShortcutsTest {
     fixture.item(SPEED, "menu.speed.PAUSED").doClick();
     fixture.item(SPEED, "menu.speed.PAUSED").doClick();
 
-    assertThat(fixture.getGame().city().getOptions().simSpeed()).isEqualTo(Speed.FAST);
+    assertThat(fixture.getGame().city().getSettings().getOptions().simSpeed())
+        .isEqualTo(Speed.FAST);
   }
 }
