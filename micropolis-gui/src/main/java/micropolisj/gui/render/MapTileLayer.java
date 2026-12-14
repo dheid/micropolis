@@ -18,7 +18,7 @@ import java.awt.Rectangle;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Setter;
-import micropolisj.engine.Micropolis;
+import micropolisj.engine.map.TileView;
 import micropolisj.engine.tool.ToolPreview;
 import micropolisj.gui.platform.Scheduler;
 import org.jspecify.annotations.Nullable;
@@ -56,7 +56,7 @@ final class MapTileLayer {
   }
 
   /** Draws the tiles within the clip, with the preview of the tool over them. */
-  void paint(Graphics g, Micropolis city, TileImages images, @Nullable ToolPreview preview) {
+  void paint(Graphics g, TileView city, TileImages images, @Nullable ToolPreview preview) {
     Rectangle clip = g.getClipBounds();
     int tileWidth = images.getTileWidth();
     int tileHeight = images.getTileHeight();
@@ -76,7 +76,7 @@ final class MapTileLayer {
     }
   }
 
-  private int shownTile(Micropolis city, @Nullable ToolPreview preview, int x, int y) {
+  private int shownTile(TileView city, @Nullable ToolPreview preview, int x, int y) {
     int cell = city.getTile(x, y);
     if (isZoneCenter(cell) && !city.isTilePowered(x, y)) {
       blinker.unpowered(x, y);

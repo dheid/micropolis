@@ -37,6 +37,6 @@ class BulldozerTest {
 
     TestTown.build(city, MicropolisTool.BULLDOZER, 30, 30);
 
-    assertThat(city.getTile(30, 30)).isEqualTo(DIRT);
+    assertThat(city.getCityMap().getTile(30, 30)).isEqualTo(DIRT);
   }
 }

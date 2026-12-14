@@ -29,8 +29,8 @@ class InspectorTest {
 
   /** Takes steps of a city with two buildings that overlap. */
   private void stepWithOverlappingBuildings(Inspector stepped, int steps) {
-    city.setTile(5, 5, EMPTY_ZONE);
-    city.setTile(6, 5, EMPTY_ZONE);
+    city.getCityMap().setTile(5, 5, EMPTY_ZONE);
+    city.getCityMap().setTile(6, 5, EMPTY_ZONE);
     stepped.startSteps(city);
     for (int step = 0; step < steps; step++) {
       stepped.stepped(city, 0);

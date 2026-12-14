@@ -2,9 +2,9 @@ package micropolisj.playtest;
 
 import java.util.List;
 import java.util.Locale;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.map.MapState;
+import micropolisj.engine.map.TileView;
 import micropolisj.playtest.check.Finding;
 import micropolisj.playtest.command.ScreenshotCommand;
 import micropolisj.playtest.picture.PictureRequest;
@@ -29,7 +29,7 @@ final class PictureFraming {
   private static final int TILES_AROUND_FINDING = 20;
 
   static PictureRequest request(
-      Micropolis city,
+      TileView city,
       ScreenshotCommand command,
       @Nullable Finding finding,
       List<MicropolisMessage> messages)
@@ -59,7 +59,7 @@ final class PictureFraming {
   }
 
   private static TileArea area(
-      Micropolis city, PictureView view, ScreenshotCommand command, @Nullable Tile mark)
+      TileView city, PictureView view, ScreenshotCommand command, @Nullable Tile mark)
       throws CommandException {
     TileArea whole = new TileArea(0, 0, city.getWidth(), city.getHeight());
     if (view != PictureView.MAP) {
@@ -78,7 +78,7 @@ final class PictureFraming {
     return section(city, command);
   }
 
-  private static TileArea section(Micropolis city, ScreenshotCommand command)
+  private static TileArea section(TileView city, ScreenshotCommand command)
       throws CommandException {
     Integer x = command.x();
     Integer y = command.y();

@@ -4,9 +4,9 @@ import static micropolisj.engine.map.TileConstants.LOMASK;
 
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.CityDimension;
 import micropolisj.engine.map.TileSpec;
+import micropolisj.engine.map.TileView;
 import micropolisj.engine.map.Tiles;
 import org.jspecify.annotations.Nullable;
 
@@ -15,7 +15,7 @@ final class MapChecks {
 
   private MapChecks() {}
 
-  static List<Observation> inspect(Micropolis city) {
+  static List<Observation> inspect(TileView city) {
     List<Observation> seen = new ArrayList<>();
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {
@@ -25,7 +25,7 @@ final class MapChecks {
     return seen;
   }
 
-  private static void inspectTile(Micropolis city, int x, int y, List<Observation> seen) {
+  private static void inspectTile(TileView city, int x, int y, List<Observation> seen) {
     int number = city.getTile(x, y) & LOMASK;
     TileSpec spec = Tiles.get(number);
     if (spec == null) {
@@ -48,7 +48,7 @@ final class MapChecks {
 
   /** The zone tile is one column and one row inside of the top left corner of its building. */
   private static void inspectBuilding(
-      Micropolis city, int x, int y, @Nullable CityDimension size, List<Observation> seen) {
+      TileView city, int x, int y, @Nullable CityDimension size, List<Observation> seen) {
     if (size == null) {
       return;
     }
@@ -72,13 +72,13 @@ final class MapChecks {
     }
   }
 
-  private static boolean isZoneCenter(Micropolis city, int x, int y) {
+  private static boolean isZoneCenter(TileView city, int x, int y) {
     TileSpec spec = Tiles.get(city.getTile(x, y) & LOMASK);
     return spec != null && spec.isZone();
   }
 
   /** Whether the zone this part belongs to is still there and has no power. */
-  private static boolean isWithoutPower(Micropolis city, int x, int y, TileSpec part) {
+  private static boolean isWithoutPower(TileView city, int x, int y, TileSpec part) {
     int centerX = x - part.getOwnerOffsetX();
     int centerY = y - part.getOwnerOffsetY();
     return part.getOwner() != null

@@ -64,8 +64,8 @@ final class MiniMapTiles {
 
   /** An image of the whole city in which the tiles within the clip are drawn. */
   BufferedImage draw(Micropolis city, MapState state, Rectangle clip) {
-    int width = city.getWidth();
-    int height = city.getHeight();
+    int width = city.getCityMap().getWidth();
+    int height = city.getCityMap().getHeight();
     BufferedImage img =
         new BufferedImage(width * TILE_SIZE, height * TILE_SIZE, BufferedImage.TYPE_INT_ARGB);
 
@@ -87,7 +87,7 @@ final class MiniMapTiles {
 
   /** The tile to paint at this place in the map state, or that it is already drawn. */
   private static int shownTile(BufferedImage img, Micropolis city, MapState state, int x, int y) {
-    int tile = city.getTile(x, y);
+    int tile = city.getCityMap().getTile(x, y);
     TileRule rule = RULES.get(state);
     return rule == null ? tile : rule.shownTile(img, city, x, y, tile);
   }
@@ -105,7 +105,7 @@ final class MiniMapTiles {
       return rawTile & LOMASK;
     }
     if (isZoneCenter(rawTile)) {
-      fill(img, x, y, city.isTilePowered(x, y) ? POWERED : UNPOWERED);
+      fill(img, x, y, city.getCityMap().isTilePowered(x, y) ? POWERED : UNPOWERED);
     } else if (isConductive(rawTile)) {
       fill(img, x, y, CONDUCTIVE);
     } else {

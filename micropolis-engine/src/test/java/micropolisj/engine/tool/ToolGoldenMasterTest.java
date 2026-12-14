@@ -30,7 +30,7 @@ class ToolGoldenMasterTest {
   private void clearSite() {
     for (int y = Y - 3; y <= Y + 8; y++) {
       for (int x = X - 3; x <= X + 8; x++) {
-        city.setTile(x, y, DIRT);
+        city.getCityMap().setTile(x, y, DIRT);
       }
     }
     city.getBudget().setTotalFunds(1_000_000);
@@ -42,7 +42,7 @@ class ToolGoldenMasterTest {
     outcome.putInt(result.name().hashCode()).putInt(city.getBudget().getTotalFunds());
     for (int y = Y - 3; y <= Y + 8; y++) {
       for (int x = X - 3; x <= X + 8; x++) {
-        outcome.putChar(city.getTile(x, y));
+        outcome.putChar(city.getCityMap().getTile(x, y));
       }
     }
     digest.update(outcome.array(), 0, outcome.capacity());
@@ -51,7 +51,7 @@ class ToolGoldenMasterTest {
   private void recordOnEveryTile(MicropolisTool tool) {
     for (int tile = 0; Tiles.get(tile) != null; tile++) {
       clearSite();
-      city.setTile(X, Y, (char) tile);
+      city.getCityMap().setTile(X, Y, (char) tile);
       record(tool);
     }
   }
@@ -61,8 +61,8 @@ class ToolGoldenMasterTest {
       for (int[] offset : NEIGHBOURS) {
         for (int tile = 0; Tiles.get(tile) != null; tile++) {
           clearSite();
-          city.setTile(X, Y, water);
-          city.setTile(X + offset[0], Y + offset[1], (char) tile);
+          city.getCityMap().setTile(X, Y, water);
+          city.getCityMap().setTile(X + offset[0], Y + offset[1], (char) tile);
           record(tool);
         }
       }

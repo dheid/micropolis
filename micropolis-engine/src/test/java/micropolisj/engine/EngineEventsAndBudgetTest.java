@@ -18,7 +18,7 @@ class EngineEventsAndBudgetTest {
     city.getMapEvents().addListener(recorder);
     city.getCityEvents().addListener(recorder);
 
-    city.setTile(5, 5, TileConstants.WOODS);
+    city.getCityMap().setTile(5, 5, TileConstants.WOODS);
     city.getSettings().setGameLevel(1);
     city.getDisasters().monster();
     TestTown.tick(city, 1500);
@@ -36,7 +36,7 @@ class EngineEventsAndBudgetTest {
     city.getMapEvents().removeListener(recorder);
     city.getCityEvents().removeListener(recorder);
 
-    city.setTile(5, 5, TileConstants.WOODS);
+    city.getCityMap().setTile(5, 5, TileConstants.WOODS);
     city.getSettings().setGameLevel(1);
 
     assertThat(recorder.getEvents()).isEmpty();
@@ -61,7 +61,7 @@ class EngineEventsAndBudgetTest {
   void zoneStatusDescribesEveryTile() {
     Micropolis city = TestTown.flatCity(4);
     for (int tile = 0; tile < 1024; tile++) {
-      city.setTile(10, 10, (char) tile);
+      city.getCityMap().setTile(10, 10, (char) tile);
       ZoneStatus status = city.getZoneStatus(10, 10);
       assertThat(status.getBuilding()).as("tile %d", tile).isBetween(-1, 60);
     }

@@ -22,30 +22,30 @@ class ZonesTest {
 
   @Test
   void showsThePoweredImageOfAPoweredZone() {
-    city.setTile(10, 10, COAL_SMOKESTACK);
+    city.getCityMap().setTile(10, 10, COAL_SMOKESTACK);
 
     zones.power(10, 10, SIZE);
 
-    assertThat(city.getTile(10, 10)).isEqualTo(COAL_SMOKESTACK_POWERED);
+    assertThat(city.getCityMap().getTile(10, 10)).isEqualTo(COAL_SMOKESTACK_POWERED);
   }
 
   @Test
   void restoresTheOriginalImageOfAZoneThatShutsDown() {
-    city.setTile(10, 10, STADIUM_GAME);
+    city.getCityMap().setTile(10, 10, STADIUM_GAME);
 
     zones.shutdown(10, 10, SIZE);
 
-    assertThat(city.getTile(10, 10)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
+    assertThat(city.getCityMap().getTile(10, 10)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
   }
 
   @Test
   void keepsThePowerOfATileWhoseImageChanges() {
-    city.setTile(10, 10, COAL_SMOKESTACK);
-    city.setTilePower(10, 10, /* power= */ true);
+    city.getCityMap().setTile(10, 10, COAL_SMOKESTACK);
+    city.getCityMap().setTilePower(10, 10, /* power= */ true);
 
     zones.power(10, 10, SIZE);
 
-    assertThat(city.isTilePowered(10, 10)).isTrue();
+    assertThat(city.getCityMap().isTilePowered(10, 10)).isTrue();
   }
 
   @Test
@@ -57,26 +57,26 @@ class ZonesTest {
 
   @Test
   void shutsDownADestroyedZone() {
-    city.setTile(10, 10, STADIUM_GAME);
+    city.getCityMap().setTile(10, 10, STADIUM_GAME);
 
     zones.kill(10, 10, COAL_PLANT_CENTER);
 
-    assertThat(city.getTile(10, 10)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
+    assertThat(city.getCityMap().getTile(10, 10)).isEqualTo(STADIUM_GAME_SHUT_DOWN);
   }
 
   @Test
   void countsTheHousesAroundAnEmptyResidentialZone() {
-    city.setTile(9, 9, HOUSE);
-    city.setTile(11, 11, HOUSE);
-    city.setTile(12, 10, HOUSE);
-    city.setTile(10, 10, RESCLR);
+    city.getCityMap().setTile(9, 9, HOUSE);
+    city.getCityMap().setTile(11, 11, HOUSE);
+    city.getCityMap().setTile(12, 10, HOUSE);
+    city.getCityMap().setTile(10, 10, RESCLR);
 
     assertThat(zones.countHouses(10, 10)).isEqualTo(2);
   }
 
   @Test
   void ignoresCellsOutsideTheMapWhenCountingHouses() {
-    city.setTile(0, 0, HOUSE);
+    city.getCityMap().setTile(0, 0, HOUSE);
 
     assertThat(zones.countHouses(0, 0)).isEqualTo(1);
   }

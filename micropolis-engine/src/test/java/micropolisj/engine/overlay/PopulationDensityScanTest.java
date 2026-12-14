@@ -18,7 +18,7 @@ class PopulationDensityScanTest {
 
   private void zone() {
     TestTown.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);
-    city.setTile(40, 30, (char) 436);
+    city.getCityMap().setTile(40, 30, (char) 436);
   }
 
   @Test

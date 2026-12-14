@@ -518,7 +518,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   @Override
   public void censusChanged() {
-    secrets.getFinder().scanned(engine);
+    secrets.getFinder().scanned(engine.getCityMap());
   }
 
   @Override

@@ -16,26 +16,26 @@ class LonelyStadiumTest {
 
   @Test
   void noticesAStadiumWithoutResidentialZones() {
-    city.setTile(10, 10, TileConstants.STADIUM);
+    city.getCityMap().setTile(10, 10, TileConstants.STADIUM);
 
-    finder.scanned(city);
+    finder.scanned(city.getCityMap());
 
     assertThat(found).containsExactly(Secret.LONELY_STADIUM);
   }
 
   @Test
   void overlooksAStadiumWithNeighbours() {
-    city.setTile(10, 10, TileConstants.STADIUM);
-    city.setTile(20, 20, TileConstants.RZB);
+    city.getCityMap().setTile(10, 10, TileConstants.STADIUM);
+    city.getCityMap().setTile(20, 20, TileConstants.RZB);
 
-    finder.scanned(city);
+    finder.scanned(city.getCityMap());
 
     assertThat(found).isEmpty();
   }
 
   @Test
   void overlooksACityWithoutAStadium() {
-    finder.scanned(city);
+    finder.scanned(city.getCityMap());
 
     assertThat(found).isEmpty();
   }

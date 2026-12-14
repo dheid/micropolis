@@ -83,10 +83,11 @@ class TerrainDecayAndBridgeTest {
   void floodSpreadsToNeighbouringTilesWhileTheFloodLasts() {
     CityParts parts = TestTown.flatParts(4);
     Micropolis city = new Micropolis(parts);
-    city.setTile(60, 50, (char) 5); // first river edge tile, from which makeFlood starts
+    city.getCityMap()
+        .setTile(60, 50, (char) 5); // first river edge tile, from which makeFlood starts
     startFlood(parts);
-    city.setTile(50, 50, FLOOD);
-    city.setTile(51, 50, DIRT);
+    city.getCityMap().setTile(50, 50, FLOOD);
+    city.getCityMap().setTile(51, 50, DIRT);
 
     process(parts, TerrainKind.FLOOD, 50, 50, 2000);
 
@@ -98,26 +99,26 @@ class TerrainDecayAndBridgeTest {
     CityParts parts = TestTown.flatParts(5);
     Micropolis city = new Micropolis(parts);
     for (int x = 5; x < 100; x++) {
-      city.setTile(x, 0, CHANNEL);
+      city.getCityMap().setTile(x, 0, CHANNEL);
     }
     int x = generateShipColumn(parts);
-    city.setTile(x, 4, CHANNEL);
-    city.setTile(x, 5, HBRIDGE);
+    city.getCityMap().setTile(x, 4, CHANNEL);
+    city.getCityMap().setTile(x, 5, HBRIDGE);
 
     process(parts, TerrainKind.ROAD, x, 5, 2000);
 
-    assertThat(city.getTile(x, 5)).isEqualTo(BRWH);
+    assertThat(city.getCityMap().getTile(x, 5)).isEqualTo(BRWH);
   }
 
   @Test
   void openBridgeClosesAgainWhenNoShipIsNear() {
     CityParts parts = TestTown.flatParts(6);
     Micropolis city = new Micropolis(parts);
-    city.setTile(50, 50, BRWH);
-    city.setTile(50, 49, CHANNEL);
+    city.getCityMap().setTile(50, 50, BRWH);
+    city.getCityMap().setTile(50, 49, CHANNEL);
 
     process(parts, TerrainKind.ROAD, 50, 50, 2000);
 
-    assertThat(city.getTile(50, 50)).isEqualTo(HBRIDGE);
+    assertThat(city.getCityMap().getTile(50, 50)).isEqualTo(HBRIDGE);
   }
 }

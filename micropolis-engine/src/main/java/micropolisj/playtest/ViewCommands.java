@@ -43,8 +43,8 @@ final class ViewCommands implements CityQuestions {
   @Override
   public TileReport query(int x, int y) throws CommandException {
     Micropolis city = played.current();
-    Range.require(x, 0, city.getWidth() - 1);
-    Range.require(y, 0, city.getHeight() - 1);
+    Range.require(x, 0, city.getCityMap().getWidth() - 1);
+    Range.require(y, 0, city.getCityMap().getHeight() - 1);
     ZoneStatus zone = city.getZoneStatus(x, y);
     return new TileReport(
         x,
@@ -55,7 +55,7 @@ final class ViewCommands implements CityQuestions {
         Words.crime(zone.getCrimeLevel()),
         Words.pollution(zone.getPollution()),
         Words.growth(zone.getGrowthRate()),
-        city.isTilePowered(x, y));
+        city.getCityMap().isTilePowered(x, y));
   }
 
   @Override
@@ -66,7 +66,7 @@ final class ViewCommands implements CityQuestions {
     Integer width = section.width();
     Integer height = section.height();
     if (section.isWholeMap()) {
-      return MapView.overview(city);
+      return MapView.overview(city.getCityMap());
     }
     if (x == null || y == null || width == null || height == null) {
       throw new CommandException("x, y, width and height go together");
@@ -76,13 +76,13 @@ final class ViewCommands implements CityQuestions {
 
   private static MapSection section(Micropolis city, int x, int y, int width, int height)
       throws CommandException {
-    int left = Range.require(x, 0, city.getWidth() - 1);
-    int top = Range.require(y, 0, city.getHeight() - 1);
-    int columns = Range.require(width, 1, city.getWidth() - left);
-    int rows = Range.require(height, 1, city.getHeight() - top);
+    int left = Range.require(x, 0, city.getCityMap().getWidth() - 1);
+    int top = Range.require(y, 0, city.getCityMap().getHeight() - 1);
+    int columns = Range.require(width, 1, city.getCityMap().getWidth() - left);
+    int rows = Range.require(height, 1, city.getCityMap().getHeight() - top);
     if (columns * rows > MAX_TILES) {
       throw new CommandException("map section larger than " + MAX_TILES + " tiles");
     }
-    return MapView.render(city, left, top, columns, rows);
+    return MapView.render(city.getCityMap(), left, top, columns, rows);
   }
 }

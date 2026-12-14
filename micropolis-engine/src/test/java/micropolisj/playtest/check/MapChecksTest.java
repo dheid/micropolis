@@ -21,7 +21,7 @@ class MapChecksTest {
 
   @Test
   void findsNothingInAnEmptyCity() {
-    assertThat(MapChecks.inspect(city)).isEmpty();
+    assertThat(MapChecks.inspect(city.getCityMap())).isEmpty();
   }
 
   @Test
@@ -29,49 +29,53 @@ class MapChecksTest {
     MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
     MicropolisTool.AIRPORT.beginStroke(city, 30, 30).apply();
 
-    assertThat(MapChecks.inspect(city)).isEmpty();
+    assertThat(MapChecks.inspect(city.getCityMap())).isEmpty();
   }
 
   @Test
   void findsATileThatDoesNotExist() {
-    city.setTile(3, 4, LOMASK);
+    city.getCityMap().setTile(3, 4, LOMASK);
 
-    assertThat(MapChecks.inspect(city))
+    assertThat(MapChecks.inspect(city.getCityMap()))
         .extracting(Observation::check, Observation::kind, Observation::x, Observation::y)
         .containsExactly(tuple(Check.TILE_VALUES, "UNKNOWN_TILE", 3, 4));
   }
 
   @Test
   void findsABuildingThatSticksOutOfTheMap() {
-    city.setTile(0, 5, (char) 244);
+    city.getCityMap().setTile(0, 5, (char) 244);
 
-    assertThat(MapChecks.inspect(city)).extracting(Observation::kind).containsExactly("OUT_OF_MAP");
+    assertThat(MapChecks.inspect(city.getCityMap()))
+        .extracting(Observation::kind)
+        .containsExactly("OUT_OF_MAP");
   }
 
   @Test
   void findsBuildingsThatOverlap() {
-    city.setTile(5, 5, (char) 244);
-    city.setTile(6, 5, (char) 244);
+    city.getCityMap().setTile(5, 5, (char) 244);
+    city.getCityMap().setTile(6, 5, (char) 244);
 
-    assertThat(MapChecks.inspect(city)).extracting(Observation::kind).contains("OVERLAPPING");
+    assertThat(MapChecks.inspect(city.getCityMap()))
+        .extracting(Observation::kind)
+        .contains("OVERLAPPING");
   }
 
   @Test
   void findsAnAnimationOfPowerWithoutPower() {
-    city.setTile(5, 5, SMOKING_ZONE);
-    city.setTile(4, 4, SMOKE);
+    city.getCityMap().setTile(5, 5, SMOKING_ZONE);
+    city.getCityMap().setTile(4, 4, SMOKE);
 
-    assertThat(MapChecks.inspect(city))
+    assertThat(MapChecks.inspect(city.getCityMap()))
         .extracting(Observation::check, Observation::x, Observation::y)
         .containsExactly(tuple(Check.POWER, 4, 4));
   }
 
   @Test
   void acceptsAnAnimationOfPowerWithPower() {
-    city.setTile(5, 5, SMOKING_ZONE);
-    city.setTilePower(5, 5, /* power= */ true);
-    city.setTile(4, 4, (char) (SMOKE & ~PWRBIT));
+    city.getCityMap().setTile(5, 5, SMOKING_ZONE);
+    city.getCityMap().setTilePower(5, 5, /* power= */ true);
+    city.getCityMap().setTile(4, 4, (char) (SMOKE & ~PWRBIT));
 
-    assertThat(MapChecks.inspect(city)).isEmpty();
+    assertThat(MapChecks.inspect(city.getCityMap())).isEmpty();
   }
 }

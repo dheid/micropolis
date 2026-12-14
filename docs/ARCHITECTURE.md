@@ -41,7 +41,7 @@ micropolisj
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
-│   ├── map               tiles, tile specs, coordinates, zone types (TileConstants, TileSpec, TileRecipe, CityLocation)
+│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── economy           budget and taxes (CityBudget, BudgetCalculation, TaxCollector)
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
@@ -100,7 +100,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   deserialization or class loading by name
 - `PackageStructureTest` (gui): no cycles between the subpackages of engine, gui or playtest; the city model in `map`,
   `economy`, `statistics`, `event`, `setting` and `persistence` ignores the gameplay packages; only the engine itself
-  uses its internal packages and `CityParts`; no package has more than 30 classes
+  uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (gui): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
 
 The parent packages `engine`, `gui` and `playtest` are hubs and stay out of the cycle check. Package patterns live in

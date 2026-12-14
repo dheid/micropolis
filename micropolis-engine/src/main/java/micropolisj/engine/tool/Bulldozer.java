@@ -41,9 +41,10 @@ class Bulldozer extends ToolStroke {
     CityRect b = getBounds();
     for (int y = b.getY(); y < b.getY() + b.getHeight(); y++) {
       for (int x = b.getX(); x < b.getX() + b.getWidth(); x++) {
-        if (getCity().testBounds(x, y)
-            && isZoneCenter(getCity().getTile(x, y))
-            && getZoneSizeFor(getCity().getTile(x, y)).width() >= LARGE_BUILDING_WIDTH) {
+        if (getCity().getCityMap().testBounds(x, y)
+            && isZoneCenter(getCity().getCityMap().getTile(x, y))
+            && getZoneSizeFor(getCity().getCityMap().getTile(x, y)).width()
+                >= LARGE_BUILDING_WIDTH) {
           return true;
         }
       }

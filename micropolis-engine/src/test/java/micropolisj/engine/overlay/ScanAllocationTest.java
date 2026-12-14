@@ -53,7 +53,9 @@ class ScanAllocationTest {
   @Test
   void scanningCrimeAllocatesNothing() {
     TestTown.tick(city, 500);
-    CrimeScan scan = new CrimeScan(city.getWidth(), city.getHeight(), city.getRandom());
+    CrimeScan scan =
+        new CrimeScan(
+            city.getCityMap().getWidth(), city.getCityMap().getHeight(), city.getRandom());
     OverlayView landValue = city.getOverlays().pollution();
 
     assertThat(
@@ -67,15 +69,18 @@ class ScanAllocationTest {
 
   @Test
   void spreadingCoverageAllocatesNothing() {
-    StationCoverage coverage = new StationCoverage(city.getWidth(), city.getHeight());
+    StationCoverage coverage =
+        new StationCoverage(city.getCityMap().getWidth(), city.getCityMap().getHeight());
 
     assertThat(allocatedPerRun(coverage::spread)).isLessThan(100);
   }
 
   @Test
   void updatingTrafficAndGrowthAllocatesNothing() {
-    TrafficMap traffic = new TrafficMap(city.getWidth(), city.getHeight());
-    GrowthRateMap growth = new GrowthRateMap(city.getWidth(), city.getHeight());
+    TrafficMap traffic =
+        new TrafficMap(city.getCityMap().getWidth(), city.getCityMap().getHeight());
+    GrowthRateMap growth =
+        new GrowthRateMap(city.getCityMap().getWidth(), city.getCityMap().getHeight());
 
     assertThat(
             allocatedPerRun(() -> {

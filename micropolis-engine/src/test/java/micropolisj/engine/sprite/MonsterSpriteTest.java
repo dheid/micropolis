@@ -24,7 +24,7 @@ class MonsterSpriteTest {
 
   @Test
   void wadesThroughRivers() {
-    city.setTile(55, 51, TileConstants.RIVER);
+    city.getCityMap().setTile(55, 51, TileConstants.RIVER);
     MonsterSprite monster = new MonsterSprite(parts, 50, 50);
 
     monster.move();
@@ -34,7 +34,7 @@ class MonsterSpriteTest {
 
   @Test
   void leavesTheCityWithItsHotSpot() {
-    MonsterSprite monster = new MonsterSprite(parts, city.getWidth() - 5, 50);
+    MonsterSprite monster = new MonsterSprite(parts, city.getCityMap().getWidth() - 5, 50);
 
     monster.move();
 
@@ -43,11 +43,11 @@ class MonsterSpriteTest {
 
   @Test
   void trampelsTheTileUnderItsFeet() {
-    city.setTile(56, 51, TileConstants.WOODS);
+    city.getCityMap().setTile(56, 51, TileConstants.WOODS);
     MonsterSprite monster = new MonsterSprite(parts, 50, 50);
 
     monster.move();
 
-    assertThat(city.getTile(56, 51)).isEqualTo(TileConstants.TINYEXP);
+    assertThat(city.getCityMap().getTile(56, 51)).isEqualTo(TileConstants.TINYEXP);
   }
 }

@@ -8,6 +8,8 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.evaluation.CityProblem;
+import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.map.TileView;
 import micropolisj.engine.simulation.SimulationTime;
 
 /** Describes a city in words and quantities. */
@@ -71,7 +73,21 @@ public final class CityReport {
         city.getSettings().getOptions().autoBudget(),
         city.getSettings().getOptions().autoBulldoze(),
         !city.getSettings().getOptions().noDisasters(),
-        String.format(Locale.ROOT, "%08x", Arrays.deepHashCode(city.getMap())));
+        String.format(Locale.ROOT, "%08x", hash(city.getCityMap())));
+  }
+
+  /** The hash of the tiles with their power bit, as hashing the rows of the raw map gives it. */
+  private static int hash(TileView map) {
+    int hash = 1;
+    for (int y = 0; y < map.getHeight(); y++) {
+      int row = 1;
+      for (int x = 0; x < map.getWidth(); x++) {
+        int power = map.isTilePowered(x, y) ? TileConstants.PWRBIT : 0;
+        row = 31 * row + (map.getTile(x, y) | power);
+      }
+      hash = 31 * hash + row;
+    }
+    return hash;
   }
 
   public static BudgetReport budget(Micropolis city) {

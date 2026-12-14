@@ -15,10 +15,11 @@ import static micropolisj.engine.map.TileConstants.PWRBIT;
 
 import lombok.Getter;
 import micropolisj.engine.map.TileSpec;
+import micropolisj.engine.map.TileView;
 import micropolisj.engine.map.Tiles;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
-public final class CityMap {
+public final class CityMap implements TileView {
 
   /** The size of every map; the save format depends on it. */
   static final int DEFAULT_WIDTH = 120;
@@ -35,22 +36,27 @@ public final class CityMap {
     this.events = events;
   }
 
+  @Override
   public int getWidth() {
     return tiles[0].length;
   }
 
+  @Override
   public int getHeight() {
     return tiles.length;
   }
 
+  @Override
   public char getTile(int xpos, int ypos) {
     return (char) (tiles[ypos][xpos] & LOMASK);
   }
 
+  @Override
   public boolean isTilePowered(int xpos, int ypos) {
     return (tiles[ypos][xpos] & PWRBIT) == PWRBIT;
   }
 
+  @Override
   public boolean testBounds(int xpos, int ypos) {
     return xpos >= 0 && xpos < getWidth() && ypos >= 0 && ypos < getHeight();
   }

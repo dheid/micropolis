@@ -61,10 +61,10 @@ final class PlayCommands implements PlayerActions {
   }
 
   private static int column(Micropolis city, int x) throws CommandException {
-    return Range.require(x, 0, city.getWidth() - 1);
+    return Range.require(x, 0, city.getCityMap().getWidth() - 1);
   }
 
   private static int row(Micropolis city, int y) throws CommandException {
-    return Range.require(y, 0, city.getHeight() - 1);
+    return Range.require(y, 0, city.getCityMap().getHeight() - 1);
   }
 }

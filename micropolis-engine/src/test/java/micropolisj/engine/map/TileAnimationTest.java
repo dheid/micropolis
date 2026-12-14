@@ -11,11 +11,11 @@ class TileAnimationTest {
   @Test
   void animatingAPoweredTileKeepsItPowered() {
     Micropolis city = TestTown.flatCity(1);
-    city.setTile(60, 50, TileConstants.FIRE);
-    city.setTilePower(60, 50, /* power= */ true);
+    city.getCityMap().setTile(60, 50, TileConstants.FIRE);
+    city.getCityMap().setTilePower(60, 50, /* power= */ true);
 
     city.getSimulation().step().animate();
 
-    assertThat(city.isTilePowered(60, 50)).isTrue();
+    assertThat(city.getCityMap().isTilePowered(60, 50)).isTrue();
   }
 }

@@ -12,8 +12,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import javax.swing.text.JTextComponent;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.map.TileView;
 
 /**
  * Notices when the player has stumbled over a secret. It only watches what the player does and
@@ -65,7 +65,7 @@ public final class SecretFinder implements KeyEventDispatcher {
   }
 
   /** Looks at the city from time to time. */
-  public void scanned(Micropolis city) {
+  public void scanned(TileView city) {
     boolean stadium = false;
     for (int y = 0; y < city.getHeight(); y++) {
       for (int x = 0; x < city.getWidth(); x++) {

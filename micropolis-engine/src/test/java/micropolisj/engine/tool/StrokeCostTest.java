@@ -63,7 +63,7 @@ class StrokeCostTest {
   void roadStrokeOverExistingRoadChargesOnlyForNewTiles() {
     Micropolis city = richFlatCity();
     for (int x = FROM_X; x < FROM_X + 5; x++) {
-      city.setTile(x, Y, ROADS);
+      city.getCityMap().setTile(x, Y, ROADS);
     }
 
     int spent = fundsSpentByStroke(city, MicropolisTool.ROADS, FROM_X, TO_X);
@@ -77,7 +77,7 @@ class StrokeCostTest {
       MicropolisTool tool, int landCost, int waterCost) {
     Micropolis city = richFlatCity();
     for (int x = WATER_FROM_X; x <= WATER_TO_X; x++) {
-      city.setTile(x, Y, RIVER);
+      city.getCityMap().setTile(x, Y, RIVER);
     }
 
     int spent = fundsSpentByStroke(city, tool, STROKE_FROM_X, STROKE_TO_X);
@@ -130,14 +130,14 @@ class StrokeCostTest {
 
     stroke.apply();
 
-    assertThat(city.getTile(FROM_X, Y)).isEqualTo(DIRT);
+    assertThat(city.getCityMap().getTile(FROM_X, Y)).isEqualTo(DIRT);
   }
 
   @Test
   void bulldozingAStrokeChargesOneFundPerClearedTile() {
     Micropolis city = richFlatCity();
     for (int x = FROM_X; x < FROM_X + 5; x++) {
-      city.setTile(x, Y, RUBBLE);
+      city.getCityMap().setTile(x, Y, RUBBLE);
     }
 
     int spent = fundsSpentByStroke(city, MicropolisTool.BULLDOZER, FROM_X, FROM_X + 4);

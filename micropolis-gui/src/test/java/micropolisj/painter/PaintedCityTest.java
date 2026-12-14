@@ -75,7 +75,7 @@ class PaintedCityTest {
   @Test
   void leavesTheSimulationOfTheCityAsItIs() throws IOException {
     Micropolis city = city();
-    city.setTile(2, 2, (char) 244);
+    city.getCityMap().setTile(2, 2, (char) 244);
     int before = city.getCenterMassX();
 
     painter.paint(city, request(PictureView.MINIMAP, null));

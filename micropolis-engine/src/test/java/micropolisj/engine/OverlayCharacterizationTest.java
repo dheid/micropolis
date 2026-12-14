@@ -40,12 +40,12 @@ class OverlayCharacterizationTest {
     city.getDisasters().fire();
     TestTown.tick(city, 3_000);
 
-    int[] land = new int[city.getWidth() * city.getHeight()];
+    int[] land = new int[city.getCityMap().getWidth() * city.getCityMap().getHeight()];
     int[] traffic = new int[land.length];
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        land[y * city.getWidth() + x] = city.getLandValue(x, y);
-        traffic[y * city.getWidth() + x] = city.getTrafficDensity(x, y);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        land[y * city.getCityMap().getWidth() + x] = city.getLandValue(x, y);
+        traffic[y * city.getCityMap().getWidth() + x] = city.getTrafficDensity(x, y);
       }
     }
 

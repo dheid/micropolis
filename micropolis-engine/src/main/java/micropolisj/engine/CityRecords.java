@@ -160,13 +160,20 @@ final class CityRecords {
   static void write(Path file, Micropolis city, CityParts parts, CityEval evaluation)
       throws IOException {
     CityFile.write(
-        file, capture(parts, evaluation), parts.getHistory(), city.getMap(), dozeable(city));
+        file,
+        capture(parts, evaluation),
+        parts.getHistory(),
+        city.getCityMap().getTiles(),
+        dozeable(city));
   }
 
   /** The city as it is written to a file. */
   static byte[] toBytes(Micropolis city, CityParts parts, CityEval evaluation) {
     return CityFile.toBytes(
-        capture(parts, evaluation), parts.getHistory(), city.getMap(), dozeable(city));
+        capture(parts, evaluation),
+        parts.getHistory(),
+        city.getCityMap().getTiles(),
+        dozeable(city));
   }
 
   /** Tells the writer which tiles the bulldozer would clear, because the file stores that bit. */

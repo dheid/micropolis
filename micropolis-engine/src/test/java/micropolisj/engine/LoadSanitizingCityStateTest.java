@@ -60,13 +60,13 @@ class LoadSanitizingCityStateTest {
   void unknownTileBecomesDirt() throws IOException {
     Micropolis loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) 1023);
 
-    assertThat(loaded.getTile(0, 0)).isEqualTo(TileConstants.DIRT);
+    assertThat(loaded.getCityMap().getTile(0, 0)).isEqualTo(TileConstants.DIRT);
   }
 
   @Test
   void zoneThatSticksOutOfTheMapBecomesDirt() throws IOException {
     Micropolis loaded = PatchedCity.withShort(dir, MAP_OFFSET, (short) TileConstants.NUCLEAR);
 
-    assertThat(loaded.getTile(0, 0)).isEqualTo(TileConstants.DIRT);
+    assertThat(loaded.getCityMap().getTile(0, 0)).isEqualTo(TileConstants.DIRT);
   }
 }

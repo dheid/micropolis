@@ -55,11 +55,11 @@ class RoadLikeToolTest {
   @MethodSource("tileOverlays")
   void toolCrossesExistingInfrastructure(MicropolisTool tool, char existing, char expected) {
     Micropolis city = TestTown.flatCity(1);
-    city.setTile(X, Y, existing);
+    city.getCityMap().setTile(X, Y, existing);
 
     tool.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo(expected);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(expected);
   }
 
   @Test
@@ -86,7 +86,7 @@ class RoadLikeToolTest {
   @Test
   void autoBulldozeClearsRubbleAtOneExtraFund() {
     Micropolis city = TestTown.flatCity(10);
-    city.setTile(X, Y, RUBBLE);
+    city.getCityMap().setTile(X, Y, RUBBLE);
 
     assertThat(fundsSpentBuildingAt(city, MicropolisTool.ROADS)).isEqualTo(11);
   }
@@ -95,7 +95,7 @@ class RoadLikeToolTest {
   void withoutAutoBulldozeRoadOnRubbleIsRejected() {
     Micropolis city = TestTown.flatCity(11);
     city.getSettings().toggleAutoBulldoze();
-    city.setTile(X, Y, RUBBLE);
+    city.getCityMap().setTile(X, Y, RUBBLE);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -106,10 +106,10 @@ class RoadLikeToolTest {
   void withoutAutoBulldozeTheRubbleStaysInPlace() {
     Micropolis city = TestTown.flatCity(12);
     city.getSettings().toggleAutoBulldoze();
-    city.setTile(X, Y, RUBBLE);
+    city.getCityMap().setTile(X, Y, RUBBLE);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo(RUBBLE);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(RUBBLE);
   }
 }

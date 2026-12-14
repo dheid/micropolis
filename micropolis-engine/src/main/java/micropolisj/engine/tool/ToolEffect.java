@@ -44,8 +44,8 @@ public class ToolEffect implements ToolContext {
 
     // tiles outside city's boundary assumed to be
     // tile #0 (dirt).
-    return city.testBounds(originX + dx, originY + dy)
-        ? city.getTile(originX + dx, originY + dy)
+    return city.getCityMap().testBounds(originX + dx, originY + dy)
+        ? city.getCityMap().getTile(originX + dx, originY + dy)
         : 0;
   }
 
@@ -96,9 +96,9 @@ public class ToolEffect implements ToolContext {
     int left = originX - preview.getOffsetX();
     int top = originY - preview.getOffsetY();
     return left < 0
-        || left + preview.getWidth() > city.getWidth()
+        || left + preview.getWidth() > city.getCityMap().getWidth()
         || top < 0
-        || top + preview.getHeight() > city.getHeight();
+        || top + preview.getHeight() > city.getCityMap().getHeight();
   }
 
   private boolean applyTiles() {
@@ -107,8 +107,9 @@ public class ToolEffect implements ToolContext {
       for (int x = 0; x < preview.getTiles()[y].length; x++) {
         int c = preview.getTiles()[y][x];
         if (c != CLEAR) {
-          city.setTile(
-              originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
+          city.getCityMap()
+              .setTile(
+                  originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
           anyFound = true;
         }
       }

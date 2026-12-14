@@ -24,7 +24,7 @@ class MapGeneratorCharacterizationTest {
                 0,
                 (hash, seed) -> {
                   generator.generateNewCity(seed);
-                  return 31 * hash + Arrays.deepHashCode(city.getMap());
+                  return 31 * hash + Arrays.deepHashCode(city.getCityMap().getTiles());
                 });
 
     assertThat(digest).isEqualTo(-8_029_992_102_819_595_798L);

@@ -19,7 +19,8 @@ class PollutionLandValueScanTest {
           new PopulationDensityScan(parts.getMap(), parts.getZones()),
           city.getRandom());
   private final OverlayGrid crime =
-      new OverlayGrid(city.getWidth(), city.getHeight(), OverlayGrid.HALF);
+      new OverlayGrid(
+          city.getCityMap().getWidth(), city.getCityMap().getHeight(), OverlayGrid.HALF);
 
   private void powerPlant() {
     TestTown.buildOk(city, MicropolisTool.POWERPLANT, 20, 20);
