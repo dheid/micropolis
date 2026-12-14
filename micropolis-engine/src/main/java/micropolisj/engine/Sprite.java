@@ -23,6 +23,7 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
+import micropolisj.engine.sprite.CrashReports;
 import micropolisj.engine.sprite.SpriteSpawner;
 import micropolisj.engine.sprite.Sprites;
 import micropolisj.engine.view.SpriteView;
@@ -177,7 +178,7 @@ public abstract class Sprite implements SpriteView {
     int xpos = toTile(x);
     int ypos = toTile(y);
 
-    kind.crashReport()
+    CrashReports.reportFor(kind)
         .ifPresent(message -> events.cityMessage(message, new CityLocation(xpos, ypos)));
 
     events.citySound(Sound.EXPLOSION_HIGH, new CityLocation(xpos, ypos));
