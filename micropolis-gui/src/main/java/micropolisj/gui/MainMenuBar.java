@@ -177,8 +177,8 @@ final class MainMenuBar extends JMenuBar {
   }
 
   private JMenuItem speedItem(JMenu menu, Speed speed) {
-    return items.addItem(
-        menu, new JRadioButtonMenuItem(), "menu.speed." + speed.name(), () -> game.setSpeed(speed));
+    Runnable choose = speed == Speed.PAUSED ? game::togglePause : () -> game.setSpeed(speed);
+    return items.addItem(menu, new JRadioButtonMenuItem(), "menu.speed." + speed.name(), choose);
   }
 
   private void addDisastersMenu() {

@@ -18,7 +18,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
@@ -33,15 +32,12 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.EarthquakeListener;
@@ -265,40 +261,17 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void bindKeys() {
+    SidePanes sidePanes = new SidePanes(notificationPane, evaluationPane, graphsPane);
     if (getContentPane() instanceof JComponent content) {
-      bindKeys(content);
+      ContentShortcuts.bind(
+          content,
+          zoom::step,
+          () -> {
+            if (!tools.cancelStroke()) {
+              sidePanes.closeOne();
+            }
+          });
     }
-  }
-
-  private void bindKeys(JComponent content) {
-    InputMap inputMap = content.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-    inputMap.put(KeyStroke.getKeyStroke("ADD"), "zoomIn");
-    inputMap.put(KeyStroke.getKeyStroke("shift EQUALS"), "zoomIn");
-    inputMap.put(KeyStroke.getKeyStroke("SUBTRACT"), "zoomOut");
-    inputMap.put(KeyStroke.getKeyStroke("MINUS"), "zoomOut");
-    inputMap.put(KeyStroke.getKeyStroke("ESCAPE"), "escape");
-
-    content.getActionMap().put("zoomIn", action(() -> zoom.step(1)));
-    content.getActionMap().put("zoomOut", action(() -> zoom.step(-1)));
-    content
-        .getActionMap()
-        .put(
-            "escape",
-            action(() -> {
-              if (!tools.cancelStroke()) {
-                // dismiss any alerts currently visible
-                notificationPane.setVisible(false);
-              }
-            }));
-  }
-
-  private static AbstractAction action(Runnable body) {
-    return new AbstractAction() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        body.run();
-      }
-    };
   }
 
   /** Shows the dialog to start a new city or load a saved one. */

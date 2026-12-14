@@ -49,6 +49,9 @@ class TextStyleTest {
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 
+  private static final Pattern ALL_CAPITALS =
+      Pattern.compile("\\b\\p{Lu}{2,}\\b", Pattern.UNICODE_CHARACTER_CLASS);
+
   private static final Pattern WORD = Pattern.compile("[A-Za-z]+(['’][a-z]+)?");
 
   @Test
@@ -81,6 +84,13 @@ class TextStyleTest {
                         && word.chars().allMatch(Character::isUpperCase)
                         && !ABBREVIATIONS.contains(word)))
         .isEmpty();
+  }
+
+  @Test
+  void writesNoShortLabelInAllCapitalsInAnyLanguage() {
+    assertThat(texts(LANGUAGES))
+        .filteredOn(text -> text.key().endsWith("_years"))
+        .noneMatch(text -> ALL_CAPITALS.matcher(text.value()).find());
   }
 
   @Test
