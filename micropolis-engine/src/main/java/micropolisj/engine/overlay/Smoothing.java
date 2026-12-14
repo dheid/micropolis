@@ -8,7 +8,7 @@
 
 package micropolisj.engine.overlay;
 
-import micropolisj.engine.OverlayView;
+import micropolisj.engine.view.OverlayView;
 
 /**
  * The ways the original spreads overlay values to the neighboring sections. Each one reads only the

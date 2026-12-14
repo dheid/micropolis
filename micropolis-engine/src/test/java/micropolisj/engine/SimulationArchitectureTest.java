@@ -28,6 +28,7 @@ import java.util.stream.Stream;
 import micropolisj.engine.building.TileBehavior;
 import micropolisj.engine.tool.ToolEffect;
 import micropolisj.engine.tool.ToolStroke;
+import micropolisj.engine.view.MapListener;
 import org.junit.jupiter.api.Test;
 
 /**

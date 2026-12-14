@@ -3,6 +3,7 @@ package micropolisj.engine;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.engine.view.MapListener;
 import micropolisj.engine.view.SpriteView;
 
 @Getter(AccessLevel.PACKAGE)

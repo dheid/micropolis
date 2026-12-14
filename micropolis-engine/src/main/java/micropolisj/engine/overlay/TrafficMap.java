@@ -11,7 +11,7 @@ package micropolisj.engine.overlay;
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.OverlayView;
+import micropolisj.engine.view.OverlayView;
 
 /**
  * The traffic density of each part of the city (0-240). Below 64 no cars are animated, up to 192

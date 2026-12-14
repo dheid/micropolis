@@ -11,7 +11,7 @@ package micropolisj.engine.overlay;
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.OverlayView;
+import micropolisj.engine.view.OverlayView;
 
 /** Rates the crime of each part of the city (0-250) from land value, density and police. */
 final class CrimeScan {

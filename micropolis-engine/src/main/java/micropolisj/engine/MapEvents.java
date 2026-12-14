@@ -3,6 +3,7 @@ package micropolisj.engine;
 import java.util.ArrayList;
 import java.util.Collection;
 import micropolisj.engine.view.MapEventSource;
+import micropolisj.engine.view.MapListener;
 import micropolisj.engine.view.SpriteView;
 
 /** Tells the listeners of the map what moves and changes on it. */
