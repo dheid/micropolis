@@ -10,10 +10,9 @@ package micropolisj.gui.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Window;
-import java.awt.event.KeyEvent;
-import javax.swing.JComponent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JDialog;
-import javax.swing.KeyStroke;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.text.GuiStrings;
 
@@ -27,14 +26,16 @@ public final class BudgetDialog extends JDialog {
     add(panel, BorderLayout.CENTER);
     getRootPane().setDefaultButton(panel.getApplyButton());
 
-    setAutoRequestFocus(false);
     pack();
-    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     setLocationRelativeTo(owner);
-    getRootPane()
-        .registerKeyboardAction(
-            evt -> dispose(),
-            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-            JComponent.WHEN_IN_FOCUSED_WINDOW);
+    // the close button of the window leaves like Esc
+    setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+    addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosing(WindowEvent event) {
+            panel.cancel();
+          }
+        });
   }
 }

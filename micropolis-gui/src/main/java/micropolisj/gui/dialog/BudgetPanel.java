@@ -8,11 +8,11 @@
 
 package micropolisj.gui.dialog;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.event.KeyEvent;
 import java.util.ResourceBundle;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -24,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
+import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeListener;
@@ -31,22 +32,19 @@ import lombok.Getter;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.setting.Speed;
-import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.text.GameFormats;
 import micropolisj.gui.text.GuiStrings;
 
-/** The budget form: tax rate, funding levels and balance. Hosted by {@link BudgetDialog}. */
+/**
+ * The budget form: tax rate, funding levels and balance. Changes of the rates take effect at once;
+ * the Esc key takes them back. Hosted by {@link BudgetDialog}.
+ */
 public final class BudgetPanel extends JPanel {
-  private static final String HEADER_STYLE =
-      "font: $h4.font; foreground: $Micropolis.budgetHeader.foreground";
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;
-  private final int origTaxRate;
-  private final double origRoadPct;
-  private final double origFirePct;
-  private final double origPolicePct;
+  private final BudgetRates originalRates;
   private final JLabel roadFundRequest = new JLabel();
   private final JLabel roadFundAlloc = new JLabel();
   private final JSlider roadFundEntry;
@@ -69,10 +67,7 @@ public final class BudgetPanel extends JPanel {
     super(new BorderLayout());
     this.onClose = onClose;
     this.engine = engine;
-    origTaxRate = engine.getBudget().getCityTax();
-    origRoadPct = engine.getBudget().getRoadPercent();
-    origFirePct = engine.getBudget().getFirePercent();
-    origPolicePct = engine.getBudget().getPolicePercent();
+    originalRates = BudgetRates.from(engine.getBudget());
 
     // give text fields of the fund-level spinners a minimum size
     taxRateEntry = new JSpinner(new SpinnerNumberModel(7, 0, 20, 1));
@@ -99,7 +94,7 @@ public final class BudgetPanel extends JPanel {
     JSeparator sep1 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep1);
 
-    mainBox.add(makeBalancePane());
+    mainBox.add(BalanceTable.create(engine));
 
     JSeparator sep2 = new JSeparator(SwingConstants.HORIZONTAL);
     mainBox.add(sep2);
@@ -119,12 +114,21 @@ public final class BudgetPanel extends JPanel {
 
     loadBudgetNumbers(true);
 
+    registerKeyboardAction(
+        event -> cancel(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), WHEN_IN_FOCUSED_WINDOW);
+
     // listening only now, so that showing the budget does not round the funding of the city
     ChangeListener change = ev -> applyChange();
     taxRateEntry.addChangeListener(change);
     roadFundEntry.addChangeListener(change);
     fireFundEntry.addChangeListener(change);
     policeFundEntry.addChangeListener(change);
+  }
+
+  /** Takes back all changes and closes, the safe way out of the dialog. */
+  void cancel() {
+    originalRates.restore(engine.getBudget());
+    onClose.run();
   }
 
   /**
@@ -298,89 +302,10 @@ public final class BudgetPanel extends JPanel {
   }
 
   private void onResetClicked() {
-    engine.getBudget().setCityTax(origTaxRate);
-    engine.getBudget().setRoadPercent(origRoadPct);
-    engine.getBudget().setFirePercent(origFirePct);
-    engine.getBudget().setPolicePercent(origPolicePct);
+    originalRates.restore(engine.getBudget());
     loadBudgetNumbers(true);
-  }
-
-  private JComponent makeBalancePane() {
-    JPanel balancePane = new JPanel(new GridBagLayout());
-    balancePane.setBorder(Spacing.border(8, 24, 8, 24));
-
-    GridBagConstraints c0 = new GridBagConstraints();
-    GridBagConstraints c1 = new GridBagConstraints();
-    c0.insets = c1.insets = Spacing.insets(1, 4, 1, 4);
-
-    c0.anchor = GridBagConstraints.LINE_START;
-    c0.weightx = 0.5;
-    c0.gridx = 0;
-    c0.gridy = 0;
-
-    JLabel thLbl = new JLabel(STRINGS.getString("budgetdlg.period_ending"));
-    thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
-    balancePane.add(thLbl, c0);
-
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_begin")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.taxes_collected")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.capital_expenses")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.operating_expenses")), c0);
-    c0.gridy++;
-    balancePane.add(new JLabel(STRINGS.getString("budgetdlg.cash_end")), c0);
-
-    c1.anchor = GridBagConstraints.LINE_END;
-    c1.weightx = 0.25;
-    c1.gridx = 0;
-
-    for (int i = 0; i < 2; i++) {
-
-      if (i + 1 >= engine.getFinancialHistory().size()) {
-        break;
-      }
-
-      FinancialHistory f = engine.getFinancialHistory().get(i);
-      FinancialHistory fPrior = engine.getFinancialHistory().get(i + 1);
-      int cashFlow = f.getTotalFunds() - fPrior.getTotalFunds();
-      int capExpenses = -(cashFlow - f.getTaxIncome() + f.getOperatingExpenses());
-
-      c1.gridx++;
-      c1.gridy = 0;
-
-      thLbl = new JLabel(GameFormats.date(f.getCityTime() - 1));
-      thLbl.putClientProperty(FlatClientProperties.STYLE, HEADER_STYLE);
-      balancePane.add(thLbl, c1);
-
-      c1.gridy++;
-      JLabel previousBalanceLbl = new JLabel();
-      previousBalanceLbl.setText(GameFormats.funds(fPrior.getTotalFunds()));
-      balancePane.add(previousBalanceLbl, c1);
-
-      c1.gridy++;
-      JLabel taxIncomeLbl = new JLabel();
-      taxIncomeLbl.setText(GameFormats.funds(f.getTaxIncome()));
-      balancePane.add(taxIncomeLbl, c1);
-
-      c1.gridy++;
-      JLabel capExpensesLbl = new JLabel();
-      capExpensesLbl.setText(GameFormats.funds(capExpenses));
-      balancePane.add(capExpensesLbl, c1);
-
-      c1.gridy++;
-      JLabel opExpensesLbl = new JLabel();
-      opExpensesLbl.setText(GameFormats.funds(f.getOperatingExpenses()));
-      balancePane.add(opExpensesLbl, c1);
-
-      c1.gridy++;
-      JLabel newBalanceLbl = new JLabel();
-      newBalanceLbl.setText(GameFormats.funds(f.getTotalFunds()));
-      balancePane.add(newBalanceLbl, c1);
-    }
-
-    return balancePane;
+    // showing the values rounded the funding to the whole percent of the sliders
+    originalRates.restore(engine.getBudget());
+    loadBudgetNumbers(false);
   }
 }

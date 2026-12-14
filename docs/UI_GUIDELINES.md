@@ -282,6 +282,7 @@ in `MainWindow` are still hard-coded).
 | Help            | F1                     |
 | Quit            | Ctrl+Q                 |
 | Cancel a dialog | Esc                    |
+| Close side pane | Esc                    |
 
 ### Menus
 
