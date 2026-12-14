@@ -792,4 +792,8 @@ once they turn into a general rule; delete them once fixed.
   part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
   the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
   `micropolis-painter/target/site/jacoco-aggregate/jacoco.csv` against `main`.
+- 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
+  any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
+  largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'
+  <module>/target/site/jacoco/jacoco.csv | sort -rn | head`), never by lowering the gate.
 
