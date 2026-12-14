@@ -45,7 +45,7 @@ class TextStyleTest {
       Set.of("a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to");
 
   /** Values that are inserted into a sentence. */
-  private static final Set<String> FRAGMENTS = Set.of("about.unknown");
+  private static final Set<String> FRAGMENTS = Set.of("about.unknown", "messages.repeated");
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 
