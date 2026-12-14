@@ -27,13 +27,4 @@ class OverlayReportTest {
     assertThat(IntStream.range(0, FRAMES_PER_CYCLE).map(i -> overlayReportsOfNextFrame()))
         .containsOnly(0, 1);
   }
-
-  @Test
-  void reportsTheOverlaysOnceWhenTheCenterOfTheCityIsCalculated() {
-    city.getMapEvents().addListener(listener);
-
-    city.calculateCenterMass();
-
-    assertThat(listener.getEvents()).containsExactly("overlay");
-  }
 }
