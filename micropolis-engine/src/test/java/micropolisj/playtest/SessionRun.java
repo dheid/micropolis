@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.playtest.protocol.Protocol;
 
@@ -66,7 +67,7 @@ public final class SessionRun {
     city.getCityMap().setTile(5, 5, EMPTY_ZONE);
     city.getCityMap().setTile(6, 5, EMPTY_ZONE);
     Path file = folder.resolve("broken.cty");
-    city.save(file.toFile());
+    CityStorage.save(city, file);
     return file;
   }
 }

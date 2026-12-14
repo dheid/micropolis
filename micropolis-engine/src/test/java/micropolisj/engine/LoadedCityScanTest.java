@@ -13,10 +13,10 @@ class LoadedCityScanTest {
   @Test
   void loadingFindsTheCenterOfTheCity(@TempDir Path dir) throws IOException {
     Path file = dir.resolve("town.cty");
-    TestTown.town(7).save(file.toFile());
+    CityStorage.save(TestTown.town(7), file);
     Micropolis loaded = new Micropolis(new Random(1));
 
-    loaded.load(file.toFile());
+    CityStorage.open(file, loaded);
 
     // the middle of the power plant and the nine zones of the town, not the middle of the map
     assertThat(loaded.getOverlays().center().getCenterX()).isEqualTo(38);

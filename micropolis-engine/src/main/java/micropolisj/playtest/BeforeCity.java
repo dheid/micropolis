@@ -3,6 +3,7 @@ package micropolisj.playtest;
 import java.io.IOException;
 import java.lang.System.Logger.Level;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CityStorage;
 import micropolisj.playtest.check.Finding;
 import micropolisj.playtest.protocol.CommandException;
 import micropolisj.playtest.report.ReportFolder;
@@ -24,7 +25,7 @@ final class BeforeCity {
   /** Remembers the city, before a command changes it. */
   void remember() throws CommandException {
     commands++;
-    bytes = report.isKept() && played.isPlaying() ? played.current().toBytes() : null;
+    bytes = report.isKept() && played.isPlaying() ? CityStorage.toBytes(played.current()) : null;
   }
 
   /** Keeps the remembered city and returns the name of its file, null without one. */

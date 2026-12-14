@@ -4,7 +4,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -25,32 +24,32 @@ class ClassicLayoutLoadTest {
   @TempDir private Path dir;
 
   /** The classic layout of a saved town, as the classic editions write it, padded to a size. */
-  private File savedTownPaddedTo(int size) throws IOException {
-    File file = dir.resolve("padded.cty").toFile();
-    TestTown.town(5).save(file);
-    byte[] city = Files.readAllBytes(file.toPath());
+  private Path savedTownPaddedTo(int size) throws IOException {
+    Path file = dir.resolve("padded.cty");
+    CityStorage.save(TestTown.town(5), file);
+    byte[] city = Files.readAllBytes(file);
     byte[] padded = new byte[size];
     System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, CLASSIC_LENGTH);
-    Files.write(file.toPath(), padded);
+    Files.write(file, padded);
     return file;
   }
 
   @ParameterizedTest
   @ValueSource(ints = {27_121, 27_265, 99_120})
   void fileOfAForeignSizeIsRejected(int size) throws IOException {
-    File file = savedTownPaddedTo(size);
+    Path file = savedTownPaddedTo(size);
 
-    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(file))
+    assertThatThrownBy(() -> CityStorage.open(file, new Micropolis(new Random(1))))
         .isInstanceOf(CityFileFormatException.class);
   }
 
   @ParameterizedTest
   @ValueSource(ints = {CLASSIC_LENGTH, 27_248, 27_264})
   void classicFileLoadsTheCityItHolds(int size) throws IOException {
-    File file = savedTownPaddedTo(size);
+    Path file = savedTownPaddedTo(size);
     Micropolis loaded = new Micropolis(new Random(1));
 
-    loaded.load(file);
+    CityStorage.open(file, loaded);
 
     assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TestTown.town(5)));
   }
@@ -68,17 +67,17 @@ class ClassicLayoutLoadTest {
   @Test
   void fileOfAnEarlierReleaseLoadsUnchanged() throws IOException {
     byte[] earlier = earlierReleaseCity();
-    File file = Files.write(dir.resolve("earlier.cty"), earlier).toFile();
+    Path file = Files.write(dir.resolve("earlier.cty"), earlier);
     Micropolis loaded = new Micropolis(new Random(1));
 
-    loaded.load(file);
+    CityStorage.open(file, loaded);
 
     assertThat(classicLayout(loaded)).isEqualTo(earlier);
   }
 
   /** The saved city without the sections that follow the classic layout. */
   private static byte[] classicLayout(Micropolis city) {
-    byte[] bytes = city.toBytes();
+    byte[] bytes = CityStorage.toBytes(city);
     int header = bytes.length == 27_248 ? 128 : 0;
     return Arrays.copyOfRange(bytes, header, header + CLASSIC_LENGTH);
   }

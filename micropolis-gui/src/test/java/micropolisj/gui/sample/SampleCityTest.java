@@ -2,13 +2,13 @@ package micropolisj.gui.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.IntStream;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.TileConstants;
 import micropolisj.engine.persistence.MapSanitizer;
@@ -69,7 +69,7 @@ class SampleCityTest {
   @ParameterizedTest
   @EnumSource
   void opensWithTheTilesOfItsFile(SampleCity sample) throws IOException {
-    byte[] written = Arrays.copyOf(open(sample).toBytes(), 27_120);
+    byte[] written = Arrays.copyOf(CityStorage.toBytes(open(sample)), 27_120);
 
     assertThat(tiles(written)).containsExactly(playable(tiles(shipped(sample))));
   }
@@ -78,13 +78,13 @@ class SampleCityTest {
   @EnumSource
   void canBeSavedAndLoadedAgain(SampleCity sample, @TempDir Path dir) throws IOException {
     Micropolis city = open(sample);
-    File file = dir.resolve("mine.cty").toFile();
-    city.save(file);
+    Path file = dir.resolve("mine.cty");
+    CityStorage.save(city, file);
     Micropolis again = new Micropolis(new Random(2));
 
-    again.load(file);
+    CityStorage.open(file, again);
 
-    assertThat(again.toBytes()).isEqualTo(city.toBytes());
+    assertThat(CityStorage.toBytes(again)).isEqualTo(CityStorage.toBytes(city));
   }
 
   @ParameterizedTest

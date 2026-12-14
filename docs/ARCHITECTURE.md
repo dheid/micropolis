@@ -31,7 +31,8 @@ micropolisj
 │   └── protocol          the JSON mapper and `CommandException`
 ├── painter               micropolis-gui: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── engine                micropolis-engine: pure simulation, no desktop modules
-│   ├── Micropolis        facade for the front end: read-only views, tools, load and save
+│   ├── Micropolis        facade for the front end: read-only views and tools
+│   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
 │   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
 │   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, CityOverlays, HistoryRecorder, SimulationClock, Zones, PowerGrid   parts of the city (tiles, listeners, options, money, overlays, graphs, time, zone tiles, power)
 │   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI

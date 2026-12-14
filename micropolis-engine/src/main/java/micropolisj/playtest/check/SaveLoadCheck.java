@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 
 /** Whether a saved city is the same after loading it, which its save file tells. */
@@ -14,7 +15,7 @@ final class SaveLoadCheck {
   private SaveLoadCheck() {}
 
   static List<Observation> inspect(Micropolis city) {
-    byte[] saved = city.toBytes();
+    byte[] saved = CityStorage.toBytes(city);
     try {
       return Arrays.equals(saved, reload(saved))
           ? List.of()
@@ -32,8 +33,8 @@ final class SaveLoadCheck {
       Files.write(file, saved);
       // the city is only read, so no chance is ever drawn
       Micropolis loaded = new Micropolis(new Random(0));
-      loaded.load(file.toFile());
-      return loaded.toBytes();
+      CityStorage.open(file, loaded);
+      return CityStorage.toBytes(loaded);
     } finally {
       Files.delete(file);
     }

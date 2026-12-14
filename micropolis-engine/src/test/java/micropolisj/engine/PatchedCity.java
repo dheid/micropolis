@@ -1,6 +1,5 @@
 package micropolisj.engine;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
@@ -20,13 +19,13 @@ final class PatchedCity {
   }
 
   static Micropolis with(Path dir, int offset, byte[] bytes) throws IOException {
-    File file = dir.resolve("patched.cty").toFile();
-    TestTown.town(1).save(file);
-    byte[] data = Files.readAllBytes(file.toPath());
+    Path file = dir.resolve("patched.cty");
+    CityStorage.save(TestTown.town(1), file);
+    byte[] data = Files.readAllBytes(file);
     System.arraycopy(bytes, 0, data, offset, bytes.length);
-    Files.write(file.toPath(), data);
+    Files.write(file, data);
     Micropolis loaded = new Micropolis(new Random(1));
-    loaded.load(file);
+    CityStorage.open(file, loaded);
     return loaded;
   }
 }

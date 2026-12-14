@@ -2,7 +2,6 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Random;
@@ -36,10 +35,10 @@ class SavedTaxYearTest {
   }
 
   private Micropolis savedAndLoaded(Micropolis city) throws IOException {
-    File file = dir.resolve("middle.cty").toFile();
-    city.save(file);
+    Path file = dir.resolve("middle.cty");
+    CityStorage.save(city, file);
     Micropolis loaded = new Micropolis(new Random(1));
-    loaded.load(file);
+    CityStorage.open(file, loaded);
     return loaded;
   }
 

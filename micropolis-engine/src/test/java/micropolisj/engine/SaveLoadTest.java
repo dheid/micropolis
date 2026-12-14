@@ -3,7 +3,6 @@ package micropolisj.engine;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,11 +40,11 @@ class SaveLoadTest {
     Micropolis original = TestTown.town(5);
     original.getBudget().setCityTax(11);
     TestTown.tick(original, 4000);
-    File file = dir.resolve("town.cty").toFile();
+    Path file = dir.resolve("town.cty");
 
-    original.save(file);
+    CityStorage.save(original, file);
     Micropolis loaded = new Micropolis(new Random(1));
-    loaded.load(file);
+    CityStorage.open(file, loaded);
 
     assertThat(property.apply(loaded)).isEqualTo(property.apply(original));
   }
@@ -54,10 +53,10 @@ class SaveLoadTest {
   void aNewlyFoundedCityLoadsAsItWasSaved(@TempDir Path folder) throws IOException {
     Micropolis founded = new Micropolis(new Random(1));
     Path file = folder.resolve("new.cty");
-    founded.save(file.toFile());
+    CityStorage.save(founded, file);
     Micropolis loaded = new Micropolis(new Random(1));
 
-    loaded.load(file.toFile());
+    CityStorage.open(file, loaded);
 
     assertThat(loaded.getEvaluation().getCityScore())
         .isEqualTo(founded.getEvaluation().getCityScore());
@@ -67,11 +66,11 @@ class SaveLoadTest {
   void loadedCityKeepsSimulating() throws IOException {
     Micropolis original = TestTown.town(5);
     TestTown.tick(original, 1000);
-    File file = dir.resolve("town.cty").toFile();
-    original.save(file);
+    Path file = dir.resolve("town.cty");
+    CityStorage.save(original, file);
 
     Micropolis loaded = new Micropolis(new Random(1));
-    loaded.load(file);
+    CityStorage.open(file, loaded);
     int time = loaded.getSimulation().time().getCityTime();
     TestTown.tick(loaded, 2000);
 
@@ -83,15 +82,15 @@ class SaveLoadTest {
     Path file = dir.resolve("broken.cty");
     Files.write(file, new byte[100]);
 
-    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(file.toFile()))
+    assertThatThrownBy(() -> CityStorage.open(file, new Micropolis(new Random(1))))
         .isInstanceOf(CityFileFormatException.class);
   }
 
   @Test
   void missingFileIsRejected() {
-    File missing = dir.resolve("missing.cty").toFile();
+    Path missing = dir.resolve("missing.cty");
 
-    assertThatThrownBy(() -> new Micropolis(new Random(1)).load(missing))
+    assertThatThrownBy(() -> CityStorage.open(missing, new Micropolis(new Random(1))))
         .isInstanceOf(IOException.class);
   }
 }

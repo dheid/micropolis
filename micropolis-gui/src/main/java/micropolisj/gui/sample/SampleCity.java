@@ -11,6 +11,7 @@ import java.nio.file.StandardCopyOption;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import micropolisj.gui.text.GuiStrings;
 
@@ -67,7 +68,7 @@ public enum SampleCity {
       Path copy = Files.createTempFile("micropolis-sample", ".cty");
       try {
         Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        city.load(copy.toFile());
+        CityStorage.open(copy, city);
       } finally {
         Files.delete(copy);
       }

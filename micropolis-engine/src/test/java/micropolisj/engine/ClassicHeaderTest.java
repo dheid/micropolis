@@ -22,7 +22,7 @@ class ClassicHeaderTest {
   private static byte[] classicCity() {
     Micropolis town = TestTown.town(1);
     TestTown.tick(town, 100);
-    return Arrays.copyOf(town.toBytes(), CITY_LENGTH);
+    return Arrays.copyOf(CityStorage.toBytes(town), CITY_LENGTH);
   }
 
   private static byte[] withHeader(byte[] city) {
@@ -35,13 +35,13 @@ class ClassicHeaderTest {
   }
 
   private Micropolis loaded(Micropolis city, byte[] content) throws IOException {
-    city.load(Files.write(dir.resolve("city.cty"), content).toFile());
+    CityStorage.open(Files.write(dir.resolve("city.cty"), content), city);
     return city;
   }
 
   private byte[] savedAfterLoading(byte[] content) throws IOException {
     Path saved = dir.resolve("saved.cty");
-    loaded(new Micropolis(new Random(1)), content).save(saved.toFile());
+    CityStorage.save(loaded(new Micropolis(new Random(1)), content), saved);
     return Files.readAllBytes(saved);
   }
 
@@ -65,6 +65,7 @@ class ClassicHeaderTest {
     byte[] city = classicCity();
     Micropolis engine = loaded(new Micropolis(new Random(1)), withHeader(city));
 
-    assertThat(loaded(engine, city).toBytes()).startsWith(Arrays.copyOf(city, HEADER_LENGTH));
+    assertThat(CityStorage.toBytes(loaded(engine, city)))
+        .startsWith(Arrays.copyOf(city, HEADER_LENGTH));
   }
 }

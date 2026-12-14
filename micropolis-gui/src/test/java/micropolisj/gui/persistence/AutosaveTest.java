@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import micropolisj.engine.CityStorage;
 import micropolisj.engine.Micropolis;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,7 +39,7 @@ class AutosaveTest {
     changeAfter(Duration.ofMinutes(5));
     writes.forEach(Runnable::run);
 
-    assertThat(dir.resolve("autosave-1.cty")).hasBinaryContent(city.toBytes());
+    assertThat(dir.resolve("autosave-1.cty")).hasBinaryContent(CityStorage.toBytes(city));
   }
 
   @Test

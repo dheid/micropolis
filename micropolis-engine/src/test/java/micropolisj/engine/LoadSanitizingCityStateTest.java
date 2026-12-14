@@ -2,7 +2,6 @@ package micropolisj.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
@@ -39,12 +38,11 @@ class LoadSanitizingCityStateTest {
   @Test
   void negativeLandValueBecomesZero() throws IOException {
     Micropolis loaded = PatchedCity.withShort(dir, LAND_VALUE_OFFSET, (short) -1);
-    File file = dir.resolve("resaved.cty").toFile();
+    Path file = dir.resolve("resaved.cty");
 
-    loaded.save(file);
+    CityStorage.save(loaded, file);
 
-    assertThat(ByteBuffer.wrap(Files.readAllBytes(file.toPath())).getShort(LAND_VALUE_OFFSET))
-        .isZero();
+    assertThat(ByteBuffer.wrap(Files.readAllBytes(file)).getShort(LAND_VALUE_OFFSET)).isZero();
   }
 
   @Test
