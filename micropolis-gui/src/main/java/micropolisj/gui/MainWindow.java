@@ -198,7 +198,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     cursor = new MapCursor(drawingArea, tools);
     autoGoto =
         new AutoGoto(
-            () -> getPlayed().getSettings(),
+            () -> getPlayed().getSettings().getOptions().autoGo(),
             tools::isDrawing,
             drawingArea,
             drawingAreaScroll.getViewport());

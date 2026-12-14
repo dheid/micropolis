@@ -15,8 +15,9 @@ class AutoGotoTest {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final JViewport viewport = new JViewport();
+  private boolean autoGo;
   private boolean drawing;
-  private final AutoGoto autoGoto = new AutoGoto(city::getSettings, () -> drawing, map, viewport);
+  private final AutoGoto autoGoto = new AutoGoto(() -> autoGo, () -> drawing, map, viewport);
 
   AutoGotoTest() {
     viewport.setView(map);
@@ -30,7 +31,7 @@ class AutoGotoTest {
   }
 
   private void switchOn() {
-    city.getSettings().toggleAutoGo();
+    autoGo = true;
   }
 
   @Test
