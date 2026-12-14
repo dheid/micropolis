@@ -4,9 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.engine.evaluation.CityEval;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
 /** The evaluation of a grown town stays within its ranges. */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CityEvaluationRangeTest {
+
+  /** Grown once for all tests, because growing it takes seconds and the tests only read it. */
+  private final CityEval eval = evaluationOfAGrownTown();
 
   private static CityEval evaluationOfAGrownTown() {
     City city = TestTown.town(4);
@@ -18,28 +23,26 @@ class CityEvaluationRangeTest {
 
   @Test
   void scoreIsBetweenZeroAndOneThousand() {
-    assertThat(evaluationOfAGrownTown().getCityScore()).isBetween(0, 1000);
+    assertThat(eval.getCityScore()).isBetween(0, 1000);
   }
 
   @Test
   void cityClassIsAKnownOne() {
-    assertThat(evaluationOfAGrownTown().getCityClass()).isBetween(0, 5);
+    assertThat(eval.getCityClass()).isBetween(0, 5);
   }
 
   @Test
   void votesAddUpToAtMostOneHundred() {
-    CityEval eval = evaluationOfAGrownTown();
-
     assertThat(eval.getCityYes() + eval.getCityNo()).isBetween(0, 100);
   }
 
   @Test
   void problemsAreRanked() {
-    assertThat(evaluationOfAGrownTown().getProblemOrder()).isNotNull();
+    assertThat(eval.getProblemOrder()).isNotNull();
   }
 
   @Test
   void populationIsNeverNegative() {
-    assertThat(evaluationOfAGrownTown().getCityPop()).isGreaterThanOrEqualTo(0);
+    assertThat(eval.getCityPop()).isGreaterThanOrEqualTo(0);
   }
 }
