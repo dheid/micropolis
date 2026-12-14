@@ -71,6 +71,7 @@ public final class NewCityPanel extends JPanel {
    * @param initialLevel the preselected difficulty
    * @param onPlay receives the chosen map, with game level and starting funds applied
    * @param onLoad called when the player wants to load a saved city instead
+   * @param onSamples called when the player wants to open a sample city instead
    * @param onLeave called by the cancel (or quit) button, and when the player dismisses the window
    *     that has a cancel option
    */
@@ -80,6 +81,7 @@ public final class NewCityPanel extends JPanel {
       Supplier<Micropolis> cities,
       Consumer<Micropolis> onPlay,
       Runnable onLoad,
+      Runnable onSamples,
       Runnable onLeave) {
     super(new BorderLayout());
 
@@ -137,7 +139,7 @@ public final class NewCityPanel extends JPanel {
     playButton = new JButton(STRINGS.getString("welcome.play_this_map"));
     playButton.addActionListener(evt -> play());
 
-    footer = new NewCityFooter(showCancelOption, playButton, onLoad, onLeave);
+    footer = new NewCityFooter(showCancelOption, playButton, onLoad, onSamples, onLeave);
     add(footer.getBar(), BorderLayout.PAGE_END);
     bindEscape();
   }

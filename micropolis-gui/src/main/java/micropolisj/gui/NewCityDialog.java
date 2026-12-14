@@ -42,6 +42,7 @@ final class NewCityDialog extends JDialog {
             cities,
             choice::play,
             choice::load,
+            choice::loadSample,
             showCancelOption ? this::dispose : quit);
     getContentPane().add(panel);
     if (!showCancelOption) {

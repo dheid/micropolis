@@ -32,6 +32,7 @@ class NewCityPanelAccessibilityTest {
             () -> new Micropolis(new Random(1)),
             m -> {},
             () -> {},
+            () -> {},
             () -> {});
 
     assertThat(
@@ -52,6 +53,7 @@ class NewCityPanelAccessibilityTest {
             () -> new Micropolis(new Random(1)),
             m -> {},
             () -> {},
+            () -> {},
             () -> {});
 
     assertThat(
@@ -71,6 +73,7 @@ class NewCityPanelAccessibilityTest {
             GameLevel.MIN_LEVEL,
             () -> new Micropolis(new Random(1)),
             m -> {},
+            () -> {},
             () -> {},
             () -> {});
 

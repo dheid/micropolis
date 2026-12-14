@@ -22,6 +22,12 @@ final class NewCityChoice {
     close.run();
   }
 
+  void loadSample() {
+    if (files.getSamples().open(prompts)) {
+      close.run();
+    }
+  }
+
   boolean resume() {
     boolean opened = new LastCity(settings, files::openRecent).open();
     if (opened) {

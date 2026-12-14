@@ -84,6 +84,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   private OverlayMapView(Micropolis engine, MiniMapTiles tiles) {
     checkNotNull(engine);
+    accessibleContext = new AccessibleJComponent() {};
     this.engine = engine;
     this.tiles = tiles;
   }

@@ -3,6 +3,7 @@ package micropolisj.gui.prompt;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
+import micropolisj.gui.sample.SampleCity;
 
 /** The questions and messages that need the player, so that tests can answer them. */
 public interface UserPrompts {
@@ -12,6 +13,8 @@ public interface UserPrompts {
   Optional<File> chooseCityToSave();
 
   Optional<File> chooseCityToOpen();
+
+  Optional<SampleCity> chooseSampleCity();
 
   Optional<File> chooseAutosaveToOpen(Path directory);
 

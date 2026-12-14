@@ -25,6 +25,7 @@ class NewCityDismissTest {
         () -> new Micropolis(new Random(1)),
         onPlay,
         () -> {},
+        () -> {},
         onLeave);
   }
 

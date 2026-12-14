@@ -22,6 +22,7 @@ class NewCityContinueTest {
           () -> new Micropolis(new Random(1)),
           m -> {},
           () -> {},
+          () -> {},
           () -> {});
   private final JRootPane rootPane = new JRootPane();
 

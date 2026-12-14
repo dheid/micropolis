@@ -20,6 +20,7 @@ class NewCityMapsTest {
         () -> new Micropolis(new Random(1)),
         onPlay,
         () -> {},
+        () -> {},
         () -> {});
   }
 
@@ -73,6 +74,7 @@ class NewCityMapsTest {
             GameLevel.MIN_LEVEL,
             () -> city,
             m -> {},
+            () -> {},
             () -> {},
             () -> {});
 

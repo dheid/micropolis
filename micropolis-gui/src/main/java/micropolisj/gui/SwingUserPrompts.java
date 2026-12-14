@@ -8,6 +8,7 @@ import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gui.dialog.SampleCityDialog;
 import micropolisj.gui.prompt.CityChooser;
 import micropolisj.gui.prompt.ConfirmationPrompt;
 import micropolisj.gui.prompt.ErrorChoice;
@@ -15,6 +16,7 @@ import micropolisj.gui.prompt.ErrorPrompt;
 import micropolisj.gui.prompt.SaveChoice;
 import micropolisj.gui.prompt.SavePrompt;
 import micropolisj.gui.prompt.UserPrompts;
+import micropolisj.gui.sample.SampleCity;
 import micropolisj.gui.text.GuiStrings;
 
 /** Asks the player with dialogs on top of a window. */
@@ -37,6 +39,11 @@ final class SwingUserPrompts implements UserPrompts {
   @Override
   public Optional<File> chooseCityToOpen() {
     return CityChooser.choose(chooser -> chooser.showOpenDialog(parent));
+  }
+
+  @Override
+  public Optional<SampleCity> chooseSampleCity() {
+    return SampleCityDialog.choose(parent);
   }
 
   @Override

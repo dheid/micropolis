@@ -5,12 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
+import micropolisj.engine.Micropolis;
 import micropolisj.gui.persistence.AutosaveFixture;
+import micropolisj.gui.sample.SampleCity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -43,6 +46,16 @@ class MainMenuCitiesTest {
     AutosaveFixture.writeAutosave(dir, fixture.getGame().city().toBytes());
 
     assertThat(openGameMenuItem("menu.game.restore_autosave").isEnabled()).isTrue();
+  }
+
+  @Test
+  void opensTheChosenSampleCity() {
+    fixture.getGame().getPrompts().setSampleToOpen(Optional.of(SampleCity.SENRI));
+    Micropolis before = fixture.getGame().city();
+
+    fixture.item(GAME, "menu.game.samples").doClick();
+
+    assertThat(fixture.getGame().city()).isNotSameAs(before);
   }
 
   @Test
