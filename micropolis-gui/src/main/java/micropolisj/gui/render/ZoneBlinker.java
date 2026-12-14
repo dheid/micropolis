@@ -11,7 +11,10 @@ import micropolisj.gui.platform.ScheduledTask;
 import micropolisj.gui.platform.Scheduler;
 import org.jspecify.annotations.Nullable;
 
-/** Makes the bolt on zones without power blink. */
+/**
+ * Makes the bolt on zones without power blink. The timer runs only while the map is shown and the
+ * blinking is not paused.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ZoneBlinker {
   private static final int BLINK_MILLIS = 500;
@@ -20,6 +23,8 @@ final class ZoneBlinker {
   private final Consumer<Point> repaint;
   private final Collection<Point> zones = new HashSet<>();
   private @Nullable ScheduledTask task;
+  private boolean shown;
+  private boolean paused;
 
   @Getter(AccessLevel.PACKAGE)
   private boolean on;
@@ -30,12 +35,37 @@ final class ZoneBlinker {
   }
 
   void start() {
-    if (task == null) {
+    shown = true;
+    schedule();
+  }
+
+  void stop() {
+    shown = false;
+    cancelTask();
+  }
+
+  /** Stops the timer and leaves the bolts visible, so that the missing power stays readable. */
+  void pause() {
+    paused = true;
+    cancelTask();
+    if (!on) {
+      on = true;
+      zones.forEach(repaint);
+    }
+  }
+
+  void resume() {
+    paused = false;
+    schedule();
+  }
+
+  private void schedule() {
+    if (shown && !paused && task == null) {
       task = scheduler.repeat(BLINK_MILLIS, this::blink);
     }
   }
 
-  void stop() {
+  private void cancelTask() {
     if (task != null) {
       task.cancel();
       task = null;

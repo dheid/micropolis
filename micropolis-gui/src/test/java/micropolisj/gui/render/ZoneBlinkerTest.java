@@ -48,4 +48,39 @@ class ZoneBlinkerTest {
 
     assertThat(scheduler.activeTasks()).isZero();
   }
+
+  @Test
+  void runsNoTimerWhilePaused() {
+    blinker.start();
+    blinker.pause();
+
+    assertThat(scheduler.activeTasks()).isZero();
+  }
+
+  @Test
+  void showsTheBoltSteadilyWhilePaused() {
+    blinkOnce();
+    blinker.unpowered(1, 2);
+    scheduler.elapse();
+    blinker.pause();
+
+    assertThat(blinker.isOn()).isTrue();
+  }
+
+  @Test
+  void doesNotStartWhilePaused() {
+    blinker.pause();
+    blinker.start();
+
+    assertThat(scheduler.activeTasks()).isZero();
+  }
+
+  @Test
+  void blinksAgainAfterResuming() {
+    blinker.start();
+    blinker.pause();
+    blinker.resume();
+
+    assertThat(scheduler.activeTasks()).isOne();
+  }
 }

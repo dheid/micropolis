@@ -24,6 +24,7 @@ class SettingsPanelTest {
           /* reducedMotion= */ true,
           0,
           /* autosave= */ false,
+          /* pauseInBackground= */ false,
           InterfaceTheme.DARK,
           WheelMode.PAN);
 

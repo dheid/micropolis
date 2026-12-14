@@ -21,6 +21,7 @@ class GameOptionsTest {
                 /* reducedMotion= */ false,
                 0,
                 /* autosave= */ true,
+                /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }
@@ -38,6 +39,7 @@ class GameOptionsTest {
                 /* reducedMotion= */ false,
                 0,
                 /* autosave= */ true,
+                /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }
@@ -55,6 +57,7 @@ class GameOptionsTest {
                 /* reducedMotion= */ false,
                 0,
                 /* autosave= */ true,
+                /* pauseInBackground= */ true,
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC));
   }

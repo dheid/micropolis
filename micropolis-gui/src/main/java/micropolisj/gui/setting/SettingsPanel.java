@@ -41,6 +41,8 @@ final class SettingsPanel extends JPanel {
   private final JCheckBox smooth = button(new JCheckBox(), "settings.smooth_scaling");
   private final JCheckBox reducedMotion = button(new JCheckBox(), "settings.reduce_motion");
   private final JCheckBox autosave = button(new JCheckBox(), "settings.autosave");
+  private final JCheckBox pauseInBackground =
+      button(new JCheckBox(), "settings.pause_in_background");
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
@@ -79,8 +81,9 @@ final class SettingsPanel extends JPanel {
 
   private void addFields() {
     form.setBorder(Spacing.border(16, 16, 16, 16));
-    addCheckBoxes(sound, smooth);
-    addCheckBoxes(reducedMotion);
+    // three lines, so that the panel fits a small screen
+    addCheckBoxes(sound, pauseInBackground);
+    addCheckBoxes(smooth, reducedMotion);
     addCheckBoxes(autosave);
 
     JPanel levelBox = new JPanel();
@@ -171,6 +174,7 @@ final class SettingsPanel extends JPanel {
     smooth.setSelected(options.interpolation() == InterpolationMode.BILINEAR);
     reducedMotion.setSelected(options.reducedMotion());
     autosave.setSelected(options.autosave());
+    pauseInBackground.setSelected(options.pauseInBackground());
     levels.get(options.difficulty() - GameLevel.MIN_LEVEL).setSelected(true);
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
@@ -195,6 +199,7 @@ final class SettingsPanel extends JPanel {
         reducedMotion.isSelected(),
         (Integer) uiScale.getSelectedItem(),
         autosave.isSelected(),
+        pauseInBackground.isSelected(),
         (InterfaceTheme) theme.getSelectedItem(),
         (WheelMode) wheel.getSelectedItem());
   }

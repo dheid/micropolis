@@ -1,0 +1,84 @@
+package micropolisj.gui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
+import micropolisj.engine.Micropolis;
+import micropolisj.engine.setting.Speed;
+import micropolisj.gui.platform.FakeScheduler;
+import micropolisj.gui.platform.SuspendableScheduler;
+import org.junit.jupiter.api.Test;
+
+class IdlePauseTest {
+  private final Micropolis city = new Micropolis(new Random(1));
+  private final FakeScheduler scheduler = new FakeScheduler();
+  private final SuspendableScheduler simulation = new SuspendableScheduler(scheduler);
+  private boolean pauseInBackground = true;
+  private final AtomicBoolean blinking = new AtomicBoolean();
+  private final IdlePause idle =
+      new IdlePause(
+          simulation, blinking::set, () -> pauseInBackground, () -> city.getOptions().simSpeed());
+
+  private void startSimulation() {
+    simulation.repeat(1, () -> {});
+  }
+
+  @Test
+  void haltsTheSimulationWhileMinimized() {
+    startSimulation();
+    idle.setMinimized(true);
+
+    assertThat(scheduler.activeTasks()).isZero();
+  }
+
+  @Test
+  void haltsTheSimulationInTheBackground() {
+    startSimulation();
+    idle.setInForeground(false);
+
+    assertThat(scheduler.activeTasks()).isZero();
+  }
+
+  @Test
+  void resumesWhenTheWindowComesBack() {
+    startSimulation();
+    idle.setMinimized(true);
+    idle.setMinimized(false);
+
+    assertThat(scheduler.activeTasks()).isOne();
+  }
+
+  @Test
+  void keepsSimulatingInTheBackgroundIfThePlayerWantsTo() {
+    pauseInBackground = false;
+    startSimulation();
+    idle.setMinimized(true);
+
+    assertThat(scheduler.activeTasks()).isOne();
+  }
+
+  @Test
+  void stopsBlinkingWhileMinimizedEvenIfTheSimulationGoesOn() {
+    pauseInBackground = false;
+    idle.setMinimized(true);
+
+    assertThat(blinking.get()).isFalse();
+  }
+
+  @Test
+  void keepsBlinkingInAVisibleWindowThatGoesOnSimulating() {
+    pauseInBackground = false;
+    idle.setInForeground(false);
+
+    assertThat(blinking.get()).isTrue();
+  }
+
+  @Test
+  void stopsBlinkingWhileTheGameIsPaused() {
+    city.getSettings().setSpeed(Speed.PAUSED);
+    idle.update();
+
+    assertThat(blinking.get()).isFalse();
+  }
+}

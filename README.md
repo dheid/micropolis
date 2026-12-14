@@ -48,7 +48,8 @@ autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Auto
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings and Ctrl+Q to quit. P pauses and resumes the game.
+another name, Ctrl+, for the settings and Ctrl+Q to quit. P pauses and resumes the game. While its window
+is minimized or another application is in front, the game waits; this can be switched off in the settings.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
 the left one.

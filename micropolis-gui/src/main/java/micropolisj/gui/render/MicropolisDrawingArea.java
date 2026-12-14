@@ -238,6 +238,11 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
     repaint();
   }
 
+  /** Lets the bolt of unpowered zones blink, or shows it steadily without a timer. */
+  public void setBlinking(boolean blinking) {
+    tiles.setBlinking(blinking);
+  }
+
   public void shake(int i) {
     tiles.shake(i);
     repaint();

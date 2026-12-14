@@ -43,6 +43,14 @@ final class MapTileLayer {
     blinker.stop();
   }
 
+  void setBlinking(boolean blinking) {
+    if (blinking) {
+      blinker.resume();
+    } else {
+      blinker.pause();
+    }
+  }
+
   void shake(int step) {
     shakeStep = reducedMotion ? 0 : step;
   }
