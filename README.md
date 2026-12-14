@@ -57,7 +57,7 @@ applies the current tool at the mouse pointer; Shift+Tab or Ctrl+Tab move the fo
 while dragging the park tool to plant a straight line.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
-the left one.
+the left one. While the map has the focus, the arrow keys move it by a few tiles, with Shift by a whole screen.
 
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
