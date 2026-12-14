@@ -4,6 +4,11 @@ For the curious and for tool builders. A city is a binary file in the classic la
 16-bit integers**, followed by versioned [sections](#sections) since format version 1. Some editions of the original game prepend a 128-byte header; the loader skips it in files of 27,248 to 27,264 bytes (the
 upper limit allows padding to a multiple of 128 bytes).
 
+The C++ engine of the GPL release (`MicropolisEngine`, also used by micropolisweb.com) saves files of 51,120 bytes:
+the classic layout followed by a map overlay of 24,000 bytes. The overlay is scratch data, so the loader ignores it and
+saving writes the format described here. A file of that length that has the signature of the [sections](#sections) after
+the classic layout is read as a sectioned file.
+
 | Offset |                         Content                          |
 |--------|----------------------------------------------------------|
 | 0x0000 | History of residential levels (240 values)               |

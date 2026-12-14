@@ -11,6 +11,12 @@ public final class CityFileBytes {
   /** The length of a city in the classic layout, without the sections that may follow it. */
   static final int CITY_LENGTH = 27_120;
 
+  /**
+   * The length of a city saved by the C++ engine of the GPL release: the classic layout followed by
+   * a map overlay of 24,000 bytes, which is scratch data that the simulation ignores.
+   */
+  private static final int OVERLAY_FILE_LENGTH = CITY_LENGTH + 24_000;
+
   /** Some editions of the classic game start the file with a header. */
   private static final int HEADER_LENGTH = 128;
 
@@ -24,8 +30,8 @@ public final class CityFileBytes {
 
   /**
    * Returns the city stored in a file with the sections that follow it, without the header of the
-   * classic editions. Never reads more than the largest city file, whatever the size of the file
-   * is.
+   * classic editions and the map overlay of the C++ engine. Never reads more than the largest city
+   * file, whatever the size of the file is.
    *
    * @throws CityFileFormatException if the file does not have the size of a city file
    */
@@ -36,6 +42,9 @@ public final class CityFileBytes {
     }
     if (content.length == CITY_LENGTH || hasSections(content)) {
       return content;
+    }
+    if (content.length == OVERLAY_FILE_LENGTH) {
+      return Arrays.copyOf(content, CITY_LENGTH);
     }
     if (content.length < HEADER_LENGTH + CITY_LENGTH || content.length > MAX_HEADER_FILE_LENGTH) {
       throw new CityFileFormatException("Not the size of a city file: " + file);
