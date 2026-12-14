@@ -54,6 +54,11 @@ public class ToolEffect implements ToolContext {
   }
 
   @Override
+  public void block(int dx, int dy, PlacementProblem problem) {
+    preview.block(dx, dy, problem);
+  }
+
+  @Override
   public void makeSound(int dx, int dy, Sound sound) {
     preview.makeSound(dx, dy, sound);
   }

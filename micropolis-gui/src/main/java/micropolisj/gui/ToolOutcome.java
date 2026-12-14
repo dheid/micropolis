@@ -1,5 +1,6 @@
 package micropolisj.gui;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,8 @@ import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.PlacementProblem;
+import micropolisj.engine.tool.ToolPreview;
 import micropolisj.engine.tool.ToolStroke;
 
 /** Uses a tool on the city and tells the player what came of it. */
@@ -27,21 +30,40 @@ final class ToolOutcome {
       return;
     }
     CityLocation location = stroke.getLocation();
+    ToolPreview plan = stroke.getPreview();
     switch (stroke.apply()) {
       case SUCCESS -> {
         effects.sound(
             stroke.getTool() == MicropolisTool.BULLDOZER ? Sound.BULLDOZE : Sound.BUILD, location);
         effects.built();
       }
-      case UH_OH -> {
-        effects.message(MicropolisMessage.BULLDOZE_FIRST);
-        effects.sound(Sound.UHUH, location);
-      }
+      // a tool that reaches beyond the city finds nothing in the way, yet cannot build
+      case UH_OH -> refuse(plan.getProblem(), location);
       case INSUFFICIENT_FUNDS -> {
         effects.message(MicropolisMessage.INSUFFICIENT_FUNDS);
         effects.sound(Sound.SORRY, location);
       }
-      case NONE -> {}
+      case NONE -> {
+        if (plan.getProblem().isPresent()) {
+          refuse(plan.getProblem(), location);
+        }
+      }
     }
+  }
+
+  private void refuse(Optional<PlacementProblem> problem, CityLocation location) {
+    effects.message(
+        problem.map(ToolOutcome::explanation).orElse(MicropolisMessage.BEYOND_CITY_EDGE));
+    effects.sound(Sound.UHUH, location);
+  }
+
+  private static MicropolisMessage explanation(PlacementProblem problem) {
+    return switch (problem) {
+      case WATER -> MicropolisMessage.CANNOT_BUILD_ON_WATER;
+      case BUILDING -> MicropolisMessage.BUILDING_IN_THE_WAY;
+      case OBSTACLE -> MicropolisMessage.BULLDOZE_FIRST;
+      case RUBBLE -> MicropolisMessage.RUBBLE_IN_THE_WAY;
+      case TREES -> MicropolisMessage.TREES_IN_THE_WAY;
+    };
   }
 }

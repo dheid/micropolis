@@ -10,30 +10,38 @@ package micropolisj.gui.render;
 
 import static micropolisj.gui.render.ColorParser.parseColor;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ResourceBundle;
+import java.util.Set;
+import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.text.GuiStrings;
 
-/** The frame around the tiles the current tool would change. */
-record ToolCursor(CityRect rect, Color borderColor, Color fillColor) {
+/**
+ * The frame around the tiles the current tool would change, with a cross on those on which it
+ * cannot build: a shape, so that it shows without color.
+ */
+record ToolCursor(CityRect rect, Color borderColor, Color fillColor, Set<CityLocation> blocked) {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String KEY_PREFIX = "tool.";
 
   /** The name of the colors that every tool shares. */
   private static final String ANY_TOOL = "*";
 
-  /** The cursor in the colors of the tool. */
-  static ToolCursor forTool(CityRect rect, MicropolisTool tool) {
-    return new ToolCursor(rect, color(tool.name(), ".border"), color(tool.name(), ".bgcolor"));
+  /** The cursor in the colors of the tool, with a cross on every blocked tile. */
+  static ToolCursor forTool(CityRect rect, MicropolisTool tool, Set<CityLocation> blocked) {
+    return new ToolCursor(
+        rect, color(tool.name(), ".border"), color(tool.name(), ".bgcolor"), Set.copyOf(blocked));
   }
 
   /** The cursor in the colors that every tool shares. */
   static ToolCursor plain(CityRect rect) {
-    return new ToolCursor(rect, color(ANY_TOOL, ".border"), color(ANY_TOOL, ".bgcolor"));
+    return new ToolCursor(rect, color(ANY_TOOL, ".border"), color(ANY_TOOL, ".bgcolor"), Set.of());
   }
 
   private static Color color(String tool, String suffix) {
@@ -77,5 +85,25 @@ record ToolCursor(CityRect rect, Color borderColor, Color fillColor) {
 
     g.setColor(fillColor);
     g.fillRect(x0, y0, x1 - x0, y1 - y0);
+
+    for (CityLocation tile : blocked) {
+      cross(g, tile.getX() * tileWidth, tile.getY() * tileHeight, tileWidth, tileHeight);
+    }
+  }
+
+  /** A white cross with a black edge, which stands out on any ground. */
+  private static void cross(Graphics g, int left, int top, int width, int height) {
+    Graphics2D lines = (Graphics2D) g.create();
+    int right = left + width - 3;
+    int bottom = top + height - 3;
+    lines.setColor(Color.BLACK);
+    lines.setStroke(new BasicStroke(4));
+    lines.drawLine(left + 2, top + 2, right, bottom);
+    lines.drawLine(left + 2, bottom, right, top + 2);
+    lines.setColor(Color.WHITE);
+    lines.setStroke(new BasicStroke(2));
+    lines.drawLine(left + 2, top + 2, right, bottom);
+    lines.drawLine(left + 2, bottom, right, top + 2);
+    lines.dispose();
   }
 }

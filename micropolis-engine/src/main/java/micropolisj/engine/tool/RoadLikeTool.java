@@ -15,8 +15,11 @@ import micropolisj.engine.map.CityRect;
 
 /** Stroke of a tool that draws a straight line of road, rail or wire. */
 abstract class RoadLikeTool extends ToolStroke {
-  RoadLikeTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
+  private final LineNetwork network;
+
+  RoadLikeTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos, LineNetwork network) {
     super(target, tool, xpos, ypos);
+    this.network = network;
   }
 
   @Override
@@ -29,6 +32,7 @@ abstract class RoadLikeTool extends ToolStroke {
         break;
       }
     }
+    network.noteGaps(eff, getBounds());
   }
 
   private boolean applyBackward(ToolContext eff) {

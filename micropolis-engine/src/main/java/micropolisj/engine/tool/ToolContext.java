@@ -21,6 +21,9 @@ public interface ToolContext {
    */
   int getTile(int dx, int dy);
 
+  /** Notes that nothing can be built at a relative location, because of what stands there. */
+  void block(int dx, int dy, PlacementProblem problem);
+
   void makeSound(int dx, int dy, Sound sound);
 
   /** Sets the tile value at a relative location. */

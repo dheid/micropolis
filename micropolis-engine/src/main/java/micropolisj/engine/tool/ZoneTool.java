@@ -48,18 +48,20 @@ class ZoneTool extends ToolStroke {
   /** The price including clearing the site, empty if something there cannot be cleared. */
   private OptionalInt constructionCost(ToolContext eff, BuildingInfo bi) {
     int cost = getTool().getCost();
+    boolean obstructed = false;
     for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
         int tileValue = eff.getTile(columnNum, rowNum) & LOMASK;
         if (tileValue != DIRT) {
           if (!getTarget().isAutoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
-            return OptionalInt.empty();
+            eff.block(columnNum, rowNum, PlacementProblem.onTile(tileValue));
+            obstructed = true;
           }
           cost++;
         }
       }
     }
-    return OptionalInt.of(cost);
+    return obstructed ? OptionalInt.empty() : OptionalInt.of(cost);
   }
 
   private static void place(ToolContext eff, BuildingInfo bi) {

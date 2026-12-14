@@ -9,6 +9,7 @@ import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.Random;
+import java.util.Set;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.event.AncestorEvent;
@@ -61,9 +62,9 @@ class MapInteractionTest {
       city.getSimulation().step().animate();
     }
     MicropolisDrawingArea area = CityPanels.drawingArea(city);
-    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
-    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);
-    area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER);
+    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
+    area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
+    area.setToolCursor(new CityRect(12, 12, 1, 1), MicropolisTool.BULLDOZER, Set.of());
     area.setToolPreview(MicropolisTool.ROADS.beginStroke(city.getToolTarget(), 5, 5).getPreview());
     area.spriteMoved(city.getMapSource().sprites().get()[0]);
 

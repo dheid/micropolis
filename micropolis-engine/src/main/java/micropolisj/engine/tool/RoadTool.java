@@ -28,7 +28,7 @@ import static micropolisj.engine.map.TileConstants.neutralizeRoad;
 /** Stroke of the road tool. */
 class RoadTool extends RoadLikeTool {
   RoadTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
-    super(target, tool, xpos, ypos);
+    super(target, tool, xpos, ypos, LineNetwork.ROAD);
   }
 
   @Override

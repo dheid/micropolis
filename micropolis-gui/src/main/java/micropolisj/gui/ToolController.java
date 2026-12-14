@@ -1,6 +1,7 @@
 package micropolisj.gui;
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Setter;
@@ -8,6 +9,7 @@ import micropolisj.engine.CityMap;
 import micropolisj.engine.map.CityLocation;
 import micropolisj.engine.map.CityRect;
 import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.engine.tool.ToolPreview;
 import micropolisj.engine.tool.ToolStroke;
 import micropolisj.engine.tool.ToolTarget;
 import micropolisj.gui.input.CursorTools;
@@ -98,8 +100,16 @@ final class ToolController implements CursorTools {
     if (current == null) {
       map.setToolCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE));
     } else {
-      map.setToolCursor(current.areaAt(x, y), current);
+      map.setToolCursor(current.areaAt(x, y), current, blockedAt(current, x, y));
     }
+  }
+
+  /** The tiles that would keep the tool from building if it were used here. */
+  private Set<CityLocation> blockedAt(MicropolisTool current, int x, int y) {
+    if (current == MicropolisTool.QUERY) {
+      return Set.of();
+    }
+    return current.beginStroke(target.get(), x, y).getPreview().getBlocked().keySet();
   }
 
   @Override
@@ -166,7 +176,8 @@ final class ToolController implements CursorTools {
 
   // the stroke keeps its tool, even if a key selects another one in the meantime
   private void preview(ToolStroke drawn) {
-    map.setToolCursor(drawn.getBounds(), drawn.getTool());
-    map.setToolPreview(drawn.getPreview());
+    ToolPreview plan = drawn.getPreview();
+    map.setToolCursor(drawn.getBounds(), drawn.getTool(), plan.getBlocked().keySet());
+    map.setToolPreview(plan);
   }
 }

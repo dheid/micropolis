@@ -8,6 +8,7 @@
 
 package micropolisj.engine.tool;
 
+import micropolisj.engine.map.CityRect;
 import micropolisj.engine.map.TileConstants;
 
 /** Lines whose tiles change their shape to join the neighboring tiles of the same network. */
@@ -21,6 +22,36 @@ enum LineNetwork {
       case ROAD -> TileConstants.isRoadDynamic(tile);
       case RAIL -> TileConstants.isRailDynamic(tile);
       case WIRE -> TileConstants.isWireDynamic(tile);
+    };
+  }
+
+  /** Notes the tiles of the line on which this network neither runs already nor could be laid. */
+  void noteGaps(ToolContext eff, CityRect line) {
+    for (int y = line.getY(); y < line.getY() + line.getHeight(); y++) {
+      for (int x = line.getX(); x < line.getX() + line.getWidth(); x++) {
+        int tile = eff.getTile(x, y) & TileConstants.LOMASK;
+        if (!runsOver(TileConstants.neutralizeRoad(tile))) {
+          eff.block(x, y, PlacementProblem.onTile(tile));
+        }
+      }
+    }
+  }
+
+  /** Whether a line of this network runs over the tile, which has no traffic on it. */
+  private boolean runsOver(char tile) {
+    return switch (this) {
+      case ROAD ->
+          (tile >= TileConstants.ROADBASE && tile <= TileConstants.VROADPOWER)
+              || tile == TileConstants.HRAILROAD
+              || tile == TileConstants.VRAILROAD;
+      case RAIL ->
+          (tile >= TileConstants.HRAIL && tile <= TileConstants.VRAILROAD)
+              || tile == TileConstants.RAILHPOWERV
+              || tile == TileConstants.RAILVPOWERH;
+      case WIRE ->
+          (tile >= TileConstants.HPOWER && tile <= TileConstants.RAILVPOWERH)
+              || tile == TileConstants.HROADPOWER
+              || tile == TileConstants.VROADPOWER;
     };
   }
 

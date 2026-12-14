@@ -10,6 +10,7 @@ package micropolisj.engine.tool;
 
 import static micropolisj.engine.map.TileConstants.DIRT;
 import static micropolisj.engine.map.TileConstants.FOUNTAIN;
+import static micropolisj.engine.map.TileConstants.LOMASK;
 import static micropolisj.engine.map.TileConstants.WOODS2;
 import static micropolisj.engine.map.TileConstants.isRubble;
 
@@ -32,20 +33,13 @@ class ParkTool extends ToolStroke {
 
     if (eff.getTile(0, 0) != DIRT) {
       // some sort of bulldozing is necessary
-      if (!getTarget().isAutoBulldoze()) {
-        eff.setToolResult(ToolResult.UH_OH);
-        return;
-      }
-
       // FIXME- use a canAutoBulldoze-style function here
-      if (isRubble(eff.getTile(0, 0))) {
-        // this tile can be auto-bulldozed
-        cost++;
-      } else {
-        // cannot be auto-bulldozed
+      if (!getTarget().isAutoBulldoze() || !isRubble(eff.getTile(0, 0))) {
+        eff.block(0, 0, PlacementProblem.onTile(eff.getTile(0, 0) & LOMASK));
         eff.setToolResult(ToolResult.UH_OH);
         return;
       }
+      cost++;
     }
 
     int z = isInPreview() ? 0 : getTarget().getRandom().nextInt(5);

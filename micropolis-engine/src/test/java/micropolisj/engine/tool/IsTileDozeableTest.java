@@ -48,6 +48,11 @@ class IsTileDozeableTest {
       }
 
       @Override
+      public void block(int dx, int dy, PlacementProblem problem) {
+        throw new UnsupportedOperationException();
+      }
+
+      @Override
       public void makeSound(int dx, int dy, Sound sound) {
         throw new UnsupportedOperationException();
       }

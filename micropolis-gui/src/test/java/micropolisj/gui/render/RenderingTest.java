@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Locale;
+import java.util.Set;
 import javax.swing.JComponent;
 import micropolisj.engine.City;
 import micropolisj.engine.ReferenceCity;
@@ -77,7 +78,7 @@ class RenderingTest {
   @Test
   void drawsTheToolCursor() {
     MicropolisDrawingArea area = drawingArea(ReferenceCity.build().getCity());
-    area.setToolCursor(new CityRect(5, 10, 3, 3), MicropolisTool.RESIDENTIAL);
+    area.setToolCursor(new CityRect(5, 10, 3, 3), MicropolisTool.RESIDENTIAL, Set.of());
 
     BufferedImage image = renderCity(area);
 

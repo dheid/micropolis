@@ -24,6 +24,11 @@ class TranslatedToolEffect implements ToolContext {
   }
 
   @Override
+  public void block(int dx, int dy, PlacementProblem problem) {
+    base.block(dx + this.dx, dy + this.dy, problem);
+  }
+
+  @Override
   public void makeSound(int dx, int dy, Sound sound) {
     base.makeSound(dx + this.dx, dy + this.dy, sound);
   }

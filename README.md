@@ -84,6 +84,10 @@ tool to plant a straight line.
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.
 
+Tiles on which the tool cannot build are crossed out, already while the pointer rests there before the click. If
+nothing can be built, the message pane says why: water, trees, rubble, a building, something else to bulldoze first
+or the edge of the city.
+
 The whole game can be played without a mouse. Tab moves the focus to the map, where a frame marks the tile the keys
 build on; the arrow keys move it by one tile, with Shift by a whole screen, and the view follows it. Enter (or Tab)
 sets the start of the stroke, the arrows then draw it tile by tile, and Enter builds what the preview shows; Esc
