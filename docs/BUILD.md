@@ -34,6 +34,12 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
   about 60 s, SpotBugs about 17 s) is not incremental. PMD's analysis cache (`analysisCache`, `target/pmd/pmd.cache`)
   analyzes only changed files again and cuts PMD from about 2 s to 0.6 s locally; in CI it is empty.
 
+## Static analysis before the tests (2026-12-15)
+
+PMD and SpotBugs are bound to `process-test-classes`, so one `verify` replaces `test-compile pmd:check spotbugs:check`
+followed by `verify`: `clean verify` of all modules took 2:05 min instead of 1:09 min plus 1:55 min (16 cores, mvnd),
+and a deliberate PMD violation in the foundation failed after 13 s without running a test.
+
 ## Maven Daemon
 
 `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's version from

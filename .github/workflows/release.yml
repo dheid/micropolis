@@ -50,8 +50,8 @@ jobs:
       - name: Set up JDK 25 and caches
         uses: ./.github/actions/setup-java-maven
       - name: Build with Maven
-        # the tree was already tested in its pull request, so skip tests and coverage here
-        run: ./mvnw -B -ntp package cyclonedx:makeAggregateBom -DskipTests -Djacoco.skip=true
+        # the tree was already tested in its pull request, so skip tests, static analysis and coverage here
+        run: ./mvnw -B -ntp package cyclonedx:makeAggregateBom -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
       - name: Upload JAR and SBOM to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -26,7 +26,7 @@ app_version="$(echo "$version" | sed -E 's/^([0-9]+(\.[0-9]+){0,2}).*/\1/')"
 [[ "$app_version" == 0.* ]] && app_version="1.${app_version#0.}"
 
 if [[ ! -f "target/micropolis-$version.jar" ]]; then
-  ./mvnw -B -ntp -DskipTests clean package
+  ./mvnw -B -ntp -DskipTests -Dpmd.skip=true -Dspotbugs.skip=true clean package
 fi
 
 input=target/jpackage-input
