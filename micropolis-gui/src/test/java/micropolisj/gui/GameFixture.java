@@ -21,7 +21,7 @@ import micropolisj.gui.prompt.FakeDestructionPrompts;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.InMemorySettings;
 import micropolisj.gui.setting.UserSettings;
-import micropolisj.testing.CityPanels;
+import micropolisj.testing.CityMaps;
 
 /** The parts of a running game without its windows. */
 @Getter
@@ -39,7 +39,7 @@ public final class GameFixture implements CityHost, SimulationListener {
   private final UserSettings settings = InMemorySettings.create();
   private final SimulationLoop simulation =
       new SimulationLoop(scheduler, () -> city().getSimulation(), () -> city().getSettings(), this);
-  private final MicropolisDrawingArea map = CityPanels.drawingArea(current);
+  private final MicropolisDrawingArea map = CityMaps.drawingArea(current);
   private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
   private final RecentCities recent = new RecentCities(settings, () -> {});
   private final List<Runnable> autosaveWrites = new ArrayList<>();

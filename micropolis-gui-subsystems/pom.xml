@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.drjekyll</groupId>
+    <artifactId>micropolis</artifactId>
+    <version>2.4.1</version>
+  </parent>
+
+  <artifactId>micropolis-gui-subsystems</artifactId>
+  <description>Subsystems of the Swing front end: look and platform, drawing the map, sound output and input mappings</description>
+
+  <properties>
+    <spotbugs.skip>false</spotbugs.skip>
+    <!-- the coverage of its own tests when it left the front end module (86.43 %, 2026-12-14); never lower -->
+    <jacoco.minimum.line.coverage>0.864</jacoco.minimum.line.coverage>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.formdev</groupId>
+      <artifactId>flatlaf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-client</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-engine</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-client</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-testing</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- the fakes of the platform, the map views and the golden images serve the tests of the views and the window too -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>test-jar</goal>
+            </goals>
+            <configuration>
+              <archive>
+                <manifestEntries>
+                  <!-- without a name of its own the compiler derives micropolis.gui.subsystems from the file name and warns -->
+                  <Automatic-Module-Name>micropolis.gui.subsystems.fakes</Automatic-Module-Name>
+                </manifestEntries>
+              </archive>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

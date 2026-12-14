@@ -22,6 +22,7 @@ import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,15 +80,14 @@ class PixelArtZoomTest {
 
   @Test
   void enlargesTheMiniMap() {
-    assertThat(CityPanels.overlayMapView(city).getPreferredSize())
-        .isEqualTo(new Dimension(720, 600));
+    assertThat(CityMaps.overlayMapView(city).getPreferredSize()).isEqualTo(new Dimension(720, 600));
   }
 
   @Test
   void drawsTheMiniMapOverlaysEnlarged() {
     city.getCityMap().setTile(2, 2, RESIDENTIAL_CENTER);
     city.getCityMap().setTilePower(2, 2, /* power= */ true);
-    OverlayMapView view = CityPanels.overlayMapView(city);
+    OverlayMapView view = CityMaps.overlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
 
     // six pixels per tile
@@ -96,12 +96,12 @@ class PixelArtZoomTest {
 
   @Test
   void movesTheMapToTheClickedPlaceOfTheEnlargedMiniMap() {
-    MicropolisDrawingArea area = CityPanels.drawingArea(city);
+    MicropolisDrawingArea area = CityMaps.drawingArea(city);
     JScrollPane scrollPane = new JScrollPane(area);
     scrollPane.setSize(200, 200);
     scrollPane.doLayout();
     scrollPane.getViewport().doLayout();
-    OverlayMapView view = CityPanels.overlayMapView(city);
+    OverlayMapView view = CityMaps.overlayMapView(city);
     view.connectView(area, scrollPane);
     view.setSize(view.getPreferredSize());
 
@@ -118,7 +118,7 @@ class PixelArtZoomTest {
 
   @Test
   void enlargesTheOverlayLegend() {
-    MicropolisDrawingArea area = CityPanels.drawingArea(city);
+    MicropolisDrawingArea area = CityMaps.drawingArea(city);
     MiniMapPanel miniMap = CityPanels.miniMapPanel(city, area, new JScrollPane(area));
     JMenuBar menus = Snapshot.parts(miniMap, JMenuBar.class).findFirst().orElseThrow();
     menus.getMenu(1).getItem(0).doClick();

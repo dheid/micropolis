@@ -15,6 +15,7 @@ import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
@@ -25,7 +26,7 @@ import org.junit.jupiter.api.Test;
 class CityViewsTest {
 
   private static CityViews viewsOf(City city) {
-    MicropolisDrawingArea map = CityPanels.drawingArea(city);
+    MicropolisDrawingArea map = CityMaps.drawingArea(city);
     CityViews views =
         new CityViews(
             map,

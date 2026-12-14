@@ -102,7 +102,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   gate and report in `<module>/target/site/jacoco/`.
 - Modules: `micropolis-engine` (the simulation, no UI), `micropolis-client` (the presentation without a UI toolkit),
   `micropolis-playtest` (the headless playtest session),
-  `micropolis-gui` (the Swing front end), `micropolis-painter` (the pictures of the playtest) and `micropolis-testing`
+  `micropolis-gui-subsystems`, `micropolis-gui-views` and `micropolis-gui` (the layers of the Swing front end),
+  `micropolis-painter` (the pictures of the playtest) and `micropolis-testing`
   (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.
 
@@ -164,7 +165,8 @@ in the package of the class under test. Practical help:
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
-  with the images in `micropolis-gui/src/test/resources/rendering/`. A differing image is written to `micropolis-gui/target/rendering/`. Look at it:
+  with the images in `micropolis-gui-subsystems/src/test/resources/rendering/`. A differing image is written to
+  `micropolis-gui-subsystems/target/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or

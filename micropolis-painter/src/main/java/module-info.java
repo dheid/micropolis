@@ -8,7 +8,8 @@ module micropolis.painter {
   requires com.google.common;
   requires java.desktop;
   requires micropolis.engine;
-  requires micropolis.gui;
+  requires micropolis.gui.subsystems;
+  requires micropolis.gui.views;
   requires micropolis.playtest;
   requires static org.jspecify;
 

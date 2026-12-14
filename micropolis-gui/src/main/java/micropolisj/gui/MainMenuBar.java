@@ -19,6 +19,7 @@ import micropolisj.engine.CityOptions;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.engine.setting.Speed;
+import micropolisj.gui.input.MenuKeys;
 import micropolisj.gui.render.InterpolationMode;
 
 /** The menu bar of the main window. */

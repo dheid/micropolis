@@ -1,0 +1,19 @@
+package micropolisj.testing;
+
+import micropolisj.engine.City;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.render.OverlayMapView;
+
+/** The map views of a city, built from its parts as the main window does. */
+public final class CityMaps {
+
+  private CityMaps() {}
+
+  public static MicropolisDrawingArea drawingArea(City city) {
+    return new MicropolisDrawingArea(city.getMapSource());
+  }
+
+  public static OverlayMapView overlayMapView(City city) {
+    return new OverlayMapView(city.getMapSource());
+  }
+}
