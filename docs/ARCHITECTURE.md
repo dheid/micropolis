@@ -61,9 +61,9 @@ micropolisj
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
 │   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
 │   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
-│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, CityOverlays, HistoryRecorder, SimulationClock, Zones, PowerGrid   parts of the city (tiles, listeners, options, money, overlays, graphs, time, zone tiles, power)
-│   ├── CityListener, MapListener, EarthquakeListener   observer interfaces towards the GUI
-│   ├── CensusView, DemandView, OverlayView, Sprite, SpriteKind, Disaster   read-only views and types the front end sees
+│   ├── CityMap, CityEvents, MapEvents, CitySettings, CityFinances, HistoryRecorder, SimulationClock, Zones, PowerGrid   parts of the city (tiles, listeners, options, money, graphs, time, zone tiles, power)
+│   ├── CityListener, EarthquakeListener   observer interfaces towards the GUI
+│   ├── CensusView, DemandView, Sprite, SpriteKind, Disaster   read-only views and types the front end sees
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
 │   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap; values in OverlayGrid)
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
@@ -74,7 +74,7 @@ micropolisj
 │   ├── statistics        History, FinancialHistory
 │   ├── event             messages and sounds the city reports (MicropolisMessage, Sound)
 │   ├── setting           Speed, GameLevel
-│   ├── view              read-only views of a running city for the front end and the evaluation (MapSource, SpriteView, ZoneQuery, CityCenter, CityAverages)
+│   ├── view              read-only views of a running city for the front end and the evaluation (MapSource, SpriteView, ZoneQuery, CityCenter, CityAverages, OverlayView, CityOverlays, MapListener)
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)

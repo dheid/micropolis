@@ -6,9 +6,7 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.engine;
-
-import micropolisj.engine.view.SpriteView;
+package micropolisj.engine.view;
 
 /**
  * The listener interface for receiving notifications whenever a tile on the city map changes, or

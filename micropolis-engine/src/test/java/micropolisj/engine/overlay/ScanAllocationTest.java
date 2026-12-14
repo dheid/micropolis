@@ -6,8 +6,8 @@ import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import micropolisj.engine.City;
 import micropolisj.engine.CityParts;
-import micropolisj.engine.OverlayView;
 import micropolisj.engine.TestTown;
+import micropolisj.engine.view.OverlayView;
 import org.junit.jupiter.api.Test;
 
 class ScanAllocationTest {

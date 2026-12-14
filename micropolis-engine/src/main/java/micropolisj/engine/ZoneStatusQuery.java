@@ -4,6 +4,7 @@ import static micropolisj.engine.map.TileConstants.getDescriptionNumber;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.engine.overlay.OverlayScans;
+import micropolisj.engine.view.CityOverlays;
 import micropolisj.engine.view.ZoneQuery;
 
 /** Answers the query tool: what stands on a tile and how its surroundings rate. */
