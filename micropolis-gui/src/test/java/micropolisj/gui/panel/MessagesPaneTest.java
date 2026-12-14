@@ -30,7 +30,7 @@ class MessagesPaneTest {
     pane.append(BULLDOZE_MESSAGE);
     pane.append(BULLDOZE_MESSAGE);
     pane.append(BULLDOZE_MESSAGE);
-    assertThat(pane.getText()).contains("(×3)");
+    assertThat(pane.getText()).contains("(x3)");
   }
 
   @Test
@@ -39,7 +39,7 @@ class MessagesPaneTest {
     pane.append("A");
     pane.append("A");
     pane.append("B");
-    assertThat(pane.getText()).startsWith("A (×2)\nB");
+    assertThat(pane.getText()).startsWith("A (x2)\nB");
   }
 
   @Test
@@ -48,7 +48,7 @@ class MessagesPaneTest {
     pane.append("A");
     pane.append("B");
     pane.append("B");
-    assertThat(pane.getText()).endsWith("B (×2)");
+    assertThat(pane.getText()).endsWith("B (x2)");
   }
 
   @Test
