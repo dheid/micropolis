@@ -6,6 +6,7 @@ module micropolis.gui {
   requires com.formdev.flatlaf;
   requires com.google.common;
   requires micropolis.engine;
+  requires micropolis.playtest;
   requires java.desktop;
   requires java.prefs;
   requires static lombok;

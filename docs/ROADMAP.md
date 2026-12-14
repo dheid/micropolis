@@ -36,6 +36,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 - [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
 - [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
+- [x] Playtest adapter in its own module `micropolis-playtest`, so the engine needs neither Jackson nor picocli (#533).
 - [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
   `engine.Micropolis`, and replace that facade by the composition root `engine.City`, which only the classes that
   found, load, switch or paint whole cities know (#496).

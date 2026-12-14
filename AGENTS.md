@@ -27,7 +27,7 @@ safer or faster – never worse in any of these dimensions.
 
 - **Language / runtime**: Java 25 (`maven.compiler.release`), OpenJDK/Temurin
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
-  `micropolis-engine` and `micropolis-gui` (both JPMS modules) and `micropolis-testing` (shared test tools); enforcer
+  `micropolis-engine`, `micropolis-playtest` and `micropolis-gui` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer
   requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7
@@ -40,8 +40,9 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Three Maven modules: `micropolis-engine` (simulation, playtest), `micropolis-gui` (Swing front end, painter, launcher)
-and `micropolis-testing` (shared test tools). The package map, the module rules and the list of architecture tests are
+Four Maven modules: `micropolis-engine` (the core: simulation, no Jackson or picocli), `micropolis-playtest` (the
+headless playtest adapter), `micropolis-gui` (Swing front end, painter, launcher) and `micropolis-testing` (shared test
+tools). The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs.
 
@@ -72,7 +73,7 @@ Maven.
 mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
 mvnd -B package                         # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
-mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 60 s)
+mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 80 s)
 mvnd -B test -pl micropolis-gui -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
 mvnd -B test-compile pmd:check spotbugs:check -pl micropolis-engine -am  # static analysis of one module, no tests (20 s)
 mvnd -B test -pl micropolis-gui -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
@@ -88,7 +89,7 @@ inexplicably.
 
 **Module builds** speed up work in progress: `-pl` names the module, `-am` adds the modules it needs. Never leave out
 `-am`, because Maven then takes the other modules from `~/.m2/repository`, which may be outdated or come from another
-checkout. The architecture tests that cover both modules run in gui, so a change to packages, dependencies or
+checkout. The architecture tests that cover all modules run in gui, so a change to packages, dependencies or
 `module-info.java` of the engine needs the gui module too.
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
@@ -108,7 +109,8 @@ it for every pull request anyway (maintainer decision).
 
 Coverage report (after `verify`): `micropolis-gui/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
-all its packages: 97.5 % for the engine (`micropolis-engine/pom.xml`), 83.5 % for the GUI (`micropolis-gui/pom.xml`).
+all its packages: 97.5 % for the engine (`micropolis-engine/pom.xml`), 96.8 % for the playtest
+(`micropolis-playtest/pom.xml`), 83.5 % for the GUI (`micropolis-gui/pom.xml`).
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
 
@@ -772,4 +774,7 @@ once they turn into a general rule; delete them once fixed.
   directory and the description from the first paragraph, which must say when to use the skill.
 - 2026-12-14 – A map scan clears the census and fills it over the following steps of the week, and a city file stores
   the counts as they are – zone populations of a loaded city can be partial (`HistoryRecorder.restorePopulation`).
+- 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
+  shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
+  take a new gate from the last `LINE` counter in `<module>/target/site/jacoco/jacoco.xml`.
 

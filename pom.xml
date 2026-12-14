@@ -41,6 +41,7 @@
   <modules>
     <module>micropolis-testing</module>
     <module>micropolis-engine</module>
+    <module>micropolis-playtest</module>
     <module>micropolis-gui</module>
   </modules>
 
