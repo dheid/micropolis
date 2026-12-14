@@ -15,8 +15,8 @@ class MicropolisPowerTest {
 
   /** A power plant with one wire next to it, after the power scan. */
   private void scanPlantWithWire() {
-    micropolis.setTile(10, 10, POWERPLANT);
-    micropolis.setTile(11, 10, POWERBASE);
+    micropolis.getCityMap().setTile(10, 10, POWERPLANT);
+    micropolis.getCityMap().setTile(11, 10, POWERBASE);
     // 22 animate() calls trigger 11 simulation steps, enough for one
     // mapScan pass (registers the plant) followed by one powerScan pass
     for (int i = 0; i < 22; i++) {
@@ -26,21 +26,21 @@ class MicropolisPowerTest {
 
   @Test
   void tileCanBePowered() {
-    micropolis.setTile(5, 5, POWERPLANT);
+    micropolis.getCityMap().setTile(5, 5, POWERPLANT);
 
-    micropolis.setTilePower(5, 5, /* power= */ true);
+    micropolis.getCityMap().setTilePower(5, 5, /* power= */ true);
 
-    assertThat(micropolis.isTilePowered(5, 5)).isTrue();
+    assertThat(micropolis.getCityMap().isTilePowered(5, 5)).isTrue();
   }
 
   @Test
   void powerCanBeSwitchedOffAgain() {
-    micropolis.setTile(5, 5, POWERPLANT);
-    micropolis.setTilePower(5, 5, /* power= */ true);
+    micropolis.getCityMap().setTile(5, 5, POWERPLANT);
+    micropolis.getCityMap().setTilePower(5, 5, /* power= */ true);
 
-    micropolis.setTilePower(5, 5, /* power= */ false);
+    micropolis.getCityMap().setTilePower(5, 5, /* power= */ false);
 
-    assertThat(micropolis.isTilePowered(5, 5)).isFalse();
+    assertThat(micropolis.getCityMap().isTilePowered(5, 5)).isFalse();
   }
 
   @Test
@@ -54,7 +54,7 @@ class MicropolisPowerTest {
   void powerScanPowersThePlant() {
     scanPlantWithWire();
 
-    assertThat(micropolis.isTilePowered(10, 10)).isTrue();
+    assertThat(micropolis.getCityMap().isTilePowered(10, 10)).isTrue();
   }
 
   @Test

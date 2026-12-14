@@ -17,7 +17,7 @@ final class ToolOutcome {
   private final ToolFeedback effects;
 
   void query(CityLocation location) {
-    if (city.get().testBounds(location.getX(), location.getY())) {
+    if (city.get().getCityMap().testBounds(location.getX(), location.getY())) {
       effects.queried(location.getX(), location.getY());
     }
   }

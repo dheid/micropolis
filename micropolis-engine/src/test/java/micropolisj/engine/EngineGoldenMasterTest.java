@@ -58,7 +58,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 2_000);
 
-    assertThat(Arrays.deepHashCode(city.getMap())).isEqualTo(1_017_129_699);
+    assertThat(Arrays.deepHashCode(city.getCityMap().getTiles())).isEqualTo(1_017_129_699);
   }
 
   @Test

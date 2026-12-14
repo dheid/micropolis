@@ -16,7 +16,7 @@ class ToolsOnWaterTest {
 
   private static Micropolis riverWithNeighbour(MicropolisTool neighbourTool, int dx, int dy) {
     Micropolis city = TestTown.flatCity(1);
-    city.setTile(X, Y, TileConstants.RIVER);
+    city.getCityMap().setTile(X, Y, TileConstants.RIVER);
     TestTown.buildOk(city, neighbourTool, X + dx, Y + dy);
     return city;
   }
@@ -41,7 +41,7 @@ class ToolsOnWaterTest {
 
     TestTown.buildOk(city, tool, X, Y);
 
-    assertThat((int) city.getTile(X, Y)).isEqualTo(expectedTile);
+    assertThat((int) city.getCityMap().getTile(X, Y)).isEqualTo(expectedTile);
   }
 
   @ParameterizedTest(name = "{0} over water next to {1} is refused")
@@ -73,14 +73,14 @@ class ToolsOnWaterTest {
 
     TestTown.build(city, tool, X, Y);
 
-    assertThat((int) city.getTile(X, Y)).isEqualTo(TileConstants.RIVER);
+    assertThat((int) city.getCityMap().getTile(X, Y)).isEqualTo(TileConstants.RIVER);
   }
 
   @ParameterizedTest(name = "{0} over empty water is refused")
   @CsvSource({"WIRE", "RAIL", "ROADS"})
   void toolOverIsolatedWaterIsRefused(MicropolisTool tool) {
     Micropolis city = TestTown.flatCity(1);
-    city.setTile(X, Y, TileConstants.RIVER);
+    city.getCityMap().setTile(X, Y, TileConstants.RIVER);
 
     assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
   }

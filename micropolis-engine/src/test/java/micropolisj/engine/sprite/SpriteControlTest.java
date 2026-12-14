@@ -41,9 +41,9 @@ class SpriteControlTest {
   void theMonsterStartsInARiverIfThereIsOne() {
     CityParts parts = TestTown.flatParts(1);
     Micropolis city = new Micropolis(parts);
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.RIVER);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.RIVER);
       }
     }
     city.getDisasters().monster();
@@ -82,9 +82,9 @@ class SpriteControlTest {
   void shipsEnterThroughAChannelAtTheMapEdge(long seed) {
     CityParts parts = TestTown.flatParts(seed);
     Micropolis city = new Micropolis(parts);
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.CHANNEL);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.CHANNEL);
       }
     }
     parts.getSpawner().generateShip();

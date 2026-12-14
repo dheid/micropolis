@@ -48,7 +48,7 @@ class ScenarioStartTest {
     Micropolis opened = TestTown.flatCity(5);
     opened.load(file);
 
-    assertThat(started().getMap()).isEqualTo(opened.getMap());
+    assertThat(started().getCityMap().getTiles()).isEqualTo(opened.getCityMap().getTiles());
   }
 
   @Test

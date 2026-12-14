@@ -105,14 +105,15 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   /** How many tiles the map has across and down. */
   public Dimension getMapSize() {
-    return new Dimension(m.getWidth(), m.getHeight());
+    return new Dimension(m.getCityMap().getWidth(), m.getCityMap().getHeight());
   }
 
   @Override
   public Dimension getPreferredSize() {
     assert m != null;
 
-    return new Dimension(tileWidth * m.getWidth(), tileHeight * m.getHeight());
+    return new Dimension(
+        tileWidth * m.getCityMap().getWidth(), tileHeight * m.getCityMap().getHeight());
   }
 
   public void setEngine(Micropolis newEngine) {
@@ -132,7 +133,7 @@ public final class MicropolisDrawingArea extends JComponent implements Scrollabl
 
   @Override
   protected void paintComponent(Graphics g) {
-    tiles.paint(g, m, tileImages, toolPreview);
+    tiles.paint(g, m.getCityMap(), tileImages, toolPreview);
 
     for (Sprite sprite : m.getSprites()) {
       if (sprite.isVisible()) {

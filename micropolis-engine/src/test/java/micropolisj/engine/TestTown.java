@@ -75,7 +75,7 @@ public final class TestTown {
   }
 
   public static int countTiles(Micropolis city, int fromTile, int toTile) {
-    return countTiles(city.getMap(), fromTile, toTile);
+    return countTiles(city.getCityMap().getTiles(), fromTile, toTile);
   }
 
   public static int countTiles(char[][] tiles, int fromTile, int toTile) {

@@ -18,7 +18,7 @@ class ParkAndRailToolTest {
 
     TestTown.buildOk(city, MicropolisTool.PARK, X, Y);
 
-    assertThat((int) city.getTile(X, Y))
+    assertThat((int) city.getCityMap().getTile(X, Y))
         .isBetween((int) TileConstants.WOODS2, (int) TileConstants.FOUNTAIN);
   }
 
@@ -35,7 +35,7 @@ class ParkAndRailToolTest {
   @Test
   void parkOnRubbleIsAutoBulldozedForOneExtraCoin() {
     Micropolis city = TestTown.flatCity(2);
-    city.setTile(X, Y, TileConstants.RUBBLE);
+    city.getCityMap().setTile(X, Y, TileConstants.RUBBLE);
     int fundsBefore = city.getBudget().getTotalFunds();
 
     TestTown.buildOk(city, MicropolisTool.PARK, X, Y);
@@ -55,18 +55,18 @@ class ParkAndRailToolTest {
   void refusedParkLeavesTheBuilding() {
     Micropolis city = TestTown.flatCity(3);
     TestTown.buildOk(city, MicropolisTool.ROADS, X, Y);
-    char road = city.getTile(X, Y);
+    char road = city.getCityMap().getTile(X, Y);
 
     TestTown.build(city, MicropolisTool.PARK, X, Y);
 
-    assertThat(city.getTile(X, Y)).isEqualTo(road);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(road);
   }
 
   @Test
   void parkIsRefusedWithoutAutoBulldozeWhenGroundIsNotEmpty() {
     Micropolis city = TestTown.flatCity(4);
     city.getSettings().toggleAutoBulldoze();
-    city.setTile(X, Y, TileConstants.RUBBLE);
+    city.getCityMap().setTile(X, Y, TileConstants.RUBBLE);
 
     assertThat(TestTown.build(city, MicropolisTool.PARK, X, Y)).isEqualTo(ToolResult.UH_OH);
   }
@@ -83,11 +83,11 @@ class ParkAndRailToolTest {
 
   @Test
   void railIsLaidAtTheJunction() {
-    assertThat((int) railJunction().getTile(X, Y)).isNotEqualTo(TileConstants.DIRT);
+    assertThat((int) railJunction().getCityMap().getTile(X, Y)).isNotEqualTo(TileConstants.DIRT);
   }
 
   @Test
   void railNextToTheJunctionStays() {
-    assertThat(railJunction().getTile(X, Y - 1)).isNotEqualTo(TileConstants.DIRT);
+    assertThat(railJunction().getCityMap().getTile(X, Y - 1)).isNotEqualTo(TileConstants.DIRT);
   }
 }

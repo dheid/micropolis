@@ -26,8 +26,8 @@ class RoadBridgeToolTest {
   @Test
   void roadNextToARoadOverWaterBuildsAHorizontalBridgeForFiftyFunds() {
     Micropolis city = TestTown.flatCity(5);
-    city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, RIVER);
+    city.getCityMap().setTile(X - 1, Y, ROADS);
+    city.getCityMap().setTile(X, Y, RIVER);
 
     assertThat(fundsSpentBuildingAt(city, MicropolisTool.ROADS)).isEqualTo(50);
   }
@@ -35,29 +35,29 @@ class RoadBridgeToolTest {
   @Test
   void roadNextToARoadOverWaterTurnsTheWaterIntoABridgeTile() {
     Micropolis city = TestTown.flatCity(6);
-    city.setTile(X - 1, Y, ROADS);
-    city.setTile(X, Y, RIVER);
+    city.getCityMap().setTile(X - 1, Y, ROADS);
+    city.getCityMap().setTile(X, Y, RIVER);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo(HBRIDGE);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(HBRIDGE);
   }
 
   @Test
   void roadOverChannelWithRoadToTheSouthBuildsAVerticalBridge() {
     Micropolis city = TestTown.flatCity(7);
-    city.setTile(X, Y + 1, VBRIDGE);
-    city.setTile(X, Y, CHANNEL);
+    city.getCityMap().setTile(X, Y + 1, VBRIDGE);
+    city.getCityMap().setTile(X, Y, CHANNEL);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo(VBRIDGE);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(VBRIDGE);
   }
 
   @Test
   void roadOnWaterWithoutAnAdjacentRoadIsRejected() {
     Micropolis city = TestTown.flatCity(8);
-    city.setTile(X, Y, RIVER);
+    city.getCityMap().setTile(X, Y, RIVER);
 
     ToolResult result = MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
@@ -67,10 +67,10 @@ class RoadBridgeToolTest {
   @Test
   void roadOnWaterWithoutAnAdjacentRoadLeavesTheWaterAlone() {
     Micropolis city = TestTown.flatCity(9);
-    city.setTile(X, Y, RIVER);
+    city.getCityMap().setTile(X, Y, RIVER);
 
     MicropolisTool.ROADS.beginStroke(city, X, Y).apply();
 
-    assertThat(city.getTile(X, Y)).isEqualTo(RIVER);
+    assertThat(city.getCityMap().getTile(X, Y)).isEqualTo(RIVER);
   }
 }

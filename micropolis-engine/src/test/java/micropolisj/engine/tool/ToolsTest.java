@@ -20,9 +20,9 @@ class ToolsTest {
     Micropolis city = TestTown.flatCity(1);
     // seaports must touch water
     if (tool == MicropolisTool.SEAPORT) {
-      for (int y = 0; y < city.getHeight(); y++) {
-        city.setTile(36, y, RIVER);
-        city.setTile(37, y, RIVER);
+      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+        city.getCityMap().setTile(36, y, RIVER);
+        city.getCityMap().setTile(37, y, RIVER);
       }
     }
     return city;
@@ -54,7 +54,7 @@ class ToolsTest {
 
     TestTown.build(city, tool, 30, 30);
 
-    assertThat(city.getTile(30, 30)).isNotEqualTo(DIRT);
+    assertThat(city.getCityMap().getTile(30, 30)).isNotEqualTo(DIRT);
   }
 
   @Test
@@ -74,7 +74,7 @@ class ToolsTest {
 
     TestTown.build(city, MicropolisTool.AIRPORT, 30, 30);
 
-    assertThat(city.getTile(30, 30)).isEqualTo(DIRT);
+    assertThat(city.getCityMap().getTile(30, 30)).isEqualTo(DIRT);
   }
 
   @Test

@@ -14,9 +14,9 @@ class LargeBuildingDemolitionTest {
   private final Micropolis city = new Micropolis(new Random(1));
 
   private boolean bulldozingAfterBuilding(MicropolisTool building) {
-    for (int x = 0; x < city.getWidth(); x++) {
-      for (int y = 0; y < city.getHeight(); y++) {
-        city.setTile(x, y, TileConstants.DIRT);
+    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+        city.getCityMap().setTile(x, y, TileConstants.DIRT);
       }
     }
     city.getBudget().setTotalFunds(1_000_000);

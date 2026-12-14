@@ -18,6 +18,7 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import micropolisj.engine.CityMap;
 import micropolisj.engine.CityParts;
 import micropolisj.engine.Micropolis;
 import org.junit.jupiter.api.Test;
@@ -110,6 +111,26 @@ class PackageStructureTest {
           .dependOnClassesThat()
           .belongToAnyOf(Micropolis.class)
           .because("generating terrain must not advance the city, spend money or start disasters");
+
+  /** Front ends read tiles; only the simulation and its tools change them. */
+  private static final ArchRule ONLY_THE_SIMULATION_WRITES_TILES =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(SIMULATION)
+          .should()
+          .callMethod(CityMap.class, "setTile", int.class, int.class, char.class)
+          .orShould()
+          .callMethod(CityMap.class, "setTilePower", int.class, int.class, boolean.class)
+          .orShould()
+          .callMethod(CityMap.class, "getTiles")
+          .because("a player changes the map with tools, which charge for it");
+
+  @Test
+  void onlyTheSimulationWritesTiles() {
+    assertThat(violationsOf(ONLY_THE_SIMULATION_WRITES_TILES))
+        .as(ONLY_THE_SIMULATION_WRITES_TILES.getDescription())
+        .isEmpty();
+  }
 
   @Test
   void generationWorksOnTheMap() {

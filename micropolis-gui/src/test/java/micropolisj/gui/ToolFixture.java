@@ -28,9 +28,9 @@ class ToolFixture {
   }
 
   void flatLand() {
-    for (int x = 0; x < city.getWidth(); x++) {
-      for (int y = 0; y < city.getHeight(); y++) {
-        city.setTile(x, y, (char) 0);
+    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+        city.getCityMap().setTile(x, y, (char) 0);
       }
     }
     city.getBudget().setTotalFunds(1_000_000);

@@ -19,9 +19,9 @@ class DisasterTest {
   @Test
   void fireIgnitesATile() {
     Micropolis city = TestTown.flatCity(1);
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.WOODS);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.WOODS);
       }
     }
 
@@ -67,7 +67,7 @@ class DisasterTest {
     Micropolis city = new Micropolis(parts);
     for (int y = 40; y < 60; y++) {
       for (int x = 40; x < 60; x++) {
-        city.setTile(x, y, TileConstants.RIVER);
+        city.getCityMap().setTile(x, y, TileConstants.RIVER);
       }
     }
 

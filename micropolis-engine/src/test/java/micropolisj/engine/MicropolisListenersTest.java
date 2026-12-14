@@ -15,7 +15,7 @@ class MicropolisListenersTest {
     CountingMapListener listener = new CountingMapListener();
     city.getMapEvents().addListener(listener);
 
-    city.setTile(10, 10, TileConstants.RIVER);
+    city.getCityMap().setTile(10, 10, TileConstants.RIVER);
 
     assertThat(listener.getTileChanges()).hasValue(1);
   }
@@ -27,7 +27,7 @@ class MicropolisListenersTest {
     city.getMapEvents().addListener(listener);
     city.getMapEvents().removeListener(listener);
 
-    city.setTile(10, 10, TileConstants.RIVER);
+    city.getCityMap().setTile(10, 10, TileConstants.RIVER);
 
     assertThat(listener.getTileChanges()).hasValue(0);
   }

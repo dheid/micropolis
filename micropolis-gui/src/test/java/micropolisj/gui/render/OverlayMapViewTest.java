@@ -23,8 +23,8 @@ class OverlayMapViewTest {
   @Test
   void marksPoweredZonesInThePowerOverlay() {
     Micropolis city = new Micropolis(new Random(1));
-    city.setTile(2, 2, RESIDENTIAL_CENTER);
-    city.setTilePower(2, 2, /* power= */ true);
+    city.getCityMap().setTile(2, 2, RESIDENTIAL_CENTER);
+    city.getCityMap().setTilePower(2, 2, /* power= */ true);
     OverlayMapView view = new OverlayMapView(city);
     view.setMapState(MapState.POWER_OVERLAY);
     view.setSize(view.getPreferredSize());
@@ -88,7 +88,7 @@ class OverlayMapViewTest {
   @Test
   void paintsTilesThatHaveNoImage() {
     Micropolis city = new Micropolis(new Random(1));
-    city.setTile(2, 2, TILE_WITHOUT_IMAGE);
+    city.getCityMap().setTile(2, 2, TILE_WITHOUT_IMAGE);
     OverlayMapView view = new OverlayMapView(city);
     view.setSize(view.getPreferredSize());
     BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);

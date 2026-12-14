@@ -27,13 +27,13 @@ class TransportAndBuildingBehaviorTest {
   }
 
   private static void floodTheMapEdges(Micropolis city) {
-    for (int x = 0; x < city.getWidth(); x++) {
-      city.setTile(x, 0, TileConstants.CHANNEL);
-      city.setTile(x, city.getHeight() - 1, TileConstants.CHANNEL);
+    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+      city.getCityMap().setTile(x, 0, TileConstants.CHANNEL);
+      city.getCityMap().setTile(x, city.getCityMap().getHeight() - 1, TileConstants.CHANNEL);
     }
-    for (int y = 0; y < city.getHeight(); y++) {
-      city.setTile(0, y, TileConstants.CHANNEL);
-      city.setTile(city.getWidth() - 1, y, TileConstants.CHANNEL);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      city.getCityMap().setTile(0, y, TileConstants.CHANNEL);
+      city.getCityMap().setTile(city.getCityMap().getWidth() - 1, y, TileConstants.CHANNEL);
     }
   }
 
@@ -60,10 +60,10 @@ class TransportAndBuildingBehaviorTest {
   @ValueSource(chars = {TileConstants.BRWH, TileConstants.BRWV})
   void anOpenDrawbridgeClosesWithoutShipsNearby(char openBridge) {
     Micropolis city = TestTown.flatCity(4);
-    city.setTile(20, 20, openBridge);
+    city.getCityMap().setTile(20, 20, openBridge);
     TestTown.tick(city, 3000);
 
-    assertThat(city.getTile(20, 20)).isNotEqualTo(openBridge);
+    assertThat(city.getCityMap().getTile(20, 20)).isNotEqualTo(openBridge);
   }
 
   @Test

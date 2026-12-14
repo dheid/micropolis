@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import micropolisj.engine.Micropolis;
 import micropolisj.engine.map.TileConstants;
+import micropolisj.engine.map.TileView;
 import micropolisj.playtest.answer.MapSection;
 
 /** The map as rows of text, one character per tile. */
@@ -27,7 +27,7 @@ final class MapView {
   private MapView() {}
 
   /** The whole map, each block shown as what is built most there, else as its main terrain. */
-  static MapSection overview(Micropolis city) {
+  static MapSection overview(TileView city) {
     List<String> rows = new ArrayList<>();
     for (int y = 0; y < city.getHeight(); y += BLOCK) {
       rows.add(overviewRow(city, y));
@@ -35,7 +35,7 @@ final class MapView {
     return new MapSection(0, 0, BLOCK, rows, SYMBOL_NAMES);
   }
 
-  private static String overviewRow(Micropolis city, int top) {
+  private static String overviewRow(TileView city, int top) {
     StringBuilder row = new StringBuilder();
     for (int x = 0; x < city.getWidth(); x += BLOCK) {
       row.append(blockSymbol(city, x, top));
@@ -43,7 +43,7 @@ final class MapView {
     return row.toString();
   }
 
-  private static String row(Micropolis city, int left, int y, int width) {
+  private static String row(TileView city, int left, int y, int width) {
     StringBuilder row = new StringBuilder();
     for (int x = left; x < left + width; x++) {
       row.append(symbol(city.getTile(x, y)));
@@ -70,7 +70,7 @@ final class MapView {
     return Collections.unmodifiableMap(legend);
   }
 
-  private static char blockSymbol(Micropolis city, int left, int top) {
+  private static char blockSymbol(TileView city, int left, int top) {
     StringBuilder block = new StringBuilder();
     for (int y = top; y < Math.min(top + BLOCK, city.getHeight()); y++) {
       for (int x = left; x < Math.min(left + BLOCK, city.getWidth()); x++) {
@@ -95,7 +95,7 @@ final class MapView {
     return best;
   }
 
-  static MapSection render(Micropolis city, int left, int top, int width, int height) {
+  static MapSection render(TileView city, int left, int top, int width, int height) {
     List<String> rows = new ArrayList<>();
     for (int y = top; y < top + height; y++) {
       rows.add(row(city, left, y, width));

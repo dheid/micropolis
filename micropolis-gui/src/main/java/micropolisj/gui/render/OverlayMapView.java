@@ -155,7 +155,10 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
 
   @Override
   public Dimension getPreferredSize() {
-    Dimension map = Spacing.size(TILE_WIDTH * engine.getWidth(), TILE_HEIGHT * engine.getHeight());
+    Dimension map =
+        Spacing.size(
+            TILE_WIDTH * engine.getCityMap().getWidth(),
+            TILE_HEIGHT * engine.getCityMap().getHeight());
     Insets insets = getInsets();
     return new Dimension(
         insets.left + insets.right + map.width, insets.top + insets.bottom + map.height);

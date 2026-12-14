@@ -57,9 +57,9 @@ class SpriteMovementTest {
   void shipSailsOnWater() {
     CityParts parts = TestTown.flatParts(3);
     Micropolis city = new Micropolis(parts);
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.RIVER);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.RIVER);
       }
     }
     ShipSprite sprite = new ShipSprite(parts, 60 * 16, 50 * 16, 0);

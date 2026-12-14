@@ -82,11 +82,6 @@ public final class Micropolis {
     return parts.getMap();
   }
 
-  /** The tiles of the city, row by row, with their flags in the upper bits. */
-  public char[][] getMap() {
-    return parts.getMap().getTiles();
-  }
-
   public CityOverlays getOverlays() {
     return parts.getScans().getViews();
   }
@@ -142,35 +137,6 @@ public final class Micropolis {
   /** Disasters the player can start. */
   public Disasters getDisasters() {
     return parts.getDisasters();
-  }
-
-  public int getWidth() {
-    return parts.getMap().getWidth();
-  }
-
-  public int getHeight() {
-    return parts.getMap().getHeight();
-  }
-
-  public char getTile(int xpos, int ypos) {
-    return parts.getMap().getTile(xpos, ypos);
-  }
-
-  public boolean isTilePowered(int xpos, int ypos) {
-    return parts.getMap().isTilePowered(xpos, ypos);
-  }
-
-  /** Note: this method clears the PWRBIT of the given location. */
-  public void setTile(int xpos, int ypos, char newTile) {
-    parts.getMap().setTile(xpos, ypos, newTile);
-  }
-
-  public void setTilePower(int xpos, int ypos, boolean power) {
-    parts.getMap().setTilePower(xpos, ypos, power);
-  }
-
-  public boolean testBounds(int xpos, int ypos) {
-    return parts.getMap().testBounds(xpos, ypos);
   }
 
   public void calculateCenterMass() {

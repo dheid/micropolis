@@ -63,8 +63,8 @@ public final class SessionRun {
   /** A city with two zone centers side by side, so that their buildings overlap. */
   private Path brokenCity() throws IOException {
     Micropolis city = BrokenCities.empty();
-    city.setTile(5, 5, EMPTY_ZONE);
-    city.setTile(6, 5, EMPTY_ZONE);
+    city.getCityMap().setTile(5, 5, EMPTY_ZONE);
+    city.getCityMap().setTile(6, 5, EMPTY_ZONE);
     Path file = folder.resolve("broken.cty");
     city.save(file.toFile());
     return file;

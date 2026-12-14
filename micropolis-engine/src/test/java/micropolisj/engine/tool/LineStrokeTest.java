@@ -23,7 +23,7 @@ class LineStrokeTest {
   private static Micropolis cityWithRiver() {
     Micropolis city = TestTown.flatCity(1);
     for (int x = 20; x < 30; x++) {
-      city.setTile(x, 30, RIVER);
+      city.getCityMap().setTile(x, 30, RIVER);
     }
     return city;
   }
@@ -42,7 +42,7 @@ class LineStrokeTest {
     drag(city, MicropolisTool.ROADS, 20, 30, 40, 30);
 
     assertThat(IntStream.rangeClosed(20, 40))
-        .allMatch(x -> TileConstants.isRoadAny(city.getTile(x, 30)));
+        .allMatch(x -> TileConstants.isRoadAny(city.getCityMap().getTile(x, 30)));
   }
 
   @Test
@@ -53,7 +53,7 @@ class LineStrokeTest {
     drag(city, MicropolisTool.ROADS, 30, 20, 30, 40);
 
     assertThat(IntStream.of(25, 30, 35))
-        .allMatch(y -> TileConstants.isRoadAny(city.getTile(30, y)));
+        .allMatch(y -> TileConstants.isRoadAny(city.getCityMap().getTile(30, y)));
   }
 
   @Test
@@ -62,7 +62,7 @@ class LineStrokeTest {
 
     drag(city, MicropolisTool.RAIL, 20, 30, 30, 30);
 
-    assertThat(TileConstants.isRailAny(city.getTile(25, 30))).isTrue();
+    assertThat(TileConstants.isRailAny(city.getCityMap().getTile(25, 30))).isTrue();
   }
 
   @Test
@@ -71,7 +71,7 @@ class LineStrokeTest {
 
     drag(city, MicropolisTool.WIRE, 20, 35, 30, 35);
 
-    assertThat(city.getTile(25, 35)).isNotEqualTo(DIRT);
+    assertThat(city.getCityMap().getTile(25, 35)).isNotEqualTo(DIRT);
   }
 
   @Test
@@ -87,7 +87,8 @@ class LineStrokeTest {
 
     drag(city, MicropolisTool.ROADS, 15, 30, 35, 30);
 
-    assertThat(IntStream.of(15, 35)).allMatch(x -> TileConstants.isRoadAny(city.getTile(x, 30)));
+    assertThat(IntStream.of(15, 35))
+        .allMatch(x -> TileConstants.isRoadAny(city.getCityMap().getTile(x, 30)));
   }
 
   @Test

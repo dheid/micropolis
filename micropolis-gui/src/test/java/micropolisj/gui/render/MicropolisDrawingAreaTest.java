@@ -40,7 +40,7 @@ class MicropolisDrawingAreaTest {
 
   private static Micropolis cityWith(char tile) {
     Micropolis city = new Micropolis(new Random(1));
-    city.setTile(1, 1, tile);
+    city.getCityMap().setTile(1, 1, tile);
     return city;
   }
 

@@ -27,7 +27,7 @@ class SaveLoadTest {
 
   private static Stream<Named<Function<Micropolis, Object>>> savedProperties() {
     return Stream.of(
-        property("map", Micropolis::getMap),
+        property("map", city -> city.getCityMap().getTiles()),
         property("city time", city -> city.getSimulation().time().getCityTime()),
         property("tax rate", city -> city.getBudget().getCityTax()),
         property("funds", city -> city.getBudget().getTotalFunds()),

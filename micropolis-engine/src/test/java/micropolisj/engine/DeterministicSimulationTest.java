@@ -30,9 +30,9 @@ class DeterministicSimulationTest {
   /** A small town on flat ground: power plant, roads, wires and one zone of each type. */
   private static Micropolis buildTown(long seed) {
     Micropolis city = new Micropolis(new Random(seed));
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.DIRT);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.DIRT);
       }
     }
     city.getBudget().setTotalFunds(1_000_000);
@@ -63,17 +63,23 @@ class DeterministicSimulationTest {
         city.getCensus().get(CensusCounter.COMMERCIAL_POPULATION),
         city.getCensus().get(CensusCounter.INDUSTRIAL_POPULATION),
         city.getBudget().getTotalFunds(),
-        Arrays.deepHashCode(city.getMap()));
+        Arrays.deepHashCode(city.getCityMap().getTiles()));
   }
 
   @Test
   void sameSeedGeneratesSameTerrain() {
-    assertThat(Arrays.deepEquals(buildCity(42).getMap(), buildCity(42).getMap())).isTrue();
+    assertThat(
+            Arrays.deepEquals(
+                buildCity(42).getCityMap().getTiles(), buildCity(42).getCityMap().getTiles()))
+        .isTrue();
   }
 
   @Test
   void differentSeedsGenerateDifferentTerrain() {
-    assertThat(Arrays.deepEquals(buildCity(1).getMap(), buildCity(2).getMap())).isFalse();
+    assertThat(
+            Arrays.deepEquals(
+                buildCity(1).getCityMap().getTiles(), buildCity(2).getCityMap().getTiles()))
+        .isFalse();
   }
 
   @Test

@@ -52,9 +52,9 @@ class SpriteVarietyTest {
 
   private static boolean isNear(Sprite sprite, Micropolis city) {
     return sprite.getX() >= -16 * 8
-        && sprite.getX() <= 16 * (city.getWidth() + 8)
+        && sprite.getX() <= 16 * (city.getCityMap().getWidth() + 8)
         && sprite.getY() >= -16 * 8
-        && sprite.getY() <= 16 * (city.getHeight() + 8);
+        && sprite.getY() <= 16 * (city.getCityMap().getHeight() + 8);
   }
 
   @ParameterizedTest(name = "monster in town {0} stays inside the map")

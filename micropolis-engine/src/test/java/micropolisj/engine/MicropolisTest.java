@@ -17,21 +17,24 @@ class MicropolisTest {
   @Test
   void aNewCityIsAnEmptyMapOfTheStandardSize() {
     assertThat(micropolis)
-        .extracting(Micropolis::getWidth, Micropolis::getHeight, city -> city.getTile(0, 0))
+        .extracting(
+            town -> town.getCityMap().getWidth(),
+            town -> town.getCityMap().getHeight(),
+            city -> city.getCityMap().getTile(0, 0))
         .containsExactly(120, 100, DIRT);
   }
 
   @Test
   void returnsTheTileThatWasSet() {
-    micropolis.setTile(5, 5, FIRE);
+    micropolis.getCityMap().setTile(5, 5, FIRE);
 
-    assertThat(micropolis.getTile(5, 5)).isEqualTo(FIRE);
+    assertThat(micropolis.getCityMap().getTile(5, 5)).isEqualTo(FIRE);
   }
 
   @ParameterizedTest
   @CsvSource({"0, 0, true", "119, 99, true", "-1, 0, false", "120, 0, false", "0, 100, false"})
   void knowsWhichPositionsAreOnTheMap(int x, int y, boolean onTheMap) {
-    assertThat(micropolis.testBounds(x, y)).isEqualTo(onTheMap);
+    assertThat(micropolis.getCityMap().testBounds(x, y)).isEqualTo(onTheMap);
   }
 
   @Test

@@ -53,7 +53,7 @@ public final class Inspector {
 
   public void inspect(Micropolis city) {
     stepsSinceMapCheck = 0;
-    report(MapChecks.inspect(city), city);
+    report(MapChecks.inspect(city.getCityMap()), city);
     report(CityChecks.inspect(city), city);
   }
 

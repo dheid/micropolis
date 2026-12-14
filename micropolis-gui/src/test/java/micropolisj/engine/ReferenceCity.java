@@ -37,12 +37,12 @@ public final class ReferenceCity {
     Micropolis city = reference.city;
     flatten(city);
     for (int x = 0; x < WIDTH; x++) {
-      city.setTile(x, 0, TileConstants.RIVER);
-      city.setTile(x, 1, TileConstants.REDGE);
-      city.setTile(x, 2, TileConstants.WOODS);
-      city.setTile(x, 7, TileConstants.ROADS);
-      city.setTile(x, 8, TileConstants.LHRAIL);
-      city.setTile(x, 9, TileConstants.LHPOWER);
+      city.getCityMap().setTile(x, 0, TileConstants.RIVER);
+      city.getCityMap().setTile(x, 1, TileConstants.REDGE);
+      city.getCityMap().setTile(x, 2, TileConstants.WOODS);
+      city.getCityMap().setTile(x, 7, TileConstants.ROADS);
+      city.getCityMap().setTile(x, 8, TileConstants.LHRAIL);
+      city.getCityMap().setTile(x, 9, TileConstants.LHPOWER);
     }
     // inhabited zones, which give the city a center and therefore land value
     building(city, TileConstants.RZB, 2, 5);
@@ -55,11 +55,11 @@ public final class ReferenceCity {
     zone(city, MicropolisTool.NUCLEAR, 7, 12, /* powered= */ true);
     zone(city, MicropolisTool.STADIUM, 12, 12, /* powered= */ true);
     zone(city, MicropolisTool.SEAPORT, 17, 12, /* powered= */ true);
-    city.setTile(21, 11, TileConstants.FIRE);
-    city.setTile(22, 11, TileConstants.RUBBLE);
-    city.setTile(23, 11, TileConstants.FLOOD);
-    city.setTile(21, 13, TileConstants.FOUNTAIN);
-    city.setTile(22, 13, TileConstants.RADTILE);
+    city.getCityMap().setTile(21, 11, TileConstants.FIRE);
+    city.getCityMap().setTile(22, 11, TileConstants.RUBBLE);
+    city.getCityMap().setTile(23, 11, TileConstants.FLOOD);
+    city.getCityMap().setTile(21, 13, TileConstants.FOUNTAIN);
+    city.getCityMap().setTile(22, 13, TileConstants.RADTILE);
     return reference;
   }
 
@@ -67,10 +67,10 @@ public final class ReferenceCity {
   private static void building(Micropolis city, char center, int x, int y) {
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
-        city.setTile(x + dx, y + dy, (char) (center + dy * 3 + dx));
+        city.getCityMap().setTile(x + dx, y + dy, (char) (center + dy * 3 + dx));
       }
     }
-    city.setTilePower(x, y, /* power= */ true);
+    city.getCityMap().setTilePower(x, y, /* power= */ true);
   }
 
   /** Adds visible trains, ships, planes, monsters, tornadoes and explosions. */
@@ -132,14 +132,14 @@ public final class ReferenceCity {
 
   private static void zone(Micropolis city, MicropolisTool tool, int x, int y, boolean powered) {
     tool.beginStroke(city, x, y).apply();
-    city.setTilePower(x, y, powered);
+    city.getCityMap().setTilePower(x, y, powered);
   }
 
   /** Makes the city empty and flat (all dirt) with plenty of money. */
   private static void flatten(Micropolis city) {
-    for (int y = 0; y < city.getHeight(); y++) {
-      for (int x = 0; x < city.getWidth(); x++) {
-        city.setTile(x, y, TileConstants.DIRT);
+    for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+      for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+        city.getCityMap().setTile(x, y, TileConstants.DIRT);
       }
     }
     city.getBudget().setTotalFunds(1_000_000);

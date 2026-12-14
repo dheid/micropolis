@@ -52,6 +52,6 @@ class RoadStrokeShapeTest {
     stroke.apply();
 
     assertThat(TestTown.countTiles(city, DIRT, DIRT))
-        .isEqualTo(city.getWidth() * city.getHeight() - 5);
+        .isEqualTo(city.getCityMap().getWidth() * city.getCityMap().getHeight() - 5);
   }
 }

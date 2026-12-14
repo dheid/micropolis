@@ -40,7 +40,7 @@ final class Pictures implements CityCamera {
     }
     Finding finding = finding(command.finding());
     PictureRequest request =
-        PictureFraming.request(city, command, finding, played.getEvents().history());
+        PictureFraming.request(city.getCityMap(), command, finding, played.getEvents().history());
     try {
       return new PictureOutcome(write(painter, city, request, finding).toString());
     } catch (IOException e) {
@@ -64,7 +64,8 @@ final class Pictures implements CityCamera {
           write(
               painter,
               city,
-              PictureFraming.request(city, whole, finding, played.getEvents().history()),
+              PictureFraming.request(
+                  city.getCityMap(), whole, finding, played.getEvents().history()),
               finding);
       return String.valueOf(file.getFileName());
     } catch (CommandException | IOException e) {
