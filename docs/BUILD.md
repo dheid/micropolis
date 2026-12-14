@@ -12,15 +12,15 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 
 ## Measured so far (2026-12-13)
 
-- Splitting off `micropolis-playtest` (#533, 2026-12-14, 16 cores, `clean test-compile pmd:check spotbugs:check`
+- Splitting off `micropolis-presentation-playtest` (#533, 2026-12-14, 16 cores, `clean test-compile pmd:check spotbugs:check`
   then `verify`): analysis 33 s → 39 s, `verify` 63 s → 78 s. The playtest tests (about 16 s) used to run in the
   engine's forks next to its longest class; now they run after the engine, and gui waited for both, because the painter
   in gui needed the playtest.
-- Moving the painter into `micropolis-painter` (#534, same machine and commands): analysis 39 s, `verify` 78 s →
+- Moving the painter into `micropolis-presentation-painter` (#534, same machine and commands): analysis 39 s, `verify` 78 s →
   81 s. gui and playtest now build in parallel, but their tests compete for the CPU (playtest 16 s → 26 s, gui 28 s →
   36 s), and painter adds about 13 s after gui (the three whole-game architecture tests, the aggregated coverage report
   and the player JAR, which gui did before).
-- Splitting off `micropolis-client` (#537, same machine and commands, main measured in a fresh worktree right before):
+- Splitting off `micropolis-presentation-client` (#537, same machine and commands, main measured in a fresh worktree right before):
   analysis 54 s → 43 s (both cold, so mostly noise), `verify` 78 s → 90 s. The client tests (about 10 s, most of it
   `SampleCityTest`) ran in gui's forks before; now gui waits for them.
 - Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class

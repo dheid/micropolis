@@ -1,0 +1,31 @@
+// The headless playtest session: an adapter that drives the simulation with JSON commands. Jackson,
+// Commons Lang and picocli serve only this adapter, so the simulation does not need them.
+import micropolisj.playtest.picture.CityPainter;
+
+module micropolis.presentation.playtest {
+  requires com.google.common;
+  requires com.fasterxml.jackson.annotation;
+  requires info.picocli;
+  requires micropolis.gameplay;
+  requires org.apache.commons.lang3;
+  requires static lombok;
+  requires static org.jspecify;
+  requires tools.jackson.databind;
+
+  // the painter of the front end implements the service of the playtest
+  exports micropolisj.playtest.picture;
+
+  uses CityPainter;
+
+  opens micropolisj.playtest to
+      info.picocli,
+      tools.jackson.databind;
+  opens micropolisj.playtest.answer to
+      tools.jackson.databind;
+  opens micropolisj.playtest.check to
+      tools.jackson.databind;
+  opens micropolisj.playtest.command to
+      tools.jackson.databind;
+  opens micropolisj.playtest.report to
+      tools.jackson.databind;
+}

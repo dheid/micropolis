@@ -4,7 +4,7 @@ You are playtesting Micropolis, a city simulation, without a window. The person 
 scenario. These instructions are used unchanged by hand and in CI, so change them only through a reviewed pull request.
 
 Read only this file, the file of your scenario in
-`micropolis-playtest/src/main/resources/micropolisj/playtest/command/scenarios/` and [PLAYTESTING.md](PLAYTESTING.md) up to
+`micropolis-presentation-playtest/src/main/resources/micropolisj/playtest/command/scenarios/` and [PLAYTESTING.md](PLAYTESTING.md) up to
 "Answers and exit codes". Do not read the source code.
 
 ## Play

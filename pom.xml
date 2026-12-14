@@ -41,13 +41,13 @@
   <modules>
     <module>micropolis-testing</module>
     <module>micropolis-foundation</module>
-    <module>micropolis-engine</module>
-    <module>micropolis-client</module>
-    <module>micropolis-playtest</module>
-    <module>micropolis-gui-subsystems</module>
-    <module>micropolis-gui-views</module>
-    <module>micropolis-gui</module>
-    <module>micropolis-painter</module>
+    <module>micropolis-gameplay</module>
+    <module>micropolis-presentation-client</module>
+    <module>micropolis-presentation-playtest</module>
+    <module>micropolis-subsystems</module>
+    <module>micropolis-presentation-views</module>
+    <module>micropolis-presentation-window</module>
+    <module>micropolis-presentation-painter</module>
   </modules>
 
   <scm>

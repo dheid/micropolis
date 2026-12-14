@@ -79,16 +79,16 @@ jobs:
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          if [ -f micropolis-painter/target/site/jacoco-aggregate/jacoco.csv ]; then
+          if [ -f micropolis-presentation-painter/target/site/jacoco-aggregate/jacoco.csv ]; then
             awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "### Line coverage: %.1f %%\n", 100*c/(m+c)}' \
-              micropolis-painter/target/site/jacoco-aggregate/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+              micropolis-presentation-painter/target/site/jacoco-aggregate/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload coverage report
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jacoco-report
-          path: micropolis-painter/target/site/jacoco-aggregate
+          path: micropolis-presentation-painter/target/site/jacoco-aggregate
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload module coverage of main

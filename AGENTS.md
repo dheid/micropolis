@@ -27,9 +27,10 @@ safer or faster – never worse in any of these dimensions.
 
 - **Language / runtime**: Java 25 (`maven.compiler.release`), OpenJDK/Temurin
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
-  `micropolis-foundation`, `micropolis-engine`, `micropolis-client`, `micropolis-playtest`,
-  `micropolis-gui-subsystems`, `micropolis-gui-views`, `micropolis-gui` and `micropolis-painter` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer
-  requires Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
+  `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
+  `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
+  `micropolis-presentation-painter` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires
+  Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
@@ -42,12 +43,14 @@ safer or faster – never worse in any of these dimensions.
 ### Architecture
 
 Nine Maven modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
-subsystems share; it knows neither), `micropolis-engine` (the core: simulation, no Jackson or picocli),
-`micropolis-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city files), `micropolis-playtest` (the
-headless playtest adapter), the Swing front end in three layers – `micropolis-gui-subsystems` (look and platform,
-drawing the map, sound output), `micropolis-gui-views` (panels, dialogs, prompts, settings, input mappings) and
-`micropolis-gui` (main window, controllers, launcher) –, `micropolis-painter` (draws the playtest pictures with the
-front end, builds the player JAR) and `micropolis-testing` (shared test tools). The package map, the module rules and the list of architecture tests are
+subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
+`micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
+files), `micropolis-presentation-playtest` (the headless playtest adapter), the Swing front end in three layers –
+`micropolis-subsystems` (look and platform, drawing the map, sound output), `micropolis-presentation-views` (panels,
+dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
+–, `micropolis-presentation-painter` (draws the playtest pictures with the front end, builds the player JAR) and
+`micropolis-testing` (shared test tools). The names show the layer of a module (foundation, gameplay, subsystems,
+`presentation-*`); packages keep their names. The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs.
 
@@ -56,7 +59,8 @@ anything from `micropolisj.gui`, `java.awt` (except where already unavoidable an
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
-toolkit need not copy it; the `micropolis-gui*` modules keep what draws or takes input with Swing, AWT or `javax.sound`.
+toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-views` and
+`micropolis-presentation-window` keep what draws or takes input with Swing, AWT or `javax.sound`.
 
 **Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
 structural rules of this file in every build, so that a violation breaks the build instead of waiting for a review.
@@ -80,10 +84,10 @@ Maven.
 mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
 mvnd -B package                         # format (spotless:apply), compile, test, jar – no PMD, SpotBugs or coverage gate
 mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
-mvnd -B verify -pl micropolis-engine -am                    # one module with all its checks (engine: 40 s, all: 80 s)
-mvnd -B test -pl micropolis-gui -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
-mvnd -B test-compile pmd:check spotbugs:check -pl micropolis-engine -am  # static analysis of one module, no tests (20 s)
-mvnd -B test -pl micropolis-painter -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
+mvnd -B verify -pl micropolis-gameplay -am                    # one module with all its checks (engine: 40 s, all: 80 s)
+mvnd -B test -pl micropolis-presentation-window -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
+mvnd -B test-compile pmd:check spotbugs:check -pl micropolis-gameplay -am  # static analysis of one module, no tests (20 s)
+mvnd -B test -pl micropolis-presentation-painter -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
@@ -114,22 +118,22 @@ Maven runs PMD and SpotBugs after all tests, so a finding costs a second run; in
 changes to `pom.xml`, the build itself or what another module uses (exported API, `module-info.java`), because CI runs
 it for every pull request anyway (maintainer decision).
 
-Coverage report (after `verify`): `micropolis-painter/target/site/jacoco-aggregate/index.html`, per module in
+Coverage report (after `verify`): `micropolis-presentation-painter/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
 all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 97.5 % for the engine
-(`micropolis-engine/pom.xml`), 96.9 % for the client
-(`micropolis-client/pom.xml`), 96.8 % for the playtest
-(`micropolis-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-gui-subsystems/pom.xml`), 89.4 % for the
-views (`micropolis-gui-views/pom.xml`), 62.6 % for the window, which holds the untested adapters (5.4a,
-`micropolis-gui/pom.xml`), 96.7 % for the painter
-(`micropolis-painter/pom.xml`).
+(`micropolis-gameplay/pom.xml`), 96.9 % for the client
+(`micropolis-presentation-client/pom.xml`), 96.8 % for the playtest
+(`micropolis-presentation-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-subsystems/pom.xml`), 89.4 % for the
+views (`micropolis-presentation-views/pom.xml`), 62.6 % for the window, which holds the untested adapters (5.4a,
+`micropolis-presentation-window/pom.xml`), 96.7 % for the painter
+(`micropolis-presentation-painter/pom.xml`).
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
 
 ```bash
 gh run download -R dheid/micropolis -n module-coverage -D target/main-coverage \
   "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
-awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main-coverage/micropolis-engine/target/site/jacoco/jacoco.csv
+awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main-coverage/micropolis-gameplay/target/site/jacoco/jacoco.csv
 ```
 
 **Formatting.** Spotless is bound to `process-sources` with goal `apply`, so **every build reformats** Java, `pom.xml`
@@ -376,8 +380,8 @@ repeatable, self-validating, timely):
   mutable state between tests, no dependency on test order or the default locale (set `Locale` explicitly).
 - **Golden masters** pin the simulation: `EngineGoldenMasterTest` and `DeterministicSimulationTest` run seeded cities
   and compare the result with a stored expectation; `RenderingTest` compares drawn pictures pixel by pixel with
-  `micropolis-gui-subsystems/src/test/resources/rendering/` and writes differing ones to
-  `micropolis-gui-subsystems/target/rendering/`. A pure
+  `micropolis-subsystems/src/test/resources/rendering/` and writes differing ones to
+  `micropolis-subsystems/target/rendering/`. A pure
   refactoring must not change them; a deliberate change updates the expectation and explains it in the PR.
 - Round-trip tests for load/save (`save → load → equal state`) and tests with malformed and
   truncated files; parsers of external data get a Jazzer `@FuzzTest` (`LoadFuzzTest`; the normal build replays its
@@ -793,7 +797,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
   part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
   the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
-  `micropolis-painter/target/site/jacoco-aggregate/jacoco.csv` against `main`.
+  `micropolis-presentation-painter/target/site/jacoco-aggregate/jacoco.csv` against `main`.
 - 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
   any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
   largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'

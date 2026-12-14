@@ -35,15 +35,17 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 **Technical foundations**
 
 - [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
-- [x] Maven and JPMS modules `micropolis-engine` and `micropolis-gui` (#51).
-- [x] Playtest adapter in its own module `micropolis-playtest`, so the engine needs neither Jackson nor picocli (#533).
-- [x] Playtest painter in its own module `micropolis-painter`, so the front end and the playtest do not know each other
+- [x] Maven and JPMS modules for the simulation and the front end (#51).
+- [x] Playtest adapter in its own module `micropolis-presentation-playtest`, so the engine needs neither Jackson nor picocli (#533).
+- [x] Playtest painter in its own module `micropolis-presentation-painter`, so the front end and the playtest do not know each other
   (#534).
-- [x] Swing front end in three layered modules `micropolis-gui-subsystems`, `micropolis-gui-views` and `micropolis-gui`,
+- [x] Swing front end in three layered modules `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window`,
   so that drawing, sound and input know no view and the views know no window.
 - [x] Foundation module `micropolis-foundation` with tile data, geometry and the read contracts of the map, so that
   drawing and sound need neither the engine nor the client (#548).
-- [ ] Toolkit-neutral presentation module `micropolis-client`, so Swing becomes a thin adapter (#537): module, rule and
+- [x] Module names that show their layer: `micropolis-gameplay`, `micropolis-subsystems` and `micropolis-presentation-*`
+  (#550); the packages follow (#552, #553, #554).
+- [ ] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537): module, rule and
   the packages that were already free of Swing are done; controllers, panel models and the render model follow.
 - [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
   `engine.Micropolis`, and replace that facade by the composition root `engine.City`, which only the classes that
