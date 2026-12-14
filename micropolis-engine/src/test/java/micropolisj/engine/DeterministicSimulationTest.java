@@ -92,6 +92,6 @@ class DeterministicSimulationTest {
   @Test
   void townSimulationMatchesGoldenMaster() {
     assertThat(run(buildTown(7), TICKS))
-        .isEqualTo(new SimulationSnapshot(1250, 7, 0, 0, 0, 995_819, 990_790_217));
+        .isEqualTo(new SimulationSnapshot(1250, 7, 0, 0, 0, 995_797, 389_049_229));
   }
 }

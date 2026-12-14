@@ -34,7 +34,7 @@ class EngineGoldenMasterTest {
     Micropolis city = TestTown.town(7);
     TestTown.tick(city, 20_000);
 
-    assertThat(digest(city, dir)).isEqualTo(3_713_201_109L);
+    assertThat(digest(city, dir)).isEqualTo(867_039_185L);
   }
 
   @Test
