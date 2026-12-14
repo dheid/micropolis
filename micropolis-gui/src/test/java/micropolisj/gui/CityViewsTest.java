@@ -2,15 +2,19 @@ package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.MessagesPane;
+import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.gui.text.GameFormats;
 import micropolisj.testing.CityPanels;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
@@ -30,7 +34,8 @@ class CityViewsTest {
             new DemandIndicator(),
             CityPanels.graphsPane(city),
             CityPanels.notificationPane(city),
-            new MessagesPane());
+            new MessagesPane(),
+            new StatusPanel());
     views.show(city);
     return views;
   }
@@ -67,6 +72,18 @@ class CityViewsTest {
     showAnotherCity(shown.views());
 
     assertThat(shown.city().isReleased()).isTrue();
+  }
+
+  @Test
+  void showsTheDateOfACityBeforeTheSimulationSteps() {
+    City city = new City(new Random(1));
+
+    CityViews views = viewsOf(city);
+
+    assertThat(Arrays.stream(views.status().getComponents()))
+        .filteredOn(JLabel.class::isInstance)
+        .extracting(label -> ((JLabel) label).getText())
+        .contains(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

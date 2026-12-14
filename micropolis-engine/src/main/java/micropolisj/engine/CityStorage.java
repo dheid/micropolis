@@ -73,6 +73,7 @@ public final class CityStorage {
   /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
   private void opened() {
     parts.getPowerGrid().restore();
+    parts.getRecorder().restorePopulation(parts.getAdvisor());
     // the original scans when it opens a city; the center and the commerce rates are not saved
     parts.getScans().scanPopulationDensity();
     evaluation.forgetProgress();
