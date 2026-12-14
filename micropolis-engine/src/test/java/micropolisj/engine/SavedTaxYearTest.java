@@ -30,7 +30,7 @@ class SavedTaxYearTest {
   }
 
   private static void tickUntil(Micropolis city, int cityTime) {
-    while (city.getCityTime() < cityTime) {
+    while (city.getSimulation().time().getCityTime() < cityTime) {
       TestTown.tick(city, 1);
     }
   }

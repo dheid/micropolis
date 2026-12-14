@@ -91,11 +91,11 @@ class SampleCityTest {
   @EnumSource
   void simulates(SampleCity sample) {
     Micropolis city = open(sample);
-    int before = city.getCityTime();
+    int before = city.getSimulation().time().getCityTime();
 
-    IntStream.range(0, 2_000).forEach(i -> city.animate());
+    IntStream.range(0, 2_000).forEach(i -> city.getSimulation().step().animate());
 
-    assertThat(city.getCityTime()).isGreaterThan(before);
+    assertThat(city.getSimulation().time().getCityTime()).isGreaterThan(before);
   }
 
   @ParameterizedTest

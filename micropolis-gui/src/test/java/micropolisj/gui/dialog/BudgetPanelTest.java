@@ -34,7 +34,7 @@ class BudgetPanelTest {
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(5));
     for (int i = 0; i < 600; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }
@@ -42,7 +42,7 @@ class BudgetPanelTest {
   private static Micropolis cityWithHistory() {
     Micropolis city = new Micropolis(new Random(5));
     for (int i = 0; i < 200_000 && city.getFinancialHistory().size() < 3; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     checkState(city.getFinancialHistory().size() >= 3);
     return city;

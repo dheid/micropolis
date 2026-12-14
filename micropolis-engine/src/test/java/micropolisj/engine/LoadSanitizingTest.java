@@ -25,7 +25,7 @@ class LoadSanitizingTest {
     Micropolis loaded =
         PatchedCity.with(dir, CITY_TIME_OFFSET, ByteBuffer.allocate(4).putInt(-5).array());
 
-    assertThat(loaded.getCityTime()).isZero();
+    assertThat(loaded.getSimulation().time().getCityTime()).isZero();
   }
 
   @Test

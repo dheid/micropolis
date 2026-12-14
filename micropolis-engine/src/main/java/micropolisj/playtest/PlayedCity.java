@@ -46,7 +46,7 @@ final class PlayedCity {
 
   /** The simulation time of the city, 0 without one. */
   int week() {
-    return city == null ? 0 : city.getCityTime();
+    return city == null ? 0 : city.getSimulation().time().getCityTime();
   }
 
   /** Makes the given city the one being played and returns its short status. */

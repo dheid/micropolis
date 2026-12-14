@@ -603,7 +603,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void stepped() {
-        status.showCensus(engine);
+        status.showCensus(engine.getSimulation().time(), engine.getCityPopulation());
         changes.simulationStepped();
         autosave.cityChanged();
       }

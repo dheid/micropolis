@@ -70,7 +70,7 @@ public final class TestTown {
 
   public static void tick(Micropolis city, int ticks) {
     for (int i = 0; i < ticks; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
   }
 

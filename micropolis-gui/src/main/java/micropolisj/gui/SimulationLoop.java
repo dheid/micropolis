@@ -4,8 +4,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.engine.CitySettings;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.setting.Speed;
+import micropolisj.engine.simulation.Simulation;
 import micropolisj.gui.platform.ScheduledTask;
 import micropolisj.gui.platform.Scheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
@@ -30,7 +32,9 @@ final class SimulationLoop {
   /** Starts ticking; does nothing if the loop already runs or the game is paused. */
   void start() {
     Micropolis engine = city.get();
-    Speed speed = engine.getSettings().getOptions().simSpeed();
+    Simulation simulated = engine.getSimulation();
+    CitySettings chosen = engine.getSettings();
+    Speed speed = chosen.getOptions().simSpeed();
     if (isRunning() || speed == Speed.PAUSED) {
       return;
     }
@@ -41,7 +45,8 @@ final class SimulationLoop {
     } else {
       task =
           scheduler.repeat(
-              speed.getAnimationDelay(), () -> tick(engine, speed.getSimStepsPerUpdate()));
+              speed.getAnimationDelay(),
+              () -> tick(simulated, chosen, speed.getSimStepsPerUpdate()));
     }
   }
 
@@ -105,10 +110,10 @@ final class SimulationLoop {
     }
   }
 
-  private void tick(Micropolis engine, int steps) {
+  private void tick(Simulation simulated, CitySettings chosen, int steps) {
     for (int i = 0; i < steps; i++) {
-      engine.animate();
-      if (!engine.getSettings().getOptions().autoBudget() && engine.isBudgetTime()) {
+      simulated.step().animate();
+      if (!chosen.getOptions().autoBudget() && simulated.time().isBudgetTime()) {
         listener.budgetDue();
         return;
       }

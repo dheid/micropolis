@@ -18,7 +18,7 @@ final class HeadlessRendering {
     MicropolisTool.POWERPLANT.beginStroke(city, 20, 24).apply();
     MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
     for (int i = 0; i < 300; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }

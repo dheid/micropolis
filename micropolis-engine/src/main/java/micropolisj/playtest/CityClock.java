@@ -29,9 +29,9 @@ final class CityClock {
     while (taken < steps) {
       int funds = city.getBudget().getTotalFunds();
       long start = inspector.nanoTime();
-      city.animate();
+      city.getSimulation().step().animate();
       duration += inspector.nanoTime() - start;
-      if (city.getAcycle() % FRAMES_PER_STEP == 0) {
+      if (city.getSimulation().time().getAcycle() % FRAMES_PER_STEP == 0) {
         taken++;
         inspector.stepped(city, duration);
         duration = 0;
@@ -52,7 +52,7 @@ final class CityClock {
     }
     if (stops.contains(StopReason.BUDGET)
         && !city.getSettings().getOptions().autoBudget()
-        && city.isBudgetTime()) {
+        && city.getSimulation().time().isBudgetTime()) {
       return StopReason.BUDGET;
     }
     return events.firstOf(stops);

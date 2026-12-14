@@ -15,7 +15,7 @@ class SaveLoadCheckTest {
   void findsNothingInACityThatLoadsAsSaved() {
     MicropolisTool.POWERPLANT.beginStroke(city, 10, 10).apply();
     city.getEvaluation().setCityScore(500);
-    city.animate();
+    city.getSimulation().step().animate();
 
     assertThat(SaveLoadCheck.inspect(city)).isEmpty();
   }

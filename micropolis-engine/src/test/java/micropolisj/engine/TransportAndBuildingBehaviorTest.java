@@ -18,7 +18,7 @@ class TransportAndBuildingBehaviorTest {
   private static Set<SpriteKind> spritesSeen(Micropolis city, int ticks) {
     Set<SpriteKind> seen = EnumSet.noneOf(SpriteKind.class);
     for (int i = 0; i < ticks; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       for (Sprite sprite : city.getSprites()) {
         seen.add(sprite.getKind());
       }

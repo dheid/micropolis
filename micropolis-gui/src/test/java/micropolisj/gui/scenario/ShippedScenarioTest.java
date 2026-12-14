@@ -32,7 +32,8 @@ class ShippedScenarioTest {
   @ParameterizedTest
   @EnumSource(Scenario.class)
   void startsInTheYearOfTheScenario(Scenario scenario) {
-    assertThat(started(scenario).getCityTime()).isEqualTo(scenario.startCityTime());
+    assertThat(started(scenario).getSimulation().time().getCityTime())
+        .isEqualTo(scenario.startCityTime());
   }
 
   @ParameterizedTest

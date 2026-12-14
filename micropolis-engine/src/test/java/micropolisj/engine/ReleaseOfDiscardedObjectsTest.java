@@ -125,7 +125,7 @@ class ReleaseOfDiscardedObjectsTest {
     parts.getSpawner().explodeAt(50, 50);
     Sprite explosion = city.getSprites()[0];
     while (city.getSprites().length > 0) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return new ReleaseProbe(explosion);
   }

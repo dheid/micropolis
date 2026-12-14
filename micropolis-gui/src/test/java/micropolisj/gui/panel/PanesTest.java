@@ -35,7 +35,7 @@ class PanesTest {
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
     for (int i = 0; i < 400; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }

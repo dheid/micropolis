@@ -16,15 +16,15 @@ import lombok.Getter;
 import micropolisj.engine.census.ReadOnlyCensus;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.economy.CityBudget;
-import micropolisj.engine.economy.TaxCollector;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.scenario.Scenario;
+import micropolisj.engine.simulation.Simulation;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.engine.statistics.History;
 
 /**
- * The main simulation engine for Micropolis. The front-end should call animate() periodically to
- * move the simulation forward in time.
+ * The main simulation engine for Micropolis. The front-end should advance {@link #getSimulation()}
+ * periodically to move the simulation forward in time.
  */
 public final class Micropolis {
   public static final int CENSUSRATE = 4;
@@ -34,7 +34,8 @@ public final class Micropolis {
   /** How the city is judged: the yearly evaluation and the scenario it plays, if any. */
   @Getter private final CityEval evaluation;
 
-  private final SimulationSchedule schedule;
+  /** Moves the simulation of the city forward and tells its time. */
+  @Getter private final Simulation simulation;
 
   /** The numbers of the last map scan. */
   @Getter private final CensusView census;
@@ -52,7 +53,7 @@ public final class Micropolis {
     this.parts = parts;
     census = new ReadOnlyCensus(parts.getCensus());
     evaluation = new CityEval(this);
-    schedule = new SimulationSchedule(parts, evaluation);
+    simulation = new Simulation(new SimulationSchedule(parts, evaluation), parts.getClock());
   }
 
   public CityBudget getBudget() {
@@ -172,11 +173,6 @@ public final class Micropolis {
     return parts.getMap().testBounds(xpos, ypos);
   }
 
-  /** Checks whether the next call to animate() will collect taxes and process the budget. */
-  public boolean isBudgetTime() {
-    return parts.getClock().isBudgetTime(TaxCollector.TAXFREQ);
-  }
-
   public void calculateCenterMass() {
     parts.getScans().scanPopulationDensity();
     parts.getMapEvents().reportOverlayChanges();
@@ -242,18 +238,6 @@ public final class Micropolis {
   /** The city as it is written to a file. */
   public byte[] toBytes() {
     return CityRecords.toBytes(this, parts, evaluation);
-  }
-
-  public int getCityTime() {
-    return parts.getClock().getCityTime();
-  }
-
-  public int getAcycle() {
-    return parts.getClock().getAcycle();
-  }
-
-  public void animate() {
-    schedule.animate();
   }
 
   public Sprite[] getSprites() {

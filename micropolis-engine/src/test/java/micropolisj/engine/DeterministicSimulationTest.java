@@ -54,10 +54,10 @@ class DeterministicSimulationTest {
 
   private static SimulationSnapshot run(Micropolis city, int ticks) {
     for (int i = 0; i < ticks; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return new SimulationSnapshot(
-        city.getCityTime(),
+        city.getSimulation().time().getCityTime(),
         city.getTotalPop(),
         city.getCensus().get(CensusCounter.RESIDENTIAL_POPULATION),
         city.getCensus().get(CensusCounter.COMMERCIAL_POPULATION),

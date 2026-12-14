@@ -28,7 +28,7 @@ class MapInteractionTest {
     city.getBudget().setTotalFunds(1_000_000);
     MicropolisTool.RESIDENTIAL.beginStroke(city, 30, 24).apply();
     for (int i = 0; i < 50; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }
@@ -57,7 +57,7 @@ class MapInteractionTest {
     city.getDisasters().monster();
     city.getDisasters().tornado();
     for (int i = 0; i < 20; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     MicropolisDrawingArea area = new MicropolisDrawingArea(city);
     area.setToolCursor(new CityRect(10, 10, 3, 3), MicropolisTool.RESIDENTIAL);

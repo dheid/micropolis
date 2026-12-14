@@ -28,7 +28,7 @@ class TaxYearSettlementTest {
     // Run on through the settlement of the year and record the lowest funds on the way.
     int lowest = Integer.MAX_VALUE;
     for (int i = 0; i < 2000; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
       lowest = Math.min(lowest, city.getBudget().getTotalFunds());
     }
 

@@ -39,7 +39,7 @@ class BudgetButtonsTest {
   private static Micropolis city() {
     Micropolis city = new Micropolis(new Random(5));
     for (int i = 0; i < 600; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }

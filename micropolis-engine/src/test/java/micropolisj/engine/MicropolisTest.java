@@ -39,7 +39,7 @@ class MicropolisTest {
     // an empty city has no jobs: residents and industry demand growth,
     // while commerce (which needs customers) does not
     for (int i = 0; i < 64; i++) {
-      micropolis.animate();
+      micropolis.getSimulation().step().animate();
     }
 
     assertThat(micropolis.getDemand())
@@ -59,6 +59,6 @@ class MicropolisTest {
 
   @Test
   void canAnimateAnEmptyCity() {
-    assertThatNoException().isThrownBy(micropolis::animate);
+    assertThatNoException().isThrownBy(micropolis.getSimulation().step()::animate);
   }
 }

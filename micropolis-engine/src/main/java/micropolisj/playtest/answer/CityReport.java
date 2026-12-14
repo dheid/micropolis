@@ -8,6 +8,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.engine.evaluation.CityEval;
 import micropolisj.engine.evaluation.CityProblem;
+import micropolisj.engine.simulation.SimulationTime;
 
 /** Describes a city in words and quantities. */
 public final class CityReport {
@@ -20,8 +21,8 @@ public final class CityReport {
   private CityReport() {}
 
   /** The year and month as ISO 8601 writes them. */
-  static String date(Micropolis city) {
-    int week = city.getCityTime();
+  static String date(SimulationTime time) {
+    int week = time.getCityTime();
     return String.format(
         Locale.ROOT,
         "%d-%02d",
@@ -57,8 +58,8 @@ public final class CityReport {
 
   public static StatusReport status(Micropolis city) {
     return new StatusReport(
-        date(city),
-        city.getCityTime(),
+        date(city.getSimulation().time()),
+        city.getSimulation().time().getCityTime(),
         Difficulty.forLevel(city.getSettings().getOptions().gameLevel()),
         city.getBudget().getTotalFunds(),
         city.getCityPopulation(),

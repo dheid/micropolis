@@ -30,7 +30,7 @@ class BudgetPanelSpacingTest {
   private static Micropolis cityWithHistory() {
     Micropolis city = new Micropolis(new Random(5));
     for (int i = 0; i < 200_000 && city.getFinancialHistory().size() < 3; i++) {
-      city.animate();
+      city.getSimulation().step().animate();
     }
     return city;
   }

@@ -24,7 +24,7 @@ class InspectorTest {
 
     assertThat(findings.all())
         .extracting(Finding::check, Finding::week)
-        .containsExactly(tuple(Check.FUNDS, city.getCityTime()));
+        .containsExactly(tuple(Check.FUNDS, city.getSimulation().time().getCityTime()));
   }
 
   /** Takes steps of a city with two buildings that overlap. */

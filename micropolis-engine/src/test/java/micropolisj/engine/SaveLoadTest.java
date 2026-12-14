@@ -28,7 +28,7 @@ class SaveLoadTest {
   private static Stream<Named<Function<Micropolis, Object>>> savedProperties() {
     return Stream.of(
         property("map", Micropolis::getMap),
-        property("city time", Micropolis::getCityTime),
+        property("city time", city -> city.getSimulation().time().getCityTime()),
         property("tax rate", city -> city.getBudget().getCityTax()),
         property("funds", city -> city.getBudget().getTotalFunds()),
         property("game level", city -> city.getSettings().getOptions().gameLevel()),
@@ -72,10 +72,10 @@ class SaveLoadTest {
 
     Micropolis loaded = new Micropolis(new Random(1));
     loaded.load(file);
-    int time = loaded.getCityTime();
+    int time = loaded.getSimulation().time().getCityTime();
     TestTown.tick(loaded, 2000);
 
-    assertThat(loaded.getCityTime()).isGreaterThan(time);
+    assertThat(loaded.getSimulation().time().getCityTime()).isGreaterThan(time);
   }
 
   @Test

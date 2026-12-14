@@ -83,7 +83,7 @@ final class Pictures implements CityCamera {
         "seed"
             + played.getSeed()
             + "-week"
-            + city.getCityTime()
+            + city.getSimulation().time().getCityTime()
             + (finding == null ? "" : "-" + finding.id())
             + "-"
             + request.view().name().toLowerCase(Locale.ROOT)
