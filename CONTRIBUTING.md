@@ -75,6 +75,7 @@ Useful commands:
 | `mvnd test -Dtest=ToolsTest`                                           | One test class (`#method` for a single test)                                                                  |
 | `mvnd spotless:check`                                                  | Is everything formatted? (`spotless:apply` fixes it)                                                          |
 | `packaging/package.sh`                                                 | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                       |
+| `packaging/check-metadata.sh`                                          | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)            |
 | `packaging/smoke-test.sh`                                              | Install that installer and check the game starts (CI runs it; Linux needs `xvfb`)                             |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):

@@ -1,0 +1,6 @@
+Zone land, lay roads and power lines, balance the budget and keep your
+citizens content while your town grows into a metropolis. Fire, flood,
+earthquake, tornado and a very large lizard are all part of the job.
+
+Micropolis is free software, continuing the Java version of the GPL release
+of the classic city-building game. It includes its own Java runtime.

@@ -66,9 +66,9 @@ jobs:
           ref: ${{ inputs.tag_name || github.sha }}
       - name: Set up JDK 25 and caches
         uses: ./.github/actions/setup-java-maven
-      - name: Install rpm tooling
+      - name: Install rpm and AppStream tooling
         if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm fakeroot
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm rpm2cpio cpio fakeroot appstream
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}

@@ -49,6 +49,7 @@ case "$(uname -s)" in
       sudo mkdir -p /usr/share/applications /usr/share/desktop-directories \
         /etc/xdg/menus/applications-merged
     fi
+    packaging/check-metadata.sh
     # apt treats an argument without a leading ./ or / as a package name, not a file
     sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
     check_running /opt/micropolis/bin/Micropolis
@@ -58,6 +59,9 @@ case "$(uname -s)" in
     # the DMG embeds the license (package.sh --license-file) and asks to agree on stdin
     echo Y | hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
     cp -R "$mount_point/Micropolis.app" /Applications/
+    plist=/Applications/Micropolis.app/Contents/Info.plist
+    plutil -extract NSHumanReadableCopyright raw "$plist" | grep -q "Electronic Arts.*Daniel Heid" \
+      || { echo "Package metadata: copyright is missing in $plist" >&2; exit 1; }
     hdiutil detach "$mount_point"
     check_running /Applications/Micropolis.app/Contents/MacOS/Micropolis
     ;;
@@ -71,6 +75,13 @@ case "$(uname -s)" in
       tail -n 60 "$msi_log" >&2 || true
       exit 1
     fi
+    # publisher and homepage as "Installed apps" shows them
+    uninstall='Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    entry="$(powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\\$uninstall','HKLM:\\$uninstall' \
+      -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Micropolis' |
+      ForEach-Object { \$_.Publisher + '|' + \$_.URLInfoAbout }")" || true # exit 1 on any silenced error
+    grep -q "^Daniel Heid|https://github.com/dheid/micropolis" <<< "$entry" \
+      || { echo "Package metadata: publisher or homepage is missing: '$entry'" >&2; exit 1; }
     # package.sh installs per user (--win-per-user-install)
     check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
     ;;
