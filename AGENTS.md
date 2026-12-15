@@ -822,4 +822,12 @@ once they turn into a general rule; delete them once fixed.
   any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
   largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'
   <module>/target/site/jacoco/jacoco.csv | sort -rn | head`), never by lowering the gate.
+- 2026-12-15 – A `verify` after a failed build can report 0 % coverage, because the build cache restored
+  `jacoco:prepare-agent` without its agent ([docs/BUILD.md](docs/BUILD.md#build-cache)) – rebuild with
+  `-Dmaven.build.cache.skipCache=true` before looking for missing tests; and `process-test-classes -pl
+  micropolis-distribution -am` failed to resolve `micropolis-foundation` from the reactor, so use `verify` for the
+  distribution module (the command of section 3 for one module was only checked with the engine).
+- 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
+  one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
+  line with `sd -f m` (search-replace skill); Spotless then sorts it.
 
