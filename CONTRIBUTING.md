@@ -239,7 +239,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 1. Merged PRs with `fix:` / `feat:` titles land on `main`. The **Release** workflow keeps a pull request
    *"chore(main): release x.y.z"* up to date. It contains the new version in `pom.xml` and the generated `CHANGELOG.md`.
 2. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
-   CycloneDX SBOM are attached, and the **Package** workflow builds the installers for Windows, macOS and Linux
+   CycloneDX SBOM are attached, contributors other than the maintainer and bots are thanked in the
+   release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README

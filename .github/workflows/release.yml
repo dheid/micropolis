@@ -57,6 +57,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
         run: gh release upload "$TAG_NAME" target/*.jar target/*.cdx.json --clobber
+      - name: Thank contributors in the release notes
+        # the generated changelog names no authors; mentioning them also lists them on the release page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          contributors=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG_NAME" --jq .body |
+            grep -oP '^\* .* by \K@[^ ]+(?= in https)' | sort -u |
+            grep -vxF "@$GITHUB_REPOSITORY_OWNER" | grep -v '\[bot\]$' | paste -sd ' ' || true)
+          if [ -n "$contributors" ]; then
+            notes=$(gh release view "$TAG_NAME" --json body --jq .body)
+            gh release edit "$TAG_NAME" --notes "$notes"$'\n\n### Thanks\n\n'"$contributors"
+          fi
 
   publish-installers:
     # after the JAR, so that checksums and signatures cover it too
