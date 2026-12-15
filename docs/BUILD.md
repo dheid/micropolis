@@ -85,6 +85,9 @@ window module only, 2 s without any change, and 6 s in a new worktree after anot
 - Not seen: the JDK and the Maven version, environment variables, and files a test reads without a plugin naming them;
   the commit hash in the engine's `build.properties` stays that of the cached build. After changing one of these, build
   with `-Dmaven.build.cache.skipCache=true`.
+- A build that follows a failed one can restore `jacoco:prepare-agent` from the cache without its agent, so the tests
+  run unmeasured and the gate reports 0 % of the lines covered (seen in `micropolis-foundation` after a failed
+  compile). A coverage of exactly 0 is no real result: build again with `-Dmaven.build.cache.skipCache=true`.
 - `~/.m2/build-cache` keeps the last three builds of each module and may be deleted at any time.
 - `reconcile` keeps a build that skipped or narrowed a check (`-DskipTests`, `-Dpmd.skip`, `-Djacoco.skip` …) from
   standing in for a full one; `-Dtest` changes the effective POM (profile `targeted-test`) and gets its own key.

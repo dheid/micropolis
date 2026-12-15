@@ -1,9 +1,9 @@
 package micropolisj.presentation.views.setting;
 
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.setting.PreferenceStore;
 import micropolisj.presentation.client.setting.WheelMode;
-import micropolisj.subsystem.platform.InterfaceTheme;
-import micropolisj.subsystem.render.InterpolationMode;
 
 /** How the {@link GameOptions} are written to and read from the preferences. */
 final class StoredOptions {

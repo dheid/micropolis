@@ -2,9 +2,9 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 /** The edit menu, which offers undo and redo only if the player allows them. */

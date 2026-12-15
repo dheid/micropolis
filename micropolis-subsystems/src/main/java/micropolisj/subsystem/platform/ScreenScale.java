@@ -1,13 +1,7 @@
 package micropolisj.subsystem.platform;
 
-import java.util.List;
-
-/** The sizes, in percent, the whole user interface can be displayed in. */
-public final class UiScale {
-  /** Follow the screen or the desktop setting. */
-  public static final int AUTOMATIC = 0;
-
-  private static final List<Integer> SIZES = List.of(AUTOMATIC, 100, 125, 150, 175, 200, 250, 300);
+/** How the interface scale of {@code UiScale} is applied: the automatic choice and its parts. */
+final class ScreenScale {
   private static final int UNSCALED = 100;
   private static final int MAXIMUM = 300;
   private static final int REFERENCE_DPI = 96;
@@ -15,12 +9,7 @@ public final class UiScale {
   private static final int MIN_WIDTH = 1280;
   private static final int MIN_HEIGHT = 800;
 
-  private UiScale() {}
-
-  /** The sizes that can be chosen, on every system. */
-  public static List<Integer> choices() {
-    return SIZES;
-  }
+  private ScreenScale() {}
 
   /**
    * The part of a size Java2D enlarges by. It stays whole, so that the map and its tiles stay
@@ -33,21 +22,6 @@ public final class UiScale {
   /** What the look and feel adds to text and controls on top of the {@link #wholeFactor}. */
   static float zoomOnTopOfWholeFactor(int percent) {
     return (float) percent / (wholeFactor(percent) * UNSCALED);
-  }
-
-  /** The supported choice closest to the given one, e.g. for a hand-edited preference. */
-  public static int nearest(int percent) {
-    if (percent <= AUTOMATIC) {
-      return AUTOMATIC;
-    }
-    int best = UNSCALED;
-    for (int choice : SIZES) {
-      if (choice != AUTOMATIC
-          && Math.abs((long) choice - percent) < Math.abs((long) best - percent)) {
-        best = choice;
-      }
-    }
-    return best;
   }
 
   /** The automatic scale for a screen of the given size in pixels. */

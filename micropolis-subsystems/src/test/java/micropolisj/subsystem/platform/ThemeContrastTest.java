@@ -15,6 +15,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import micropolisj.foundation.setting.InterfaceTheme;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -84,7 +85,7 @@ class ThemeContrastTest {
           "Micropolis.demand.industrial");
 
   private static Set<String> colorKeys(InterfaceTheme theme) throws IOException {
-    Class<?> look = theme.create().getClass();
+    Class<?> look = ThemeLooks.create(theme).getClass();
     Properties properties = new Properties();
     try (InputStream in = look.getResourceAsStream(look.getSimpleName() + ".properties")) {
       properties.load(checkNotNull(in, "%s has no properties", look));
@@ -113,7 +114,7 @@ class ThemeContrastTest {
   @ParameterizedTest(name = "{0}: {1}")
   @MethodSource("themesAndPairs")
   void colorsStandOutFromEachOther(InterfaceTheme theme, ColorPair pair) {
-    Map<Object, Object> colors = theme.create().getDefaults();
+    Map<Object, Object> colors = ThemeLooks.create(theme).getDefaults();
     double minimum = theme == InterfaceTheme.HIGH_CONTRAST ? HIGH_CONTRAST_MINIMUM : pair.minimum();
 
     assertThat(Contrast.ratio(color(colors, pair.foreground()), color(colors, pair.background())))

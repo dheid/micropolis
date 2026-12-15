@@ -1,4 +1,4 @@
-package micropolisj.subsystem.render;
+package micropolisj.foundation.setting;
 
 /** The tile sizes the map can be displayed in. */
 public final class ZoomLevels {

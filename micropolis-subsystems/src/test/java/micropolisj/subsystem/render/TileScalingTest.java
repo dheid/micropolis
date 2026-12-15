@@ -3,6 +3,7 @@ package micropolisj.subsystem.render;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.image.BufferedImage;
+import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 /** Tiles in other sizes than the native one. */

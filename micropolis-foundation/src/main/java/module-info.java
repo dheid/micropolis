@@ -7,6 +7,7 @@ module micropolis.foundation {
 
   exports micropolisj.foundation.audio;
   exports micropolisj.foundation.map;
+  exports micropolisj.foundation.setting;
   exports micropolisj.foundation.timing;
   exports micropolisj.foundation.view;
 }

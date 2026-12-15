@@ -3,8 +3,8 @@ package micropolisj.presentation.window;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.JMenu;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class MainMenuBarTest {

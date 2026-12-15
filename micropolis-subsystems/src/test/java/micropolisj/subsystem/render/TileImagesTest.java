@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class TileImagesTest {

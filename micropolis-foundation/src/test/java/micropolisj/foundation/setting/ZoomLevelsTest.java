@@ -1,4 +1,4 @@
-package micropolisj.subsystem.render;
+package micropolisj.foundation.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,5 +44,10 @@ class ZoomLevelsTest {
   @Test
   void snapsAnUnsupportedSizeToTheNearestLevel() {
     assertThat(ZoomLevels.nearest(23)).isEqualTo(24);
+  }
+
+  @Test
+  void offersTheTileSizesInOrder() {
+    assertThat(ZoomLevels.all()).containsExactly(8, 12, 16, 24, 32);
   }
 }

@@ -7,7 +7,7 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
-import micropolisj.subsystem.platform.UiScale;
+import micropolisj.foundation.setting.UiScale;
 
 final class UiScaleRenderer extends DefaultListCellRenderer {
   private static final long serialVersionUID = 1L;

@@ -24,6 +24,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.PlannedTilesView;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.foundation.timing.Scheduler;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
