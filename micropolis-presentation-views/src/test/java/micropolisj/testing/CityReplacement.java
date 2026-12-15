@@ -1,9 +1,9 @@
 package micropolisj.testing;
 
 import micropolisj.engine.City;
-import micropolisj.gui.panel.DemandIndicator;
-import micropolisj.gui.panel.EvaluationPane;
-import micropolisj.gui.panel.GraphsPane;
+import micropolisj.presentation.views.panel.DemandIndicator;
+import micropolisj.presentation.views.panel.EvaluationPane;
+import micropolisj.presentation.views.panel.GraphsPane;
 
 /** Shows another city in a panel, as the main window does when the city is replaced. */
 public final class CityReplacement {

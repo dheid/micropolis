@@ -1,0 +1,37 @@
+package micropolisj.presentation.window;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.formdev.flatlaf.util.Animator;
+import micropolisj.gui.platform.InterfaceLook;
+import micropolisj.presentation.views.setting.GameOptions;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+/** "Turn Off Shaking and Blinking" also stops the animations of the look and feel. */
+class ReducedMotionTest {
+
+  @AfterEach
+  void restore() {
+    InterfaceLook.reduceMotion(false);
+  }
+
+  private static boolean animatesAfterApplying(boolean reducedMotion) {
+    GameFixture game = new GameFixture();
+    GameOptions options = game.getPreferences().currentOptions().withReducedMotion(reducedMotion);
+    game.getPreferences().apply(options);
+    return Animator.useAnimation();
+  }
+
+  @Test
+  void reducedMotionSwitchesAnimationsOff() {
+    assertThat(animatesAfterApplying(true)).isFalse();
+  }
+
+  @Test
+  void animationsReturnWithoutReducedMotion() {
+    InterfaceLook.reduceMotion(true);
+
+    assertThat(animatesAfterApplying(false)).isTrue();
+  }
+}

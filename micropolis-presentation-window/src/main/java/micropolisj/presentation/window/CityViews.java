@@ -1,0 +1,46 @@
+package micropolisj.presentation.window;
+
+import micropolisj.engine.City;
+import micropolisj.foundation.view.MapSource;
+import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.presentation.views.panel.DemandIndicator;
+import micropolisj.presentation.views.panel.EvaluationPane;
+import micropolisj.presentation.views.panel.GraphsPane;
+import micropolisj.presentation.views.panel.MessagesPane;
+import micropolisj.presentation.views.panel.MiniMapPanel;
+import micropolisj.presentation.views.panel.NotificationPane;
+import micropolisj.presentation.views.panel.StatusPanel;
+
+/** The components that show the city being played. */
+record CityViews(
+    MicropolisDrawingArea map,
+    MiniMapPanel miniMap,
+    EvaluationPane evaluation,
+    DemandIndicator demand,
+    GraphsPane graphs,
+    NotificationPane notification,
+    MessagesPane messages,
+    StatusPanel status) {
+
+  /** Shows another city; afterwards none of the views keeps the previous one alive. */
+  void show(City city) {
+    MapSource shown = city.getMapSource();
+    map.setCity(shown);
+    miniMap.setCity(shown); // must change the mini map after the drawing area
+    evaluation.setCity(
+        city.getEvaluation(),
+        () -> city.getSettings().getOptions().gameLevel(),
+        city.getCityEvents());
+    demand.setCity(city.getDemand(), city.getCityEvents());
+    graphs.setCity(city.getHistory(), city.getCityEvents());
+    notification.showCity(shown);
+    messages.clear();
+    showStatus(city);
+  }
+
+  /** Fills the status panel, which would otherwise stay empty until the simulation steps. */
+  void showStatus(City city) {
+    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
+    status.showFunds(city.getBudget());
+  }
+}

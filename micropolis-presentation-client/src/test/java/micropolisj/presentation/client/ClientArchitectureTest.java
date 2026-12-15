@@ -2,14 +2,11 @@ package micropolisj.presentation.client;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static micropolisj.testing.GamePackages.CLIENT;
-import static micropolisj.testing.GamePackages.FRONT_END;
-import static micropolisj.testing.GamePackages.LAUNCHER;
-import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
+import static micropolisj.testing.GamePackages.FRONT_END_LAUNCHER_AND_TOOLKITS;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.lang.ArchRule;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ClientArchitectureTest {
@@ -20,9 +17,7 @@ class ClientArchitectureTest {
           .resideInAPackage(CLIENT)
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage(
-              Stream.concat(Stream.of(FRONT_END, LAUNCHER), PRESENTATION_TOOLKITS.stream())
-                  .toArray(String[]::new))
+          .resideInAnyPackage(FRONT_END_LAUNCHER_AND_TOOLKITS.toArray(String[]::new))
           .because(
               "every front end, whatever toolkit draws it, shares the presentation without"
                   + " copying it");

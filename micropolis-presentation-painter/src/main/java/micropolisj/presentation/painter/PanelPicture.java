@@ -14,14 +14,14 @@ import micropolisj.engine.statistics.HistoryView;
 import micropolisj.engine.view.CityEventSource;
 import micropolisj.engine.view.ZoneQuery;
 import micropolisj.foundation.view.MapSource;
-import micropolisj.gui.dialog.BudgetPanel;
-import micropolisj.gui.panel.EvaluationPane;
-import micropolisj.gui.panel.GraphsPane;
-import micropolisj.gui.panel.MessagesPane;
-import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
+import micropolisj.presentation.views.dialog.BudgetPanel;
+import micropolisj.presentation.views.panel.EvaluationPane;
+import micropolisj.presentation.views.panel.GraphsPane;
+import micropolisj.presentation.views.panel.MessagesPane;
+import micropolisj.presentation.views.panel.NotificationPane;
 
 /** The panels and dialogs of the game. */
 final class PanelPicture {

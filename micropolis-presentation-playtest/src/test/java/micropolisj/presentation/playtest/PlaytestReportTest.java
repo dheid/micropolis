@@ -77,6 +77,7 @@ class PlaytestReportTest {
     assertThat(session.report().resolve("report.md"))
         .content()
         .contains(
-            "micropolisj.presentation.playtest.Playtest --replay \"report\"", BuildInfo.current().version());
+            "micropolisj.presentation.playtest.Playtest --replay \"report\"",
+            BuildInfo.current().version());
   }
 }

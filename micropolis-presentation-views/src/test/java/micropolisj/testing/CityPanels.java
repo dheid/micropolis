@@ -5,18 +5,18 @@ import java.util.function.Supplier;
 import javax.swing.JScrollPane;
 import micropolisj.engine.City;
 import micropolisj.engine.scenario.Scenario;
-import micropolisj.gui.dialog.BudgetPanel;
-import micropolisj.gui.dialog.GeneratedMaps;
-import micropolisj.gui.dialog.NewMap;
-import micropolisj.gui.dialog.SampleCityPanel;
-import micropolisj.gui.dialog.ScenarioPanel;
-import micropolisj.gui.panel.EvaluationPane;
-import micropolisj.gui.panel.GraphsPane;
-import micropolisj.gui.panel.MiniMapPanel;
-import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.scenario.ShippedScenario;
+import micropolisj.presentation.views.dialog.BudgetPanel;
+import micropolisj.presentation.views.dialog.GeneratedMaps;
+import micropolisj.presentation.views.dialog.NewMap;
+import micropolisj.presentation.views.dialog.SampleCityPanel;
+import micropolisj.presentation.views.dialog.ScenarioPanel;
+import micropolisj.presentation.views.panel.EvaluationPane;
+import micropolisj.presentation.views.panel.GraphsPane;
+import micropolisj.presentation.views.panel.MiniMapPanel;
+import micropolisj.presentation.views.panel.NotificationPane;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
 public final class CityPanels {

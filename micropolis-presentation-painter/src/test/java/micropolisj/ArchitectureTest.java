@@ -6,7 +6,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
-import static micropolisj.testing.GamePackages.TOP_LEVEL_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,15 +24,33 @@ import org.junit.jupiter.api.Test;
  * because only there all modules are on the class path. The layers are checked by {@code
  * LayersArchitectureTest}, rules for the inside of the simulation are in {@code
  * micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end in {@code
- * micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in {@code
- * micropolisj.presentation.playtest.PlaytestArchitectureTest}.
+ * micropolisj.presentation.window.FrontEndArchitectureTest}, rules for the inside of the playtest
+ * in {@code micropolisj.presentation.playtest.PlaytestArchitectureTest}.
  */
 class ArchitectureTest {
+
+  /**
+   * The package names carry the layer like the module names do, so that the place of a class in the
+   * architecture can be read from its import.
+   */
+  private static final ArchRule PACKAGES_CARRY_THEIR_LAYER =
+      classes()
+          .should()
+          .resideInAnyPackage(
+              "micropolisj",
+              "micropolisj.foundation..",
+              "micropolisj.engine..",
+              "micropolisj.gui.audio..",
+              "micropolisj.gui.platform..",
+              "micropolisj.gui.render..",
+              "micropolisj.presentation..",
+              "micropolisj.testing..")
+          .because("every presentation class belongs to micropolisj.presentation");
 
   /** Cycles between packages would tie them together, so that none could be split off again. */
   private static final ArchRule TOP_LEVEL_PACKAGES_ARE_FREE_OF_CYCLES =
       slices()
-          .matching(TOP_LEVEL_SLICES)
+          .assignedFrom(new TopLevelSlices())
           .should()
           .beFreeOfCycles()
           .because("each package must remain replaceable and testable on its own");
@@ -121,6 +138,13 @@ class ArchitectureTest {
         "load a class by name",
         call ->
             call.getTargetOwner().isEquivalentTo(Class.class) && "forName".equals(call.getName()));
+  }
+
+  @Test
+  void presentationClassesResideInThePresentationPackages() {
+    assertThat(violationsOf(PACKAGES_CARRY_THEIR_LAYER))
+        .as(PACKAGES_CARRY_THEIR_LAYER.getDescription())
+        .isEmpty();
   }
 
   @Test

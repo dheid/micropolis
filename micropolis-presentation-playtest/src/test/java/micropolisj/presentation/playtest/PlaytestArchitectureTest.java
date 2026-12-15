@@ -2,16 +2,13 @@ package micropolisj.presentation.playtest;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
-import static micropolisj.testing.GamePackages.FRONT_END;
-import static micropolisj.testing.GamePackages.LAUNCHER;
+import static micropolisj.testing.GamePackages.FRONT_END_LAUNCHER_AND_TOOLKITS;
 import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.PLAYTEST_SLICES;
-import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.lang.ArchRule;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -31,9 +28,7 @@ class PlaytestArchitectureTest {
           .resideInAPackage(PLAYTEST)
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage(
-              Stream.concat(Stream.of(FRONT_END, LAUNCHER), PRESENTATION_TOOLKITS.stream())
-                  .toArray(String[]::new))
+          .resideInAnyPackage(FRONT_END_LAUNCHER_AND_TOOLKITS.toArray(String[]::new))
           .because(
               "the playtest must run without display, sound or input devices and get its pictures"
                   + " through the CityPainter service");

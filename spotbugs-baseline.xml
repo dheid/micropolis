@@ -14,7 +14,7 @@
   </Match>
   <!-- Injected collaborator: the window writes the settings it is given. -->
   <Match>
-    <Class name="micropolisj.gui.MainWindow"/>
+    <Class name="micropolisj.presentation.window.MainWindow"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Field name="settings"/>
   </Match>

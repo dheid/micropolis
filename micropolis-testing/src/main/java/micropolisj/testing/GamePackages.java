@@ -1,6 +1,7 @@
 package micropolisj.testing;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The packages of the game as ArchUnit package patterns, kept in one place so that the architecture
@@ -28,7 +29,11 @@ public final class GamePackages {
   public static final String SIMULATION = "micropolisj.engine..";
 
   /** The front end: windows, rendering, sound output, input handling and settings. */
-  public static final String FRONT_END = "micropolisj.gui..";
+  public static final List<String> FRONT_END =
+      List.of(
+          "micropolisj.gui..",
+          "micropolisj.presentation.views..",
+          "micropolisj.presentation.window..");
 
   public static final String CLIENT = "micropolisj.presentation.client..";
 
@@ -37,9 +42,6 @@ public final class GamePackages {
 
   /** Draws the pictures of the playtest with the front end; the only one that knows both. */
   public static final String PAINTER = "micropolisj.presentation.painter..";
-
-  /** One slice per top-level package of the game, for the cycle check. */
-  public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
 
   /** Loading and saving city files: the save format, its validation and atomic writing. */
   public static final String SAVE_FORMAT = "micropolisj.engine.persistence..";
@@ -50,8 +52,11 @@ public final class GamePackages {
   /** One slice per subpackage of the playtest; the session in the parent is in none. */
   public static final String PLAYTEST_SLICES = "micropolisj.presentation.playtest.(*)..";
 
-  /** One slice per subpackage of the front end; the window and its controllers are in none. */
-  public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
+  /** One slice per subsystem of the front end. */
+  public static final String SUBSYSTEM_SLICES = "micropolisj.gui.(*)..";
+
+  /** One slice per kind of view of the front end. */
+  public static final String VIEW_SLICES = "micropolisj.presentation.views.(*)..";
 
   public static final String CLIENT_SLICES = "micropolisj.presentation.client.(*)..";
 
@@ -151,11 +156,11 @@ public final class GamePackages {
    */
   public static final List<String> FRONT_END_VIEWS =
       List.of(
-          "micropolisj.gui.panel..",
-          "micropolisj.gui.dialog..",
-          "micropolisj.gui.prompt..",
-          "micropolisj.gui.setting..",
-          "micropolisj.gui.input..");
+          "micropolisj.presentation.views.panel..",
+          "micropolisj.presentation.views.dialog..",
+          "micropolisj.presentation.views.prompt..",
+          "micropolisj.presentation.views.setting..",
+          "micropolisj.presentation.views.input..");
 
   /**
    * The main window with the controllers next to it and the secrets it finds ({@code
@@ -163,7 +168,11 @@ public final class GamePackages {
    * them.
    */
   public static final List<String> FRONT_END_WINDOW =
-      List.of("micropolisj.gui", "micropolisj.gui.secret..");
+      List.of("micropolisj.presentation.window", "micropolisj.presentation.window.secret..");
+
+  /** What the simulation and a presentation without a UI toolkit must not depend on. */
+  public static final List<String> FRONT_END_LAUNCHER_AND_TOOLKITS =
+      Stream.of(FRONT_END, List.of(LAUNCHER), PRESENTATION_TOOLKITS).flatMap(List::stream).toList();
 
   private GamePackages() {}
 }
