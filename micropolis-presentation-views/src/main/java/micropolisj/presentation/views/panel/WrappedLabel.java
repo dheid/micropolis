@@ -8,6 +8,7 @@ import javax.swing.JLabel;
 import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.text.View;
 import micropolisj.subsystem.platform.Spacing;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A text that breaks into lines no wider than a given width, so that a long translation does not
@@ -18,6 +19,12 @@ final class WrappedLabel extends JLabel {
 
   /** The widest line in pixels, enlarged with the interface already. */
   private final transient IntSupplier widest;
+
+  /** The text as the label measured it last; the label makes a new one for each text and font. */
+  private transient @Nullable View measured;
+
+  /** The width of the measured text in one line. */
+  private float unwrapped;
 
   /**
    * @param markup the HTML of the text, without the {@code html} element
@@ -50,11 +57,8 @@ final class WrappedLabel extends JLabel {
   // a label asks its text for one line; the lines of the wrapped text decide the height
   @Override
   public Dimension getPreferredSize() {
-    // once wrapped, a text wants the width it was wrapped at, so the unwrapped width comes from a
-    // fresh copy of it
-    float unwrapped = BasicHTML.createHTMLView(this, getText()).getPreferredSpan(View.X_AXIS);
-    float width = Math.min(unwrapped, widest.getAsInt());
     View text = text();
+    float width = Math.min(unwrappedWidth(text), widest.getAsInt());
     text.setSize(width, 0);
     float height = text.getPreferredSpan(View.Y_AXIS);
     Insets insets = getInsets();
@@ -70,9 +74,20 @@ final class WrappedLabel extends JLabel {
     super.setBounds(x, y, width, height);
     if (resized) {
       Insets insets = getInsets();
-      text().setSize(Math.max(0, width - insets.left - insets.right), 0);
+      View text = text();
+      unwrappedWidth(text);
+      text.setSize(Math.max(0, width - insets.left - insets.right), 0);
       revalidate();
     }
+  }
+
+  // once wrapped, a text wants the width it was wrapped at, so it is measured before that
+  private float unwrappedWidth(View text) {
+    if (!text.equals(measured)) {
+      unwrapped = text.getPreferredSpan(View.X_AXIS);
+      measured = text;
+    }
+    return unwrapped;
   }
 
   private View text() {
