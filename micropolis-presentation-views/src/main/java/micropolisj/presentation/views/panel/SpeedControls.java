@@ -11,15 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.ButtonGroup;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
- * One button for every speed, always in sight. The active one is pressed in and also named below,
- * so that it does not depend on color.
+ * One button for every speed, always in sight. The active one stays pressed in, and its tooltip and
+ * accessible name say which speed it is.
  */
 public final class SpeedControls extends JPanel {
   private static final long serialVersionUID = 1L;
@@ -30,12 +29,11 @@ public final class SpeedControls extends JPanel {
           Speed.PAUSED, Speed.SUPER_SLOW, Speed.SLOW, Speed.NORMAL, Speed.FAST, Speed.SUPER_FAST);
 
   private final Map<Speed, JToggleButton> buttons = new EnumMap<>(Speed.class);
-  private final ButtonGroup group = new ButtonGroup();
-  private final JLabel caption = new JLabel();
 
   public SpeedControls(Consumer<Speed> choose) {
     super(new GridBagLayout());
     getAccessibleContext().setAccessibleName(STRINGS.getString("speed"));
+    ButtonGroup group = new ButtonGroup();
     GridBagConstraints place = new GridBagConstraints();
     place.gridy = 0;
     for (Speed speed : SLOWEST_FIRST) {
@@ -45,23 +43,15 @@ public final class SpeedControls extends JPanel {
       group.add(button);
       add(button, place);
     }
-    place.gridy = 1;
-    place.gridwidth = SLOWEST_FIRST.size();
-    add(caption, place);
   }
 
   /**
-   * Marks and names the chosen speed. While the game waits for the player to come back, no speed is
-   * marked as running.
+   * Presses the button of the speed the game runs at: the chosen one, or the pause while the game
+   * waits for the player to come back.
    */
   public void show(Speed chosen, boolean waiting) {
-    if (waiting && chosen != Speed.PAUSED) {
-      group.clearSelection();
-      caption.setText(STRINGS.getString("speed.waiting"));
-    } else {
-      checkNotNull(buttons.get(chosen)).setSelected(true);
-      caption.setText(name(chosen));
-    }
+    Speed running = waiting ? Speed.PAUSED : chosen;
+    checkNotNull(buttons.get(running)).setSelected(true);
   }
 
   private static JToggleButton button(Speed speed) {

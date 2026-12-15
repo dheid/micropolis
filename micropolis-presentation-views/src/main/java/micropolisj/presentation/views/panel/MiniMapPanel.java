@@ -81,6 +81,11 @@ public final class MiniMapPanel extends JPanel {
     select(MapState.ALL);
   }
 
+  /** Shrinks the map to {@code width} pixels, enlarged with the interface. */
+  public void preferWidth(int width) {
+    view.preferWidth(width);
+  }
+
   public void setCity(MapSource city) {
     view.setCity(city);
   }

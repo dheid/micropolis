@@ -8,6 +8,7 @@
 
 package micropolisj.subsystem.render;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.awt.Color;
@@ -48,6 +49,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   private final List<ConnectedView> views = new ArrayList<>();
   private MapSource city;
   @Getter private MapState mapState = MapState.ALL;
+  private int preferredWidth;
 
   // tracked instead of asked, so that a test can show the ring without a window of its own
   private boolean focused;
@@ -149,19 +151,57 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     repaint();
   }
 
+  /**
+   * Makes the map prefer {@code width} pixels (enlarged with the interface) instead of its own
+   * size, the height following the proportions of the city. It is shrunken to fit.
+   */
+  public void preferWidth(int width) {
+    checkArgument(width > 0, "width %s", width);
+    preferredWidth = width;
+  }
+
   @Override
   public Dimension getPreferredSize() {
     Dimension map =
-        Spacing.size(TILE_WIDTH * city.tiles().getWidth(), TILE_HEIGHT * city.tiles().getHeight());
+        preferredWidth == 0
+            ? Spacing.size(mapWidth(), mapHeight())
+            : Spacing.size(preferredWidth, preferredWidth * mapHeight() / mapWidth());
     Insets insets = getInsets();
     return new Dimension(
         insets.left + insets.right + map.width, insets.top + insets.bottom + map.height);
   }
 
+  /** The width of the unscaled map in pixels. */
+  private int mapWidth() {
+    return TILE_WIDTH * city.tiles().getWidth();
+  }
+
+  /** The height of the unscaled map in pixels. */
+  private int mapHeight() {
+    return TILE_HEIGHT * city.tiles().getHeight();
+  }
+
+  /**
+   * How much the map is enlarged: with the interface, but shrunken to fit into this view. It never
+   * grows beyond the size of the interface, so that a larger view keeps the pixel art sharp.
+   */
+  private double scale() {
+    double enlarged = (double) Spacing.length(mapWidth()) / mapWidth();
+    Insets insets = getInsets();
+    int width = getWidth() - insets.left - insets.right;
+    int height = getHeight() - insets.top - insets.bottom;
+    if (width <= 0 || height <= 0) {
+      return enlarged;
+    }
+    return Math.min(enlarged, Math.min((double) width / mapWidth(), (double) height / mapHeight()));
+  }
+
   /** The pixel of the unscaled map at a place on this component. */
   private Point mapPixel(Point place) {
     Insets insets = getInsets();
-    return new Point(PixelArt.pixel(place.x - insets.left), PixelArt.pixel(place.y - insets.top));
+    double scale = scale();
+    return new Point(
+        (int) ((place.x - insets.left) / scale), (int) ((place.y - insets.top) / scale));
   }
 
   @Override
@@ -169,7 +209,7 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
     Insets insets = getInsets();
     Graphics inside = g.create();
     inside.translate(insets.left, insets.top);
-    Graphics2D map = PixelArt.graphics(inside);
+    Graphics2D map = PixelArt.graphics(inside, scale());
     paintMap(map);
     map.dispose();
     inside.dispose();
@@ -254,12 +294,13 @@ public final class OverlayMapView extends JComponent implements Scrollable, MapL
   @Override
   public void tileChanged(int xpos, int ypos) {
     Insets insets = getInsets();
-    // one pixel more on each side, because an enlarged tile may not end on a whole pixel
+    double scale = scale();
+    // one pixel more on each side, because a scaled tile may not end on a whole pixel
     repaint(
-        insets.left + Spacing.length(xpos * TILE_WIDTH) - 1,
-        insets.top + Spacing.length(ypos * TILE_HEIGHT) - 1,
-        Spacing.length(TILE_WIDTH) + 2,
-        Spacing.length(TILE_HEIGHT) + 2);
+        insets.left + (int) (xpos * TILE_WIDTH * scale) - 1,
+        insets.top + (int) (ypos * TILE_HEIGHT * scale) - 1,
+        (int) Math.ceil(TILE_WIDTH * scale) + 2,
+        (int) Math.ceil(TILE_HEIGHT * scale) + 2);
   }
 
   @Override

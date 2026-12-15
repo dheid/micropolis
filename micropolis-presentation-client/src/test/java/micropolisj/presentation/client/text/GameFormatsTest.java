@@ -31,6 +31,31 @@ class GameFormatsTest {
   }
 
   @Test
+  void showsAGainOfFundsPerYearWithAPlusSign() {
+    assertThat(GameFormats.fundsPerYear(1200)).isEqualTo("+$1,200/Year");
+  }
+
+  @Test
+  void showsALossOfFundsPerYearWithAMinusSign() {
+    assertThat(GameFormats.fundsPerYear(-300)).isEqualTo("-$300/Year");
+  }
+
+  @Test
+  void showsUnchangedFundsWithoutSign() {
+    assertThat(GameFormats.fundsPerYear(0)).isEqualTo("$0/Year");
+  }
+
+  @Test
+  void showsAGrowthPerYearWithAPlusSign() {
+    assertThat(GameFormats.perYear(1500)).isEqualTo("+1,500/Year");
+  }
+
+  @Test
+  void showsAShrinkingPerYearWithAMinusSign() {
+    assertThat(GameFormats.perYear(-20)).isEqualTo("-20/Year");
+  }
+
+  @Test
   void startsInJanuary1900() {
     assertThat(GameFormats.date(0)).isEqualTo("Jan 1900");
   }

@@ -1,0 +1,37 @@
+package micropolisj.presentation.views.panel;
+
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import micropolisj.subsystem.platform.Spacing;
+
+/**
+ * The row above the map with the numbers of the whole city: demand, name, date, funds and
+ * population on the left, the speed on the right.
+ */
+public final class StatusBar extends JPanel {
+  private static final long serialVersionUID = 1L;
+
+  /** Room between the parts of the bar. */
+  private static final int GAP = 8;
+
+  public StatusBar(DemandButton demand, StatusPanel status, SpeedControls speed) {
+    super(new GridBagLayout());
+    setBorder(Spacing.border(2, GAP, 2, GAP));
+    place(demand, 0, 0.0);
+    place(status, 1, 0.0);
+    // the space between pushes the speed to the right end
+    place(new JPanel(), 2, 1.0);
+    place(speed, 3, 0.0);
+  }
+
+  private void place(JComponent part, int column, double weight) {
+    GridBagConstraints constraints = new GridBagConstraints();
+    constraints.gridx = column;
+    constraints.weightx = weight;
+    constraints.fill = GridBagConstraints.HORIZONTAL;
+    constraints.insets = Spacing.insets(0, column == 0 ? 0 : GAP, 0, 0);
+    add(part, constraints);
+  }
+}

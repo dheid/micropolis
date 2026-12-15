@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import java.util.Optional;
 import micropolisj.gameplay.City;
 
 /** The part of the game that shows the city being played. */
@@ -8,5 +9,6 @@ interface CityHost {
 
   void play(City city);
 
-  void captionChanged(String caption);
+  /** Shows the name of the city, or that it has none yet. */
+  void named(Optional<String> cityName);
 }

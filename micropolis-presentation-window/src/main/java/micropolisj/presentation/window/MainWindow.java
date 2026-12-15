@@ -33,8 +33,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -51,6 +49,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
+import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
@@ -70,8 +69,9 @@ import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.NotificationPane;
-import micropolisj.presentation.views.panel.Sidebar;
+import micropolisj.presentation.views.panel.SidePanel;
 import micropolisj.presentation.views.panel.SpeedControls;
+import micropolisj.presentation.views.panel.StatusBar;
 import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.views.setting.LastCity;
@@ -105,8 +105,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final StatusPanel status = new StatusPanel();
   private final MiniMapPanel miniMap;
   private final NotificationPane notificationPane;
-  private final EvaluationPane evaluationPane;
-  private final GraphsPane graphsPane;
+  private final SidePanel sidePanel;
   private final SwingUserPrompts prompts = new SwingUserPrompts(this);
   private final SwingDestructionPrompts destructionPrompts = new SwingDestructionPrompts(this);
   private final SimulationLoop simulation;
@@ -143,8 +142,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea = new MicropolisDrawingArea(engine.getMapSource());
     applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
-    graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
-    evaluationPane =
+    GraphsPane graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
+    EvaluationPane evaluationPane =
         new EvaluationPane(
             engine.getEvaluation(),
             () -> engine.getSettings().getOptions().gameLevel(),
@@ -161,6 +160,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             notificationPane,
             messagesPane,
             status);
+    sidePanel = new SidePanel(miniMap, messagesPane, evaluationPane, graphsPane, notificationPane);
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -369,22 +369,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     ToolPalette palette = new ToolPalette(this::useTool);
     mainArea.add(palette, BorderLayout.LINE_START);
     listenForToolKeys(palette);
-
-    Box evalGraphsBox = new Box(BoxLayout.PAGE_AXIS);
-    mainArea.add(evalGraphsBox, BorderLayout.PAGE_END);
-    graphsPane.setVisible(false);
-    evalGraphsBox.add(graphsPane);
-    evaluationPane.setVisible(false);
-    evalGraphsBox.add(evaluationPane);
-
-    add(
-        new Sidebar(demandButton, status, speedControls, miniMap, messagesPane, notificationPane),
-        BorderLayout.LINE_START);
+    mainArea.add(sidePanel, BorderLayout.LINE_END);
+    add(new StatusBar(demandButton, status, speedControls), BorderLayout.PAGE_START);
   }
 
   private void bindKeys(ErrorReporter errors) {
     watchTypedKeys();
-    SidePanes sidePanes = new SidePanes(notificationPane, evaluationPane, graphsPane);
     if (getContentPane() instanceof JComponent content) {
       ContentShortcuts.bind(
           content,
@@ -392,7 +382,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           () -> {
             sounds.stopAll();
             if (!tools.cancelStroke()) {
-              sidePanes.closeOne();
+              notificationPane.setVisible(false);
             }
           },
           () -> actions.chooseSpeed(Speed.PAUSED));
@@ -605,8 +595,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       }
 
       @Override
-      public void captionChanged(String caption) {
-        setTitle(caption);
+      public void named(Optional<String> cityName) {
+        setTitle(CityFileNames.caption(cityName));
+        status.showName(cityName);
       }
     };
   }
@@ -686,12 +677,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void evaluation() {
-        evaluationPane.setVisible(true);
+        sidePanel.showEvaluation();
       }
 
       @Override
       public void graphs() {
-        graphsPane.setVisible(true);
+        sidePanel.showGraphs();
       }
 
       @Override

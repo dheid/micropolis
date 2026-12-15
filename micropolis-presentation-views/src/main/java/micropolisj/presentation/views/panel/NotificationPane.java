@@ -11,10 +11,10 @@ package micropolisj.presentation.views.panel;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -35,6 +35,10 @@ import org.jspecify.annotations.Nullable;
 /** Panel that explains an event and shows where it happened. */
 public final class NotificationPane extends JPanel {
   private static final int VIEWPORT_EDGE = 160;
+
+  /** The widest line of the text, so that it fits into the side panel. */
+  private static final int TEXT_WIDTH = 240;
+
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
   private final JLabel headerLbl;
@@ -61,17 +65,21 @@ public final class NotificationPane extends JPanel {
     mainPane = new JPanel(new BorderLayout());
     add(mainPane, BorderLayout.CENTER);
 
-    mapBox = new JPanel(new BorderLayout());
-    mapBox.setBorder(
-        BorderFactory.createCompoundBorder(Spacing.border(8, 4, 8, 4), ThemeLineBorder.hairline()));
-    mainPane.add(mapBox, BorderLayout.LINE_START);
+    // above the text, so that the text has the whole width of the narrow side panel
+    mapBox = new JPanel(new GridBagLayout());
+    mapBox.setBorder(Spacing.border(8, 4, 0, 4));
+    mainPane.add(mapBox, BorderLayout.PAGE_START);
 
     mapViewport = new JViewport();
     Dimension viewportSize = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
     mapViewport.setPreferredSize(viewportSize);
     mapViewport.setMaximumSize(viewportSize);
     mapViewport.setMinimumSize(viewportSize);
-    mapBox.add(mapViewport, BorderLayout.CENTER);
+    // a frame of its own, because a viewport takes no border
+    JPanel frame = new JPanel(new BorderLayout());
+    frame.setBorder(ThemeLineBorder.hairline());
+    frame.add(mapViewport);
+    mapBox.add(frame);
 
     mapView = new MicropolisDrawingArea(city);
     mapViewport.setView(mapView);
@@ -107,12 +115,8 @@ public final class NotificationPane extends JPanel {
       showMessage(msg, loc.getX(), loc.getY());
       return;
     }
-    // as high as with a map, so that the text has room and the sidebar does not jump
-    int height = mapBox.getPreferredSize().height;
     mapBox.setVisible(false);
-    JLabel detail = showDetail(msg);
-    detail.setBorder(Spacing.border(8, 4, 8, 4));
-    detail.setPreferredSize(new Dimension(1, height));
+    showDetail(msg);
   }
 
   public void showMessage(MicropolisMessage msg, int xpos, int ypos) {
@@ -120,18 +124,18 @@ public final class NotificationPane extends JPanel {
     showDetail(msg);
   }
 
-  private JLabel showDetail(MicropolisMessage msg) {
+  private void showDetail(MicropolisMessage msg) {
     headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
     colorHeader(kindOf(msg));
 
-    JLabel myLabel =
-        new JLabel("<html><p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p></html>");
-    myLabel.setPreferredSize(new Dimension(1, 1));
-
-    replaceDetail(myLabel);
+    // the details hold markup of their own
+    JLabel detail =
+        new WrappedLabel(
+            "<p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p>", TEXT_WIDTH);
+    detail.setBorder(Spacing.border(8, 4, 8, 4));
+    replaceDetail(detail);
 
     setVisible(true);
-    return myLabel;
   }
 
   private static String kindOf(MicropolisMessage message) {

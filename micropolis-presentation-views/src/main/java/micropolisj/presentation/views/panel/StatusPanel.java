@@ -1,10 +1,12 @@
 package micropolisj.presentation.views.panel;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.Optional;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -13,21 +15,35 @@ import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
 
-/** Date, funds and population of the city. */
+/** Name, date, funds and population of the city in one row. */
 public final class StatusPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
+  /** Room between a value and the label of the next one. */
+  private static final int GROUP_GAP = 16;
+
+  /** Room between a label and its value. */
+  private static final int VALUE_GAP = 4;
+
+  private final JLabel name = new JLabel();
   private final JLabel date = new JLabel();
   private final JButton funds = new JButton();
+  private final JLabel yearlyChange = new JLabel();
   private final JLabel population = new JLabel();
 
   public StatusPanel() {
     super(new GridBagLayout());
     DisplayButton.prepare(funds, "main.funds_tooltip");
-    addRow(0, "main.date_label", date);
-    addRow(1, "main.funds_label", funds);
-    addRow(2, "main.population_label", population);
+    yearlyChange.setToolTipText(GuiStrings.STRINGS.getString("main.cash_flow_tooltip"));
+    name.putClientProperty(FlatClientProperties.STYLE_CLASS, "semibold");
+    name.setVisible(false);
+    place(name, 0);
+    addLabeled("main.date_label", date);
+    addLabeled("main.funds_label", funds);
+    place(yearlyChange, VALUE_GAP);
+    addLabeled("main.population_label", population);
   }
 
   public void showCensus(SimulationTime time, int cityPopulation) {
@@ -43,6 +59,19 @@ public final class StatusPanel extends JPanel {
         .getAccessibleContext()
         .setAccessibleName(
             MessageFormat.format(GuiStrings.STRINGS.getString("main.funds_accessible"), amount));
+    String change = GameFormats.fundsPerYear(budget.getCashFlow());
+    yearlyChange.setText(change);
+    yearlyChange
+        .getAccessibleContext()
+        .setAccessibleName(
+            MessageFormat.format(
+                GuiStrings.STRINGS.getString("main.cash_flow_accessible"), change));
+  }
+
+  /** Shows the name of the city, or none for a city that has no name yet. */
+  public void showName(Optional<String> cityName) {
+    name.setText(cityName.orElse(""));
+    name.setVisible(cityName.isPresent());
   }
 
   /** Makes a click on the funds run {@code openBudget}. */
@@ -50,18 +79,16 @@ public final class StatusPanel extends JPanel {
     funds.addActionListener(event -> openBudget.run());
   }
 
-  private void addRow(int row, String labelKey, JComponent value) {
-    GridBagConstraints constraints = new GridBagConstraints();
-    constraints.gridx = 0;
-    constraints.gridy = row;
-    constraints.weightx = 1.0;
-    constraints.weighty = 1.0;
-    constraints.anchor = GridBagConstraints.LINE_START;
-    add(new JLabel(GuiStrings.STRINGS.getString(labelKey)), constraints);
+  private void addLabeled(String labelKey, JComponent value) {
+    place(new JLabel(GuiStrings.STRINGS.getString(labelKey)), GROUP_GAP);
+    place(value, VALUE_GAP);
+  }
 
-    constraints.gridx = 1;
-    constraints.weightx = 0.0;
-    constraints.anchor = GridBagConstraints.LINE_END;
-    add(value, constraints);
+  /** Places the part after the one placed last, as the gridx of the constraint is relative. */
+  private void place(JComponent part, int gapBefore) {
+    GridBagConstraints constraints = new GridBagConstraints();
+    constraints.gridy = 0;
+    constraints.insets = Spacing.insets(0, gapBefore, 0, 0);
+    add(part, constraints);
   }
 }

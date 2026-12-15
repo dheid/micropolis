@@ -1,6 +1,5 @@
 package micropolisj.presentation.views.panel;
 
-import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -9,6 +8,7 @@ import java.util.List;
 import javax.swing.AbstractButton;
 import javax.swing.JLabel;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.subsystem.platform.Snapshot;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -22,14 +22,6 @@ class SpeedControlsTest {
         .filter(AbstractButton.class::isInstance)
         .map(AbstractButton.class::cast)
         .filter(button -> speed.name().equals(button.getActionCommand()))
-        .findFirst()
-        .orElseThrow();
-  }
-
-  private String caption() {
-    return Arrays.stream(controls.getComponents())
-        .filter(JLabel.class::isInstance)
-        .map(component -> ((JLabel) component).getText())
         .findFirst()
         .orElseThrow();
   }
@@ -50,33 +42,23 @@ class SpeedControlsTest {
     assertThat(button(speed).isSelected()).isTrue();
   }
 
-  @ParameterizedTest
-  @EnumSource(Speed.class)
-  void namesTheActiveSpeedInWords(Speed speed) {
-    controls.show(speed, /* waiting= */ false);
-
-    assertThat(caption()).isEqualTo(STRINGS.getString("speed." + speed.name()));
-  }
-
   @Test
-  void saysThatTheGameWaitsInsteadOfNamingTheSpeed() {
+  void marksThePauseWhileTheGameWaits() {
     controls.show(Speed.NORMAL, /* waiting= */ true);
 
-    assertThat(caption()).isEqualTo(STRINGS.getString("speed.waiting"));
+    assertThat(button(Speed.PAUSED).isSelected()).isTrue();
   }
 
   @Test
-  void marksNoSpeedAsRunningWhileTheGameWaits() {
+  void marksTheChosenSpeedAgainWhenThePlayerIsBack() {
+    controls.show(Speed.NORMAL, /* waiting= */ true);
     controls.show(Speed.NORMAL, /* waiting= */ false);
-    controls.show(Speed.NORMAL, /* waiting= */ true);
 
-    assertThat(button(Speed.NORMAL).isSelected()).isFalse();
+    assertThat(button(Speed.NORMAL).isSelected()).isTrue();
   }
 
   @Test
-  void namesThePauseEvenWhileTheGameWaits() {
-    controls.show(Speed.PAUSED, /* waiting= */ true);
-
-    assertThat(caption()).isEqualTo(STRINGS.getString("speed.PAUSED"));
+  void leavesTheSpeedToThePressedButtonInsteadOfACaption() {
+    assertThat(Snapshot.parts(controls, JLabel.class)).isEmpty();
   }
 }

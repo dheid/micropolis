@@ -35,6 +35,11 @@ Micropolis is played with mouse and keyboard; as in the original, the funds open
 evaluation. It works offline and collects no data. Curious mayors may stumble over
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
+The map takes most of the window. One row above it shows the demand, the name of the city, the date, the funds with
+their change in the last year, the population and the speed; the tools are on the left. On the right, the mini map
+sits above the tabs Messages, Evaluation and Graphs, which the Windows menu opens as well, and a notification about a
+place in the city appears below them until Esc closes it.
+
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
 whether you really trust us. The code is open, so you can also build it yourself – see below.
@@ -73,10 +78,11 @@ continued like any other city.
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings and Ctrl+Q to quit. The speed buttons above the mini map change the pace with one click
-and name the speed in effect. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
+another name, Ctrl+, for the settings and Ctrl+Q to quit. The speed buttons at the right end of the status bar change the pace with one click;
+the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
-is minimized or another application is in front, the game waits; this can be switched off in the settings.
+is minimized or another application is in front, the game waits with the pause button pressed; this can be switched off
+in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park

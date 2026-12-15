@@ -18,6 +18,9 @@ public interface BudgetView {
   /** The money the city has. */
   int getTotalFunds();
 
+  /** Net change of the funds in the last year. */
+  int getCashFlow();
+
   /** The wanted funding of roads and rails, 1 is full. */
   double getRoadPercent();
 

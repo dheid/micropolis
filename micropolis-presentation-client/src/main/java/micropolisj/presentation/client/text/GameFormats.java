@@ -1,9 +1,11 @@
 package micropolisj.presentation.client.text;
 
 import java.text.MessageFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Locale;
 
 /** Localized texts for values of the game. */
 public final class GameFormats {
@@ -14,6 +16,30 @@ public final class GameFormats {
 
   public static String funds(int funds) {
     return MessageFormat.format(GuiStrings.STRINGS.getString("funds"), funds);
+  }
+
+  /** A change of the funds in a year, with a sign so that a loss is not told by color alone. */
+  public static String fundsPerYear(int change) {
+    return yearly(sign(change) + funds(Math.abs(change)));
+  }
+
+  /** A change of a number in a year, with a sign. */
+  public static String perYear(int change) {
+    return yearly(
+        sign(change)
+            + NumberFormat.getIntegerInstance(Locale.getDefault(Locale.Category.FORMAT))
+                .format(Math.abs(change)));
+  }
+
+  private static String sign(int change) {
+    if (change > 0) {
+      return "+";
+    }
+    return change < 0 ? "-" : "";
+  }
+
+  private static String yearly(String change) {
+    return MessageFormat.format(GuiStrings.STRINGS.getString("per_year"), change);
   }
 
   @SuppressWarnings("PMD.ReplaceJavaUtilDate") // MessageFormat of the bundles needs a Date

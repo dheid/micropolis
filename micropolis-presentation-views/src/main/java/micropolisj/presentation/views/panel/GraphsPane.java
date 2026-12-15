@@ -17,7 +17,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import micropolisj.foundation.map.CityLocation;
@@ -45,20 +44,15 @@ public final class GraphsPane extends JPanel implements CityListener {
     this.events = events;
     events.subscribe(this);
 
-    JButton dismissBtn = new JButton(STRINGS.getString("dismiss_graph"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
-    add(dismissBtn, BorderLayout.PAGE_END);
-
-    JPanel b1 = new JPanel(new BorderLayout());
-    add(b1, BorderLayout.CENTER);
-
+    // the buttons above the graph, so that the graph has the whole width of the side panel
     JPanel toolsPane = new JPanel(new GridBagLayout());
-    b1.add(toolsPane, BorderLayout.LINE_START);
+    add(toolsPane, BorderLayout.PAGE_START);
 
+    // six columns: the two periods take half the row each, the six graphs a third
     GridBagConstraints c = new GridBagConstraints();
-    c.gridx = 0;
     c.gridy = 0;
-    c.gridwidth = 2;
+    c.gridwidth = 3;
+    c.weightx = 1.0;
     c.fill = GridBagConstraints.BOTH;
     c.insets = Spacing.insets(1, 1, 1, 1);
     tenYearsBtn = new JToggleButton(STRINGS.getString("ten_years"));
@@ -66,37 +60,26 @@ public final class GraphsPane extends JPanel implements CityListener {
     tenYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.TEN_YEARS));
     toolsPane.add(tenYearsBtn, c);
 
-    c.gridy++;
     onetwentyYearsBtn = new JToggleButton(STRINGS.getString("onetwenty_years"));
     onetwentyYearsBtn.setMargin(Spacing.insets(0, 0, 0, 0));
     onetwentyYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.ONETWENTY_YEARS));
     toolsPane.add(onetwentyYearsBtn, c);
 
-    c.gridx = 0;
-    c.gridy = 2;
-    c.gridwidth = 1;
-    c.anchor = GridBagConstraints.PAGE_START;
-    c.weightx = 0.5;
+    // the zones in one row, the problems in the other
+    c.gridwidth = 2;
+    c.fill = GridBagConstraints.NONE;
+    c.gridy = 1;
     toolsPane.add(makeDataBtn(GraphData.RESPOP), c);
-
-    c.gridy = 3;
     toolsPane.add(makeDataBtn(GraphData.COMPOP), c);
-
-    c.gridy = 4;
     toolsPane.add(makeDataBtn(GraphData.INDPOP), c);
 
-    c.gridx = 1;
     c.gridy = 2;
     toolsPane.add(makeDataBtn(GraphData.MONEY), c);
-
-    c.gridy = 3;
     toolsPane.add(makeDataBtn(GraphData.CRIME), c);
-
-    c.gridy = 4;
     toolsPane.add(makeDataBtn(GraphData.POLLUTION), c);
 
     graphArea = new GraphArea(() -> this.history, onetwentyYearsBtn::isSelected, dataBtns);
-    b1.add(graphArea, BorderLayout.CENTER);
+    add(graphArea, BorderLayout.CENTER);
 
     setTimePeriod(TimePeriod.TEN_YEARS);
   }
@@ -107,10 +90,6 @@ public final class GraphsPane extends JPanel implements CityListener {
     events = newEvents;
     events.subscribe(this);
     repaint();
-  }
-
-  private void onDismissClicked() {
-    setVisible(false);
   }
 
   @Override

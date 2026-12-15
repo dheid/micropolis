@@ -23,7 +23,7 @@ class HeadingStylesTest {
 
     Font font =
         parts(CityPanels.evaluationPane(new City(new Random(3))), JLabel.class)
-            .filter(label -> text.equals(label.getText()))
+            .filter(label -> text.equals(label.getAccessibleContext().getAccessibleName()))
             .findFirst()
             .orElseThrow()
             .getFont();
