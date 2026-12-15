@@ -4,6 +4,61 @@ How the code is organized and which structural rules the build checks. The rules
 [AGENTS.md section 2](../AGENTS.md#architecture); read this page before adding a package, a module or an architecture
 rule, or when unsure where a class belongs.
 
+## Layers
+
+The game has four layers ([#541](https://github.com/dheid/micropolis/issues/541)). Package and Maven module of every
+class name its layer, and `LayersArchitectureTest` fails on a class in a wrong package or module and on a dependency
+against the layers. The launcher `micropolisj.Micropolis` belongs to the presentation; `micropolis-testing` and
+`micropolis-distribution` are outside the layers.
+
+|    Layer     |          Packages          |           Modules           |              Uses               |
+|--------------|----------------------------|-----------------------------|---------------------------------|
+| Foundation   | `micropolisj.foundation`   | `micropolis-foundation`     | no other layer                  |
+| Gameplay     | `micropolisj.gameplay`     | `micropolis-gameplay`       | foundation                      |
+| Subsystem    | `micropolisj.subsystem`    | `micropolis-subsystems`     | foundation                      |
+| Presentation | `micropolisj.presentation` | `micropolis-presentation-*` | foundation, gameplay, subsystem |
+
+A module `micropolis-<layer>-<part>` holds `micropolisj.<layer>.<part>` and nothing else (`micropolis-subsystems` holds
+`micropolisj.subsystem`; `micropolis-presentation-window` also holds the launcher). No other layer uses the presentation.
+
+### Inner layers of the gameplay
+
+The subpackages of `micropolisj.gameplay` form three layers. A layer uses only the layers below it, so the state of a
+city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
+
+|        Layer        |                                Packages                                |     Used by     |
+|---------------------|------------------------------------------------------------------------|-----------------|
+| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`             | –               |
+| Simulation services | `census`, `overlay`, `sprite`, `view`                                  | rules           |
+| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `persistence` | services, rules |
+
+All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
+the hub that builds the city from all layers and is in none; `build` and `simulation` are ports that only front ends
+use. Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
+only through its listeners and views (hexagonal, not stacked on a platform). A new subpackage of the engine joins a
+layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTest` fails.
+
+### Inner layers of the presentation
+
+The presentation has two front ends that do not know each other, the Swing front end and the playtest. The Swing front
+end is one adapter in layers, each a Maven module of its own, so that the compiler keeps a lower layer from using a
+higher one: window, views and below them the subsystem layer, a layer of the game of its own. Drawing and sound serve
+every view without knowing one, and a view can be shown (by the painter of the playtest, for example) without the window.
+
+|  Layer   |         Packages         |             Used by              |
+|----------|--------------------------|----------------------------------|
+| Launcher | `micropolisj.Micropolis` | –                                |
+| Painter  | `presentation.painter`   | –                                |
+| Window   | `presentation.window`    | launcher                         |
+| Views    | `presentation.views`     | window, painter                  |
+| Client   | `presentation.client`    | launcher, window, views, painter |
+| Playtest | `presentation.playtest`  | painter                          |
+
+An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
+neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
+implements, so that drawing cannot reach into the rules of the game (`LayersArchitectureTest`, and the `requires` of
+`micropolis-subsystems`; its tests may still draw real cities of the engine).
+
 ## Modules
 
 The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. Between engine and
@@ -13,23 +68,18 @@ the foundation holds the tile data, the geometry and the read and event contract
 need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). The module boundaries
 show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-|               Module               |                                                    Holds                                                    |             Depends on              |         Libraries at runtime          |
-|------------------------------------|-------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port        | –                                   | Guava                                 |
-| `micropolis-gameplay`              | core: city model, simulation, ports                                                                         | foundation                          | Guava                                 |
-| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                             | gameplay                            | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                         | gameplay                            | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-subsystems`            | adapter, [front end](#layers-of-the-front-end) subsystems: look and platform, drawing the map, sound output | foundation                          | Guava, FlatLaf                        |
-| `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                | subsystems, client, gameplay        | Guava, FlatLaf                        |
-| `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                       | views, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                              | views, subsystems, playtest         | Guava                                 |
-| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game          | all modules above                   | –                                     |
-| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                             | –                                   | ArchUnit (a test dependency)          |
-
-The names show the [layer](https://github.com/dheid/micropolis/issues/541) of a module: foundation, gameplay, subsystems
-and `presentation-*` (`micropolis-testing` is outside the layers). The packages of the gameplay and presentation modules
-follow these names (`micropolisj.gameplay`, `micropolisj.presentation.*`); the foundation and the subsystems
-(`micropolisj.subsystem`) keep theirs.
+|               Module               |                                                        Holds                                                         |             Depends on              |         Libraries at runtime          |
+|------------------------------------|----------------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port                 | –                                   | Guava                                 |
+| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                  | foundation                          | Guava                                 |
+| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                      | gameplay                            | Guava                                 |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                  | gameplay                            | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: look and platform, drawing the map, sound output | foundation                          | Guava, FlatLaf                        |
+| `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                         | subsystems, client, gameplay        | Guava, FlatLaf                        |
+| `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                | views, subsystems, client, gameplay | –                                     |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                       | views, subsystems, playtest         | Guava                                 |
+| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                   | all modules above                   | –                                     |
+| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                      | –                                   | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
@@ -134,42 +184,6 @@ micropolis-presentation-views/src/main/resources   the icons of tools, graphs, d
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
 
-## Layers of the simulation
-
-The subpackages of `micropolisj.gameplay` form three layers. A layer uses only the layers below it, so the state of a
-city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
-
-|        Layer        |                                Packages                                |     Used by     |
-|---------------------|------------------------------------------------------------------------|-----------------|
-| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`             | –               |
-| Simulation services | `census`, `overlay`, `sprite`, `view`                                  | rules           |
-| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `persistence` | services, rules |
-
-All three build on the map in the foundation (`micropolisj.foundation`), which lies below the engine and knows none of
-its layers. The parent package `micropolisj.gameplay` is the hub that builds the city from all layers and is in none; `build` and
-`simulation` are ports that only front ends use. Platform, threads and graphics need no layer of their own: the JDK
-covers them, and the engine talks to the outside only through its listeners and views (hexagonal, not stacked on a
-platform). A new subpackage of the engine joins a layer in `micropolisj.testing.GamePackages`, or
-`SimulationLayersArchitectureTest` fails.
-
-## Layers of the front end
-
-The Swing front end is one adapter in three layers, each a Maven module of its own, so that the compiler keeps a lower
-layer from using a higher one. Drawing and sound serve every view without knowing one, and a view can be shown
-(by the painter of the playtest, for example) without the window.
-
-|   Layer    |                    Packages                     |              Module              |    Used by    |
-|------------|-------------------------------------------------|----------------------------------|---------------|
-| Window     | `presentation.window`, `window.secret`          | `micropolis-presentation-window` | launcher      |
-| Views      | `panel`, `dialog`, `prompt`, `setting`, `input` | `micropolis-presentation-views`  | window        |
-| Subsystems | `subsystem.{platform,render,audio}`             | `micropolis-subsystems`          | views, window |
-
-An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
-neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
-implements, so that drawing cannot reach into the rules of the game (`LayersArchitectureTest`, and the `requires` of
-`micropolis-subsystems`; its tests may still draw real cities of the engine). A new subpackage of the front end joins a layer in
-`micropolisj.testing.GamePackages` and the module of that layer, or `FrontEndLayersArchitectureTest` fails.
-
 ## The simulation of the original
 
 The engine follows the C simulation of the GPL release. Chaim Gingold's
@@ -185,13 +199,13 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `SimulationArchitectureTest` (gameplay): headless, file access only in loading and saving, save format independent of
   game logic, tools only through `ToolEffect`, listener and sprite conventions, the internal packages, sprites,
   disasters and the evaluation never depend on `City`
-- `SimulationLayersArchitectureTest` (gameplay): the [layers of the simulation](#layers-of-the-simulation)
+- `SimulationLayersArchitectureTest` (gameplay): the [inner layers of the gameplay](#inner-layers-of-the-gameplay)
 - `DeterminismArchitectureTest` (gameplay): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
 - `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher
-- `LayersArchitectureTest` (distribution, the only module that sees all others): layers launcher → gui → client → engine →
-  foundation, playtest → engine and painter → gui, client, engine, playtest; the subsystems of the front end and the
-  engine use only the foundation and not each other, and the foundation uses no other layer
+- `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
+  class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
+  launcher down
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
@@ -200,8 +214,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
-- `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
-  front end in one of them
+- `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the Swing front end
 
 The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class
