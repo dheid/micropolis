@@ -72,4 +72,14 @@ class FoldingPaneSizeTest {
 
     assertThat(part.getWidth()).isZero();
   }
+
+  @Test
+  void keepsThePreferredWidthWhenTheWindowGrowsBeforeItIsShown() {
+    FoldingPane pane = laidOut(FoldingPane.rightOf(main, part, NAME));
+
+    pane.setSize(1000, 300);
+    pane.doLayout();
+
+    assertThat(part.getWidth()).isEqualTo(80);
+  }
 }
