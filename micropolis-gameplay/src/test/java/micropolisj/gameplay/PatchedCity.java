@@ -1,10 +1,12 @@
 package micropolisj.gameplay;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 
 /** Saves a town, overwrites some bytes of the file and loads it again. */
 final class PatchedCity {
@@ -20,12 +22,12 @@ final class PatchedCity {
 
   static City with(Path dir, int offset, byte[] bytes) throws IOException {
     Path file = dir.resolve("patched.cty");
-    TestTown.town(1).getStorage().save(file);
+    AtomicFile.write(file, TestTown.town(1).getStorage()::save);
     byte[] data = Files.readAllBytes(file);
     System.arraycopy(bytes, 0, data, offset, bytes.length);
     Files.write(file, data);
     City loaded = new City(new Random(1));
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     return loaded;
   }
 }

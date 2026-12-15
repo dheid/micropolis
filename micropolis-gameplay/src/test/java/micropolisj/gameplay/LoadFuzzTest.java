@@ -1,6 +1,7 @@
 package micropolisj.gameplay;
 
 import com.code_intelligence.jazzer.junit.FuzzTest;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +53,7 @@ class LoadFuzzTest {
     Path file = Files.write(dir.resolve("fuzzed.cty"), content);
     City city = new City(new Random(1));
     try {
-      city.getStorage().open(file);
+      city.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     } catch (IOException rejected) {
       return;
     }

@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.playtest.protocol.Protocol;
 
 /** Runs the program in a folder of a test and keeps what it answered. */
@@ -66,7 +67,7 @@ public final class SessionRun {
     city.getCityMap().setTile(5, 5, EMPTY_ZONE);
     city.getCityMap().setTile(6, 5, EMPTY_ZONE);
     Path file = folder.resolve("broken.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     return file;
   }
 }

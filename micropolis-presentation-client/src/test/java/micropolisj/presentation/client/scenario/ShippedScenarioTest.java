@@ -2,11 +2,14 @@ package micropolisj.presentation.client.scenario;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.scenario.Scenario;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,10 +55,10 @@ class ShippedScenarioTest {
   void canBeSavedAndLoadedAgain(Scenario scenario, @TempDir Path dir) throws IOException {
     City city = started(scenario);
     Path file = dir.resolve("mine.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     City again = new City(new Random(2));
 
-    again.getStorage().open(file);
+    again.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(again.getStorage().toBytes()).isEqualTo(city.getStorage().toBytes());
   }
@@ -66,10 +69,10 @@ class ShippedScenarioTest {
       throws IOException {
     City city = started(scenario);
     Path file = dir.resolve("mine.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     City again = new City(new Random(2));
 
-    again.getStorage().open(file);
+    again.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(again.getEvaluation().getScenario().getProgress())
         .contains(city.getEvaluation().getScenario().getProgress().orElseThrow());
