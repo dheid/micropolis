@@ -246,7 +246,12 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
    Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
-   links to `releases/latest`. Nothing is published to Maven Central (yet).
+   links to `releases/latest`. Nothing is published to Maven Central (yet). The website deployment after the release
+   adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
+   [dheid/homebrew-micropolis](https://github.com/dheid/homebrew-micropolis) takes the release up by itself within a
+   day: its *Autobump* workflow finds it, updates the formula, builds and tests it on Linux and macOS (Apple Silicon) and
+   only then publishes it; it needs no secret here. A failed test leaves the branch `autobump` in the tap
+   for a look; *Actions → Autobump → Run workflow* there retries without waiting.
 
 Troubleshooting:
 
