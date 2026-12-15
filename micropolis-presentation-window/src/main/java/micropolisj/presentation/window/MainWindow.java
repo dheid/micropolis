@@ -9,12 +9,9 @@
 package micropolisj.presentation.window;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
@@ -42,7 +39,6 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
@@ -74,6 +70,8 @@ import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.NotificationPane;
+import micropolisj.presentation.views.panel.Sidebar;
+import micropolisj.presentation.views.panel.SpeedControls;
 import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.views.setting.LastCity;
@@ -85,7 +83,6 @@ import micropolisj.presentation.window.secret.Secrets;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.InterfaceLook;
-import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.SuspendableScheduler;
 import micropolisj.subsystem.platform.SwingScheduler;
 import micropolisj.subsystem.render.AutoGoto;
@@ -121,6 +118,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final AutoGoto autoGoto;
   private final ZoomController zoom;
   private final GameActions actions;
+  private final SpeedControls speedControls;
   private final ScenarioVerdict verdicts;
   private final SettingsActions preferences;
   private final CityFiles files;
@@ -180,12 +178,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> getPlayed().getSimulation(),
             () -> getPlayed().getSettings(),
             loopListener(changes));
+    speedControls = new SpeedControls(speed -> errors.guard(() -> chooseSpeed(speed)));
     idle =
         new IdlePause(
             timers,
             drawingArea::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
-            () -> engine.getSettings().getOptions().simSpeed());
+            () -> engine.getSettings().getOptions().simSpeed(),
+            speedControls::show);
     secrets = new Secrets(settings, this::announceSecret);
     sounds =
         new CitySounds(
@@ -287,6 +287,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         });
   }
 
+  /** Used by controls that are built before the actions, and clicked only afterwards. */
+  private void chooseSpeed(Speed speed) {
+    actions.chooseSpeed(speed);
+  }
+
   /** Looked up on every use, because the city is replaced. */
   private City getPlayed() {
     return shownCity().city();
@@ -372,45 +377,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     evaluationPane.setVisible(false);
     evalGraphsBox.add(evaluationPane);
 
-    add(buildSidebar(), BorderLayout.LINE_START);
-  }
-
-  private JPanel buildSidebar() {
-    JPanel sidebar = new JPanel(new GridBagLayout());
-
-    GridBagConstraints constraints = new GridBagConstraints();
-    constraints.gridx = 0;
-    constraints.gridy = 0;
-    constraints.anchor = GridBagConstraints.LAST_LINE_START;
-    constraints.insets = Spacing.insets(4, 4, 4, 4);
-    constraints.weightx = 1.0;
-    sidebar.add(demandButton, constraints);
-
-    constraints.gridx = 1;
-    constraints.weightx = 0.0;
-    constraints.fill = GridBagConstraints.BOTH;
-    constraints.insets = Spacing.insets(4, 20, 4, 4);
-    sidebar.add(status, constraints);
-
-    constraints.gridx = 0;
-    constraints.gridy = 1;
-    constraints.gridwidth = 2;
-    constraints.anchor = GridBagConstraints.PAGE_START;
-    constraints.insets = Spacing.insets(0, 0, 0, 0);
-    sidebar.add(miniMap, constraints);
-
-    constraints.gridy = 2;
-    constraints.weighty = 1.0;
-    JScrollPane messages = new JScrollPane(messagesPane);
-    messages.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-    messages.setPreferredSize(new Dimension(0, 0));
-    messages.setMinimumSize(new Dimension(0, 0));
-    sidebar.add(messages, constraints);
-
-    constraints.gridy = 3;
-    constraints.weighty = 0.0;
-    sidebar.add(notificationPane, constraints);
-    return sidebar;
+    add(
+        new Sidebar(demandButton, status, speedControls, miniMap, messagesPane, notificationPane),
+        BorderLayout.LINE_START);
   }
 
   private void bindKeys(ErrorReporter errors) {

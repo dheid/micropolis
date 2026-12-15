@@ -64,14 +64,18 @@ final class SimulationLoop {
     });
   }
 
-  /** Puts a question to the player with the simulation halted. */
+  /**
+   * Puts a question to the player with the simulation halted. The answer may end a pause, for
+   * example in the budget dialog, so a game that was paused before is started too.
+   */
   boolean askPaused(BooleanSupplier question) {
     boolean wasRunning = isRunning();
+    boolean wasPaused = choices.get().getOptions().simSpeed() == Speed.PAUSED;
     stop();
     try {
       return question.getAsBoolean();
     } finally {
-      if (wasRunning) {
+      if (wasRunning || wasPaused) {
         start();
       }
     }

@@ -3,7 +3,6 @@ package micropolisj.presentation.window;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.io.File;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,6 @@ import javax.swing.event.MenuListener;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.views.input.MenuKeys;
 import micropolisj.subsystem.render.InterpolationMode;
 
@@ -33,7 +31,6 @@ final class MainMenuBar extends JMenuBar {
   private final transient MenuItems items;
   private final JMenu recentCities = new JMenu(STRINGS.getString("menu.game.recent_cities"));
   private final Map<Integer, JMenuItem> difficulties = new HashMap<>();
-  private final Map<Speed, JMenuItem> speeds = new EnumMap<>(Speed.class);
   private JMenuItem autoBudget;
   private JMenuItem autoBulldoze;
   private JMenuItem autoGoto;
@@ -65,7 +62,6 @@ final class MainMenuBar extends JMenuBar {
     add(edit);
     addOptionsMenu(zoom, windows);
     addDisastersMenu();
-    addSpeedMenu();
     addWindowsMenu(windows);
     JMenu help = MenuItems.menu("menu.help");
     items.add(help, "menu.help.about", windows::about);
@@ -92,7 +88,6 @@ final class MainMenuBar extends JMenuBar {
     disasters.setSelected(!options.noDisasters());
     sound.setSelected(soundOn);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
-    speeds.forEach((speed, item) -> item.setSelected(options.simSpeed() == speed));
     difficulties.forEach((level, item) -> item.setSelected(options.gameLevel() == level));
   }
 
@@ -201,14 +196,6 @@ final class MainMenuBar extends JMenuBar {
         () -> game.setDifficulty(level));
   }
 
-  private JMenuItem speedItem(JMenu menu, Speed speed) {
-    return items.addItem(
-        menu,
-        new JRadioButtonMenuItem(),
-        "menu.speed." + speed.name(),
-        () -> game.chooseSpeed(speed));
-  }
-
   private void addDisastersMenu() {
     JMenu menu = MenuItems.menu("menu.disasters");
     for (Disaster disaster :
@@ -221,21 +208,6 @@ final class MainMenuBar extends JMenuBar {
             Disaster.EARTHQUAKE,
             Disaster.AIR_CRASH)) {
       items.add(menu, "menu.disasters." + disaster.name(), () -> game.invoke(disaster));
-    }
-    add(menu);
-  }
-
-  private void addSpeedMenu() {
-    JMenu menu = MenuItems.menu("menu.speed");
-    for (Speed speed :
-        List.of(
-            Speed.SUPER_FAST,
-            Speed.FAST,
-            Speed.NORMAL,
-            Speed.SLOW,
-            Speed.SUPER_SLOW,
-            Speed.PAUSED)) {
-      speeds.put(speed, speedItem(menu, speed));
     }
     add(menu);
   }
