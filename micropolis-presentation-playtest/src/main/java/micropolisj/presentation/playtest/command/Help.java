@@ -36,6 +36,10 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 new ToolCommand(MicropolisTool.ROADS, 1, 7, 14, 7),
                 names(MicropolisTool.values())
                     + "; toX toY drag a line or rectangle, default none"),
+            new HelpEntry(
+                new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
+                "like tool, plus steps 1-10000: the city after the steps with and without the tool,"
+                    + " and the difference; the city of the session stays as it is"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(

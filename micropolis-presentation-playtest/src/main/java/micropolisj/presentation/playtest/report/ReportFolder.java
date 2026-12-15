@@ -11,7 +11,7 @@ import java.nio.file.StandardOpenOption;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.presentation.playtest.command.PortableCommands;
+import micropolisj.presentation.playtest.input.PortableCommands;
 import org.jspecify.annotations.Nullable;
 
 /**

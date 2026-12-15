@@ -89,11 +89,11 @@ final class SettingsPanel extends JPanel {
   private void addFields() {
     form.setBorder(Spacing.border(8, 16, 8, 16));
     // few lines and a narrow border, so that the panel fits a small screen: the rows are filled so
-    // that the widest, in French at 175 %, still fits 1280 pixels
-    addCheckBoxes(sound, smooth, autosave);
-    addCheckBoxes(reducedMotion, resume);
-    addCheckBoxes(pauseInBackground, undo);
-    addCheckBoxes(praise, explanations);
+    // that none is wider than the pair of autosave and undo was (SettingsPanelSizeTest)
+    addCheckBoxes(autosave, smooth);
+    addCheckBoxes(pauseInBackground, explanations);
+    addCheckBoxes(sound, reducedMotion, undo);
+    addCheckBoxes(resume, praise);
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();

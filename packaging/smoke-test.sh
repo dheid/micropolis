@@ -38,6 +38,47 @@ check_running() {
   echo "OK: $launcher kept running for ${run_seconds}s"
 }
 
+# Fails if a process started from the installation directory is still alive after the game was
+# stopped, because nothing may keep running after the player quits (docs/STORE_QUALITY.md).
+check_nothing_left_running() {
+  local pattern=$1
+  sleep 2 # the process needs a moment to end after the signal
+  if pgrep -f "$pattern" > /dev/null; then
+    echo "A process of $pattern is still running after the game was stopped:" >&2
+    pgrep -af "$pattern" >&2
+    exit 1
+  fi
+  echo "OK: no process of $pattern left"
+}
+
+# Fails if the installed Linux package registers an auto-start entry (XDG autostart, systemd unit
+# or cron job), because the game must only start when the player starts it.
+check_no_autostart() {
+  local files
+  files="$(dpkg -L micropolis)"
+  if grep -E '/autostart/|/systemd/|/cron\.' <<< "$files"; then
+    echo "The package registers an auto-start entry" >&2
+    exit 1
+  fi
+  echo "OK: the package registers no auto-start entry"
+}
+
+# Removes the package and fails if its files stay behind.
+check_uninstall_removes_everything() {
+  local files
+  files="$(dpkg -L micropolis | grep -E '^/(opt|usr)/' | grep -v '/$' || true)"
+  sudo apt-get remove -y -qq micropolis
+  local left=0 file
+  while IFS= read -r file; do
+    if [[ -e "$file" ]]; then
+      echo "Left behind after uninstalling: $file" >&2
+      left=1
+    fi
+  done <<< "$files"
+  [[ $left -eq 0 && ! -e /opt/micropolis ]] || exit 1
+  echo "OK: uninstalling removed all files of the package"
+}
+
 case "$(uname -s)" in
   Linux*)
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
@@ -53,6 +94,9 @@ case "$(uname -s)" in
     # apt treats an argument without a leading ./ or / as a package name, not a file
     sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
     check_running /opt/micropolis/bin/Micropolis
+    check_nothing_left_running /opt/micropolis
+    check_no_autostart
+    check_uninstall_removes_everything
     ;;
   Darwin*)
     mount_point="$(mktemp -d)"

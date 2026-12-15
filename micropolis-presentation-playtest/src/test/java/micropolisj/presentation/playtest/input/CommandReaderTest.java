@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.input;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

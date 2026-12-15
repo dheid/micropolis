@@ -1,6 +1,8 @@
 package micropolisj.presentation.playtest;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,8 +20,8 @@ final class RecordedCityFiles implements CityFiles {
   private final Set<String> written = new HashSet<>();
 
   @Override
-  public Path toRead(String file) {
-    return Path.of(file);
+  public InputStream read(String file) throws IOException {
+    return Files.newInputStream(Path.of(file));
   }
 
   @Override

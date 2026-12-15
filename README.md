@@ -28,6 +28,12 @@ You do **not** need to install Java – the installers bring their own.
 | Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
 | Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
 
+**System requirements:** a 64-bit computer with a graphical desktop, a screen of at least 1280 × 800 pixels, and about
+1 GB of free memory (right after the start the game takes about 250 MB; its heap is capped at 1 GB). The installers are
+tested in CI on Windows Server, macOS and Ubuntu 24.04; they run on Windows 10 or newer, macOS 14 or newer on Apple
+Silicon and Linux with glibc 2.39 or newer, the systems the bundled Java 25 supports. The plain JAR needs Java 25 or
+newer. The game needs a display and does not start without one.
+
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
 gear there when it is started from the JAR or the portable archive without the `.deb` or `.rpm` installed.
 

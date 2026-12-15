@@ -594,7 +594,7 @@ Information is placed by the four-level model and UI changes are reviewed agains
 
 Micropolis will not be published in any store (maintainer decision), but the store requirements that make sense
 for a desktop game apply to every change: start, stability, saves, exit, system, errors, honesty, languages, display
-and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules)). No store SDKs, store packaging or
+and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs, store packaging or
 listing-only requirements.
 
 ### 6.7 Desktop conventions
@@ -832,7 +832,12 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
-- 2026-12-15 – `SettingsPanelSizeTest` limits the settings dialog to 1280 × 760 in French at 175 %; a new checkbox needs
-  a row that stays under 1280 pixels, so fill the rows by measured label width (the longest labels are about 750 pixels
-  wide, two of them fill a row) instead of adding a row.
+- 2026-12-15 – `SettingsPanelSizeTest` limits the settings dialog to 1280 pixels in French at 175 %, and the fonts of
+  the CI machine are wider than a developer machine's (1355 against 1265 pixels for the same rows) – a new checkbox
+  must not make any row wider than the widest one before it (autosave and undo, about 1090 pixels locally), so fill the
+  rows by measured label width and keep French labels short.
+- 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
+  the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
+  of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
+  (`CityHistory`), until the engine can copy itself (#380).
 

@@ -4,6 +4,7 @@ import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.EvaluationReport;
 import micropolisj.presentation.playtest.answer.MapSection;
 import micropolisj.presentation.playtest.answer.TileReport;
+import micropolisj.presentation.playtest.forecast.Forecast;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** What the player can look at. */
@@ -17,6 +18,9 @@ public interface CityQuestions {
 
   /** The evaluation window. */
   EvaluationReport eval() throws CommandException;
+
+  /** What using a tool would change after some steps, without using it. */
+  Forecast forecast(ForecastCommand command) throws CommandException;
 
   /** What is on one tile. */
   TileReport query(int x, int y) throws CommandException;
