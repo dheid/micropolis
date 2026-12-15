@@ -111,6 +111,12 @@ jobs:
         if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm ci
+      # The runner has no Japanese font, so Java would draw boxes in the Japanese panel.
+      - name: Install the fonts of the localized pictures
+        if: steps.game.outputs.playtest == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes fonts-noto-cjk
       - name: Draw the pictures
         if: steps.game.outputs.playtest == 'true'
         working-directory: website
