@@ -56,6 +56,18 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- the About dialog shows the license offline -->
+      <resource>
+        <directory>${root.dir}</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <!-- the fakes of the prompts, the clock and the autosaves serve the tests of the front end too -->
       <plugin>

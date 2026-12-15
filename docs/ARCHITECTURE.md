@@ -168,7 +168,7 @@ micropolisj
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
-    │   ├── text          GuiStrings, LocalizedBundle, GameFormats
+    │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)

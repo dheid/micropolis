@@ -69,13 +69,6 @@
       <resource>
         <directory>src/main/resources</directory>
       </resource>
-      <!-- the About dialog shows the license offline -->
-      <resource>
-        <directory>${root.dir}</directory>
-        <includes>
-          <include>LICENSE</include>
-        </includes>
-      </resource>
     </resources>
     <plugins>
       <!-- the panels and the city replacement serve the tests of the window too -->
