@@ -1,0 +1,7 @@
+// The one place that names the address and the repository of the site.
+// The address is the maintainer's decision (issue #4). Note: section 4 of the Micropolis Public Name
+// License does not allow the name in domain names; see website/DESIGN.md.
+export const SITE_URL = 'https://micropolis.daniel-heid.de';
+export const REPOSITORY = 'dheid/micropolis';
+export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
+export const OPERATOR_URL = 'https://www.daniel-heid.de';

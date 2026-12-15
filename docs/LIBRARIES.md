@@ -29,6 +29,19 @@ reason.
 | Font of playtest pictures (#173)         | Java's `Dialog`, no library    | Chosen by the maintainer: no dependency for a font. Panel pictures therefore differ between machines and need an installed font.                                                                                                                                                                                                                 |
 | Look and feel (#289)                     | FlatLaf                        | Apache 2.0, actively maintained, widely used, no dependencies. Metal (Swing's default) looks dated; Nimbus is no longer developed and hard to theme; the system look and feel differs on each system and on Linux is Metal or an incomplete GTK imitation. Its native libraries work on Linux, macOS and Windows, and FlatLaf runs without them. |
 
+## Website (`website/`, [#4](https://github.com/dheid/micropolis/issues/4))
+
+The site is a Node project outside the Maven modules; `website/package-lock.json` pins its dependencies, `npm ci` installs them and
+Dependabot updates them.
+
+|        Candidate         |           Decision           |                                                                                                                                       Reason                                                                                                                                       |
+|--------------------------|------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Site generator           | Astro (MIT)                  | Static HTML without client JavaScript, a fully custom start page next to Markdown pages, no front matter, an official sitemap integration, Dependabot support. Hugo (a binary that Dependabot cannot update), Jekyll (Ruby) and Starlight (a documentation theme) were not chosen. |
+| README sections as pages | `marked` (MIT)               | Renders the sections of the README at build time, so that each fact has one source.                                                                                                                                                                                                |
+| Pixel display font       | `@fontsource/press-start-2p` | SIL Open Font License 1.1; bundled as WOFF2 and self-hosted, nothing is loaded from another host.                                                                                                                                                                                  |
+| Image formats            | `sharp` (Apache 2.0)         | Astro's image service converts the pictures of the game to AVIF and WebP, and the picture script cuts the preview picture.                                                                                                                                                         |
+| Link check               | `linkinator` (MIT)           | Checks the internal links and fragments of the built site.                                                                                                                                                                                                                         |
+
 ## Assets of other projects
 
 Assets are taken over only with a proven GPL-compatible licence ([AGENTS.md section 8](../AGENTS.md)).

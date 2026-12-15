@@ -86,6 +86,11 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   MicropolisCore are not free ([LIBRARIES.md](LIBRARIES.md#assets-of-other-projects)).
 - [ ] More translations.
 
+**Website**
+
+- [x] Homepage with the downloads of the latest release, information pages and the code signing policy, built from `website/`
+  and published with GitHub Pages ([#4](https://github.com/dheid/micropolis/issues/4)).
+
 **Platforms**
 
 - [ ] Android app as a long-term target (target: Android 17). The preparation is planned in the milestone

@@ -1,0 +1,25 @@
+---
+import Page from '../layouts/Page.astro';
+import { OPERATOR_URL } from '../../site.config.mjs';
+---
+
+<Page title="Privacy" description="This site sets no cookies, stores nothing on your device and loads nothing from other hosts.">
+  <p><strong>This site sets no cookies, stores nothing on your device and sends nothing to other hosts, so it needs no cookie banner.</strong></p>
+  <ul>
+    <li>No analytics, no cookies, no web storage (<code>localStorage</code>, <code>sessionStorage</code>, IndexedDB).</li>
+    <li>Fonts, scripts and pictures come from this site itself; there are no embedded videos or social media widgets.</li>
+    <li>
+      Links to GitHub, for example to the downloads, leave this site. From the moment you follow one, the privacy policy of
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> applies.
+    </li>
+  </ul>
+  <h2>Hosting</h2>
+  <p>
+    The site is hosted by GitHub Pages. GitHub, Inc. processes the requests to deliver the pages and may log them, including your IP
+    address. We do not see these logs and do not receive any other data.
+  </p>
+  <h2>The game</h2>
+  <p>The game works offline and transfers no information to other systems unless you ask it to, see the <a href="/code-signing-policy/">code signing policy</a>.</p>
+  <h2>Operator</h2>
+  <p>The privacy policy of the operator is at <a href={`${OPERATOR_URL}/datenschutzerklaerung/`}>www.daniel-heid.de/datenschutzerklaerung</a>.</p>
+</Page>

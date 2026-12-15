@@ -72,3 +72,18 @@ jobs:
       tag_name: ${{ needs.release-please.outputs.tag_name }}
     secrets:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+
+  update-website:
+    # The release is published now: rebuild the homepage, which shows its files. A workflow started with
+    # workflow_dispatch runs even though the token of this workflow started it.
+    needs: [release-please, publish-installers]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the website workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main

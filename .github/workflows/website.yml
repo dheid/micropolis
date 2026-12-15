@@ -1,0 +1,178 @@
+name: Website
+
+# Builds the homepage (website/, Astro) and publishes it with GitHub Pages.
+# - pull requests that change the site or what it renders (the README, the logo): a short check that builds the site with
+#   placeholder pictures (so no game is needed) and checks its links; the build fails on a syntax error. The check is not
+#   required, so a paths filter is fine
+# - pushes to main with such a change: build and deploy, so the site changes when it changes, not with every merge
+# - after every release: the site shows the latest release (files, notes) and pictures of its game, so release.yml
+#   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
+#   the `release` event of other workflows, and a run on the tag would be refused by the environment github-pages)
+# - manually (Run workflow): the first deployment, or a rebuild
+# Settings > Pages > Source must be "GitHub Actions" (CONTRIBUTING.md, section on the website).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'README.md'
+      - 'packaging/icons/micropolis.svg'
+      - '.github/workflows/website.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'README.md'
+      - 'packaging/icons/micropolis.svg'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check the site
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install the site's dependencies
+        working-directory: website
+        run: npm ci
+      - name: Write placeholder pictures
+        working-directory: website
+        run: npm run pictures -- --placeholders
+      - name: Build the site
+        working-directory: website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
+        run: npm run build
+      - name: Check the links
+        working-directory: website
+        run: npm run check-links
+
+  pictures:
+    name: Draw the pictures
+    if: github.event_name != 'pull_request'
+    # Own job, so that the site build needs no Java and no Maven: the playtest in the JAR of the latest release draws
+    # the pictures, which show exactly the game that the download buttons offer.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      playtest: ${{ steps.game.outputs.playtest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Get the game of the latest release
+        id: game
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'micropolis-*.jar' --pattern SHA256SUMS --dir release
+          (cd release && sha256sum --check --ignore-missing SHA256SUMS)
+          if unzip -l release/micropolis-*.jar | grep -q 'micropolisj/presentation/playtest/Playtest.class'; then
+            echo "playtest=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo "::warning::The latest release has no playtest yet, so the pictures cannot be drawn and the site was not built (until the next release)"
+            echo "playtest=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::The latest release has no playtest, so the pictures cannot be drawn"
+            exit 1
+          fi
+      - name: Install the dependencies of the picture script
+        if: steps.game.outputs.playtest == 'true'
+        working-directory: website
+        run: npm ci
+      - name: Draw the pictures
+        if: steps.game.outputs.playtest == 'true'
+        working-directory: website
+        run: npm run pictures -- ../release/micropolis-*.jar
+      - name: Upload the pictures
+        if: steps.game.outputs.playtest == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-pictures
+          path: |
+            website/src/generated
+            website/public/logo.svg
+            website/public/preview.png
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: Build the site
+    needs: pictures
+    if: needs.pictures.outputs.playtest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Download the pictures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-pictures
+          path: website
+      - name: Install the site's dependencies
+        working-directory: website
+        run: npm ci
+      - name: Build the site
+        working-directory: website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
+        run: npm run build
+      - name: Check the links
+        working-directory: website
+        run: npm run check-links
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

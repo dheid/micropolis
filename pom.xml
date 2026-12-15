@@ -449,6 +449,8 @@
               <exclude>CHANGELOG.md</exclude>
               <exclude>micropolis-*/**</exclude>
               <exclude>.claude/worktrees/**</exclude>
+              <!-- the npm packages of the website bring thousands of Markdown files that are not ours -->
+              <exclude>website/node_modules/**</exclude>
             </excludes>
             <flexmark/>
           </markdown>

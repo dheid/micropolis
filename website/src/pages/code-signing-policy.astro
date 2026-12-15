@@ -1,0 +1,10 @@
+---
+import Page from '../layouts/Page.astro';
+import { readmeSection } from '../lib/readme.mjs';
+
+const policy = readmeSection('Code signing policy');
+---
+
+<Page title={policy.title} description="How the Windows files of Micropolis are signed: who may request a signature, what is signed and what the program does with your data.">
+  <Fragment set:html={policy.html} />
+</Page>

@@ -1,0 +1,349 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { REPOSITORY_URL, SITE_URL } from '../../site.config.mjs';
+import { readmeSection } from '../lib/readme.mjs';
+import { latestRelease } from '../lib/release.mjs';
+import * as pictures from '../lib/pictures.mjs';
+
+const release = await latestRelease();
+const signingPolicy = readmeSection('Code signing policy');
+// The hero is cropped for narrow screens, where only a slice of the wide picture would show anyway.
+const HERO_FORMATS = ['avif', 'webp'];
+const heroSources = await Promise.all(
+  HERO_FORMATS.map(async (format) => ({
+    type: `image/${format}`,
+    small: await getImage({ src: pictures.heroMobile, format, width: pictures.heroMobile.width, quality: 80 }),
+    medium: await getImage({ src: pictures.hero, format, width: 1080, quality: 80 }),
+    large: await getImage({ src: pictures.hero, format, width: pictures.hero.width, quality: 80 }),
+  })),
+);
+const heroFallback = await getImage({ src: pictures.hero, format: 'png', width: pictures.hero.width });
+const pitch = 'Build a city. Keep the lights on. Survive the monster.';
+const description =
+  'A free, open source city simulation for Windows, macOS and Linux. Zone land, lay roads and power lines, balance the budget – and face fire, flood and a very large lizard.';
+
+const cards = [
+  {
+    title: 'Build your city',
+    text: 'Residential, commercial, industrial – and the roads between them.',
+    labels: ['Zones', 'Roads and power', 'Budget'],
+    href: '/install/',
+    picture: pictures.cardBuild,
+    alt: 'Residential, commercial and industrial zones along a road network with a park',
+  },
+  {
+    title: 'Survive disasters',
+    text: 'Fire, flood, earthquake, tornado, meltdown and a monster.',
+    labels: ['7 disasters', 'Can be switched off'],
+    href: '/faq/#which-disasters-are-there',
+    picture: pictures.cardDisasters,
+    alt: 'Part of a city after an earthquake, with fires burning between the buildings',
+  },
+  {
+    title: 'Play the scenarios',
+    text: 'Rescue famous cities from crime, traffic and bankruptcy.',
+    labels: ['Scenarios', 'Sample cities'],
+    href: '/faq/#what-are-the-scenarios-and-sample-cities',
+    picture: pictures.cardScenarios,
+    alt: 'A small town with roads, a hospital, a fire station and parks beside a lake',
+  },
+  {
+    title: 'See what your city needs',
+    text: 'Overlays for power, traffic, pollution, crime and land value.',
+    labels: ['Overlays', 'Graphs'],
+    href: '/faq/#what-do-the-overlays-show',
+    picture: pictures.cardOverlays,
+    alt: 'The mini map of a city colored by population density',
+  },
+];
+
+const gallery = [
+  { picture: pictures.galleryFire, caption: 'Fires after an earthquake', alt: 'City blocks with fires after an earthquake' },
+  { picture: pictures.galleryBudget, caption: 'The yearly budget', alt: 'The budget window with tax rate, funding sliders and yearly figures' },
+  { picture: pictures.galleryPower, caption: 'Power overlay', alt: 'The mini map showing which parts of the city have power' },
+  { picture: pictures.galleryEvaluation, caption: 'What citizens think', alt: 'The evaluation window with the opinion of the citizens and the city score' },
+  { picture: pictures.galleryTraffic, caption: 'Traffic overlay', alt: 'The mini map showing the traffic density on the roads' },
+  { picture: pictures.galleryGraphs, caption: 'The history of your city', alt: 'Graphs of population, funds and other values over the years' },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Micropolis',
+  description,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  softwareVersion: release.version,
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  url: SITE_URL,
+  downloadUrl: release.systems[0].files[0].url,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+---
+
+<Base title="Micropolis – a free city simulation" description={description} structuredData={structuredData} isStartPage>
+  <section class="hero" aria-labelledby="hero-title">
+    <picture>
+      {
+        heroSources.map((source) => (
+          <>
+            <source media="(max-width: 40rem)" type={source.type} srcset={source.small.src} />
+            <source type={source.type} srcset={`${source.medium.src} 1080w, ${source.large.src} ${pictures.hero.width}w`} sizes="100vw" />
+          </>
+        ))
+      }
+      <img
+        class="hero-picture"
+        src={heroFallback.src}
+        width={pictures.hero.width}
+        height={pictures.hero.height}
+        alt="A lively city seen from above: zones, roads, parks and the coast"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <div class="container hero-content">
+      <div class="hero-box">
+        <h1 id="hero-title" class="display">{pitch}</h1>
+        <p>{description}</p>
+        <p class="hero-actions">
+          <a class="button button-primary" href="#download" data-download-main>
+            <span data-download-label>Download Micropolis</span> <span aria-hidden="true">›</span>
+          </a>
+          <a class="link-arrow" href="#download">All downloads <span aria-hidden="true">›</span></a>
+        </p>
+        <p class="hero-meta">Version {release.version} · GPL-3.0 · No Java needed · No tracking</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-dark" id="discover" aria-labelledby="discover-title">
+    <div class="container">
+      <h2 id="discover-title" class="display section-title">Discover the game</h2>
+      <ul class="card-grid">
+        {
+          cards.map((card) => (
+            <li class="card">
+              <a class="card-link" href={card.href}>
+                <Picture
+                  class="pixel"
+                  src={card.picture}
+                  alt={card.alt}
+                  formats={['webp']}
+                  widths={[card.picture.width]}
+                  sizes="(min-width: 60rem) 22vw, 90vw"
+                  loading="lazy"
+                  quality={80}
+                />
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </a>
+              <ul class="labels" aria-label="Topics">
+                {card.labels.map((label) => <li>{label}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band-charcoal" aria-labelledby="spotlight-release-title">
+    <div class="container spotlight">
+      <Picture
+        class="pixel framed"
+        src={pictures.galleryFire}
+        alt="City blocks with fires after an earthquake"
+        formats={['webp']}
+        widths={[pictures.galleryFire.width]}
+        sizes="(min-width: 60rem) 40vw, 90vw"
+        loading="lazy"
+        quality={80}
+      />
+      <div>
+        <p class="eyebrow">New in {release.version}</p>
+        <h2 id="spotlight-release-title" class="display">What's new</h2>
+        {
+          release.notes.length > 0 ? (
+            <ul class="notes">
+              {release.notes.slice(0, 3).map((note) => <li>{note}</li>)}
+            </ul>
+          ) : (
+            <p>Every release comes with its notes on GitHub.</p>
+          )
+        }
+        <p><a class="button button-accent" href={release.url}>Release notes <span aria-hidden="true">›</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-dark" aria-labelledby="spotlight-languages-title">
+    <div class="container spotlight spotlight-reverse">
+      <div class="framed-pair">
+        <Picture
+          class="pixel framed"
+          src={pictures.panelBudgetDe}
+          alt="The budget window in German"
+          formats={['webp']}
+          widths={[pictures.panelBudgetDe.width]}
+          sizes="(min-width: 60rem) 25vw, 60vw"
+          loading="lazy"
+          quality={80}
+        />
+        <Picture
+          class="pixel framed"
+          src={pictures.panelEvaluationJa}
+          alt="The evaluation window in Japanese"
+          formats={['webp']}
+          widths={[pictures.panelEvaluationJa.width]}
+          sizes="(min-width: 60rem) 15vw, 40vw"
+          loading="lazy"
+          quality={80}
+        />
+      </div>
+      <div>
+        <p class="eyebrow">For everyone</p>
+        <h2 id="spotlight-languages-title" class="display">Ten languages</h2>
+        <p>
+          Play in English, Bengali, German, Spanish, French, Hindi, Japanese, Portuguese, Swedish or Chinese. Enlarge
+          the interface, switch off sound, shaking and blinking, and reach the menus by keyboard.
+        </p>
+        <p><a class="button button-accent" href="/accessibility/">Accessibility <span aria-hidden="true">›</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-charcoal" id="download" aria-labelledby="download-title">
+    <div class="container">
+      <h2 id="download-title" class="display section-title">Download Micropolis {release.version}</h2>
+      <ul class="download-grid" data-download-cards>
+        {
+          release.systems.map((system) => (
+            <li class="download-card" data-system={system.id} data-main-url={system.files[0].url} data-main-label={system.files[0].label}>
+              <h3>{system.name}</h3>
+              <p>{system.summary}</p>
+              <p class="muted">{system.requirement} · about {system.files[0].size}</p>
+              <p>
+                <a class="button button-primary" href={system.files[0].url}>
+                  Download {system.files[0].label} <span aria-hidden="true">›</span>
+                </a>
+              </p>
+              {system.files.length > 1 && (
+                <ul class="other-files" aria-label={`Other files for ${system.name}`}>
+                  {system.files.slice(1).map((file) => (
+                    <li><a href={file.url}>{file.label} ({file.size})</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="notes-grid">
+        <div>
+          <h3>No Java needed</h3>
+          <p>The installers bring their own runtime.</p>
+        </div>
+        <div>
+          <h3>Warning on first start?</h3>
+          <p>
+            The installers are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper ask once whether you
+            trust them: <a href="/install/">how to open the game anyway</a>.
+          </p>
+        </div>
+        <div>
+          <h3>Verify your download</h3>
+          <p>
+            <code>SHA256SUMS</code> and Sigstore signatures come with every release, see
+            <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md#verifying-a-download`}>verifying a download</a>
+            and the <a href="/code-signing-policy/">code signing policy</a>.
+          </p>
+        </div>
+      </div>
+      <section class="signing-policy" aria-labelledby="signing-policy-title">
+        <h3 id="signing-policy-title">{signingPolicy.title}</h3>
+        <div set:html={signingPolicy.html} />
+      </section>
+    </div>
+  </section>
+
+  <section class="band band-dark" id="gallery" aria-labelledby="gallery-title">
+    <div class="container gallery-head">
+      <h2 id="gallery-title" class="display section-title">See it in action</h2>
+      <div class="gallery-buttons" hidden data-gallery-buttons>
+        <button type="button" class="icon-button" aria-label="Previous pictures" data-gallery-step="-1"><span aria-hidden="true">‹</span></button>
+        <button type="button" class="icon-button" aria-label="Next pictures" data-gallery-step="1"><span aria-hidden="true">›</span></button>
+      </div>
+    </div>
+    <ul class="gallery" tabindex="0" aria-labelledby="gallery-title" data-gallery>
+      {
+        gallery.map((item) => (
+          <li>
+            <figure>
+              <Picture
+                class="pixel"
+                src={item.picture}
+                alt={item.alt}
+                formats={['webp']}
+                widths={[item.picture.width]}
+                height={300}
+                sizes="400px"
+                loading="lazy"
+                quality={80}
+              />
+              <figcaption>{item.caption}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="band band-yellow" id="community" aria-labelledby="community-title">
+    <div class="container community">
+      <div>
+        <h2 id="community-title" class="display section-title">Build it with us</h2>
+        <p>Micropolis is free software. Report a bug, suggest an idea or pick a good first issue – every contribution is reviewed by a person.</p>
+      </div>
+      <ul class="community-links">
+        <li><a class="button button-dark" href={REPOSITORY_URL}>Source code on GitHub <span aria-hidden="true">›</span></a></li>
+        <li><a class="button button-dark" href={`${REPOSITORY_URL}/labels/good%20first%20issue`}>Good first issues <span aria-hidden="true">›</span></a></li>
+        <li><a class="button button-dark" href={`${REPOSITORY_URL}/issues/new/choose`}>Report a problem <span aria-hidden="true">›</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <script is:inline>
+    // Progressive enhancement: highlight the download for the visitor's system and enable the gallery
+    // buttons. It stores nothing and sends nothing; everything works without it.
+    (function () {
+      var agent = navigator.userAgent;
+      var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      var system = null;
+      if (!/Android|iPhone|iPad|iPod/.test(agent)) {
+        if (/Win/i.test(platform)) system = 'windows';
+        else if (/Mac/i.test(platform)) system = 'macos';
+        else if (/Linux|X11|CrOS/i.test(platform + ' ' + agent)) system = 'linux';
+      }
+      var card = system && document.querySelector('[data-download-cards] [data-system="' + system + '"]');
+      if (card) {
+        card.classList.add('is-detected');
+        card.parentNode.insertBefore(card, card.parentNode.firstChild);
+        var main = document.querySelector('[data-download-main]');
+        main.href = card.getAttribute('data-main-url');
+        main.querySelector('[data-download-label]').textContent = 'Download for ' + card.querySelector('h3').textContent;
+      }
+      var gallery = document.querySelector('[data-gallery]');
+      var buttons = document.querySelector('[data-gallery-buttons]');
+      buttons.hidden = false;
+      buttons.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-gallery-step]');
+        if (button) {
+          gallery.scrollBy({ left: Number(button.getAttribute('data-gallery-step')) * gallery.clientWidth * 0.8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+      });
+    })();
+  </script>
+</Base>

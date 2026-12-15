@@ -270,7 +270,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 ## 7. Dependencies and security
 
-- **Dependabot** opens grouped update PRs weekly (Maven and GitHub Actions). Minor and patch updates are merged automatically once CI is
+- **Dependabot** opens grouped update PRs weekly (Maven, GitHub Actions and the npm packages of the website). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
 - **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md).
 - **Runtime dependencies are welcome** where a mature library replaces own code. A new dependency needs a
@@ -280,6 +280,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 ## 8. Translations, docs and robots
 
+- The homepage (`website/`, design in [website/DESIGN.md](website/DESIGN.md)): [The website](#the-website) below.
 - Translating the game needs no Java: [docs/TRANSLATING.md](docs/TRANSLATING.md).
 - UI, accessibility, desktop style and store quality guidelines: [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
@@ -294,3 +295,28 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
   writes – read the diff before you push.
 
 By contributing you agree that your work is licensed under the [GPL v3](LICENSE). Be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
+
+### The website
+
+The homepage at https://micropolis.daniel-heid.de is an [Astro](https://astro.build) project in `website/`, outside the Maven modules. It needs
+Node.js 22 or newer and a game JAR with the playtest, because the playtest draws the pictures (docs/PLAYTESTING.md); the
+workflow draws them in its own job with the JAR of the latest release, so the site is built without Maven and without Java. The page
+texts of *Install and play*, *Accessibility*, *Code signing policy* and *Credits and license* are the sections of
+`README.md`, so change them there. The latest release is read from the GitHub API during the build.
+
+```bash
+cd website
+npm ci
+npm run pictures        # draws src/generated/pictures and public/preview.png; with the JAR in target/, or give a JAR as argument:
+                        #   npm run pictures -- ../release/micropolis-<version>.jar
+                        # or write grey placeholders without a game: npm run pictures -- --placeholders
+npm run build           # writes dist/; MICROPOLIS_RELEASE_JSON=<saved API answer> builds without network
+npm run check-links     # internal links and fragments
+npm run preview         # serves dist/ at http://localhost:4321
+```
+
+`.github/workflows/website.yml` checks pull requests that change the site (a build with placeholder pictures and the link check, no game needed) and deploys it when a merge to `main` changes the site, the README
+or the logo, and after every release (`release.yml` starts it, because the site shows the latest release); *Actions → Website → Run workflow*
+starts it by hand, for example for the first deployment. Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
+`micropolis.daniel-heid.de` needs a `CNAME` record for `dheid.github.io` at the DNS provider and is entered in the same
+settings page (with *Enforce HTTPS*); the address is set once in `website/site.config.mjs`.
