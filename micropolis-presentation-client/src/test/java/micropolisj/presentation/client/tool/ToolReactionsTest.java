@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -9,7 +9,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import org.junit.jupiter.api.Test;
 
-/** Each effect of a tool reaches the part of the window that reacts to it. */
+/** Each effect of a tool reaches the part of the front end that reacts to it. */
 class ToolReactionsTest {
   private static final CityLocation TILE = new CityLocation(3, 4);
 

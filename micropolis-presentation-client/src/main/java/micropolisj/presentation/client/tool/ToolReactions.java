@@ -1,21 +1,19 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.tool;
 
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
-import micropolisj.presentation.client.tool.ToolFeedback;
 
 /**
- * Passes what a tool causes on to the parts of the window that react to it: the demolition
+ * Passes what a tool causes on to the parts of the front end that react to it: the demolition
  * question, the zone status, the changed city, the messages and the sounds.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class ToolReactions implements ToolFeedback {
+@RequiredArgsConstructor
+public final class ToolReactions implements ToolFeedback {
   private final BooleanSupplier demolitionAnswer;
   private final BiConsumer<Integer, Integer> zoneShown;
   private final Runnable cityChangeMarker;
