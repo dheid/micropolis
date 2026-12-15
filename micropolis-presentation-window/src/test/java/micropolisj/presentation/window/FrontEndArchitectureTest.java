@@ -59,8 +59,8 @@ class FrontEndArchitectureTest {
       onlyAdaptersUse(
           "the preferences of the system",
           resideInAPackage("java.util.prefs.."),
-          "micropolisj.presentation.client.setting.JavaPreferenceStore",
-          "micropolisj.presentation.client.setting.UserSettings");
+          "micropolisj.presentation.views.setting.JavaPreferenceStore",
+          "micropolisj.Micropolis");
 
   /** Tests must not open a browser; logic opens links through {@code Browser}. */
   private static final ArchRule ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP =

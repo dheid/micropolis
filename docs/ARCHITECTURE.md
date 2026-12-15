@@ -111,8 +111,7 @@ Guava 33.8.0-jre, Failureaccess and slf4j-api to one `classes.dex` **without any
 35 and 36 (D8 8.10.9 knows no API 37). The modules can stay on release 21; records, pattern `switch`, lambdas and string
 concatenation are desugared. D8 does not check which platform APIs exist, so the used JDK types were compared with
 `android.jar`: `java.util.prefs.Preferences`, `java.nio.file.*` and `java.lang.runtime.ObjectMethods` are there, but
-`System.Logger` (used in four client classes: `ErrorReporter`, `Autosave`, `CityReader`, `JavaPreferenceStore`) is not,
-so the client would crash at run time on a device; it needs another logging path
+`System.Logger` is not, so the client logs through SLF4J instead
 ([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
 and whether `Preferences` has a working backend on Android (it has none by default).
 
@@ -123,10 +122,10 @@ micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-presentation-window)
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
-│   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter)
+│   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
-│   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client can hold `SimulationLoop` and `IdlePause`)
+│   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
 │   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
@@ -160,11 +159,13 @@ micropolisj
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
+    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
+    │   ├── loop          SimulationLoop, SimulationListener, IdlePause: the running simulation and the pause while nobody watches
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
+    │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
@@ -174,11 +175,11 @@ micropolisj
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
-    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens)
+    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens), JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (SimulationLoop, MouseStrokes, ToolReactions, MainMenuBar …)
+    │   │                 hold the logic (MouseStrokes, ToolReactions, MainMenuBar …)
     │   └── secret        SecretFinder (surprises that only read the city; its Swing key listener keeps it here)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
@@ -210,8 +211,8 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 ### Panel models
 
 A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
-end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; notification and
-settings panels follow in #602 and #603). The budget panel is the pattern:
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; the settings form followed in #603, the
+notification panel follows in #602). The budget panel is the pattern:
 
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
@@ -219,6 +220,9 @@ settings panels follow in #602 and #603). The budget panel is the pattern:
 - The panel only renders the model and forwards input to it. What belongs to the toolkit stays there: layout, widgets,
   listener cleanup (`BudgetPanel.dispose`) and the quirks of its widgets (the entries rounding the funding).
 - Option parts get a small model of their own (`BudgetOptionsModel`).
+- The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
+  notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
 
 ## The simulation of the original
 
@@ -242,7 +246,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
   launcher down
-- `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` only, no object
+- `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city

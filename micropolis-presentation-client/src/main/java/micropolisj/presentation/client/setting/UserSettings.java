@@ -3,7 +3,6 @@ package micropolisj.presentation.client.setting;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
@@ -15,12 +14,6 @@ import org.jspecify.annotations.Nullable;
  * <p>Changes are kept in memory until {@link #store()} writes them to the {@link PreferenceStore}.
  */
 public class UserSettings {
-  /**
-   * Where the settings of players are stored. It is the node of the package this class lived in
-   * until 2.3.0; a fixed path keeps existing settings when the class moves.
-   */
-  private static final String PREFERENCES_NODE = "/micropolisj/gui";
-
   private final PreferenceStore preferences;
   private final RecentCityList recentCities;
   private final FoundSecretList foundSecrets;
@@ -35,11 +28,6 @@ public class UserSettings {
     this.windowBounds = WindowBounds.loadFrom(preferences).orElse(null);
     this.recentCities = RecentCityList.read(preferences);
     this.foundSecrets = FoundSecretList.read(preferences);
-  }
-
-  /** Loads the settings from the user preference node. */
-  public static UserSettings load() {
-    return new UserSettings(new JavaPreferenceStore(Preferences.userRoot().node(PREFERENCES_NODE)));
   }
 
   /**

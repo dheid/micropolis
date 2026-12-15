@@ -1,12 +1,15 @@
 package micropolisj.presentation.playtest;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.MapGenerator;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.answer.Advance;
@@ -64,7 +67,9 @@ final class SessionCommands implements SessionControl {
   public ActionOutcome load(long seed, String file) throws CommandException {
     City loaded = new City(new Random(seed));
     try {
-      loaded.getStorage().open(files.toRead(file));
+      try (InputStream in = Files.newInputStream(files.toRead(file))) {
+        loaded.getStorage().open(in);
+      }
       files.loaded(file);
     } catch (IOException e) {
       throw new CommandException("cannot load " + file + ": " + e.getMessage(), e);
@@ -75,7 +80,7 @@ final class SessionCommands implements SessionControl {
   @Override
   public SaveOutcome save(String file) throws CommandException {
     try {
-      played.current().storage().save(files.toWrite(file));
+      AtomicFile.write(files.toWrite(file), played.current().storage()::save);
     } catch (IOException e) {
       throw new CommandException("cannot save " + file + ": " + e.getMessage(), e);
     }

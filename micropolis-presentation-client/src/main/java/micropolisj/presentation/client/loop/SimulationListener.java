@@ -1,7 +1,7 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 /** What the loop tells the user interface. */
-interface SimulationListener {
+public interface SimulationListener {
   /** The budget year is over and the player has to decide about it. */
   void budgetDue();
 

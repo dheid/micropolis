@@ -4,6 +4,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import lombok.Getter;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.tool.ToolOutcome;
 
@@ -23,7 +24,7 @@ class MenuBarFixture {
           game.getPreferences(),
           game.getFiles(),
           game.getRestore(),
-          game.getRecent(),
+          new RecentCities(game.getSettings(), () -> {}),
           game.getZoom(),
           windows,
           strokes,

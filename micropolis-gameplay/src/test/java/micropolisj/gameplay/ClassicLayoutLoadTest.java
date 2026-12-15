@@ -4,12 +4,14 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.CityFileFormatException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,7 +28,7 @@ class ClassicLayoutLoadTest {
   /** The classic layout of a saved town, as the classic editions write it, padded to a size. */
   private Path savedTownPaddedTo(int size) throws IOException {
     Path file = dir.resolve("padded.cty");
-    TestTown.town(5).getStorage().save(file);
+    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
     byte[] city = Files.readAllBytes(file);
     byte[] padded = new byte[size];
     System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, CLASSIC_LENGTH);
@@ -39,7 +41,10 @@ class ClassicLayoutLoadTest {
   void fileOfAForeignSizeIsRejected(int size) throws IOException {
     Path file = savedTownPaddedTo(size);
 
-    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(file))
+    assertThatThrownBy(() ->
+            new City(new Random(1))
+                .getStorage()
+                .open(new ByteArrayInputStream(Files.readAllBytes(file))))
         .isInstanceOf(CityFileFormatException.class);
   }
 
@@ -49,7 +54,7 @@ class ClassicLayoutLoadTest {
     Path file = savedTownPaddedTo(size);
     City loaded = new City(new Random(1));
 
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TestTown.town(5)));
   }
@@ -70,7 +75,7 @@ class ClassicLayoutLoadTest {
     Path file = Files.write(dir.resolve("earlier.cty"), earlier);
     City loaded = new City(new Random(1));
 
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(classicLayout(loaded)).isEqualTo(earlier);
   }

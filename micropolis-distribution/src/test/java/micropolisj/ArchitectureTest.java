@@ -86,14 +86,14 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAPackage("java.util.logging..")
-          .because("the game logs through System.Logger");
+          .because("the game logs through System.Logger or SLF4J");
 
   /** Stack traces belong into the log or the error dialog, never onto the console. */
   private static final ArchRule NO_STACK_TRACES_ON_THE_CONSOLE =
       noClasses()
           .should()
           .callMethodWhere(printsAStackTraceToTheConsole())
-          .because("errors are logged with System.Logger or shown to the player");
+          .because("errors are logged with System.Logger, SLF4J or shown to the player");
 
   /**
    * City files come from other players and are untrusted; deserializing objects, running scripts or

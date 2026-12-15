@@ -24,9 +24,28 @@
       <version>${guava.version}</version>
     </dependency>
     <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-gameplay</artifactId>
       <version>${project.version}</version>
+    </dependency>
+    <!-- the backend of SLF4J: writes to java.util.logging as System.Logger did, which the tests of the client collect from -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-jdk14</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-foundation</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>

@@ -10,6 +10,7 @@ import javax.swing.JScrollPane;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.MessagesPane;

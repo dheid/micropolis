@@ -2,17 +2,18 @@ package micropolisj.presentation.client.persistence;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */
 public final class CityFiles {
@@ -33,7 +34,7 @@ public final class CityFiles {
 
   private @Nullable File currentFile;
 
-  private static final Logger LOG = System.getLogger(CityFiles.class.getName());
+  private static final Logger LOG = LoggerFactory.getLogger(CityFiles.class);
 
   public CityFiles(
       CityHost game,
@@ -114,11 +115,11 @@ public final class CityFiles {
       return saveAs();
     }
     try {
-      game.city().getStorage().save(currentFile.toPath());
+      AtomicFile.write(currentFile.toPath(), game.city().getStorage()::save);
       markSaved();
       return true;
     } catch (IOException e) {
-      LOG.log(Level.ERROR, "Cannot save city file " + currentFile, e);
+      LOG.error("Cannot save city file {}", currentFile, e);
       prompts.showError(CityFileNames.message("main.error_save_city", currentFile));
       return false;
     }
@@ -184,9 +185,9 @@ public final class CityFiles {
   private boolean saveTo(File file) {
     currentFile = file;
     try {
-      game.city().getStorage().save(file.toPath());
+      AtomicFile.write(file.toPath(), game.city().getStorage()::save);
     } catch (IOException | RuntimeException e) {
-      LOG.log(Level.ERROR, "Cannot save city file " + file, e);
+      LOG.error("Cannot save city file {}", file, e);
       prompts.showError(CityFileNames.message("main.error_save_city", file));
       return false;
     }

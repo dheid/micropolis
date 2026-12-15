@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
@@ -116,7 +117,7 @@ class NewCityChoiceTest {
   @Test
   void continuingClosesTheDialog() throws IOException {
     File file = dir.resolve("town.cty").toFile();
-    city.getStorage().save(file.toPath());
+    AtomicFile.write(file.toPath(), city.getStorage()::save);
     settings.addRecentCity(file.getPath());
 
     choice.resume();

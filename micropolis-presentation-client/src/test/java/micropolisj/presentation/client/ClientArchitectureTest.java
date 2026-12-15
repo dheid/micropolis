@@ -22,10 +22,26 @@ class ClientArchitectureTest {
               "every front end, whatever toolkit draws it, shares the presentation without"
                   + " copying it");
 
+  private static final ArchRule CLIENT_LOGS_WITHOUT_SYSTEM_LOGGER =
+      noClasses()
+          .that()
+          .resideInAPackage(CLIENT)
+          .should()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("java.lang.System$Logger")
+          .because("Android has no System.Logger, so the client logs through SLF4J");
+
   @Test
   void clientStaysToolkitFree() {
     assertThat(violationsOf(CLIENT_STAYS_TOOLKIT_FREE))
         .as(CLIENT_STAYS_TOOLKIT_FREE.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void clientLogsWithoutSystemLogger() {
+    assertThat(violationsOf(CLIENT_LOGS_WITHOUT_SYSTEM_LOGGER))
+        .as(CLIENT_LOGS_WITHOUT_SYSTEM_LOGGER.getDescription())
         .isEmpty();
   }
 }

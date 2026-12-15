@@ -9,7 +9,8 @@
 package micropolisj.gameplay;
 
 import java.io.IOException;
-import java.nio.file.Path;
+import java.io.InputStream;
+import java.io.OutputStream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.census.Census;
@@ -45,14 +46,14 @@ public final class CityStorage {
   private final CityEval evaluation;
 
   /**
-   * Replaces this city with the one stored in a file.
+   * Replaces this city with the one read from a stream; the caller closes it.
    *
    * @throws micropolisj.gameplay.persistence.NewerCityFileException if a newer game wrote the file
    * @throws micropolisj.gameplay.persistence.CityFileFormatException if it is not a city file
-   * @throws IOException if the file cannot be read
+   * @throws IOException if the stream cannot be read
    */
-  public void open(Path file) throws IOException {
-    restore(read(file));
+  public void open(InputStream source) throws IOException {
+    restore(read(source));
     opened();
   }
 
@@ -62,10 +63,10 @@ public final class CityStorage {
    *
    * @throws micropolisj.gameplay.persistence.NewerCityFileException if a newer game wrote the file
    * @throws micropolisj.gameplay.persistence.CityFileFormatException if it is not a city file
-   * @throws IOException if the file cannot be read
+   * @throws IOException if the stream cannot be read
    */
-  public void openScenario(Path file, Scenario toPlay) throws IOException {
-    CityRecord started = startingScenario(read(file), toPlay, parts.getSettings().getOptions());
+  public void openScenario(InputStream source, Scenario toPlay) throws IOException {
+    CityRecord started = startingScenario(read(source), toPlay, parts.getSettings().getOptions());
     restore(started);
     opened();
   }
@@ -83,8 +84,8 @@ public final class CityStorage {
     parts.getCityEvents().fundsChanged();
   }
 
-  private CityRecord read(Path file) throws IOException {
-    return CityFile.read(file, parts.getMap().getTiles(), parts.getHistory());
+  private CityRecord read(InputStream source) throws IOException {
+    return CityFile.read(source, parts.getMap().getTiles(), parts.getHistory());
   }
 
   /**
@@ -174,9 +175,12 @@ public final class CityStorage {
     budget.sanitizeLoaded();
   }
 
-  /** Saves the city; a failure leaves an existing file as it was. */
-  public void save(Path file) throws IOException {
-    CityFile.write(file, capture(), parts.getHistory(), parts.getMap().getTiles(), dozeable());
+  /**
+   * Writes the city to a stream; the caller closes it. A caller that saves to a file lets {@code
+   * AtomicFile} write it, so that a failure leaves an existing file as it was.
+   */
+  public void save(OutputStream target) throws IOException {
+    target.write(toBytes());
   }
 
   /** The city as it is written to a file. */

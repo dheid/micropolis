@@ -5,9 +5,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import micropolisj.gameplay.CityStorage;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -36,17 +33,11 @@ public final class ShippedScenario {
 
   /**
    * Replaces the city of {@code storage} with the city of the scenario and starts the scenario on
-   * it. The engine reads files only, so it loads a copy that is deleted again.
+   * it.
    */
   public static void startIn(CityStorage storage, Scenario scenario) {
     try (InputStream shipped = shippedFile(scenario)) {
-      Path copy = Files.createTempFile("micropolis-scenario", ".cty");
-      try {
-        Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        storage.openScenario(copy, scenario);
-      } finally {
-        Files.delete(copy);
-      }
+      storage.openScenario(shipped, scenario);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the city of scenario " + scenario.getKey(), e);
     }

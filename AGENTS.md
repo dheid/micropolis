@@ -140,7 +140,7 @@ all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 9
 (`micropolis-gameplay/pom.xml`), 96.9 % for the client
 (`micropolis-presentation-client/pom.xml`), 96.8 % for the playtest
 (`micropolis-presentation-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-subsystems/pom.xml`), 89.4 % for the
-views (`micropolis-presentation-views/pom.xml`), 56.8 % for the window, which holds the untested adapters (5.4a,
+views (`micropolis-presentation-views/pom.xml`), 53.4 % for the window, which holds the untested adapters (5.4a,
 `micropolis-presentation-window/pom.xml`), 96.7 % for the painter
 (`micropolis-presentation-painter/pom.xml`).
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
@@ -312,7 +312,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Exceptions: use exceptions, not error codes, and not for control flow; never swallow; never return `null` to signal
   failure. Catch only what you can handle; otherwise wrap with context
   (`new IOException("Cannot read city file " + file, e)`). Show user-facing errors via the GUI
-  with localized messages; log with the JDK `System.Logger`, never `printStackTrace()`.
+  with localized messages; log with the JDK `System.Logger` (the client modules with SLF4J, because Android has no `System.Logger`), never `printStackTrace()`.
 - Resources: always `try-with-resources` for streams, readers, audio lines.
 - Comments explain **why**, not what; before you write one, rename or extract. Delete commented-out code and noise
   comments. Public types and non-trivial public methods get Javadoc. Simulation formulas taken over from the original
@@ -561,7 +561,7 @@ For every interface that programs or models talk to (maintainer requirement):
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.
 - Stored settings are a compatibility contract too: never derive a storage location from a package or class name.
-  `UserSettings` keeps its preferences node pinned to `/micropolisj/gui`, because `userNodeForPackage` would have
+  `Micropolis` (the window) keeps the preferences node pinned to `/micropolisj/gui`, because `userNodeForPackage` would have
   reset the settings of players when the class moved.
 
 ### 6.3 GUI and player experience

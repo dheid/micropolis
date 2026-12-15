@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -6,16 +6,16 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.timing.ScheduledTask;
 import micropolisj.foundation.timing.Scheduler;
+import micropolisj.foundation.view.EarthquakeShake;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.Simulation;
 import micropolisj.presentation.client.game.GameSimulation;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class SimulationLoop implements GameSimulation {
+@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
+public final class SimulationLoop implements GameSimulation {
 
   private final Scheduler scheduler;
   private final Supplier<Simulation> simulations;
@@ -26,7 +26,7 @@ final class SimulationLoop implements GameSimulation {
   private int shakeStep;
   private static final int EARTHQUAKE_MILLIS = 3000;
 
-  boolean isRunning() {
+  public boolean isRunning() {
     return task != null;
   }
 
@@ -40,9 +40,7 @@ final class SimulationLoop implements GameSimulation {
       return;
     }
     if (quaking) {
-      task =
-          scheduler.repeat(
-              EARTHQUAKE_MILLIS / MicropolisDrawingArea.SHAKE_STEPS, this::advanceEarthquake);
+      task = scheduler.repeat(EARTHQUAKE_MILLIS / EarthquakeShake.STEPS, this::advanceEarthquake);
     } else {
       task =
           scheduler.repeat(
@@ -86,7 +84,7 @@ final class SimulationLoop implements GameSimulation {
     }
   }
 
-  void startEarthquake() {
+  public void startEarthquake() {
     stop();
     quaking = true;
     shakeStep = 0;
@@ -94,7 +92,7 @@ final class SimulationLoop implements GameSimulation {
     start();
   }
 
-  void cancelEarthquake() {
+  public void cancelEarthquake() {
     boolean wasRunning = isRunning();
     stop();
     quaking = false;
@@ -105,7 +103,7 @@ final class SimulationLoop implements GameSimulation {
   }
 
   private void shakeOnce() {
-    shakeStep = (shakeStep + 1) % MicropolisDrawingArea.SHAKE_STEPS;
+    shakeStep = (shakeStep + 1) % EarthquakeShake.STEPS;
     listener.shake(shakeStep);
   }
 

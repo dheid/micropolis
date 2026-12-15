@@ -1,8 +1,6 @@
 package micropolisj.presentation.client.persistence;
 
 import java.io.IOException;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -11,6 +9,8 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import micropolisj.gameplay.CityStorage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Saves the city every few minutes while it changes. It has no timer of its own, so a paused or
@@ -18,7 +18,7 @@ import micropolisj.gameplay.CityStorage;
  */
 public final class Autosave {
   private static final Duration INTERVAL = Duration.ofMinutes(5);
-  private static final Logger LOG = System.getLogger(Autosave.class.getName());
+  private static final Logger LOG = LoggerFactory.getLogger(Autosave.class);
 
   private final Supplier<AutosaveFolder> folder;
   private final InstantSource clock;
@@ -73,7 +73,8 @@ public final class Autosave {
     try {
       target.write(bytes);
     } catch (IOException e) {
-      LOG.log(Level.WARNING, "Cannot autosave to " + target.getDirectory(), e);
+      Path directory = target.getDirectory();
+      LOG.warn("Cannot autosave to {}", directory, e);
     }
   }
 }

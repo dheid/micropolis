@@ -2,8 +2,11 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,10 +44,10 @@ class ScenarioStartBudgetTest {
     saved.getSettings().setSpeed(Speed.SUPER_FAST);
     saved.getSettings().setGameLevel(2);
     Path file = dir.resolve("scenario-city.cty");
-    saved.getStorage().save(file);
+    AtomicFile.write(file, saved.getStorage()::save);
 
     started = TestTown.flatCity(5);
-    started.getStorage().openScenario(file, PLAYED);
+    started.getStorage().openScenario(new ByteArrayInputStream(Files.readAllBytes(file)), PLAYED);
   }
 
   @Test
