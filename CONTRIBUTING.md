@@ -244,6 +244,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet).
+4. The **AUR** package `micropolis-java` for Arch Linux is updated from [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD),
+   see below.
 
 Troubleshooting:
 
@@ -252,6 +254,20 @@ Troubleshooting:
   the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
 - *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
   personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
+
+**AUR** (Arch Linux). The job `update-aur` of the Release workflow copies `packaging/aur/PKGBUILD` to the AUR,
+computes the checksum of the source tarball and writes `.SRCINFO`; release-please bumps its `pkgver`. Check a change
+to the package with `packaging/aur/test.sh` (needs docker): it builds the package in a fresh Arch container, runs
+`namcap` and starts the installed game. Setup, once:
+
+- The name `micropolis-java` in the AUR holds an outdated package of another maintainer. Ask for co-maintainership
+  in a comment on its [AUR page](https://aur.archlinux.org/packages/micropolis-java) or by mail; if there is no answer,
+  file an [orphan request](https://wiki.archlinux.org/title/AUR_submission_guidelines#Requests) and adopt it.
+- Create an SSH key only for this, add its public key to the AUR account, and store the private key as secret
+  `AUR_SSH_PRIVATE_KEY` of the environment `aur` (*Settings → Environments*, deployment branches limited to `main`).
+  Without the secret the release leaves the AUR unchanged and the run shows a warning.
+- After the first publication, add `yay -S micropolis-java` to README.md and the install page of the website. Not
+  earlier, because until then the command installs the outdated package.
 
 **Windows code signing** ([SignPath Foundation](https://signpath.org), macOS stays unsigned). The Package
 workflow signs the MSI and the launcher in the portable ZIP when the repository secret `SIGNPATH_API_TOKEN`

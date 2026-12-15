@@ -10,6 +10,10 @@
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
+          "type": "generic",
+          "path": "packaging/aur/PKGBUILD"
+        },
+        {
           "type": "xml",
           "path": "pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='version']"

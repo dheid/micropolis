@@ -1,0 +1,60 @@
+# Maintainer: Daniel Heid <mail@daniel-heid.de>
+# The AUR package micropolis-java, built from the source tarball of a release tag. The release
+# workflow copies this file to the AUR and updates the checksum (CONTRIBUTING.md, Releases).
+pkgname=micropolis-java
+pkgver=2.6.1 # x-release-please-version
+pkgrel=1
+pkgdesc='Open source city simulation based on the classic city-building game'
+arch=('any')
+url='https://github.com/dheid/micropolis'
+license=('GPL-3.0-only')
+# the X11 libraries the window toolkit of Java loads, which the runtime package does not pull in
+depends=('java-runtime>=25' 'hicolor-icon-theme' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst')
+makedepends=('java-environment>=25' 'maven')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('500fbbd33e3754a7165f82083a92607bfc316862b8b6b37966b4f37e3be4879b')
+
+build() {
+  cd "micropolis-$pkgver"
+  # the newest installed JDK may be older than the one the build needs, if it is not the default
+  export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/default}"
+  # tests and analysis ran for the release; the build cache would write outside the build directory
+  mvn -B -ntp -Dmaven.repo.local="$srcdir/m2" -Dmaven.build.cache.enabled=false \
+    -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true -Dspotless.apply.skip=true \
+    -pl micropolis-distribution -am package
+}
+
+package() {
+  cd "micropolis-$pkgver"
+  local component=io.github.dheid.micropolis
+  local share="$pkgdir/usr/share"
+
+  install -Dm644 "target/micropolis-$pkgver.jar" "$share/java/$pkgname/$pkgname.jar"
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
+#!/bin/sh
+# the Java runtime chosen with archlinux-java
+exec /usr/lib/jvm/default-runtime/bin/java -Xmx1g --enable-native-access=ALL-UNNAMED \\
+  -jar /usr/share/java/$pkgname/$pkgname.jar "\$@"
+END
+
+  # the desktop entry is the template of the other Linux packages, which jpackage fills in
+  sed -e '/^#/d' -e '/^DESKTOP_MIMES$/d' \
+    -e 's/APPLICATION_NAME/Micropolis/' \
+    -e 's/APPLICATION_DESCRIPTION/Open source city simulation/' \
+    -e "s/APPLICATION_LAUNCHER/$pkgname/" \
+    -e "s/APPLICATION_ICON/$component/" \
+    -e 's/DEPLOY_BUNDLE_CATEGORY/Game;Simulation;/' \
+    packaging/linux/Micropolis.desktop |
+    install -Dm644 /dev/stdin "$share/applications/$pkgname-Micropolis.desktop"
+
+  # the release date is the time of the tagged commit, which all files of the tarball carry
+  (
+    source packaging/linux-metadata.sh
+    metainfo "$pkgname" "$pkgver" 2> /dev/null
+  ) | sed "s/date=\"[^\"]*\"/date=\"$(date -u -r pom.xml +%F)\"/" |
+    install -Dm644 /dev/stdin "$share/metainfo/$component.metainfo.xml"
+
+  install -Dm644 packaging/icons/micropolis.png "$share/icons/hicolor/256x256/apps/$component.png"
+  install -Dm644 packaging/icons/micropolis.svg "$share/icons/hicolor/scalable/apps/$component.svg"
+  install -Dm644 -t "$share/licenses/$pkgname" LICENSE NOTICE
+}

@@ -75,7 +75,7 @@ Workflow hygiene:
   unexpanded name and blocks merging forever. Skip work with step conditions instead (as `build.yml` does for
   documentation-only pull requests).
 - Secrets only as repository secrets or, for a job that deploys, as secrets of an environment that only `main` may deploy
-  to (`apt-repository`); never echoed, never available to pull requests from forks.
+  to (`apt-repository`, `aur`); never echoed, never available to pull requests from forks.
 - release-please: the XML updater for `pom.xml` must use `local-name()` in its xpath (`release-please-config.json`),
   because the POM has a default namespace – v2.1.0 once shipped with 2.0.0 artifacts. After touching the config, check
   that the release PR changes `pom.xml`.

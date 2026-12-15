@@ -73,6 +73,40 @@ jobs:
     secrets:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
 
+  update-aur:
+    # once the release is published: the AUR package builds from the source tarball of its tag
+    needs: [release-please, publish-installers]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: aur
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - name: Look for the SSH key of the AUR
+        id: key
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -n "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::AUR package not updated: the environment aur has no secret AUR_SSH_PRIVATE_KEY"
+          fi
+      - name: Publish the PKGBUILD to the AUR
+        if: ${{ steps.key.outputs.present == 'true' }}
+        uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
+        with:
+          pkgname: micropolis-java
+          pkgbuild: packaging/aur/PKGBUILD
+          updpkgsums: true
+          commit_username: Daniel Heid
+          commit_email: mail@daniel-heid.de
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: Update to ${{ needs.release-please.outputs.tag_name }}
+
   update-website:
     # The release is published now: rebuild the homepage, which shows its files. A workflow started with
     # workflow_dispatch runs even though the token of this workflow started it.
