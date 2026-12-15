@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.secret.Secret;
 import org.junit.jupiter.api.Test;
 
 class LonelyStadiumTest {

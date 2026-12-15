@@ -1,17 +1,19 @@
-package micropolisj.presentation.window.secret;
+package micropolisj.presentation.client.secret;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.views.setting.InMemorySettings;
 import org.junit.jupiter.api.Test;
 
 class SecretsTest {
   private final List<String> announced = new ArrayList<>();
-  private final Secrets secrets = new Secrets(InMemorySettings.create(), announced::add);
+  private final Secrets secrets =
+      new Secrets(new UserSettings(new FakePreferenceStore()), announced::add);
 
   private static String text(String key) {
     return GuiStrings.STRINGS.getString(key);

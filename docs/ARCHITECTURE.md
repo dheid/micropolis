@@ -168,6 +168,8 @@ micropolisj
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
+    │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
+    │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
@@ -176,8 +178,8 @@ micropolisj
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (SimulationLoop, GameActions, MouseStrokes, ToolReactions, MainMenuBar …)
-    │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
+    │   │                 hold the logic (SimulationLoop, MouseStrokes, ToolReactions, MainMenuBar …)
+    │   └── secret        SecretFinder (surprises that only read the city; its Swing key listener keeps it here)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands

@@ -3,6 +3,7 @@ package micropolisj.presentation.window;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
+import micropolisj.presentation.client.game.MenuWindows;
 
 /** Records which windows the menu opens. */
 class RecordingMenuWindows implements MenuWindows {

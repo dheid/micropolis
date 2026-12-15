@@ -1,7 +1,7 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.game;
 
 /** The windows that menu items open or close. */
-interface MenuWindows {
+public interface MenuWindows {
   void newCity();
 
   void settings();
