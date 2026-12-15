@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.util.Random;
 import javax.swing.JLabel;
 import javax.swing.UIManager;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.params.ParameterizedTest;

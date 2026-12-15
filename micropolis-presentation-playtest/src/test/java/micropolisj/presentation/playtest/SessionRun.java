@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.playtest.protocol.Protocol;
 
 /** Runs the program in a folder of a test and keeps what it answered. */

@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.jspecify.annotations.Nullable;

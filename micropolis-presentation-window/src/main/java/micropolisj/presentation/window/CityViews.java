@@ -1,7 +1,7 @@
 package micropolisj.presentation.window;
 
-import micropolisj.engine.City;
 import micropolisj.foundation.view.MapSource;
+import micropolisj.gameplay.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.EvaluationPane;

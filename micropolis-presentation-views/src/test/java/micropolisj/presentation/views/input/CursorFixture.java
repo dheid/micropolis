@@ -6,7 +6,7 @@ import java.util.Random;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import lombok.Getter;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 

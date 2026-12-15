@@ -8,8 +8,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.CityStorage;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /**

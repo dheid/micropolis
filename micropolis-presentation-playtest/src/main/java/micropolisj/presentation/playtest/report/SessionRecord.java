@@ -1,6 +1,6 @@
 package micropolisj.presentation.playtest.report;
 
-import micropolisj.engine.build.BuildInfo;
+import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.presentation.playtest.protocol.Protocol;
 
 /** What a replay needs besides the commands: the game that played them and its limits. */

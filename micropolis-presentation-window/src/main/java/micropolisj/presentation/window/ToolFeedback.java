@@ -1,8 +1,8 @@
 package micropolisj.presentation.window;
 
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.event.Sound;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.event.Sound;
 
 /** What using a tool causes outside of the map. */
 interface ToolFeedback {

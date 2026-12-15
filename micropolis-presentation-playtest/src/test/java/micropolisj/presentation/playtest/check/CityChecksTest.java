@@ -2,7 +2,7 @@ package micropolisj.presentation.playtest.check;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
 

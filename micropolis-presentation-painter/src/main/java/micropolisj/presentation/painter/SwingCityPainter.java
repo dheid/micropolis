@@ -9,7 +9,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.presentation.playtest.picture.CityPainter;
 import micropolisj.presentation.playtest.picture.PictureRequest;

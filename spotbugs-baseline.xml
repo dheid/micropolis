@@ -4,7 +4,7 @@
   <!-- Injected collaborators: the scans read the very map the city changes, report to its listeners
        and feed its growth rate; a copy would scan a stale city. -->
   <Match>
-    <Class name="micropolisj.engine.overlay.OverlayScans"/>
+    <Class name="micropolisj.gameplay.overlay.OverlayScans"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Or>
       <Field name="map"/>

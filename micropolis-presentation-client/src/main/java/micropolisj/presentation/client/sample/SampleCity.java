@@ -11,7 +11,7 @@ import java.nio.file.StandardCopyOption;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.CityStorage;
+import micropolisj.gameplay.CityStorage;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /**

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
-import micropolisj.engine.City;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.platform.SuspendableScheduler;
 import org.junit.jupiter.api.Test;

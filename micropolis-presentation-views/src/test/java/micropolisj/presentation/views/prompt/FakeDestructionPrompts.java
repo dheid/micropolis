@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /** Answers the questions before destroying something the way a test tells it to. */

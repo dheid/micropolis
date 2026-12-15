@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityReader;

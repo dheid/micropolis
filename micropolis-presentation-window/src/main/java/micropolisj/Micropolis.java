@@ -11,7 +11,7 @@ package micropolisj;
 import java.util.Locale;
 import java.util.Random;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.platform.SwingTexts;
 import micropolisj.presentation.views.setting.UserSettings;

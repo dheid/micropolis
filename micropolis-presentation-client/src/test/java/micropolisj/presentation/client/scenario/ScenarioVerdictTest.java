@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.Test;
 
 class ScenarioVerdictTest {

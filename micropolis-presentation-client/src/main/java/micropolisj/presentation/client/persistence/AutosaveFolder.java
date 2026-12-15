@@ -8,8 +8,8 @@ import java.util.stream.IntStream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.persistence.AtomicFile;
-import micropolisj.engine.persistence.CityFileCodec;
+import micropolisj.gameplay.persistence.AtomicFile;
+import micropolisj.gameplay.persistence.CityFileCodec;
 
 /** The last {@value #KEPT} autosaved cities; number 1 is the newest. */
 @RequiredArgsConstructor

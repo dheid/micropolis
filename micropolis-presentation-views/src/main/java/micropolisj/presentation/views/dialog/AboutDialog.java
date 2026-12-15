@@ -6,7 +6,7 @@ import java.awt.event.KeyEvent;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
-import micropolisj.engine.build.BuildInfo;
+import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.gui.platform.DesktopBrowser;
 import micropolisj.gui.platform.RuntimeInfo;
 import micropolisj.presentation.client.text.GuiStrings;

@@ -2,7 +2,7 @@ package micropolisj.presentation.playtest.answer;
 
 import java.util.EnumSet;
 import java.util.Set;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 
 /** What can end a step command early, so that large steps stay safe. */
 public enum StopReason {

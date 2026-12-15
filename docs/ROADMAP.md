@@ -48,7 +48,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [ ] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537): module, rule and
   the packages that were already free of Swing are done; controllers, panel models and the render model follow.
 - [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
-  `engine.Micropolis`, and replace that facade by the composition root `engine.City`, which only the classes that
+  `gameplay.Micropolis`, and replace that facade by the composition root `gameplay.City`, which only the classes that
   found, load, switch or paint whole cities know (#496).
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
 - [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.presentation.playtest`, #170; compact

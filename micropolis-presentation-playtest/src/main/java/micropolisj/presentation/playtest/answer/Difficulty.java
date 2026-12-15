@@ -3,7 +3,7 @@ package micropolisj.presentation.playtest.answer;
 import java.util.Arrays;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.setting.GameLevel;
 
 /** The game levels of the engine by name. */
 @RequiredArgsConstructor

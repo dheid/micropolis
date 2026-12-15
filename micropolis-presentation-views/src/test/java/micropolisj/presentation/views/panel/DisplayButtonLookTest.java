@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.text.GameFormats;
 import org.junit.jupiter.api.Test;
 

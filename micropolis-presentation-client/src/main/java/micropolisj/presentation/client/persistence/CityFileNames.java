@@ -1,6 +1,6 @@
 package micropolisj.presentation.client.persistence;
 
-import static micropolisj.engine.persistence.CityFileCodec.EXTENSION;
+import static micropolisj.gameplay.persistence.CityFileCodec.EXTENSION;
 
 import java.io.File;
 import java.text.MessageFormat;

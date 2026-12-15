@@ -13,7 +13,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.GeneratedMaps;
 import micropolisj.presentation.views.dialog.NewCityActions;

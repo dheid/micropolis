@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.function.Predicate;
 import javax.swing.JComponent;
 import javax.swing.JToggleButton;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

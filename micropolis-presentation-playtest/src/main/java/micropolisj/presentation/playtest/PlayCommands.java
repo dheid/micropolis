@@ -1,10 +1,10 @@
 package micropolisj.presentation.playtest;
 
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Disaster;
-import micropolisj.engine.tool.MicropolisTool;
-import micropolisj.engine.tool.ToolResult;
-import micropolisj.engine.tool.ToolStroke;
+import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.gameplay.tool.ToolResult;
+import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.command.PlayerActions;
 import micropolisj.presentation.playtest.command.ToolCommand;

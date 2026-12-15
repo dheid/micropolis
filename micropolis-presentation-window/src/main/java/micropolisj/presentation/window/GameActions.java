@@ -4,11 +4,11 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.CitySettings;
-import micropolisj.engine.Disaster;
-import micropolisj.engine.Disasters;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.Disasters;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 import micropolisj.presentation.views.setting.UserSettings;
 

@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 
 /** Whether a saved city is the same after loading it, which its save file tells. */
 final class SaveLoadCheck {

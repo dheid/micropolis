@@ -8,7 +8,7 @@
 
 package micropolisj.presentation.views.panel;
 
-import micropolisj.engine.statistics.HistoryView;
+import micropolisj.gameplay.statistics.HistoryView;
 
 enum GraphData {
   RESPOP {

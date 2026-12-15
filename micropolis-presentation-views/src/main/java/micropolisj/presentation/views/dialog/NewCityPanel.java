@@ -28,7 +28,7 @@ import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;

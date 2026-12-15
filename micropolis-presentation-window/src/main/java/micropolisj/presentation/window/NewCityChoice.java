@@ -3,7 +3,7 @@ package micropolisj.presentation.window;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.views.setting.LastCity;

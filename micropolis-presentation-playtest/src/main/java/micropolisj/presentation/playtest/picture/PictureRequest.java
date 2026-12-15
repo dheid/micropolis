@@ -2,8 +2,8 @@ package micropolisj.presentation.playtest.picture;
 
 import java.util.List;
 import java.util.Locale;
-import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.foundation.map.MapState;
+import micropolisj.gameplay.event.MicropolisMessage;
 import org.jspecify.annotations.Nullable;
 
 /**

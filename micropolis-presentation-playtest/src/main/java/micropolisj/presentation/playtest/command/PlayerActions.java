@@ -1,6 +1,6 @@
 package micropolisj.presentation.playtest.command;
 
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.protocol.CommandException;
 

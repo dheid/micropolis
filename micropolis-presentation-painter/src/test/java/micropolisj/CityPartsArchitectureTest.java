@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.Set;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 /** Who reads a city takes the parts it reads, not the city. */
@@ -22,7 +22,7 @@ class CityPartsArchitectureTest {
   private static final Set<String> COMPOSITION =
       Set.of(
           "micropolisj.Micropolis",
-          "micropolisj.engine.City",
+          "micropolisj.gameplay.City",
           "micropolisj.presentation.window.CityFiles",
           "micropolisj.presentation.window.CityHost",
           "micropolisj.presentation.window.CityViews",

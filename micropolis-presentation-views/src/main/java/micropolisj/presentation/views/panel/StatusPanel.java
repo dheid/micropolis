@@ -9,8 +9,8 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import micropolisj.engine.economy.BudgetView;
-import micropolisj.engine.simulation.SimulationTime;
+import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
 

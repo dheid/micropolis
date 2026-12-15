@@ -22,19 +22,19 @@ import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.regex.Pattern;
-import micropolisj.engine.CityMap;
-import micropolisj.engine.CityParts;
+import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CityParts;
 import org.junit.jupiter.api.Test;
 
 /**
  * Rules for the subpackages of simulation and front end, checked in every build, so that the
  * grouping by topic does not erode into a tangle again.
  *
- * <p>The parent packages {@code micropolisj.engine} and {@code micropolisj.presentation.window} are
- * left out of the cycle checks on purpose: {@code engine.City} and {@code engine.CityParts} create
- * the parts in the subpackages, which read the views and events of the parent package back, and
- * {@code presentation.window.MainWindow} wires all parts of the front end with the controllers next
- * to it. Splitting these hubs is a refactoring of its own.
+ * <p>The parent packages {@code micropolisj.gameplay} and {@code micropolisj.presentation.window}
+ * are left out of the cycle checks on purpose: {@code gameplay.City} and {@code gameplay.CityParts}
+ * create the parts in the subpackages, which read the views and events of the parent package back,
+ * and {@code presentation.window.MainWindow} wires all parts of the front end with the controllers
+ * next to it. Splitting these hubs is a refactoring of its own.
  */
 class PackageStructureTest {
 
@@ -141,7 +141,7 @@ class PackageStructureTest {
               DescribedPredicate.describe(
                   "change the simulation",
                   (JavaMethodCall call) ->
-                      call.getTargetOwner().getPackageName().startsWith("micropolisj.engine")
+                      call.getTargetOwner().getPackageName().startsWith("micropolisj.gameplay")
                           // tiles and their images: loading them changes no city
                           && !"micropolisj.foundation.map"
                               .equals(call.getTargetOwner().getPackageName())

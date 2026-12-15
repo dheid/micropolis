@@ -11,7 +11,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.persistence.AutosaveFixture;
 import micropolisj.presentation.client.sample.SampleCity;
 import org.junit.jupiter.api.Test;

@@ -13,7 +13,7 @@ import java.util.ResourceBundle;
 import javax.swing.JTextPane;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.StyledDocument;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
 

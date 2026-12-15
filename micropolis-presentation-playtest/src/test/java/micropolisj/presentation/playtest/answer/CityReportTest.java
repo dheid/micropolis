@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 class CityReportTest {

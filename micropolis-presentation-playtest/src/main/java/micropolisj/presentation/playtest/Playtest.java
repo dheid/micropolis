@@ -35,7 +35,7 @@ public final class Playtest {
 
   public static void main(String[] args) {
     // failed assertions of the game are findings; this has to happen before its classes load
-    ClassLoader.getSystemClassLoader().setPackageAssertionStatus("micropolisj.engine", true);
+    ClassLoader.getSystemClassLoader().setPackageAssertionStatus("micropolisj.gameplay", true);
     // pictures look the same on every machine, with or without a display
     System.setProperty("java.awt.headless", "true");
     Locale.setDefault(Locale.US);

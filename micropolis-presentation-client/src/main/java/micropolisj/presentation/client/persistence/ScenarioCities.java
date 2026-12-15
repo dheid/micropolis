@@ -6,8 +6,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.City;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.scenario.ShippedScenario;
 

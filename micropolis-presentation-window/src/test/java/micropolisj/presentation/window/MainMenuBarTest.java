@@ -2,7 +2,7 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 

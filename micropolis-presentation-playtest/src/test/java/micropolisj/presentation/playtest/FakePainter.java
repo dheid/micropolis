@@ -8,7 +8,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.playtest.picture.CityPainter;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 

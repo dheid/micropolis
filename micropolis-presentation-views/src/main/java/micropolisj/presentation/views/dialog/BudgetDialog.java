@@ -14,9 +14,9 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
-import micropolisj.engine.CitySettings;
-import micropolisj.engine.economy.BudgetControl;
-import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.BudgetControl;
+import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /** Modal-style window around the {@link BudgetPanel}. */

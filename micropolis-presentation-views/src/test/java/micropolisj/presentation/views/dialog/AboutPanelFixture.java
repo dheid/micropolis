@@ -11,7 +11,7 @@ import javax.swing.text.JTextComponent;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.engine.build.BuildInfo;
+import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.gui.platform.RuntimeInfo;
 import micropolisj.presentation.client.text.GuiStrings;
 

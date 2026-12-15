@@ -2,8 +2,8 @@ package micropolisj.presentation.client.scenario;
 
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.Speed;
 
 /**
  * What the game does when a scenario is judged. A won scenario leaves the city to the player, who

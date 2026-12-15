@@ -3,8 +3,8 @@ package micropolisj.presentation.views.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;

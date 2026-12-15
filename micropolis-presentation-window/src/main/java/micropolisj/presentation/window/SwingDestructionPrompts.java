@@ -3,7 +3,7 @@ package micropolisj.presentation.window;
 import java.awt.Component;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.prompt.ConfirmationPrompt;

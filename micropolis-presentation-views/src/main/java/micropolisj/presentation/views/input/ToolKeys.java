@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.text.JTextComponent;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;
 
 /**

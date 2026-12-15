@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import org.junit.jupiter.api.Test;

@@ -3,7 +3,7 @@ package micropolisj.presentation.window;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.event.MouseEvent;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class ToolControllerTest {

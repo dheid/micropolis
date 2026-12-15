@@ -1,0 +1,114 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.gameplay.census;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.CensusCounter;
+import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.CityCondition;
+import micropolisj.gameplay.CityEvents;
+import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.event.MicropolisMessage;
+import org.jspecify.annotations.Nullable;
+
+/** Tells the player about growth milestones and the problems of the city. */
+@RequiredArgsConstructor
+public final class Advisor {
+  private final CensusView census;
+  private final Demand demand;
+  private final CityBudget budget;
+  private final CityEvents events;
+
+  /** The population as of the last check for a milestone. */
+  @Getter private int cityPopulation;
+
+  /**
+   * The milestone reported last, so that it is not repeated when the population drops and recovers.
+   * As in the original, the city file does not keep it.
+   */
+  private @Nullable MicropolisMessage lastMilestone;
+
+  public void advise(CityCondition city) {
+    if (city.cityTime() % 4 == 0) {
+      checkGrowth();
+    }
+
+    Advice advice = Advice.ofCityTime(city.cityTime());
+    if (advice == null) {
+      return;
+    }
+    assessDemandCap(advice.message());
+    if (advice.applies(new Situation(census, budget, demand, city))) {
+      report(advice.message());
+    }
+  }
+
+  /** The city learns that it lacks a building when the advisor looks for it. */
+  private void assessDemandCap(MicropolisMessage message) {
+    switch (message) {
+      case NEED_STADIUM -> demand.assessStadiumNeed(census);
+      case NEED_SEAPORT -> demand.assessSeaportNeed(census);
+      case NEED_AIRPORT -> demand.assessAirportNeed(census);
+      default -> {
+        // no demand is capped by the other problems
+      }
+    }
+  }
+
+  /** Takes over the zone populations of a loaded city, which counts them again only later. */
+  public void restorePopulation(int residential, int commercial, int industrial) {
+    cityPopulation = populationOf(residential, commercial, industrial);
+  }
+
+  private static int populationOf(int residential, int commercial, int industrial) {
+    return (residential + commercial * 8 + industrial * 8) * 20;
+  }
+
+  private void checkGrowth() {
+    int population =
+        populationOf(
+            census.get(CensusCounter.RESIDENTIAL_POPULATION),
+            census.get(CensusCounter.COMMERCIAL_POPULATION),
+            census.get(CensusCounter.INDUSTRIAL_POPULATION));
+    if (cityPopulation != 0) {
+      MicropolisMessage milestone = milestone(cityPopulation, population);
+      if (milestone != null && milestone != lastMilestone) {
+        lastMilestone = milestone;
+        report(milestone);
+      }
+    }
+    cityPopulation = population;
+  }
+
+  /** The highest milestone passed between the two counts. */
+  private static @Nullable MicropolisMessage milestone(int before, int now) {
+    if (passed(500_000, before, now)) {
+      return MicropolisMessage.POP_500K_REACHED;
+    }
+    if (passed(100_000, before, now)) {
+      return MicropolisMessage.POP_100K_REACHED;
+    }
+    if (passed(50_000, before, now)) {
+      return MicropolisMessage.POP_50K_REACHED;
+    }
+    if (passed(10_000, before, now)) {
+      return MicropolisMessage.POP_10K_REACHED;
+    }
+    return passed(2000, before, now) ? MicropolisMessage.POP_2K_REACHED : null;
+  }
+
+  private static boolean passed(int threshold, int before, int now) {
+    return before < threshold && now >= threshold;
+  }
+
+  private void report(MicropolisMessage message) {
+    events.cityMessage(message, null);
+  }
+}

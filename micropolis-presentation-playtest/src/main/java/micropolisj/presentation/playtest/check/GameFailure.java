@@ -5,7 +5,7 @@ import java.util.Arrays;
 /** Tells a failure of the game from one of the tester. */
 public final class GameFailure {
 
-  private static final String GAME_PACKAGE = "micropolisj.engine.";
+  private static final String GAME_PACKAGE = "micropolisj.gameplay.";
 
   private GameFailure() {}
 

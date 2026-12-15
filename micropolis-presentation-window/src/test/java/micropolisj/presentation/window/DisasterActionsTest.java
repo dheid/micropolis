@@ -2,8 +2,8 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.Disaster;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

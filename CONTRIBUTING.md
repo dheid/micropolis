@@ -111,7 +111,7 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 ## 3. Work on it
 
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
-2. **Code.** The architecture in one line: `micropolisj.engine` is the pure simulation and **must never** import
+2. **Code.** The architecture in one line: `micropolisj.gameplay` is the pure simulation and **must never** import
    `micropolisj.gui`, `micropolisj.presentation`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in
    `micropolisj.gui` and `micropolisj.presentation` and listens to the engine. [ArchUnit](https://www.archunit.org) tests check this and the other
    structural rules in every build. All rules on architecture, style, tests, performance, save files, UI and game

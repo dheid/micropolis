@@ -3,7 +3,7 @@ package micropolisj.presentation.window;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.KeyStroke;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

@@ -5,7 +5,7 @@ import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 
 /** Asks before something is destroyed. The button names the action and Cancel is the default. */
 public final class ConfirmationPrompt {

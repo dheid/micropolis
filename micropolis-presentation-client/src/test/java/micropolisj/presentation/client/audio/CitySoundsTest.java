@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.engine.event.Sound;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.Sound;
 import org.junit.jupiter.api.Test;
 
 class CitySoundsTest {

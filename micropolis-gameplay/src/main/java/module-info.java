@@ -6,17 +6,17 @@ module micropolis.gameplay {
   requires static lombok;
   requires static org.jspecify;
 
-  exports micropolisj.engine;
-  exports micropolisj.engine.build;
-  exports micropolisj.engine.economy;
-  exports micropolisj.engine.evaluation;
-  exports micropolisj.engine.event;
-  exports micropolisj.engine.generation;
-  exports micropolisj.engine.persistence;
-  exports micropolisj.engine.scenario;
-  exports micropolisj.engine.setting;
-  exports micropolisj.engine.simulation;
-  exports micropolisj.engine.statistics;
-  exports micropolisj.engine.tool;
-  exports micropolisj.engine.view;
+  exports micropolisj.gameplay;
+  exports micropolisj.gameplay.build;
+  exports micropolisj.gameplay.economy;
+  exports micropolisj.gameplay.evaluation;
+  exports micropolisj.gameplay.event;
+  exports micropolisj.gameplay.generation;
+  exports micropolisj.gameplay.persistence;
+  exports micropolisj.gameplay.scenario;
+  exports micropolisj.gameplay.setting;
+  exports micropolisj.gameplay.simulation;
+  exports micropolisj.gameplay.statistics;
+  exports micropolisj.gameplay.tool;
+  exports micropolisj.gameplay.view;
 }
