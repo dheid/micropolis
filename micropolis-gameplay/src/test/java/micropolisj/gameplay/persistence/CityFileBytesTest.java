@@ -3,6 +3,7 @@ package micropolisj.gameplay.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,6 +25,21 @@ class CityFileBytesTest {
     byte[] content = Arrays.copyOf(SectionedCity.classicBytes(), length);
     Arrays.fill(content, SectionedCity.CLASSIC_LENGTH, length, (byte) 7);
     return content;
+  }
+
+  @Test
+  void readsACityFromAStream() throws IOException {
+    assertThat(
+            CityFileBytes.read(new ByteArrayInputStream(SectionedCity.classicBytes()))
+                .city()
+                .readAllBytes())
+        .isEqualTo(SectionedCity.classicBytes());
+  }
+
+  @Test
+  void rejectsAStreamOfTheWrongSize() {
+    assertThatThrownBy(() -> CityFileBytes.read(new ByteArrayInputStream(new byte[10])))
+        .isInstanceOf(CityFileFormatException.class);
   }
 
   @Test

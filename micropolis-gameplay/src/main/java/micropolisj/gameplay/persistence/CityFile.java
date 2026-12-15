@@ -4,8 +4,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import micropolisj.gameplay.statistics.History;
 
@@ -26,7 +28,19 @@ public final class CityFile {
    * @throws IOException if the file cannot be read
    */
   public static CityRecord read(Path file, char[][] map, History history) throws IOException {
-    CityFileContent content = CityFileBytes.read(file);
+    try (InputStream in = Files.newInputStream(file)) {
+      return read(in, map, history);
+    }
+  }
+
+  /**
+   * Reads a city file from a stream, for platforms that hand out no paths. Reads at most the size
+   * of the largest city file; the caller closes the stream. Otherwise like {@link #read(Path,
+   * char[][], History)}.
+   */
+  public static CityRecord read(InputStream source, char[][] map, History history)
+      throws IOException {
+    CityFileContent content = CityFileBytes.read(source);
     try (DataInputStream in = new DataInputStream(content.city())) {
       CityFileCodec.readHistory(history, in);
       CityRecord city = CityFileCodec.readRecord(in);
