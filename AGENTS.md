@@ -25,7 +25,8 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-- **Language / runtime**: Java 25 (`maven.compiler.release`), OpenJDK/Temurin
+- **Language / runtime**: Java 21 bytecode (`maven.compiler.release` 21, so Android's D8 and its APIs stay in reach;
+  the build itself runs on JDK 25), OpenJDK/Temurin
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and

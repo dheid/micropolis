@@ -2,7 +2,6 @@ package micropolisj.gameplay.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIOException;
-import static org.assertj.core.api.Assertions.catchIOException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +22,10 @@ class AtomicFileTest {
 
   private Path oldFile() throws IOException {
     return Files.writeString(dir.resolve("town.cty"), OLD);
+  }
+
+  private static void writeHalfwayFails(Path target) {
+    assertThatIOException().isThrownBy(() -> writeHalfway(target));
   }
 
   private static void writeHalfway(Path target) throws IOException {
@@ -56,7 +59,7 @@ class AtomicFileTest {
   @Test
   void keepsThePreviousFileWhenWritingFails() throws IOException {
     Path file = oldFile();
-    IOException _ = catchIOException(() -> writeHalfway(file));
+    writeHalfwayFails(file);
 
     assertThat(file).hasContent(OLD);
   }
@@ -64,7 +67,7 @@ class AtomicFileTest {
   @Test
   void leavesNoTemporaryFileWhenWritingFails() throws IOException {
     Path file = oldFile();
-    IOException _ = catchIOException(() -> writeHalfway(file));
+    writeHalfwayFails(file);
 
     assertThat(dir)
         .isDirectoryContaining(file::equals)
