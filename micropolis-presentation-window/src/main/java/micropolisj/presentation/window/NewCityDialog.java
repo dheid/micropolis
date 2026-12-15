@@ -19,12 +19,12 @@ import micropolisj.gameplay.City;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.NewCityPanel;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.dialog.ScreenFittingPane;
-import micropolisj.presentation.views.setting.LastCity;
-import micropolisj.presentation.views.setting.UserSettings;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 final class NewCityDialog extends JDialog {

@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
