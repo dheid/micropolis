@@ -13,8 +13,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
@@ -56,7 +54,7 @@ public final class NewCityPanel extends JPanel {
   private final Deque<NewMap> previousMaps = new ArrayDeque<>();
   private final Deque<NewMap> nextMaps = new ArrayDeque<>();
   private final OverlayMapView mapPane;
-  private final Map<Integer, JRadioButton> levelBtns = new HashMap<>();
+  private int selectedLevel;
 
   /** The map currently shown. */
   @Getter(AccessLevel.PACKAGE)
@@ -96,18 +94,20 @@ public final class NewCityPanel extends JPanel {
     levelBox.getAccessibleContext().setAccessibleName(STRINGS.getString("menu.difficulty"));
     p2.add(levelBox, BorderLayout.CENTER);
 
+    selectedLevel = Math.clamp(initialLevel, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     ButtonGroup levelGroup = new ButtonGroup();
     levelBox.add(Box.createVerticalGlue());
     IntStream.rangeClosed(GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL)
         .forEach(level -> {
           JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
-          radioBtn.addActionListener(evt -> setGameLevel(level));
+          radioBtn.addActionListener(evt -> {
+            selectedLevel = level;
+          });
+          radioBtn.setSelected(level == selectedLevel);
           levelGroup.add(radioBtn);
           levelBox.add(radioBtn);
-          levelBtns.put(level, radioBtn);
         });
     levelBox.add(Box.createVerticalGlue());
-    setGameLevel(initialLevel);
 
     JPanel navigationPane = new JPanel();
     previewPane.add(navigationPane, BorderLayout.PAGE_END);
@@ -163,7 +163,7 @@ public final class NewCityPanel extends JPanel {
   }
 
   private void play() {
-    shownMap.play().accept(getSelectedGameLevel());
+    shownMap.play().accept(selectedLevel);
   }
 
   private void onPreviousMapClicked() {
@@ -188,20 +188,5 @@ public final class NewCityPanel extends JPanel {
     mapPane.setCity(shownMap.map());
 
     previousMapBtn.setEnabled(true);
-  }
-
-  private int getSelectedGameLevel() {
-    for (Map.Entry<Integer, JRadioButton> entry : levelBtns.entrySet()) {
-      if (entry.getValue().isSelected()) {
-        return entry.getKey();
-      }
-    }
-    return GameLevel.MIN_LEVEL;
-  }
-
-  private void setGameLevel(int level) {
-    for (Map.Entry<Integer, JRadioButton> entry : levelBtns.entrySet()) {
-      entry.getValue().setSelected(entry.getKey() == level);
-    }
   }
 }
