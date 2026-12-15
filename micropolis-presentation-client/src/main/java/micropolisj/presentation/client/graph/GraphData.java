@@ -6,47 +6,47 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.views.panel;
+package micropolisj.presentation.client.graph;
 
 import micropolisj.gameplay.statistics.HistoryView;
 
-enum GraphData {
+public enum GraphData {
   RESPOP {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getRes();
     }
   },
   COMPOP {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getCom();
     }
   },
   INDPOP {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getInd();
     }
   },
   MONEY {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getMoney();
     }
   },
   CRIME {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getCrime();
     }
   },
   POLLUTION {
     @Override
-    int[] series(HistoryView history) {
+    public int[] series(HistoryView history) {
       return history.getPollution();
     }
   };
 
-  abstract int[] series(HistoryView history);
+  public abstract int[] series(HistoryView history);
 }

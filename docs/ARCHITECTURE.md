@@ -147,6 +147,7 @@ micropolisj
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
+    │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   └── text          GuiStrings, LocalizedBundle, GameFormats
     ├── views             micropolis-presentation-views

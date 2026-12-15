@@ -8,6 +8,7 @@ module micropolis.presentation.client {
   requires static org.jspecify;
 
   exports micropolisj.presentation.client.audio;
+  exports micropolisj.presentation.client.graph;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;
   exports micropolisj.presentation.client.sample;
