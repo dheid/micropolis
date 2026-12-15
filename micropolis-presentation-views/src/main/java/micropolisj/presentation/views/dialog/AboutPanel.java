@@ -13,6 +13,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.net.URI;
 import java.text.MessageFormat;
+import java.util.Locale;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -24,6 +25,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.presentation.client.text.LicenseText;
+import micropolisj.presentation.client.text.ManualAddress;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.RuntimeInfo;
@@ -33,6 +35,7 @@ import micropolisj.subsystem.platform.Spacing;
 final class AboutPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
+  private static final String WEBSITE = "https://micropolis.daniel-heid.de";
   private static final String REPOSITORY = "https://github.com/dheid/micropolis";
   private static final int GAP = 8;
 
@@ -76,7 +79,9 @@ final class AboutPanel extends JPanel {
         text(
             format("about.version", shown(build.version()), shown(build.build()))
                 + "\n"
-                + format("about.java", runtime.javaVersion(), runtime.javaVendor()));
+                + format("about.java", runtime.javaVersion(), runtime.javaVendor())
+                + " · "
+                + runtime.operatingSystem());
 
     JButton copy = button("about.copy");
     copy.addActionListener(evt -> {
@@ -117,9 +122,10 @@ final class AboutPanel extends JPanel {
         text(STRINGS.getString("about.privacy")),
         text(STRINGS.getString("about.accessibility")),
         row(
-            link("about.link.project", REPOSITORY + "#readme"),
-            link("about.link.source", REPOSITORY)),
+            link("about.link.website", WEBSITE),
+            link("about.link.manual", ManualAddress.forLocale(Locale.getDefault()))),
         row(
+            link("about.link.source", REPOSITORY),
             link("about.link.issues", REPOSITORY + "/issues/new/choose"),
             link("about.link.releases", REPOSITORY + "/releases")),
         address);

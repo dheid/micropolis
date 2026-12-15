@@ -19,7 +19,7 @@ Checked on 2026-12-15 against version 2.4.1.
 | Honesty   | System requirements are named in the [README](../README.md#system-requirements)                                                                                                                                                                                                                              |
 | Languages | `BundleCompletenessTest` fails the build when a shipped language misses a key                                                                                                                                                                                                                                |
 | Display   | Part of [#149](https://github.com/dheid/micropolis/issues/149)                                                                                                                                                                                                                                               |
-| Privacy   | The code has no network access; the only use of a web address is the link in the About dialog, opened in the browser on a click (`AboutPanel`)                                                                                                                                                               |
+| Privacy   | The code has no network access; web addresses are only opened in the browser, on a click on a link (`AboutPanel`, `NewCityOpenColumn`)                                                                                                                                                                       |
 
 ## What the build checks
 

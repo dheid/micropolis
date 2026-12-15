@@ -33,7 +33,7 @@ class TextStyleTest {
 
   /** Legal notices and proper names keep their own writing. */
   private static final Set<String> OWN_WRITING =
-      Set.of("about.license_notice", "about.trademark", "zone.24");
+      Set.of("about.license_notice", "about.link.website", "about.trademark", "zone.24");
 
   /** Menu items whose dialog waits for input before anything happens. */
   private static final Set<String> OPEN_A_DIALOG = Set.of("menu.options.settings");
