@@ -1,0 +1,12 @@
+---
+import { TOOL_ICONS } from '../lib/toolIcons.mjs';
+
+interface Props {
+  tool: keyof typeof TOOL_ICONS;
+}
+
+const { tool } = Astro.props;
+const icon = TOOL_ICONS[tool];
+---
+
+<img class="tool-icon" src={icon.src} width={icon.width} height={icon.height} alt="" loading="lazy" decoding="async" />

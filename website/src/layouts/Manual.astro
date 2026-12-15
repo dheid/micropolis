@@ -1,0 +1,28 @@
+---
+import Base from './Base.astro';
+import { CHAPTERS } from '../lib/manual.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const position = CHAPTERS.findIndex((chapter) => chapter.href === Astro.url.pathname);
+const previous = position > 0 ? CHAPTERS[position - 1] : undefined;
+const next = position >= 0 && position < CHAPTERS.length - 1 ? CHAPTERS[position + 1] : undefined;
+---
+
+<Base title={title} description={description}>
+  <div class="band band-dark">
+    <article class="container prose manual">
+      <p class="manual-trail"><a href="/manual/">Manual</a></p>
+      <h1>{title}</h1>
+      <slot />
+      <nav class="manual-pager" aria-label="Chapters">
+        <span>{previous && <a href={previous.href} rel="prev">← {previous.title}</a>}</span>
+        <span>{next && <a href={next.href} rel="next">{next.title} →</a>}</span>
+      </nav>
+    </article>
+  </div>
+</Base>

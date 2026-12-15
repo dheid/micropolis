@@ -10,7 +10,7 @@
 
 **Build a city. Keep the lights on. Survive the monster.**
 
-🌐 **[micropolis.daniel-heid.de](https://micropolis.daniel-heid.de)** – the project homepage with downloads, screenshots and the latest news.
+🌐 **[micropolis.daniel-heid.de](https://micropolis.daniel-heid.de)** – the project homepage with downloads, screenshots and the latest news, and the [player manual](https://micropolis.daniel-heid.de/manual/).
 
 Micropolis is an open source city simulation in Java, based on the GPL release of the classic city-building game. Zone land, lay roads and
 power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to

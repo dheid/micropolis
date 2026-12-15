@@ -70,22 +70,25 @@ The themes (ancient Asia, medieval, wild west, future, moon colony) are free to 
 
 ### Manual of the GPL release ([#287](https://github.com/dheid/micropolis/issues/287), checked 2026-12-14)
 
-The HTML manual (`micropolis-activity/manual/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis),
-published at [dadler64.github.io/micropolis](https://dadler64.github.io/micropolis/)) **may be used as the base of our
-manual**. Every page carries the notice of Electronic Arts with GPL-3.0-or-later and the additional terms under
-section 7, so adapted text keeps both notices, is marked as modified and uses no trademarks.
+**Decision (2026-12-15, [#287](https://github.com/dheid/micropolis/issues/287)): no text of this manual is taken over.**
+The player manual on the website ([#126](https://github.com/dheid/micropolis/issues/126),
+[#127](https://github.com/dheid/micropolis/issues/127)) is written anew from the engine code; the pages below only served
+as an outline and a checklist of topics, so the notices of Electronic Arts do not have to be repeated in the manual. A
+single short factual sentence may still be reused if it is checked against the engine, names its source in the file, is
+listed here and keeps the notices and the mark as modified; none is used so far.
 
-|                  Pages                   |                             Decision                             |
-|------------------------------------------|------------------------------------------------------------------|
-| `intro`, `tutorial`, `reference`         | adapt for [#126](https://github.com/dheid/micropolis/issues/126) |
-| `inside`, scenarios and disasters        | adapt for [#127](https://github.com/dheid/micropolis/issues/127) |
-| `credits`                                | take the names over, keep the roles                              |
-| `history` (by Cliff Ellis), bibliography | usable under the same notice, but not in the scope of the manual |
+|                  Pages                   |                                           Use                                            |
+|------------------------------------------|------------------------------------------------------------------------------------------|
+| `intro`, `tutorial`, `reference`         | outline of the manual chapters of [#126](https://github.com/dheid/micropolis/issues/126) |
+| `inside`, scenarios and disasters        | outline for [#127](https://github.com/dheid/micropolis/issues/127)                       |
+| `credits`                                | the names may be taken over, keep the roles                                              |
+| `history` (by Cliff Ellis), bibliography | usable under the same notice, but not in the scope of the manual                         |
 
-- Replace "Sims" with a neutral word and leave out the descriptions of the old Unix interface and the joke entries.
-- Check every number against the engine: the manual swaps the costs of stadium and seaport compared with
-  `MicropolisTool`.
-- The pages contain no images ([#128](https://github.com/dheid/micropolis/issues/128) provides them).
+- The manual says "citizens", not "Sims", and leaves out the old Unix interface and the joke entries.
+- Every number is checked against the engine; the original manual swaps the costs of stadium and seaport compared with
+  `MicropolisTool` (stadium 5,000, seaport 3,000), which the manual here follows.
+- The pages contain no images; the manual uses the pictures the website draws with the playtest
+  ([#128](https://github.com/dheid/micropolis/issues/128)) and the tool icons of the game.
 
 ### Documentation of MicropolisCore (checked 2026-12-14)
 
