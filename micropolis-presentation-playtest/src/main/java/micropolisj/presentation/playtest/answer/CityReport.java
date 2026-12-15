@@ -31,7 +31,7 @@ public final class CityReport {
         week % WEEKS_PER_YEAR / WEEKS_PER_MONTH + 1);
   }
 
-  static ByZone demand(ReportedCity city) {
+  public static ByZone demand(ReportedCity city) {
     return new ByZone(
         city.demand().getResValve(), city.demand().getComValve(), city.demand().getIndValve());
   }

@@ -6,13 +6,13 @@ import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityReport;
 import micropolisj.presentation.playtest.answer.EvaluationReport;
-import micropolisj.presentation.playtest.answer.Forecast;
 import micropolisj.presentation.playtest.answer.MapSection;
 import micropolisj.presentation.playtest.answer.TileReport;
 import micropolisj.presentation.playtest.answer.Words;
 import micropolisj.presentation.playtest.command.CityQuestions;
 import micropolisj.presentation.playtest.command.ForecastCommand;
 import micropolisj.presentation.playtest.command.MapCommand;
+import micropolisj.presentation.playtest.forecast.Forecast;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** What the player only looks at. */

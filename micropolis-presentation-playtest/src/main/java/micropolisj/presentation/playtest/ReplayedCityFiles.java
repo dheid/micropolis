@@ -1,5 +1,8 @@
 package micropolisj.presentation.playtest;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,9 +21,9 @@ public final class ReplayedCityFiles implements CityFiles {
   private final Set<String> written = new HashSet<>();
 
   @Override
-  public Path toRead(String file) throws CommandException {
+  public InputStream read(String file) throws CommandException, IOException {
     requirePlainName(file);
-    return (written.contains(file) ? target : source).resolve(file);
+    return Files.newInputStream((written.contains(file) ? target : source).resolve(file));
   }
 
   @Override

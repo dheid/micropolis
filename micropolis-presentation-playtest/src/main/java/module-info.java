@@ -26,6 +26,8 @@ module micropolis.presentation.playtest {
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.command to
       tools.jackson.databind;
+  opens micropolisj.presentation.playtest.forecast to
+      tools.jackson.databind;
   opens micropolisj.presentation.playtest.report to
       tools.jackson.databind;
 }

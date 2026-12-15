@@ -25,11 +25,6 @@ final class RememberedCityFile implements CityFiles {
   }
 
   @Override
-  public Path toRead(String file) throws CommandException {
-    throw new CommandException("a forecast reads no files of its own");
-  }
-
-  @Override
   public Path toWrite(String file) throws CommandException {
     throw new CommandException("a forecast writes no files");
   }

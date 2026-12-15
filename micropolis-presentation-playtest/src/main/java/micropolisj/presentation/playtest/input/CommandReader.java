@@ -1,9 +1,10 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.input;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
 import org.jspecify.annotations.Nullable;

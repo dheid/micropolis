@@ -184,8 +184,10 @@ micropolisj
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
-    │   ├── command       the commands, how they are read, and the small interfaces (`Playing`) they act through
+    │   ├── command       the commands and the small interfaces (`Playing`) they act through
+    │   ├── input         how command lines are read into commands and written again without file paths
     │   ├── answer        the records the session answers with
+    │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
     │   ├── picture       what the painter is asked to draw (`CityPainter`), the only exported playtest package

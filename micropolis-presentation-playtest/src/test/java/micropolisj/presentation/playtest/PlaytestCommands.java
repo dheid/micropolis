@@ -1,7 +1,7 @@
 package micropolisj.presentation.playtest;
 
 import micropolisj.presentation.playtest.command.Command;
-import micropolisj.presentation.playtest.command.CommandReader;
+import micropolisj.presentation.playtest.input.CommandReader;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
 

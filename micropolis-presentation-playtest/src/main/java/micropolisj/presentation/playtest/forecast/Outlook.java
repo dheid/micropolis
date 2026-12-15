@@ -1,6 +1,9 @@
-package micropolisj.presentation.playtest.answer;
+package micropolisj.presentation.playtest.forecast;
 
 import micropolisj.gameplay.CensusCounter;
+import micropolisj.presentation.playtest.answer.ByZone;
+import micropolisj.presentation.playtest.answer.CityReport;
+import micropolisj.presentation.playtest.answer.ReportedCity;
 
 /** The values of a city that a forecast compares. */
 public record Outlook(int funds, int population, ByZone demand, int score, int unpowered) {
@@ -16,7 +19,7 @@ public record Outlook(int funds, int population, ByZone demand, int score, int u
   }
 
   /** How much more or less each value is than in the other outlook. */
-  Outlook minus(Outlook other) {
+  public Outlook minus(Outlook other) {
     return new Outlook(
         funds - other.funds,
         population - other.population,

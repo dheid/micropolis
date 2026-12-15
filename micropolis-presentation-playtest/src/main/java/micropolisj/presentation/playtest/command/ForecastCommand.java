@@ -2,7 +2,7 @@ package micropolisj.presentation.playtest.command;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.presentation.playtest.answer.Forecast;
+import micropolisj.presentation.playtest.forecast.Forecast;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 

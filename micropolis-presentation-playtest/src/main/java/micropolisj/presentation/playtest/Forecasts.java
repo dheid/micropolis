@@ -3,9 +3,9 @@ package micropolisj.presentation.playtest;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
-import micropolisj.presentation.playtest.answer.Forecast;
 import micropolisj.presentation.playtest.command.ForecastCommand;
 import micropolisj.presentation.playtest.command.StepCommand;
+import micropolisj.presentation.playtest.forecast.Forecast;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /**
