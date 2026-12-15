@@ -18,8 +18,9 @@ class ReducedMotionTest {
 
   private static boolean animatesAfterApplying(boolean reducedMotion) {
     GameFixture game = new GameFixture();
-    GameOptions options = game.getPreferences().currentOptions().withReducedMotion(reducedMotion);
-    game.getPreferences().apply(options);
+    GameOptions options =
+        PreferencesFixture.preferencesOf(game).currentOptions().withReducedMotion(reducedMotion);
+    PreferencesFixture.preferencesOf(game).apply(options);
     return Animator.useAnimation();
   }
 

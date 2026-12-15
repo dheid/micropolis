@@ -76,8 +76,6 @@ public final class GameFixture implements CityHost, SimulationListener {
           settings,
           messages::add,
           destruction);
-  private final SettingsActions preferences =
-      new SettingsActions(() -> city().getSettings(), settings, map, zoom, () -> {});
 
   @Override
   public City city() {

@@ -35,14 +35,14 @@ class GameActionsTest {
   @Test
   void togglingSoundIsStored() {
     boolean before = game.getSettings().getOptions().sound();
-    game.getPreferences().toggleSound();
+    PreferencesFixture.preferencesOf(game).toggleSound();
 
     assertThat(game.getSettings().getOptions().sound()).isNotEqualTo(before);
   }
 
   @Test
   void smoothScalingChangesTheMap() {
-    game.getPreferences().setSmoothScaling(true);
+    PreferencesFixture.preferencesOf(game).setSmoothScaling(true);
 
     assertThat(game.getMap().getInterpolationMode()).isEqualTo(InterpolationMode.BILINEAR);
   }
@@ -72,13 +72,14 @@ class GameActionsTest {
   void theSettingsShowTheDifficultyOfTheCity() {
     game.city().getSettings().setGameLevel(2);
 
-    assertThat(game.getPreferences().currentOptions().difficulty()).isEqualTo(2);
+    assertThat(PreferencesFixture.preferencesOf(game).currentOptions().difficulty()).isEqualTo(2);
   }
 
   @Test
   void appliedSettingsZoomTheMap() {
-    game.getPreferences()
-        .apply(game.getPreferences().currentOptions().withDifficultyAndZoom(0, 32));
+    PreferencesFixture.preferencesOf(game)
+        .apply(
+            PreferencesFixture.preferencesOf(game).currentOptions().withDifficultyAndZoom(0, 32));
 
     assertThat(game.getMap().getTileWidth()).isEqualTo(32);
   }
