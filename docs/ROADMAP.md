@@ -90,8 +90,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 - [x] Homepage with the downloads of the latest release, information pages and the code signing policy, built from `website/`
   and published with GitHub Pages ([#4](https://github.com/dheid/micropolis/issues/4)).
-- [x] English player manual on the website: getting started, controls and interface, goal and core mechanics, written
-  from the engine code ([#126](https://github.com/dheid/micropolis/issues/126)).
+- [x] English player manual on the website: getting started, controls and interface, goal and core mechanics, the world and its
+  dangers, tips, FAQ and credits, written from the engine code ([#126](https://github.com/dheid/micropolis/issues/126),
+  [#127](https://github.com/dheid/micropolis/issues/127)).
 
 **Platforms**
 

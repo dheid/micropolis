@@ -1,0 +1,140 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+---
+
+<Manual title="The world and its dangers" description="Terrain, land value, pollution, crime, traffic, fire and the disasters of Micropolis, and what happens in each scenario. Checked against the game's code.">
+  <p class="lead">
+    Where you build matters as much as what you build. This chapter explains the land, the four invisible maps that judge it, and
+    the disasters that test your city.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#terrain">Terrain</a></li>
+      <li><a href="#land-value">Land value</a></li>
+      <li><a href="#pollution">Pollution</a></li>
+      <li><a href="#crime">Crime</a></li>
+      <li><a href="#traffic">Traffic</a></li>
+      <li><a href="#fire">Fire</a></li>
+      <li><a href="#disasters">Disasters</a></li>
+      <li><a href="#scenarios">What happens in the scenarios</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Terrain</h2>
+  <p>
+    A new map is made of bare ground, trees, rivers and lakes. Trees and water cost nothing and make the land around them more
+    valuable, see <a href="#land-value">land value</a>. You can build on bare ground at once; trees and rubble have to be cleared first,
+    by the <ToolIcon tool="bulldozer" />bulldozer or by <em>Auto Bulldoze</em>. Roads and power lines can cross water, see
+    <a href={sitePath('/manual/mechanics/#tools')}>the tools</a>. Water also decides where a flood can start: only the edge of a river or lake.
+  </p>
+
+  <h2 id="land-value">Land value</h2>
+  <p>
+    Every developed part of the map has a land value from 1 to 250 that you can show with the land value overlay. It is made of:
+  </p>
+  <ul>
+    <li><strong>Distance from the center:</strong> the closer to the middle of the city, the higher the value.</li>
+    <li><strong>Nature:</strong> trees, parks and water nearby raise it.</li>
+    <li><strong>Pollution:</strong> subtracted at full strength, see <a href="#pollution">pollution</a>.</li>
+    <li><strong>Crime:</strong> where crime is very high (above 190 of 250), the value drops by another 20.</li>
+  </ul>
+  <p>Undeveloped land has no value yet; the average counts only the parts that have buildings.</p>
+
+  <h2 id="pollution">Pollution</h2>
+  <p>
+    Pollution comes from factories and power plants, from every road and rail tile with its traffic, from fires and, strongest, from
+    radioactive ground after a meltdown. It spreads to the neighboring parts of the map and fades with distance. The pollution overlay
+    shows it. Pollution lowers land value, makes the citizens complain in the evaluation and, above an average of 60, can make a monster
+    come, see <a href="#disasters">disasters</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Keep industry away from homes.</strong> Put factories and coal plants at the edge of the map and separate them from the homes with parks or water. A nuclear plant adds no smoke of its own, but read the risk under <a href="#disasters">disasters</a> first.
+    </p>
+  </div>
+
+  <h2 id="crime">Crime</h2>
+  <p>
+    Crime is highest where land value is low and many people live close together. For every part of the map the game takes 128, subtracts the land
+    value, adds the population density and subtracts the strength of the police coverage; the result is limited to 0 to 250. So you reduce
+    crime by raising the value of the land and by building <ToolIcon tool="police" />police stations, and you keep them funded in the
+    <a href={sitePath('/manual/controls/')}>budget</a>. Parts without development have no crime. The crime overlay shows the numbers.
+  </p>
+
+  <h2 id="traffic">Traffic</h2>
+  <p>
+    Zones send their people on trips along roads and rails. A trip needs a road connection to a destination within 30 tiles; zones
+    that find none lose their people. Every trip leaves traffic on the road tiles it uses, and the density fades again unless more
+    trips keep using the same road. The traffic overlay shows 0 to 240; below 64 you see no cars, and busy roads are where the
+    density is high. Traffic is one of the problems the citizens name in the evaluation. Relieve a jam with a second route, a rail line or by spreading the destinations out.
+  </p>
+
+  <h2 id="fire">Fire</h2>
+  <p>
+    A fire burns a tile and may spread to each of the four neighbors; it burns out into rubble sooner the better a fire station covers the
+    place. Without any coverage a burning tile lasts about five times as long as with the best coverage. The fire overlay shows the coverage. Fires start by chance, after earthquakes, from monsters, crashes and
+    meltdowns, or when you start one from the Disasters menu.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>A fire station for every neighborhood.</strong> Coverage reaches only a short distance, so one station for the whole city does
+      not protect it. Keep the fire fund at the requested level.
+    </p>
+  </div>
+
+  <h2 id="disasters">Disasters</h2>
+  <p>
+    Each week the game rolls a die for a random disaster: on average one in 481 weeks on Easy, one in 241 on Medium and one in 61 on Hard
+    (a year has 48 weeks). If it hits, one of these happens:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Disaster</th><th>What happens</th><th>How to cope</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Fire</td><td>A fire starts on a random building tile (never on the center of a zone).</td><td>Fire stations; rebuild the rubble.</td></tr>
+      <tr><td>Flood</td><td>Water pours onto land next to a river or lake and spreads for about 30 weeks.</td><td>Build away from the shore; the water recedes by itself.</td></tr>
+      <tr><td>Tornado</td><td>A tornado crosses the map and destroys what it touches until it fades.</td><td>Nothing stops it; repair afterwards.</td></tr>
+      <tr><td>Earthquake</td><td>Between 300 and 1,000 random tiles are hit; buildings turn to rubble, about a quarter of them burn.</td><td>Fire stations, and money for the rebuilding.</td></tr>
+      <tr><td>Monster</td><td>A monster comes out of the water and walks towards the most polluted place. Only if the average pollution is above 60.</td><td>Keep pollution low. It does not stay forever.</td></tr>
+      <tr><td>Nuclear meltdown</td><td>A nuclear plant explodes, burns and leaves radioactive ground around it.</td><td>It is rare (see below); do not rely on nuclear power in a large city if you cannot afford the loss.</td></tr>
+      <tr><td>Air crash</td><td>An airplane or helicopter crashes and starts a fire.</td><td>Fire stations; only from the Disasters menu.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Of the nine equally likely outcomes of a random disaster, two are fires, two floods, one is a tornado, one an earthquake, two are a
+    monster (which only comes in a polluted city) and one is nothing at all. Every nuclear plant also has its own tiny chance each time the game checks it,
+    three times higher on Hard (1 in 10,001) than on Easy (1 in 30,001).
+  </p>
+  <p>
+    All disasters can be switched off in <em>Options → Disasters</em>. The <em>Disasters</em> menu starts any of them on purpose, after a question, which is a good way to test
+    how well your fire stations are placed. The exception is a scenario: its own disaster comes whatever you set.
+  </p>
+
+  <h2 id="scenarios">What happens in the scenarios</h2>
+  <p>
+    The table of scenarios with their goals is in <a href={sitePath('/manual/mechanics/#the-goal')}>goal and core mechanics</a>. Here is what they
+    throw at you, and when:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>Starting funds</th><th>Event</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>None. Grow the city out of its sleep.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>An earthquake after 10 weeks.</td></tr>
+      <tr><td>Bern</td><td>20,000</td><td>None; the traffic is the problem.</td></tr>
+      <tr><td>Tokyo</td><td>20,000</td><td>A monster after 3 weeks.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>None; the crime is the problem.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>A nuclear meltdown after 5 weeks.</td></tr>
+      <tr><td>Rio de Janeiro</td><td>20,000</td><td>A flood every 24 weeks during the first 96 weeks, which is two years.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The random disasters come on top, unless you switched them off.
+  </p>
+</Manual>

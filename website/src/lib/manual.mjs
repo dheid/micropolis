@@ -17,4 +17,14 @@ export const CHAPTERS = [
     title: 'Goal and core mechanics',
     summary: 'Zones, power, roads, services, money, evaluation, and every tool with its cost.',
   },
+  {
+    href: sitePath('/manual/world/'),
+    title: 'The world and its dangers',
+    summary: 'Terrain, land value, pollution, crime, traffic, fire, disasters and the scenarios.',
+  },
+  {
+    href: sitePath('/manual/tips/'),
+    title: 'Tips, FAQ and credits',
+    summary: 'Beginner tips, troubleshooting, answers, support and the credits.',
+  },
 ];

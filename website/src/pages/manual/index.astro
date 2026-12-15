@@ -4,7 +4,7 @@ import { CHAPTERS } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 ---
 
-<Page title="Micropolis manual" description="A short beginner guide to Micropolis: first steps, controls, and the rules of the city simulation, checked against the game's code.">
+<Page title="Micropolis manual" description="A short beginner guide to Micropolis: first steps, controls, and the rules of the city simulation, its dangers, tips and credits, checked against the game's code.">
   <p class="lead">
     This guide is for new mayors: it gets you from the download to a growing city and points to the details when you want them.
   </p>
@@ -24,6 +24,11 @@ import { sitePath } from '../../../site.config.mjs';
     Understand why zones grow or die, what every tool costs and how taxes and services shape the budget: <a href={sitePath('/manual/mechanics/')}>goal and core mechanics</a>.
   </p>
 
+  <h2 id="the-world">The world</h2>
+  <p>
+    Land value, pollution, crime, traffic, fire and the disasters, and what each scenario throws at you: <a href={sitePath('/manual/world/')}>the world and its dangers</a>. Beginner tips, troubleshooting and the credits are in <a href={sitePath('/manual/tips/')}>tips, FAQ and credits</a>.
+  </p>
+
   <h2 id="play-with-friends">Play with friends</h2>
   <p>
     Micropolis is a single-player game, so there is nothing to join. You can share a saved city file, and a friend can open it in
@@ -37,6 +42,6 @@ import { sitePath } from '../../../site.config.mjs';
 
   <h2 id="questions">Questions</h2>
   <p>
-    Short answers about platforms, requirements, saves and scenarios are in the <a href={sitePath('/manual/mechanics/#faq')}>manual FAQ</a>; more are on the <a href={sitePath('/faq/')}>FAQ page</a>.
+    Short answers about platforms, requirements, saves and scenarios are in the <a href={sitePath('/manual/tips/#faq')}>manual FAQ</a>; more are on the <a href={sitePath('/faq/')}>FAQ page</a>.
   </p>
 </Page>
