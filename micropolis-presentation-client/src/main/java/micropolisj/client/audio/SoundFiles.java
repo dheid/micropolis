@@ -5,7 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
-import micropolisj.engine.event.Sound;
+import micropolisj.gameplay.event.Sound;
 
 /** The audio files that play the sounds of the city. */
 final class SoundFiles {

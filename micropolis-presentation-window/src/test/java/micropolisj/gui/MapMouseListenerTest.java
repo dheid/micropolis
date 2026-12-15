@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.JScrollPane;
 import micropolisj.client.prompt.ErrorReporter;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gui.input.MapCursor;
 import org.junit.jupiter.api.Test;
 

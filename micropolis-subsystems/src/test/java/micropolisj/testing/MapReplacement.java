@@ -1,6 +1,6 @@
 package micropolisj.testing;
 
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.subsystem.render.OverlayMapView;
 

@@ -50,11 +50,11 @@ files), `micropolis-presentation-playtest` (the headless playtest adapter), the 
 dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
 –, `micropolis-presentation-painter` (draws the playtest pictures with the front end, builds the player JAR) and
 `micropolis-testing` (shared test tools). The names show the layer of a module (foundation, gameplay, subsystems,
-`presentation-*`); packages keep their names. The package map, the module rules and the list of architecture tests are
+`presentation-*`); of the packages only `micropolisj.gameplay` is named that way. The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs.
 
-**The single most important architectural rule:** `micropolisj.engine` must never import
+**The single most important architectural rule:** `micropolisj.gameplay` must never import
 anything from `micropolisj.gui`, `micropolisj.subsystem`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
@@ -149,7 +149,7 @@ this file, Google Java Style or the compiler checks, and state the reason, becau
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
 as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
 remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked` packages (JSpecify,
-`package-info.java`); `micropolisj.engine`, `micropolisj.gui` and `micropolisj.subsystem` are, tests included, and new packages should be.
+`package-info.java`); `micropolisj.gameplay`, `micropolisj.gui` and `micropolisj.subsystem` are, tests included, and new packages should be.
 Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 
 **Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
@@ -266,7 +266,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.3 Design
 
-- Single Responsibility: new functionality goes into focused classes, not into the composition root `engine.City` (it
+- Single Responsibility: new functionality goes into focused classes, not into the composition root `gameplay.City` (it
   only builds the parts and hands them out, and only the classes that found, load, switch or paint whole cities know it,
   `CityPartsArchitectureTest`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
   `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
@@ -777,10 +777,10 @@ once they turn into a general rule; delete them once fixed.
   new type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – Swing delivers component events (`setSize`, `doLayout`) later on the event thread, even headless; a test
   that lays out and then scrolls on its own thread races with it – do both on the event thread (`WheelFixture`).
-- 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.engine` package
+- 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
   at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
   `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
-  `engine.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
+  `gameplay.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
   (`CityParts`, `CityEval`, `City`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
 - 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
   and the like, interfaces included – name the methods of a role interface that views keep after the task

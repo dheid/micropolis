@@ -31,9 +31,9 @@ import javax.swing.event.ChangeListener;
 import lombok.Getter;
 import micropolisj.client.text.GameFormats;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.CitySettings;
-import micropolisj.engine.economy.BudgetControl;
-import micropolisj.engine.economy.BudgetNumbers;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.BudgetControl;
+import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.subsystem.platform.GridColumns;
 import micropolisj.subsystem.platform.Spacing;
 

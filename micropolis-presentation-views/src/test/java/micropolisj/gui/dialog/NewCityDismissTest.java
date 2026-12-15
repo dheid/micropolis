@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import micropolisj.engine.City;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

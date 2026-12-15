@@ -1,0 +1,25 @@
+package micropolisj.gameplay;
+
+/** What the map scan counts in a city. */
+public enum CensusCounter {
+  POWERED_ZONE,
+  UNPOWERED_ZONE,
+  ROAD,
+  RAIL,
+  FIRE,
+  RESIDENTIAL_ZONE,
+  COMMERCIAL_ZONE,
+  INDUSTRIAL_ZONE,
+  RESIDENTIAL_POPULATION,
+  COMMERCIAL_POPULATION,
+  INDUSTRIAL_POPULATION,
+  HOSPITAL,
+  CHURCH,
+  POLICE_STATION,
+  FIRE_STATION,
+  STADIUM,
+  COAL_PLANT,
+  NUCLEAR_PLANT,
+  SEAPORT,
+  AIRPORT
+}

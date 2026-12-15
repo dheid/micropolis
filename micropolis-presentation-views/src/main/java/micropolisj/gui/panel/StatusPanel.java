@@ -11,8 +11,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.client.text.GameFormats;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.economy.BudgetView;
-import micropolisj.engine.simulation.SimulationTime;
+import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.simulation.SimulationTime;
 
 /** Date, funds and population of the city. */
 public final class StatusPanel extends JPanel {

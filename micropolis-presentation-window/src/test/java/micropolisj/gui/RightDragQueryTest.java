@@ -3,7 +3,7 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.event.MouseEvent;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** Sweeping over the map with the right button asks what stands on each tile. */

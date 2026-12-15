@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import micropolisj.engine.City;
-import micropolisj.engine.ReferenceCity;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.ReferenceCity;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

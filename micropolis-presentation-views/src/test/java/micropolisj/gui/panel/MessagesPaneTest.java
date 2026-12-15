@@ -3,7 +3,7 @@ package micropolisj.gui.panel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.text.BadLocationException;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;
 
 class MessagesPaneTest {

@@ -26,7 +26,7 @@ public final class GamePackages {
   public static final String FOUNDATION = "micropolisj.foundation..";
 
   /** The simulation: city state, rules, tools, sprites, loading and saving. */
-  public static final String SIMULATION = "micropolisj.engine..";
+  public static final String SIMULATION = "micropolisj.gameplay..";
 
   /**
    * The Swing front end: windows, input handling and settings, and the subsystems below them that
@@ -47,10 +47,10 @@ public final class GamePackages {
   public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
 
   /** Loading and saving city files: the save format, its validation and atomic writing. */
-  public static final String SAVE_FORMAT = "micropolisj.engine.persistence..";
+  public static final String SAVE_FORMAT = "micropolisj.gameplay.persistence..";
 
   /** One slice per subpackage of the simulation; the city itself in the parent is in none. */
-  public static final String SIMULATION_SLICES = "micropolisj.engine.(*)..";
+  public static final String SIMULATION_SLICES = "micropolisj.gameplay.(*)..";
 
   /** One slice per subpackage of the playtest; the session in the parent is in none. */
   public static final String PLAYTEST_SLICES = "micropolisj.playtest.(*)..";
@@ -67,11 +67,11 @@ public final class GamePackages {
    */
   public static final List<String> CITY_MODEL =
       List.of(
-          "micropolisj.engine.economy..",
-          "micropolisj.engine.statistics..",
-          "micropolisj.engine.event..",
-          "micropolisj.engine.setting..",
-          "micropolisj.engine.scenario..",
+          "micropolisj.gameplay.economy..",
+          "micropolisj.gameplay.statistics..",
+          "micropolisj.gameplay.event..",
+          "micropolisj.gameplay.setting..",
+          "micropolisj.gameplay.scenario..",
           SAVE_FORMAT);
 
   /**
@@ -80,10 +80,10 @@ public final class GamePackages {
    */
   public static final List<String> SIMULATION_SERVICES =
       List.of(
-          "micropolisj.engine.census..",
-          "micropolisj.engine.overlay..",
-          "micropolisj.engine.sprite..",
-          "micropolisj.engine.view..");
+          "micropolisj.gameplay.census..",
+          "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.sprite..",
+          "micropolisj.gameplay.view..");
 
   /**
    * The rules that change the city: tile behaviors, disasters, tools, the evaluation and the map
@@ -91,11 +91,11 @@ public final class GamePackages {
    */
   public static final List<String> SIMULATION_RULES =
       List.of(
-          "micropolisj.engine.building..",
-          "micropolisj.engine.disaster..",
-          "micropolisj.engine.tool..",
-          "micropolisj.engine.evaluation..",
-          "micropolisj.engine.generation..");
+          "micropolisj.gameplay.building..",
+          "micropolisj.gameplay.disaster..",
+          "micropolisj.gameplay.tool..",
+          "micropolisj.gameplay.evaluation..",
+          "micropolisj.gameplay.generation..");
 
   /**
    * The parts of the simulation that only the simulation itself uses: tile behaviors, overlays,
@@ -103,11 +103,11 @@ public final class GamePackages {
    */
   public static final List<String> SIMULATION_INTERNALS =
       List.of(
-          "micropolisj.engine.building..",
-          "micropolisj.engine.census..",
-          "micropolisj.engine.disaster..",
-          "micropolisj.engine.overlay..",
-          "micropolisj.engine.sprite..");
+          "micropolisj.gameplay.building..",
+          "micropolisj.gameplay.census..",
+          "micropolisj.gameplay.disaster..",
+          "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.sprite..");
 
   /**
    * The city and what acts on it: the city in the parent package with its internal parts, tools,
@@ -115,15 +115,15 @@ public final class GamePackages {
    */
   public static final List<String> GAMEPLAY =
       List.of(
-          "micropolisj.engine",
-          "micropolisj.engine.building..",
-          "micropolisj.engine.census..",
-          "micropolisj.engine.disaster..",
-          "micropolisj.engine.overlay..",
-          "micropolisj.engine.sprite..",
-          "micropolisj.engine.tool..",
-          "micropolisj.engine.evaluation..",
-          "micropolisj.engine.generation..");
+          "micropolisj.gameplay",
+          "micropolisj.gameplay.building..",
+          "micropolisj.gameplay.census..",
+          "micropolisj.gameplay.disaster..",
+          "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.sprite..",
+          "micropolisj.gameplay.tool..",
+          "micropolisj.gameplay.evaluation..",
+          "micropolisj.gameplay.generation..");
 
   /**
    * Toolkits for windows, graphics, input and sound, the ones in use and the common ones for Java

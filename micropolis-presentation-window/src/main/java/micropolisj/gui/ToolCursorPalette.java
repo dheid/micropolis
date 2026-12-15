@@ -3,7 +3,7 @@ package micropolisj.gui;
 import java.awt.Color;
 import java.util.ResourceBundle;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.subsystem.render.ColorParser;
 import micropolisj.subsystem.render.ToolCursorColors;
 

@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
-import micropolisj.engine.City;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.City;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

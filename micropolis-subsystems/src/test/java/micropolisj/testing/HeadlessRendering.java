@@ -5,8 +5,8 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.JComponent;
-import micropolisj.engine.City;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /** A powered city and a way to see whether a component draws it, without a display. */
 public final class HeadlessRendering {

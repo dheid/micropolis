@@ -4,8 +4,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
 import micropolisj.client.setting.WheelMode;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.subsystem.platform.InterfaceTheme;
 import micropolisj.subsystem.platform.UiScale;
 import micropolisj.subsystem.render.InterpolationMode;

@@ -15,9 +15,9 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
-import micropolisj.engine.City;
-import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.foundation.map.CityRect;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

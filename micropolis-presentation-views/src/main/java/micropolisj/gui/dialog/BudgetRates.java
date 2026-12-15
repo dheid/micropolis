@@ -8,7 +8,7 @@
 
 package micropolisj.gui.dialog;
 
-import micropolisj.engine.economy.BudgetControl;
+import micropolisj.gameplay.economy.BudgetControl;
 
 /** The tax rate and funding levels the player can change in the budget form. */
 record BudgetRates(int tax, double road, double fire, double police) {

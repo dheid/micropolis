@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JPanel;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.Snapshot;
 import micropolisj.subsystem.platform.Spacing;

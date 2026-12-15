@@ -22,7 +22,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.build.BuildInfo;
+import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.RuntimeInfo;

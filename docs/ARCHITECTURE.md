@@ -26,7 +26,7 @@ show that, so that the compiler keeps the core free of the adapters and their li
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                             | –                                   | ArchUnit (a test dependency)          |
 
 The names show the [layer](https://github.com/dheid/micropolis/issues/541) of a module: foundation, gameplay, subsystems
-and `presentation-*` (`micropolis-testing` is outside the layers); the packages keep their older names for now.
+and `presentation-*` (`micropolis-testing` is outside the layers); among the packages only `micropolisj.gameplay` follows these names so far.
 
 The two adapters do not know each other, so the front end and the playtest build in parallel. `micropolis-presentation-painter`
 joins them: it implements the `CityPainter` service of the playtest with the views and panels of the front end, which
@@ -69,7 +69,7 @@ micropolisj
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter)
 │   └── audio             SoundOutput: where sounds are played
-├── engine                micropolis-gameplay: pure simulation, no desktop modules
+├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
 │   ├── CityStorage       loads and saves a city or a scenario through CityFile, using the parts and the evaluation
 │   ├── CityParts, SimulationSchedule, SimulationPhase   the parts of a city and the fixed phase table of a step
@@ -132,7 +132,7 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 
 ## Layers of the simulation
 
-The subpackages of `micropolisj.engine` form three layers. A layer uses only the layers below it, so the state of a
+The subpackages of `micropolisj.gameplay` form three layers. A layer uses only the layers below it, so the state of a
 city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
 
 |        Layer        |                                Packages                                |     Used by     |
@@ -142,7 +142,7 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`), which lies below the engine and knows none of
-its layers. The parent package `micropolisj.engine` is the hub that builds the city from all layers and is in none; `build` and
+its layers. The parent package `micropolisj.gameplay` is the hub that builds the city from all layers and is in none; `build` and
 `simulation` are ports that only front ends use. Platform, threads and graphics need no layer of their own: the JDK
 covers them, and the engine talks to the outside only through its listeners and views (hexagonal, not stacked on a
 platform). A new subpackage of the engine joins a layer in `micropolisj.testing.GamePackages`, or

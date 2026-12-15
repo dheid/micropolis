@@ -1,6 +1,6 @@
 package micropolisj.client.prompt;
 
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 
 /** Asks the player before something is destroyed that cannot be brought back. */
 public interface DestructionPrompts {

@@ -22,7 +22,7 @@ import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.client.setting.WheelMode;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.subsystem.platform.InterfaceTheme;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.UiScale;

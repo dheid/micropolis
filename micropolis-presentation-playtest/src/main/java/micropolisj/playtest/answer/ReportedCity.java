@@ -2,14 +2,14 @@ package micropolisj.playtest.answer;
 
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
-import micropolisj.engine.CensusView;
-import micropolisj.engine.CityOptions;
-import micropolisj.engine.DemandView;
-import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.economy.BudgetView;
-import micropolisj.engine.evaluation.EvaluationView;
-import micropolisj.engine.simulation.SimulationTime;
 import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.CityOptions;
+import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.simulation.SimulationTime;
 
 /** What the answers tell about a city. */
 public record ReportedCity(

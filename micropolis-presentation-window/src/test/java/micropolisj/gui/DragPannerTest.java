@@ -9,7 +9,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Random;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;

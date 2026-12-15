@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.playtest.answer.PictureOutcome;
 import micropolisj.playtest.check.Finding;
 import micropolisj.playtest.check.Findings;

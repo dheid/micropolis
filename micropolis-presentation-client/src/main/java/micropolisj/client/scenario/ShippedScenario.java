@@ -9,8 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.CityStorage;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.CityStorage;
+import micropolisj.gameplay.scenario.Scenario;
 
 /**
  * The city files of the scenarios as they are shipped with the game ({@code scenarios/SOURCE.md}).

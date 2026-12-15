@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.City;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.subsystem.platform.FakeScheduler;
 import org.junit.jupiter.api.Test;
 

@@ -11,8 +11,8 @@ import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import micropolisj.client.scenario.ShippedScenario;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.scenario.Scenario;
 import org.jspecify.annotations.Nullable;
 
 /** Window around the {@link ScenarioPanel}. */

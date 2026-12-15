@@ -13,7 +13,7 @@ import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import micropolisj.client.text.GameFormats;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 class DisplayButtonLookTest {

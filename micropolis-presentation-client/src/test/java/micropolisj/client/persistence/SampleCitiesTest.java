@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.Random;
 import micropolisj.client.prompt.FakePrompts;
 import micropolisj.client.sample.SampleCity;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 /** Opening one of the sample cities that come with the game. */

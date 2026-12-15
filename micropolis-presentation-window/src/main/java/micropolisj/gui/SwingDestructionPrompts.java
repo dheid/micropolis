@@ -5,7 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.DestructionPrompts;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.Disaster;
+import micropolisj.gameplay.Disaster;
 import micropolisj.gui.prompt.ConfirmationPrompt;
 
 /** Asks with dialogs on top of a window before something is destroyed. */

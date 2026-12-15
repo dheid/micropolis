@@ -2,7 +2,7 @@ package micropolisj.gui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** Building and querying with the keys, which press, draw and release without the mouse. */
