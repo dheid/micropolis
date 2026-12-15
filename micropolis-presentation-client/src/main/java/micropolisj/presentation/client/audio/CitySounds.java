@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
+import org.jspecify.annotations.Nullable;
 
 /** Chooses which of the sounds of the city the player gets to hear. */
 @RequiredArgsConstructor
@@ -23,6 +25,13 @@ public final class CitySounds {
       return;
     }
     SoundFiles.find(sound).ifPresent(output::play);
+  }
+
+  /** Plays the sound of a tool the player has just selected; no tool is silent. */
+  public void playTool(@Nullable MicropolisTool tool) {
+    if (tool != null && enabled.getAsBoolean()) {
+      ToolSoundFiles.find(tool).ifPresent(output::play);
+    }
   }
 
   /** Silences the sounds that are playing. */

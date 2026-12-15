@@ -8,6 +8,7 @@ import java.util.List;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class CitySoundsTest {
@@ -67,5 +68,19 @@ class CitySoundsTest {
     sounds(/* enabled= */ true, /* onScreen= */ false).play(Sound.UHUH, location);
 
     assertThat(played).hasSize(1);
+  }
+
+  @Test
+  void playsTheSoundOfTheSelectedTool() {
+    sounds(/* enabled= */ true, /* onScreen= */ true).playTool(MicropolisTool.FIRE);
+
+    assertThat(played).containsExactly(ToolSoundFiles.find(MicropolisTool.FIRE).orElseThrow());
+  }
+
+  @Test
+  void isSilentForToolsWhenSoundsAreOff() {
+    sounds(/* enabled= */ false, /* onScreen= */ true).playTool(MicropolisTool.FIRE);
+
+    assertThat(played).isEmpty();
   }
 }
