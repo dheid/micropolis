@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.tool;
 
 import java.util.Objects;
 import java.util.Set;
@@ -12,30 +12,27 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.gameplay.tool.ToolTarget;
-import micropolisj.presentation.client.tool.CursorTools;
-import micropolisj.presentation.client.tool.ToolOutcome;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Applies the selected tool to the tiles the player names, with the mouse or with the keyboard: a
  * stroke begins at one tile, is drawn on to others and is applied as a whole.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class ToolController implements CursorTools {
+@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
+public final class ToolController implements CursorTools {
 
   /** The cursor covers this one tile where no tool says how wide it is. */
   private static final int SINGLE_TILE = 1;
 
-  private final MicropolisDrawingArea map;
+  private final ToolMapView map;
   private final Supplier<ToolTarget> target;
   private final ToolOutcome outcome;
 
-  @Setter(AccessLevel.PACKAGE)
+  @Setter(AccessLevel.PUBLIC)
   private @Nullable MicropolisTool tool;
 
   /** Whether the player asks for a straight line; only the mouse does, by holding Ctrl. */
-  @Setter(AccessLevel.PACKAGE)
+  @Setter(AccessLevel.PUBLIC)
   private boolean straightLine;
 
   private @Nullable ToolStroke stroke;
@@ -51,19 +48,19 @@ final class ToolController implements CursorTools {
    *
    * @return whether there was one
    */
-  boolean cancelStroke() {
+  public boolean cancelStroke() {
     if (stroke == null) {
       return false;
     }
     stroke = null;
     straightLine = false;
-    map.setToolPreview(null);
-    map.clearToolCursor();
+    map.hidePreview();
+    map.hideCursor();
     return true;
   }
 
   /** Runs {@code action} now, or once the player has finished the stroke being drawn. */
-  void whenIdle(Runnable action) {
+  public void whenIdle(Runnable action) {
     if (stroke == null) {
       action.run();
     } else {
@@ -72,13 +69,13 @@ final class ToolController implements CursorTools {
   }
 
   /** Answers what stands on that tile, whatever tool is selected. */
-  void query(CityLocation at) {
-    queried = at;
+  public void query(CityLocation at) {
+    queried = new CityLocation(at.getX(), at.getY());
     outcome.query(at);
   }
 
   /** Answers it for the tile the pointer has moved on to, if that is another one. */
-  void queryNext(CityLocation at) {
+  public void queryNext(CityLocation at) {
     if (!Objects.equals(at, queried)) {
       query(at);
     }
@@ -90,10 +87,9 @@ final class ToolController implements CursorTools {
     lastX = x;
     lastY = y;
     if (current == null) {
-      map.setToolCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE), ToolCursorPalette.plain());
+      map.showCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE), null, Set.of());
     } else {
-      map.setToolCursor(
-          current.areaAt(x, y), ToolCursorPalette.forTool(current), blockedAt(current, x, y));
+      map.showCursor(current.areaAt(x, y), current, blockedAt(current, x, y));
     }
   }
 
@@ -150,7 +146,7 @@ final class ToolController implements CursorTools {
       drawn.setStraight(straightLine);
       // the stroke stays current while the player is asked, so that work waiting for it waits on
       outcome.apply(drawn);
-      map.setToolPreview(null);
+      map.hidePreview();
       stroke = null;
       straightLine = false;
     }
@@ -170,8 +166,7 @@ final class ToolController implements CursorTools {
   // the stroke keeps its tool, even if a key selects another one in the meantime
   private void preview(ToolStroke drawn) {
     ToolPreview plan = drawn.getPreview();
-    map.setToolCursor(
-        drawn.getBounds(), ToolCursorPalette.forTool(drawn.getTool()), plan.getBlocked().keySet());
-    map.setToolPreview(plan);
+    map.showCursor(drawn.getBounds(), drawn.getTool(), plan.getBlocked().keySet());
+    map.showPreview(plan);
   }
 }
