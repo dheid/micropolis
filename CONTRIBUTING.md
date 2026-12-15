@@ -319,8 +319,9 @@ npm run pictures        # draws src/generated/pictures and public/preview.png; w
 npm run build           # writes dist/
                         # without network, with the made-up release of tests/fixtures/release.json:
                         #   MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build
-npm run check-links     # internal links and fragments
-npm test                # the manual translations match and the release fixture has a file for every download
+npm run check-links     # internal links and fragments, and no word glued to a link or code element
+npm test                # the manual translations match, the release fixture has a file for every download
+                        # and the check for glued words finds them
 npm run preview         # serves dist/ at http://localhost:4321
 ```
 
