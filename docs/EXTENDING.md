@@ -1,0 +1,108 @@
+# Adding features
+
+Where to change the code to add a tool, a building type, a disaster or an overlay. The guide lists the places that exist
+today and adds no extension point: an event bus, service loading or plugin interface waits for a feature that needs it
+(AGENTS.md 5.6, KISS and YAGNI). Data-driven definitions are tracked in
+[#182](https://github.com/dheid/micropolis/issues/182). Work test first (AGENTS.md 5.4) and check the change as
+described in AGENTS.md section 3; the rules for strings, architecture and suppressions apply as everywhere.
+
+A place that is unreasonably hard to extend gets an issue of its own (labels and milestone: CONTRIBUTING.md, section 1),
+named in the pull request; see [Known friction](#known-friction).
+
+## Add a tool
+
+Example: a `TREES` tool that plants one tree per tile like the park tool, but never a fountain. It needs no new tiles.
+Take [`ParkTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/ParkTool.java) as the model; the
+other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a building from one center tile).
+
+1. **Test first** in `micropolis-gameplay/src/test/java/micropolisj/gameplay/tool/` (`TestTown.flatCity(seed)`, then
+   apply the tool): a tree appears on dirt and costs the tool's cost; a built-on tile is refused without charge. See
+   `ToolInformationTest` for the style. `ToolGoldenMasterTest` runs every constant of `MicropolisTool`, so its
+   expectation changes with the new tool; explain that in the PR.
+2. **The stroke**: a class `TreesTool extends ToolStroke` in `micropolisj.gameplay.tool`. Compute the effect in
+   `apply1(ToolContext)` with `eff.spend`, `eff.setTile` and `eff.block`, never on the map directly, so that preview
+   and apply stay the same (AGENTS.md 6.1). Randomness only through `getTarget().getRandom()`.
+3. **The constant**: add `TREES(size, cost)` to
+   [`MicropolisTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/MicropolisTool.java) with a
+   `beginStroke` that returns the stroke. Tools of size 3 and more build around the pointed tile.
+4. **The tool bar**: a row entry in `ToolPalette.ROWS` (`micropolis-presentation-views`) and the key order in
+   `ToolKeys.ORDER`, through which the keys X and Z step. An optional hold key is `main.hold.TREES.shortcut` in the
+   strings.
+5. **The strings** (`micropolis-presentation-client/src/main/resources/strings/GuiStrings*.properties`, all ten locales,
+   AGENTS.md section 4, item 5): `tool.TREES.name`, `.tip`, `.border` and `.bgcolor` (cursor colors, read by
+   `ToolCursorPalette`), and `.icon`, `.selected_icon` and `.flat_icon` for the tool bar button. A missing icon falls
+   back to `/graphics/tools/trees.png`, which must exist then. Icons follow
+   [docs/UI_GUIDELINES.md](UI_GUIDELINES.md).
+6. **The sound** (optional): a line in `ToolSoundFiles` (`micropolis-presentation-client`) and the file
+   `sounds/tool-<name>.wav`; a tool without an entry is silent.
+7. **The playtest**: `Help` lists `MicropolisTool.values()` by itself; add the name to the list in
+   [docs/PLAYTESTING.md](PLAYTESTING.md) and use the tool in a playtest to see it drawn (`/play-check` in Claude Code).
+8. **Docs**: `rg -w SEAPORT docs README.md` finds the places that list all tools; add the new one there.
+
+A building tool needs more: the building's tiles in `micropolis-foundation/src/main/resources/graphics/tiles.rc`
+and its constants in `TileConstants`, then `new BuildingTool(target, this, xpos, ypos, TileConstants.X)` in the
+`beginStroke`. See [Add a building type](#add-a-building-type).
+
+## Add a building type
+
+Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
+
+1. **Tiles**: the sprite rows and the center tile in `tiles.rc`, the center tagged
+   `(zone)(building=4x4)(behavior=SEAPORT)(description=#13)`; the center constant in `TileConstants`; the name of the
+   `description` number as `zone.<n>` in `StatusMessages*.properties` (all locales). Do not renumber tiles, because
+   saves store them ([SAVE_FORMAT.md](SAVE_FORMAT.md)).
+2. **Behavior**: a class `Seaport extends BuildingBehavior` in `micropolisj.gameplay.building` with `apply()`
+   (power check, census count, repairs, sprites) and its entry in the table of `MapScan`, keyed by the `behavior=` name
+   of `tiles.rc`. A building without behavior (a plain tile) needs no class.
+3. **Census**: a new count is a constant of `CensusCounter` that other classes read through `CensusView`.
+4. **Tool**: a `BuildingTool` constant in `MicropolisTool` ([Add a tool](#add-a-tool)).
+5. **Tests**: the behavior in `micropolis-gameplay/src/test/java/micropolisj/gameplay/building/`;
+   `EngineGoldenMasterTest` and `DeterministicSimulationTest` pin the simulation, so a deliberate change updates them.
+   New tiles also change `RenderingTest` pictures in `micropolis-subsystems`.
+
+## Add a disaster
+
+Example: `AIR_CRASH`.
+
+1. **Engine**: the logic in `micropolisj.gameplay.disaster` (a class such as `AirCrash`, or a method of
+   [`Disasters`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/Disasters.java) when it is small) and a
+   public method on `Disasters` that returns whether it started. Randomness only from the injected `Random`.
+2. **Random strikes** (optional): one more equally likely entry in the `outcomes` list of `RandomDisasters`; the list
+   length is the odds, so a new entry changes every seeded city and the golden masters.
+3. **The enum** [`Disaster`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/Disaster.java), the
+   `switch` over it in `GameActions` (`micropolis-presentation-client`) and in `PlayCommands.disaster` (playtest), and
+   the list in `MainMenuBar` (the disaster menu). The `switch` expressions are exhaustive, so the compiler names
+   each place you forgot.
+4. **Messages**: a constant of `MicropolisMessage` with entries in `CityMessages*.properties`; the menu and prompt
+   texts `menu.disasters.<NAME>`, `.key`, `disaster.<NAME>.query` and `.start` in `GuiStrings*.properties`.
+5. **Docs**: the `disaster` command table in [PLAYTESTING.md](PLAYTESTING.md).
+6. **Tests**: strike it on a seeded `TestTown` and assert the map and messages; the code never reads a clock.
+
+## Add an overlay
+
+Example: the pollution overlay.
+
+1. **Data**: a grid in `micropolisj.gameplay.overlay` (see `TrafficMap` and `StationCoverage`; scans such as
+   `PollutionLandValueScan` fill grids) that `OverlayScans` creates, fills in its scan step and hands out through
+   `CityOverlays` (`micropolis-foundation`, the read-only view the front end uses). Scans run every cycle, so keep
+   them free of allocation per tile (AGENTS.md section 7).
+2. **The enum value** in `MapState` (`micropolis-foundation`); the compiler then points to the `switch` expressions
+   over it (today `MiniMapTiles`, `OverlayMapView`, `MiniMapPanel` and `PictureFraming`; find them with `rg -w MapState`).
+3. **Shading**: how a value becomes a color, in `OverlayShading` (`micropolis-subsystems`); colors and contrast follow
+   [docs/UI_GUIDELINES.md](UI_GUIDELINES.md#accessibility-rules); the legend and menu texts are
+   `menu.overlays.<NAME>` and `.key` in `GuiStrings*.properties`.
+4. **Save format**: an overlay that is not recomputed after loading needs a format extension, which is a compatibility
+   contract ([SAVE_FORMAT.md](SAVE_FORMAT.md), AGENTS.md 6.2).
+5. **Tests**: the scan on a hand-made map, and a rendering test for the shading.
+
+## Known friction
+
+Places that cost the most work for a new feature, in the order a contributor meets them:
+
+- A new tool touches five modules (gameplay, views, client, strings, sounds) with its name repeated in lists. The
+  tool bar, key order and sounds could come from one definition of the tool ([#182](https://github.com/dheid/micropolis/issues/182)).
+- A new building type needs a behavior name in `tiles.rc` that `MapScan` resolves by string, so a typo fails at run
+  time, not at compile time.
+- The `MapScan` behavior table and the `RandomDisasters` outcomes are lists to edit, not registrations.
+
+File an issue for any other place that made a feature hard and link it here.

@@ -287,6 +287,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Game design and enjoyment: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
