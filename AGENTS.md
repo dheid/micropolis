@@ -59,7 +59,8 @@ layers: builds the player JAR, the coverage report of all modules and checks the
 gameplay, subsystem (`micropolisj.subsystem`, `micropolis-subsystems`) and presentation. Gameplay and subsystem use
 only the foundation and not each other; the presentation uses all (`LayersArchitectureTest`). The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
-when unsure where a class belongs.
+when unsure where a class belongs. The places to change for a new tool, building type, disaster or overlay are in
+[docs/EXTENDING.md](docs/EXTENDING.md).
 
 **The single most important architectural rule:** `micropolisj.gameplay` must never import
 anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` or
