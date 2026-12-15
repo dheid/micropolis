@@ -1,12 +1,10 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
-import micropolisj.presentation.client.setting.PreferenceStore;
-import micropolisj.presentation.client.setting.WheelMode;
 
 /** How the {@link GameOptions} are written to and read from the preferences. */
-final class StoredOptions {
+public final class StoredOptions {
   private static final String ZOOM_KEY = "zoom";
   private static final String DIFFICULTY_KEY = "difficulty";
   private static final String SOUND_KEY = "sound";
@@ -29,7 +27,7 @@ final class StoredOptions {
 
   private StoredOptions() {}
 
-  static GameOptions read(PreferenceStore preferences) {
+  public static GameOptions read(PreferenceStore preferences) {
     GameOptions defaults = GameOptions.defaults();
     return new GameOptions(
         preferences.getBoolean(
@@ -58,7 +56,7 @@ final class StoredOptions {
     }
   }
 
-  static void write(PreferenceStore preferences, GameOptions options) {
+  public static void write(PreferenceStore preferences, GameOptions options) {
     preferences.putBoolean(SOUND_KEY, options.sound());
     preferences.putInt(DIFFICULTY_KEY, options.difficulty());
     preferences.putInt(ZOOM_KEY, options.zoom());

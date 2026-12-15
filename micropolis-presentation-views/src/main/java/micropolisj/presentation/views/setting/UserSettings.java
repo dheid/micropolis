@@ -7,9 +7,11 @@ import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.presentation.client.setting.FoundSecretList;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.JavaPreferenceStore;
 import micropolisj.presentation.client.setting.PreferenceStore;
 import micropolisj.presentation.client.setting.RecentCityList;
+import micropolisj.presentation.client.setting.StoredOptions;
 import micropolisj.subsystem.platform.DisplayScaling;
 import org.jspecify.annotations.Nullable;
 

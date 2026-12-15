@@ -6,7 +6,7 @@ import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.setting.ZoomLevels;
-import micropolisj.presentation.views.setting.GameOptions;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.views.setting.UserSettings;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 

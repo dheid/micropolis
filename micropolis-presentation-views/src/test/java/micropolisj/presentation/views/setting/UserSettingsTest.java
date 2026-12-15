@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
 import org.junit.jupiter.api.Test;
 

@@ -1,11 +1,10 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.presentation.client.setting.WheelMode;
 import org.junit.jupiter.api.Test;
 
 class GameOptionsTest {
