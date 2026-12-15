@@ -18,8 +18,6 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 
 ![Happy Isle, a city of towers, power plants and fire stations, seen in the main window](docs/images/screenshot-happy-isle.png)
 
-![The population density overlay of Happy Isle, from red for the densest districts to grey for empty land](docs/images/screenshot-population-density.png)
-
 ## ✨ Features
 
 - **Build the city:** zone residential, commercial and industrial land, then lay roads, rails, power lines and
