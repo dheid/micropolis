@@ -9,6 +9,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.ButtonGroup;
@@ -22,12 +23,11 @@ import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.setting.InterfaceTheme;
-import micropolisj.foundation.setting.InterpolationMode;
-import micropolisj.foundation.setting.UiScale;
-import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.presentation.client.settingspanel.SettingsChoices;
+import micropolisj.presentation.client.settingspanel.SettingsModel;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
@@ -35,10 +35,6 @@ import micropolisj.subsystem.platform.Spacing;
  * window code, so it can be tested without a display; {@link SettingsDialog} hosts it.
  */
 final class SettingsPanel extends JPanel {
-  private static final String[] LANGUAGES = {
-    "", "en", "de", "es", "fr", "pt-BR", "sv", "ja", "zh-CN", "hi", "bn"
-  };
-
   private final JCheckBox sound = button(new JCheckBox(), "settings.sound");
   private final JCheckBox smooth = button(new JCheckBox(), "settings.smooth_scaling");
   private final JCheckBox reducedMotion = button(new JCheckBox(), "settings.reduce_motion");
@@ -49,27 +45,32 @@ final class SettingsPanel extends JPanel {
   private final JCheckBox praise = button(new JCheckBox(), "settings.praise");
   private final JCheckBox undo = button(new JCheckBox(), "settings.undo");
   private final List<JRadioButton> levels = new ArrayList<>();
-  private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
+  private final JComboBox<String> language = new JComboBox<>();
   private final JComboBox<Integer> zoom = new JComboBox<>();
   private final JComboBox<Integer> uiScale = new JComboBox<>();
-  private final JComboBox<InterfaceTheme> theme = new JComboBox<>(InterfaceTheme.values());
-  private final JComboBox<WheelMode> wheel = new JComboBox<>(WheelMode.values());
+  private final JComboBox<InterfaceTheme> theme = new JComboBox<>();
+  private final JComboBox<WheelMode> wheel = new JComboBox<>();
 
   /** The dialog's default button. */
   @Getter(AccessLevel.PACKAGE)
   private final JButton saveButton = button(new JButton(), "settings.save");
 
+  private final SettingsModel model;
   private final JPanel form = new JPanel(new GridBagLayout());
   private int rows;
 
   SettingsPanel(GameOptions current, Consumer<GameOptions> onSave, Runnable onCancel) {
     super(new BorderLayout());
+    model = new SettingsModel(current);
     addFields();
     add(form, BorderLayout.CENTER);
 
     JPanel buttons = new JPanel();
     JButton reset = button(new JButton(), "settings.reset");
-    reset.addActionListener(evt -> show(GameOptions.defaults()));
+    reset.addActionListener(evt -> {
+      model.reset();
+      showOptions();
+    });
     buttons.add(reset);
     JButton cancel = button(new JButton(), "settings.cancel");
     cancel.addActionListener(evt -> onCancel.run());
@@ -81,7 +82,7 @@ final class SettingsPanel extends JPanel {
     buttons.add(saveButton);
     add(buttons, BorderLayout.PAGE_END);
 
-    show(current);
+    showOptions();
   }
 
   private void addFields() {
@@ -94,7 +95,7 @@ final class SettingsPanel extends JPanel {
 
     JPanel levelBox = new JPanel();
     ButtonGroup group = new ButtonGroup();
-    for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
+    for (int level : SettingsChoices.DIFFICULTIES) {
       JRadioButton radio = difficultyButton(level);
       group.add(radio);
       levelBox.add(radio);
@@ -102,30 +103,31 @@ final class SettingsPanel extends JPanel {
     }
     addRow("settings.difficulty", levelBox, levels.get(0));
 
-    theme.setRenderer(new ChoiceRenderer("settings.theme."));
+    SettingsChoices.THEMES.forEach(theme::addItem);
+    theme.setRenderer(new NamedRenderer<>(SettingsChoices::themeName));
     addRow("settings.theme", theme, theme);
 
-    wheel.setRenderer(new ChoiceRenderer("settings.wheel."));
+    SettingsChoices.WHEEL_MODES.forEach(wheel::addItem);
+    wheel.setRenderer(new NamedRenderer<>(SettingsChoices::wheelName));
     addRow("settings.wheel", wheel, wheel);
 
-    language.setRenderer(new LanguageRenderer());
+    SettingsChoices.LANGUAGES.forEach(language::addItem);
+    language.setRenderer(new NamedRenderer<>(SettingsChoices::languageName));
     addRow("settings.language", language, language);
 
-    for (int size : ZoomLevels.all()) {
-      zoom.addItem(size);
-    }
+    SettingsChoices.ZOOM_LEVELS.forEach(zoom::addItem);
     addRow("settings.zoom", zoom, zoom);
 
-    for (int percent : UiScale.choices()) {
-      uiScale.addItem(percent);
-    }
-    uiScale.setRenderer(new UiScaleRenderer());
+    SettingsChoices.UI_SCALES.forEach(uiScale::addItem);
+    Locale formatLocale = Locale.getDefault(Locale.Category.FORMAT);
+    uiScale.setRenderer(
+        new NamedRenderer<Integer>(percent -> SettingsChoices.uiScaleName(percent, formatLocale)));
     uiScale.setEnabled(uiScale.getItemCount() > 1);
     addRow("settings.ui_scale", uiScale, uiScale);
   }
 
   private static JRadioButton difficultyButton(int level) {
-    JRadioButton radio = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
+    JRadioButton radio = new JRadioButton(SettingsChoices.difficultyName(level));
     radio.setMnemonic(mnemonic("menu.difficulty." + level));
     return radio;
   }
@@ -175,9 +177,10 @@ final class SettingsPanel extends JPanel {
     return KeyStroke.getKeyStroke(STRINGS.getString(key + ".key")).getKeyCode();
   }
 
-  private void show(GameOptions options) {
+  private void showOptions() {
+    GameOptions options = model.getOptions();
     sound.setSelected(options.sound());
-    smooth.setSelected(options.interpolation() == InterpolationMode.BILINEAR);
+    smooth.setSelected(model.isSmoothScaling());
     reducedMotion.setSelected(options.reducedMotion());
     autosave.setSelected(options.autosave());
     pauseInBackground.setSelected(options.pauseInBackground());
@@ -193,26 +196,24 @@ final class SettingsPanel extends JPanel {
   }
 
   private GameOptions shownOptions() {
-    int level = GameLevel.MIN_LEVEL;
+    model.setSound(sound.isSelected());
+    model.setSmoothScaling(smooth.isSelected());
+    model.setReducedMotion(reducedMotion.isSelected());
+    model.setAutosave(autosave.isSelected());
+    model.setPauseInBackground(pauseInBackground.isSelected());
+    model.setResumeLastCity(resume.isSelected());
+    model.setPraise(praise.isSelected());
+    model.setUndo(undo.isSelected());
     for (int i = 0; i < levels.size(); i++) {
       if (levels.get(i).isSelected()) {
-        level += i;
+        model.setDifficulty(GameLevel.MIN_LEVEL + i);
       }
     }
-    return new GameOptions(
-        sound.isSelected(),
-        level,
-        (String) language.getSelectedItem(),
-        (Integer) zoom.getSelectedItem(),
-        smooth.isSelected() ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR,
-        reducedMotion.isSelected(),
-        (Integer) uiScale.getSelectedItem(),
-        autosave.isSelected(),
-        pauseInBackground.isSelected(),
-        (InterfaceTheme) theme.getSelectedItem(),
-        (WheelMode) wheel.getSelectedItem(),
-        resume.isSelected(),
-        praise.isSelected(),
-        undo.isSelected());
+    model.setLanguage((String) language.getSelectedItem());
+    model.setZoom((Integer) zoom.getSelectedItem());
+    model.setUiScale((Integer) uiScale.getSelectedItem());
+    model.setTheme((InterfaceTheme) theme.getSelectedItem());
+    model.setWheel((WheelMode) wheel.getSelectedItem());
+    return model.getOptions();
   }
 }
