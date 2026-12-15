@@ -41,7 +41,7 @@ You do **not** need to install Java – the installers bring their own.
 |-----------------------|--------------------------------------------------------------------------------|
 | Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`           |
 | macOS (Apple Silicon) | `Micropolis-<version>.dmg`, or the portable `…-macos-portable.zip`             |
-| Debian / Ubuntu       | `micropolis_<version>_amd64.deb`                                               |
+| Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` (below)        |
 | Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                            |
 | Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
 | Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
@@ -51,6 +51,17 @@ You do **not** need to install Java – the installers bring their own.
 tested in CI on Windows Server, macOS and Ubuntu 24.04; they run on Windows 10 or newer, macOS 14 or newer on Apple
 Silicon and Linux with glibc 2.39 or newer, the systems the bundled Java 25 supports. The plain JAR needs Java 25 or
 newer. The game needs a display and does not start without one.
+
+**Install with apt** (Ubuntu 24.04, Debian 12 or newer), so that `apt upgrade` brings each new release:
+
+```bash
+sudo wget -qO /etc/apt/keyrings/micropolis.asc https://micropolis.daniel-heid.de/apt/micropolis.asc
+sudo wget -qO /etc/apt/sources.list.d/micropolis.sources https://micropolis.daniel-heid.de/apt/micropolis.sources
+sudo apt update && sudo apt install micropolis-java
+```
+
+The package is called `micropolis-java`, because Ubuntu already ships the C version of the game as `micropolis`; both can
+be installed side by side. It replaces a `micropolis` package of version 2.5 or older downloaded from this project.
 
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
 gear there when it is started from the JAR or the portable archive without the `.deb` or `.rpm` installed.

@@ -12,7 +12,7 @@
   <description>
 @DESCRIPTION@
   </description>
-  <launchable type="desktop-id">micropolis-Micropolis.desktop</launchable>
+  <launchable type="desktop-id">@PACKAGE@-Micropolis.desktop</launchable>
   <icon type="stock">io.github.dheid.micropolis</icon>
   <categories>
     <category>Game</category>
