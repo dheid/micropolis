@@ -60,6 +60,8 @@
   <properties>
     <!-- the repository root, for files the modules share -->
     <root.dir>${maven.multiModuleProjectDirectory}</root.dir>
+    <!-- SPDX identifier of the license in the POM, for the manifest of the player JAR -->
+    <project.license.spdx>GPL-3.0-only</project.license.spdx>
     <!-- lets -Dtest=SomeTest pick a class of one module -->
     <surefire.failIfNoSpecifiedTests>false</surefire.failIfNoSpecifiedTests>
     <project.build.resourceEncoding>UTF-8</project.build.resourceEncoding>

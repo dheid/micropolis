@@ -121,3 +121,27 @@ Each is explained next to it in `pom.xml`:
 Spotless keeps its index of formatted files in `.cache/spotless` instead of `target/`, so that `clean` does not make it
 check every file again. Excluding `.claude/worktrees/**` from every glob saved 13 s per build, and kept
 `spotless:apply` from reformatting other checkouts.
+
+## Player JAR metadata
+
+The shade plugin in `micropolis-distribution/pom.xml` writes what the POM and git know into `META-INF/MANIFEST.MF` of
+`target/micropolis-<version>.jar`, so that players, packagers and scanners can tell what the JAR is (#527). Every value
+is a POM property or comes from `git-commit-id-maven-plugin`; none is typed twice:
+
+- `Implementation-*` and `Specification-*` (title, version, vendor, URL), `Bundle-Description`, `Bundle-DocURL`,
+  `Bundle-License` (SPDX identifier in the root property `project.license.spdx`), `SCM-Revision` (full commit hash),
+  `SCM-Url`, `Build-Jdk-Spec` and `Build-Time`. `Build-Time` is the time of the commit, not of the build, so that the
+  JAR stays reproducible. The values of the root POM are read as `project.parent.*`, because the module's own
+  `url`, `description` and `scm.url` get a suffix with its name.
+- `META-INF/licenses/micropolis/LICENSE` and `NOTICE` are the files of the repository root, next to the licenses of the
+  libraries that `META-INF/LICENSE` and `META-INF/NOTICE` hold. `NOTICE` names the original source of the game.
+- The Maven metadata of the own modules (`META-INF/maven/org.drjekyll/<module>/`) stays in the JAR; the libraries bring
+  their own.
+- The CycloneDX BOM stays out of the JAR: the release workflow creates it after the JAR exists, and a file that
+  describes the JAR cannot come from the same build step without a second one.
+- `ShadedJarManifestTest` and `ShadedJarLicenseTest` read the built JAR in the `verify` phase (a second Surefire
+  execution, because the JAR exists only after `package`) and fail when an entry disappears. `-Dtest=…` runs them only
+  after `package`.
+- `git-commit-id` reads the repository of the main checkout in a worktree, so `SCM-Revision` and the `build=` entry of
+  `build.properties` can show the commit of the main checkout there.
+
