@@ -478,7 +478,9 @@ building `ObjectNode`, `ArrayNode` or `JsonNode` trees by hand (maintainer requi
 
 Runtime dependencies are allowed in every module, the engine included (UI toolkits stay out of it, section 2),
 because the maintainer prefers a mature library over own code; the size of the JAR is generally no argument against
-one. Use ready-made, mature and stable APIs and libraries wherever they can do the job, because solved problems need no
+one. A dependency of `micropolis-foundation`, `micropolis-gameplay` or `micropolis-presentation-client` must also run on
+Android (no `java.desktop`, an Android variant where the library offers one), because an Android app will use these
+modules ([ROADMAP.md](docs/ROADMAP.md#platforms)). Use ready-made, mature and stable APIs and libraries wherever they can do the job, because solved problems need no
 code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/issues/154)). In this order:
 
 1. JDK API or language feature (collections, `java.nio.file`, `java.time`, records, switch expressions).
@@ -487,7 +489,8 @@ code of ours to test and maintain ([#154](https://github.com/dheid/micropolis/is
 3. Own code only if neither fits; the PR says why.
 
 - Native libraries are allowed as long as the game stays compatible with Linux, macOS and Windows (maintainer
-  decision), because players on all three rely on it; the PR says how that was checked.
+  decision), because players on all three rely on it; the PR says how that was checked. The foundation, gameplay and
+  client modules take none, because Android would need its own builds of them.
 - Remove boilerplate the same way: prefer what the language, the JDK or an existing dependency generates or provides.
 - Home-grown code you touch is replaced under the Boy Scout Rule (5.5), with characterization tests first (5.4).
 - Exceptions: a replacement must not change simulation results or the save format (6.1, 6.2); measured hot paths may
@@ -616,7 +619,7 @@ and its subclasses, power scan, traffic generation, `animate()`, tile painting) 
 
 ## 8. Security and robustness
 
-Micropolis is an offline desktop game, but city files are shared between people and must be
+Micropolis is an offline game, but city files are shared between people and must be
 treated as **untrusted input**.
 
 - File parsing (`CityFile`, `CityFileCodec`, any future format): validate sizes, ranges and counts before
