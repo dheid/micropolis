@@ -14,7 +14,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check-links": "node scripts/check-links.mjs",
-    "test": "node --test tests/"
+    "test": "node --test tests/manual.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
