@@ -1,0 +1,66 @@
+package micropolisj.presentation.client.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.util.Optional;
+import micropolisj.presentation.client.prompt.SaveChoice;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CityFilesSaveTest {
+  @TempDir private Path dir;
+
+  @Test
+  void mayDiscardACleanCityWithoutAsking() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+
+    assertThat(game.getFiles().mayDiscard()).isTrue();
+  }
+
+  @Test
+  void mayNotDiscardWhenTheQuestionIsCancelled() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getChanges().playerActed();
+    game.getPrompts().setSaveChoice(SaveChoice.CANCEL);
+
+    assertThat(game.getFiles().mayDiscard()).isFalse();
+  }
+
+  @Test
+  void mayDiscardWhenTheChangesAreDropped() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getChanges().playerActed();
+    game.getPrompts().setSaveChoice(SaveChoice.DISCARD);
+
+    assertThat(game.getFiles().mayDiscard()).isTrue();
+  }
+
+  @Test
+  void savesTheChangesWhenAskedTo() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getChanges().playerActed();
+    game.getPrompts().setSaveChoice(SaveChoice.SAVE);
+    game.getFiles().started(game.getFirst(), Optional.of(game.file("s.cty")));
+
+    assertThat(game.getFiles().mayDiscard()).isTrue();
+  }
+
+  @Test
+  void savesToTheFileTheCityCameFrom() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getFiles().started(game.getFirst(), Optional.of(game.file("a.cty")));
+
+    game.getFiles().save();
+
+    assertThat(game.file("a.cty")).exists();
+  }
+
+  @Test
+  void saveReportsAFailureWhenWritingFails() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getFiles().started(game.getFirst(), Optional.of(dir.resolve("missing/x.cty").toFile()));
+
+    assertThat(game.getFiles().save()).isFalse();
+  }
+}

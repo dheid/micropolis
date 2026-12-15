@@ -18,6 +18,7 @@ import javax.swing.JDialog;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
+import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.NewCityPanel;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
