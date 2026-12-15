@@ -155,8 +155,7 @@ you checked it. Changing how the game plays, looks or sounds? Follow the
 **Tool icons.** The unselected tool icons without the checkerboard (`ic*flat.png`, key `tool.<TOOL>.flat_icon`) are
 generated from the existing icon pairs, never edited by hand: after adding a tool icon, install Pillow
 (`python3 -m pip install Pillow`) and run `python3 tools/flatten_tool_icons.py`; `--check` reports icons that differ
-from the script's output. `FlatToolIconsTest` checks the committed icons. The game does not show them yet; the switch
-belongs to the modern mode ([#226](https://github.com/dheid/micropolis/issues/226)).
+from the script's output. `FlatToolIconsTest` checks the committed icons. `ToolPalette` shows them as the unselected icons; the originals stay for the selected ones.
 
 ### Writing tests
 

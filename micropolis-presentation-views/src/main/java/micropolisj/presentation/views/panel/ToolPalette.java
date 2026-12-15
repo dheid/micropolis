@@ -88,7 +88,7 @@ public final class ToolPalette extends JToolBar implements ToolSelection {
     String icon =
         text(key + ".icon", "/graphics/tools/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png");
     JToggleButton button = new JToggleButton();
-    button.setIcon(icon(icon));
+    button.setIcon(icon(text(key + ".flat_icon", icon)));
     button.setSelectedIcon(icon(text(key + ".selected_icon", icon)));
     button.setToolTipText(text(key + ".tip", tool.name()));
     button.getAccessibleContext().setAccessibleName(text(key + ".name", tool.name()));
