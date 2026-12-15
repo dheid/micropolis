@@ -300,7 +300,7 @@ By contributing you agree that your work is licensed under the [GPL v3](LICENSE)
 
 The homepage at https://micropolis.daniel-heid.de is an [Astro](https://astro.build) project in `website/`, outside the Maven modules. It needs
 Node.js 22 or newer and a game JAR with the playtest, because the playtest draws the pictures (docs/PLAYTESTING.md); the
-workflow takes the JAR of the latest release, so the site is built without Maven. The page
+workflow draws them in its own job with the JAR of the latest release, so the site is built without Maven and without Java. The page
 texts of *Install and play*, *Accessibility*, *Code signing policy* and *Credits and license* are the sections of
 `README.md`, so change them there. The latest release is read from the GitHub API during the build.
 

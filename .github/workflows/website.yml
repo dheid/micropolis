@@ -27,10 +27,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: Build the site
+  pictures:
+    name: Draw the pictures
+    # Own job, so that the site build needs no Java and no Maven: the playtest in the JAR of the latest release draws
+    # the pictures, which show exactly the game that the download buttons offer.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    outputs:
+      playtest: ${{ steps.game.outputs.playtest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,8 +49,6 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - name: Get the game of the latest release
-        # The site is built without Maven: the playtest in the JAR of the latest release draws the pictures, so
-        # they show exactly the game that the download buttons offer.
         id: game
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,7 +64,7 @@ jobs:
             echo "::error::The latest release has no playtest, so the pictures cannot be drawn"
             exit 1
           fi
-      - name: Install the site's dependencies
+      - name: Install the dependencies of the picture script
         if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm ci
@@ -70,14 +72,47 @@ jobs:
         if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm run pictures -- ../release/micropolis-*.jar
-      - name: Build the site
+      - name: Upload the pictures
         if: steps.game.outputs.playtest == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-pictures
+          path: |
+            website/src/generated
+            website/public/logo.svg
+            website/public/preview.png
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: Build the site
+    needs: pictures
+    if: needs.pictures.outputs.playtest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Download the pictures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-pictures
+          path: website
+      - name: Install the site's dependencies
+        working-directory: website
+        run: npm ci
+      - name: Build the site
         working-directory: website
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
         run: npm run build
       - name: Check the links
-        if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm run check-links
       - name: Upload the site
