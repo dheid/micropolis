@@ -94,6 +94,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `save`       | `file`                           | Save the city                                                                                                                    |
 | `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none) |
 | `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                               |
+| `forecast`   | as `tool`, plus `steps`          | What a tool would change: the city after `steps` (1-10000), once with and once without it; see [Forecasts](#forecasts)           |
 | `query`      | `x`, `y`                         | One tile: building, population density, land value, crime, pollution, growth, power                                              |
 | `tax`        | `percent` (0-20)                 | Set the tax rate                                                                                                                 |
 | `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                    |
@@ -117,6 +118,27 @@ line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a r
 was committed by mistake before (#386).
 
 A map answers with `rows` of characters and a `legend` that explains them.
+
+## Forecasts
+
+`forecast` asks what an action would change before it is taken. It takes the members of `tool` and `steps`, runs two
+copies of the city on for that many steps, one that uses the tool first and one that does not, and answers with
+`outcome` (what the tool did, as `tool` reports it), `steps`, `without`, `with` and `difference` (`with` minus
+`without`). Each of these three holds `funds`, `population`, `demand`, `score` and `unpowered`, the values of the
+status. The city of the session is not touched, the forecast does not count against `--max-steps`, and what the
+session does next is what it would have done without the question.
+
+```bash
+printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":300}' \
+  '{"command":"forecast","tool":"POLICE","x":63,"y":53,"steps":300}' \
+  | java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest
+```
+
+The forecast is exact, because the simulation is deterministic (AGENTS.md 6.1): the copies are made by playing the
+commands of the session since `new` or `load` again, with the same seed, which also reproduces what a city file does not
+hold (the cycles of the simulation, the density maps, the sprites). A city loaded from a file is copied from the
+file as it was when it was loaded. A forecast therefore takes about as long as the session so far, twice, plus the
+steps asked for, so ask for the long horizons (100, 1000 steps) when the question needs them.
 
 ## Pictures
 

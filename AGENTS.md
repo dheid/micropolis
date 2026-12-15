@@ -832,4 +832,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
+- 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
+  the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
+  of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
+  (`CityHistory`), until the engine can copy itself (#380).
 

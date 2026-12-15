@@ -1,6 +1,7 @@
 package micropolisj.presentation.playtest;
 
 import java.util.function.LongSupplier;
+import micropolisj.presentation.playtest.answer.Outlook;
 import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.check.Inspector;
@@ -20,6 +21,7 @@ final class PlaytestSession implements Game<StatusReport> {
   private final SessionCommands session;
   private final Playing playing;
   private final BeforeCity before;
+  private final CityHistory history;
 
   PlaytestSession(int maxSteps) {
     this(maxSteps, new Findings(), System::nanoTime);
@@ -51,6 +53,7 @@ final class PlaytestSession implements Game<StatusReport> {
     session = new SessionCommands(played, maxSteps, inspector, files);
     Pictures pictures = new Pictures(painter, report, played, findings);
     findings.setCamera(pictures::ofFinding);
+    history = new CityHistory(files);
     before = new BeforeCity(report, played);
     findings.setEvidence(before::ofFinding);
     playing =
@@ -58,7 +61,7 @@ final class PlaytestSession implements Game<StatusReport> {
             session,
             new PlayCommands(played),
             new OptionCommands(played),
-            new ViewCommands(played),
+            new ViewCommands(played, new Forecasts(history)),
             pictures);
   }
 
@@ -66,8 +69,14 @@ final class PlaytestSession implements Game<StatusReport> {
   public Record execute(Command<?> command) throws CommandException {
     before.remember();
     Record result = command.execute(playing);
+    history.record(command, result);
     played.inspect(inspector);
     return result;
+  }
+
+  /** The values a forecast compares, as they are now. */
+  Outlook outlook() throws CommandException {
+    return Outlook.from(played.current().reported());
   }
 
   @Override

@@ -6,10 +6,12 @@ import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityReport;
 import micropolisj.presentation.playtest.answer.EvaluationReport;
+import micropolisj.presentation.playtest.answer.Forecast;
 import micropolisj.presentation.playtest.answer.MapSection;
 import micropolisj.presentation.playtest.answer.TileReport;
 import micropolisj.presentation.playtest.answer.Words;
 import micropolisj.presentation.playtest.command.CityQuestions;
+import micropolisj.presentation.playtest.command.ForecastCommand;
 import micropolisj.presentation.playtest.command.MapCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
@@ -20,6 +22,7 @@ final class ViewCommands implements CityQuestions {
   private static final int MAX_TILES = 1600;
 
   private final PlayedCity played;
+  private final Forecasts forecasts;
 
   @Override
   public Record status(boolean full) throws CommandException {
@@ -37,6 +40,11 @@ final class ViewCommands implements CityQuestions {
   @Override
   public EvaluationReport eval() throws CommandException {
     return CityReport.evaluation(played.current().reported());
+  }
+
+  @Override
+  public Forecast forecast(ForecastCommand command) throws CommandException {
+    return forecasts.forecast(command);
   }
 
   @Override

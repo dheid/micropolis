@@ -1,6 +1,8 @@
 package micropolisj.presentation.playtest;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
@@ -12,6 +14,11 @@ interface CityFiles {
 
   /** The file to save to for the name a command gave. */
   Path toWrite(String file) throws CommandException;
+
+  /** The content of the city file for the name a command gave. */
+  default InputStream read(String file) throws CommandException, IOException {
+    return Files.newInputStream(toRead(file));
+  }
 
   /** Called after a city was loaded from the file a command named. */
   default void loaded(String file) throws IOException {
