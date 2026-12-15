@@ -6,7 +6,10 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
+import java.util.Set;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
@@ -31,7 +34,7 @@ class ToolCursorVisibilityTest {
     MicropolisDrawingArea area = CityMaps.drawingArea(city);
     ToolController tools =
         new ToolController(
-            area,
+            new DrawingAreaToolView(area),
             city::getToolTarget,
             new ToolOutcome(city::getToolTarget, city::getCityMap, new SilentEffects()));
 
@@ -39,5 +42,17 @@ class ToolCursorVisibilityTest {
 
     // the frame of a tool that names no color of its own, three pixels before the tile
     assertThat(picture(area).getRGB(10 * 16 - 3, 10 * 16 - 3)).isEqualTo(0xffbf7900);
+  }
+
+  @Test
+  void theCursorDisappearsOnceItIsHidden() {
+    City city = new City(new Random(11));
+    MicropolisDrawingArea area = CityMaps.drawingArea(city);
+    DrawingAreaToolView view = new DrawingAreaToolView(area);
+    int before = picture(area).getRGB(10 * 16 - 3, 10 * 16 - 3);
+    view.showCursor(new CityRect(10, 10, 1, 1), null, Set.of());
+    view.hideCursor();
+
+    assertThat(picture(area).getRGB(10 * 16 - 3, 10 * 16 - 3)).isEqualTo(before);
   }
 }

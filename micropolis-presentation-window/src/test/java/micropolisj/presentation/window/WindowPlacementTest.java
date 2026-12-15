@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Rectangle;
 import java.util.List;
+import micropolisj.presentation.client.setting.UserSettings;
+import micropolisj.presentation.client.setting.WindowBounds;
 import micropolisj.presentation.views.setting.InMemorySettings;
-import micropolisj.presentation.views.setting.UserSettings;
-import micropolisj.presentation.views.setting.WindowBounds;
 import org.junit.jupiter.api.Test;
 
 class WindowPlacementTest {

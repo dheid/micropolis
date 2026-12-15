@@ -5,6 +5,7 @@ import java.awt.event.MouseEvent;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
@@ -17,7 +18,8 @@ class ToolFixture {
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolOutcome outcome =
       new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
-  private final ToolController tools = new ToolController(map, city::getToolTarget, outcome);
+  private final ToolController tools =
+      new ToolController(new DrawingAreaToolView(map), city::getToolTarget, outcome);
   private final MouseStrokes strokes = new MouseStrokes(map, tools);
 
   MouseEvent mouse(int id, int button, int x) {

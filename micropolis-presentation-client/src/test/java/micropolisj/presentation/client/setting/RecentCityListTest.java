@@ -55,16 +55,16 @@ class RecentCityListTest {
 
   @Test
   void readsNoMoreThanTenCities() {
-    store.putInt(COUNT_KEY, 12);
-    IntStream.range(0, 12).forEach(i -> store.put(CITY_KEY_PREFIX + i, i + ".cty"));
+    store.storeInt(COUNT_KEY, 12);
+    IntStream.range(0, 12).forEach(i -> store.store(CITY_KEY_PREFIX + i, i + ".cty"));
 
     assertThat(RecentCityList.read(store).paths()).hasSize(10);
   }
 
   @Test
   void skipsAnEmptyEntry() {
-    store.putInt(COUNT_KEY, 2);
-    store.put(CITY_KEY_PREFIX + 1, SECOND);
+    store.storeInt(COUNT_KEY, 2);
+    store.store(CITY_KEY_PREFIX + 1, SECOND);
 
     assertThat(RecentCityList.read(store).paths()).containsExactly(SECOND);
   }

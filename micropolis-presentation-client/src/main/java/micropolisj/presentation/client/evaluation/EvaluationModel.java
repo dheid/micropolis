@@ -1,0 +1,92 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.presentation.client.evaluation;
+
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
+import java.util.function.IntSupplier;
+import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.evaluation.CityProblem;
+import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.LocalizedBundle;
+
+/**
+ * What the evaluation shows: the public opinion, the problems the citizens name and the statistics
+ * as formatted texts, read from the latest evaluation on every call. A front end only renders it.
+ */
+@RequiredArgsConstructor
+public final class EvaluationModel {
+  private static final ResourceBundle CITY_STRINGS = new LocalizedBundle("strings.CityStrings");
+  private static final double PERCENT_SCALE = 0.01;
+
+  private final EvaluationView evaluation;
+  private final IntSupplier gameLevel;
+
+  public String getYesText() {
+    return percent(evaluation.getCityYes());
+  }
+
+  public String getNoText() {
+    return percent(evaluation.getCityNo());
+  }
+
+  /** The problems that got votes, most voted first. */
+  public List<ProblemRow> getProblems() {
+    List<ProblemRow> rows = new ArrayList<>();
+    for (CityProblem problem : evaluation.getProblemOrder()) {
+      int votes = evaluation.getProblemVotes().getOrDefault(problem, 0);
+      if (votes > 0) {
+        rows.add(
+            new ProblemRow(CITY_STRINGS.getString("problem." + problem.name()), percent(votes)));
+      }
+    }
+    return rows;
+  }
+
+  public String getPopulationText() {
+    return number(evaluation.getCityPop());
+  }
+
+  public String getMigrationText() {
+    return GameFormats.perYear(evaluation.getDeltaCityPop());
+  }
+
+  public String getAssessedValueText() {
+    return GameFormats.funds(evaluation.getCityAssValue());
+  }
+
+  public String getCityClassText() {
+    return CITY_STRINGS.getString("class." + evaluation.getCityClass());
+  }
+
+  public String getGameLevelText() {
+    return CITY_STRINGS.getString("level." + gameLevel.getAsInt());
+  }
+
+  public String getScoreText() {
+    return number(evaluation.getCityScore());
+  }
+
+  public String getScoreChangeText() {
+    return number(evaluation.getDeltaCityScore());
+  }
+
+  private static String percent(int whole) {
+    return NumberFormat.getPercentInstance(Locale.getDefault(Locale.Category.FORMAT))
+        .format(PERCENT_SCALE * whole);
+  }
+
+  private static String number(int value) {
+    return NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT)).format(value);
+  }
+}

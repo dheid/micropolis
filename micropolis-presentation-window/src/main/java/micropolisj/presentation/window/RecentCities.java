@@ -3,7 +3,7 @@ package micropolisj.presentation.window;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.persistence.RecentCityRecorder;
-import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.client.setting.UserSettings;
 
 /** The cities the player used last, stored with the settings and shown in the menu. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

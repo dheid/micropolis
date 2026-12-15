@@ -7,8 +7,9 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import micropolisj.presentation.views.setting.UserSettings;
-import micropolisj.presentation.views.setting.WindowBounds;
+import micropolisj.presentation.client.setting.UserSettings;
+import micropolisj.presentation.client.setting.WindowBounds;
+import micropolisj.presentation.views.setting.WindowScreens;
 import org.jspecify.annotations.Nullable;
 
 /** Remembers where the main window was, across sessions. */
@@ -26,13 +27,13 @@ final class WindowPlacement {
   /** The placement of the previous session, if it can still be seen. */
   Optional<WindowBounds> restorable() {
     return Optional.ofNullable(settings.getWindowBounds())
-        .filter(bounds -> bounds.isVisibleOnAny(screens.get()));
+        .filter(bounds -> WindowScreens.isVisibleOnAny(bounds, screens.get()));
   }
 
   void track(Rectangle bounds, boolean maximized) {
     // On some window managers (e.g. X11) the resize event for maximizing arrives before the
     // window state changes, so the flag alone would record the maximized size as "normal".
-    if (!maximized && !WindowBounds.coversAny(bounds, screens.get())) {
+    if (!maximized && !WindowScreens.coversAny(bounds, screens.get())) {
       normalBounds = bounds;
     }
   }

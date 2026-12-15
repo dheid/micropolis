@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -9,7 +9,6 @@ import micropolisj.foundation.setting.UiScale;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.presentation.client.setting.WheelMode;
 
 /**
  * The options a player can edit in the settings dialog. Out-of-range values are normalized because
@@ -43,7 +42,7 @@ public record GameOptions(
     uiScale = UiScale.nearest(uiScale);
   }
 
-  static GameOptions defaults() {
+  public static GameOptions defaults() {
     return new GameOptions(
         /* sound= */ true,
         GameLevel.MIN_LEVEL,

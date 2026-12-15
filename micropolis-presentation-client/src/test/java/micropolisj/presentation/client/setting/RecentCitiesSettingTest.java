@@ -1,10 +1,9 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.stream.IntStream;
-import micropolisj.presentation.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** The recently used cities in the settings. */

@@ -26,6 +26,7 @@ import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.foundation.setting.UiScale;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.subsystem.platform.Spacing;
 

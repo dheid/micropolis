@@ -7,8 +7,8 @@ import micropolisj.gameplay.City;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
-import micropolisj.presentation.views.setting.LastCity;
-import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.UserSettings;
 
 /** What happens when the player decides in the "new city" window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

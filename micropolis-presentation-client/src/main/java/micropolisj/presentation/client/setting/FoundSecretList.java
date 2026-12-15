@@ -27,7 +27,7 @@ public final class FoundSecretList {
   }
 
   public void write(PreferenceStore preferences) {
-    preferences.put(KEY, Joiner.on(',').join(found));
+    preferences.store(KEY, Joiner.on(',').join(found));
   }
 
   /** Unmodifiable. */
