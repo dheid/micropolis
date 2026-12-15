@@ -4,9 +4,9 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Shows unexpected errors to the player in their language, who may quit the game then. The
@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public final class ErrorReporter {
-  private static final Logger LOG = System.getLogger(ErrorReporter.class.getName());
+  private static final Logger LOG = LoggerFactory.getLogger(ErrorReporter.class);
 
   private final UserPrompts prompts;
   private final Runnable shutdown;
@@ -31,7 +31,7 @@ public final class ErrorReporter {
   }
 
   private void report(Throwable error) {
-    LOG.log(Level.ERROR, "Unexpected error", error);
+    LOG.error("Unexpected error", error);
     // the open dialog keeps handling events, which may fail again; those are only logged
     if (reporting) {
       return;

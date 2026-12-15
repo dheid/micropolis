@@ -312,7 +312,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Exceptions: use exceptions, not error codes, and not for control flow; never swallow; never return `null` to signal
   failure. Catch only what you can handle; otherwise wrap with context
   (`new IOException("Cannot read city file " + file, e)`). Show user-facing errors via the GUI
-  with localized messages; log with the JDK `System.Logger`, never `printStackTrace()`.
+  with localized messages; log with the JDK `System.Logger` (the client modules with SLF4J, because Android has no `System.Logger`), never `printStackTrace()`.
 - Resources: always `try-with-resources` for streams, readers, audio lines.
 - Comments explain **why**, not what; before you write one, rename or extract. Delete commented-out code and noise
   comments. Public types and non-trivial public methods get Javadoc. Simulation formulas taken over from the original

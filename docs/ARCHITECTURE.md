@@ -111,8 +111,7 @@ Guava 33.8.0-jre, Failureaccess and slf4j-api to one `classes.dex` **without any
 35 and 36 (D8 8.10.9 knows no API 37). The modules can stay on release 21; records, pattern `switch`, lambdas and string
 concatenation are desugared. D8 does not check which platform APIs exist, so the used JDK types were compared with
 `android.jar`: `java.util.prefs.Preferences`, `java.nio.file.*` and `java.lang.runtime.ObjectMethods` are there, but
-`System.Logger` (used in three client classes: `ErrorReporter`, `Autosave`, `CityReader`) is not,
-so the client would crash at run time on a device; it needs another logging path
+`System.Logger` is not, so the client logs through SLF4J instead
 ([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
 and whether `Preferences` has a working backend on Android (it has none by default).
 
@@ -245,7 +244,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
   launcher down
-- `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` only, no object
+- `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
