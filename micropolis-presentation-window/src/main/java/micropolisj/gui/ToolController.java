@@ -13,7 +13,7 @@ import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.gameplay.tool.ToolTarget;
 import micropolisj.gui.input.CursorTools;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /**

@@ -19,7 +19,7 @@ import micropolisj.client.text.GameFormats;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.statistics.FinancialHistory;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The balance of the last two years in the budget form. */
 final class BalanceTable {

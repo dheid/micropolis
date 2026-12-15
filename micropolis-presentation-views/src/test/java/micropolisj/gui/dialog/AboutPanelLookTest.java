@@ -7,7 +7,7 @@ import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.gui.platform.InterfaceLook;
+import micropolisj.subsystem.platform.InterfaceLook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

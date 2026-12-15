@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.gameplay.build.BuildInfo;
-import micropolisj.gui.platform.RuntimeInfo;
+import micropolisj.subsystem.platform.RuntimeInfo;
 
 /** An About panel with a browser and a clipboard that only remember what they were given. */
 @Getter(AccessLevel.PACKAGE)

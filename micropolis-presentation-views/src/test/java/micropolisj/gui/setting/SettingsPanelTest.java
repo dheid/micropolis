@@ -9,8 +9,8 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import micropolisj.client.setting.WheelMode;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.gui.platform.InterfaceTheme;
-import micropolisj.gui.render.InterpolationMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class SettingsPanelTest {

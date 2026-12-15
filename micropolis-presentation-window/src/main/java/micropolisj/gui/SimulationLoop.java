@@ -7,9 +7,9 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.Simulation;
-import micropolisj.gui.platform.ScheduledTask;
-import micropolisj.gui.platform.Scheduler;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.platform.ScheduledTask;
+import micropolisj.subsystem.platform.Scheduler;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */

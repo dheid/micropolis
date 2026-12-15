@@ -19,9 +19,9 @@ import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;
 import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.NotificationPane;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
 final class PanelPicture {

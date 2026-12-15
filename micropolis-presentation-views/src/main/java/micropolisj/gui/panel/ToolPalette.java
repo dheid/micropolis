@@ -20,8 +20,8 @@ import javax.swing.JToolBar;
 import micropolisj.client.text.GameFormats;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gui.input.ToolSelection;
-import micropolisj.gui.platform.PixelArt;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.PixelArt;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */

@@ -27,9 +27,9 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Panel that explains an event and shows where it happened. */

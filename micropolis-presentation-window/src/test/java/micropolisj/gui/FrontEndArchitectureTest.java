@@ -52,7 +52,7 @@ class FrontEndArchitectureTest {
       onlyAdaptersUse(
           "the sound system",
           resideInAPackage("javax.sound.."),
-          "micropolisj.gui.audio.ClipSoundOutput");
+          "micropolisj.subsystem.audio.ClipSoundOutput");
 
   /** Tests must not change the settings of the player; logic uses {@code PreferenceStore}. */
   private static final ArchRule ONLY_THE_PREFERENCE_ADAPTERS_TOUCH_PREFERENCES =
@@ -65,12 +65,16 @@ class FrontEndArchitectureTest {
   /** Tests must not open a browser; logic opens links through {@code Browser}. */
   private static final ArchRule ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP =
       onlyAdaptersUse(
-          "the desktop", equivalentTo(Desktop.class), "micropolisj.gui.platform.DesktopBrowser");
+          "the desktop",
+          equivalentTo(Desktop.class),
+          "micropolisj.subsystem.platform.DesktopBrowser");
 
   /** Swing timers need the event thread; logic schedules work through {@code Scheduler}. */
   private static final ArchRule ONLY_THE_SCHEDULER_ADAPTER_STARTS_TIMERS =
       onlyAdaptersUse(
-          "Swing timers", equivalentTo(Timer.class), "micropolisj.gui.platform.SwingScheduler");
+          "Swing timers",
+          equivalentTo(Timer.class),
+          "micropolisj.subsystem.platform.SwingScheduler");
 
   /**
    * Logic that reads the clock itself cannot be tested without waiting; {@link MainWindow} wires
@@ -79,7 +83,7 @@ class FrontEndArchitectureTest {
   private static final ArchRule ONLY_THE_MAIN_WINDOW_READS_THE_SYSTEM_CLOCK =
       noClasses()
           .that()
-          .resideInAPackage(FRONT_END)
+          .resideInAnyPackage(FRONT_END.toArray(String[]::new))
           .and()
           .doNotBelongToAnyOf(MainWindow.class)
           .should()
@@ -110,7 +114,7 @@ class FrontEndArchitectureTest {
     Set<String> names = Set.of(adapters);
     return noClasses()
         .that()
-        .resideInAPackage(FRONT_END)
+        .resideInAnyPackage(FRONT_END.toArray(String[]::new))
         .and(
             not(
                 describe(

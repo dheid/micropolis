@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.client.setting.FakePreferenceStore;
 import micropolisj.client.setting.WheelMode;
-import micropolisj.gui.platform.InterfaceTheme;
-import micropolisj.gui.render.InterpolationMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class UserSettingsTest {

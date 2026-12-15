@@ -153,7 +153,7 @@ only text, controls and `Spacing`:
 ## Color, contrast and motion
 
 The colors of the desktop interface live in one properties file per theme, next to its class in
-`micropolis-subsystems/src/main/resources/micropolisj/gui/platform/`; views read them from `UIManager` (or a FlatLaf style), so
+`micropolis-subsystems/src/main/resources/micropolisj/subsystem/platform/`; views read them from `UIManager` (or a FlatLaf style), so
 that a theme switched at runtime reaches them, and no translation holds a color. `ThemeContrastTest` lists the color
 pairs; add a new color there, else it fails (a color that needs no contrast is listed there with its reason). The colors of the map, its overlays and the tool cursor are not part of a theme. The text
 is in the system font at a size whose line is at least 18 px high (`InterfaceLookTest`).

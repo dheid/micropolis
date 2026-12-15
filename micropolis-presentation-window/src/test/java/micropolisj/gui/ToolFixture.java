@@ -5,7 +5,7 @@ import java.awt.event.MouseEvent;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 
 /** A tool controller on a map, driven with the mouse or with the keys. */

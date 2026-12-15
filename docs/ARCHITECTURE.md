@@ -101,17 +101,18 @@ micropolisj
 │   ├── prompt            UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
 │   ├── audio             CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
 │   └── text              GuiStrings, LocalizedBundle, GameFormats
-└── gui                   micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it hold the logic
-    │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
-    ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
-    ├── panel             micropolis-presentation-views: panels around the map (demand, graphs, messages, mini map, tools)
-    ├── dialog            micropolis-presentation-views: about, budget, new city, sample city and scenario panels and dialogs
-    ├── setting           micropolis-presentation-views: UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
-    ├── prompt            micropolis-presentation-views: ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
-    ├── render            micropolis-subsystems: map drawing, tile images, overlays, zoom levels, scrolling
-    ├── input             micropolis-presentation-views: key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
-    ├── audio             micropolis-subsystems: ClipSoundOutput
-    └── platform          micropolis-subsystems: look, Scheduler, Browser, DisplayScaling, icon
+├── gui                   micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it hold the logic
+│   │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
+│   ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
+│   ├── panel             micropolis-presentation-views: panels around the map (demand, graphs, messages, mini map, tools)
+│   ├── dialog            micropolis-presentation-views: about, budget, new city, sample city and scenario panels and dialogs
+│   ├── setting           micropolis-presentation-views: UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
+│   ├── prompt            micropolis-presentation-views: ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
+│   └── input             micropolis-presentation-views: key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
+└── subsystem             micropolis-subsystems: the services of the Swing front end below its views
+    ├── render            map drawing, tile images, overlays, zoom levels, scrolling
+    ├── audio             ClipSoundOutput
+    └── platform          look, Scheduler, Browser, DisplayScaling, icon
 micropolis-foundation/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-presentation-playtest/src/main/resources
@@ -123,7 +124,7 @@ micropolis-presentation-client/src/main/resources
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-subsystems/src/main/resources
 ├── graphics/             tiles, sprites, zone images (sprites and the game icon in the root)
-├── micropolisj/gui/platform/   the colors of the themes
+├── micropolisj/subsystem/platform/   the colors of the themes
 └── strings/              SwingStrings (hi, bn): the texts of Swing itself
 micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
@@ -153,11 +154,11 @@ The Swing front end is one adapter in three layers, each a Maven module of its o
 layer from using a higher one. Drawing and sound serve every view without knowing one, and a view can be shown
 (by the painter of the playtest, for example) without the window.
 
-|   Layer    |                    Packages                     |              Module              |    Used by    |
-|------------|-------------------------------------------------|----------------------------------|---------------|
-| Window     | `micropolisj.gui`, `secret`                     | `micropolis-presentation-window` | launcher      |
-| Views      | `panel`, `dialog`, `prompt`, `setting`, `input` | `micropolis-presentation-views`  | window        |
-| Subsystems | `platform`, `render`, `audio`                   | `micropolis-subsystems`          | views, window |
+|   Layer    |                        Packages                        |              Module              |    Used by    |
+|------------|--------------------------------------------------------|----------------------------------|---------------|
+| Window     | `micropolisj.gui`, `secret`                            | `micropolis-presentation-window` | launcher      |
+| Views      | `panel`, `dialog`, `prompt`, `setting`, `input`        | `micropolis-presentation-views`  | window        |
+| Subsystems | `micropolisj.subsystem`: `platform`, `render`, `audio` | `micropolis-subsystems`          | views, window |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine

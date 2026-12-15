@@ -5,9 +5,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static micropolisj.testing.GamePackages.FRONT_END;
-import static micropolisj.testing.GamePackages.LAUNCHER;
-import static micropolisj.testing.GamePackages.PRESENTATION_TOOLKITS;
+import static micropolisj.testing.GamePackages.FRONT_END_LAUNCHER_AND_TOOLKITS;
 import static micropolisj.testing.GamePackages.SAVE_FORMAT;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SIMULATION_INTERNALS;
@@ -24,7 +22,6 @@ import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.gameplay.building.TileBehavior;
 import micropolisj.gameplay.tool.ToolEffect;
@@ -53,9 +50,7 @@ class SimulationArchitectureTest {
           .resideInAPackage(SIMULATION)
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage(
-              Stream.concat(Stream.of(FRONT_END, LAUNCHER), PRESENTATION_TOOLKITS.stream())
-                  .toArray(String[]::new))
+          .resideInAnyPackage(FRONT_END_LAUNCHER_AND_TOOLKITS.toArray(String[]::new))
           .because(
               "the simulation must run without display, sound or input devices and talk to the"
                   + " front end only through listeners");

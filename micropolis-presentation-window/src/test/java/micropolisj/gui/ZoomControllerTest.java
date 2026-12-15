@@ -6,7 +6,7 @@ import java.awt.Point;
 import java.lang.reflect.InvocationTargetException;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 class ZoomControllerTest {

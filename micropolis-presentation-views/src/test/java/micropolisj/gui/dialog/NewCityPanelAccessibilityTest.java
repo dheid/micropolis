@@ -17,7 +17,7 @@ import javax.swing.JRadioButton;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

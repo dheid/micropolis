@@ -5,10 +5,10 @@ import java.awt.Rectangle;
 import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.gui.render.ZoomLevels;
 import micropolisj.gui.setting.GameOptions;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.ZoomLevels;
 
 /** Zooms the map while the spot the player looks at stays in place. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

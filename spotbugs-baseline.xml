@@ -21,7 +21,7 @@
   <!-- The preview is built for this one display and handed over; copying it on every mouse move
        would allocate for nothing. -->
   <Match>
-    <Class name="micropolisj.gui.render.MicropolisDrawingArea"/>
+    <Class name="micropolisj.subsystem.render.MicropolisDrawingArea"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Field name="toolPreview"/>
   </Match>

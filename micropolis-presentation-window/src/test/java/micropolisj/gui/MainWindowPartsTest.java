@@ -18,7 +18,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.StatusPanel;
 import micropolisj.gui.panel.ToolPalette;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;

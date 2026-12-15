@@ -9,7 +9,7 @@ import micropolisj.gui.panel.MessagesPane;
 import micropolisj.gui.panel.MiniMapPanel;
 import micropolisj.gui.panel.NotificationPane;
 import micropolisj.gui.panel.StatusPanel;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
 record CityViews(

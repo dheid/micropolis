@@ -1,6 +1,7 @@
 package micropolisj.testing;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The packages of the game as ArchUnit package patterns, kept in one place so that the architecture
@@ -27,8 +28,12 @@ public final class GamePackages {
   /** The simulation: city state, rules, tools, sprites, loading and saving. */
   public static final String SIMULATION = "micropolisj.gameplay..";
 
-  /** The front end: windows, rendering, sound output, input handling and settings. */
-  public static final String FRONT_END = "micropolisj.gui..";
+  /**
+   * The Swing front end: windows, input handling and settings, and the subsystems below them that
+   * draw the map and play sounds.
+   */
+  public static final List<String> FRONT_END =
+      List.of("micropolisj.gui..", "micropolisj.subsystem..");
 
   public static final String CLIENT = "micropolisj.client..";
 
@@ -51,7 +56,7 @@ public final class GamePackages {
   public static final String PLAYTEST_SLICES = "micropolisj.playtest.(*)..";
 
   /** One slice per subpackage of the front end; the window and its controllers are in none. */
-  public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";
+  public static final String FRONT_END_SLICES = "micropolisj.[gui|subsystem].(*)..";
 
   public static final String CLIENT_SLICES = "micropolisj.client.(*)..";
 
@@ -139,11 +144,21 @@ public final class GamePackages {
           "org.eclipse.swt..");
 
   /**
+   * What the simulation, the client and the playtest must not use: the Swing front end with its
+   * launcher and every presentation toolkit.
+   */
+  public static final List<String> FRONT_END_LAUNCHER_AND_TOOLKITS =
+      Stream.of(FRONT_END, List.of(LAUNCHER), PRESENTATION_TOOLKITS).flatMap(List::stream).toList();
+
+  /**
    * The services the views of the front end build on: look and platform, drawing the map, sound
    * output ({@code micropolis-subsystems}). They know no view or window.
    */
   public static final List<String> FRONT_END_SUBSYSTEMS =
-      List.of("micropolisj.gui.platform..", "micropolisj.gui.render..", "micropolisj.gui.audio..");
+      List.of(
+          "micropolisj.subsystem.platform..",
+          "micropolisj.subsystem.render..",
+          "micropolisj.subsystem.audio..");
 
   /**
    * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings

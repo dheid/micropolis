@@ -6,7 +6,7 @@ import javax.swing.AbstractButton;
 import javax.swing.Box;
 import javax.swing.JPanel;
 import micropolisj.gui.panel.ToolPalette;
-import micropolisj.gui.platform.InterfaceLook;
+import micropolisj.subsystem.platform.InterfaceLook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

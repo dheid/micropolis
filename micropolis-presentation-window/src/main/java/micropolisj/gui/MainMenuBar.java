@@ -20,7 +20,7 @@ import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.input.MenuKeys;
-import micropolisj.gui.render.InterpolationMode;
+import micropolisj.subsystem.render.InterpolationMode;
 
 /** The menu bar of the main window. */
 final class MainMenuBar extends JMenuBar {
