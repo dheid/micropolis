@@ -83,4 +83,10 @@ class ShippedScenarioTest {
   void isBriefed(Scenario scenario) {
     assertThat(ShippedScenario.briefing(scenario)).isNotBlank();
   }
+
+  @ParameterizedTest
+  @EnumSource(Scenario.class)
+  void hasAGoalWithoutMarkup(Scenario scenario) {
+    assertThat(ShippedScenario.goal(scenario)).isNotBlank().doesNotContain("<");
+  }
 }

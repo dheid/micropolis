@@ -11,6 +11,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
+import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +45,8 @@ public final class CityFiles {
       RecentCityRecorder recent,
       Autosave autosave,
       Supplier<City> cities,
-      ScenarioChooser scenarioChooser) {
+      ScenarioChooser scenarioChooser,
+      ScenarioAnnouncer announcer) {
     this.game = game;
     this.prompts = prompts;
     this.simulation = simulation;
@@ -70,6 +72,7 @@ public final class CityFiles {
             (city, scenario) -> {
               started(city, Optional.empty());
               game.named(Optional.of(scenario.getTitle()));
+              announcer.announce(scenario);
             },
             scenarioChooser);
   }

@@ -43,6 +43,7 @@ final class MainMenuBar extends JMenuBar {
   private JMenuItem autoGoto;
   private JMenuItem disasters;
   private JMenuItem sound;
+  private JMenuItem announceScenario;
   private JMenuItem smoothScaling;
   private final JMenuItem secrets;
   private final JMenu edit = MenuItems.menu("menu.edit");
@@ -83,7 +84,11 @@ final class MainMenuBar extends JMenuBar {
 
   /** Ticks the items that describe the given state, and offers undo if the player allows it. */
   void showOptions(
-      CityOptions options, boolean soundOn, InterpolationMode interpolation, boolean undo) {
+      CityOptions options,
+      boolean soundOn,
+      boolean announcesScenario,
+      InterpolationMode interpolation,
+      boolean undo) {
     edit.setVisible(undo);
     for (int i = 0; i < edit.getItemCount(); i++) {
       edit.getItem(i).setEnabled(undo);
@@ -93,6 +98,7 @@ final class MainMenuBar extends JMenuBar {
     autoGoto.setSelected(options.autoGo());
     disasters.setSelected(!options.noDisasters());
     sound.setSelected(soundOn);
+    announceScenario.setSelected(announcesScenario);
     smoothScaling.setSelected(interpolation == InterpolationMode.BILINEAR);
     difficulties.forEach((level, item) -> item.setSelected(options.gameLevel() == level));
   }
@@ -181,6 +187,12 @@ final class MainMenuBar extends JMenuBar {
     sound =
         items.addItem(
             menu, new JCheckBoxMenuItem(), "menu.options.sound", preferences::toggleSound);
+    announceScenario =
+        items.addItem(
+            menu,
+            new JCheckBoxMenuItem(),
+            "menu.options.announce_scenario",
+            preferences::toggleAnnounceScenario);
     menu.addSeparator();
     items.add(menu, "menu.options.settings", windows::settings);
     smoothScaling = new JCheckBoxMenuItem();

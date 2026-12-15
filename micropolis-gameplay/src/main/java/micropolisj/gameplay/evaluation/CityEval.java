@@ -14,8 +14,6 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import micropolisj.gameplay.CensusCounter;
-import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.scenario.CityStanding;
@@ -99,7 +97,7 @@ public final class CityEval implements EvaluationView {
     if (city.demand().getTotalPopulation() == 0) {
       evalInit();
     } else {
-      calculateAssValue();
+      cityAssValue = AssessedValue.assess(city.census());
       doPopNum();
       survey.conduct(city, random);
       praise =
@@ -110,6 +108,25 @@ public final class CityEval implements EvaluationView {
     }
     events.evaluationChanged();
     praise.forEach(message -> events.cityMessage(message, null));
+  }
+
+  /**
+   * Shows the numbers of a city that was just loaded, so that the evaluation does not read zeros
+   * until the first week. The survey of the problems stays empty, and the approval is the expected
+   * share of the score instead of a vote, so that the random numbers of the simulation stay as they
+   * are.
+   */
+  public void showLoadedCity() {
+    cityPop = city.cityPopulation().getAsInt();
+    deltaCityPop = 0;
+    deltaCityScore = 0;
+    cityAssValue = 0;
+    if (cityPop > 0) {
+      cityAssValue = AssessedValue.assess(city.census());
+    }
+    cityYes = Math.min(VOTERS, cityScore * VOTERS / APPROVAL_RANGE);
+    cityNo = VOTERS - cityYes;
+    events.evaluationChanged();
   }
 
   /**
@@ -137,22 +154,6 @@ public final class CityEval implements EvaluationView {
     deltaCityScore = 0;
     survey.clear();
     progress.forget();
-  }
-
-  private void calculateAssValue() {
-    CensusView census = city.census();
-    int z = 0;
-    z += census.get(CensusCounter.ROAD) * 5;
-    z += census.get(CensusCounter.RAIL) * 10;
-    z += census.get(CensusCounter.POLICE_STATION) * 1000;
-    z += census.get(CensusCounter.FIRE_STATION) * 1000;
-    z += census.get(CensusCounter.HOSPITAL) * 400;
-    z += census.get(CensusCounter.STADIUM) * 3000;
-    z += census.get(CensusCounter.SEAPORT) * 5000;
-    z += census.get(CensusCounter.AIRPORT) * 10_000;
-    z += census.get(CensusCounter.COAL_PLANT) * 3000;
-    z += census.get(CensusCounter.NUCLEAR_PLANT) * 6000;
-    cityAssValue = z * 1000;
   }
 
   private void doPopNum() {

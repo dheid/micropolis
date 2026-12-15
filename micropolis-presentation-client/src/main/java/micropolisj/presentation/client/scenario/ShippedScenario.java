@@ -16,11 +16,19 @@ import micropolisj.presentation.client.text.GuiStrings;
  */
 public final class ShippedScenario {
 
+  private static final String PARAGRAPH_BREAK = "<br><br>";
+
   private ShippedScenario() {}
 
   /** The briefing of the original that tells the player what happened and what to achieve. */
   public static String briefing(Scenario scenario) {
     return GuiStrings.STRINGS.getString("scenario." + scenario.getKey());
+  }
+
+  /** The last paragraph of the briefing, which states what the player has to do and by when. */
+  public static String goal(Scenario scenario) {
+    String briefing = briefing(scenario);
+    return briefing.substring(briefing.lastIndexOf(PARAGRAPH_BREAK) + PARAGRAPH_BREAK.length());
   }
 
   /** The city file as it is shipped with the game; the caller closes it. */
