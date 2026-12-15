@@ -152,6 +152,12 @@ docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md#rules) (background and a worked exa
 you checked it. Changing how the game plays, looks or sounds? Follow the
 [rules in docs/GAME_DESIGN.md](docs/GAME_DESIGN.md#rules).
 
+**Tool icons.** The unselected tool icons without the checkerboard (`ic*flat.png`, key `tool.<TOOL>.flat_icon`) are
+generated from the existing icon pairs, never edited by hand: after adding a tool icon, install Pillow
+(`python3 -m pip install Pillow`) and run `python3 tools/flatten_tool_icons.py`; `--check` reports icons that differ
+from the script's output. `FlatToolIconsTest` checks the committed icons. The game does not show them yet; the switch
+belongs to the modern mode ([#226](https://github.com/dheid/micropolis/issues/226)).
+
 ### Writing tests
 
 **We work test-driven** ([AGENTS.md section 5.4](AGENTS.md#54-tests)): every feature and bug fix starts with a test
