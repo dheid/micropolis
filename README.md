@@ -91,7 +91,7 @@ it is.
 **Scenarios…** in the Game menu and in the start window starts one of the seven scenarios of the original: a city in
 trouble, often a disaster on its way, and a deadline by which you have to have solved the problem. At the deadline the
 city is judged by the rule of the original and you win or are voted out of office; a scenario can be saved and
-continued like any other city.
+continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal.
 
 |     Scenario      | Year |                   Problem                    | Deadline |
 |-------------------|------|----------------------------------------------|----------|

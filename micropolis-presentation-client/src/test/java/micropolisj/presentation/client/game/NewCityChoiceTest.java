@@ -20,6 +20,7 @@ import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.sample.SampleCity;
+import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.UserSettings;
@@ -55,7 +56,8 @@ class NewCityChoiceTest {
         new RecentCities(settings, () -> {}),
         autosave,
         () -> new City(new Random(3)),
-        Optional::empty);
+        Optional::empty,
+        new ScenarioAnnouncer(() -> false, text -> {}));
   }
 
   @Test

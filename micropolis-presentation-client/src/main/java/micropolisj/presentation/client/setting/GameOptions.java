@@ -29,7 +29,8 @@ public record GameOptions(
     @With boolean resumeLastCity,
     @With boolean praise,
     @With boolean explanations,
-    @With boolean undo) {
+    @With boolean undo,
+    @With boolean announceScenario) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -59,7 +60,8 @@ public record GameOptions(
         /* resumeLastCity= */ false,
         /* praise= */ true,
         /* explanations= */ true,
-        /* undo= */ false);
+        /* undo= */ false,
+        /* announceScenario= */ false);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -78,7 +80,8 @@ public record GameOptions(
         resumeLastCity,
         praise,
         explanations,
-        undo);
+        undo,
+        announceScenario);
   }
 
   /**

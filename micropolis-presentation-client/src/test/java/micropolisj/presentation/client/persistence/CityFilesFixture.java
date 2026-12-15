@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import lombok.Getter;
@@ -11,6 +13,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
+import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 
 /** City files with fakes for the window, the simulation and the recent cities. */
 @Getter
@@ -23,6 +26,7 @@ final class CityFilesFixture {
   private final FakeCityHost host = new FakeCityHost(first);
   private final SimulationPause pause = new RunningPause();
   private final Path dir;
+  private final List<String> announced = new ArrayList<>();
   private final CityFiles files;
 
   CityFilesFixture(Path dir) {
@@ -44,7 +48,8 @@ final class CityFilesFixture {
             recent,
             autosave,
             () -> new City(new Random(3)),
-            noScenario);
+            noScenario,
+            new ScenarioAnnouncer(() -> true, announced::add));
   }
 
   File file(String name) {

@@ -16,6 +16,13 @@ public final class SettingsActions {
     optionsChanged.run();
   }
 
+  public void toggleAnnounceScenario() {
+    settings.setOptions(
+        settings.getOptions().withAnnounceScenario(!settings.getOptions().announceScenario()));
+    settings.store();
+    optionsChanged.run();
+  }
+
   public void setSmoothScaling(boolean smooth) {
     InterpolationMode mode =
         smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR;

@@ -88,6 +88,7 @@ class MainMenuBarTest {
         .showOptions(
             fixture.getGame().city().getSettings().getOptions(),
             /* soundOn= */ true,
+            /* announcesScenario= */ false,
             InterpolationMode.NEAREST_NEIGHBOR,
             /* undo= */ false);
 
