@@ -46,6 +46,7 @@ final class SettingsPanel extends JPanel {
       button(new JCheckBox(), "settings.pause_in_background");
   private final JCheckBox resume = button(new JCheckBox(), "settings.resume_last_city");
   private final JCheckBox praise = button(new JCheckBox(), "settings.praise");
+  private final JCheckBox undo = button(new JCheckBox(), "settings.undo");
   private final List<JRadioButton> levels = new ArrayList<>();
   private final JComboBox<String> language = new JComboBox<>(LANGUAGES);
   private final JComboBox<Integer> zoom = new JComboBox<>();
@@ -87,7 +88,7 @@ final class SettingsPanel extends JPanel {
     // few lines and a narrow border, so that the panel fits a small screen
     addCheckBoxes(sound, pauseInBackground);
     addCheckBoxes(smooth, reducedMotion);
-    addCheckBoxes(autosave);
+    addCheckBoxes(autosave, undo);
     addCheckBoxes(resume, praise);
 
     JPanel levelBox = new JPanel();
@@ -181,6 +182,7 @@ final class SettingsPanel extends JPanel {
     pauseInBackground.setSelected(options.pauseInBackground());
     resume.setSelected(options.resumeLastCity());
     praise.setSelected(options.praise());
+    undo.setSelected(options.undo());
     levels.get(options.difficulty() - GameLevel.MIN_LEVEL).setSelected(true);
     language.setSelectedItem(options.language());
     zoom.setSelectedItem(options.zoom());
@@ -209,6 +211,7 @@ final class SettingsPanel extends JPanel {
         (InterfaceTheme) theme.getSelectedItem(),
         (WheelMode) wheel.getSelectedItem(),
         resume.isSelected(),
-        praise.isSelected());
+        praise.isSelected(),
+        undo.isSelected());
   }
 }

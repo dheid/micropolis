@@ -11,6 +11,7 @@ import micropolisj.gameplay.event.Sound;
 /** Records what the tools report and answers the question about demolitions. */
 class RecordingToolFeedback implements ToolFeedback {
   static final String QUERY = "query";
+  static final String BUILT_EVENT = "built";
 
   @Getter private final List<String> events = new ArrayList<>();
   @Setter private boolean demolitionConfirmed;
@@ -28,7 +29,7 @@ class RecordingToolFeedback implements ToolFeedback {
 
   @Override
   public void built() {
-    events.add("built");
+    events.add(BUILT_EVENT);
   }
 
   @Override

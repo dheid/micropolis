@@ -44,8 +44,10 @@ class MapMouseListenerTest {
         new ToolController(
             game.getMap(),
             () -> game.city().getToolTarget(),
-            () -> game.city().getCityMap(),
-            new SilentEffects());
+            new ToolOutcome(
+                () -> game.city().getToolTarget(),
+                () -> game.city().getCityMap(),
+                new SilentEffects()));
     tools.setTool(MicropolisTool.PARK);
     return tools;
   }
@@ -60,8 +62,10 @@ class MapMouseListenerTest {
             new ToolController(
                 game.getMap(),
                 () -> game.city().getToolTarget(),
-                () -> game.city().getCityMap(),
-                new SilentEffects()),
+                new ToolOutcome(
+                    () -> game.city().getToolTarget(),
+                    () -> game.city().getCityMap(),
+                    new SilentEffects())),
             MapMouseListenerTest::notDragging,
             event -> rotations.add(event.getWheelRotation()));
 

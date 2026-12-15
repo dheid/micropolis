@@ -10,14 +10,24 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.PlacementProblem;
+import micropolisj.gameplay.tool.ToolHistory;
 import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolStroke;
+import micropolisj.gameplay.tool.ToolTarget;
 
-/** Uses a tool on the city and tells the player what came of it. */
+/**
+ * Uses a tool on the city and tells the player what came of it; remembers the strokes, so that the
+ * player can take them back and apply them again.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ToolOutcome {
+  /** How many strokes the player can take back; enough for a slip, small in memory. */
+  private static final int UNDO_LIMIT = 50;
+
+  private final Supplier<ToolTarget> target;
   private final Supplier<CityMap> map;
   private final ToolFeedback effects;
+  private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
 
   void query(CityLocation location) {
     if (map.get().testBounds(location.getX(), location.getY())) {
@@ -31,7 +41,7 @@ final class ToolOutcome {
     }
     CityLocation location = stroke.getLocation();
     ToolPreview plan = stroke.getPreview();
-    switch (stroke.apply()) {
+    switch (history.apply(stroke)) {
       case SUCCESS -> {
         effects.sound(
             stroke.getTool() == MicropolisTool.BULLDOZER ? Sound.BULLDOZE : Sound.BUILD, location);
@@ -49,6 +59,27 @@ final class ToolOutcome {
         }
       }
     }
+  }
+
+  /** Takes back the last stroke and refunds it, if there is one. */
+  void undo() {
+    if (history.undo(target.get())) {
+      effects.built();
+    }
+  }
+
+  /** Applies the stroke taken back last once more, or says that the city cannot pay for it. */
+  void redo() {
+    if (history.redo(target.get())) {
+      effects.built();
+    } else if (history.canRedo()) {
+      effects.message(MicropolisMessage.INSUFFICIENT_FUNDS);
+    }
+  }
+
+  /** Forgets the strokes, because another city is played. */
+  void forgetStrokes() {
+    history.clear();
   }
 
   private void refuse(Optional<PlacementProblem> problem, CityLocation location) {

@@ -116,6 +116,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final CitySounds sounds;
   private final IdlePause idle;
   private final ToolController tools;
+  private final ToolOutcome strokes;
   private final MapCursor cursor;
   private final AutoGoto autoGoto;
   private final ZoomController zoom;
@@ -189,12 +190,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
-    tools =
-        new ToolController(
-            drawingArea,
+    strokes =
+        new ToolOutcome(
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
             toolFeedback(changes));
+    tools = new ToolController(drawingArea, () -> getPlayed().getToolTarget(), strokes);
     cursor = new MapCursor(drawingArea, tools);
     autoGoto =
         new AutoGoto(
@@ -232,7 +233,17 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     MenuWindows windows = openedWindows();
-    menuBar = new MainMenuBar(actions, preferences, files, restore, recent, zoom, windows, errors);
+    menuBar =
+        new MainMenuBar(
+            actions,
+            preferences,
+            files,
+            restore,
+            recent,
+            zoom,
+            windows,
+            strokes,
+            new MenuItems(errors));
     // the displays of the status panel are shortcuts, as in the original game
     status.openBudgetWith(() -> errors.guard(() -> actions.viewBudget(windows::budget)));
     demandButton.addActionListener(event -> errors.guard(windows::evaluation));
@@ -250,7 +261,20 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     addWindowListener(closingListener());
     addWindowStateListener(e -> trackBounds());
     addWindowStateListener(e -> idle.setMinimized((e.getNewState() & ICONIFIED) != 0));
-    // the active window of the application, so that our own dialogs do not count as background
+    trackForeground();
+    addComponentListener(boundsTracker());
+
+    // start things up
+    engine.getCityEvents().subscribe(this);
+    engine.getMapEvents().addEarthquakeListener(this);
+    views.showStatus(engine);
+    reloadOptions();
+    simulation.start();
+    files.markSaved();
+  }
+
+  /** Follows the active window of the application, so that our own dialogs are no background. */
+  private void trackForeground() {
     PropertyChangeListener foreground = e -> idle.setInForeground(e.getNewValue() != null);
     KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     focus.addPropertyChangeListener(ACTIVE_WINDOW, foreground);
@@ -261,15 +285,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             focus.removePropertyChangeListener(ACTIVE_WINDOW, foreground);
           }
         });
-    addComponentListener(boundsTracker());
-
-    // start things up
-    engine.getCityEvents().subscribe(this);
-    engine.getMapEvents().addEarthquakeListener(this);
-    views.showStatus(engine);
-    reloadOptions();
-    simulation.start();
-    files.markSaved();
   }
 
   /** Looked up on every use, because the city is replaced. */
@@ -580,7 +595,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     menuBar.showOptions(
         engine.getSettings().getOptions(),
         settings.getOptions().sound(),
-        drawingArea.getInterpolationMode());
+        drawingArea.getInterpolationMode(),
+        settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
     idle.update();
   }
@@ -609,6 +625,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           engine.getCityEvents().unsubscribe(MainWindow.this);
           engine.getMapEvents().removeEarthquakeListener(MainWindow.this);
           engine = city;
+          strokes.forgetStrokes();
           engine.getCityEvents().subscribe(MainWindow.this);
           engine.getMapEvents().addEarthquakeListener(MainWindow.this);
           simulation.cancelEarthquake();
