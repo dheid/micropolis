@@ -594,7 +594,7 @@ Information is placed by the four-level model and UI changes are reviewed agains
 
 Micropolis will not be published in any store (maintainer decision), but the store requirements that make sense
 for a desktop game apply to every change: start, stability, saves, exit, system, errors, honesty, languages, display
-and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules)). No store SDKs, store packaging or
+and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs, store packaging or
 listing-only requirements.
 
 ### 6.7 Desktop conventions
