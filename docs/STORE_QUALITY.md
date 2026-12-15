@@ -1,0 +1,43 @@
+# Store quality check
+
+Whether the game meets the [store quality rules](UI_GUIDELINES.md#store-quality-rules) (AGENTS.md 6.6), point by point:
+what is confirmed and how, what a person has to check on a real machine, and which issue tracks every gap. Update the
+table when a point changes; a failure gets an issue and a link here.
+
+Checked on 2026-12-15 against version 2.4.1.
+
+## Result
+
+|   Point   |                                                                                                                                                    Result                                                                                                                                                    |
+|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Start     | Installers bring their own runtime and start without further downloads (smoke test, every platform). Without a display the game prints a stack trace and exits with code 0: [#646](https://github.com/dheid/micropolis/issues/646)                                                                           |
+| Stability | Simulation and autosave use no wall-clock catch-up, so no burst is expected after sleep; not observed on a real machine: [#648](https://github.com/dheid/micropolis/issues/648)                                                                                                                              |
+| Saves     | Atomic saving (`AtomicFile`), and replacing a file asks first (`UserPrompts.confirmReplace`)                                                                                                                                                                                                                 |
+| Exit      | Quit calls `System.exit` after the window is closed. Linux: the smoke test checks that no process stays; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647)                                                                                                                           |
+| System    | No auto-start code exists; the only external program the game starts is a read-only screen size query (`DisplayScaling`). Linux: the smoke test checks the package for auto-start entries and that uninstalling removes all files; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647) |
+| Errors    | Messages come from the bundles; see the localization rules in [UI_GUIDELINES.md](UI_GUIDELINES.md)                                                                                                                                                                                                           |
+| Honesty   | System requirements are named in the [README](../README.md#system-requirements)                                                                                                                                                                                                                              |
+| Languages | `BundleCompletenessTest` fails the build when a shipped language misses a key                                                                                                                                                                                                                                |
+| Display   | Part of [#149](https://github.com/dheid/micropolis/issues/149)                                                                                                                                                                                                                                               |
+| Privacy   | The code has no network access; the only use of a web address is the link in the About dialog, opened in the browser on a click (`AboutPanel`)                                                                                                                                                               |
+
+## What the build checks
+
+`packaging/smoke-test.sh` runs after packaging on every platform (workflow `package.yml`). It installs the package and
+starts the game. On Linux it also checks that:
+
+- no process of the installation stays after the game was stopped,
+- the package registers no auto-start entry (XDG autostart, systemd unit, cron job),
+- uninstalling removes every file of the package.
+
+## What a person has to check
+
+A runner cannot sleep, so these checks need a real machine (Windows 11, macOS on Apple Silicon, a GNOME Linux
+desktop). Record system, date and result here, and file an issue for every failure.
+
+|             Check              | Windows | macOS | Linux |
+|--------------------------------|---------|-------|-------|
+| Sleep and resume, game running | open    | open  | open  |
+| Sleep and resume, game paused  | open    | open  | open  |
+
+Tracked in [#648](https://github.com/dheid/micropolis/issues/648).
