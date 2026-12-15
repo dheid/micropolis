@@ -24,9 +24,9 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
-import micropolisj.presentation.views.setting.UserSettings;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 

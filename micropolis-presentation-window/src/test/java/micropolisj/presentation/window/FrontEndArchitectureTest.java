@@ -60,7 +60,7 @@ class FrontEndArchitectureTest {
           "the preferences of the system",
           resideInAPackage("java.util.prefs.."),
           "micropolisj.presentation.client.setting.JavaPreferenceStore",
-          "micropolisj.presentation.views.setting.UserSettings");
+          "micropolisj.presentation.client.setting.UserSettings");
 
   /** Tests must not open a browser; logic opens links through {@code Browser}. */
   private static final ArchRule ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP =

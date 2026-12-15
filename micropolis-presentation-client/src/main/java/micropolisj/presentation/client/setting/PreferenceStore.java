@@ -7,17 +7,17 @@ package micropolisj.presentation.client.setting;
 public interface PreferenceStore {
   String get(String key, String defaultValue);
 
-  void put(String key, String value);
+  void store(String key, String value);
 
   boolean getBoolean(String key, boolean defaultValue);
 
-  void putBoolean(String key, boolean value);
+  void storeBoolean(String key, boolean value);
 
   int getInt(String key, int defaultValue);
 
-  void putInt(String key, int value);
+  void storeInt(String key, int value);
 
-  void remove(String key);
+  void forget(String key);
 
   /** Flushes pending writes to the backing store. In-memory stores need to do nothing. */
   default void flush() {

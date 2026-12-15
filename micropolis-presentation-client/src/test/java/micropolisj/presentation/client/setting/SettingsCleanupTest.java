@@ -1,9 +1,8 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
-import micropolisj.presentation.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 class SettingsCleanupTest {

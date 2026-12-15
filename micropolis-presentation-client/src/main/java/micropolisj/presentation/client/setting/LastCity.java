@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import java.io.File;
 import java.util.Optional;

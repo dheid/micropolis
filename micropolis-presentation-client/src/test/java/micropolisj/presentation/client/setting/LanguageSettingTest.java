@@ -1,9 +1,8 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
-import micropolisj.presentation.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** Which locale the chosen language yields. */
@@ -33,7 +32,7 @@ class LanguageSettingTest {
 
   @Test
   void keepsTheSystemCountryWhenTheSystemLanguageWasChosen() {
-    store.put(LANGUAGE, "de");
+    store.store(LANGUAGE, "de");
     Locale swiss = Locale.forLanguageTag("de-CH");
 
     assertThat(new UserSettings(store).locale(swiss)).isEqualTo(swiss);
@@ -41,14 +40,14 @@ class LanguageSettingTest {
 
   @Test
   void usesTheChosenLanguage() {
-    store.put(LANGUAGE, "sv");
+    store.store(LANGUAGE, "sv");
 
     assertThat(new UserSettings(store).locale(Locale.US)).isEqualTo(Locale.forLanguageTag("sv"));
   }
 
   @Test
   void usesTheChosenRegionalVariant() {
-    store.put(LANGUAGE, "pt-BR");
+    store.store(LANGUAGE, "pt-BR");
 
     assertThat(new UserSettings(store).locale(Locale.forLanguageTag("pt-PT")))
         .isEqualTo(Locale.forLanguageTag("pt-BR"));
@@ -56,7 +55,7 @@ class LanguageSettingTest {
 
   @Test
   void keepsTheSystemLocaleOfTheChosenVariant() {
-    store.put(LANGUAGE, "zh-CN");
+    store.store(LANGUAGE, "zh-CN");
     Locale system = Locale.forLanguageTag("zh-Hans-CN");
 
     assertThat(new UserSettings(store).locale(system)).isEqualTo(system);

@@ -60,7 +60,11 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.UserSettings;
+import micropolisj.presentation.client.setting.WindowBounds;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolSelection;
@@ -84,10 +88,7 @@ import micropolisj.presentation.views.panel.SpeedControls;
 import micropolisj.presentation.views.panel.StatusBar;
 import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
-import micropolisj.presentation.views.setting.LastCity;
 import micropolisj.presentation.views.setting.SettingsDialog;
-import micropolisj.presentation.views.setting.UserSettings;
-import micropolisj.presentation.views.setting.WindowBounds;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.presentation.window.secret.Secrets;
 import micropolisj.subsystem.audio.ClipSoundOutput;
@@ -205,7 +206,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
             toolFeedback(changes));
-    tools = new ToolController(drawingArea, () -> getPlayed().getToolTarget(), strokes);
+    tools =
+        new ToolController(
+            new DrawingAreaToolView(drawingArea), () -> getPlayed().getToolTarget(), strokes);
     cursor = new MapCursor(drawingArea, tools);
     autoGoto =
         new AutoGoto(

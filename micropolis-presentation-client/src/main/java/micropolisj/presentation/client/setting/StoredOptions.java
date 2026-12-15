@@ -1,12 +1,10 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
-import micropolisj.presentation.client.setting.PreferenceStore;
-import micropolisj.presentation.client.setting.WheelMode;
 
 /** How the {@link GameOptions} are written to and read from the preferences. */
-final class StoredOptions {
+public final class StoredOptions {
   private static final String ZOOM_KEY = "zoom";
   private static final String DIFFICULTY_KEY = "difficulty";
   private static final String SOUND_KEY = "sound";
@@ -29,7 +27,7 @@ final class StoredOptions {
 
   private StoredOptions() {}
 
-  static GameOptions read(PreferenceStore preferences) {
+  public static GameOptions read(PreferenceStore preferences) {
     GameOptions defaults = GameOptions.defaults();
     return new GameOptions(
         preferences.getBoolean(
@@ -58,24 +56,24 @@ final class StoredOptions {
     }
   }
 
-  static void write(PreferenceStore preferences, GameOptions options) {
-    preferences.putBoolean(SOUND_KEY, options.sound());
-    preferences.putInt(DIFFICULTY_KEY, options.difficulty());
-    preferences.putInt(ZOOM_KEY, options.zoom());
-    preferences.put(INTERPOLATION_KEY, options.interpolation().name());
-    preferences.putBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
-    preferences.putInt(UI_SCALE_KEY, options.uiScale());
-    preferences.putBoolean(AUTOSAVE_KEY, options.autosave());
-    preferences.putBoolean(PAUSE_IN_BACKGROUND_KEY, options.pauseInBackground());
-    preferences.put(THEME_KEY, options.theme().name());
-    preferences.put(WHEEL_KEY, options.wheel().name());
-    preferences.putBoolean(RESUME_KEY, options.resumeLastCity());
-    preferences.putBoolean(PRAISE_KEY, options.praise());
-    preferences.putBoolean(UNDO_KEY, options.undo());
+  public static void write(PreferenceStore preferences, GameOptions options) {
+    preferences.storeBoolean(SOUND_KEY, options.sound());
+    preferences.storeInt(DIFFICULTY_KEY, options.difficulty());
+    preferences.storeInt(ZOOM_KEY, options.zoom());
+    preferences.store(INTERPOLATION_KEY, options.interpolation().name());
+    preferences.storeBoolean(REDUCED_MOTION_KEY, options.reducedMotion());
+    preferences.storeInt(UI_SCALE_KEY, options.uiScale());
+    preferences.storeBoolean(AUTOSAVE_KEY, options.autosave());
+    preferences.storeBoolean(PAUSE_IN_BACKGROUND_KEY, options.pauseInBackground());
+    preferences.store(THEME_KEY, options.theme().name());
+    preferences.store(WHEEL_KEY, options.wheel().name());
+    preferences.storeBoolean(RESUME_KEY, options.resumeLastCity());
+    preferences.storeBoolean(PRAISE_KEY, options.praise());
+    preferences.storeBoolean(UNDO_KEY, options.undo());
     if (options.language().isEmpty()) {
-      preferences.remove(LANGUAGE_KEY);
+      preferences.forget(LANGUAGE_KEY);
     } else {
-      preferences.put(LANGUAGE_KEY, options.language());
+      preferences.store(LANGUAGE_KEY, options.language());
     }
   }
 }

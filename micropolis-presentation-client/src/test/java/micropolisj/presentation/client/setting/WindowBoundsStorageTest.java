@@ -1,9 +1,7 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.presentation.client.setting.FakePreferenceStore;
-import micropolisj.presentation.client.setting.PreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** Window bounds in the preferences. */
@@ -31,10 +29,10 @@ class WindowBoundsStorageTest {
 
   @Test
   void loadDefaultsMaximizedToFalseWhenKeyIsAbsent() {
-    prefs.putInt(X, 10);
-    prefs.putInt(Y, 20);
-    prefs.putInt(WIDTH, 1200);
-    prefs.putInt(HEIGHT, 800);
+    prefs.storeInt(X, 10);
+    prefs.storeInt(Y, 20);
+    prefs.storeInt(WIDTH, 1200);
+    prefs.storeInt(HEIGHT, 800);
 
     assertThat(WindowBounds.loadFrom(prefs))
         .contains(new WindowBounds(10, 20, 1200, 800, /* maximized= */ false));
@@ -42,38 +40,38 @@ class WindowBoundsStorageTest {
 
   @Test
   void loadReturnsEmptyWhenWidthIsTooSmall() {
-    prefs.putInt(X, 10);
-    prefs.putInt(Y, 20);
-    prefs.putInt(WIDTH, 100);
-    prefs.putInt(HEIGHT, 800);
+    prefs.storeInt(X, 10);
+    prefs.storeInt(Y, 20);
+    prefs.storeInt(WIDTH, 100);
+    prefs.storeInt(HEIGHT, 800);
 
     assertThat(WindowBounds.loadFrom(prefs)).isEmpty();
   }
 
   @Test
   void loadReturnsEmptyWhenHeightIsTooSmall() {
-    prefs.putInt(X, 10);
-    prefs.putInt(Y, 20);
-    prefs.putInt(WIDTH, 1200);
-    prefs.putInt(HEIGHT, 100);
+    prefs.storeInt(X, 10);
+    prefs.storeInt(Y, 20);
+    prefs.storeInt(WIDTH, 1200);
+    prefs.storeInt(HEIGHT, 100);
 
     assertThat(WindowBounds.loadFrom(prefs)).isEmpty();
   }
 
   @Test
   void loadReturnsEmptyWhenWidthIsExcessivelyLarge() {
-    prefs.putInt(X, 10);
-    prefs.putInt(Y, 20);
-    prefs.putInt(WIDTH, 100_000);
-    prefs.putInt(HEIGHT, 800);
+    prefs.storeInt(X, 10);
+    prefs.storeInt(Y, 20);
+    prefs.storeInt(WIDTH, 100_000);
+    prefs.storeInt(HEIGHT, 800);
 
     assertThat(WindowBounds.loadFrom(prefs)).isEmpty();
   }
 
   @Test
   void loadReturnsEmptyWhenPositionKeysAreMissing() {
-    prefs.putInt(WIDTH, 1200);
-    prefs.putInt(HEIGHT, 800);
+    prefs.storeInt(WIDTH, 1200);
+    prefs.storeInt(HEIGHT, 800);
 
     assertThat(WindowBounds.loadFrom(prefs)).isEmpty();
   }

@@ -28,12 +28,12 @@ public final class RecentCityList {
   }
 
   public void write(PreferenceStore preferences) {
-    preferences.putInt(COUNT_KEY, cities.size());
+    preferences.storeInt(COUNT_KEY, cities.size());
     for (int i = 0; i < MAX_CITIES; i++) {
       if (i < cities.size()) {
-        preferences.put(CITY_KEY_PREFIX + i, cities.get(i));
+        preferences.store(CITY_KEY_PREFIX + i, cities.get(i));
       } else {
-        preferences.remove(CITY_KEY_PREFIX + i);
+        preferences.forget(CITY_KEY_PREFIX + i);
       }
     }
   }
