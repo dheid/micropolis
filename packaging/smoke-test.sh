@@ -7,6 +7,7 @@
 # version of the package under its old name.
 #
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
+#        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
 # Linux needs xvfb (the script re-executes itself under xvfb-run).
 set -euo pipefail
 
@@ -127,10 +128,25 @@ check_placeholder_removed() {
   echo "OK: $package replaced the earlier package micropolis"
 }
 
+# check_snap <snap file>: installs the snap as the Snap Store would, without the store's signature,
+# starts it and removes it again, so a missing library or plug shows before a release
+check_snap() {
+  local snap=micropolis-java # snap/snapcraft.yaml
+  sudo snap install --dangerous "$1"
+  check_running "/snap/bin/$snap"
+  check_nothing_left_running "/snap/$snap/"
+  sudo snap remove --purge "$snap"
+}
+
 case "$(uname -s)" in
   Linux*)
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
       MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
+    fi
+    if [[ $# -gt 0 ]]; then
+      packaging/check-metadata.sh "$1"
+      check_snap "$1"
+      exit
     fi
     packaging/check-metadata.sh
     install_placeholder 2.4.1

@@ -4,6 +4,7 @@
 # Reads the package files without installing them.
 #
 # Usage: packaging/check-metadata.sh   (after packaging/package.sh deb [rpm])
+#        packaging/check-metadata.sh <file.snap>   (checks the snap instead)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -34,6 +35,23 @@ check_files() {
   [[ -f "$1/opt/$2/lib/$desktop_id" ]] \
     || { echo "No desktop entry named '$desktop_id' in the package" >&2; exit 1; }
 }
+
+# check_snap <snap file>: what the App Center shows, taken from the AppStream metadata
+check_snap() {
+  local info
+  info="$(snap info --verbose "$1")"
+  expect "snap license" "$info" "^license: +GPL-3\.0-only\$"
+  expect "snap summary" "$info" "^summary: +.{10}"
+  expect "snap description" "$info" "^  .{20}"
+  expect "snap homepage" "$info" "^    - $homepage\$"
+  expect "snap contact" "$info" "^  contact:\$"
+  echo "OK: snap metadata is complete"
+}
+
+if [[ $# -gt 0 ]]; then
+  check_snap "$1"
+  exit
+fi
 
 deb="$(echo "$dist"/micropolis-java_*.deb)"
 expect Maintainer "$(dpkg-deb -f "$deb" Maintainer)" '^Daniel Heid <[^@]+@[^@]+>$'

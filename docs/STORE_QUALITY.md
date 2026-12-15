@@ -32,6 +32,10 @@ publishes it), after a placeholder of the old package name `micropolis`, and als
 - the package registers no auto-start entry (XDG autostart, systemd unit, cron job),
 - uninstalling removes every file of the package.
 
+The snap (`snap/snapcraft.yaml`) goes through the Snap Store's own review tools (`review-tools.snap-review`), and
+`packaging/smoke-test.sh <file.snap>` checks what the App Center shows (`packaging/check-metadata.sh`), installs it,
+starts it and checks that no process stays after it was stopped. snapd removes all its files on `snap remove`.
+
 ## What a person has to check
 
 A runner cannot sleep, so these checks need a real machine (Windows 11, macOS on Apple Silicon, a GNOME Linux

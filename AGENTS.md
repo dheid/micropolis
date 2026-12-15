@@ -596,9 +596,10 @@ Information is placed by the four-level model and UI changes are reviewed agains
 
 ### 6.6 Quality requirements from stores and platforms
 
-Micropolis will not be published in any store (maintainer decision), but the store requirements that make sense
-for a desktop game apply to every change: start, stability, saves, exit, system, errors, honesty, languages, display
-and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs, store packaging or
+Micropolis is published in no store except the Snap Store for the Ubuntu App Center (maintainer decision, #677:
+`snap/snapcraft.yaml`, uploaded by `release.yml`), and the store requirements that make sense for a desktop game apply
+to every change: start, stability, saves, exit, system, errors, honesty, languages, display
+and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs, packaging for other stores or
 listing-only requirements.
 
 ### 6.7 Desktop conventions
@@ -832,7 +833,9 @@ once they turn into a general rule; delete them once fixed.
   `jacoco:prepare-agent` without its agent ([docs/BUILD.md](docs/BUILD.md#build-cache)) – rebuild with
   `-Dmaven.build.cache.skipCache=true` before looking for missing tests; and `process-test-classes -pl
   micropolis-distribution -am` failed to resolve `micropolis-foundation` from the reactor, so use `verify` for the
-  distribution module (the command of section 3 for one module was only checked with the engine).
+  distribution module (the command of section 3 for one module was only checked with the engine). After a red
+  `-Dtest` run, the next `test -pl micropolis-presentation-client -am -Dtest=…` failed the same way; skipping the cache
+  once fixed it.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
@@ -852,4 +855,12 @@ once they turn into a general rule; delete them once fixed.
   local repository fails with "Permission denied" – pass `-o APT::Sandbox::User=root` (`smoke-test.sh`, `website.yml`);
   and `xvfb-run` as process 1 of a Docker container hangs after the script ends – test the smoke test in a container
   with `docker run --init`.
+- 2026-12-15 – On a machine with Docker, LXD containers have no network (Docker sets the `FORWARD` policy to drop), so
+  `snapcraft pack` fails in `apt-get update` – build in a container `ubuntu:24.04` with the host's snapcraft
+  (`-v /snap:/snap:ro`, `snapcraft pack --destructive-mode`), then pack `prime/` with the host's `snap pack`; the Docker
+  snap only mounts folders below the home folder that are not hidden.
+- 2026-12-15 – Inside the snap, `user.home` is the real home folder, but the interface `home` denies its hidden
+  folders, and a shell under another AppArmor label than `unconfined` (the Claude desktop app's) may not signal the
+  snap's processes – so `packaging/smoke-test.sh <file.snap>` reports a process left running in such a session, while
+  CI passes; the jpackage launcher expands `${VAR}` in its `.cfg`, which `prepare_snap` uses for `SNAP_USER_DATA`.
 

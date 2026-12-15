@@ -5,6 +5,7 @@
 [![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fmicropolis%2Fbadges%2Fcoverage.json)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
+[![Snap Store](https://img.shields.io/snapcraft/v/micropolis-java/latest/stable?label=Snap%20Store)](https://snapcraft.io/micropolis-java)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
@@ -37,14 +38,14 @@ Grab the file for your system from the **[latest release](https://github.com/dhe
 [homepage](https://micropolis.daniel-heid.de), which links the same files.
 You do **not** need to install Java – the installers bring their own.
 
-|        System         |                                    Download                                    |
-|-----------------------|--------------------------------------------------------------------------------|
-| Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`           |
-| macOS (Apple Silicon) | `Micropolis-<version>.dmg`, or the portable `…-macos-portable.zip`             |
-| Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` (below)        |
-| Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                            |
-| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                |
-| Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar` |
+|        System         |                                     Download                                      |
+|-----------------------|-----------------------------------------------------------------------------------|
+| Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`              |
+| macOS (Apple Silicon) | `Micropolis-<version>.dmg`, or the portable `…-macos-portable.zip`                |
+| Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` or `snap` (below) |
+| Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                               |
+| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                   |
+| Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar`    |
 
 **System requirements:** a 64-bit computer with a graphical desktop, a screen of at least 1280 × 800 pixels, and about
 1 GB of free memory (right after the start the game takes about 250 MB; its heap is capped at 1 GB). The installers are
@@ -63,8 +64,20 @@ sudo apt update && sudo apt install micropolis-java
 The package is called `micropolis-java`, because Ubuntu already ships the C version of the game as `micropolis`; both can
 be installed side by side. It replaces a `micropolis` package of version 2.5 or older downloaded from this project.
 
+**Install from the Snap Store** (Ubuntu App Center): search for *Micropolis* in the App Center, open
+[snapcraft.io/micropolis-java](https://snapcraft.io/micropolis-java), or run
+
+```bash
+sudo snap install micropolis-java
+```
+
+The snap updates itself with each release. It keeps its settings and autosaves in `~/snap/micropolis-java`, and it can
+open and save cities anywhere in your home folder except in hidden folders. For cities on USB sticks and other drives,
+allow it once: `sudo snap connect micropolis-java:removable-media`. Each release also carries the `.snap` file, which
+`sudo snap install --dangerous micropolis-java_<version>_amd64.snap` installs without the store (and without updates).
+
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
-gear there when it is started from the JAR or the portable archive without the `.deb` or `.rpm` installed.
+gear there when it is started from the JAR or the portable archive without the `.deb`, the `.rpm` or the snap installed.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
 evaluation. It works offline and collects no data. Curious mayors may stumble over

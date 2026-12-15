@@ -451,6 +451,8 @@
               <exclude>.claude/worktrees/**</exclude>
               <!-- the npm packages of the website bring thousands of Markdown files that are not ours -->
               <exclude>website/node_modules/**</exclude>
+              <!-- build output, such as the license texts of the Java runtime that package.sh snap stages -->
+              <exclude>target/**</exclude>
             </excludes>
             <flexmark/>
           </markdown>

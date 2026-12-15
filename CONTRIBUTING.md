@@ -81,6 +81,7 @@ Useful commands:
 | `packaging/check-metadata.sh`                           | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)                                                                                                                                                         |
 | `packaging/smoke-test.sh`                               | Install that installer, check the game starts and, on Linux, that it installs from an APT repository and replaces the old package, nothing stays running, no auto-start entry exists and uninstalling is clean (CI runs it; Linux needs `xvfb` and `sudo`) |
 | `packaging/apt-repository.sh`                           | Build a signed APT repository from deb packages (needs `apt-ftparchive` and `gpg`; the website workflow publishes it)                                                                                                                                      |
+| `packaging/package.sh snap`, then `snapcraft pack`      | Build the snap of `snap/snapcraft.yaml` from the app image (needs snapcraft and LXD; CI uses `snapcore/action-build`); `packaging/smoke-test.sh <file.snap>` checks, installs and starts it                                                                |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -242,6 +243,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    CycloneDX SBOM are attached, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
+   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet).
 
@@ -266,6 +268,26 @@ exists; otherwise it skips signing. Setup after acceptance:
   *Re-run failed jobs* on the **Release** run.
 - After the first signed release, update the README (start warning and code signing policy) and mention the
   policy in the release notes.
+
+**Snap Store** ([snapcraft.io/micropolis-java](https://snapcraft.io/micropolis-java), the Ubuntu App Center). The name
+`micropolis` belongs to another publisher, so the snap is called `micropolis-java` like the deb package. Setup, once:
+
+- Register the name with the store account of the project: `snapcraft register micropolis-java`.
+- Create store credentials that can only upload and release this snap, and store the output as secret
+  `SNAPCRAFT_STORE_CREDENTIALS` of the environment `snap-store` (*Settings → Environments*, deployment branches
+  limited to `main`):
+
+  ```bash
+  snapcraft export-login --snaps micropolis-java --acls package_access,package_push,package_update,package_release snap-store.txt
+  ```
+
+  Paste the content of `snap-store.txt` into the secret and delete the file.
+
+- Add the screenshots, the homepage and the contact on the listing page of snapcraft.io; name, summary, description,
+  icon, license and links come from the snap itself.
+
+Without the secret the release is published without the store upload and the run shows a warning. The credentials
+expire (one year by default); renew them in time.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)` and `Static analysis` jobs above.

@@ -48,7 +48,8 @@ Required for every new or changed piece of UI, so that more people can play; thr
 
 ### Store quality rules
 
-Micropolis will not be published in any store (maintainer decision). The quality requirements of stores and console
+Micropolis is published in no store except the Snap Store, from which the Ubuntu App Center installs it (maintainer
+decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`). The quality requirements of stores and console
 certification that make sense for a desktop game still apply to every change, because they describe what players may
 expect; sources are in [Quality requirements from stores](#quality-requirements-from-stores).
 
@@ -69,8 +70,10 @@ expect; sources are in [Quality requirements from stores](#quality-requirements-
   player explicitly starts or opts into (highscores, problem reports, update checks) is allowed; README says so as soon
   as such a feature exists.
 
-Do not add store SDKs, store packaging or requirements that only serve a listing (age ratings, achievements,
-controller certification, sandboxing), because no store release will happen.
+Do not add store SDKs, packaging for other stores or requirements that only serve a listing (age ratings,
+achievements, controller certification), because no other store release will happen. The snap is the only sandboxed
+package: what it needs from the game (no hidden folders in the home folder) stays a setting of the package, which the
+game reads like any other system property (`AutosaveFolder`).
 
 ### Desktop convention rules
 
@@ -435,7 +438,7 @@ stay within the palette, resolution and style of the original; the modern mode h
 
 ## Quality requirements from stores
 
-Micropolis will not be published in any store. The store rules are still a useful checklist of what players may
+Micropolis is published only in the Snap Store. The rules of the other stores are still a useful checklist of what players may
 expect from a program. The binding list is in [Store quality rules](#store-quality-rules); this is where it comes from.
 
 |                                                       Source                                                        |                                                           Taken over                                                            |
@@ -447,4 +450,4 @@ expect from a program. The binding list is in [Store quality rules](#store-quali
 | Console certification (Xbox Requirements; PlayStation TRC and Nintendo Lotcheck are confidential and were not read) | Only the common subjects: stability through sleep and resume, safe saving, understandable errors                                |
 
 Not taken over, because they only serve a store listing or other devices: controller support, age ratings,
-achievements, sandboxing, store packaging and updates, mobile rules.
+achievements, sandboxing, store packaging and updates (except the snap), mobile rules.
