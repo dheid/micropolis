@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.6.1](https://github.com/dheid/micropolis/compare/v2.6.0...v2.6.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* draw the Japanese website screenshot with a Japanese font ([#694](https://github.com/dheid/micropolis/issues/694)) ([6d4e2b9](https://github.com/dheid/micropolis/commit/6d4e2b9e6570f23d9b2cdaae5d352ddf19d734f2))
+* install the deb package on systems without a desktop ([#682](https://github.com/dheid/micropolis/issues/682)) ([e821695](https://github.com/dheid/micropolis/commit/e821695b66d4e1b935016be72305b35f0abcbfc7))
+* show the website screenshots without ragged pixels ([#680](https://github.com/dheid/micropolis/issues/680)) ([b4f7f70](https://github.com/dheid/micropolis/commit/b4f7f707bc32aeba0eeb716047ae814da3ff3b66))
+
 ## [2.6.0](https://github.com/dheid/micropolis/compare/v2.5.0...v2.6.0) (2026-12-15)
 
 
