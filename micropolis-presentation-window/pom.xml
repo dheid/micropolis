@@ -13,8 +13,8 @@
 
   <properties>
     <spotbugs.skip>false</spotbugs.skip>
-    <!-- the window and the adapters around it, which only wire (AGENTS.md 5.4a): 56.8 % after ToolController moved to the client (#598); 59.79 % after CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the views and subsystems have their own, higher gates -->
-    <jacoco.minimum.line.coverage>0.568</jacoco.minimum.line.coverage>
+    <!-- the window and the adapters around it, which only wire (AGENTS.md 5.4a): 53.5 % after SimulationLoop and IdlePause moved to the client (#597); 56.8 % after ToolController moved to the client (#598); 59.79 % after CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the views and subsystems have their own, higher gates -->
+    <jacoco.minimum.line.coverage>0.534</jacoco.minimum.line.coverage>
   </properties>
 
   <dependencies>

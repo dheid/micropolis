@@ -1,15 +1,14 @@
-package micropolisj.presentation.client.setting;
+package micropolisj.presentation.views.setting;
 
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import micropolisj.presentation.client.setting.PreferenceStore;
 
 /** A {@link PreferenceStore} backed by a {@link Preferences} node. */
 @RequiredArgsConstructor
 public final class JavaPreferenceStore implements PreferenceStore {
-  private static final Logger LOGGER = LoggerFactory.getLogger(JavaPreferenceStore.class);
+  private static final System.Logger LOGGER = System.getLogger(JavaPreferenceStore.class.getName());
 
   private final Preferences node;
 
@@ -54,7 +53,7 @@ public final class JavaPreferenceStore implements PreferenceStore {
       node.flush();
     } catch (BackingStoreException e) {
       // Losing settings must never prevent the game from closing.
-      LOGGER.warn("Could not persist user settings", e);
+      LOGGER.log(System.Logger.Level.WARNING, "Could not persist user settings", e);
     }
   }
 }

@@ -1,11 +1,11 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.foundation.view.EarthquakeShake;
 import micropolisj.gameplay.City;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 /** The shaking of the map while the simulation halts. */
@@ -28,7 +28,7 @@ class EarthquakeLoopTest {
   @Test
   void resumesTheSimulationAfterTheEarthquake() {
     loop.startEarthquake();
-    for (int i = 0; i < MicropolisDrawingArea.SHAKE_STEPS; i++) {
+    for (int i = 0; i < EarthquakeShake.STEPS; i++) {
       scheduler.elapse();
     }
 

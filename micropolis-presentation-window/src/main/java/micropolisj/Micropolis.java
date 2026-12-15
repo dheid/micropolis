@@ -10,15 +10,23 @@ package micropolisj;
 
 import java.util.Locale;
 import java.util.Random;
+import java.util.prefs.Preferences;
 import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.setting.UserSettings;
+import micropolisj.presentation.views.setting.JavaPreferenceStore;
 import micropolisj.presentation.window.MainWindow;
 import micropolisj.subsystem.platform.DisplayScaling;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingTexts;
 
 final class Micropolis {
+  /**
+   * Where the settings of players are stored. It is the node of the package the settings class
+   * lived in until 2.3.0; a fixed path keeps existing settings when the class moves.
+   */
+  private static final String PREFERENCES_NODE = "/micropolisj/gui";
+
   private Micropolis() {}
 
   private static void createAndShowGui(UserSettings settings, float zoom) {
@@ -32,7 +40,8 @@ final class Micropolis {
   }
 
   public static void main(String[] args) {
-    UserSettings settings = UserSettings.load();
+    UserSettings settings =
+        new UserSettings(new JavaPreferenceStore(Preferences.userRoot().node(PREFERENCES_NODE)));
     float zoom = DisplayScaling.system().apply(settings.getOptions().uiScale());
     SwingUtilities.invokeLater(() -> createAndShowGui(settings, zoom));
   }

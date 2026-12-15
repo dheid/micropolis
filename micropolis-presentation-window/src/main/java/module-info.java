@@ -5,6 +5,7 @@ module micropolis.presentation.window {
   requires micropolis.presentation.views;
   requires micropolis.subsystems;
   requires java.desktop;
+  requires java.prefs;
   requires static lombok;
   requires static org.jspecify;
 }

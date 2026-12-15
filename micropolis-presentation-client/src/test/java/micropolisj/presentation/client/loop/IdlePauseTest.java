@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

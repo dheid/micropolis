@@ -4,7 +4,6 @@ module micropolis.presentation.client {
   requires com.google.common;
   requires org.slf4j;
   requires micropolis.gameplay;
-  requires java.prefs;
   requires static lombok;
   requires static org.jspecify;
 
@@ -12,6 +11,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.evaluation;
   exports micropolisj.presentation.client.graph;
+  exports micropolisj.presentation.client.loop;
   exports micropolisj.presentation.client.newcity;
   exports micropolisj.presentation.client.notification;
   exports micropolisj.presentation.client.persistence;
@@ -19,6 +19,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
   exports micropolisj.presentation.client.setting;
+  exports micropolisj.presentation.client.settingspanel;
   exports micropolisj.presentation.client.text;
   exports micropolisj.presentation.client.tool;
 }

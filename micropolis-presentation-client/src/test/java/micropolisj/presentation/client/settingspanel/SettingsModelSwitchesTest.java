@@ -1,0 +1,32 @@
+package micropolisj.presentation.client.settingspanel;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.presentation.client.setting.GameOptions;
+import org.junit.jupiter.api.Test;
+
+class SettingsModelSwitchesTest {
+  private final SettingsModel model = new SettingsModel(GameOptions.defaults());
+
+  @Test
+  void takesTheSwitchesThatAreOffByDefault() {
+    model.setReducedMotion(true);
+    model.setResumeLastCity(true);
+    model.setUndo(true);
+
+    assertThat(model.getOptions())
+        .isEqualTo(
+            GameOptions.defaults().withReducedMotion(true).withResumeLastCity(true).withUndo(true));
+  }
+
+  @Test
+  void takesTheSwitchesThatAreOnByDefault() {
+    model.setAutosave(false);
+    model.setPauseInBackground(false);
+    model.setZoom(32);
+
+    assertThat(model.getOptions())
+        .isEqualTo(
+            GameOptions.defaults().withAutosave(false).withPauseInBackground(false).withZoom(32));
+  }
+}
