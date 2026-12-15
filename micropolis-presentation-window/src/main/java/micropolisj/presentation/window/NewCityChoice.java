@@ -4,6 +4,7 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.setting.LastCity;

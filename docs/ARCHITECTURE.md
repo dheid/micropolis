@@ -157,7 +157,7 @@ micropolisj
 │   └── platform          look, Browser, DisplayScaling, icon
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
-    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges
+    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
@@ -175,7 +175,7 @@ micropolisj
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (SimulationLoop, GameActions, CityFiles, ToolController, ToolReactions, MainMenuBar …)
+    │   │                 hold the logic (SimulationLoop, GameActions, ToolController, ToolReactions, MainMenuBar …)
     │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the

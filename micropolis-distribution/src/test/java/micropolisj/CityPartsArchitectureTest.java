@@ -23,7 +23,7 @@ class CityPartsArchitectureTest {
       Set.of(
           "micropolisj.Micropolis",
           "micropolisj.gameplay.City",
-          "micropolisj.presentation.window.CityFiles",
+          "micropolisj.presentation.client.persistence.CityFiles",
           "micropolisj.presentation.client.persistence.CityHost",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",

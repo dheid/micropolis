@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.persistence;
 
 import java.io.File;
 import java.io.IOException;
@@ -10,44 +10,37 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.persistence.Autosave;
-import micropolisj.presentation.client.persistence.CityFileNames;
-import micropolisj.presentation.client.persistence.CityHost;
-import micropolisj.presentation.client.persistence.CityReader;
-import micropolisj.presentation.client.persistence.SampleCities;
-import micropolisj.presentation.client.persistence.ScenarioCities;
-import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */
-final class CityFiles {
+public final class CityFiles {
 
   private final CityHost game;
   private final UserPrompts prompts;
-  private final SimulationLoop simulation;
+  private final SimulationPause simulation;
   private final UnsavedChanges changes;
-  private final RecentCities recent;
+  private final RecentCityRecorder recent;
   private final Autosave autosave;
   private final CityReader reader;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PUBLIC)
   private final SampleCities samples;
 
-  @Getter(AccessLevel.PACKAGE)
+  @Getter(AccessLevel.PUBLIC)
   private final ScenarioCities scenarios;
 
   private @Nullable File currentFile;
 
   private static final Logger LOG = System.getLogger(CityFiles.class.getName());
 
-  CityFiles(
+  public CityFiles(
       CityHost game,
       UserPrompts prompts,
-      SimulationLoop simulation,
+      SimulationPause simulation,
       UnsavedChanges changes,
-      RecentCities recent,
+      RecentCityRecorder recent,
       Autosave autosave,
       Supplier<City> cities,
       ScenarioChooser scenarioChooser) {
@@ -81,16 +74,16 @@ final class CityFiles {
   }
 
   /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */
-  void started(City city, Optional<File> file) {
+  public void started(City city, Optional<File> file) {
     game.play(city);
     currentFile = file.orElse(null);
     autosave.restart();
     markSaved();
-    file.ifPresent(each -> recent.add(each.getPath()));
+    file.ifPresent(each -> recent.remember(each.getPath()));
   }
 
   /** The city shown has nothing to lose. */
-  void markSaved() {
+  public void markSaved() {
     changes.saved();
     game.named(Optional.ofNullable(currentFile).map(CityFileNames::name));
   }
@@ -100,7 +93,7 @@ final class CityFiles {
    *
    * @return whether the city may be discarded now
    */
-  boolean mayDiscard() {
+  public boolean mayDiscard() {
     if (!changes.isDirty()) {
       return true;
     }
@@ -116,7 +109,7 @@ final class CityFiles {
   }
 
   /** Saves to the file the city came from, asking for one if there is none yet. */
-  boolean save() {
+  public boolean save() {
     if (currentFile == null) {
       return saveAs();
     }
@@ -131,7 +124,7 @@ final class CityFiles {
     }
   }
 
-  boolean saveAs() {
+  public boolean saveAs() {
     AtomicBoolean saved = new AtomicBoolean();
     simulation.whilePaused(() ->
         prompts
@@ -144,7 +137,7 @@ final class CityFiles {
   }
 
   /** Lets the player pick a saved city, after offering to save the current one. */
-  void load() {
+  public void load() {
     if (mayDiscard()) {
       openChosen(prompts);
     }
@@ -155,7 +148,7 @@ final class CityFiles {
    *
    * @return whether a city was opened
    */
-  boolean openChosen(UserPrompts chooser) {
+  public boolean openChosen(UserPrompts chooser) {
     AtomicBoolean opened = new AtomicBoolean();
     simulation.whilePaused(
         () -> chooser.chooseCityToOpen().ifPresent(file -> opened.set(open(file, chooser))));
@@ -167,7 +160,7 @@ final class CityFiles {
    *
    * @return whether the city was opened
    */
-  boolean openRecent(File file) {
+  public boolean openRecent(File file) {
     if (!mayDiscard()) {
       return false;
     }
@@ -175,7 +168,7 @@ final class CityFiles {
     simulation.whilePaused(() -> {
       opened.set(open(file, prompts));
       if (!opened.get()) {
-        recent.remove(file.getPath());
+        recent.forget(file.getPath());
       }
     });
     return opened.get();
@@ -198,7 +191,7 @@ final class CityFiles {
       return false;
     }
     markSaved();
-    recent.add(file.getPath());
+    recent.remember(file.getPath());
     return true;
   }
 }
