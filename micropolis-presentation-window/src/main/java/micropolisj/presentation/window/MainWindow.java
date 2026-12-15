@@ -512,7 +512,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         .toList();
   }
 
-  private static Rectangle usableBounds(GraphicsConfiguration config) {
+  static Rectangle usableBounds(GraphicsConfiguration config) {
     Rectangle bounds = new Rectangle(config.getBounds());
     Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
     bounds.x += insets.left;

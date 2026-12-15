@@ -363,13 +363,12 @@ slightly rounded corners (about 4 px) and at most a faint shadow, drawn by one s
 bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
 inside keeps its classic look and is never smoothed.
 
-**Worked example: the start dialog.** The welcome dialog showed a map preview with *Previous Map* and *Next Map*
-below it, three difficulty radio buttons floating in the middle of a wide empty area at the right, and *Quit*,
-*Play This Map* and *Load City…* at the bottom, all buttons looking the same. Following the rules above it becomes:
-one window margin all around; the preview in a hairline frame with compact ‹ › buttons centered below it; a
-*Difficulty* label with the options left-aligned under it, top-aligned with the preview (or a segmented control
-directly above or below the preview); and the button row *Quit* at the far left, then *Load City…*, then the
-accent-colored default button *Play* at the far right.
+**Worked example: the start dialog.** The welcome dialog is grouped by task, each with a heading. Left: found a new
+city, with the preview in a hairline frame between compact ‹ › buttons, the difficulties side by side and the button
+that founds the city on the shown map. Right: continue the last city in a highlighted block (only if there is one,
+then with the accent-colored default button), below it the ways to open a city as equally wide buttons. There is no
+*Quit* button: closing the window at the first start quits. Where the dialog is larger than the screen, it scrolls
+(`ScreenFittingPane`).
 
 ### Writing
 

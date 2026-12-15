@@ -8,7 +8,6 @@ import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
@@ -43,6 +42,14 @@ class NewCityPanelTest {
         .orElseThrow();
   }
 
+  static AbstractButton arrow(NewCityPanel panel, String key) {
+    String name = GuiStrings.STRINGS.getString(key);
+    return find(panel, AbstractButton.class).stream()
+        .filter(b -> name.equals(b.getAccessibleContext().getAccessibleName()))
+        .findFirst()
+        .orElseThrow();
+  }
+
   private static NewCityPanel panel(Consumer<City> onPlay) {
     return new NewCityPanel(
         /* showCancelOption= */ true,
@@ -52,13 +59,13 @@ class NewCityPanelTest {
   }
 
   @Test
-  void playBecomesTheDefaultButtonOfTheDialog() {
+  void foundingBecomesTheDefaultButtonOfTheDialog() {
     NewCityPanel panel = panel(city -> {});
     JRootPane rootPane = new JRootPane();
 
-    panel.getFooter().makeDefaultButtonOf(rootPane);
+    panel.getOpenColumn().makeDefaultButtonOf(rootPane);
 
-    assertThat(rootPane.getDefaultButton()).isSameAs(panel.getPlayButton());
+    assertThat(rootPane.getDefaultButton()).isSameAs(panel.getFoundButton());
   }
 
   @Test
@@ -66,7 +73,7 @@ class NewCityPanelTest {
     AtomicReference<City> played = new AtomicReference<>();
     NewCityPanel panel = panel(played::set);
 
-    panel.getPlayButton().doClick();
+    panel.getFoundButton().doClick();
 
     assertThat(played.get().getCityMap()).isSameAs(panel.getShownMap().map().tiles());
   }
@@ -77,7 +84,7 @@ class NewCityPanelTest {
     NewCityPanel panel = panel(played::set);
     find(panel, JRadioButton.class).get(1).doClick();
 
-    panel.getPlayButton().doClick();
+    panel.getFoundButton().doClick();
 
     assertThat(List.of(played.get()))
         .extracting(
@@ -85,47 +92,6 @@ class NewCityPanelTest {
             city -> city.getBudget().getTotalFunds())
         .containsExactly(
             tuple(GameLevel.MIN_LEVEL + 1, GameLevel.getStartingFunds(GameLevel.MIN_LEVEL + 1)));
-  }
-
-  @Test
-  void theLoadButtonCallsBack() {
-    AtomicInteger loads = new AtomicInteger();
-    NewCityPanel panel =
-        new NewCityPanel(
-            /* showCancelOption= */ true,
-            GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(loads::incrementAndGet, () -> {}, () -> {}, () -> {}));
-
-    button(panel, "welcome.load_city").doClick();
-
-    assertThat(loads).hasValue(1);
-  }
-
-  @Test
-  void theCancelButtonLeaves() {
-    AtomicInteger leaves = new AtomicInteger();
-    NewCityPanel panel =
-        new NewCityPanel(
-            /* showCancelOption= */ true,
-            GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
-
-    button(panel, "welcome.cancel").doClick();
-
-    assertThat(leaves).hasValue(1);
-  }
-
-  @Test
-  void withoutCancelOptionTheLeaveButtonQuits() {
-    NewCityPanel panel =
-        new NewCityPanel(
-            /* showCancelOption= */ false,
-            GameLevel.MIN_LEVEL,
-            CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
-    assertThat(button(panel, "welcome.quit")).isNotNull();
   }
 
   @Test
@@ -138,7 +104,7 @@ class NewCityPanelTest {
             CityPanels.generatedMaps(() -> new City(new Random(1)), played::set),
             new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
 
-    panel.getPlayButton().doClick();
+    panel.getFoundButton().doClick();
 
     assertThat(played.get().getSettings().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
   }
