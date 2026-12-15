@@ -21,11 +21,14 @@ import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.NewCityPanel;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.dialog.ScreenFittingPane;
+import micropolisj.presentation.views.setting.SettingsDialog;
+import micropolisj.subsystem.platform.DesktopBrowser;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 final class NewCityDialog extends JDialog {
@@ -33,13 +36,15 @@ final class NewCityDialog extends JDialog {
   /** Height kept free for the title bar, which the system draws at its own size. */
   private static final int TITLE_BAR = 48;
 
+  private final NewCityPanel panel;
+
   NewCityDialog(
       Window owner,
       boolean showCancelOption,
       UserSettings settings,
       Supplier<City> cities,
       CityFiles files,
-      Runnable quit) {
+      SettingsActions preferences) {
     super(owner);
     setTitle(GuiStrings.STRINGS.getString("welcome.caption"));
     setModal(true);
@@ -51,7 +56,7 @@ final class NewCityDialog extends JDialog {
             new SwingUserPrompts(this),
             () -> ScenarioDialog.choose(this),
             this::dispose);
-    NewCityPanel panel =
+    panel =
         new NewCityPanel(
             showCancelOption,
             settings.getOptions().difficulty(),
@@ -60,7 +65,9 @@ final class NewCityDialog extends JDialog {
                 choice::load,
                 choice::loadSample,
                 choice::startScenario,
-                showCancelOption ? this::dispose : quit));
+                () -> changeSettings(preferences, settings),
+                this::dispose),
+            new DesktopBrowser());
     if (!showCancelOption) {
       new LastCity(settings, files::openRecent)
           .name()
@@ -84,6 +91,12 @@ final class NewCityDialog extends JDialog {
             panel.close();
           }
         });
+  }
+
+  /** Opens the settings above this window and shows the difficulty chosen there. */
+  private void changeSettings(SettingsActions preferences, UserSettings settings) {
+    new SettingsDialog(this, preferences.currentOptions(), preferences::apply).setVisible(true);
+    panel.showDifficulty(settings.getOptions().difficulty());
   }
 
   /** The largest content the screen of the owner can show in a window. */

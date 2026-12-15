@@ -25,7 +25,8 @@ class NewCityDismissTest {
         showCancelOption,
         GameLevel.MIN_LEVEL,
         CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
-        new NewCityActions(() -> {}, () -> {}, () -> {}, onLeave));
+        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, onLeave),
+        address -> true);
   }
 
   private static void pressEscape(NewCityPanel panel) {
@@ -69,23 +70,23 @@ class NewCityDismissTest {
   }
 
   @Test
-  void closingAtFirstStartQuits() {
+  void closingAtFirstStartNeverQuits() {
     AtomicInteger leaves = new AtomicInteger();
     NewCityPanel panel = panel(/* showCancelOption= */ false, m -> {}, leaves::incrementAndGet);
 
     panel.close();
 
-    assertThat(leaves).hasValue(1);
+    assertThat(leaves).hasValue(0);
   }
 
   @Test
-  void closingAtFirstStartDoesNotPlay() {
+  void closingAtFirstStartPlaysTheShownMap() {
     AtomicReference<City> played = new AtomicReference<>();
     NewCityPanel panel = panel(/* showCancelOption= */ false, played::set, () -> {});
 
     panel.close();
 
-    assertThat(played).hasValue(null);
+    assertThat(played.get().getCityMap()).isSameAs(panel.getShownMap().map().tiles());
   }
 
   @Test

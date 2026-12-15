@@ -37,7 +37,9 @@ class NewCityOpenColumnTest {
             text("welcome.play_this_map"),
             text("welcome.load_city"),
             text("welcome.samples"),
-            text("welcome.scenarios"));
+            text("welcome.scenarios"),
+            text("welcome.manual") + " ↗",
+            text("menu.options.settings"));
   }
 
   @Test

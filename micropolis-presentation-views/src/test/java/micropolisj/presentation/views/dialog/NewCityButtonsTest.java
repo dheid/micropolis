@@ -19,14 +19,16 @@ class NewCityButtonsTest {
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
         CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-        actions);
+        actions,
+        address -> true);
   }
 
   @Test
   void theLoadButtonCallsBack() {
     AtomicInteger loads = new AtomicInteger();
     NewCityPanel panel =
-        panelWith(new NewCityActions(loads::incrementAndGet, () -> {}, () -> {}, () -> {}));
+        panelWith(
+            new NewCityActions(loads::incrementAndGet, () -> {}, () -> {}, () -> {}, () -> {}));
 
     button(panel, "welcome.load_city").doClick();
 
@@ -37,7 +39,8 @@ class NewCityButtonsTest {
   void theCancelButtonLeaves() {
     AtomicInteger leaves = new AtomicInteger();
     NewCityPanel panel =
-        panelWith(new NewCityActions(() -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
+        panelWith(
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, leaves::incrementAndGet));
 
     button(panel, "welcome.cancel").doClick();
 
@@ -45,10 +48,23 @@ class NewCityButtonsTest {
   }
 
   @Test
+  void theSettingsButtonCallsBack() {
+    AtomicInteger asked = new AtomicInteger();
+    NewCityPanel panel =
+        panelWith(
+            new NewCityActions(() -> {}, () -> {}, () -> {}, asked::incrementAndGet, () -> {}));
+
+    button(panel, "menu.options.settings").doClick();
+
+    assertThat(asked).hasValue(1);
+  }
+
+  @Test
   void offersTheScenarios() {
     AtomicInteger asked = new AtomicInteger();
     NewCityPanel panel =
-        panelWith(new NewCityActions(() -> {}, () -> {}, asked::incrementAndGet, () -> {}));
+        panelWith(
+            new NewCityActions(() -> {}, () -> {}, asked::incrementAndGet, () -> {}, () -> {}));
 
     button(panel, "welcome.scenarios").doClick();
 
@@ -59,7 +75,8 @@ class NewCityButtonsTest {
   void offersTheSampleCities() {
     AtomicInteger asked = new AtomicInteger();
     NewCityPanel panel =
-        panelWith(new NewCityActions(() -> {}, asked::incrementAndGet, () -> {}, () -> {}));
+        panelWith(
+            new NewCityActions(() -> {}, asked::incrementAndGet, () -> {}, () -> {}, () -> {}));
 
     button(panel, "welcome.samples").doClick();
 

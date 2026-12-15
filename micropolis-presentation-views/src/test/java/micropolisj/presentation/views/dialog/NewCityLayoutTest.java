@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Rectangle;
 import javax.swing.JRadioButton;
+import javax.swing.JSeparator;
+import javax.swing.SwingConstants;
 import org.junit.jupiter.api.Test;
 
 /** The left column of the {@link NewCityPanel}: founding a city. */
@@ -36,6 +38,13 @@ class NewCityLayoutTest {
     assertThat(find(city.getPanel(), JRadioButton.class))
         .extracting(b -> city.bounds(b).y)
         .containsOnly(row);
+  }
+
+  @Test
+  void aLineSeparatesFoundingFromOpening() {
+    assertThat(find(city.getPanel(), JSeparator.class))
+        .extracting(JSeparator::getOrientation)
+        .containsExactly(SwingConstants.VERTICAL);
   }
 
   @Test

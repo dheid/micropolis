@@ -25,7 +25,8 @@ class NewCityContinueTest {
           /* showCancelOption= */ false,
           GameLevel.MIN_LEVEL,
           CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-          new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+          new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+          address -> true);
   private final JRootPane rootPane = new JRootPane();
 
   private void offer(boolean opens) {

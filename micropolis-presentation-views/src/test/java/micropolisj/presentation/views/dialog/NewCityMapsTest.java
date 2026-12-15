@@ -21,7 +21,8 @@ class NewCityMapsTest {
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
         CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
-        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+        address -> true);
   }
 
   @Test
@@ -73,7 +74,8 @@ class NewCityMapsTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             CityPanels.generatedMaps(() -> city, played -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
 
     assertThat(panel.getShownMap().map().tiles()).isSameAs(city.getCityMap());
   }
