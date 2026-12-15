@@ -10,6 +10,7 @@ import java.util.Set;
 import javax.swing.JComponent;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.ReferenceCity;
 import micropolisj.testing.CityMaps;

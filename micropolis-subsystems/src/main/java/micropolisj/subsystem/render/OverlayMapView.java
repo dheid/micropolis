@@ -32,6 +32,7 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import lombok.Getter;
 import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.foundation.view.SpriteView;

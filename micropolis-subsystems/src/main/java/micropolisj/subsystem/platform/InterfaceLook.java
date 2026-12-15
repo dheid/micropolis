@@ -8,6 +8,7 @@ import com.formdev.flatlaf.util.UIScale;
 import java.awt.Font;
 import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
+import micropolisj.foundation.setting.InterfaceTheme;
 
 /**
  * The look of the controls around the map. The game, the tests and the pictures of the playtest
@@ -28,7 +29,7 @@ public final class InterfaceLook {
   public static void install(InterfaceTheme theme) {
     // "Interface Size" is the only scaling; FlatLaf would add its own guess from the font on Linux
     System.setProperty(FlatSystemProperties.UI_SCALE_ENABLED, "false");
-    FlatLaf lookAndFeel = theme.create();
+    FlatLaf lookAndFeel = ThemeLooks.create(theme);
     if (!lookAndFeel.getClass().isInstance(UIManager.getLookAndFeel())) {
       // the text font of an earlier theme would be taken as the base of the next one
       UIManager.put("defaultFont", null);

@@ -3,6 +3,7 @@ package micropolisj.subsystem.platform;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.UIManager;
+import micropolisj.foundation.setting.InterfaceTheme;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -3,13 +3,13 @@ package micropolisj.presentation.views.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.foundation.setting.UiScale;
+import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.setting.WheelMode;
-import micropolisj.subsystem.platform.InterfaceTheme;
-import micropolisj.subsystem.platform.UiScale;
-import micropolisj.subsystem.render.InterpolationMode;
-import micropolisj.subsystem.render.ZoomLevels;
 
 /**
  * The options a player can edit in the settings dialog. Out-of-range values are normalized because

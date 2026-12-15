@@ -7,6 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.City;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;

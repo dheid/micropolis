@@ -69,18 +69,18 @@ the foundation holds the tile data, the geometry and the read and event contract
 need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). The module boundaries
 show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-|               Module               |                                                        Holds                                                         |             Depends on              |         Libraries at runtime          |
-|------------------------------------|----------------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port                 | –                                   | Guava                                 |
-| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                  | foundation                          | Guava                                 |
-| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                      | gameplay                            | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                  | gameplay                            | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: look and platform, drawing the map, sound output | foundation                          | Guava, FlatLaf                        |
-| `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                         | subsystems, client, gameplay        | Guava, FlatLaf                        |
-| `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                | views, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                       | views, subsystems, playtest         | Guava                                 |
-| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                   | all modules above                   | –                                     |
-| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                      | –                                   | ArchUnit (a test dependency)          |
+|               Module               |                                                          Holds                                                           |             Depends on              |         Libraries at runtime          |
+|------------------------------------|--------------------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values | –                                   | Guava                                 |
+| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                      | foundation                          | Guava                                 |
+| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                          | gameplay                            | Guava                                 |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                      | gameplay                            | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: look and platform, drawing the map, sound output     | foundation                          | Guava, FlatLaf                        |
+| `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                             | subsystems, client, gameplay        | Guava, FlatLaf                        |
+| `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                    | views, subsystems, client, gameplay | –                                     |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                           | views, subsystems, playtest         | Guava                                 |
+| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                       | all modules above                   | –                                     |
+| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                          | –                                   | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
@@ -111,6 +111,7 @@ micropolisj
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter)
+│   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
 │   └── audio             SoundOutput: where sounds are played
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
