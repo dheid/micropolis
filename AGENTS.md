@@ -726,7 +726,7 @@ milestones.
    (`.claude/settings.json`) refuses such a push.
 10. **Update this file** if you learned something future agents need (section 11).
 
-In Claude Code, the project skills `/work-on-issue <n>` and `/triage-issue <n>` (`.claude/skills/`) walk through these
+In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>` and `/open-pr` (`.claude/skills/`) walk through these
 steps and the issue rules with ready commands, and `/play-check <what>` starts the game in a virtual display, drives it
 and takes screenshots for step 5; they refer to this file instead of repeating it.
 
