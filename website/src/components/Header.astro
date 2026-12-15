@@ -1,16 +1,18 @@
 ---
+import { sitePath } from '../../site.config.mjs';
+
 const links = [
-  { label: 'Play', href: '/#download' },
-  { label: 'Features', href: '/#discover' },
-  { label: 'Guide', href: '/install/' },
-  { label: 'Community', href: '/#community' },
+  { label: 'Play', href: sitePath('/#download') },
+  { label: 'Features', href: sitePath('/#discover') },
+  { label: 'Guide', href: sitePath('/install/') },
+  { label: 'Community', href: sitePath('/#community') },
 ];
 ---
 
 <header class="site-header">
   <div class="container header-row">
-    <a class="brand" href="/">
-      <img src="/logo.svg" alt="" width="40" height="40" />
+    <a class="brand" href={sitePath('/')}>
+      <img src={sitePath('/logo.svg')} alt="" width="40" height="40" />
       <span class="display">Micropolis</span>
     </a>
     <nav class="main-nav" aria-label="Main">
@@ -24,6 +26,6 @@ const links = [
         {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
       </ul>
     </details>
-    <a class="button button-outline button-small" href="/#download">Download</a>
+    <a class="button button-outline button-small" href={sitePath('/#download')}>Download</a>
   </div>
 </header>

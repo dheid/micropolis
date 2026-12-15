@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { OPERATOR_URL } from '../../site.config.mjs';
+import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
 ---
 
 <Page title="Privacy" description="This site sets no cookies, stores nothing on your device and loads nothing from other hosts.">
@@ -19,7 +19,7 @@ import { OPERATOR_URL } from '../../site.config.mjs';
     address. We do not see these logs and do not receive any other data.
   </p>
   <h2>The game</h2>
-  <p>The game works offline and transfers no information to other systems unless you ask it to, see the <a href="/code-signing-policy/">code signing policy</a>.</p>
+  <p>The game works offline and transfers no information to other systems unless you ask it to, see the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.</p>
   <h2>Operator</h2>
   <p>The privacy policy of the operator is at <a href={`${OPERATOR_URL}/datenschutzerklaerung/`}>www.daniel-heid.de/datenschutzerklaerung</a>.</p>
 </Page>

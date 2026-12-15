@@ -1,11 +1,11 @@
 ---
 import Page from '../layouts/Page.astro';
-import { REPOSITORY_URL } from '../../site.config.mjs';
+import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
 ---
 
 <Page title="Frequently asked questions" description="Short answers about Micropolis: requirements, Java, disasters, scenarios, overlays, languages, saved cities and data.">
   <h2 id="what-do-i-need-to-run-micropolis">What do I need to run Micropolis?</h2>
-  <p>A 64-bit computer with a graphical desktop and a screen of at least 1280 × 800 pixels. The details are on <a href="/install/">Install and play</a>.</p>
+  <p>A 64-bit computer with a graphical desktop and a screen of at least 1280 × 800 pixels. The details are on <a href={sitePath('/install/')}>Install and play</a>.</p>
 
   <h2 id="do-i-need-java">Do I need Java?</h2>
   <p>No. The installers and portable archives bring their own runtime. Only the plain JAR needs Java 25 or newer.</p>
@@ -36,12 +36,12 @@ import { REPOSITORY_URL } from '../../site.config.mjs';
   </p>
 
   <h2 id="does-it-collect-data">Does it collect data?</h2>
-  <p>No. The game works offline and collects no data, and this site uses no cookies and no tracking, see the <a href="/privacy/">privacy page</a>.</p>
+  <p>No. The game works offline and collects no data, and this site uses no cookies and no tracking, see the <a href={sitePath('/privacy/')}>privacy page</a>.</p>
 
   <h2 id="why-does-windows-or-macos-warn-me">Why does Windows or macOS warn me?</h2>
   <p>
     The installers are not code-signed yet. Windows SmartScreen ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app →
     "Open") ask once whether you trust them. You can check a download against its checksum and signature, see the
-    <a href="/code-signing-policy/">code signing policy</a>.
+    <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.
   </p>
 </Page>

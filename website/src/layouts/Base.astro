@@ -4,7 +4,7 @@ import displayFont from '@fontsource/press-start-2p/files/press-start-2p-latin-4
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_URL } from '../../site.config.mjs';
+import { SITE_ORIGIN, sitePath } from '../../site.config.mjs';
 
 interface Props {
   title: string;
@@ -14,8 +14,8 @@ interface Props {
 }
 
 const { title, description, structuredData, isStartPage = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const previewUrl = new URL('/preview.png', SITE_URL).href;
+const canonical = new URL(Astro.url.pathname, SITE_ORIGIN).href;
+const previewUrl = new URL(sitePath('/preview.png'), SITE_ORIGIN).href;
 const fullTitle = isStartPage ? title : `${title} · Micropolis`;
 ---
 
@@ -28,7 +28,7 @@ const fullTitle = isStartPage ? title : `${title} · Micropolis`;
     <meta name="description" content={description} />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('/logo.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Micropolis" />
     <meta property="og:title" content={fullTitle} />

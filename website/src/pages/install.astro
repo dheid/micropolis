@@ -1,11 +1,12 @@
 ---
 import Page from '../layouts/Page.astro';
+import { sitePath } from '../../site.config.mjs';
 import { readmeSection } from '../lib/readme.mjs';
 
 const play = readmeSection('Play');
 ---
 
 <Page title="Install and play" description="How to download, install and start Micropolis on Windows, macOS and Linux, system requirements and the basics of the game.">
-  <p>The text of this page is the section "{play.title}" of the <a href="https://github.com/dheid/micropolis#readme">README</a>. The downloads are on the <a href="/#download">start page</a>.</p>
+  <p>The text of this page is the section "{play.title}" of the <a href="https://github.com/dheid/micropolis#readme">README</a>. The downloads are on the <a href={sitePath('/#download')}>start page</a>.</p>
   <Fragment set:html={play.html} />
 </Page>

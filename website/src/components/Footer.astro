@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { REPOSITORY_URL } from '../../site.config.mjs';
+import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
 import { readmeParagraph } from '../lib/readme.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import { footerStrip } from '../lib/pictures.mjs';
@@ -11,34 +11,34 @@ const columns = [
   {
     title: 'Game',
     links: [
-      { label: 'Download', href: '/#download' },
-      { label: 'Features', href: '/#discover' },
+      { label: 'Download', href: sitePath('/#download') },
+      { label: 'Features', href: sitePath('/#discover') },
       { label: 'Release notes', href: release.url },
     ],
   },
   {
     title: 'Help',
     links: [
-      { label: 'Install and play', href: '/install/' },
-      { label: 'FAQ', href: '/faq/' },
-      { label: 'Accessibility', href: '/accessibility/' },
+      { label: 'Install and play', href: sitePath('/install/') },
+      { label: 'FAQ', href: sitePath('/faq/') },
+      { label: 'Accessibility', href: sitePath('/accessibility/') },
     ],
   },
   {
     title: 'Project',
     links: [
       { label: 'Source code', href: REPOSITORY_URL },
-      { label: 'Contributing', href: '/contributing/' },
-      { label: 'Code signing policy', href: '/code-signing-policy/' },
+      { label: 'Contributing', href: sitePath('/contributing/') },
+      { label: 'Code signing policy', href: sitePath('/code-signing-policy/') },
       { label: 'Security', href: `${REPOSITORY_URL}/blob/main/SECURITY.md` },
     ],
   },
   {
     title: 'Legal',
     links: [
-      { label: 'Legal notice', href: '/legal-notice/' },
-      { label: 'Privacy', href: '/privacy/' },
-      { label: 'Credits and license', href: '/credits/' },
+      { label: 'Legal notice', href: sitePath('/legal-notice/') },
+      { label: 'Privacy', href: sitePath('/privacy/') },
+      { label: 'Credits and license', href: sitePath('/credits/') },
     ],
   },
 ];
@@ -49,8 +49,8 @@ const columns = [
     <p class="attribution" set:html={trademark} />
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/">
-          <img src="/logo.svg" alt="" width="40" height="40" />
+        <a class="brand" href={sitePath('/')}>
+          <img src={sitePath('/logo.svg')} alt="" width="40" height="40" />
           <span class="display">Micropolis</span>
         </a>
         <p>Latest release {release.version}</p>
