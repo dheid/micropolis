@@ -241,6 +241,8 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `DeterminismArchitectureTest` (gameplay): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
 - `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher
+- `AndroidApiArchitectureTest` (distribution): foundation, gameplay and client depend on no JDK or toolkit API that Android
+  lacks (`java.util.prefs`, `System.Logger`, the toolkits of `GamePackages.PRESENTATION_TOOLKITS`)
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
   launcher down
