@@ -48,6 +48,7 @@
     <module>micropolis-presentation-views</module>
     <module>micropolis-presentation-window</module>
     <module>micropolis-presentation-painter</module>
+    <module>micropolis-distribution</module>
   </modules>
 
   <scm>
