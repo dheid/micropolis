@@ -13,7 +13,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.client.setting.WheelMode;
+import micropolisj.presentation.client.setting.WheelMode;
 
 /**
  * A wheel over a map that is larger than the view, scrolled to its middle. The view is only touched

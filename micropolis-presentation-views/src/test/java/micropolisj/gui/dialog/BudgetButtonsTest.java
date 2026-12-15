@@ -12,11 +12,11 @@ import javax.swing.AbstractButton;
 import javax.swing.JCheckBox;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.CityOptions;
 import micropolisj.engine.economy.CityBudget;
 import micropolisj.engine.setting.Speed;
+import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

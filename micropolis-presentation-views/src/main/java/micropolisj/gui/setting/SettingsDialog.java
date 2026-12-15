@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
-import micropolisj.client.text.GuiStrings;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /**
  * Window around the {@link SettingsPanel}. The language is applied on the next start because the

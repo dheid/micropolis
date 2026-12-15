@@ -44,13 +44,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
-import micropolisj.client.audio.CitySounds;
-import micropolisj.client.persistence.Autosave;
-import micropolisj.client.persistence.AutosaveFolder;
-import micropolisj.client.persistence.CityReader;
-import micropolisj.client.prompt.ErrorReporter;
-import micropolisj.client.scenario.ScenarioVerdict;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.EarthquakeListener;
@@ -90,6 +83,13 @@ import micropolisj.gui.setting.LastCity;
 import micropolisj.gui.setting.SettingsDialog;
 import micropolisj.gui.setting.UserSettings;
 import micropolisj.gui.setting.WindowBounds;
+import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.persistence.Autosave;
+import micropolisj.presentation.client.persistence.AutosaveFolder;
+import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.text.GuiStrings;
 import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */

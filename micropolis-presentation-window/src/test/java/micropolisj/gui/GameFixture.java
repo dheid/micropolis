@@ -9,11 +9,6 @@ import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.client.persistence.Autosave;
-import micropolisj.client.persistence.AutosaveFolder;
-import micropolisj.client.persistence.CityReader;
-import micropolisj.client.persistence.MutableClock;
-import micropolisj.client.prompt.FakePrompts;
 import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.gui.platform.FakeScheduler;
@@ -21,6 +16,11 @@ import micropolisj.gui.prompt.FakeDestructionPrompts;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.InMemorySettings;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.presentation.client.persistence.Autosave;
+import micropolisj.presentation.client.persistence.AutosaveFolder;
+import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.MutableClock;
+import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.testing.CityMaps;
 
 /** The parts of a running game without its windows. */

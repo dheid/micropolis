@@ -10,8 +10,8 @@ import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.ErrorChoice;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.presentation.client.prompt.ErrorChoice;
 
 /**
  * Tells the player that something went wrong. The details of an unexpected error unfold inside the

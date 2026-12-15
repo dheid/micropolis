@@ -9,7 +9,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JViewport;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.setting.WheelMode;
+import micropolisj.presentation.client.setting.WheelMode;
 
 /**
  * Turns wheel events on the map into panning or zooming. A touchpad reports fractions of a wheel

@@ -1,6 +1,6 @@
 package micropolisj.gui.panel;
 
-import static micropolisj.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -17,11 +17,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
-import micropolisj.client.text.GameFormats;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.input.ToolSelection;
 import micropolisj.gui.platform.PixelArt;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.presentation.client.text.GameFormats;
 import org.jspecify.annotations.Nullable;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */

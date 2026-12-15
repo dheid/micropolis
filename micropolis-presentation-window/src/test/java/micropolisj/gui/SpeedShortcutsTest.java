@@ -1,6 +1,6 @@
 package micropolisj.gui;
 
-import static micropolisj.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.common.base.Splitter;

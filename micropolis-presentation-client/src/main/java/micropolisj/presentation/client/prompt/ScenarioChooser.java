@@ -1,0 +1,15 @@
+package micropolisj.presentation.client.prompt;
+
+import java.util.Optional;
+import micropolisj.engine.scenario.Scenario;
+
+/**
+ * Lets the player pick one of the scenarios shipped with the game, so that tests can answer the
+ * question without a window.
+ */
+@FunctionalInterface
+public interface ScenarioChooser {
+
+  /** The scenario the player picked, empty if they left the list. */
+  Optional<Scenario> chooseScenario();
+}

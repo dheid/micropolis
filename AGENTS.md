@@ -58,7 +58,7 @@ when unsure where a class belongs.
 anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
-`micropolisj.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
+`micropolisj.presentation.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
 toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-views` and
 `micropolis-presentation-window` keep what draws or takes input with Swing, AWT or `javax.sound`.
 

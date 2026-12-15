@@ -29,13 +29,13 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeListener;
 import lombok.Getter;
-import micropolisj.client.text.GameFormats;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.economy.BudgetNumbers;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /**
  * The budget form: tax rate, funding levels and balance. Changes of the rates take effect at once;

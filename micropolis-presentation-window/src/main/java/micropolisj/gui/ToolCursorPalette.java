@@ -2,10 +2,10 @@ package micropolisj.gui;
 
 import java.awt.Color;
 import java.util.ResourceBundle;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.tool.MicropolisTool;
 import micropolisj.gui.render.ColorParser;
 import micropolisj.gui.render.ToolCursorColors;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /**
  * The colors of the tool cursor, taken from the strings of the tool: {@code tool.<NAME>.border} and

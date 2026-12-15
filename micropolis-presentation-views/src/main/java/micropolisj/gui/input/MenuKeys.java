@@ -2,7 +2,7 @@ package micropolisj.gui.input;
 
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
-import micropolisj.client.text.GuiStrings;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** Applies the mnemonics and shortcuts that the resource bundle defines for menus. */
 public final class MenuKeys {

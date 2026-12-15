@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.Optional;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.persistence.CityFileNames;
+import micropolisj.presentation.client.persistence.CityFileNames;
 
 /** The city used last, which the player may continue at the start. */
 @RequiredArgsConstructor

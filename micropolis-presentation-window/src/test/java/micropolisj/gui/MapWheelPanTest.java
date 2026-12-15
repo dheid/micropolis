@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Point;
 import java.awt.event.InputEvent;
-import micropolisj.client.setting.WheelMode;
+import micropolisj.presentation.client.setting.WheelMode;
 import org.junit.jupiter.api.Test;
 
 class MapWheelPanTest {

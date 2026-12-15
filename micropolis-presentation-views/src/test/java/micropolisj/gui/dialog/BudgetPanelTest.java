@@ -12,9 +12,9 @@ import javax.swing.JLabel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.UIManager;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.gui.platform.Snapshot;
+import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

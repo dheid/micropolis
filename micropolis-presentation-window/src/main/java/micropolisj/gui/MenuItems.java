@@ -4,9 +4,9 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.ErrorReporter;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.gui.input.MenuKeys;
+import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** Creates localized menu entries whose actions report their failures. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

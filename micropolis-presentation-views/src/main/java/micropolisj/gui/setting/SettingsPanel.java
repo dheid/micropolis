@@ -1,6 +1,6 @@
 package micropolisj.gui.setting;
 
-import static micropolisj.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -21,13 +21,13 @@ import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.client.setting.WheelMode;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
+import micropolisj.presentation.client.setting.WheelMode;
 
 /**
  * The form of the settings dialog. Nothing is changed until the player confirms with Save. Free of

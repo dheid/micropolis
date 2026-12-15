@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.stream.IntStream;
-import micropolisj.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** The recently used cities in the settings. */

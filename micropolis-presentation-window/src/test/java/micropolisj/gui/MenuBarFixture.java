@@ -3,8 +3,8 @@ package micropolisj.gui;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import lombok.Getter;
-import micropolisj.client.prompt.ErrorReporter;
-import micropolisj.client.text.GuiStrings;
+import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** The menu bar of a game without windows. */
 @Getter

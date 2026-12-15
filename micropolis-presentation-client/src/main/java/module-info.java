@@ -7,11 +7,11 @@ module micropolis.presentation.client {
   requires static lombok;
   requires static org.jspecify;
 
-  exports micropolisj.client.audio;
-  exports micropolisj.client.persistence;
-  exports micropolisj.client.prompt;
-  exports micropolisj.client.sample;
-  exports micropolisj.client.scenario;
-  exports micropolisj.client.setting;
-  exports micropolisj.client.text;
+  exports micropolisj.presentation.client.audio;
+  exports micropolisj.presentation.client.persistence;
+  exports micropolisj.presentation.client.prompt;
+  exports micropolisj.presentation.client.sample;
+  exports micropolisj.presentation.client.scenario;
+  exports micropolisj.presentation.client.setting;
+  exports micropolisj.presentation.client.text;
 }

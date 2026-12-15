@@ -3,11 +3,11 @@ package micropolisj.gui;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.ScenarioChooser;
-import micropolisj.client.prompt.UserPrompts;
 import micropolisj.engine.City;
 import micropolisj.gui.setting.LastCity;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.presentation.client.prompt.ScenarioChooser;
+import micropolisj.presentation.client.prompt.UserPrompts;
 
 /** What happens when the player decides in the "new city" window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

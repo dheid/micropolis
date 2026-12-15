@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import micropolisj.client.text.GameFormats;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.statistics.FinancialHistory;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** The balance of the last two years in the budget form. */
 final class BalanceTable {

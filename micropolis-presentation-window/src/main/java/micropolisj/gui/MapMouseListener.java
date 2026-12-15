@@ -6,9 +6,9 @@ import java.awt.event.MouseWheelEvent;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.ErrorReporter;
 import micropolisj.gui.input.MapCursor;
 import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.presentation.client.prompt.ErrorReporter;
 
 /** Hands the mouse input on the map to the panning, the tools and the wheel. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

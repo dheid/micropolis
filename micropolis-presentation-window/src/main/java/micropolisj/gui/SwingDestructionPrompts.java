@@ -3,10 +3,10 @@ package micropolisj.gui;
 import java.awt.Component;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.DestructionPrompts;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.Disaster;
 import micropolisj.gui.prompt.ConfirmationPrompt;
+import micropolisj.presentation.client.prompt.DestructionPrompts;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** Asks with dialogs on top of a window before something is destroyed. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

@@ -8,7 +8,7 @@
 
 package micropolisj.gui.panel;
 
-import static micropolisj.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;

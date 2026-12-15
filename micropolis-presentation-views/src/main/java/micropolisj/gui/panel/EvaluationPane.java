@@ -24,9 +24,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
-import micropolisj.client.text.GameFormats;
-import micropolisj.client.text.GuiStrings;
-import micropolisj.client.text.LocalizedBundle;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.evaluation.CityProblem;
 import micropolisj.engine.evaluation.EvaluationView;
@@ -36,6 +33,9 @@ import micropolisj.engine.view.CityEventSource;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
+import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
 /** Panel with the public opinion and the statistics of the city. */

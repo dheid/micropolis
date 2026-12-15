@@ -1,6 +1,6 @@
 package micropolisj.gui.input;
 
-import static micropolisj.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import com.google.common.base.Splitter;
 import java.awt.KeyboardFocusManager;

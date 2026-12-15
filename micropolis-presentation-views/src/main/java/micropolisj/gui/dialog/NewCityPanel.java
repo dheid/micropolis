@@ -28,11 +28,11 @@ import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.Spacing;
 import micropolisj.gui.platform.ThemeLineBorder;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /**
  * Map browser and difficulty selection of the "new city" window. Free of window code, so it can be

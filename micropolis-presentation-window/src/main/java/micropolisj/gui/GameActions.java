@@ -4,13 +4,13 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.DestructionPrompts;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.Disaster;
 import micropolisj.engine.Disasters;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.setting.Speed;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /** The changes the player makes to the running game through the menus. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

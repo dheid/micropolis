@@ -14,10 +14,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import javax.swing.DefaultButtonModel;
 import javax.swing.JRadioButton;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.render.OverlayMapView;
+import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

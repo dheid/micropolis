@@ -9,10 +9,10 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import micropolisj.client.text.GameFormats;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.economy.BudgetView;
 import micropolisj.engine.simulation.SimulationTime;
+import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** Date, funds and population of the city. */
 public final class StatusPanel extends JPanel {

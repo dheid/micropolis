@@ -8,16 +8,16 @@ import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.client.prompt.ErrorChoice;
-import micropolisj.client.prompt.SaveChoice;
-import micropolisj.client.prompt.UserPrompts;
-import micropolisj.client.sample.SampleCity;
-import micropolisj.client.text.GuiStrings;
 import micropolisj.gui.dialog.SampleCityDialog;
 import micropolisj.gui.prompt.CityChooser;
 import micropolisj.gui.prompt.ConfirmationPrompt;
 import micropolisj.gui.prompt.ErrorPrompt;
 import micropolisj.gui.prompt.SavePrompt;
+import micropolisj.presentation.client.prompt.ErrorChoice;
+import micropolisj.presentation.client.prompt.SaveChoice;
+import micropolisj.presentation.client.prompt.UserPrompts;
+import micropolisj.presentation.client.sample.SampleCity;
+import micropolisj.presentation.client.text.GuiStrings;
 
 /** Asks the player with dialogs on top of a window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

@@ -2,7 +2,7 @@ package micropolisj.gui.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
 import org.junit.jupiter.api.Test;
 
 /** The found secrets in the settings. */

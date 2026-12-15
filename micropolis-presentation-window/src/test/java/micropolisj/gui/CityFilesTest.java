@@ -6,7 +6,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Optional;
-import micropolisj.client.text.GuiStrings;
+import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

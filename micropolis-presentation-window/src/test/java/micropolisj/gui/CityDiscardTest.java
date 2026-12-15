@@ -3,7 +3,7 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
-import micropolisj.client.prompt.SaveChoice;
+import micropolisj.presentation.client.prompt.SaveChoice;
 import org.junit.jupiter.api.Test;
 
 /** Asking before an unsaved city is discarded. */

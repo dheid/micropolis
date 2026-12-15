@@ -3,13 +3,13 @@ package micropolisj.gui.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
-import micropolisj.client.setting.WheelMode;
 import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.setting.GameLevel;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.platform.UiScale;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.ZoomLevels;
+import micropolisj.presentation.client.setting.WheelMode;
 
 /**
  * The options a player can edit in the settings dialog. Out-of-range values are normalized because
