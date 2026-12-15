@@ -109,6 +109,11 @@ jobs:
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: target/dist # replaces the unsigned files
+      - name: Copy the MSI to a name without version
+        # for the stable URL releases/latest/download/Micropolis.msi; after signing, so that the copy is signed too
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cp target/dist/Micropolis-*.msi target/dist/Micropolis.msi
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash

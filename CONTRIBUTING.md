@@ -276,6 +276,12 @@ exists; otherwise it skips signing. Setup after acceptance:
 - After the first signed release, update the README (start warning and code signing policy) and mention the
   policy in the release notes.
 
+**Stable MSI URL.** Each release also carries the MSI as `Micropolis.msi`, so that
+<https://github.com/dheid/micropolis/releases/latest/download/Micropolis.msi> always serves the latest one, for app
+lists such as [Ninite](https://ninite.com/) ([#686](https://github.com/dheid/micropolis/issues/686)). It is signed
+once Windows code signing is set up. `msiexec /i Micropolis.msi /qn /norestart` installs it without dialogs, for the
+current user.
+
 **Snap Store** ([snapcraft.io/micropolis-java](https://snapcraft.io/micropolis-java), the Ubuntu App Center). The name
 `micropolis` belongs to another publisher, so the snap is called `micropolis-java` like the deb package. Setup, once:
 

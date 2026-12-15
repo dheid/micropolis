@@ -22,7 +22,8 @@ const SYSTEMS = [
     summary: 'MSI installer · portable ZIP',
     requirement: 'Windows 10 or newer',
     files: [
-      { label: '.msi', match: /\.msi$/ },
+      // with the version: releases also carry a copy called Micropolis.msi for a stable URL
+      { label: '.msi', match: /-[\d.]+\.msi$/ },
       { label: 'portable .zip', match: /-windows-portable\.zip$/ },
     ],
   },
