@@ -105,6 +105,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final StatusPanel status = new StatusPanel();
   private final MiniMapPanel miniMap;
   private final NotificationPane notificationPane;
+  private final GraphsPane graphsPane;
   private final SidePanel sidePanel;
   private final SwingUserPrompts prompts = new SwingUserPrompts(this);
   private final SwingDestructionPrompts destructionPrompts = new SwingDestructionPrompts(this);
@@ -142,7 +143,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea = new MicropolisDrawingArea(engine.getMapSource());
     applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
-    GraphsPane graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
+    graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
     EvaluationPane evaluationPane =
         new EvaluationPane(
             engine.getEvaluation(),
@@ -160,7 +161,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             notificationPane,
             messagesPane,
             status);
-    sidePanel = new SidePanel(miniMap, messagesPane, evaluationPane, graphsPane, notificationPane);
+    sidePanel = new SidePanel(miniMap, messagesPane, evaluationPane, notificationPane);
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -365,7 +366,12 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private void buildLayout() {
     JPanel mainArea = new JPanel(new BorderLayout());
     add(mainArea, BorderLayout.CENTER);
-    mainArea.add(drawingAreaScroll);
+    // the graphs below the map, as wide as it, shown on request
+    JPanel mapArea = new JPanel(new BorderLayout());
+    mapArea.add(drawingAreaScroll, BorderLayout.CENTER);
+    graphsPane.setVisible(false);
+    mapArea.add(graphsPane, BorderLayout.PAGE_END);
+    mainArea.add(mapArea, BorderLayout.CENTER);
     ToolPalette palette = new ToolPalette(this::useTool);
     mainArea.add(palette, BorderLayout.LINE_START);
     listenForToolKeys(palette);
@@ -375,6 +381,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void bindKeys(ErrorReporter errors) {
     watchTypedKeys();
+    SidePanes closable = new SidePanes(notificationPane, graphsPane);
     if (getContentPane() instanceof JComponent content) {
       ContentShortcuts.bind(
           content,
@@ -382,7 +389,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           () -> {
             sounds.stopAll();
             if (!tools.cancelStroke()) {
-              notificationPane.setVisible(false);
+              closable.closeOne();
             }
           },
           () -> actions.chooseSpeed(Speed.PAUSED));
@@ -682,7 +689,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void graphs() {
-        sidePanel.showGraphs();
+        graphsPane.setVisible(true);
       }
 
       @Override

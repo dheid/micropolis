@@ -37,7 +37,6 @@ class SideTabsTest {
         CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
         new MessagesPane(),
         CityPanels.evaluationPane(city),
-        CityPanels.graphsPane(city),
         CityPanels.notificationPane(city));
   }
 
@@ -60,7 +59,7 @@ class SideTabsTest {
     SidePanel side = sidePanel();
     Rectangle messages = laidOutTabs(side).getBoundsAt(0);
 
-    side.showGraphs();
+    side.showEvaluation();
 
     assertThat(laidOutTabs(side).getBoundsAt(0)).isEqualTo(messages);
   }

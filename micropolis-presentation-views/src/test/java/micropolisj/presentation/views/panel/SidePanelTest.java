@@ -17,7 +17,7 @@ import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The panel right of the map: mini map, messages, evaluation and graphs. */
+/** The panel right of the map: mini map, messages and evaluation. */
 class SidePanelTest {
 
   private final City city = new City(new Random(1));
@@ -28,7 +28,6 @@ class SidePanelTest {
           miniMap,
           new MessagesPane(),
           CityPanels.evaluationPane(city),
-          CityPanels.graphsPane(city),
           CityPanels.notificationPane(city));
 
   @BeforeAll
@@ -57,10 +56,11 @@ class SidePanelTest {
   }
 
   @Test
-  void showsTheGraphsOnRequest() {
-    side.showGraphs();
-
-    assertThat(shownTab()).isEqualTo(GuiStrings.STRINGS.getString("side.graphs"));
+  void leavesTheGraphsToTheirOwnPanelBelowTheMap() {
+    assertThat(IntStream.range(0, tabs().getTabCount()).mapToObj(tabs()::getTitleAt))
+        .containsExactly(
+            GuiStrings.STRINGS.getString("side.messages"),
+            GuiStrings.STRINGS.getString("side.evaluation"));
   }
 
   @Test

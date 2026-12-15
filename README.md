@@ -37,8 +37,9 @@ secrets; once you have found one, the Help menu counts how many are still hidden
 
 The map takes most of the window. One row above it shows the demand, the name of the city, the date, the funds with
 their change in the last year, the population and the speed; the tools are on the left. On the right, the mini map
-sits above the tabs Messages, Evaluation and Graphs, which the Windows menu opens as well, and a notification about a
-place in the city appears below them until Esc closes it.
+sits above the tabs Messages and Evaluation, which the Windows menu opens as well, and a notification about a place in
+the city appears below them. **Windows → Graph** shows the history of the city below the map. Esc closes the
+notification first and then the graphs.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once

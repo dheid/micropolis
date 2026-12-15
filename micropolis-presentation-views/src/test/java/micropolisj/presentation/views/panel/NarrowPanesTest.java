@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Container;
 import java.util.Locale;
 import java.util.Random;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -15,7 +14,7 @@ import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The graphs and the notification fit into the narrow side panel. */
+/** The notification fits into the narrow side panel. */
 class NarrowPanesTest {
   private static final int SIDE_PANEL_WIDTH = 260;
 
@@ -28,18 +27,6 @@ class NarrowPanesTest {
     NotificationPane pane = CityPanels.notificationPane(new City(new Random(1)));
     pane.showMessage(MicropolisMessage.HIGH_CRIME, 30, 24);
     return pane;
-  }
-
-  @Test
-  void graphsPaneFitsIntoTheNarrowSidePanel() {
-    assertThat(CityPanels.graphsPane(new City(new Random(1))).getPreferredSize().width)
-        .isLessThanOrEqualTo(Spacing.length(240));
-  }
-
-  @Test
-  void graphsPaneHasNoButtonToCloseIt() {
-    assertThat(Snapshot.parts(CityPanels.graphsPane(new City(new Random(1))), JButton.class))
-        .isEmpty();
   }
 
   @Test
