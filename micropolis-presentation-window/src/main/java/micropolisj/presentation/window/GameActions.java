@@ -11,7 +11,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
-import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.client.setting.UserSettings;
 
 /** The changes the player makes to the running game through the menus. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.views.setting.UserSettings;
 
 /** The secrets the player has found so far, kept with the settings. */
 @RequiredArgsConstructor

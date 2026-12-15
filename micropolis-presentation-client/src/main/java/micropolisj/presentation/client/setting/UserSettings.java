@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import java.util.List;
 import java.util.Locale;
@@ -6,13 +6,6 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import lombok.Getter;
 import lombok.Setter;
-import micropolisj.presentation.client.setting.FoundSecretList;
-import micropolisj.presentation.client.setting.GameOptions;
-import micropolisj.presentation.client.setting.JavaPreferenceStore;
-import micropolisj.presentation.client.setting.PreferenceStore;
-import micropolisj.presentation.client.setting.RecentCityList;
-import micropolisj.presentation.client.setting.StoredOptions;
-import micropolisj.subsystem.platform.DisplayScaling;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,7 +29,7 @@ public class UserSettings {
 
   @Getter @Setter private @Nullable WindowBounds windowBounds;
 
-  UserSettings(PreferenceStore preferences) {
+  public UserSettings(PreferenceStore preferences) {
     this.preferences = preferences;
     this.options = StoredOptions.read(preferences);
     this.windowBounds = WindowBounds.loadFrom(preferences).orElse(null);
@@ -55,15 +48,6 @@ public class UserSettings {
    */
   public void applyLanguage() {
     Locale.setDefault(locale(Locale.getDefault()));
-  }
-
-  /**
-   * Scales the user interface. Must be called before the first use of AWT.
-   *
-   * @return the zoom the look and feel has to add, see {@code InterfaceLook#zoom}
-   */
-  public float applyUiScale() {
-    return DisplayScaling.system().apply(options.uiScale());
   }
 
   Locale locale(Locale system) {

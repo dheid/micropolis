@@ -1,12 +1,9 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
-import micropolisj.presentation.client.setting.FakePreferenceStore;
-import micropolisj.presentation.client.setting.GameOptions;
-import micropolisj.presentation.client.setting.WheelMode;
 import org.junit.jupiter.api.Test;
 
 class UserSettingsTest {
@@ -50,7 +47,7 @@ class UserSettingsTest {
 
   @Test
   void anUnknownThemeInTheStoreYieldsTheLightTheme() {
-    store.put("theme", "PINK");
+    store.store("theme", "PINK");
 
     assertThat(new UserSettings(store).getOptions().theme()).isEqualTo(InterfaceTheme.LIGHT);
   }
@@ -67,28 +64,28 @@ class UserSettingsTest {
 
   @Test
   void keepsSoundDisabledByAnEarlierVersion() {
-    store.putBoolean("enable_sounds", false);
+    store.storeBoolean("enable_sounds", false);
 
     assertThat(new UserSettings(store).getOptions().sound()).isFalse();
   }
 
   @Test
   void snapsStoredZoomToASupportedSize() {
-    store.putInt("zoom", 1000);
+    store.storeInt("zoom", 1000);
 
     assertThat(new UserSettings(store).getOptions().zoom()).isEqualTo(32);
   }
 
   @Test
   void clampsStoredDifficulty() {
-    store.putInt("difficulty", 9);
+    store.storeInt("difficulty", 9);
 
     assertThat(new UserSettings(store).getOptions().difficulty()).isEqualTo(2);
   }
 
   @Test
   void fallsBackToDefaultForAnUnknownInterpolationMode() {
-    store.put("interpolation_mode", "BOGUS");
+    store.store("interpolation_mode", "BOGUS");
 
     assertThat(new UserSettings(store).getOptions().interpolation())
         .isEqualTo(InterpolationMode.BILINEAR);

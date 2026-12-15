@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.presentation.client.setting.GameOptions;
-import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
