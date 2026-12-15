@@ -78,6 +78,7 @@ public final class CityStorage {
     // the original scans when it opens a city; the center and the commerce rates are not saved
     parts.getScans().scanPopulationDensity();
     evaluation.forgetProgress();
+    evaluation.showLoadedCity();
 
     parts.getMapEvents().wholeMapChanged();
     parts.getCityEvents().demandChanged();
