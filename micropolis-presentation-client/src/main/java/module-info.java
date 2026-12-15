@@ -11,6 +11,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.graph;
   exports micropolisj.presentation.client.newcity;
+  exports micropolisj.presentation.client.notification;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;
   exports micropolisj.presentation.client.sample;
