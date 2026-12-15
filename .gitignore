@@ -8,3 +8,5 @@ crash-*
 # Cities saved by a manual game or playtest in the repository root or a module folder
 /*.cty
 /micropolis-*/*.cty
+# The snap built by snapcraft (snap/snapcraft.yaml) in the repository root
+/*.snap

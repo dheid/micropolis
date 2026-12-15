@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Properties;
 import java.util.stream.IntStream;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,9 +16,22 @@ import micropolisj.gameplay.persistence.CityFileCodec;
 @RequiredArgsConstructor
 public final class AutosaveFolder {
   private static final int KEPT = 3;
+  private static final String HOME_PROPERTY = "micropolis.home";
 
   @Getter(AccessLevel.PACKAGE)
   private final Path directory;
+
+  /**
+   * The autosave folder of the player in the folder of the game's own files: {@code ~/.micropolis},
+   * or the folder that the system property {@value #HOME_PROPERTY} names. A sandboxed package sets
+   * it, because the snap may not write hidden folders in the home folder.
+   */
+  public static AutosaveFolder ofPlayer(Properties system) {
+    String home =
+        system.getProperty(
+            HOME_PROPERTY, Path.of(system.getProperty("user.home"), ".micropolis").toString());
+    return new AutosaveFolder(Path.of(home, "autosave"));
+  }
 
   /** Adds a city and drops the oldest one; a failed write keeps all earlier ones. */
   void write(byte[] city) throws IOException {

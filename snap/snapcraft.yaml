@@ -1,0 +1,79 @@
+# The snap of the Snap Store and the Ubuntu App Center (README.md, CONTRIBUTING.md section 6). It
+# packs the app image with its bundled Java runtime that `packaging/package.sh snap` stages in
+# target/snap, so the game is not built a second time. Name, summary, description, version, license
+# and links come from the AppStream metadata of the Linux packages.
+name: micropolis-java
+base: core24
+adopt-info: micropolis
+grade: stable
+confinement: strict
+icon: packaging/icons/micropolis.svg
+contact: https://github.com/dheid/micropolis/issues # AppStream has no field that snapcraft takes it from
+
+platforms:
+  amd64:
+
+apps:
+  micropolis-java:
+    command: Micropolis/bin/Micropolis
+    desktop: usr/share/applications/micropolis-java-Micropolis.desktop
+    common-id: io.github.dheid.micropolis
+    environment:
+      # Java Sound plays through ALSA, which reaches the sound server of the desktop only with the
+      # plugin pulse (snap/local/asound.conf). The socket of the server lies next to the runtime
+      # folder that snapd gives the snap, and libpulse keeps a library in a folder of its own.
+      ALSA_CONFIG_PATH: $SNAP/etc/asound.conf
+      ALSA_PLUGIN_DIR: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/alsa-lib
+      PULSE_SERVER: unix:$XDG_RUNTIME_DIR/../pulse/native
+      LD_LIBRARY_PATH: $LD_LIBRARY_PATH:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pulseaudio
+    plugs:
+      - audio-playback
+      - desktop
+      - desktop-legacy
+      - home # cities the player opens and saves
+      - opengl
+      - removable-media # cities on USB sticks and other drives; connected by the player
+      - wayland
+      - x11
+
+parts:
+  micropolis:
+    plugin: dump
+    source: target/snap
+    parse-info: [usr/share/metainfo/io.github.dheid.micropolis.metainfo.xml]
+    # the libraries that the Java runtime loads (ldd of target/snap/Micropolis/lib/runtime/lib/*.so,
+    # fontconfig and the sound output) and the base snap lacks
+    stage-packages:
+      - libasound2t64
+      - libfontconfig1
+      - libpulse0
+      - libx11-6
+      - libxext6
+      - libxi6
+      - libxrender1
+      - libxtst6
+    stage:
+      - -usr/lib/*/libpulse-simple.so* # libpulse0 brings it, nothing uses it
+  sound:
+    plugin: dump
+    source: snap/local
+    organize:
+      asound.conf: etc/asound.conf
+    stage-packages:
+      - libasound2-plugins
+    # only the plugin pulse: the other plugins of the package need ffmpeg, JACK and more
+    stage:
+      - etc/asound.conf
+      - usr/lib/*/alsa-lib/libasound_module_*_pulse.so
+
+lint:
+  ignore:
+    # the Java runtime and ALSA load these with dlopen, which the linter cannot see
+    - library:
+        - Micropolis/lib/libapplauncher.so
+        - Micropolis/lib/runtime/lib/*.so
+        - usr/lib/*/libfontconfig.so*
+        - usr/lib/*/libXext.so*
+        - usr/lib/*/libXi.so*
+        - usr/lib/*/libXrender.so*
+        - usr/lib/*/libXtst.so*

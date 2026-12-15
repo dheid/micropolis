@@ -13,6 +13,9 @@ rpm_package=micropolis
 # Our deb packages up to 2.5 were called "micropolis" too. Ubuntu's starts with 0.0, so only
 # versions from 1 on are ours and are replaced, while Ubuntu's stays installable.
 old_deb_package='micropolis (>= 1~)'
+# The snap Micropolis of the Snap Store is another publisher's, so ours takes the name of the deb
+# package.
+snap_package=micropolis-java
 
 # the paragraphs of description.txt as continuation lines of a Debian or RPM description
 debian_description() {
@@ -95,4 +98,29 @@ complete_deb() {
   create_menu_dirs "$root/DEBIAN/prerm"
   dpkg-deb --root-owner-group -b "$root" "$1" > /dev/null
   rm -rf "$root"
+}
+
+# prepare_snap: stages the app image with its desktop entry, AppStream metadata and icon in target/snap,
+# which snap/snapcraft.yaml packs as it is
+prepare_snap() {
+  local root=target/snap
+  local share="$root/usr/share"
+  rm -rf "$root"
+  mkdir -p "$share/applications"
+  cp -r "$metadata/usr" "$root/"
+  cp -r target/app-image-out/Micropolis "$root/"
+  # The launcher expands ${...}. The home interface hides the hidden folders of the home folder, so the
+  # settings and autosaves go to the data of the snap, which snapd copies to each new revision.
+  printf '%s\n' "java-options=-Djava.util.prefs.userRoot=\${SNAP_USER_DATA}" \
+    "java-options=-Dmicropolis.home=\${SNAP_USER_DATA}/.micropolis" >> "$root/Micropolis/lib/app/Micropolis.cfg"
+  metainfo "$snap_package" "$linux_version" > "$share/metainfo/$component.metainfo.xml"
+  # fills the placeholders of the jpackage template as jpackage does for the deb and rpm packages
+  awk -v name=Micropolis -v comment="$1" -v launcher="$snap_package" -v icon="$component" '
+    /^DESKTOP_MIMES$/ { next }
+    {
+      sub("APPLICATION_NAME", name); sub("APPLICATION_DESCRIPTION", comment)
+      sub("APPLICATION_LAUNCHER", launcher); sub("APPLICATION_ICON", icon)
+      sub("DEPLOY_BUNDLE_CATEGORY", "Game;"); print
+    }
+  ' packaging/linux/Micropolis.desktop > "$share/applications/$snap_package-Micropolis.desktop"
 }

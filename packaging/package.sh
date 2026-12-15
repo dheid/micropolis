@@ -4,7 +4,8 @@
 #
 # Usage: packaging/package.sh [installer-type...]
 #   installer-type: msi | exe | dmg | pkg | deb | rpm (default: msi on Windows, dmg on macOS,
-#                   deb on Linux); several types may be given
+#                   deb on Linux); several types may be given; snap stages the app image in
+#                   target/snap for snapcraft (snap/snapcraft.yaml)
 # Requires JDK 25+ (jpackage on PATH) and the platform's packaging tools (WiX on Windows,
 # fakeroot/dpkg-deb on Linux for deb, rpmbuild for rpm). Results are written to target/dist.
 set -euo pipefail
@@ -29,6 +30,7 @@ if [[ ! -f "target/micropolis-$version.jar" ]]; then
   ./mvnw -B -ntp -DskipTests -Dpmd.skip=true -Dspotbugs.skip=true clean package
 fi
 
+description="Micropolis - open source city simulation based on the classic city-building game"
 input=target/jpackage-input
 dist=target/dist
 rm -rf "$input" "$dist"
@@ -39,7 +41,7 @@ common=(
   --name Micropolis
   --app-version "$app_version"
   --vendor "Daniel Heid"
-  --description "Micropolis - open source city simulation based on the classic city-building game"
+  --description "$description"
   --copyright "Copyright (C) 1989-2007 Electronic Arts Inc., 2013 Jason Long, 2020-2026 Daniel Heid"
   --icon "$icon"
   --input "$input"
@@ -75,6 +77,11 @@ case "$archive" in
 esac
 
 for type in "${types[@]}"; do
+  if [[ "$type" == snap ]]; then
+    echo "==> Snap input (target/snap)"
+    prepare_snap "$description"
+    continue
+  fi
   echo "==> Installer ($type)"
   rm -rf target/jpackage-work
   type_opts=()

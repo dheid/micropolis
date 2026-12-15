@@ -5,14 +5,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class AutosaveFolderTest {
+  private static final String AUTOSAVE = "autosave";
+  private static final String HOME = "/home/player";
+
   @TempDir private Path dir;
 
   private AutosaveFolder folder() {
-    return new AutosaveFolder(dir.resolve("autosave"));
+    return new AutosaveFolder(dir.resolve(AUTOSAVE));
   }
 
   private void write(int... contents) throws IOException {
@@ -48,7 +52,7 @@ class AutosaveFolderTest {
   void keepsOnlyThreeFiles() throws IOException {
     write(1, 2, 3, 4);
 
-    assertThat(dir.resolve("autosave").toFile().list()).hasSize(3);
+    assertThat(dir.resolve(AUTOSAVE).toFile().list()).hasSize(3);
   }
 
   @Test
@@ -61,5 +65,24 @@ class AutosaveFolderTest {
     write(1);
 
     assertThat(folder().isEmpty()).isFalse();
+  }
+
+  @Test
+  void liesInTheHiddenFolderOfTheHomeFolder() {
+    Properties system = new Properties();
+    system.setProperty("user.home", HOME);
+
+    assertThat(AutosaveFolder.ofPlayer(system).getDirectory())
+        .isEqualTo(Path.of(HOME, ".micropolis", AUTOSAVE));
+  }
+
+  @Test
+  void liesInTheFolderThatThePackageNames() {
+    Properties system = new Properties();
+    system.setProperty("user.home", HOME);
+    system.setProperty("micropolis.home", "/home/player/snap/micropolis-java/1/.micropolis");
+
+    assertThat(AutosaveFolder.ofPlayer(system).getDirectory())
+        .isEqualTo(Path.of("/home/player/snap/micropolis-java/1/.micropolis", AUTOSAVE));
   }
 }

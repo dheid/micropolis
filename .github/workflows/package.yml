@@ -1,6 +1,7 @@
 name: Package
 
-# Builds native installers with a bundled Java runtime (jlink/jpackage) and portable archives.
+# Builds native installers with a bundled Java runtime (jlink/jpackage), portable archives and the
+# snap (snap/snapcraft.yaml), which release.yml uploads to the Snap Store.
 # - called by release.yml: attaches the files to the new draft release, signs all its files and
 #   publishes it
 # - on pull requests touching packaging: verifies that packaging still works
@@ -29,6 +30,7 @@ on:
   pull_request:
     paths:
       - 'packaging/**'
+      - 'snap/**'
       - '.github/workflows/package.yml'
 
 permissions:
@@ -114,9 +116,53 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "$TAG_NAME" target/dist/* --clobber
 
+  snap:
+    name: Snap
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # attaches the snap to the release
+    env:
+      TAG_NAME: ${{ inputs.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag_name || github.sha }}
+      - name: Set up JDK 25 and caches
+        uses: ./.github/actions/setup-java-maven
+      - name: Stage the app image for the snap
+        run: packaging/package.sh snap
+      - name: Build the snap
+        id: build
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1.3.0
+      - name: Install xvfb for the smoke test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb
+      - name: Store review and smoke test (metadata, install, start, keep running)
+        timeout-minutes: 10
+        env:
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+        run: |
+          sudo snap install review-tools
+          review-tools.snap-review "$SNAP_FILE"
+          packaging/smoke-test.sh "$SNAP_FILE"
+      - name: Upload workflow artifact
+        if: env.TAG_NAME == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
+          retention-days: 7
+      - name: Attach to release
+        if: env.TAG_NAME != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+        run: gh release upload "$TAG_NAME" "$SNAP_FILE" --clobber
+
   sign:
     name: Sign and publish
-    needs: package
+    needs: [package, snap]
     if: inputs.tag_name != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10

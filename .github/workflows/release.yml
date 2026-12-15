@@ -2,8 +2,9 @@ name: Release
 
 # Conventional Commits on main drive a release pull request (version bump in pom.xml and
 # CHANGELOG.md). Merging that pull request tags the release and creates it as a draft; the jobs
-# below attach the JAR, its CycloneDX SBOM and the native installers, sign everything and only
-# then publish it, because an immutable release accepts no files after publication.
+# below attach the JAR, its CycloneDX SBOM, the native installers and the snap, sign everything and
+# only then publish it, because an immutable release accepts no files after publication; then the
+# snap goes to the Snap Store.
 
 on:
   push:
@@ -72,6 +73,39 @@ jobs:
       tag_name: ${{ needs.release-please.outputs.tag_name }}
     secrets:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+
+  publish-snap:
+    # after the release is published, so that the store never offers a version without its release
+    needs: [release-please, publish-installers]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: snap-store # holds the secret SNAPCRAFT_STORE_CREDENTIALS (CONTRIBUTING.md, releases)
+    permissions:
+      contents: read
+    steps:
+      - name: Download the snap of the release
+        id: download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$CREDENTIALS" ]; then
+            echo "::warning::The environment snap-store has no secret SNAPCRAFT_STORE_CREDENTIALS, so the snap was not uploaded to the Snap Store"
+            exit 0
+          fi
+          gh release download "$TAG_NAME" --pattern '*.snap'
+          echo "snap=$(echo *.snap)" >> "$GITHUB_OUTPUT"
+      - name: Upload to the Snap Store (channel stable)
+        if: steps.download.outputs.snap != ''
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1.2.0
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.download.outputs.snap }}
+          release: stable
 
   update-website:
     # The release is published now: rebuild the homepage, which shows its files. A workflow started with
