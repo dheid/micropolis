@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.tool;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -19,8 +19,8 @@ import micropolisj.gameplay.tool.ToolTarget;
  * Uses a tool on the city and tells the player what came of it; remembers the strokes, so that the
  * player can take them back and apply them again.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class ToolOutcome {
+@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
+public final class ToolOutcome {
   /** How many strokes the player can take back; enough for a slip, small in memory. */
   private static final int UNDO_LIMIT = 50;
 
@@ -29,13 +29,13 @@ final class ToolOutcome {
   private final ToolFeedback effects;
   private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
 
-  void query(CityLocation location) {
+  public void query(CityLocation location) {
     if (map.get().testBounds(location.getX(), location.getY())) {
       effects.queried(location.getX(), location.getY());
     }
   }
 
-  void apply(ToolStroke stroke) {
+  public void apply(ToolStroke stroke) {
     if (stroke.demolishesLargeBuilding() && !effects.confirmDemolition()) {
       return;
     }
@@ -62,14 +62,14 @@ final class ToolOutcome {
   }
 
   /** Takes back the last stroke and refunds it, if there is one. */
-  void undo() {
+  public void undo() {
     if (history.undo(target.get())) {
       effects.built();
     }
   }
 
   /** Applies the stroke taken back last once more, or says that the city cannot pay for it. */
-  void redo() {
+  public void redo() {
     if (history.redo(target.get())) {
       effects.built();
     } else if (history.canRedo()) {
@@ -78,7 +78,7 @@ final class ToolOutcome {
   }
 
   /** Forgets the strokes, because another city is played. */
-  void forgetStrokes() {
+  public void forgetStrokes() {
     history.clear();
   }
 

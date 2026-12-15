@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.presentation.client.tool.CursorTools;
 
 /** Writes down what the keyboard asks of the tools, and pretends to draw when told to. */
 @Getter

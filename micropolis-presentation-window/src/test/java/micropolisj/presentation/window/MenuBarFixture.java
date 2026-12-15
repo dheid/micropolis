@@ -5,6 +5,7 @@ import javax.swing.JMenuItem;
 import lombok.Getter;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tool.ToolOutcome;
 
 /** The menu bar of a game without windows. */
 @Getter

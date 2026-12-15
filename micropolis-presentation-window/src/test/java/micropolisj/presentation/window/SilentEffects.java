@@ -3,6 +3,7 @@ package micropolisj.presentation.window;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.presentation.client.tool.ToolFeedback;
 
 final class SilentEffects implements ToolFeedback {
   @Override

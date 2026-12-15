@@ -16,6 +16,7 @@ import javax.swing.event.MenuListener;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.views.input.MenuKeys;
 import micropolisj.subsystem.render.InterpolationMode;
 

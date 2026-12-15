@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.views.input.MapCursor;
 import org.junit.jupiter.api.Test;
 
