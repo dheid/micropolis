@@ -34,10 +34,19 @@ final class CityFileBytes {
    * @throws CityFileFormatException if the file does not have the size of a city file
    */
   static CityFileContent read(Path file) throws IOException {
-    byte[] content;
     try (InputStream in = Files.newInputStream(file)) {
-      content = in.readNBytes(MAX_FILE_LENGTH + 1);
+      return read(in);
     }
+  }
+
+  /**
+   * Returns the city read from a stream, like {@link #read(Path)}. Never reads more than the
+   * largest city file; the caller closes the stream.
+   *
+   * @throws CityFileFormatException if the stream does not have the size of a city file
+   */
+  static CityFileContent read(InputStream in) throws IOException {
+    byte[] content = in.readNBytes(MAX_FILE_LENGTH + 1);
     if (content.length == CITY_LENGTH || hasSections(content)) {
       return contentOf(ClassicHeader.NONE, content);
     }
@@ -46,7 +55,8 @@ final class CityFileBytes {
     }
     if (content.length < ClassicHeader.LENGTH + CITY_LENGTH
         || content.length > MAX_HEADER_FILE_LENGTH) {
-      throw new CityFileFormatException("Not the size of a city file: " + file);
+      throw new CityFileFormatException(
+          "Not the size of a city file: " + content.length + " bytes");
     }
     return contentOf(
         ClassicHeader.startOf(content),
