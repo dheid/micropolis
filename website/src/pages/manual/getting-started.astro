@@ -1,5 +1,6 @@
 ---
 import Manual from '../../layouts/Manual.astro';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 ---
 
@@ -24,7 +25,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
   <h2 id="requirements-and-install">Requirements and install</h2>
   <p>
     You need a 64-bit computer with a graphical desktop and a screen of at least 1280&nbsp;×&nbsp;800 pixels; the installers bring their own
-    Java. Downloads, system versions and the warning that Windows or macOS shows once are on <a href="/install/">Install and play</a>.
+    Java. Downloads, system versions and the warning that Windows or macOS shows once are on <a href={sitePath('/install/')}>Install and play</a>.
   </p>
 
   <h2 id="found-a-city">Found a city</h2>
@@ -49,13 +50,13 @@ import ToolIcon from '../../components/ToolIcon.astro';
     </tbody>
   </table>
   <p>
-    The difficulty also moves the tax rate at which people are neither attracted nor put off, see <a href="/manual/mechanics/#taxes">taxes</a>. Start on Easy.
+    The difficulty also moves the tax rate at which people are neither attracted nor put off, see <a href={sitePath('/manual/mechanics/#taxes')}>taxes</a>. Start on Easy.
   </p>
 
   <h2 id="first-steps">First steps: your first ten minutes</h2>
   <p>
     A city grows where three things meet: power, a road and room to build. The tools are on the left of the map; the price of a
-    tool is shown when you select it, the <a href="/manual/mechanics/#tools">table of all tools</a> lists them.
+    tool is shown when you select it, the <a href={sitePath('/manual/mechanics/#tools')}>table of all tools</a> lists them.
   </p>
   <ol>
     <li>
@@ -105,7 +106,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
   </p>
   <p>
     <em>Sample Cities…</em> in the Game menu opens one of 23 ready-made cities of the original game; saving one asks for a new
-    name, so the shipped city stays as it is. <em>Scenarios…</em> starts one of seven cities with a problem and a deadline, see <a href="/manual/mechanics/#the-goal">the goal</a>.
+    name, so the shipped city stays as it is. <em>Scenarios…</em> starts one of seven cities with a problem and a deadline, see <a href={sitePath('/manual/mechanics/#the-goal')}>the goal</a>.
   </p>
 
   <h2 id="settings">Settings</h2>
@@ -119,6 +120,6 @@ import ToolIcon from '../../components/ToolIcon.astro';
   <p>
     In the classic game there is no end: you build a city that grows as large and as happy as you can make it, and the
     evaluation tells you how the citizens judge you. The seven scenarios are different: each has a problem and a deadline, and when
-    the deadline comes your city is judged and you win or are voted out of office. More on both in <a href="/manual/mechanics/#the-goal">goal and core mechanics</a>.
+    the deadline comes your city is judged and you win or are voted out of office. More on both in <a href={sitePath('/manual/mechanics/#the-goal')}>goal and core mechanics</a>.
   </p>
 </Manual>

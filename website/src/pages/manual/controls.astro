@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Manual from '../../layouts/Manual.astro';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import * as pictures from '../../lib/pictures.mjs';
 ---
@@ -51,7 +52,7 @@ import * as pictures from '../../lib/pictures.mjs';
   <p>
     The arrow keys move the map, or, once <kbd>Tab</kbd> has put the focus on the map, the frame that marks the tile the keys build on.
     The settings decide whether the mouse wheel and two fingers on a touchpad zoom or move the map. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> and <kbd>Ctrl</kbd>+<kbd>Q</kbd> create, load and save a city, open the settings and quit.
-    The whole game can be played without a mouse; <a href="/accessibility/">the accessibility page</a> says what else helps.
+    The whole game can be played without a mouse; <a href={sitePath('/accessibility/')}>the accessibility page</a> says what else helps.
   </p>
 
   <h2 id="the-main-window">The main window</h2>
@@ -69,14 +70,14 @@ import * as pictures from '../../lib/pictures.mjs';
   </p>
   <p>
     The tools: <ToolIcon tool="bulldozer" />bulldozer, <ToolIcon tool="wire" />power line, <ToolIcon tool="roads" />road, <ToolIcon tool="rail" />rail, <ToolIcon tool="park" />park, <ToolIcon tool="residential" />residential, <ToolIcon tool="commercial" />commercial, <ToolIcon tool="industrial" />industrial, <ToolIcon tool="fire" />fire station, <ToolIcon tool="police" />police station, <ToolIcon tool="stadium" />stadium, <ToolIcon tool="seaport" />seaport, <ToolIcon tool="airport" />airport, <ToolIcon tool="powerplant" />coal power plant, <ToolIcon tool="nuclear" />nuclear
-    power plant and <ToolIcon tool="query" />query. Costs and rules are in <a href="/manual/mechanics/#tools">the table of tools</a>.
+    power plant and <ToolIcon tool="query" />query. Costs and rules are in <a href={sitePath('/manual/mechanics/#tools')}>the table of tools</a>.
   </p>
 
   <h2 id="demand-indicator">The demand indicator</h2>
   <p>
     The small gauge in the status bar shows three bars for the demand of residential, commercial and industrial zones. A bar above the
     middle means that people want more of that kind, a bar below means that there is too much of it. Zones grow where the demand is
-    high, so it tells you what to zone next; clicking it opens the evaluation. Why the demand rises or falls is explained in <a href="/manual/mechanics/#zones-and-demand">zones and demand</a>.
+    high, so it tells you what to zone next; clicking it opens the evaluation. Why the demand rises or falls is explained in <a href={sitePath('/manual/mechanics/#zones-and-demand')}>zones and demand</a>.
   </p>
 
   <h2 id="map-and-overlays">The map and the overlays</h2>
@@ -117,7 +118,7 @@ import * as pictures from '../../lib/pictures.mjs';
   <h2 id="budget-window">The budget window</h2>
   <p>
     Click the funds or the money icon to open the budget. At the top you set the <em>tax rate</em>; below it three funding levels,
-    for the transport fund (roads and rails), the police fund and the fire fund, with what each requests and what is paid. <em>Annual Receipts</em> lists the taxes collected and the expenses of the last year. At the end of every year the window opens by itself so that you can adjust the budget; with <em>Auto Budget</em> switched on it stays closed and the rates you set stay in force. The numbers and their effect are in <a href="/manual/mechanics/#economy">economy</a>.
+    for the transport fund (roads and rails), the police fund and the fire fund, with what each requests and what is paid. <em>Annual Receipts</em> lists the taxes collected and the expenses of the last year. At the end of every year the window opens by itself so that you can adjust the budget; with <em>Auto Budget</em> switched on it stays closed and the rates you set stay in force. The numbers and their effect are in <a href={sitePath('/manual/mechanics/#economy')}>economy</a>.
   </p>
   <figure>
     <Picture
@@ -137,7 +138,7 @@ import * as pictures from '../../lib/pictures.mjs';
   <p>
     The evaluation is the verdict of the citizens, updated once a year. <em>Public Opinion</em> shows how many of them think you are
     doing a good job and what the worst problems are, <em>Statistics</em> shows population, net migration, assessed value, the category
-    of the city and the difficulty, and the city score runs from 0 to 1000. How it is made up is in <a href="/manual/mechanics/#evaluation">evaluation and city classes</a>.
+    of the city and the difficulty, and the city score runs from 0 to 1000. How it is made up is in <a href={sitePath('/manual/mechanics/#evaluation')}>evaluation and city classes</a>.
   </p>
   <figure>
     <Picture

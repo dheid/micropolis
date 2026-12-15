@@ -28,7 +28,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   neither copied nor shipped with the game; the pictures are the generated ones. Astro's HTML compression drops a line
   break between text and an inline element (`<a>`, `<em>`, `<kbd>`) and glues the words together, so such an element stays
   on the line of the word before it.
-- **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs`. Section 4 of the
+- **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs` (the environment variable `SITE_URL` overrides it for a build, and every internal link goes through `sitePath()`, so that a path in the address works as base). Section 4 of the
   [Micropolis Public Name License](../MicropolisPublicNameLicense.md) says the name must not be used in domain names or
   subdomains, which is why the issue ruled a custom domain out; the maintainer decided otherwise and carries that risk.
 - **Privacy**: no cookies, no web storage, no analytics and no request to another host; fonts, scripts and pictures are

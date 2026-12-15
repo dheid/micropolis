@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import { sitePath } from '../../site.config.mjs';
 import { CHAPTERS } from '../lib/manual.mjs';
 
 interface Props {
@@ -16,7 +17,7 @@ const next = position >= 0 && position < CHAPTERS.length - 1 ? CHAPTERS[position
 <Base title={title} description={description}>
   <div class="band band-dark">
     <article class="container prose manual">
-      <p class="manual-trail"><a href="/manual/">Manual</a></p>
+      <p class="manual-trail"><a href={sitePath('/manual/')}>Manual</a></p>
       <h1>{title}</h1>
       <slot />
       <nav class="manual-pager" aria-label="Chapters">

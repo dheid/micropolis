@@ -1,7 +1,8 @@
 ---
 import Page from '../layouts/Page.astro';
+import { sitePath } from '../../site.config.mjs';
 ---
 
 <Page title="Page not found" description="This page does not exist.">
-  <p>This page does not exist. Go to the <a href="/">start page</a> or the <a href="/install/">guide</a>.</p>
+  <p>This page does not exist. Go to the <a href={sitePath('/')}>start page</a> or the <a href={sitePath('/install/')}>guide</a>.</p>
 </Page>

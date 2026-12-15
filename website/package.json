@@ -13,7 +13,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check-links": "linkinator dist --recurse --check-fragments --skip '^https://'"
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
-import { REPOSITORY_URL } from '../../site.config.mjs';
+import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
 
 // The build runs in website/, and the bundled modules have no usable location of their own.
 const repository = path.resolve(process.cwd(), '..');
 const readme = readFileSync(path.join(repository, 'README.md'), 'utf8');
 
 /** README anchors that have a page on the site. */
-const PAGES = { '#-code-signing-policy': '/code-signing-policy/' };
+const PAGES = { '#-code-signing-policy': sitePath('/code-signing-policy/') };
 
 const marked = new Marked({
   walkTokens(token) {

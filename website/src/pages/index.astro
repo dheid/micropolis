@@ -1,7 +1,7 @@
 ---
 import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { REPOSITORY_URL, SITE_URL } from '../../site.config.mjs';
+import { REPOSITORY_URL, SITE_URL, sitePath } from '../../site.config.mjs';
 import { readmeSection } from '../lib/readme.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import * as pictures from '../lib/pictures.mjs';
@@ -28,7 +28,7 @@ const cards = [
     title: 'Build your city',
     text: 'Residential, commercial, industrial – and the roads between them.',
     labels: ['Zones', 'Roads and power', 'Budget'],
-    href: '/install/',
+    href: sitePath('/install/'),
     picture: pictures.cardBuild,
     alt: 'Residential, commercial and industrial zones along a road network with a park',
   },
@@ -36,7 +36,7 @@ const cards = [
     title: 'Survive disasters',
     text: 'Fire, flood, earthquake, tornado, meltdown and a monster.',
     labels: ['7 disasters', 'Can be switched off'],
-    href: '/faq/#which-disasters-are-there',
+    href: sitePath('/faq/#which-disasters-are-there'),
     picture: pictures.cardDisasters,
     alt: 'Part of a city after an earthquake, with fires burning between the buildings',
   },
@@ -44,7 +44,7 @@ const cards = [
     title: 'Play the scenarios',
     text: 'Rescue famous cities from crime, traffic and bankruptcy.',
     labels: ['Scenarios', 'Sample cities'],
-    href: '/faq/#what-are-the-scenarios-and-sample-cities',
+    href: sitePath('/faq/#what-are-the-scenarios-and-sample-cities'),
     picture: pictures.cardScenarios,
     alt: 'A small town with roads, a hospital, a fire station and parks beside a lake',
   },
@@ -52,7 +52,7 @@ const cards = [
     title: 'See what your city needs',
     text: 'Overlays for power, traffic, pollution, crime and land value.',
     labels: ['Overlays', 'Graphs'],
-    href: '/faq/#what-do-the-overlays-show',
+    href: sitePath('/faq/#what-do-the-overlays-show'),
     picture: pictures.cardOverlays,
     alt: 'The mini map of a city colored by population density',
   },
@@ -210,7 +210,7 @@ const structuredData = {
           Play in English, Bengali, German, Spanish, French, Hindi, Japanese, Portuguese, Swedish or Chinese. Enlarge
           the interface, switch off sound, shaking and blinking, and reach the menus by keyboard.
         </p>
-        <p><a class="button button-accent" href="/accessibility/">Accessibility <span aria-hidden="true">›</span></a></p>
+        <p><a class="button button-accent" href={sitePath('/accessibility/')}>Accessibility <span aria-hidden="true">›</span></a></p>
       </div>
     </div>
   </section>
@@ -250,7 +250,7 @@ const structuredData = {
           <h3>Warning on first start?</h3>
           <p>
             The installers are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper ask once whether you
-            trust them: <a href="/install/">how to open the game anyway</a>.
+            trust them: <a href={sitePath('/install/')}>how to open the game anyway</a>.
           </p>
         </div>
         <div>
@@ -258,7 +258,7 @@ const structuredData = {
           <p>
             <code>SHA256SUMS</code> and Sigstore signatures come with every release, see
             <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md#verifying-a-download`}>verifying a download</a>
-            and the <a href="/code-signing-policy/">code signing policy</a>.
+            and the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.
           </p>
         </div>
       </div>
