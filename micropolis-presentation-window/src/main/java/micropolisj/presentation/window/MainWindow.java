@@ -49,6 +49,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.game.PlayerViewState;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
@@ -131,6 +132,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MapCursor cursor;
   private final AutoGoto autoGoto;
   private final ZoomController zoom;
+  private final PlayerViewState playerView = new PlayerViewState();
   private final GameActions actions;
   private final SpeedControls speedControls;
   private final ScenarioVerdict verdicts;
@@ -388,6 +390,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     FoldingPane mapWithTools = FoldingPane.fixedLeftOf(palette, graphsFold, "main.tools_caption");
     add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(palette);
+    new ViewTracker(drawingArea, drawingAreaScroll, playerView).start();
     StatusBar bar = new StatusBar(demandButton, status, speedControls);
     bar.openBudgetWith(openBudget);
     add(bar, BorderLayout.PAGE_START);
@@ -423,6 +426,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void useTool(@Nullable MicropolisTool tool) {
     tools.setTool(tool);
+    playerView.selectTool(tool);
     // the cursor takes the shape and the color of the new tool at once
     cursor.show();
   }
