@@ -217,6 +217,9 @@ settings panels follow in #602 and #603). The budget panel is the pattern:
 - The panel only renders the model and forwards input to it. What belongs to the toolkit stays there: layout, widgets,
   listener cleanup (`BudgetPanel.dispose`) and the quirks of its widgets (the entries rounding the funding).
 - Option parts get a small model of their own (`BudgetOptionsModel`).
+- The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
+  notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
 
 ## The simulation of the original
 

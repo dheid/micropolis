@@ -1,35 +1,16 @@
 package micropolisj.presentation.views.panel;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import java.util.Locale;
 import javax.swing.JLabel;
-import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.notification.NoticeKind;
 
 /** The colors of the heading of a notification, which tell praise from alarm and from a query. */
 final class NotificationHeading {
   private NotificationHeading() {}
 
-  static void colorFor(JLabel heading, MicropolisMessage message) {
-    color(heading, kindOf(message));
-  }
-
-  static void colorForQuery(JLabel heading) {
-    color(heading, "query");
-  }
-
-  private static String kindOf(MicropolisMessage message) {
-    if (message.isPraise()) {
-      return "milestone";
-    }
-    return switch (message) {
-      case POP_2K_REACHED,
-          POP_10K_REACHED,
-          POP_50K_REACHED,
-          POP_100K_REACHED,
-          POP_500K_REACHED,
-          SCENARIO_WON ->
-          "milestone";
-      default -> "alert";
-    };
+  static void colorFor(JLabel heading, NoticeKind kind) {
+    color(heading, kind.name().toLowerCase(Locale.ROOT));
   }
 
   // a style is applied again when the theme changes, a color set directly would stay
