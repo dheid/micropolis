@@ -1,9 +1,11 @@
 // Draws the pictures of the site with the headless playtest of the game (docs/PLAYTESTING.md,
 // section Pictures), so that they always match the code of the release and no image is committed.
 //
-// Usage: node scripts/generate-pictures.mjs [path/to/micropolis.jar]
+// Usage: node scripts/generate-pictures.mjs [path/to/micropolis.jar | --placeholders]
 // Without an argument it takes the newest target/micropolis-*.jar of the repository; the workflow gives the JAR of
 // the latest release, so that the pictures show the game that the site offers.
+// --placeholders writes plain grey pictures of the same names and sizes without Java, so that the check of a pull
+// request can build the site and its links without a game.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,9 +18,12 @@ const outputFolder = path.join(repository, 'website', 'src', 'generated', 'pictu
 const SAMPLE_CITIES = 'micropolis-presentation-client/src/main/resources/cities';
 const SCENARIOS = 'micropolis-presentation-client/src/main/resources/scenarios';
 
+const placeholders = process.argv.includes('--placeholders');
+const jarArgument = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
+
 function findJar() {
-  if (process.argv[2]) {
-    return path.resolve(process.argv[2]);
+  if (jarArgument) {
+    return path.resolve(jarArgument);
   }
   const jars = readdirSync(path.join(repository, 'target')).filter((name) => /^micropolis-[\d.]+\.jar$/.test(name));
   if (jars.length === 0) {
@@ -82,16 +87,34 @@ function takePicture(jar, picture) {
 mkdirSync(outputFolder, { recursive: true });
 // The logo is the editable master of the game; the site only shows a copy of it.
 copyFileSync(path.join(repository, 'packaging', 'icons', 'micropolis.svg'), path.join(repository, 'website', 'public', 'logo.svg'));
-const jar = findJar();
-for (const picture of PICTURES) {
-  takePicture(jar, picture);
-  console.log(`picture ${picture.name}`);
+const previewFile = path.join(repository, 'website', 'public', 'preview.png');
+
+/** A grey picture of the size the screenshot would have: whole tiles at the zoom, or a panel-sized one. */
+function writePlaceholder(picture) {
+  const { width, height, zoom } = picture.shot;
+  return sharp({
+    create: {
+      width: width && zoom ? width * zoom : 400,
+      height: height && zoom ? height * zoom : 300,
+      channels: 3,
+      background: '#5a6470',
+    },
+  })
+    .png()
+    .toFile(path.join(outputFolder, `${picture.name}.png`));
 }
 
-// Preview picture for link cards: 1200 × 630 pixels, cut from the 1200 × 640 section of the city.
-await sharp(path.join(outputFolder, 'og-source.png'))
-  .extract({ left: 0, top: 0, width: 1200, height: 630 })
-  .png()
-  .toFile(path.join(repository, 'website', 'public', 'preview.png'));
+if (placeholders) {
+  await Promise.all(PICTURES.map(writePlaceholder));
+  await sharp(path.join(outputFolder, 'og-source.png')).extract({ left: 0, top: 0, width: 1200, height: 630 }).toFile(previewFile);
+} else {
+  const jar = findJar();
+  for (const picture of PICTURES) {
+    takePicture(jar, picture);
+    console.log(`picture ${picture.name}`);
+  }
+  // Preview picture for link cards: 1200 × 630 pixels, cut from the 1200 × 640 section of the city.
+  await sharp(path.join(outputFolder, 'og-source.png')).extract({ left: 0, top: 0, width: 1200, height: 630 }).toFile(previewFile);
+}
 rmSync(path.join(outputFolder, 'og-source.png'));
 console.log(`done: ${readdirSync(outputFolder).length} pictures in ${path.relative(repository, outputFolder)}`);

@@ -1,8 +1,9 @@
 name: Website
 
 # Builds the homepage (website/, Astro) and publishes it with GitHub Pages.
-# - pull requests that change the site or what it renders (the README, the logo): build and check the links only; this
-#   check is not required, so a paths filter is fine
+# - pull requests that change the site or what it renders (the README, the logo): a short check that builds the site with
+#   placeholder pictures (so no game is needed) and checks its links; the build fails on a syntax error. The check is not
+#   required, so a paths filter is fine
 # - pushes to main with such a change: build and deploy, so the site changes when it changes, not with every merge
 # - after every release: the site shows the latest release (files, notes) and pictures of its game, so release.yml
 #   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
@@ -34,8 +35,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  check:
+    name: Check the site
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install the site's dependencies
+        working-directory: website
+        run: npm ci
+      - name: Write placeholder pictures
+        working-directory: website
+        run: npm run pictures -- --placeholders
+      - name: Build the site
+        working-directory: website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
+        run: npm run build
+      - name: Check the links
+        working-directory: website
+        run: npm run check-links
+
   pictures:
     name: Draw the pictures
+    if: github.event_name != 'pull_request'
     # Own job, so that the site build needs no Java and no Maven: the playtest in the JAR of the latest release draws
     # the pictures, which show exactly the game that the download buttons offer.
     runs-on: ubuntu-latest
@@ -123,7 +154,6 @@ jobs:
         working-directory: website
         run: npm run check-links
       - name: Upload the site
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: website/dist
@@ -131,7 +161,6 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
