@@ -85,6 +85,7 @@ function takePicture(jar, picture) {
 }
 
 mkdirSync(outputFolder, { recursive: true });
+mkdirSync(path.join(repository, 'website', 'public'), { recursive: true }); // empty in a fresh checkout: its files are generated
 // The logo is the editable master of the game; the site only shows a copy of it.
 copyFileSync(path.join(repository, 'packaging', 'icons', 'micropolis.svg'), path.join(repository, 'website', 'public', 'logo.svg'));
 const previewFile = path.join(repository, 'website', 'public', 'preview.png');
