@@ -29,14 +29,35 @@ public final class GamePackages {
   public static final String SIMULATION = "micropolisj.gameplay..";
 
   /**
+   * The services the views of the front end build on: look and platform, drawing the map, sound
+   * output ({@code micropolis-subsystems}). They know no view or window.
+   */
+  public static final String SUBSYSTEMS = "micropolisj.subsystem..";
+
+  /**
+   * Everything that shows the city or takes commands for it: the client, the front ends and the
+   * painter; only the launcher lies outside its package.
+   */
+  public static final String PRESENTATION = "micropolisj.presentation..";
+
+  /**
+   * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings
+   * ({@code micropolis-presentation-views}). They build on the subsystems and know no window.
+   */
+  public static final String VIEWS = "micropolisj.presentation.views..";
+
+  /**
+   * The main window with the controllers next to it and the secrets it finds ({@code
+   * micropolis-presentation-window}): they wire the views and subsystems, and nothing below uses
+   * them.
+   */
+  public static final String WINDOW = "micropolisj.presentation.window..";
+
+  /**
    * The Swing front end: windows, input handling and settings, and the subsystems below them that
    * draw the map and play sounds.
    */
-  public static final List<String> FRONT_END =
-      List.of(
-          "micropolisj.subsystem..",
-          "micropolisj.presentation.views..",
-          "micropolisj.presentation.window..");
+  public static final List<String> FRONT_END = List.of(SUBSYSTEMS, VIEWS, WINDOW);
 
   public static final String CLIENT = "micropolisj.presentation.client..";
 
@@ -152,36 +173,6 @@ public final class GamePackages {
    */
   public static final List<String> FRONT_END_LAUNCHER_AND_TOOLKITS =
       Stream.of(FRONT_END, List.of(LAUNCHER), PRESENTATION_TOOLKITS).flatMap(List::stream).toList();
-
-  /**
-   * The services the views of the front end build on: look and platform, drawing the map, sound
-   * output ({@code micropolis-subsystems}). They know no view or window.
-   */
-  public static final List<String> FRONT_END_SUBSYSTEMS =
-      List.of(
-          "micropolisj.subsystem.platform..",
-          "micropolisj.subsystem.render..",
-          "micropolisj.subsystem.audio..");
-
-  /**
-   * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings
-   * ({@code micropolis-presentation-views}). They build on the subsystems and know no window.
-   */
-  public static final List<String> FRONT_END_VIEWS =
-      List.of(
-          "micropolisj.presentation.views.panel..",
-          "micropolisj.presentation.views.dialog..",
-          "micropolisj.presentation.views.prompt..",
-          "micropolisj.presentation.views.setting..",
-          "micropolisj.presentation.views.input..");
-
-  /**
-   * The main window with the controllers next to it and the secrets it finds ({@code
-   * micropolis-presentation-window}): they wire the views and subsystems, and nothing below uses
-   * them.
-   */
-  public static final List<String> FRONT_END_WINDOW =
-      List.of("micropolisj.presentation.window", "micropolisj.presentation.window.secret..");
 
   private GamePackages() {}
 }

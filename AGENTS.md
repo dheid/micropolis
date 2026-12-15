@@ -51,8 +51,9 @@ files), `micropolis-presentation-playtest` (the headless playtest adapter), the 
 dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
 –, `micropolis-presentation-painter` (draws the playtest pictures with the front end), `micropolis-distribution` (above all
 layers: builds the player JAR, the coverage report of all modules and checks the whole game) and `micropolis-testing`
-(shared test tools). The names show the layer of a module (foundation, gameplay, subsystems,
-`presentation-*`); of the packages only `micropolisj.gameplay` is named that way. The package map, the module rules and the list of architecture tests are
+(shared test tools). The game has four layers, which the package and the module of every class name: foundation,
+gameplay, subsystem (`micropolisj.subsystem`, `micropolis-subsystems`) and presentation. Gameplay and subsystem use
+only the foundation and not each other; the presentation uses all (`LayersArchitectureTest`). The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs.
 

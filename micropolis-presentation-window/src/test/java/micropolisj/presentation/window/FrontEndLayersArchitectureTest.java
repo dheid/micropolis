@@ -3,11 +3,11 @@ package micropolisj.presentation.window;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static micropolisj.testing.GamePackages.CLIENT;
 import static micropolisj.testing.GamePackages.FOUNDATION;
-import static micropolisj.testing.GamePackages.FRONT_END_SUBSYSTEMS;
-import static micropolisj.testing.GamePackages.FRONT_END_VIEWS;
-import static micropolisj.testing.GamePackages.FRONT_END_WINDOW;
 import static micropolisj.testing.GamePackages.LAUNCHER;
 import static micropolisj.testing.GamePackages.SIMULATION;
+import static micropolisj.testing.GamePackages.SUBSYSTEMS;
+import static micropolisj.testing.GamePackages.VIEWS;
+import static micropolisj.testing.GamePackages.WINDOW;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,8 +17,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The layers of the front end (docs/ARCHITECTURE.md), checked in every build: subsystems, views and
  * window use only the layers below them. Their Maven modules enforce the same order when compiling;
- * this rule also makes every new package of the front end join a layer, so that it lands in the
- * right module.
+ * this rule also fails on a class of the front end that is in none of the layers.
  */
 class FrontEndLayersArchitectureTest {
 
@@ -33,11 +32,11 @@ class FrontEndLayersArchitectureTest {
           .ensureAllClassesAreContainedInArchitectureIgnoring(
               LAUNCHER, CLIENT, SIMULATION, FOUNDATION)
           .layer(SUBSYSTEMS_LAYER)
-          .definedBy(FRONT_END_SUBSYSTEMS.toArray(String[]::new))
+          .definedBy(SUBSYSTEMS)
           .layer(VIEWS_LAYER)
-          .definedBy(FRONT_END_VIEWS.toArray(String[]::new))
+          .definedBy(VIEWS)
           .layer(WINDOW_LAYER)
-          .definedBy(FRONT_END_WINDOW.toArray(String[]::new))
+          .definedBy(WINDOW)
           .whereLayer(WINDOW_LAYER)
           .mayNotBeAccessedByAnyLayer()
           .whereLayer(VIEWS_LAYER)

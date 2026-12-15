@@ -1,0 +1,56 @@
+package micropolisj;
+
+import static micropolisj.testing.GamePackages.GAME;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * A class lives in the Maven module of its layer: the module {@code micropolis-<layer>-<part>}
+ * holds the package {@code micropolisj.<layer>.<part>} and its subpackages. The launcher in {@code
+ * micropolisj} itself belongs to the window.
+ */
+final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
+
+  /** The module in the location of a class, either its class directory or its JAR. */
+  private static final Pattern MODULE =
+      Pattern.compile("/micropolis-([a-z-]+?)(?:/target/classes/|-\\d[^/]*\\.jar!/)");
+
+  private static final String LAUNCHER_MODULE = "presentation-window";
+
+  InModuleOfItsLayer() {
+    super("live in the Maven module of their layer");
+  }
+
+  @Override
+  public void check(JavaClass type, ConditionEvents events) {
+    String location = type.getSource().map(source -> source.getUri().toString()).orElse("");
+    Matcher module = MODULE.matcher(location);
+    if (module.find()) {
+      String name = module.group(1);
+      if (!holds(name, type.getPackageName())) {
+        String problem = " lives in micropolis-" + name + ", which holds only " + packageOf(name);
+        events.add(SimpleConditionEvent.violated(type, type.getName() + problem));
+      }
+    } else {
+      String problem = "No module found for " + type.getName() + " at " + location;
+      events.add(SimpleConditionEvent.violated(type, problem));
+    }
+  }
+
+  private static boolean holds(String module, String packageName) {
+    if (GAME.equals(packageName)) {
+      return LAUNCHER_MODULE.equals(module);
+    }
+    return (packageName + '.').startsWith(packageOf(module) + '.');
+  }
+
+  /** The layer is singular in the package, while the module holds several subsystems. */
+  private static String packageOf(String module) {
+    return GAME + '.' + module.replace('-', '.').replace("subsystems", "subsystem");
+  }
+}
