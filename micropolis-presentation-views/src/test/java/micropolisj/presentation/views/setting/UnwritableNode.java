@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.setting;
+package micropolisj.presentation.views.setting;
 
 import java.util.HashMap;
 import java.util.Map;
