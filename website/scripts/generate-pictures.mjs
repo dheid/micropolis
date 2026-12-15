@@ -18,6 +18,12 @@ const outputFolder = path.join(repository, 'website', 'src', 'generated', 'pictu
 const SAMPLE_CITIES = 'micropolis-presentation-client/src/main/resources/cities';
 const SCENARIOS = 'micropolis-presentation-client/src/main/resources/scenarios';
 
+// The screenshots come at the resolution of the game. Enlarged by whole pixels here, the browser can shrink them
+// smoothly to any display size; scaled by the browser from the original size, they would look ragged.
+const UPSCALE = 2;
+// Shown in tile size, or only the source of the preview picture.
+const UNSCALED = ['footer-strip', 'og-source'];
+
 const placeholders = process.argv.includes('--placeholders');
 const jarArgument = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
 
@@ -84,6 +90,13 @@ function takePicture(jar, picture) {
   }
 }
 
+async function enlarge(picture) {
+  const file = path.join(outputFolder, `${picture.name}.png`);
+  const { width } = await sharp(file).metadata();
+  const enlarged = await sharp(file).resize({ width: width * UPSCALE, kernel: 'nearest' }).png().toBuffer();
+  await sharp(enlarged).toFile(file);
+}
+
 mkdirSync(outputFolder, { recursive: true });
 mkdirSync(path.join(repository, 'website', 'public'), { recursive: true }); // empty in a fresh checkout: its files are generated
 // The logo is the editable master of the game; the site only shows a copy of it.
@@ -118,4 +131,5 @@ if (placeholders) {
   await sharp(path.join(outputFolder, 'og-source.png')).extract({ left: 0, top: 0, width: 1200, height: 630 }).toFile(previewFile);
 }
 rmSync(path.join(outputFolder, 'og-source.png'));
+await Promise.all(PICTURES.filter((picture) => !UNSCALED.includes(picture.name)).map(enlarge));
 console.log(`done: ${readdirSync(outputFolder).length} pictures in ${path.relative(repository, outputFolder)}`);
