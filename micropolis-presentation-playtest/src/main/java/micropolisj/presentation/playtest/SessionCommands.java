@@ -2,7 +2,6 @@ package micropolisj.presentation.playtest;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Random;
@@ -67,7 +66,7 @@ final class SessionCommands implements SessionControl {
   public ActionOutcome load(long seed, String file) throws CommandException {
     City loaded = new City(new Random(seed));
     try {
-      try (InputStream in = Files.newInputStream(files.toRead(file))) {
+      try (InputStream in = files.read(file)) {
         loaded.getStorage().open(in);
       }
       files.loaded(file);

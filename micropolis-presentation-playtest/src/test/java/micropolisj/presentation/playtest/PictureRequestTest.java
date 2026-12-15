@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import micropolisj.foundation.map.MapState;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.command.Command;
-import micropolisj.presentation.playtest.command.CommandReader;
+import micropolisj.presentation.playtest.input.CommandReader;
 import micropolisj.presentation.playtest.picture.CityPainter;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.TileArea;

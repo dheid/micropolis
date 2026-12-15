@@ -1,8 +1,11 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.input;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import micropolisj.presentation.playtest.command.Command;
+import micropolisj.presentation.playtest.command.LoadCommand;
+import micropolisj.presentation.playtest.command.SaveCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
 import tools.jackson.databind.ObjectWriter;
