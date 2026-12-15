@@ -39,14 +39,14 @@ Grab the file for your system from the **[latest release](https://github.com/dhe
 [homepage](https://micropolis.daniel-heid.de), which links the same files.
 You do **not** need to install Java – the installers bring their own.
 
-|        System         |                                     Download                                      |
-|-----------------------|-----------------------------------------------------------------------------------|
-| Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`              |
-| macOS (Apple Silicon) | `Micropolis-<version>.dmg`, or the portable `…-macos-portable.zip`                |
-| Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` or `snap` (below) |
-| Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                               |
-| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                   |
-| Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar`    |
+|        System         |                                      Download                                      |
+|-----------------------|------------------------------------------------------------------------------------|
+| Windows               | `Micropolis-<version>.msi`, or the portable `…-windows-portable.zip`               |
+| macOS (Apple Silicon) | `Micropolis-<version>.dmg`, the portable `…-macos-portable.zip`, or `brew` (below) |
+| Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` or `snap` (below)  |
+| Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                                |
+| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                    |
+| Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar`     |
 
 **System requirements:** a 64-bit computer with a graphical desktop, a screen of at least 1280 × 800 pixels, and about
 1 GB of free memory (right after the start the game takes about 250 MB; its heap is capped at 1 GB). The installers are
@@ -76,6 +76,17 @@ The snap updates itself with each release. It keeps its settings and autosaves i
 open and save cities anywhere in your home folder except in hidden folders. For cities on USB sticks and other drives,
 allow it once: `sudo snap connect micropolis-java:removable-media`. Each release also carries the `.snap` file, which
 `sudo snap install --dangerous micropolis-java_<version>_amd64.snap` installs without the store (and without updates).
+
+**Install with Homebrew** (macOS on Apple Silicon, Linux), so that `brew upgrade` brings each new release:
+
+```bash
+brew install dheid/micropolis/micropolis-java
+micropolis-java
+```
+
+Homebrew builds the game from its source in about a minute and installs Java 25 with it; the command `micropolis-java`
+starts it, but there is no app in the Applications folder, which only the `.dmg` brings. The formula lives in the
+project's own [tap](https://github.com/dheid/homebrew-micropolis) until Homebrew accepts it into its main repository.
 
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
 gear there when it is started from the JAR or the portable archive without the `.deb`, the `.rpm` or the snap installed.
