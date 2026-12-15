@@ -7,8 +7,8 @@ package micropolisj.presentation.views.dialog;
  * @param onLoad called when the player wants to load a saved city instead
  * @param onSamples called when the player wants to open a sample city instead
  * @param onScenarios called when the player wants to play a scenario instead
- * @param onLeave called by the cancel (or quit) button, and when the player dismisses the window
- *     that has a cancel option
+ * @param onLeave called by the cancel button and when the window is closed; cancels, or at the
+ *     first start quits the game
  */
 public record NewCityActions(
     Runnable onLoad, Runnable onSamples, Runnable onScenarios, Runnable onLeave) {}

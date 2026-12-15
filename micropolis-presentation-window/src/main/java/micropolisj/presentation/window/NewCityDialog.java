@@ -8,6 +8,8 @@
 
 package micropolisj.presentation.window;
 
+import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -19,11 +21,15 @@ import micropolisj.presentation.views.dialog.GeneratedMaps;
 import micropolisj.presentation.views.dialog.NewCityActions;
 import micropolisj.presentation.views.dialog.NewCityPanel;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
+import micropolisj.presentation.views.dialog.ScreenFittingPane;
 import micropolisj.presentation.views.setting.LastCity;
 import micropolisj.presentation.views.setting.UserSettings;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
 final class NewCityDialog extends JDialog {
+
+  /** Height kept free for the title bar, which the system draws at its own size. */
+  private static final int TITLE_BAR = 48;
 
   NewCityDialog(
       Window owner,
@@ -53,13 +59,13 @@ final class NewCityDialog extends JDialog {
                 choice::loadSample,
                 choice::startScenario,
                 showCancelOption ? this::dispose : quit));
-    getContentPane().add(panel);
     if (!showCancelOption) {
       new LastCity(settings, files::openRecent)
           .name()
-          .ifPresent(name -> panel.getFooter().offerContinue(name, choice::resume));
+          .ifPresent(name -> panel.getOpenColumn().offerContinue(name, choice::resume));
     }
-    panel.getFooter().makeDefaultButtonOf(getRootPane());
+    panel.getOpenColumn().makeDefaultButtonOf(getRootPane());
+    getContentPane().add(new ScreenFittingPane(panel, roomOn(owner)));
 
     pack();
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -68,13 +74,19 @@ final class NewCityDialog extends JDialog {
         new WindowAdapter() {
           @Override
           public void windowOpened(WindowEvent evt) {
-            panel.getFooter().focusDefaultButton();
+            panel.getOpenColumn().focusDefaultButton();
           }
 
           @Override
           public void windowClosing(WindowEvent evt) {
-            panel.dismiss();
+            panel.close();
           }
         });
+  }
+
+  /** The largest content the screen of the owner can show in a window. */
+  private static Dimension roomOn(Window owner) {
+    Rectangle screen = MainWindow.usableBounds(owner.getGraphicsConfiguration());
+    return new Dimension(screen.width, screen.height - TITLE_BAR);
   }
 }

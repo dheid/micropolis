@@ -15,7 +15,7 @@ import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
-/** What Esc (and the close button) do in the {@link NewCityPanel}. */
+/** What Esc and the close button do in the {@link NewCityPanel}. */
 class NewCityDismissTest {
 
   private static NewCityPanel panel(
@@ -63,6 +63,36 @@ class NewCityDismissTest {
     NewCityPanel panel = panel(/* showCancelOption= */ true, m -> {}, leaves::incrementAndGet);
 
     pressEscape(panel);
+
+    assertThat(leaves).hasValue(1);
+  }
+
+  @Test
+  void closingAtFirstStartQuits() {
+    AtomicInteger leaves = new AtomicInteger();
+    NewCityPanel panel = panel(/* showCancelOption= */ false, m -> {}, leaves::incrementAndGet);
+
+    panel.close();
+
+    assertThat(leaves).hasValue(1);
+  }
+
+  @Test
+  void closingAtFirstStartDoesNotPlay() {
+    AtomicReference<City> played = new AtomicReference<>();
+    NewCityPanel panel = panel(/* showCancelOption= */ false, played::set, () -> {});
+
+    panel.close();
+
+    assertThat(played).hasValue(null);
+  }
+
+  @Test
+  void closingCancelsWhenOpenedFromTheGame() {
+    AtomicInteger leaves = new AtomicInteger();
+    NewCityPanel panel = panel(/* showCancelOption= */ true, m -> {}, leaves::incrementAndGet);
+
+    panel.close();
 
     assertThat(leaves).hasValue(1);
   }

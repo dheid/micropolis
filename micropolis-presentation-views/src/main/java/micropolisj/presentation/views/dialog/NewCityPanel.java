@@ -11,56 +11,29 @@ package micropolisj.presentation.views.dialog;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 import javax.swing.AbstractAction;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
-import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.Spacing;
-import micropolisj.subsystem.platform.ThemeLineBorder;
-import micropolisj.subsystem.render.OverlayMapView;
 
 /**
- * Map browser and difficulty selection of the "new city" window. Free of window code, so it can be
- * tested without a display; {@link NewCityDialog} hosts it.
+ * Content of the "new city" window: founding a city on the left, continuing or opening one on the
+ * right. Free of window code, so it can be tested without a display; {@link NewCityDialog} hosts
+ * it.
  */
 public final class NewCityPanel extends JPanel {
-  private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final String DISMISS_ACTION = "dismiss";
+  private static final int MARGIN = 16;
+  private static final int COLUMN_GAP = 24;
 
   private final boolean showCancelOption;
   private final Runnable onLeave;
-  private final Supplier<NewMap> maps;
-  private final JButton previousMapBtn;
+  private final NewCityFoundColumn found;
 
-  @Getter(AccessLevel.PACKAGE)
-  private final JButton playButton;
-
-  private final JButton nextMapBtn;
-
-  @Getter private final NewCityFooter footer;
-  private final Deque<NewMap> previousMaps = new ArrayDeque<>();
-  private final Deque<NewMap> nextMaps = new ArrayDeque<>();
-  private final OverlayMapView mapPane;
-  private final Map<Integer, JRadioButton> levelBtns = new HashMap<>();
-
-  /** The map currently shown. */
-  @Getter(AccessLevel.PACKAGE)
-  private NewMap shownMap;
+  @Getter private final NewCityOpenColumn openColumn;
 
   /**
    * @param maps generates the maps to choose from
@@ -69,71 +42,24 @@ public final class NewCityPanel extends JPanel {
    */
   public NewCityPanel(
       boolean showCancelOption, int initialLevel, Supplier<NewMap> maps, NewCityActions actions) {
-    super(new BorderLayout());
-
-    JPanel p1 = new JPanel(new BorderLayout());
-    p1.setBorder(Spacing.border(10, 20, 10, 20));
-    add(p1, BorderLayout.CENTER);
-
+    super(new BorderLayout(Spacing.length(COLUMN_GAP), 0));
     this.showCancelOption = showCancelOption;
     this.onLeave = actions.onLeave();
-    this.maps = maps;
-    shownMap = maps.get();
+    setBorder(Spacing.border(MARGIN, MARGIN, MARGIN, MARGIN));
 
-    mapPane = new OverlayMapView(shownMap.map());
-    mapPane.setBorder(ThemeLineBorder.rounded());
-    mapPane.getAccessibleContext().setAccessibleName(STRINGS.getString("welcome.map_preview"));
-
-    JPanel previewPane = new JPanel(new BorderLayout());
-    previewPane.add(mapPane, BorderLayout.CENTER);
-    p1.add(previewPane, BorderLayout.LINE_START);
-
-    JPanel p2 = new JPanel(new BorderLayout());
-    p1.add(p2, BorderLayout.CENTER);
-
-    Box levelBox = new Box(BoxLayout.PAGE_AXIS);
-    levelBox.setBorder(Spacing.border(0, 10, 0, 10));
-    levelBox.getAccessibleContext().setAccessibleName(STRINGS.getString("menu.difficulty"));
-    p2.add(levelBox, BorderLayout.CENTER);
-
-    ButtonGroup levelGroup = new ButtonGroup();
-    levelBox.add(Box.createVerticalGlue());
-    IntStream.rangeClosed(GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL)
-        .forEach(level -> {
-          JRadioButton radioBtn = new JRadioButton(STRINGS.getString("menu.difficulty." + level));
-          radioBtn.addActionListener(evt -> setGameLevel(level));
-          levelGroup.add(radioBtn);
-          levelBox.add(radioBtn);
-          levelBtns.put(level, radioBtn);
-        });
-    levelBox.add(Box.createVerticalGlue());
-    setGameLevel(initialLevel);
-
-    JPanel navigationPane = new JPanel();
-    previewPane.add(navigationPane, BorderLayout.PAGE_END);
-
-    previousMapBtn = new JButton(STRINGS.getString("welcome.previous_map"));
-    previousMapBtn.addActionListener(evt -> onPreviousMapClicked());
-    previousMapBtn.setEnabled(false);
-    navigationPane.add(previousMapBtn);
-
-    nextMapBtn = new JButton(STRINGS.getString("welcome.next_map"));
-    nextMapBtn.addActionListener(evt -> onNextMapClicked());
-    navigationPane.add(nextMapBtn);
-
-    playButton = new JButton(STRINGS.getString("welcome.play_this_map"));
-    playButton.addActionListener(evt -> play());
-
-    footer =
-        new NewCityFooter(
-            showCancelOption,
-            playButton,
-            actions.onLoad(),
-            actions.onSamples(),
-            actions.onScenarios(),
-            actions.onLeave());
-    add(footer.getBar(), BorderLayout.PAGE_END);
+    found = new NewCityFoundColumn(initialLevel, maps);
+    openColumn = new NewCityOpenColumn(showCancelOption, found.getFoundButton(), actions);
+    add(found.getColumn(), BorderLayout.LINE_START);
+    add(openColumn.getColumn(), BorderLayout.CENTER);
     bindEscape();
+  }
+
+  NewMap getShownMap() {
+    return found.getShownMap();
+  }
+
+  JButton getFoundButton() {
+    return found.getFoundButton();
   }
 
   private void bindEscape() {
@@ -151,57 +77,19 @@ public final class NewCityPanel extends JPanel {
   }
 
   /**
-   * The safe way out: cancels, or at the first start, where there is no city to return to, plays
-   * the shown map.
+   * The safe way out of a stray key press: cancels, or at the first start, where there is no city
+   * to return to, founds the city on the shown map.
    */
-  public void dismiss() {
+  private void dismiss() {
     if (showCancelOption) {
       onLeave.run();
     } else {
-      play();
+      found.found();
     }
   }
 
-  private void play() {
-    shownMap.play().accept(getSelectedGameLevel());
-  }
-
-  private void onPreviousMapClicked() {
-    if (previousMaps.isEmpty()) {
-      return;
-    }
-
-    nextMaps.push(shownMap);
-    shownMap = previousMaps.pop();
-    mapPane.setCity(shownMap.map());
-
-    previousMapBtn.setEnabled(!previousMaps.isEmpty());
-  }
-
-  private void onNextMapClicked() {
-    if (nextMaps.isEmpty()) {
-      nextMaps.push(maps.get());
-    }
-
-    previousMaps.push(shownMap);
-    shownMap = nextMaps.pop();
-    mapPane.setCity(shownMap.map());
-
-    previousMapBtn.setEnabled(true);
-  }
-
-  private int getSelectedGameLevel() {
-    for (Map.Entry<Integer, JRadioButton> entry : levelBtns.entrySet()) {
-      if (entry.getValue().isSelected()) {
-        return entry.getKey();
-      }
-    }
-    return GameLevel.MIN_LEVEL;
-  }
-
-  private void setGameLevel(int level) {
-    for (Map.Entry<Integer, JRadioButton> entry : levelBtns.entrySet()) {
-      entry.getValue().setSelected(entry.getKey() == level);
-    }
+  /** The close button of the window: cancels, or at the first start quits the game. */
+  public void close() {
+    onLeave.run();
   }
 }
