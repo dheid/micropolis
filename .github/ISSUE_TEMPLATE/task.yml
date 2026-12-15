@@ -1,0 +1,76 @@
+name: 🛠️ Task
+description: A precise piece of work for contributors and coding agents – refactoring, test, check, build or a planned feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the task so that someone new to the code – or a small AI model with low effort – can finish it **without asking back**: name the files, say what "done" looks like and how to check it. Rules for all changes: [AGENTS.md](https://github.com/dheid/micropolis/blob/main/AGENTS.md). Labels and milestone are set during triage ([CONTRIBUTING.md](https://github.com/dheid/micropolis/blob/main/CONTRIBUTING.md#1-start-with-an-issue)).
+        Too big to describe in a few steps? Split it into several tasks and link them below.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences – what changes and why it matters (the problem it solves).
+      placeholder: Move `TaxRates` into the client, so that an Android front end can reuse it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The change as numbered, concrete steps. Name modules, packages, classes and methods with their exact names.
+      placeholder: |
+        1. Move `micropolisj.presentation.views.TaxRates` to `micropolisj.presentation.client` (module `micropolis-presentation-client`).
+        2. Replace its use of `java.awt.Color` with …
+        3. Update `docs/ARCHITECTURE.md`.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      description: Checkable acceptance criteria, one per line. Each one can be answered with yes or no by reading the diff or running a command.
+      placeholder: |
+        - [ ] `TaxRatesTest` covers rounding at 0 % and 20 %
+        - [ ] No class in `micropolis-presentation-views` uses `TaxRates` through `java.awt`
+        - [ ] Golden masters unchanged
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests and checks
+      description: Which test to write first (it must fail before the change, AGENTS.md 5.4) and the command that verifies the result.
+      placeholder: |
+        Red test: `TaxRatesTest#roundsDownAtTwentyPercent` in `micropolis-presentation-client`.
+        Verify: `mvnd -B verify -pl micropolis-presentation-client -am`
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What must not change, so the change stays small (e.g. no behavior change, no save format change, no new UI).
+      placeholder: No change to how the game plays or looks; no renames outside `TaxRates`.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and links
+      description: Related issues (`Depends on #…`, `Part of #…`), pull requests, docs sections, and pitfalls you already know about.
+      placeholder: |
+        Depends on #598. Part of #586.
+        Pitfall: `PackageStructureTest` allows at most 30 classes per package.
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Does it touch any of these?
+      description: Helps to pick reviewer, model and effort. Choose all that apply.
+      multiple: true
+      options:
+        - None of these
+        - Simulation results or balancing (golden masters)
+        - Save format or stored settings
+        - User interface (accessibility rules apply)
+        - User-visible text (all locales)
+        - Module structure or architecture rules
+        - Build, CI or release (supply-chain rules)
+    validations:
+      required: true

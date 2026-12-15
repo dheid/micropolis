@@ -47,6 +47,10 @@ And where they apply: one `area: …` label, `bug`/`enhancement`/`documentation`
 build check), `bug prevention` (prevents or finds defects early), `original parity` (feature or look of the original
 still missing), `good first issue`.
 
+`model: haiku` with `effort: low` needs an issue that names the files, gives numbered steps, checkable acceptance
+criteria and the verifying command (the headings of `.github/ISSUE_TEMPLATE/task.yml`). If one of them is missing and
+you can find it in the code, add it in a comment on the issue; otherwise choose a larger model.
+
 ## 3. Confirm and apply
 
 Show the proposal as one short table (label, value, one-line reason) and apply it after the user's OK, unless the
@@ -61,8 +65,9 @@ gh api -X PATCH repos/dheid/micropolis/issues/<n> -F milestone=<milestone number
 To replace a wrong label of a group, remove it first (`gh api -X DELETE
 "repos/dheid/micropolis/issues/<n>/labels/<url-encoded name>"`), so each group keeps exactly one.
 
-A new issue is written in English and follows the fields of `.github/ISSUE_TEMPLATE/bug_report.yml` or
-`feature_request.yml`; create it with labels and milestone in one call:
+A new issue is written in English and uses the headings of a form in `.github/ISSUE_TEMPLATE/` as `###` headings:
+`task.yml` for code work (Goal, Steps, Done when, Tests and checks, Out of scope, Context and links, Does it touch any
+of these?), `bug_report.yml` for a defect seen in the game. Create it with labels and milestone in one call:
 
 ```bash
 gh api repos/dheid/micropolis/issues -f title='<title>' -F body=@<body file> \

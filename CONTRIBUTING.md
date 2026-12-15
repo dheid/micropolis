@@ -9,7 +9,10 @@ This page is the whole manual. Players: you want the [README](README.md) instead
 ## 1. Start with an issue
 
 - **Found a bug or have an idea?** [Create an issue](https://github.com/dheid/micropolis/issues/new/choose) – the forms
-  guide you. Search first; duplicates only slow everyone down.
+  guide you. Search first; duplicates only slow everyone down. Players use the bug report or the feature request;
+  contributors who know which code has to change use the task form, which asks for steps, acceptance criteria and the
+  checking command, so that anyone – a newcomer or a small AI model with low effort – can finish it without asking
+  back.
 - **Want to code something?** Take an existing issue. The [milestones](https://github.com/dheid/micropolis/milestones) group all
   planned work. Every open issue belongs to a milestone and carries labels:
   `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`. Maintainers set them during triage (rules below).

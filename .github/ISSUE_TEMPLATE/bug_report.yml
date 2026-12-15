@@ -12,7 +12,16 @@ body:
     id: what
     attributes:
       label: What happened?
-      description: What did you see, and what did you expect to see instead? Screenshots are welcome.
+      description: What did you see? Screenshots are welcome.
+      placeholder: The power plant stays unpowered although it touches a power line.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+      description: One or two sentences. This is how we will know the bug is fixed.
+      placeholder: The power plant powers the zones connected by the line.
     validations:
       required: true
   - type: textarea
@@ -51,6 +60,22 @@ body:
       label: Operating system
       description: Name and version. Please add the display scaling (e.g. 150 %) if it is a graphics problem.
       placeholder: Windows 11 24H2, macOS 15 (M2), Ubuntu 24.04 (Wayland) …
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Game language
+      description: Only if it is a text or translation problem.
+      placeholder: German
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once so far
     validations:
       required: true
   - type: textarea
