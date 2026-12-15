@@ -381,10 +381,13 @@ inside keeps its classic look and is never smoothed.
 
 **Worked example: the start dialog.** The welcome dialog is grouped by task, each with a heading. Left: found a new
 city, with the preview in a hairline frame between compact ‹ › buttons, the difficulties side by side and the button
-that founds the city on the shown map. Right: continue the last city in a highlighted block (only if there is one,
-then with the accent-colored default button), below it the ways to open a city as equally wide buttons. There is no
-*Quit* button: closing the window at the first start quits. Where the dialog is larger than the screen, it scrolls
-(`ScreenFittingPane`).
+that founds the city on the shown map. A vertical line sets the two parts apart. Right: continue the last city in a
+highlighted block (only if there is one, then with the accent-colored default button), below it the ways to open a
+city as equally wide buttons and, at the bottom, *Manual ↗* and *Settings…* one below the other, so that a new player
+finds help and can set language, size and theme before the first city. Opened from the game, *Cancel* sits below them
+at the bottom right, set apart by a wider gap (maintainer decision). There is no *Quit* button: at the first start, Esc
+and closing the window found the city on the shown map, because quitting there would lose the choice by accident.
+Where the dialog is larger than the screen, it scrolls (`ScreenFittingPane`).
 
 ### Writing
 

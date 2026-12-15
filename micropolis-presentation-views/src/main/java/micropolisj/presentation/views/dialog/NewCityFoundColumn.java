@@ -11,7 +11,9 @@ package micropolisj.presentation.views.dialog;
 import java.awt.BorderLayout;
 import java.awt.GridBagLayout;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import javax.swing.Box;
@@ -39,6 +41,7 @@ final class NewCityFoundColumn {
   private final Deque<NewMap> nextMaps = new ArrayDeque<>();
   private final OverlayMapView mapPane;
   private final JButton previousMapBtn;
+  private final List<JRadioButton> levelButtons = new ArrayList<>();
   private int selectedLevel;
 
   @Getter(AccessLevel.PACKAGE)
@@ -87,6 +90,11 @@ final class NewCityFoundColumn {
     shownMap.play().accept(selectedLevel);
   }
 
+  void showDifficulty(int level) {
+    selectedLevel = Math.clamp(level, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
+    levelButtons.get(selectedLevel - GameLevel.MIN_LEVEL).setSelected(true);
+  }
+
   private Box difficulties() {
     Box levelBox = new Box(BoxLayout.LINE_AXIS);
     levelBox
@@ -101,6 +109,7 @@ final class NewCityFoundColumn {
             selectedLevel = level;
           });
           radioBtn.setSelected(level == selectedLevel);
+          levelButtons.add(radioBtn);
           levelGroup.add(radioBtn);
           levelBox.add(radioBtn);
           levelBox.add(Box.createHorizontalStrut(Spacing.length(GAP)));

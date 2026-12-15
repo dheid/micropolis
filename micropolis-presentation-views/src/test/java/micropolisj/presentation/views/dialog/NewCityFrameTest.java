@@ -24,7 +24,8 @@ class NewCityFrameTest {
             /* showCancelOption= */ false,
             0,
             CityPanels.generatedMaps(() -> new City(new Random(3)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
     OverlayMapView preview = parts(panel, OverlayMapView.class).findFirst().orElseThrow();
 
     BufferedImage image = Snapshot.picture(preview, preview.getPreferredSize());

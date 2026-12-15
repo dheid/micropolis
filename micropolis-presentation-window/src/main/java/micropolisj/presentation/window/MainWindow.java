@@ -113,7 +113,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private final UserSettings settings;
   private final Supplier<City> cityFactory;
-  private final IntConsumer exit;
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandIndicator demandInd = new DemandIndicator();
@@ -153,7 +152,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
    * @param exit ends the program with the given status
    */
   public MainWindow(UserSettings settings, Supplier<City> cities, IntConsumer exit) {
-    this.exit = exit;
     this.settings = settings;
     this.cityFactory = cities;
     engine = cities.get();
@@ -462,7 +460,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
     simulation.whilePaused(() ->
-        new NewCityDialog(this, !firstTime, settings, cityFactory, files, () -> exit.accept(0))
+        new NewCityDialog(this, !firstTime, settings, cityFactory, files, preferences)
             .setVisible(true));
   }
 

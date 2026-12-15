@@ -15,16 +15,19 @@ import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JSeparator;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import lombok.Getter;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.newcity.NewMap;
+import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
  * Content of the "new city" window: founding a city on the left, continuing or opening one on the
- * right. Free of window code, so it can be tested without a display; {@link NewCityDialog} hosts
- * it.
+ * right, the two parts set apart by a line. Free of window code, so it can be tested without a
+ * display; {@link NewCityDialog} hosts it.
  */
 public final class NewCityPanel extends JPanel {
   private static final String DISMISS_ACTION = "dismiss";
@@ -41,19 +44,32 @@ public final class NewCityPanel extends JPanel {
    * @param maps generates the maps to choose from
    * @param initialLevel the preselected difficulty
    * @param actions what the buttons of the panel do
+   * @param browser opens the manual
    */
   public NewCityPanel(
-      boolean showCancelOption, int initialLevel, Supplier<NewMap> maps, NewCityActions actions) {
+      boolean showCancelOption,
+      int initialLevel,
+      Supplier<NewMap> maps,
+      NewCityActions actions,
+      Browser browser) {
     super(new BorderLayout(Spacing.length(COLUMN_GAP), 0));
     this.showCancelOption = showCancelOption;
     this.onLeave = actions.onLeave();
     setBorder(Spacing.border(MARGIN, MARGIN, MARGIN, MARGIN));
 
     found = new NewCityFoundColumn(initialLevel, maps);
-    openColumn = new NewCityOpenColumn(showCancelOption, found.getFoundButton(), actions);
+    openColumn = new NewCityOpenColumn(showCancelOption, found.getFoundButton(), actions, browser);
+    JPanel opening = new JPanel(new BorderLayout(Spacing.length(COLUMN_GAP), 0));
+    opening.add(new JSeparator(SwingConstants.VERTICAL), BorderLayout.LINE_START);
+    opening.add(openColumn.getColumn(), BorderLayout.CENTER);
     add(found.getColumn(), BorderLayout.LINE_START);
-    add(openColumn.getColumn(), BorderLayout.CENTER);
+    add(opening, BorderLayout.CENTER);
     bindEscape();
+  }
+
+  /** Selects the given difficulty, for example after the player changed it in the settings. */
+  public void showDifficulty(int level) {
+    found.showDifficulty(level);
   }
 
   NewMap getShownMap() {
@@ -90,8 +106,8 @@ public final class NewCityPanel extends JPanel {
     }
   }
 
-  /** The close button of the window: cancels, or at the first start quits the game. */
+  /** The close button of the window: does the same as Esc, so it never quits the game. */
   public void close() {
-    onLeave.run();
+    dismiss();
   }
 }

@@ -56,7 +56,8 @@ class NewCityPanelTest {
         /* showCancelOption= */ true,
         GameLevel.MIN_LEVEL,
         CityPanels.generatedMaps(() -> new City(new Random(1)), onPlay),
-        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+        new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+        address -> true);
   }
 
   @Test
@@ -96,6 +97,17 @@ class NewCityPanelTest {
   }
 
   @Test
+  void foundsWithTheDifficultyShownLater() {
+    AtomicReference<City> played = new AtomicReference<>();
+    NewCityPanel panel = panel(played::set);
+    panel.showDifficulty(GameLevel.MAX_LEVEL);
+
+    panel.getFoundButton().doClick();
+
+    assertThat(played.get().getSettings().getOptions().gameLevel()).isEqualTo(GameLevel.MAX_LEVEL);
+  }
+
+  @Test
   void preselectsTheGivenDifficulty() {
     AtomicReference<City> played = new AtomicReference<>();
     NewCityPanel panel =
@@ -103,7 +115,8 @@ class NewCityPanelTest {
             /* showCancelOption= */ true,
             GameLevel.MAX_LEVEL,
             CityPanels.generatedMaps(() -> new City(new Random(1)), played::set),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
 
     panel.getFoundButton().doClick();
 

@@ -26,7 +26,8 @@ final class LaidOutNewCity {
             showCancelOption,
             GameLevel.MIN_LEVEL,
             CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
     panel.setSize(panel.getPreferredSize());
     layOut(panel);
   }

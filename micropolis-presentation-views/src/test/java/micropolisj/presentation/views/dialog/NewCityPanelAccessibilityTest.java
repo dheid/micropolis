@@ -32,7 +32,8 @@ class NewCityPanelAccessibilityTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
 
     assertThat(
             find(panel, JRadioButton.class).stream()
@@ -50,7 +51,8 @@ class NewCityPanelAccessibilityTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
 
     assertThat(
             find(panel, JRadioButton.class)
@@ -68,7 +70,8 @@ class NewCityPanelAccessibilityTest {
             /* showCancelOption= */ true,
             GameLevel.MIN_LEVEL,
             CityPanels.generatedMaps(() -> new City(new Random(1)), city -> {}),
-            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}));
+            new NewCityActions(() -> {}, () -> {}, () -> {}, () -> {}, () -> {}),
+            address -> true);
 
     assertThat(find(panel, OverlayMapView.class).get(0).getAccessibleContext().getAccessibleName())
         .isEqualTo(GuiStrings.STRINGS.getString("welcome.map_preview"));

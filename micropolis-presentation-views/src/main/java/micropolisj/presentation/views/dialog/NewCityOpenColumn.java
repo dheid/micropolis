@@ -8,6 +8,8 @@
 
 package micropolisj.presentation.views.dialog;
 
+import java.net.URI;
+import java.text.MessageFormat;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -15,41 +17,87 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JRootPane;
+import javax.swing.JTextArea;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.ThemeLineBorder;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The right column of the "new city" window: continuing the last city, opening another one and
- * cancelling. It also decides which button is the default.
+ * The right column of the "new city" window: continuing the last city, opening another one, the
+ * manual, the settings and cancelling. It also decides which button is the default.
  */
 public final class NewCityOpenColumn {
   private static final int GAP = 8;
   private static final int BLOCK_GAP = 2 * GAP;
+  private static final int CANCEL_GAP = 3 * GAP;
+  private static final String MANUAL = "https://micropolis.daniel-heid.de/manual/";
 
   @Getter(AccessLevel.PACKAGE)
   private final StackedPanel column = new StackedPanel();
 
   private final JButton foundButton;
+  private final Browser browser;
+  private final JTextArea address = addressArea();
   private @Nullable JButton continueButton;
   private @Nullable JComponent continueBlock;
   private Consumer<JButton> defaultButtonTarget = button -> {};
 
-  NewCityOpenColumn(boolean showCancelOption, JButton foundButton, NewCityActions actions) {
+  NewCityOpenColumn(
+      boolean showCancelOption, JButton foundButton, NewCityActions actions, Browser browser) {
     this.foundButton = foundButton;
+    this.browser = browser;
 
     column.addRow(StackedPanel.heading(GuiStrings.STRINGS.getString("welcome.open_city")), 0);
     column.addRow(button("welcome.load_city", actions.onLoad()), GAP);
     column.addRow(button("welcome.samples", actions.onSamples()), GAP);
     column.addRow(button("welcome.scenarios", actions.onScenarios()), GAP);
     column.addGlue();
+    column.addRow(manualLink(), BLOCK_GAP);
+    column.addRow(button("menu.options.settings", actions.onSettings()), GAP);
+    column.addRow(address, GAP);
     if (showCancelOption) {
-      column.addTrailingRow(button("welcome.cancel", actions.onLeave()), BLOCK_GAP);
+      column.addTrailingRow(button("welcome.cancel", actions.onLeave()), CANCEL_GAP);
     }
+  }
+
+  private JButton manualLink() {
+    String label = GuiStrings.STRINGS.getString("welcome.manual");
+    JButton link = new JButton(label + " ↗");
+    link.getAccessibleContext()
+        .setAccessibleName(
+            MessageFormat.format(GuiStrings.STRINGS.getString("about.opens_browser"), label));
+    link.setToolTipText(MANUAL);
+    link.addActionListener(evt -> openManual());
+    return link;
+  }
+
+  /** Opens the manual, or shows its address to copy where no browser starts. */
+  private void openManual() {
+    if (browser.open(URI.create(MANUAL))) {
+      address.setVisible(false);
+      return;
+    }
+    address.setText(GuiStrings.STRINGS.getString("about.no_browser") + "\n" + MANUAL);
+    address.setVisible(true);
+    address.requestFocusInWindow();
+    address.select(address.getText().length() - MANUAL.length(), address.getText().length());
+    column.revalidate();
+  }
+
+  private static JTextArea addressArea() {
+    JTextArea area = new JTextArea();
+    area.setEditable(false);
+    area.setOpaque(false);
+    area.setLineWrap(true);
+    area.setWrapStyleWord(true);
+    area.setFont(new JLabel().getFont());
+    area.setVisible(false);
+    return area;
   }
 
   private static JButton button(String key, Runnable action) {
