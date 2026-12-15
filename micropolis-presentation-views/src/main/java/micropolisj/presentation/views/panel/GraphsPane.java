@@ -17,7 +17,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import micropolisj.foundation.map.CityLocation;
@@ -44,10 +43,6 @@ public final class GraphsPane extends JPanel implements CityListener {
     this.history = history;
     this.events = events;
     events.subscribe(this);
-
-    JButton dismissBtn = new JButton(STRINGS.getString("dismiss_graph"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
-    add(dismissBtn, BorderLayout.PAGE_END);
 
     JPanel b1 = new JPanel(new BorderLayout());
     add(b1, BorderLayout.CENTER);
@@ -107,10 +102,6 @@ public final class GraphsPane extends JPanel implements CityListener {
     events = newEvents;
     events.subscribe(this);
     repaint();
-  }
-
-  private void onDismissClicked() {
-    setVisible(false);
   }
 
   @Override
