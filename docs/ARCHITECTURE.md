@@ -168,7 +168,7 @@ micropolisj
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
-    │   ├── text          GuiStrings, LocalizedBundle, GameFormats
+    │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
     │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools

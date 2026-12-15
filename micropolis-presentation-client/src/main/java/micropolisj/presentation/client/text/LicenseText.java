@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.dialog;
+package micropolisj.presentation.client.text;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -8,11 +8,11 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 /** The license shipped inside the game, so that it can be read offline. */
-final class LicenseText {
+public final class LicenseText {
 
   private LicenseText() {}
 
-  static String read() {
+  public static String read() {
     try (InputStream in =
         checkNotNull(LicenseText.class.getResourceAsStream("/LICENSE"), "/LICENSE")) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);

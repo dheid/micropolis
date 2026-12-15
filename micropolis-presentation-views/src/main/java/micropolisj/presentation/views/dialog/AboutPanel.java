@@ -23,6 +23,7 @@ import javax.swing.JTextArea;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.build.BuildInfo;
+import micropolisj.presentation.client.text.LicenseText;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.RuntimeInfo;
