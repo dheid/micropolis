@@ -24,7 +24,7 @@ revert`, at most 72 characters.
 
 ## 3. Push and open
 
-Pushing is visible to everyone: do it only when the user asked for the pull request. Never as a draft (maintainer
+Push without asking (maintainer decision), never force-push. Never as a draft (maintainer
 decision), always against `main`.
 
 ```bash
