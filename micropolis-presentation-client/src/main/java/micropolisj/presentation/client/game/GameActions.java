@@ -1,8 +1,7 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.game;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Disaster;
@@ -15,8 +14,8 @@ import micropolisj.presentation.client.prompt.DestructionPrompts;
 import micropolisj.presentation.client.setting.UserSettings;
 
 /** The changes the player makes to the running game through the menus. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class GameActions {
+@RequiredArgsConstructor
+public final class GameActions {
   private final Supplier<CitySettings> choices;
   private final Supplier<Disasters> disasters;
   private final UnsavedChanges changes;
@@ -28,39 +27,39 @@ final class GameActions {
 
   private Speed speedBeforePause = Speed.NORMAL;
 
-  void toggleAutoBudget() {
+  public void toggleAutoBudget() {
     changes.playerActed();
     choices.get().toggleAutoBudget();
   }
 
-  void toggleAutoBulldoze() {
+  public void toggleAutoBulldoze() {
     changes.playerActed();
     choices.get().toggleAutoBulldoze();
   }
 
-  void toggleAutoGo() {
+  public void toggleAutoGo() {
     changes.playerActed();
     choices.get().toggleAutoGo();
   }
 
-  void toggleDisasters() {
+  public void toggleDisasters() {
     changes.playerActed();
     choices.get().toggleDisasters();
   }
 
-  void setDifficulty(int level) {
+  public void setDifficulty(int level) {
     choices.get().setGameLevel(level);
     settings.rememberDifficulty(level);
   }
 
-  void setSpeed(Speed speed) {
+  public void setSpeed(Speed speed) {
     simulation.stop();
     choices.get().setSpeed(speed);
     simulation.start();
   }
 
   /** Changes to the speed. Choosing the pause again resumes the game at the speed it had before. */
-  void chooseSpeed(Speed wanted) {
+  public void chooseSpeed(Speed wanted) {
     Speed current = choices.get().getOptions().simSpeed();
     if (wanted == Speed.PAUSED && current == Speed.PAUSED) {
       setSpeed(speedBeforePause);
@@ -73,7 +72,7 @@ final class GameActions {
   }
 
   /** Starts the disaster if the player confirms it; a single click must not damage the city. */
-  void invoke(Disaster disaster) {
+  public void invoke(Disaster disaster) {
     if (!simulation.askPaused(() -> prompts.confirmDisaster(disaster))) {
       return;
     }
@@ -98,7 +97,7 @@ final class GameActions {
   }
 
   /** The player looks at the budget, which may change funding. */
-  void viewBudget(Runnable show) {
+  public void viewBudget(Runnable show) {
     changes.playerActed();
     show.run();
   }

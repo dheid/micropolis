@@ -14,6 +14,7 @@ import javax.swing.text.JTextComponent;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileView;
+import micropolisj.presentation.client.secret.Secret;
 
 /**
  * Notices when the player has stumbled over a secret. It only watches what the player does and

@@ -8,22 +8,20 @@ import java.util.Random;
 import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
-import micropolisj.presentation.client.persistence.Autosave;
-import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityReader;
-import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
+import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
@@ -41,7 +39,6 @@ public final class GameFixture implements CityHost, SimulationListener {
   private final FakePrompts prompts = new FakePrompts();
   private final FakeDestructionPrompts destruction = new FakeDestructionPrompts();
   private final FakeScheduler scheduler = new FakeScheduler();
-  private final MutableClock clock = new MutableClock();
   private final UnsavedChanges changes = new UnsavedChanges();
   private final UserSettings settings = InMemorySettings.create();
   private final SimulationLoop simulation =
@@ -49,15 +46,8 @@ public final class GameFixture implements CityHost, SimulationListener {
   private final MicropolisDrawingArea map = CityMaps.drawingArea(current);
   private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
   private final RecentCities recent = new RecentCities(settings, () -> {});
-  private final List<Runnable> autosaveWrites = new ArrayList<>();
-  @Setter private Path autosaveDirectory = Path.of("target", "no-autosaves");
-  private final Autosave autosave =
-      new Autosave(
-          () -> new AutosaveFolder(autosaveDirectory),
-          clock,
-          autosaveWrites::add,
-          () -> city().getStorage(),
-          () -> settings.getOptions().autosave());
+  private final AutosaveFixture autosaving =
+      new AutosaveFixture(() -> city().getStorage(), settings);
   private final CityFiles files =
       new CityFiles(
           this,
@@ -65,14 +55,14 @@ public final class GameFixture implements CityHost, SimulationListener {
           simulation,
           changes,
           recent,
-          autosave,
+          autosaving.getAutosave(),
           () -> new City(new Random(2)),
           // the scenario list is opened by its own tests, not through this fixture
           Optional::empty);
   private final AutosaveRestore restore =
       new AutosaveRestore(
           files,
-          autosave,
+          autosaving.getAutosave(),
           new CityReader(() -> new City(new Random(3))),
           prompts,
           simulation,
@@ -86,6 +76,10 @@ public final class GameFixture implements CityHost, SimulationListener {
           settings,
           messages::add,
           destruction);
+
+  void setAutosaveDirectory(Path directory) {
+    autosaving.setDirectory(directory);
+  }
 
   @Override
   public City city() {

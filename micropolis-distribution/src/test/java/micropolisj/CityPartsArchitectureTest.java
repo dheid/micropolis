@@ -27,7 +27,7 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.persistence.CityHost",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",
-          "micropolisj.presentation.window.NewCityChoice",
+          "micropolisj.presentation.client.game.NewCityChoice",
           "micropolisj.presentation.window.NewCityDialog",
           "micropolisj.presentation.client.newcity.GeneratedMaps",
           "micropolisj.presentation.views.dialog.SampleCityDialog",

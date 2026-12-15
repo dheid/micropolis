@@ -159,7 +159,7 @@ micropolisj
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
+    │   ├── setting       PreferenceStore, RecentCityList, RecentCities, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
@@ -168,6 +168,8 @@ micropolisj
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
+    │   ├── game          GameActions, NewCityChoice, MenuWindows: what the menus and the new-city window change in the running game
+    │   ├── secret        Secret, Secrets: the surprises the player finds, kept with the settings
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
@@ -177,8 +179,8 @@ micropolisj
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (GameActions, MouseStrokes, ToolReactions, MainMenuBar …)
-    │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
+    │   │                 hold the logic (MouseStrokes, ToolReactions, MainMenuBar …)
+    │   └── secret        SecretFinder: reads the keys and the map for the secrets of the client
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands

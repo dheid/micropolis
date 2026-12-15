@@ -10,6 +10,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.audio;
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.evaluation;
+  exports micropolisj.presentation.client.game;
   exports micropolisj.presentation.client.graph;
   exports micropolisj.presentation.client.loop;
   exports micropolisj.presentation.client.newcity;
@@ -18,6 +19,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.prompt;
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
+  exports micropolisj.presentation.client.secret;
   exports micropolisj.presentation.client.setting;
   exports micropolisj.presentation.client.settingspanel;
   exports micropolisj.presentation.client.text;

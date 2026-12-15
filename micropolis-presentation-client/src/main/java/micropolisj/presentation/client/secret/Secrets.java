@@ -3,12 +3,11 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.window.secret;
+package micropolisj.presentation.client.secret;
 
 import java.text.MessageFormat;
 import java.util.Set;
 import java.util.function.Consumer;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -18,9 +17,6 @@ import micropolisj.presentation.client.text.GuiStrings;
 public final class Secrets {
   private final UserSettings settings;
   private final Consumer<String> announce;
-
-  /** Reports to these secrets what the player stumbles over. */
-  @Getter private final SecretFinder finder = new SecretFinder(this::found);
 
   /** Keeps a secret and announces it, unless it was found before. */
   public void found(Secret secret) {

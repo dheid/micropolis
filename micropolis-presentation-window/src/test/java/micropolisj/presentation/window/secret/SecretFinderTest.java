@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JTextPane;
+import micropolisj.presentation.client.secret.Secret;
 import org.junit.jupiter.api.Test;
 
 class SecretFinderTest {

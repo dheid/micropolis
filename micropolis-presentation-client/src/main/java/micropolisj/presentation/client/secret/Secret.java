@@ -1,4 +1,4 @@
-package micropolisj.presentation.window.secret;
+package micropolisj.presentation.client.secret;
 
 /** The secrets of the game; their texts are the GuiStrings keys {@code secret.<name>}. */
 public enum Secret {
