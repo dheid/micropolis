@@ -336,6 +336,8 @@ violation.
 - Assertions with AssertJ only: PMD `UseAssertJ`
 - No `var`: PMD `UseExplicitTypes`
 - Preconditions with Guava: PMD `UsePreconditions`
+- At most 10 methods per class, getters and setters not counted, test classes included: PMD `TooManyMethods`;
+  split a class by topic (a test class by behavior group) instead of squeezing methods together
 
 `NonPrivateMethodCanBeStatic` cannot see subclasses: only for a method that
 subclasses override, this false positive may be suppressed with a reason (5.3b).
