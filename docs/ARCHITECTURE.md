@@ -165,6 +165,7 @@ micropolisj
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
+    │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
     │   └── tool          CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
@@ -207,8 +208,8 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 ### Panel models
 
 A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
-end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); evaluation, notification and
-settings panels follow in #601, #602 and #603). The budget panel is the pattern:
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; notification and
+settings panels follow in #602 and #603). The budget panel is the pattern:
 
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
