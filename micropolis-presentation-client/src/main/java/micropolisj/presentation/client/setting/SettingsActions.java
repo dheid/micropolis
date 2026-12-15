@@ -1,0 +1,43 @@
+package micropolisj.presentation.client.setting;
+
+import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.setting.InterpolationMode;
+
+/** The changes the player makes to the preferences of the game. */
+@RequiredArgsConstructor
+public final class SettingsActions {
+  private final UserSettings settings;
+  private final SettingsSurface surface;
+  private final Runnable optionsChanged;
+
+  public void toggleSound() {
+    settings.setOptions(settings.getOptions().withSound(!settings.getOptions().sound()));
+    settings.store();
+    optionsChanged.run();
+  }
+
+  public void setSmoothScaling(boolean smooth) {
+    InterpolationMode mode =
+        smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR;
+    settings.setOptions(settings.getOptions().withInterpolation(mode));
+    settings.store();
+    surface.showInterpolation(mode);
+    optionsChanged.run();
+  }
+
+  /** The options in effect now; a loaded city brings its own difficulty. */
+  public GameOptions currentOptions() {
+    return settings.getOptions().withDifficultyAndZoom(surface.difficulty(), surface.zoom());
+  }
+
+  public void apply(GameOptions options) {
+    settings.setOptions(options);
+    settings.store();
+    surface.showDifficulty(options.difficulty());
+    surface.showZoom(options.zoom());
+    surface.showInterpolation(options.interpolation());
+    surface.showReducedMotion(options.reducedMotion());
+    surface.showTheme(options.theme());
+    optionsChanged.run();
+  }
+}

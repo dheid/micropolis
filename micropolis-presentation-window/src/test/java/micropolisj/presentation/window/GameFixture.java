@@ -22,6 +22,7 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
+import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
@@ -85,7 +86,8 @@ public final class GameFixture implements CityHost, SimulationListener {
           messages::add,
           destruction);
   private final SettingsActions preferences =
-      new SettingsActions(() -> city().getSettings(), settings, map, zoom, () -> {});
+      new SettingsActions(
+          settings, new SwingSettingsSurface(() -> city().getSettings(), map, zoom), () -> {});
 
   @Override
   public City city() {
