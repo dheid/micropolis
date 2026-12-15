@@ -7,6 +7,7 @@
 [![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
 [![Snap Store](https://img.shields.io/snapcraft/v/micropolis-java/latest/stable?label=Snap%20Store)](https://snapcraft.io/micropolis-java)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18223/badge)](https://www.bestpractices.dev/projects/18223)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 **Build a city. Keep the lights on. Survive the monster.**
