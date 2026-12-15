@@ -786,6 +786,19 @@ code {
   border-top: 1px solid var(--text-muted);
 }
 
+.manual-languages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-languages [aria-current] {
+  color: var(--text-muted);
+}
+
 .manual-guide {
   padding-left: 1.25rem;
 }

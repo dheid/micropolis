@@ -1,0 +1,187 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    この章では、マウスだけ、またはキーボードだけでゲームを操作する方法と、ゲームの各ウィンドウの見方を説明します。
+  </p>
+
+  <nav class="contents" aria-label="この章の内容">
+    <h2>この章の内容</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">マウスとキーボード</a></li>
+      <li><a href="#the-main-window">メインウィンドウ</a></li>
+      <li><a href="#demand-indicator">需要インジケーター</a></li>
+      <li><a href="#map-and-overlays">マップと情報表示</a></li>
+      <li><a href="#budget-window">予算ウィンドウ</a></li>
+      <li><a href="#evaluation-window">評価</a></li>
+      <li><a href="#graphs">グラフ</a></li>
+      <li><a href="#menus">メニュー</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">マウスとキーボード</h2>
+  <p>
+    左側でツールを選び、マップをクリックまたはドラッグします。ドラッグ中は、建てる予定のタイルが灰色の影としてマップに重なります。
+    指を離すまでは、何も建たず、お金も払われません。ツールで建てられないタイルには×印が付き、メッセージ欄に理由が表示されます。
+    水、木、がれき、邪魔になる建物、都市の端のいずれかです。
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>操作</th><th>マウス</th><th>キーボード</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>選択中のツールで建てる</td><td>左ボタンでクリックまたはドラッグ</td><td><kbd>Tab</kbd>で開始位置を決め（<kbd>Enter</kbd>でも可）、矢印キーで線を引き、<kbd>Enter</kbd>で建設、<kbd>Esc</kbd>で中止</td></tr>
+      <tr><td>タイルを調べる</td><td>右クリック。押したままドラッグすると、通ったタイルをすべて調べる</td><td><kbd>Q</kbd>を押し続ける、または調査ツールを選ぶ</td></tr>
+      <tr><td>キーを押している間だけツールを持つ</td><td></td><td><kbd>B</kbd> ブルドーザー、<kbd>R</kbd> 道路、<kbd>P</kbd> 送電線、<kbd>T</kbd> 線路、<kbd>Q</kbd> 調査</td></tr>
+      <tr><td>次のツール、前のツール</td><td>パレットでクリック</td><td><kbd>X</kbd>と<kbd>Z</kbd></td></tr>
+      <tr><td>公園ツールで直線を引く</td><td>ドラッグ中に<kbd>Ctrl</kbd>を押し続ける</td><td></td></tr>
+      <tr><td>マップを動かす</td><td>中ボタンでドラッグ、または<kbd>Space</kbd>を押しながら左ボタンでドラッグ</td><td>矢印キー（<kbd>Shift</kbd>を押すと1画面分動く）</td></tr>
+      <tr><td>ズーム</td><td><kbd>Ctrl</kbd>とホイール（ポインターの位置が中心）</td><td><kbd>+</kbd>と<kbd>-</kbd></td></tr>
+      <tr><td>速度</td><td>ステータスバー右端の速度ボタン</td><td><kbd>1</kbd> 超低速、<kbd>2</kbd> 低速、<kbd>3</kbd> 標準、<kbd>4</kbd> 高速、<kbd>5</kbd> 超高速</td></tr>
+      <tr><td>一時停止と再開</td><td>一時停止ボタン</td><td><kbd>0</kbd>または<kbd>Pause</kbd>キー</td></tr>
+      <tr><td>すべての音を止める</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    矢印キーはマップを動かします。<kbd>Tab</kbd>でフォーカスをマップに移したあとは、キーで建てるタイルを示す枠が動きます。
+    マウスホイールとタッチパッドの2本指操作でズームするか、マップを動かすかは、設定で決められます。<kbd>Ctrl</kbd>+<kbd>N</kbd>、<kbd>Ctrl</kbd>+<kbd>O</kbd>、<kbd>Ctrl</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>,</kbd>、<kbd>Ctrl</kbd>+<kbd>Q</kbd>は、それぞれ都市の新規作成、読み込み、保存、名前を付けて保存、設定を開く、終了です。
+    ゲームはマウスなしでも最後まで遊べます。ほかに役立つ機能は<a href={sitePath('/accessibility/')}>アクセシビリティのページ</a>にあります。
+  </p>
+
+  <h2 id="the-main-window">メインウィンドウ</h2>
+  <p>ウィンドウの大部分はマップです。その周りには次のものがあります。</p>
+  <ul>
+    <li><strong>ステータスバー</strong>（マップの上）：需要インジケーター、都市の名前、日付、資金とその前年の増減、人口、予算を開くお金のアイコン、速度ボタン。</li>
+    <li><strong>ツール</strong>（左）：ツールごとに1つのボタンがあり、ツールチップに価格が表示されます。</li>
+    <li><strong>サイドパネル</strong>（右）：メッセージの上にミニマップがあり、線で区切られた場所に評価があります。</li>
+    <li><strong>グラフ</strong>：マップの下に折りたたまれています。</li>
+  </ul>
+  <p>
+    仕切りの矢印で、ツール、サイドパネル、ミニマップ、評価、グラフを折りたたんだり元に戻したりでき、仕切りをドラッグするとサイズを変えられます。<kbd>F8</kbd>を使うと、キーボードで仕切りに移れます。調査ツールの結果など、都市の特定の場所についての通知は、
+    <kbd>Esc</kbd>で閉じるまで、メッセージの代わりに表示されます。
+  </p>
+  <p>
+    ツール：<ToolIcon tool="bulldozer" />ブルドーザー、<ToolIcon tool="wire" />送電線、<ToolIcon tool="roads" />道路、<ToolIcon tool="rail" />線路、<ToolIcon tool="park" />公園、<ToolIcon tool="residential" />住宅地、<ToolIcon tool="commercial" />商業地、<ToolIcon tool="industrial" />工業地、<ToolIcon tool="fire" />消防署、<ToolIcon tool="police" />警察署、<ToolIcon tool="stadium" />スタジアム、<ToolIcon tool="seaport" />港、<ToolIcon tool="airport" />空港、<ToolIcon tool="powerplant" />石炭火力発電所、<ToolIcon tool="nuclear" />原子力発電所、
+    <ToolIcon tool="query" />調査。費用とルールは<a href={manual('/mechanics/#tools')}>ツールの表</a>にあります。
+  </p>
+
+  <h2 id="demand-indicator">需要インジケーター</h2>
+  <p>
+    ステータスバーの小さなゲージには、住宅地、商業地、工業地それぞれの需要を表す3本のバーがあります。バーが中央より上なら、その種類がもっと求められていて、下なら多すぎるということです。区画は需要が
+    高いところで成長するので、次に何を指定すればよいかがわかります。クリックすると評価が開きます。需要が上がったり下がったりする理由は<a href={manual('/mechanics/#zones-and-demand')}>区画と需要</a>で説明しています。
+  </p>
+
+  <h2 id="map-and-overlays">マップと情報表示</h2>
+  <p>
+    ミニマップには都市全体が映ります。<em>区画</em>メニューで、すべての区画、または住宅地、商業地、工業地、交通のタイルだけに絞り込めます。<em>情報表示</em>メニューは、1つの指標をミニマップに重ねて表示します。
+  </p>
+  <table>
+    <thead>
+      <tr><th>情報表示</th><th>表示する内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>人口密度</td><td>多くの人が住み、働いている場所</td></tr>
+      <tr><td>成長率</td><td>人口が増えている場所、減っている場所</td></tr>
+      <tr><td>地価</td><td>場所の価値。税収と成長を高めます</td></tr>
+      <tr><td>犯罪率</td><td>犯罪が多い場所</td></tr>
+      <tr><td>公害</td><td>空気が汚れている場所</td></tr>
+      <tr><td>交通量</td><td>道路が混んでいる場所</td></tr>
+      <tr><td>送電網</td><td>電力が届いているタイル</td></tr>
+      <tr><td>消防の範囲</td><td>消防署が届く範囲</td></tr>
+      <tr><td>警察の範囲</td><td>警察署が届く範囲</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="送電網の表示を重ねたミニマップ"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>送電網を重ねたミニマップで、都市のどの部分に電力が届いているかがわかります。</figcaption>
+  </figure>
+
+  <h2 id="budget-window">予算ウィンドウ</h2>
+  <p>
+    資金かお金のアイコンをクリックすると、予算が開きます。一番上で<em>税率</em>を設定します。その下には、交通予算（道路と線路）、警察予算、消防予算の3つの支給率があり、それぞれの要求額と支給額が表示されます。<em>年間収入</em>には、昨年に徴収した税金と支出が並びます。毎年末には、予算を調整できるようにウィンドウが自動で開きます。<em>予算の自動編成</em>をオンにしておくとウィンドウは開かず、設定した率がそのまま使われます。数値とその効果は<a href={manual('/mechanics/#economy')}>経済</a>にあります。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="予算ウィンドウ"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>予算ウィンドウ：税率、支給率、昨年の収支。</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">評価</h2>
+  <p>
+    評価は市民による判定で、年に一度更新されます。<em>世論</em>には、あなたがよくやっていると思う市民の割合と、最も深刻な問題が表示されます。<em>統計</em>には、人口、転入超過、資産評価額、都市の区分、難易度が表示され、都市スコアは0から1000までです。内訳は<a href={manual('/mechanics/#evaluation')}>評価と都市の区分</a>で説明しています。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="世論、統計、都市スコアを表示した評価"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>評価：世論、統計、都市スコア。</figcaption>
+  </figure>
+
+  <h2 id="graphs">グラフ</h2>
+  <p>
+    マップの下のグラフには、都市の歴史が表示されます。6つのボタンで曲線の表示を切り替えます。住宅、商業、
+    工業の人口、資金収支、犯罪、公害です。さらに2つのボタンで、直近10年間と直近120年間を切り替えられます。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="都市の歴史を表すグラフ"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>グラフで、人口、お金、犯罪、公害の移り変わりがわかります。</figcaption>
+  </figure>
+
+  <h2 id="menus">メニュー</h2>
+  <table>
+    <thead>
+      <tr><th>メニュー</th><th>内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>ゲーム</td><td>新しい都市、都市を読み込む、都市を保存、名前を付けて保存、自動保存から復元、最近使った都市、サンプル都市、シナリオ、終了</td></tr>
+      <tr><td>オプション</td><td>難易度のサブメニュー（初級、中級、上級）、予算の自動編成、自動整地、出来事の場所へ自動移動、災害（オン・オフ）、サウンド、設定、なめらかな拡大縮小、拡大、縮小</td></tr>
+      <tr><td>編集</td><td>元に戻す、やり直し。設定で<em>取り消しを許可</em>をオンにした場合のみ</td></tr>
+      <tr><td>災害</td><td>怪獣、火災、洪水、メルトダウン、竜巻、地震、航空機墜落を自分で起こせます。先に確認が出ます</td></tr>
+      <tr><td>区画、情報表示</td><td>ミニマップに表示する内容</td></tr>
+      <tr><td>ヘルプ</td><td>このゲームについて</td></tr>
+    </tbody>
+  </table>
+  <p>
+    どのメニューもキーボードで開けます。<kbd>Alt</kbd>を押しながら、メニュー名の括弧内の文字を押してください。<em>自動整地</em>は、建てる場所の木やがれきを、わずかな追加費用で片付けます。<em>出来事の場所へ自動移動</em>は、災害など、場所のあるメッセージが出たときに、その場所へ表示を移します。
+  </p>

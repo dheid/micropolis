@@ -1,0 +1,139 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    L'endroit où vous construisez compte autant que ce que vous construisez. Ce chapitre explique le terrain, les quatre cartes invisibles qui le jugent et
+    les désastres qui mettent votre ville à l'épreuve.
+  </p>
+
+  <nav class="contents" aria-label="Dans ce chapitre">
+    <h2>Dans ce chapitre</h2>
+    <ul>
+      <li><a href="#terrain">Terrain</a></li>
+      <li><a href="#land-value">Valeur du terrain</a></li>
+      <li><a href="#pollution">Pollution</a></li>
+      <li><a href="#crime">Criminalité</a></li>
+      <li><a href="#traffic">Circulation</a></li>
+      <li><a href="#fire">Incendies</a></li>
+      <li><a href="#disasters">Désastres</a></li>
+      <li><a href="#scenarios">Ce qui se passe dans les scénarios</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Terrain</h2>
+  <p>
+    Une nouvelle carte est faite de terre nue, d'arbres, de rivières et de lacs. Les arbres et l'eau ne coûtent rien et donnent plus de valeur
+    aux terrains alentour, voir <a href="#land-value">valeur du terrain</a>. Vous pouvez construire tout de suite sur la terre nue ; les arbres et les décombres doivent d'abord être dégagés,
+    par le <ToolIcon tool="bulldozer" />bulldozer ou par <em>Bulldozer automatique</em>. Les routes et les lignes électriques peuvent traverser l'eau, voir
+    <a href={manual('/mechanics/#tools')}>les outils</a>. L'eau décide aussi d'où une inondation peut partir : seulement du bord d'une rivière ou d'un lac.
+  </p>
+
+  <h2 id="land-value">Valeur du terrain</h2>
+  <p>
+    Chaque partie aménagée de la carte a une valeur de terrain de 1 à 250 que vous pouvez afficher avec le calque de valeur du terrain. Elle se compose de :
+  </p>
+  <ul>
+    <li><strong>La distance au centre :</strong> plus on est proche du milieu de la ville, plus la valeur est élevée.</li>
+    <li><strong>La nature :</strong> les arbres, les parcs et l'eau à proximité la font monter.</li>
+    <li><strong>La pollution :</strong> soustraite à pleine force, voir <a href="#pollution">pollution</a>.</li>
+    <li><strong>La criminalité :</strong> là où elle est très élevée (au-dessus de 190 sur 250), la valeur baisse encore de 20.</li>
+  </ul>
+  <p>Un terrain non aménagé n'a pas encore de valeur ; la moyenne ne compte que les parties où il y a des bâtiments.</p>
+
+  <h2 id="pollution">Pollution</h2>
+  <p>
+    La pollution vient des usines et des centrales électriques, de chaque case de route et de voie ferrée avec son trafic, des incendies et, la plus forte, du
+    sol radioactif après une fusion nucléaire. Elle se propage aux parties voisines de la carte et s'atténue avec la distance. Le calque de pollution
+    la montre. La pollution abaisse la valeur du terrain, fait se plaindre les citoyens dans l'évaluation et, au-dessus d'une moyenne de 60, peut faire venir un monstre,
+    voir <a href="#disasters">désastres</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Gardez l'industrie loin des logements.</strong> Placez les usines et les centrales au charbon au bord de la carte et séparez-les des logements par des parcs ou de l'eau. Une centrale nucléaire n'ajoute pas de fumée de son fait, mais lisez d'abord le risque sous <a href="#disasters">désastres</a>.
+    </p>
+  </div>
+
+  <h2 id="crime">Criminalité</h2>
+  <p>
+    La criminalité est la plus forte là où la valeur du terrain est basse et où beaucoup de gens vivent serrés. Pour chaque partie de la carte, le jeu prend 128, soustrait la valeur
+    du terrain, ajoute la densité de population et soustrait la force de la couverture policière ; le résultat est limité à 0–250. Vous réduisez donc
+    la criminalité en augmentant la valeur des terrains et en construisant des <ToolIcon tool="police" />postes de police, et vous les gardez financés dans le
+    <a href={manual('/controls/')}>budget</a>. Les parties sans aménagement n'ont pas de criminalité. Le calque de criminalité montre les chiffres.
+  </p>
+
+  <h2 id="traffic">Circulation</h2>
+  <p>
+    Les zones envoient leurs habitants en déplacement le long des routes et des voies ferrées. Un déplacement exige une liaison routière vers une destination située à moins de 30 cases ; les zones
+    qui n'en trouvent pas perdent leurs habitants. Chaque déplacement laisse du trafic sur les cases de route qu'il utilise, et la densité retombe à moins que d'autres
+    déplacements continuent d'emprunter la même route. Le calque de trafic affiche de 0 à 240 ; en dessous de 64, vous ne voyez pas de voitures, et les routes chargées sont celles où la
+    densité est élevée. La circulation est l'un des problèmes que les citoyens citent dans l'évaluation. Soulagez un embouteillage avec un second itinéraire, une voie ferrée ou en répartissant les destinations.
+  </p>
+
+  <h2 id="fire">Incendies</h2>
+  <p>
+    Un incendie brûle une case et peut se propager à chacune des quatre voisines ; il s'éteint en décombres d'autant plus vite que la couverture d'une caserne de pompiers est bonne à
+    cet endroit. Sans aucune couverture, une case en feu dure environ cinq fois plus longtemps qu'avec la meilleure couverture. Le calque d'incendie montre la couverture. Les incendies se déclarent par hasard, après des tremblements de terre, à cause de monstres, de crashs et de
+    fusions nucléaires, ou quand vous en lancez un depuis le menu Désastres.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Une caserne de pompiers pour chaque quartier.</strong> La couverture ne porte qu'à courte distance : une seule caserne pour toute la ville
+      ne la protège pas. Gardez le fonds d'incendie au niveau demandé.
+    </p>
+  </div>
+
+  <h2 id="disasters">Désastres</h2>
+  <p>
+    Chaque semaine, le jeu lance un dé pour un désastre aléatoire : en moyenne un sur 481 semaines en Facile, un sur 241 en Moyenne et un sur 61 en Difficile
+    (une année compte 48 semaines). S'il survient, l'un de ces événements se produit :
+  </p>
+  <table>
+    <thead>
+      <tr><th>Désastre</th><th>Ce qui se passe</th><th>Comment y faire face</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Incendie</td><td>Un incendie se déclare sur une case de bâtiment au hasard (jamais au centre d'une zone).</td><td>Casernes de pompiers ; reconstruisez les décombres.</td></tr>
+      <tr><td>Inondation</td><td>L'eau se déverse sur la terre à côté d'une rivière ou d'un lac et s'étend pendant environ 30 semaines.</td><td>Construisez loin de la rive ; l'eau se retire toute seule.</td></tr>
+      <tr><td>Tornade</td><td>Une tornade traverse la carte et détruit ce qu'elle touche jusqu'à ce qu'elle s'éteigne.</td><td>Rien ne l'arrête ; réparez ensuite.</td></tr>
+      <tr><td>Tremblement de terre</td><td>Entre 300 et 1,000 cases au hasard sont touchées ; les bâtiments tombent en décombres, environ un quart d'entre eux brûlent.</td><td>Casernes de pompiers, et de l'argent pour la reconstruction.</td></tr>
+      <tr><td>Monstre</td><td>Un monstre sort de l'eau et marche vers l'endroit le plus pollué. Seulement si la pollution moyenne dépasse 60.</td><td>Gardez la pollution basse. Il ne reste pas éternellement.</td></tr>
+      <tr><td>Catastrophe nucléaire</td><td>Une centrale nucléaire explose, brûle et laisse un sol radioactif autour d'elle.</td><td>C'est rare (voir ci-dessous) ; ne comptez pas sur le nucléaire dans une grande ville si vous ne pouvez pas supporter la perte.</td></tr>
+      <tr><td>Crash aérien</td><td>Un avion ou un hélicoptère s'écrase et déclenche un incendie.</td><td>Casernes de pompiers ; seulement depuis le menu Désastres.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Sur les neuf issues également probables d'un désastre aléatoire, deux sont des incendies, deux des inondations, une est une tornade, une un tremblement de terre, deux sont un
+    monstre (qui ne vient que dans une ville polluée) et une n'est rien du tout. Chaque centrale nucléaire a aussi sa propre minuscule chance à chaque fois que le jeu la contrôle,
+    trois fois plus élevée en Difficile (1 sur 10,001) qu'en Facile (1 sur 30,001).
+  </p>
+  <p>
+    Tous les désastres peuvent être désactivés dans <em>Options → Désastres</em>. Le menu <em>Désastres</em> en déclenche n'importe lequel exprès, après une question, ce qui est une bonne façon de tester
+    si vos casernes de pompiers sont bien placées. Un scénario fait exception : son propre désastre survient quoi que vous ayez réglé.
+  </p>
+
+  <h2 id="scenarios">Ce qui se passe dans les scénarios</h2>
+  <p>
+    Le tableau des scénarios avec leurs objectifs est dans <a href={manual('/mechanics/#the-goal')}>objectif et mécanismes de base</a>. Voici ce qu'ils
+    vous réservent, et quand :
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scénario</th><th>Fonds de départ</th><th>Événement</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>Aucun. Tirez la ville de sa torpeur.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>Un tremblement de terre après 10 semaines.</td></tr>
+      <tr><td>Bern</td><td>20,000</td><td>Aucun ; le problème, c'est la circulation.</td></tr>
+      <tr><td>Tokyo</td><td>20,000</td><td>Un monstre après 3 semaines.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>Aucun ; le problème, c'est la criminalité.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>Une catastrophe nucléaire après 5 semaines.</td></tr>
+      <tr><td>Rio de Janeiro</td><td>20,000</td><td>Une inondation toutes les 24 semaines pendant les 96 premières semaines, soit deux ans.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Les désastres aléatoires s'y ajoutent, à moins que vous ne les ayez désactivés.
+  </p>

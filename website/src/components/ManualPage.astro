@@ -1,0 +1,26 @@
+---
+// One page of the manual in one language: the hub (no chapter) or a chapter. The text of the page is the file
+// src/manual/<language>/<chapter or index>.astro; a language that lacks it shows the English text.
+import Manual from '../layouts/Manual.astro';
+import { SOURCE_LANGUAGE, manualMeta } from '../lib/manual.mjs';
+
+interface Props {
+  lang: string;
+  chapter?: string;
+}
+
+const { lang, chapter } = Astro.props;
+const pages = import.meta.glob('../manual/*/*.astro', { eager: true });
+const file = chapter ?? 'index';
+const content = (pages[`../manual/${lang}/${file}.astro`] ?? pages[`../manual/${SOURCE_LANGUAGE}/${file}.astro`]) as {
+  default: any;
+};
+const meta = manualMeta(lang);
+const title = chapter ? meta.chapters[chapter].title : meta.hubTitle;
+const description = chapter ? meta.chapters[chapter].description : meta.hubDescription;
+const Content = content.default;
+---
+
+<Manual title={title} description={description} lang={lang} chapter={chapter}>
+  <Content lang={lang} />
+</Manual>

@@ -1,0 +1,195 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Este capítulo muestra cómo manejar el juego solo con el ratón o solo con el teclado, y cómo leer las ventanas del juego.
+  </p>
+
+  <nav class="contents" aria-label="En este capítulo">
+    <h2>En este capítulo</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">Ratón y teclado</a></li>
+      <li><a href="#the-main-window">La ventana principal</a></li>
+      <li><a href="#demand-indicator">El indicador de demanda</a></li>
+      <li><a href="#map-and-overlays">El mapa y las capas</a></li>
+      <li><a href="#budget-window">La ventana del presupuesto</a></li>
+      <li><a href="#evaluation-window">La evaluación</a></li>
+      <li><a href="#graphs">Los gráficos</a></li>
+      <li><a href="#menus">Menús</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">Ratón y teclado</h2>
+  <p>
+    Elige una herramienta a la izquierda y luego haz clic o arrastra sobre el mapa. Mientras arrastras, las casillas previstas se superponen al mapa como fantasmas grises;
+    no se construye ni se paga nada hasta que sueltas. Las casillas en las que la herramienta no puede construir aparecen tachadas, y el panel de mensajes dice
+    por qué: agua, árboles, escombros, un edificio en el camino o el borde de la ciudad.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Acción</th><th>Ratón</th><th>Teclado</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Construir con la herramienta seleccionada</td><td>Clic o arrastrar con el botón izquierdo</td><td><kbd>Tab</kbd> fija el inicio (<kbd>Enter</kbd> también), las flechas dibujan, <kbd>Enter</kbd> construye, <kbd>Esc</kbd> abandona</td></tr>
+      <tr><td>Consultar una casilla</td><td>Clic derecho; mantén y arrastra para consultar cada casilla por la que pases</td><td>Mantén <kbd>Q</kbd>, o elige la herramienta de consulta</td></tr>
+      <tr><td>Mantener una herramienta mientras la tecla está pulsada</td><td></td><td><kbd>B</kbd> excavadora, <kbd>R</kbd> carretera, <kbd>P</kbd> cable eléctrico, <kbd>T</kbd> vía, <kbd>Q</kbd> consulta</td></tr>
+      <tr><td>Herramienta siguiente o anterior</td><td>Haz clic en ella en la paleta</td><td><kbd>X</kbd> y <kbd>Z</kbd></td></tr>
+      <tr><td>Dibujar una línea recta con la herramienta de parque</td><td>Mantén <kbd>Ctrl</kbd> mientras arrastras</td><td></td></tr>
+      <tr><td>Mover el mapa</td><td>Arrastra con el botón central, o mantén <kbd>Space</kbd> y arrastra con el izquierdo</td><td>Flechas (<kbd>Shift</kbd> mueve una pantalla entera)</td></tr>
+      <tr><td>Zoom</td><td><kbd>Ctrl</kbd> y la rueda, sobre el puntero</td><td><kbd>+</kbd> y <kbd>-</kbd></td></tr>
+      <tr><td>Velocidad</td><td>Los botones de velocidad en el extremo derecho de la barra de estado</td><td><kbd>1</kbd> Muy lenta, <kbd>2</kbd> Lenta, <kbd>3</kbd> Normal, <kbd>4</kbd> Rápida, <kbd>5</kbd> Muy rápida</td></tr>
+      <tr><td>Pausar y reanudar</td><td>El botón de pausa</td><td><kbd>0</kbd> o la tecla <kbd>Pause</kbd></td></tr>
+      <tr><td>Silenciar todos los sonidos</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Las flechas mueven el mapa o, una vez que <kbd>Tab</kbd> ha puesto el foco en el mapa, el marco que señala la casilla en la que construyen las teclas.
+    Los ajustes deciden si la rueda del ratón y dos dedos en un panel táctil hacen zoom o mueven el mapa. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> y <kbd>Ctrl</kbd>+<kbd>Q</kbd> crean, cargan y guardan una ciudad, abren los ajustes y salen del juego.
+    Se puede jugar todo el juego sin ratón; <a href={sitePath('/accessibility/')}>la página de accesibilidad</a> explica qué más ayuda.
+  </p>
+
+  <h2 id="the-main-window">La ventana principal</h2>
+  <p>El mapa ocupa la mayor parte de la ventana; a su alrededor hay:</p>
+  <ul>
+    <li><strong>Barra de estado</strong> sobre el mapa: el indicador de demanda, el nombre de la ciudad, la fecha, los fondos con su variación en el último año, la población, el icono de dinero para el presupuesto y los botones de velocidad.</li>
+    <li><strong>Herramientas</strong> a la izquierda: un botón por cada herramienta, con su precio en la descripción emergente.</li>
+    <li><strong>Panel lateral</strong> a la derecha: el minimapa sobre los mensajes y, separada por una línea, la evaluación.</li>
+    <li><strong>Gráficos</strong> plegados bajo el mapa.</li>
+  </ul>
+  <p>
+    La flecha de un divisor pliega y despliega las herramientas, el panel lateral, el minimapa, la evaluación o los gráficos, y arrastrar
+    el divisor cambia su tamaño; con <kbd>F8</kbd> se llega a los divisores con el teclado. Un aviso sobre un lugar de la ciudad, por
+    ejemplo la respuesta de la herramienta de consulta, ocupa el lugar de los mensajes hasta que lo cierras con <kbd>Esc</kbd>.
+  </p>
+  <p>
+    Las herramientas: <ToolIcon tool="bulldozer" />excavadora, <ToolIcon tool="wire" />cable eléctrico, <ToolIcon tool="roads" />carretera, <ToolIcon tool="rail" />vía, <ToolIcon tool="park" />parque, <ToolIcon tool="residential" />residencial, <ToolIcon tool="commercial" />comercial, <ToolIcon tool="industrial" />industrial, <ToolIcon tool="fire" />estación de bomberos, <ToolIcon tool="police" />comisaría, <ToolIcon tool="stadium" />estadio, <ToolIcon tool="seaport" />puerto, <ToolIcon tool="airport" />aeropuerto, <ToolIcon tool="powerplant" />central de carbón, <ToolIcon tool="nuclear" />central
+    nuclear y <ToolIcon tool="query" />consulta. Los costes y las reglas están en <a href={manual('/mechanics/#tools')}>la tabla de herramientas</a>.
+  </p>
+
+  <h2 id="demand-indicator">El indicador de demanda</h2>
+  <p>
+    El pequeño medidor de la barra de estado muestra tres barras con la demanda de zonas residenciales, comerciales e industriales. Una barra por encima de la
+    mitad significa que la gente quiere más de ese tipo; una barra por debajo, que ya hay demasiado. Las zonas crecen donde la demanda es
+    alta, así que te dice qué zonificar a continuación; al hacer clic se abre la evaluación. Por qué sube o baja la demanda se explica en <a href={manual('/mechanics/#zones-and-demand')}>zonas y demanda</a>.
+  </p>
+
+  <h2 id="map-and-overlays">El mapa y las capas</h2>
+  <p>
+    El minimapa muestra toda la ciudad. El menú <em>Zonas</em> lo limita a todas las zonas o a las casillas residenciales, comerciales, industriales o
+    de transporte. El menú <em>Capas</em> pinta una medición sobre él:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Capa</th><th>Muestra</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Densidad de población</td><td>dónde viven y trabajan muchas personas</td></tr>
+      <tr><td>Ritmo de crecimiento</td><td>dónde sube o baja la población</td></tr>
+      <tr><td>Valor del suelo</td><td>cuánto vale un lugar; aumenta los impuestos y el crecimiento</td></tr>
+      <tr><td>Criminalidad</td><td>dónde hay mucha delincuencia</td></tr>
+      <tr><td>Contaminación</td><td>dónde está sucio el aire</td></tr>
+      <tr><td>Densidad de tráfico</td><td>dónde están saturadas las carreteras</td></tr>
+      <tr><td>Red eléctrica</td><td>qué casillas tienen electricidad</td></tr>
+      <tr><td>Cobertura de bomberos</td><td>hasta dónde llega una estación de bomberos</td></tr>
+      <tr><td>Cobertura policial</td><td>hasta dónde llega una comisaría</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="El minimapa con la capa de la red eléctrica"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>El minimapa con la capa de la red eléctrica muestra qué parte de la ciudad tiene electricidad.</figcaption>
+  </figure>
+
+  <h2 id="budget-window">La ventana del presupuesto</h2>
+  <p>
+    Haz clic en los fondos o en el icono de dinero para abrir el presupuesto. Arriba fijas la <em>tasa de impuestos</em>; debajo hay tres niveles de financiación,
+    para el fondo de transporte (carreteras y vías), el fondo de policía y el fondo de bomberos, con lo que solicita cada uno y lo que se paga. <em>Ingresos anuales</em> enumera los impuestos cobrados y los gastos del último año. Al final de cada año la ventana se abre sola para que ajustes el presupuesto; con <em>Presupuesto automático</em> activado se queda cerrada y las tasas que fijaste siguen en vigor. Las cifras y su efecto están en <a href={manual('/mechanics/#economy')}>economía</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="La ventana del presupuesto"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>La ventana del presupuesto: tasa de impuestos, niveles de financiación e ingresos del último año.</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">La evaluación</h2>
+  <p>
+    La evaluación es el veredicto de los ciudadanos y se actualiza una vez al año. <em>Opinión pública</em> muestra cuántos de ellos piensan que
+    haces un buen trabajo y cuáles son los peores problemas, <em>Estadísticas</em> muestra la población, la migración neta, el valor estimado, la categoría
+    de la ciudad y la dificultad, y la puntuación de la ciudad va de 0 a 1000. Cómo se compone está en <a href={manual('/mechanics/#evaluation')}>evaluación y categorías de ciudad</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="La evaluación con la opinión pública, las estadísticas y la puntuación de la ciudad"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>La evaluación: opinión pública, estadísticas y puntuación de la ciudad.</figcaption>
+  </figure>
+
+  <h2 id="graphs">Los gráficos</h2>
+  <p>
+    Los gráficos bajo el mapa muestran la historia de la ciudad. Seis botones activan y desactivan curvas: población residencial, comercial e
+    industrial, flujo de caja, delincuencia y contaminación. Otros dos botones eligen entre los últimos 10 años y los últimos
+    120 años.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="Los gráficos de la historia de una ciudad"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Los gráficos muestran cómo evolucionaron la población, el dinero, la delincuencia y la contaminación.</figcaption>
+  </figure>
+
+  <h2 id="menus">Menús</h2>
+  <table>
+    <thead>
+      <tr><th>Menú</th><th>Qué contiene</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Juego</td><td>Nueva ciudad, Cargar ciudad, Guardar ciudad, Guardar ciudad como, Restaurar autoguardado, Ciudades recientes, Ciudades de ejemplo, Escenarios y Salir</td></tr>
+      <tr><td>Opciones</td><td>El submenú Dificultad (Fácil, Media, Difícil), Presupuesto automático, Demolición automática, Ir al suceso automáticamente, Catástrofes (activadas o desactivadas), Sonido, Ajustes, Escalado suave, Acercar y Alejar</td></tr>
+      <tr><td>Editar</td><td>Deshacer y Rehacer, solo si <em>Permitir deshacer</em> está activado en los ajustes</td></tr>
+      <tr><td>Catástrofes</td><td>Provoca tú mismo un monstruo, incendio, inundación, fusión nuclear, tornado, terremoto o accidente aéreo; el juego pregunta antes</td></tr>
+      <tr><td>Zonas, Capas</td><td>Lo que muestra el minimapa</td></tr>
+      <tr><td>Ayuda</td><td>Acerca de</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Se puede llegar a todos los menús con el teclado: mantén <kbd>Alt</kbd> y pulsa la letra subrayada. <em>Demolición automática</em> despeja árboles y escombros donde construyes, con un pequeño coste adicional; <em>Ir al suceso automáticamente</em> lleva la vista al
+    lugar de una catástrofe o de otro mensaje que tenga ubicación.
+  </p>

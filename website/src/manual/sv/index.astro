@@ -1,0 +1,46 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Den här guiden är för nya borgmästare: den tar dig från nedladdningen till en växande stad och pekar på detaljerna när du vill ha dem.
+  </p>
+
+  <h2 id="first-steps">Första stegen</h2>
+  <p>
+    Grunda en stad, bygg ett kraftverk, tre zoner och en väg och se den växa: <a href={manual('/getting-started/#first-steps')}>dina första tio minuter</a>.
+  </p>
+
+  <h2 id="for-beginners">För nybörjare</h2>
+  <p>
+    Lär dig musen, tangenterna och spelets fönster, och hur du läser efterfrågemätaren och utvärderingen: <a href={manual('/controls/')}>styrning och gränssnitt</a>.
+  </p>
+
+  <h2 id="level-up">Gå vidare</h2>
+  <p>
+    Förstå varför zoner växer eller dör, vad varje verktyg kostar och hur skatter och service formar budgeten: <a href={manual('/mechanics/')}>mål och grundmekanik</a>.
+  </p>
+
+  <h2 id="the-world">Världen</h2>
+  <p>
+    Markvärde, förorening, brott, trafik, brand och katastrofer, och vad varje scenario kastar på dig: <a href={manual('/world/')}>världen och dess faror</a>. Nybörjartips, felsökning och de medverkande finns i <a href={manual('/tips/')}>tips, vanliga frågor och medverkande</a>.
+  </p>
+
+  <h2 id="play-with-friends">Spela med vänner</h2>
+  <p>
+    Micropolis är ett enspelarspel, så det finns inget att gå med i. Du kan dela en sparad stadsfil, och en vän kan öppna den i
+    sitt spel: <a href={manual('/getting-started/#load-and-save')}>ladda och spara</a>.
+  </p>
+
+  <h2 id="chapters">Alla kapitel</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a>: {chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">Frågor</h2>
+  <p>
+    Korta svar om plattformar, krav, sparande och scenarier finns i <a href={manual('/tips/#faq')}>handbokens vanliga frågor</a>; fler finns på <a href={sitePath('/faq/')}>sidan med vanliga frågor</a>.
+  </p>

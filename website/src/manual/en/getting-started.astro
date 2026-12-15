@@ -1,10 +1,11 @@
 ---
-import Manual from '../../layouts/Manual.astro';
+import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
 ---
 
-<Manual title="Getting started" description="Install Micropolis, found or load a city, choose a difficulty and build your first town in ten minutes.">
   <p class="lead">
     This chapter takes a new mayor from the download to a first small town: what you need, how to found, save and load a city,
     and what to build first.
@@ -50,13 +51,13 @@ import ToolIcon from '../../components/ToolIcon.astro';
     </tbody>
   </table>
   <p>
-    The difficulty also moves the tax rate at which people are neither attracted nor put off, see <a href={sitePath('/manual/mechanics/#taxes')}>taxes</a>. Start on Easy.
+    The difficulty also moves the tax rate at which people are neither attracted nor put off, see <a href={manual('/mechanics/#taxes')}>taxes</a>. Start on Easy.
   </p>
 
   <h2 id="first-steps">First steps: your first ten minutes</h2>
   <p>
     A city grows where three things meet: power, a road and room to build. The tools are on the left of the map; the price of a
-    tool is shown when you select it, the <a href={sitePath('/manual/mechanics/#tools')}>table of all tools</a> lists them.
+    tool is shown when you select it, the <a href={manual('/mechanics/#tools')}>table of all tools</a> lists them.
   </p>
   <ol>
     <li>
@@ -106,7 +107,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
   </p>
   <p>
     <em>Sample Cities…</em> in the Game menu opens one of 23 ready-made cities of the original game; saving one asks for a new
-    name, so the shipped city stays as it is. <em>Scenarios…</em> starts one of seven cities with a problem and a deadline, see <a href={sitePath('/manual/mechanics/#the-goal')}>the goal</a>.
+    name, so the shipped city stays as it is. <em>Scenarios…</em> starts one of seven cities with a problem and a deadline, see <a href={manual('/mechanics/#the-goal')}>the goal</a>.
   </p>
 
   <h2 id="settings">Settings</h2>
@@ -120,6 +121,5 @@ import ToolIcon from '../../components/ToolIcon.astro';
   <p>
     In the classic game there is no end: you build a city that grows as large and as happy as you can make it, and the
     evaluation tells you how the citizens judge you. The seven scenarios are different: each has a problem and a deadline, and when
-    the deadline comes your city is judged and you win or are voted out of office. More on both in <a href={sitePath('/manual/mechanics/#the-goal')}>goal and core mechanics</a>.
+    the deadline comes your city is judged and you win or are voted out of office. More on both in <a href={manual('/mechanics/#the-goal')}>goal and core mechanics</a>.
   </p>
-</Manual>

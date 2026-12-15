@@ -1,0 +1,90 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Några vanor som får städer att växa, svar på frågorna som nybörjare ställer oftast, och de medverkande.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#tips">Fem tips för en växande stad</a></li>
+      <li><a href="#troubleshooting">När något går fel</a></li>
+      <li><a href="#faq">Vanliga frågor</a></li>
+      <li><a href="#help">Hjälp och support</a></li>
+      <li><a href="#health">En anmärkning om blinkande och rörelse</a></li>
+      <li><a href="#credits">Juridik och medverkande</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="tips">Fem tips för en växande stad</h2>
+  <ol>
+    <li><strong>Ström först.</strong> Bygg kraftverket, kraftledningarna och en väg innan du zonindelar; zoner utan ström växer aldrig.</li>
+    <li><strong>Zonindela i balans.</strong> Följ <a href={manual('/controls/')}>efterfrågemätaren</a>: när en stapel är hög, zonindela den sorten, och inte mer än staplen ber om.</li>
+    <li><strong>Håll budgeten på plussidan.</strong> Låt skattenivån vara 7 procent på Lätt och finansiera servicen fullt ut; ändra den en enhet i taget och håll koll på efterfrågan.</li>
+    <li><strong>Skilj bostäder från fabriker.</strong> Förorening och brott sänker markvärdet; lägg industrin vid kanten, parker och vatten emellan, och en polis- och en brandstation i varje stadsdel.</li>
+    <li><strong>Spara ofta.</strong> Spara innan du prövar något riskabelt, och använd menyn Katastrofer på en kopia av din stad för att se hur den klarar sig.</li>
+  </ol>
+
+  <h2 id="troubleshooting">När något går fel</h2>
+  <table>
+    <thead>
+      <tr><th>Problem</th><th>Titta på</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Ingenting växer.</td><td>Har zonen ström (kraftnätskartan)? Leder en väg till andra zoner? Ligger efterfrågestapeln över noll?</td></tr>
+      <tr><td>Efterfrågan på bostäder vill inte stiga.</td><td>Staden kan behöva en <a href={manual('/mechanics/#zones-and-demand')}>arena</a> (industri: en hamn, affärer: en flygplats), eller så är skattenivån för hög.</td></tr>
+      <tr><td>Zoner krymper eller överges.</td><td>Ingen vägförbindelse, ingen ström, eller hög förorening och brottslighet. Öppna datakartorna, se <a href={manual('/world/')}>världen</a>.</td></tr>
+      <tr><td>Pengarna tar slut.</td><td>Höj skattenivån lite, finansiera servicen mindre, eller sluta bygga vägar du inte behöver; se <a href={manual('/mechanics/#economy')}>ekonomi</a>.</td></tr>
+      <tr><td>Igenkorkade vägar.</td><td>En andra rutt eller järnvägar; se <a href={manual('/world/#traffic')}>trafik</a>.</td></tr>
+      <tr><td>En brand sprider sig.</td><td>Bygg en brandstation intill; se <a href={manual('/world/#fire')}>brand</a>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">Vanliga frågor</h2>
+  <h3 id="faq-platforms">Vilka system kör Micropolis på?</h3>
+  <p>Windows 10 eller nyare, macOS 14 eller nyare på Apple Silicon och Linux. Detaljer finns under <a href={sitePath('/install/')}>Installera och spela</a>.</p>
+  <h3 id="faq-requirements">Vad behöver jag?</h3>
+  <p>En 64-bitarsdator med grafiskt skrivbord, en skärm på minst 1280&nbsp;×&nbsp;800 pixlar och omkring 1 GB ledigt minne. Java ingår i installationsprogrammen.</p>
+  <h3 id="faq-saves">Var sparas mina städer, och kan jag förlora dem?</h3>
+  <p>Där du väljer. Spelet sparar också var 5:e minut och behåller de tre senaste autosparningarna; att spara skadar aldrig den tidigare filen.</p>
+  <h3 id="faq-scenarios">Måste jag spela scenarierna?</h3>
+  <p>Nej. De är städer med ett mål; exempelstäderna och en tom karta finns för att bygga fritt.</p>
+  <h3 id="faq-disasters">Kan jag stänga av katastroferna?</h3>
+  <p>
+    Ja, under <em>Alternativ → Katastrofer</em>. Av en slump kan bränder, översvämningar, tornados, jordbävningar och, i en förorenad stad, ett monster drabba dig;
+    de kommer oftare på Svår än på Lätt. Du kan också starta vilken katastrof som helst från menyn Katastrofer. Detaljer: <a href={manual('/world/#disasters')}>katastrofer</a>.
+  </p>
+  <h3 id="faq-undo">Kan jag ångra ett misstag?</h3>
+  <p>Originalet hade ingen ångrafunktion, så den är avstängd. Slå på <em>Tillåt ångra</em> i inställningarna och använd menyn Redigera eller <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+  <h3 id="faq-multiplayer">Finns det flerspelarläge?</h3>
+  <p>Nej. Micropolis är ett enspelarspel.</p>
+  <p>Fler svar finns på sidan med <a href={sitePath('/faq/')}>vanliga frågor</a> på webbplatsen.</p>
+
+  <h2 id="help">Hjälp och support</h2>
+  <ul>
+    <li>Hittat ett fel eller har en idé? Öppna ett ärende i <a href={`${REPOSITORY_URL}/issues`}>ärendehanteraren</a>.</li>
+    <li>Säkerhetsproblem rapporteras privat, se <a href={`${REPOSITORY_URL}/security/policy`}>säkerhetspolicyn</a>.</li>
+    <li>Vill du hjälpa till? <a href={sitePath('/contributing/')}>Bidra</a> förklarar hur, och översättningar är välkomna, se <a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>översättning</a>.</li>
+    <li>Integritet: spelet samlar in inga data, se <a href={sitePath('/privacy/')}>integritet</a>.</li>
+  </ul>
+
+  <h2 id="health">En anmärkning om blinkande och rörelse</h2>
+  <p>
+    Spelet animerar bränder, explosioner och en skakande karta under en jordbävning, och vissa indikatorer blinkar. Effekterna håller sig
+    under tre blinkningar per sekund. Om du är känslig för blinkande eller rörelse, eller tar pauser från skärmen, slå på
+    <em>Stäng av skakningar och blinkningar</em> i inställningarna och läs <a href={sitePath('/accessibility/')}>tillgänglighet</a>. Ta en
+    paus då och då; en stad har inget emot att vänta om du pausar spelet.
+  </p>
+
+  <h2 id="credits">Juridik och medverkande</h2>
+  <p>
+    Micropolis är fri programvara under GNU General Public License, version 3. Det härstammar från GPL-utgåvan av Micropolis
+    (den öppna versionen av det ursprungliga stadsbyggarspelet) av Electronic Arts och Jason Long, vars MicropolisJ det för vidare. Namnet
+    <em>Micropolis</em> skyddas av Micropolis Public Name License. De fullständiga medverkande, licensen och varumärkesmeddelandet
+    finns under <a href={sitePath('/credits/')}>medverkande och licens</a>.
+  </p>

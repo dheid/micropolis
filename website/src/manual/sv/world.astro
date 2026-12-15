@@ -1,0 +1,139 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Var du bygger spelar lika stor roll som vad du bygger. Det här kapitlet förklarar marken, de fyra osynliga kartorna som bedömer den och
+    katastroferna som sätter din stad på prov.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#terrain">Terräng</a></li>
+      <li><a href="#land-value">Markvärde</a></li>
+      <li><a href="#pollution">Förorening</a></li>
+      <li><a href="#crime">Brott</a></li>
+      <li><a href="#traffic">Trafik</a></li>
+      <li><a href="#fire">Brand</a></li>
+      <li><a href="#disasters">Katastrofer</a></li>
+      <li><a href="#scenarios">Vad som händer i scenarierna</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Terräng</h2>
+  <p>
+    En ny karta består av bar mark, träd, floder och sjöar. Träd och vatten kostar ingenting och gör marken omkring dem mer
+    värdefull, se <a href="#land-value">markvärde</a>. Du kan bygga på bar mark direkt; träd och spillror måste röjas först,
+    med <ToolIcon tool="bulldozer" />schaktmaskinen eller med <em>Autoschaktning</em>. Vägar och kraftledningar kan korsa vatten, se
+    <a href={manual('/mechanics/#tools')}>verktygen</a>. Vatten avgör också var en översvämning kan börja: bara vid kanten av en flod eller sjö.
+  </p>
+
+  <h2 id="land-value">Markvärde</h2>
+  <p>
+    Varje bebyggd del av kartan har ett markvärde från 1 till 250 som du kan visa med markvärdeskartan. Det byggs upp av:
+  </p>
+  <ul>
+    <li><strong>Avstånd från centrum:</strong> ju närmare stadens mitt, desto högre värde.</li>
+    <li><strong>Natur:</strong> träd, parker och vatten i närheten höjer det.</li>
+    <li><strong>Förorening:</strong> dras av med full styrka, se <a href="#pollution">förorening</a>.</li>
+    <li><strong>Brott:</strong> där brottsligheten är mycket hög (över 190 av 250) sjunker värdet med ytterligare 20.</li>
+  </ul>
+  <p>Obebyggd mark har inget värde ännu; genomsnittet räknar bara de delar som har byggnader.</p>
+
+  <h2 id="pollution">Förorening</h2>
+  <p>
+    Förorening kommer från fabriker och kraftverk, från varje väg- och järnvägsruta med sin trafik, från bränder och, kraftigast, från
+    radioaktiv mark efter en härdsmälta. Den sprider sig till de angränsande delarna av kartan och avtar med avståndet. Föroreningskartan
+    visar den. Förorening sänker markvärdet, får invånarna att klaga i utvärderingen och kan, över ett genomsnitt på 60, få ett monster
+    att komma, se <a href="#disasters">katastrofer</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Håll industrin borta från bostäderna.</strong> Lägg fabriker och kolkraftverk vid kartans kant och skilj dem från bostäderna med parker eller vatten. Ett kärnkraftverk ger ingen egen rök, men läs om risken under <a href="#disasters">katastrofer</a> först.
+    </p>
+  </div>
+
+  <h2 id="crime">Brott</h2>
+  <p>
+    Brottsligheten är högst där markvärdet är lågt och många bor tätt. För varje del av kartan tar spelet 128, drar av markvärdet,
+    lägger till befolkningstätheten och drar av styrkan i polistäckningen; resultatet begränsas till 0 till 250. Du minskar alltså
+    brottsligheten genom att höja markvärdet och genom att bygga <ToolIcon tool="police" />polisstationer, och du håller dem finansierade i
+    <a href={manual('/controls/')}>budgeten</a>. Delar utan bebyggelse har inga brott. Brottskartan visar siffrorna.
+  </p>
+
+  <h2 id="traffic">Trafik</h2>
+  <p>
+    Zoner skickar sina invånare på resor längs vägar och järnvägar. En resa kräver en vägförbindelse till ett mål inom 30 rutor; zoner
+    som inte hittar någon förlorar sina invånare. Varje resa lämnar trafik på de vägrutor den använder, och tätheten avtar igen om inte fler
+    resor fortsätter att använda samma väg. Trafikkartan visar 0 till 240; under 64 syns inga bilar, och fullpackade vägar finns där
+    tätheten är hög. Trafiken är ett av problemen som invånarna pekar ut i utvärderingen. Lätta på en trafikstockning med en andra rutt, en järnväg eller genom att sprida ut målen.
+  </p>
+
+  <h2 id="fire">Brand</h2>
+  <p>
+    En brand bränner en ruta och kan sprida sig till var och en av de fyra grannrutorna; den brinner ut till spillror snabbare ju bättre en brandstation täcker
+    platsen. Utan någon täckning brinner en ruta ungefär fem gånger så länge som med den bästa täckningen. Brandtäckningskartan visar täckningen. Bränder uppstår av en slump, efter jordbävningar, av monster, haverier och
+    härdsmältor, eller när du startar en från menyn Katastrofer.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>En brandstation för varje stadsdel.</strong> Täckningen når bara en kort sträcka, så en station för hela staden
+      skyddar den inte. Håll brandbudgeten på den efterfrågade nivån.
+    </p>
+  </div>
+
+  <h2 id="disasters">Katastrofer</h2>
+  <p>
+    Varje vecka singlar spelet slant om en slumpmässig katastrof: i genomsnitt en på 481 veckor på Lätt, en på 241 på Medel och en på 61 på Svår
+    (ett år har 48 veckor). Om den inträffar sker något av detta:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Katastrof</th><th>Vad som händer</th><th>Hur du klarar den</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Eldsvåda</td><td>En brand startar på en slumpmässig byggnadsruta (aldrig i mitten av en zon).</td><td>Brandstationer; bygg upp spillrorna igen.</td></tr>
+      <tr><td>Översvämning</td><td>Vatten forsar in över land intill en flod eller sjö och sprider sig i omkring 30 veckor.</td><td>Bygg långt från stranden; vattnet drar sig tillbaka av sig självt.</td></tr>
+      <tr><td>Tornado</td><td>En tornado drar över kartan och förstör det den rör vid tills den dör ut.</td><td>Ingenting stoppar den; reparera efteråt.</td></tr>
+      <tr><td>Jordbävning</td><td>Mellan 300 och 1,000 slumpmässiga rutor drabbas; byggnader blir spillror, ungefär en fjärdedel av dem brinner.</td><td>Brandstationer, och pengar till återuppbyggnaden.</td></tr>
+      <tr><td>Monster</td><td>Ett monster kommer upp ur vattnet och går mot den mest förorenade platsen. Bara om den genomsnittliga föroreningen är över 60.</td><td>Håll föroreningen låg. Det stannar inte för alltid.</td></tr>
+      <tr><td>Kärnkraftshärdsmälta</td><td>Ett kärnkraftverk exploderar, brinner och lämnar radioaktiv mark runt sig.</td><td>Det är sällsynt (se nedan); lita inte på kärnkraft i en stor stad om du inte har råd med förlusten.</td></tr>
+      <tr><td>Flygolycka</td><td>Ett flygplan eller en helikopter störtar och startar en brand.</td><td>Brandstationer; bara från menyn Katastrofer.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Av de nio lika sannolika utfallen av en slumpmässig katastrof är två bränder, två översvämningar, ett en tornado, ett en jordbävning, två ett
+    monster (som bara kommer till en förorenad stad) och ett är ingenting alls. Varje kärnkraftverk har dessutom sin egen minimala chans varje gång spelet kontrollerar det,
+    tre gånger högre på Svår (1 på 10,001) än på Lätt (1 på 30,001).
+  </p>
+  <p>
+    Alla katastrofer kan stängas av i <em>Alternativ → Katastrofer</em>. Menyn <em>Katastrofer</em> startar vilken som helst av dem med avsikt, efter en fråga, vilket är ett bra sätt att pröva
+    hur väl dina brandstationer är placerade. Undantaget är ett scenario: dess egen katastrof kommer oavsett vad du ställer in.
+  </p>
+
+  <h2 id="scenarios">Vad som händer i scenarierna</h2>
+  <p>
+    Tabellen över scenarierna med deras mål finns i <a href={manual('/mechanics/#the-goal')}>mål och grundmekanik</a>. Här är vad de
+    kastar på dig, och när:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>Startkapital</th><th>Händelse</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>Ingen. Väck staden ur sin sömn.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>En jordbävning efter 10 veckor.</td></tr>
+      <tr><td>Bern</td><td>20,000</td><td>Ingen; trafiken är problemet.</td></tr>
+      <tr><td>Tokyo</td><td>20,000</td><td>Ett monster efter 3 veckor.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>Ingen; brottsligheten är problemet.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>En kärnkraftshärdsmälta efter 5 veckor.</td></tr>
+      <tr><td>Rio de Janeiro</td><td>20,000</td><td>En översvämning var 24:e vecka under de första 96 veckorna, alltså två år.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    De slumpmässiga katastroferna kommer på köpet, om du inte har stängt av dem.
+  </p>

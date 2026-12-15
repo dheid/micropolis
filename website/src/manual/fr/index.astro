@@ -1,0 +1,46 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Ce guide s'adresse aux nouveaux maires : il vous mène du téléchargement à une ville qui grandit et vous renvoie aux détails quand vous en avez envie.
+  </p>
+
+  <h2 id="first-steps">Premiers pas</h2>
+  <p>
+    Fondez une ville, construisez une centrale électrique, trois zones et une route, puis regardez-la grandir : <a href={manual('/getting-started/#first-steps')}>vos dix premières minutes</a>.
+  </p>
+
+  <h2 id="for-beginners">Pour les débutants</h2>
+  <p>
+    Apprenez la souris, les touches et les fenêtres du jeu, et comment lire l'indicateur de demande et l'évaluation : <a href={manual('/controls/')}>commandes et interface</a>.
+  </p>
+
+  <h2 id="level-up">Passer au niveau supérieur</h2>
+  <p>
+    Comprenez pourquoi les zones se développent ou meurent, ce que coûte chaque outil et comment les impôts et les services façonnent le budget : <a href={manual('/mechanics/')}>objectif et mécanismes de base</a>.
+  </p>
+
+  <h2 id="the-world">Le monde</h2>
+  <p>
+    Valeur du terrain, pollution, criminalité, circulation, incendies et désastres, et ce que chaque scénario vous réserve : <a href={manual('/world/')}>le monde et ses dangers</a>. Les conseils pour débutants, le dépannage et les crédits se trouvent dans <a href={manual('/tips/')}>conseils, FAQ et crédits</a>.
+  </p>
+
+  <h2 id="play-with-friends">Jouer entre amis</h2>
+  <p>
+    Micropolis est un jeu solo : il n'y a donc personne à rejoindre. Vous pouvez partager un fichier de ville sauvegardée, et un ami peut l'ouvrir dans
+    son jeu : <a href={manual('/getting-started/#load-and-save')}>charger et sauvegarder</a>.
+  </p>
+
+  <h2 id="chapters">Tous les chapitres</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a> : {chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">Questions</h2>
+  <p>
+    De courtes réponses sur les plateformes, la configuration requise, les sauvegardes et les scénarios figurent dans la <a href={manual('/tips/#faq')}>FAQ du manuel</a> ; d'autres sont sur la <a href={sitePath('/faq/')}>page FAQ</a>.
+  </p>

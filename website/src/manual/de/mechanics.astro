@@ -1,0 +1,227 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Dieses Kapitel erklärt die Regeln hinter der Stadt: worauf du hinarbeitest, was Gebiete wachsen lässt, woher das Geld kommt und wohin es
+    geht und was jedes Werkzeug kostet.
+  </p>
+
+  <nav class="contents" aria-label="In diesem Kapitel">
+    <h2>In diesem Kapitel</h2>
+    <ul>
+      <li><a href="#the-core-loop">Der Spielkreislauf</a></li>
+      <li><a href="#zones-and-demand">Gebiete und Nachfrage</a></li>
+      <li><a href="#power">Strom</a></li>
+      <li><a href="#roads-and-rails">Straßen und Schienen</a></li>
+      <li><a href="#services">Dienste</a></li>
+      <li><a href="#tools">Jedes Werkzeug mit seinen Kosten</a></li>
+      <li><a href="#economy">Wirtschaft: Steuern, Finanzierung und Haushalt</a></li>
+      <li><a href="#evaluation">Bewertung und Stadtklassen</a></li>
+      <li><a href="#the-goal">Das Ziel und die Szenarien</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="the-core-loop">Der Spielkreislauf</h2>
+  <p>
+    Du weist Land aus und schließt es an; Menschen ziehen ein, arbeiten, zahlen Steuern und stellen Forderungen; die Nachfrageanzeige, die Bewertung und die
+    Meldungen sagen dir, was fehlt. Du antwortest mit neuen Gebieten, Strom, Straßen und Diensten und hältst den Haushalt im Gleichgewicht. Das
+    Spiel läuft nach seiner eigenen Uhr: Ein Jahr hat 48 Wochen, und die Steuern werden abgerechnet und die Stadt bewertet einmal im Jahr.
+  </p>
+
+  <h2 id="zones-and-demand">Gebiete und Nachfrage</h2>
+  <p>
+    Wohngebiete enthalten Wohnungen, Bürogebiete Läden und Büros, Industriegebiete Fabriken. Ein Gebiet ist 3&nbsp;×&nbsp;3 Felder groß und beginnt
+    leer; es wächst von einzelnen Häusern zu vollen Gebäuden oder schrumpft wieder, ganz von selbst. Ob es wächst, hängt ab von:
+  </p>
+  <ul>
+    <li><strong>Der Nachfrage</strong> nach dieser Art von Gebiet, dem Balken der Nachfrageanzeige.</li>
+    <li><strong>Strom:</strong> Ein Gebiet ohne Strom kann nicht wachsen, es kann nur schrumpfen.</li>
+    <li><strong>Der Lage:</strong> Grundstückswert und Luftverschmutzung sowie eine Straße, die irgendwohin führt. Ein Gebiet ohne Straßenverbindung zu Zielen schrumpft.</li>
+  </ul>
+  <p>
+    Die Nachfrage folgt dem Gleichgewicht der Stadt: Wohnungen brauchen Arbeit und Läden, Fabriken brauchen Arbeitskräfte. Auch der Steuersatz beeinflusst sie,
+    siehe <a href="#taxes">Steuern</a>. Krankenhäuser und Kirchen entstehen in Wohngebieten, wenn die Stadt sie braucht.
+  </p>
+  <p>
+    Drei Gebäude heben eine Wachstumsgrenze an: Sobald ein Gebiet eine bestimmte Größe erreicht hat, stoppt das Wachstum der Wohngebiete, bis die Stadt
+    ein <strong>Stadion</strong> hat, das der Industrie, bis sie einen <strong>Hafen</strong> hat, und das der Bürogebiete, bis sie einen <strong>Flughafen</strong> hat. Die Nachfrage dieser Art kann dann nicht über null steigen. Wenn ein Balken nicht steigt, obwohl sonst alles
+    in Ordnung aussieht, baue das passende Gebäude.
+  </p>
+
+  <h2 id="power">Strom</h2>
+  <p>
+    Strom fließt von einem Kraftwerk entlang von Stromleitungen und durch die Felder von Gebieten, die aneinandergrenzen; gewöhnliche Straßen leiten ihn nicht, aber
+    eine Stromleitung kann eine Straße kreuzen. Ein Kohlekraftwerk (<ToolIcon tool="powerplant" />) versorgt 700 Felder, ein Kernkraftwerk
+    (<ToolIcon tool="nuclear" />) 2,000 Felder. Jedes Feld, das Strom führt, zählt: eine Stromleitung und jedes der neun Felder
+    eines Gebiets.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Faustregel:</strong> Ein Gebiet mit seinem Anteil an Stromleitungen braucht etwa 10 Felder, ein Kohlekraftwerk trägt also etwa 70
+      Gebiete und ein Kernkraftwerk etwa 200. Das ist eine Schätzung; das Spiel zählt Felder, nicht Gebiete. Wenn die Kraftwerke die Stadt nicht
+      versorgen können, meldet das Spiel Unterspannung, und die Felder, die die Kapazität nicht erreicht, bleiben ohne Strom.
+    </p>
+  </div>
+  <p>
+    Das Spiel vergleicht die Gesamtkapazität aller Kraftwerke mit der Stadt, ein Kraftwerk, das nicht angeschlossen ist, zählt also trotzdem. Die Einblendung
+    des Stromnetzes auf der Minikarte zeigt, welche Felder Strom haben.
+  </p>
+
+  <h2 id="roads-and-rails">Straßen und Schienen</h2>
+  <p>
+    Straßen und Schienen verbinden die Gebiete. Menschen und Waren reisen auf ihnen, und der Verkehr wird zum Problem, wenn zu viele dieselbe
+    Straße benutzen: Die Einblendung der Verkehrsdichte zeigt, wo, und Schienen oder eine zweite Route entlasten. Eine Straße über Wasser wird zur Brücke, wenn eine Straße
+    schon bis zum Ufer führt.
+  </p>
+  <p>
+    Straßen und Schienen kosten Unterhalt, bezahlt aus dem Verkehrsetat, siehe <a href="#economy">Wirtschaft</a>. Finanzierst du sie zu wenig, zerfallen
+    sie: Unter 30 von 32 Punkten Straßenwirkung (etwa 94 % Finanzierung) hat jedes Straßen- oder Schienenfeld eine kleine Chance zu
+    verfallen, wann immer das Spiel es betrachtet, und zwar umso wahrscheinlicher, je niedriger die Finanzierung ist. Auf Land wird das Feld zu Trümmern; auf Wasser
+    verschwindet die Brücke. Ein Feld, das auch eine Stromleitung trägt, verfällt nie.
+  </p>
+
+  <h2 id="services">Dienste</h2>
+  <ul>
+    <li><ToolIcon tool="fire" /><strong>Feuerwehren</strong> schützen die Umgebung vor Bränden; die Einblendung der Feuerwehrabdeckung zeigt, wie weit sie reichen.</li>
+    <li><ToolIcon tool="police" /><strong>Polizeistationen</strong> senken die Kriminalität in ihrer Umgebung; die Einblendung der Polizeipräsenz zeigt, wie weit sie reichen.</li>
+      </ul>
+  <p>
+    Stationen kosten Unterhalt, 100 pro Station und Jahr, und ihre Wirkung hängt davon ab, wie viel des angeforderten Geldes du im
+    Haushalt finanzierst.
+  </p>
+
+  <h2 id="tools">Jedes Werkzeug mit seinen Kosten</h2>
+  <p>
+    Die Kosten werden berechnet, wenn du die Maustaste loslässt, und nur, wenn du dir den ganzen Zug leisten kannst. Wenn du bei eingeschaltetem <em>Automatisch planieren</em> auf Bäumen oder
+    Trümmern baust, kommt 1 pro geräumtem Feld hinzu.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Werkzeug</th><th>Größe</th><th>Kosten</th><th>Regeln</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><ToolIcon tool="bulldozer" />Bagger</td><td>1&nbsp;×&nbsp;1</td><td>1 pro geräumtem Feld</td><td>Räumt Land, Trümmer, Straßen, Leitungen und Gebäude; ein Gebiet oder Gebäude abzureißen kostet insgesamt 1 mehr.</td></tr>
+      <tr><td><ToolIcon tool="wire" />Stromleitung</td><td>1&nbsp;×&nbsp;1</td><td>5 (25 unter Wasser)</td><td>Leitet Strom; kann Straßen und Schienen kreuzen.</td></tr>
+      <tr><td><ToolIcon tool="roads" />Straße</td><td>1&nbsp;×&nbsp;1</td><td>10 (50 über Wasser)</td><td>Über Wasser wird sie zur Brücke, wenn eine Straße zum Ufer führt.</td></tr>
+      <tr><td><ToolIcon tool="rail" />Schiene</td><td>1&nbsp;×&nbsp;1</td><td>20 (100 unter Wasser)</td><td>Zählt beim Unterhalt doppelt.</td></tr>
+      <tr><td><ToolIcon tool="residential" />Wohngebiet</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Wohnungen.</td></tr>
+      <tr><td><ToolIcon tool="commercial" />Bürogebiet</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Läden und Büros.</td></tr>
+      <tr><td><ToolIcon tool="industrial" />Industriegebiet</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Fabriken; sie verschmutzen die Luft.</td></tr>
+      <tr><td><ToolIcon tool="fire" />Feuerwehr</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 Unterhalt pro Jahr.</td></tr>
+      <tr><td><ToolIcon tool="police" />Polizeistation</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 Unterhalt pro Jahr.</td></tr>
+      <tr><td><ToolIcon tool="park" />Park</td><td>1&nbsp;×&nbsp;1</td><td>10</td><td><kbd>Ctrl</kbd> gedrückt halten, um eine gerade Linie zu pflanzen.</td></tr>
+      <tr><td><ToolIcon tool="powerplant" />Kohlekraftwerk</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Versorgt 700 Felder; verschmutzt die Luft.</td></tr>
+      <tr><td><ToolIcon tool="nuclear" />Kernkraftwerk</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Versorgt 2,000 Felder.</td></tr>
+      <tr><td><ToolIcon tool="stadium" />Stadion</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Hebt die Wachstumsgrenze der Wohngebiete an.</td></tr>
+      <tr><td><ToolIcon tool="seaport" />Hafen</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Hebt die Wachstumsgrenze der Industrie an.</td></tr>
+      <tr><td><ToolIcon tool="airport" />Flughafen</td><td>6&nbsp;×&nbsp;6</td><td>10,000</td><td>Hebt die Wachstumsgrenze der Bürogebiete an.</td></tr>
+      <tr><td><ToolIcon tool="query" />Abfrage</td><td>1&nbsp;×&nbsp;1</td><td>kostenlos</td><td>Zeigt Grundstückswert, Dichte, Kriminalität, Luftverschmutzung und Wachstum eines Feldes.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="economy">Wirtschaft: Steuern, Finanzierung und Haushalt</h2>
+  <p>
+    Steuern und Ausgaben werden jede Woche gebucht und einmal im Jahr abgerechnet, wenn sich das Haushaltsfenster öffnet (außer <em>Automatischer Haushalt</em> ist
+    an). Das Geld sinkt bei der Abrechnung nie unter null: Die Stadt zahlt nicht mehr, als sie hat.
+  </p>
+  <ul>
+    <li>
+      <strong>Die Einnahmen</strong> wachsen mit der Bevölkerung, dem durchschnittlichen Grundstückswert und dem Steuersatz und werden bei Leicht, Mittel und Schwer mit 1.4, 1.2 bzw. 0.8
+      multipliziert.
+    </li>
+    <li>
+      <strong>Der Unterhalt für Straßen und Schienen</strong> beträgt 1 pro Straßenfeld und 2 pro Schienenfeld und Jahr, multipliziert mit 0.7, 0.9 oder 1.2.
+    </li>
+    <li>
+      <strong>Der Unterhalt für Stationen</strong> beträgt 100 pro Feuerwehr und 100 pro Polizeistation und Jahr.
+    </li>
+  </ul>
+  <p>
+    Das Haushaltsfenster hat für jeden Dienst einen Schieberegler. Bei 100 % bekommt der Dienst das Geld, das er anfordert; darunter bekommt er diesen Teil
+    und arbeitet entsprechend schlechter. Kann die Stadt nicht alles bezahlen, wird zuerst der Verkehr bezahlt, dann die Feuerwehr,
+    und die Polizei bekommt, was übrig bleibt.
+  </p>
+
+  <h3 id="taxes">Steuern</h3>
+  <p>
+    Der Steuersatz ist eine Zahl von 0 bis 20 Prozent; eine neue Stadt beginnt bei 7 Prozent. Der Satz entscheidet, wie attraktiv die Stadt ist.
+    Menschen werden weder angezogen noch abgeschreckt bei einem Satz von 7 Prozent bei Leicht, 6 bei Mittel und 5 bei Schwer; darunter bekommt die Nachfrage einen Bonus,
+    darüber einen Abzug. Ein niedriger Satz bringt Menschen, aber wenig Geld, der beste Satz ist also der höchste, bei dem die Nachfrage
+    weiter wächst.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Steuersatz bei Leicht</th><th>0 %</th><th>3 %</th><th>5 %</th><th>6 %</th><th>7 %</th><th>9 %</th><th>10 %</th><th>12 %</th><th>15 %</th><th>20 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Wirkung auf die Nachfrage</th><td>+200</td><td>+100</td><td>+50</td><td>+30</td><td>0</td><td>−40</td><td>−100</td><td>−200</td><td>−350</td><td>−600</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Bei Mittel tritt dieselbe Wirkung bei einem um einen Punkt niedrigeren Satz ein, bei Schwer bei einem um zwei Punkte niedrigeren. Die Wirkung wird immer wieder zur Nachfrage addiert,
+    ein hoher Satz vertreibt die Menschen also fortwährend, und ein niedriger zieht sie fortwährend an. Über 12 Prozent
+    nennen die Berater des Spiels die Stadt überbesteuert, und die Stadtbewertung wird um den Satz gesenkt.
+  </p>
+
+  <h2 id="evaluation">Bewertung und Stadtklassen</h2>
+  <p>
+    Einmal im Jahr beurteilen die Einwohner die Stadt. Sie nennen die schlimmsten Probleme (Kriminalität, Luftverschmutzung, Mietkosten, Steuern, Verkehr,
+    Arbeitslosigkeit und Feuer; die vier schlimmsten werden angezeigt), stimmen ab, ob der Bürgermeister gute Arbeit leistet, und das Spiel berechnet eine
+    Bewertung von 0 bis 1000. Die neue Bewertung ist der Durchschnitt aus der alten und der neu ermittelten, sie bewegt sich also langsam. Gesenkt wird die Bewertung
+    durch:
+  </p>
+  <ul>
+    <li>die Probleme, über die sich die Einwohner beschweren;</li>
+    <li>Gebiete, die auf ein Stadion, einen Hafen oder einen Flughafen warten, und sehr niedrige Nachfrage;</li>
+    <li>unterfinanzierte Straßen, Polizei- und Feuerwehrstationen;</li>
+    <li>Brände und den Steuersatz;</li>
+    <li>Gebiete ohne Strom: Die Bewertung wird mit dem Anteil der versorgten Gebiete multipliziert;</li>
+    <li>eine schrumpfende Bevölkerung; eine wachsende hebt sie.</li>
+  </ul>
+  <p>
+    Der <em>Schätzwert</em> in der Statistik zählt zusammen, was die Stadt gebaut hat: 5,000 pro Straßenfeld, 10,000 pro Schienenfeld, 1,000,000 pro
+    Polizei- oder Feuerwehrstation, 400,000 pro Krankenhaus, 3,000,000 pro Stadion oder Kohlekraftwerk, 5,000,000 pro Hafen, 6,000,000 pro Kernkraftwerk und
+    10,000,000 pro Flughafen.
+  </p>
+  <p>Die Größe der Stadt bestimmt ihre Klasse; die Obergrenze gehört zur niedrigeren Klasse.</p>
+  <table>
+    <thead>
+      <tr><th>Klasse</th><th>Bevölkerung</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dorf</td><td>bis 2,000</td></tr>
+      <tr><td>Kleinstadt</td><td>bis 10,000</td></tr>
+      <tr><td>Stadt</td><td>bis 50,000</td></tr>
+      <tr><td>Hauptstadt</td><td>bis 100,000</td></tr>
+      <tr><td>Metropole</td><td>bis 500,000</td></tr>
+      <tr><td>Megastadt</td><td>mehr als 500,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="the-goal">Das Ziel und die Szenarien</h2>
+  <p>
+    Das klassische Spiel hat kein Endziel: Du lässt die Stadt auf eine Größe und Qualität wachsen, die dir gefällt, und die Klasse und die Bewertung
+    zeigen, wie weit du gekommen bist. Die sieben <em>Szenarien</em> haben eines. Jedes beginnt in einem bestimmten Jahr mit einem Problem und einer Frist;
+    zur Frist wird die Stadt beurteilt, und du gewinnst oder wirst abgewählt.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Szenario</th><th>Jahr</th><th>Problem</th><th>Frist</th><th>Du gewinnst, wenn …</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>1900</td><td>Eine Stadt, die ihre Einwohner langweilt</td><td>30 Jahre</td><td>die Stadt eine Metropole ist (über 100,000 Einwohner)</td></tr>
+      <tr><td>San Francisco</td><td>1906</td><td>Ein Erdbeben und die Brände danach</td><td>5 Jahre</td><td>die Stadt eine Metropole ist</td></tr>
+      <tr><td>Bern</td><td>1965</td><td>Straßen, die jeden Tag voller werden</td><td>10 Jahre</td><td>die durchschnittliche Verkehrsdichte unter 80 liegt</td></tr>
+      <tr><td>Tokio</td><td>1957</td><td>Ein Monster, das von der Luftverschmutzung angezogen wird</td><td>5 Jahre</td><td>die Stadtbewertung über 500 liegt</td></tr>
+      <tr><td>Detroit</td><td>1972</td><td>Rezession, fallende Grundstückswerte und Kriminalität</td><td>10 Jahre</td><td>die durchschnittliche Verbrechensrate unter 60 liegt</td></tr>
+      <tr><td>Boston</td><td>2010</td><td>Eine Kernschmelze mitten in der Stadt</td><td>5 Jahre</td><td>die Stadtbewertung über 500 liegt</td></tr>
+      <tr><td>Rio de Janeiro</td><td>2047</td><td>Eine Küste, die der steigende Meeresspiegel überflutet</td><td>10 Jahre</td><td>die Stadtbewertung über 500 liegt</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Verkehr und Kriminalität meinen die Durchschnittswerte über die ganze Stadt, auf denen die Einblendungen der Verkehrsdichte und der Verbrechensrate beruhen. Ein Szenario lässt sich wie jede andere Stadt speichern und fortsetzen. Das Original kündigt nichts an, wenn ein Szenario beginnt; schalte <em>Szenarioziel anzeigen</em> im Menü Optionen ein, um seinen Namen und sein Ziel im Meldungsfeld zu sehen.
+  </p>

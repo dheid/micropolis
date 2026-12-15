@@ -1,0 +1,227 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Este capítulo explica las reglas que hay detrás de la ciudad: hacia qué trabajas, qué hace crecer las zonas, de dónde viene el dinero
+    y adónde va, y cuánto cuesta cada herramienta.
+  </p>
+
+  <nav class="contents" aria-label="En este capítulo">
+    <h2>En este capítulo</h2>
+    <ul>
+      <li><a href="#the-core-loop">El ciclo básico</a></li>
+      <li><a href="#zones-and-demand">Zonas y demanda</a></li>
+      <li><a href="#power">Electricidad</a></li>
+      <li><a href="#roads-and-rails">Carreteras y vías</a></li>
+      <li><a href="#services">Servicios</a></li>
+      <li><a href="#tools">Todas las herramientas, con su coste</a></li>
+      <li><a href="#economy">Economía: impuestos, financiación y presupuesto</a></li>
+      <li><a href="#evaluation">Evaluación y categorías de ciudad</a></li>
+      <li><a href="#the-goal">El objetivo y los escenarios</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="the-core-loop">El ciclo básico</h2>
+  <p>
+    Zonificas el terreno y lo conectas; la gente se instala, trabaja, paga impuestos y exige cosas; el indicador de demanda, la evaluación y los
+    mensajes te dicen qué falta. Respondes con nuevas zonas, electricidad, carreteras y servicios, y mantienes el presupuesto equilibrado. El
+    juego tiene su propio reloj: un año tiene 48 semanas, y los impuestos se liquidan y la ciudad se evalúa una vez al año.
+  </p>
+
+  <h2 id="zones-and-demand">Zonas y demanda</h2>
+  <p>
+    Las zonas residenciales albergan viviendas, las comerciales tiendas y oficinas, y las industriales fábricas. Una zona mide 3&nbsp;×&nbsp;3 casillas y empieza
+    vacía; crece desde casas sueltas hasta edificios completos, o vuelve a reducirse, por sí sola. Que crezca depende de:
+  </p>
+  <ul>
+    <li><strong>La demanda</strong> de ese tipo de zona, la barra del indicador de demanda.</li>
+    <li><strong>La electricidad:</strong> una zona sin electricidad no puede crecer, solo puede reducirse.</li>
+    <li><strong>El lugar:</strong> el valor del suelo y la contaminación, y una carretera que lleve a algún sitio. Una zona sin conexión por carretera con destinos se reduce.</li>
+  </ul>
+  <p>
+    La demanda sigue el equilibrio de la ciudad: las viviendas necesitan empleos y tiendas, las fábricas necesitan trabajadores. También la empuja la tasa de impuestos,
+    véanse los <a href="#taxes">impuestos</a>. Los hospitales y las iglesias aparecen en las zonas residenciales cuando la ciudad los necesita.
+  </p>
+  <p>
+    Tres edificios levantan un techo de crecimiento: cuando un área ha alcanzado cierto tamaño, el crecimiento residencial se detiene hasta que la ciudad tenga
+    un <strong>estadio</strong>, el industrial hasta que tenga un <strong>puerto</strong> y el comercial hasta que tenga un <strong>aeropuerto</strong>. La demanda de ese tipo no puede entonces subir por encima de cero. Si una barra no sube aunque todo lo demás
+    parezca estar bien, construye el edificio correspondiente.
+  </p>
+
+  <h2 id="power">Electricidad</h2>
+  <p>
+    La corriente circula desde una central por los cables eléctricos y por las casillas de las zonas que se tocan; las carreteras normales no la conducen, pero
+    un cable eléctrico puede cruzar una carretera. Una central de carbón (<ToolIcon tool="powerplant" />) abastece 700 casillas, una central nuclear
+    (<ToolIcon tool="nuclear" />) 2,000 casillas. Cuenta cada casilla que conduce electricidad: un cable eléctrico y cada una de las nueve casillas de
+    una zona.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Regla práctica:</strong> una zona con su parte de cables eléctricos usa unas 10 casillas, así que una central de carbón abastece aproximadamente 70
+      zonas y una central nuclear unas 200. Es una estimación; el juego cuenta casillas, no zonas. Cuando las centrales no pueden
+      cubrir la ciudad, el juego avisa de un apagón parcial y las casillas a las que no llega la capacidad se quedan sin electricidad.
+    </p>
+  </div>
+  <p>
+    El juego compara la capacidad total de todas las centrales con la ciudad, así que una central que no está conectada también cuenta. La capa de
+    electricidad del minimapa muestra qué casillas tienen corriente.
+  </p>
+
+  <h2 id="roads-and-rails">Carreteras y vías</h2>
+  <p>
+    Las carreteras y las vías conectan las zonas. Por ellas viajan la gente y las mercancías, y el tráfico se convierte en un problema cuando demasiados usan la misma
+    carretera: la capa de tráfico muestra dónde, y las vías o una segunda ruta lo alivian. Una carretera sobre el agua se convierte en puente si ya hay una carretera
+    que llega hasta la orilla.
+  </p>
+  <p>
+    Las carreteras y las vías cuestan mantenimiento, que se paga con el fondo de transporte, véase <a href="#economy">economía</a>. Si las financias demasiado poco,
+    se deterioran: por debajo de 30 de 32 puntos de efecto de carretera (cerca del 94 % de financiación), cada casilla de carretera o vía tiene una pequeña probabilidad de
+    deteriorarse cada vez que el juego la examina, y es mayor cuanto menor es la financiación. En tierra, la casilla se convierte en escombros; en el agua,
+    el puente desaparece. Una casilla que además lleva un cable eléctrico nunca se deteriora.
+  </p>
+
+  <h2 id="services">Servicios</h2>
+  <ul>
+    <li><ToolIcon tool="fire" /><strong>Las estaciones de bomberos</strong> protegen de los incendios la zona que las rodea; la capa de bomberos muestra hasta dónde llegan.</li>
+    <li><ToolIcon tool="police" /><strong>Las comisarías</strong> reducen la delincuencia a su alrededor; la capa de policía muestra hasta dónde llegan.</li>
+      </ul>
+  <p>
+    Las estaciones cuestan mantenimiento, 100 por estación y año, y su efecto depende de cuánto del dinero solicitado
+    financies en el presupuesto.
+  </p>
+
+  <h2 id="tools">Todas las herramientas, con su coste</h2>
+  <p>
+    El coste se cobra cuando sueltas el botón del ratón, y solo si puedes pagar el trazo entero. Construir sobre árboles o
+    escombros con <em>Demolición automática</em> activada suma 1 por cada casilla despejada.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Herramienta</th><th>Tamaño</th><th>Coste</th><th>Reglas</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><ToolIcon tool="bulldozer" />Excavadora</td><td>1&nbsp;×&nbsp;1</td><td>1 por casilla despejada</td><td>Despeja terreno, escombros, carreteras, cables y edificios; demoler una zona o un edificio cuesta 1 más en total.</td></tr>
+      <tr><td><ToolIcon tool="wire" />Cable eléctrico</td><td>1&nbsp;×&nbsp;1</td><td>5 (25 bajo el agua)</td><td>Conduce la electricidad; puede cruzar carreteras y vías.</td></tr>
+      <tr><td><ToolIcon tool="roads" />Carretera</td><td>1&nbsp;×&nbsp;1</td><td>10 (50 sobre el agua)</td><td>Sobre el agua se convierte en puente, si una carretera llega hasta la orilla.</td></tr>
+      <tr><td><ToolIcon tool="rail" />Vía</td><td>1&nbsp;×&nbsp;1</td><td>20 (100 bajo el agua)</td><td>Cuenta el doble para el mantenimiento.</td></tr>
+      <tr><td><ToolIcon tool="residential" />Residencial</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Viviendas.</td></tr>
+      <tr><td><ToolIcon tool="commercial" />Comercial</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Tiendas y oficinas.</td></tr>
+      <tr><td><ToolIcon tool="industrial" />Industrial</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Fábricas; contaminan.</td></tr>
+      <tr><td><ToolIcon tool="fire" />Estación de bomberos</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 de mantenimiento al año.</td></tr>
+      <tr><td><ToolIcon tool="police" />Comisaría</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 de mantenimiento al año.</td></tr>
+      <tr><td><ToolIcon tool="park" />Parque</td><td>1&nbsp;×&nbsp;1</td><td>10</td><td>Mantén <kbd>Ctrl</kbd> para plantar una línea recta.</td></tr>
+      <tr><td><ToolIcon tool="powerplant" />Central de carbón</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Abastece 700 casillas; contamina.</td></tr>
+      <tr><td><ToolIcon tool="nuclear" />Central nuclear</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Abastece 2,000 casillas.</td></tr>
+      <tr><td><ToolIcon tool="stadium" />Estadio</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Levanta el techo del crecimiento residencial.</td></tr>
+      <tr><td><ToolIcon tool="seaport" />Puerto</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Levanta el techo del crecimiento industrial.</td></tr>
+      <tr><td><ToolIcon tool="airport" />Aeropuerto</td><td>6&nbsp;×&nbsp;6</td><td>10,000</td><td>Levanta el techo del crecimiento comercial.</td></tr>
+      <tr><td><ToolIcon tool="query" />Consulta</td><td>1&nbsp;×&nbsp;1</td><td>gratis</td><td>Muestra el valor del suelo, la densidad, la delincuencia, la contaminación y el crecimiento de una casilla.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="economy">Economía: impuestos, financiación y presupuesto</h2>
+  <p>
+    Los impuestos y los gastos se registran cada semana y se liquidan una vez al año, cuando se abre la ventana del presupuesto (salvo que <em>Presupuesto automático</em> esté
+    activado). Los fondos nunca bajan de cero en la liquidación: la ciudad no paga más de lo que tiene.
+  </p>
+  <ul>
+    <li>
+      Los <strong>ingresos</strong> crecen con la población, el valor medio del suelo y la tasa de impuestos, y se multiplican por 1.4, 1.2 o 0.8
+      en Fácil, Media y Difícil.
+    </li>
+    <li>
+      El <strong>mantenimiento de carreteras y vías</strong> es de 1 por casilla de carretera y 2 por casilla de vía y año, multiplicado por 0.7, 0.9 o 1.2.
+    </li>
+    <li>
+      El <strong>mantenimiento de las estaciones</strong> es de 100 por estación de bomberos y 100 por comisaría y año.
+    </li>
+  </ul>
+  <p>
+    La ventana del presupuesto tiene un control deslizante para cada servicio. Al 100 % el servicio recibe el dinero que solicita; por debajo recibe esa parte
+    y funciona igual de peor. Si la ciudad no puede pagarlo todo, se paga primero el fondo de transporte, luego las estaciones de bomberos,
+    y la policía recibe lo que sobra.
+  </p>
+
+  <h3 id="taxes">Impuestos</h3>
+  <p>
+    La tasa de impuestos es un número de 0 a 20 por ciento; una ciudad nueva empieza en el 7 por ciento. La tasa decide lo atractiva que es la ciudad.
+    La gente ni se siente atraída ni se va con una tasa del 7 por ciento en Fácil, del 6 en Media y del 5 en Difícil; por debajo, la demanda recibe una bonificación,
+    y por encima, una penalización. Una tasa baja trae gente pero poco dinero, así que la mejor tasa es la más alta que mantiene la demanda
+    en crecimiento.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Tasa de impuestos en Fácil</th><th>0 %</th><th>3 %</th><th>5 %</th><th>6 %</th><th>7 %</th><th>9 %</th><th>10 %</th><th>12 %</th><th>15 %</th><th>20 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Efecto en la demanda</th><td>+200</td><td>+100</td><td>+50</td><td>+30</td><td>0</td><td>−40</td><td>−100</td><td>−200</td><td>−350</td><td>−600</td></tr>
+    </tbody>
+  </table>
+  <p>
+    En Media el mismo efecto llega con una tasa un punto más baja, y en Difícil con dos puntos menos. El efecto se suma a la demanda una y otra vez,
+    así que una tasa alta sigue ahuyentando a la gente y una baja sigue atrayéndola. Por encima del 12 por ciento, los asesores del juego
+    consideran que la ciudad está sobrecargada de impuestos, y la puntuación de la ciudad baja según la tasa.
+  </p>
+
+  <h2 id="evaluation">Evaluación y categorías de ciudad</h2>
+  <p>
+    Una vez al año los ciudadanos juzgan la ciudad. Nombran los peores problemas (delincuencia, contaminación, costo de vivienda, impuestos, tráfico,
+    desempleo e incendios; se muestran los cuatro peores), votan si el alcalde hace un buen trabajo, y el juego calcula una
+    puntuación de 0 a 1000. La nueva puntuación es la media entre la anterior y la recién calculada, así que cambia despacio. La puntuación
+    baja por:
+  </p>
+  <ul>
+    <li>los problemas de los que se quejan los ciudadanos;</li>
+    <li>las zonas que esperan un estadio, un puerto o un aeropuerto, y una demanda muy baja;</li>
+    <li>las carreteras, la policía y los bomberos con financiación insuficiente;</li>
+    <li>los incendios y la tasa de impuestos;</li>
+    <li>las zonas sin electricidad: la puntuación se multiplica por la proporción de zonas con corriente;</li>
+    <li>una población que disminuye; una que crece la sube.</li>
+  </ul>
+  <p>
+    El <em>valor estimado</em> de las estadísticas suma lo que la ciudad ha construido: 5,000 por casilla de carretera, 10,000 por casilla de vía, 1,000,000 por
+    comisaría o estación de bomberos, 400,000 por hospital, 3,000,000 por estadio o central de carbón, 5,000,000 por puerto, 6,000,000 por central nuclear y
+    10,000,000 por aeropuerto.
+  </p>
+  <p>El tamaño de la ciudad decide su categoría; el límite superior pertenece a la categoría inferior.</p>
+  <table>
+    <thead>
+      <tr><th>Categoría</th><th>Población</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Aldea</td><td>hasta 2,000</td></tr>
+      <tr><td>Pueblo</td><td>hasta 10,000</td></tr>
+      <tr><td>Ciudad</td><td>hasta 50,000</td></tr>
+      <tr><td>Capital</td><td>hasta 100,000</td></tr>
+      <tr><td>Metrópolis</td><td>hasta 500,000</td></tr>
+      <tr><td>Megalópolis</td><td>más de 500,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="the-goal">El objetivo y los escenarios</h2>
+  <p>
+    El juego clásico no tiene un objetivo final: haces crecer la ciudad hasta un tamaño y una calidad que te satisfagan, y la categoría y la puntuación
+    muestran lo lejos que has llegado. Los siete <em>escenarios</em> sí tienen uno. Cada uno empieza en un año dado con un problema y un plazo;
+    al llegar el plazo se juzga la ciudad y ganas o te destituyen.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Escenario</th><th>Año</th><th>Problema</th><th>Plazo</th><th>Ganas si…</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>1900</td><td>Un pueblo que aburre a sus vecinos</td><td>30 años</td><td>la ciudad es una metrópolis (más de 100,000 habitantes)</td></tr>
+      <tr><td>San Francisco</td><td>1906</td><td>Un terremoto y los incendios posteriores</td><td>5 años</td><td>la ciudad es una metrópolis</td></tr>
+      <tr><td>Berna</td><td>1965</td><td>Calles cada día más congestionadas</td><td>10 años</td><td>la densidad media de tráfico es inferior a 80</td></tr>
+      <tr><td>Tokio</td><td>1957</td><td>Un monstruo atraído por la contaminación</td><td>5 años</td><td>la puntuación de la ciudad supera 500</td></tr>
+      <tr><td>Detroit</td><td>1972</td><td>Recesión, caída del valor del suelo y delincuencia</td><td>10 años</td><td>la tasa media de delincuencia es inferior a 60</td></tr>
+      <tr><td>Boston</td><td>2010</td><td>Una fusión nuclear en pleno centro de la ciudad</td><td>5 años</td><td>la puntuación de la ciudad supera 500</td></tr>
+      <tr><td>Río de Janeiro</td><td>2047</td><td>Una costa inundada por la subida del mar</td><td>10 años</td><td>la puntuación de la ciudad supera 500</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Tráfico y delincuencia se refieren a las medias de toda la ciudad en las que se basan las capas de tráfico y delincuencia. Un escenario se puede guardar y continuar como cualquier otra ciudad. El juego original no anuncia nada cuando empieza un escenario; activa <em>Mostrar objetivo del escenario</em> en el menú Opciones para ver su nombre y su objetivo en el panel de mensajes.
+  </p>

@@ -1,0 +1,195 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Det här kapitlet visar hur du styr spelet med enbart musen eller tangentbordet, och hur du läser spelets fönster.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">Mus och tangentbord</a></li>
+      <li><a href="#the-main-window">Huvudfönstret</a></li>
+      <li><a href="#demand-indicator">Efterfrågemätaren</a></li>
+      <li><a href="#map-and-overlays">Kartan och datakartorna</a></li>
+      <li><a href="#budget-window">Budgetfönstret</a></li>
+      <li><a href="#evaluation-window">Utvärderingen</a></li>
+      <li><a href="#graphs">Graferna</a></li>
+      <li><a href="#menus">Menyer</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">Mus och tangentbord</h2>
+  <p>
+    Välj ett verktyg till vänster och klicka eller dra på kartan. Medan du drar ligger de planerade rutorna som grå spöken över kartan;
+    ingenting byggs eller betalas innan du släpper. Rutor där verktyget inte kan bygga är överstrukna, och meddelanderutan säger
+    varför: vatten, träd, spillror, en byggnad i vägen eller stadens kant.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Åtgärd</th><th>Mus</th><th>Tangentbord</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bygga med det valda verktyget</td><td>Klicka eller dra med vänster knapp</td><td><kbd>Tab</kbd> sätter startpunkten (<kbd>Enter</kbd> också), piltangenterna ritar, <kbd>Enter</kbd> bygger, <kbd>Esc</kbd> avbryter</td></tr>
+      <tr><td>Fråga om en ruta</td><td>Högerklicka; håll nere och dra för att fråga om varje ruta du passerar</td><td>Håll ned <kbd>Q</kbd>, eller välj frågeverktyget</td></tr>
+      <tr><td>Hålla ett verktyg medan tangenten är nedtryckt</td><td></td><td><kbd>B</kbd> schaktmaskin, <kbd>R</kbd> väg, <kbd>P</kbd> kraftledning, <kbd>T</kbd> järnväg, <kbd>Q</kbd> fråga</td></tr>
+      <tr><td>Nästa eller föregående verktyg</td><td>Klicka på det i paletten</td><td><kbd>X</kbd> och <kbd>Z</kbd></td></tr>
+      <tr><td>Rita en rak linje med parkverktyget</td><td>Håll ned <kbd>Ctrl</kbd> medan du drar</td><td></td></tr>
+      <tr><td>Flytta kartan</td><td>Dra med mittenknappen, eller håll ned <kbd>Space</kbd> och dra med den vänstra</td><td>Piltangenterna (<kbd>Shift</kbd> flyttar en hel skärm)</td></tr>
+      <tr><td>Zooma</td><td><kbd>Ctrl</kbd> och hjulet, vid pekaren</td><td><kbd>+</kbd> och <kbd>-</kbd></td></tr>
+      <tr><td>Hastighet</td><td>Hastighetsknapparna längst till höger i statusfältet</td><td><kbd>1</kbd> Superlångsamt, <kbd>2</kbd> Långsamt, <kbd>3</kbd> Normal, <kbd>4</kbd> Snabbt, <kbd>5</kbd> Jättefort</td></tr>
+      <tr><td>Pausa och återuppta</td><td>Pausknappen</td><td><kbd>0</kbd> eller tangenten <kbd>Pause</kbd></td></tr>
+      <tr><td>Stoppa alla ljud</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Piltangenterna flyttar kartan, eller, när <kbd>Tab</kbd> har flyttat fokus till kartan, ramen som markerar rutan som tangenterna bygger på.
+    Inställningarna avgör om mushjulet och två fingrar på en pekplatta zoomar eller flyttar kartan. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> och <kbd>Ctrl</kbd>+<kbd>Q</kbd> skapar, laddar och sparar en stad, öppnar inställningarna och avslutar.
+    Hela spelet kan spelas utan mus; <a href={sitePath('/accessibility/')}>sidan om tillgänglighet</a> berättar vad som mer hjälper.
+  </p>
+
+  <h2 id="the-main-window">Huvudfönstret</h2>
+  <p>Kartan tar det mesta av fönstret; runt den finns:</p>
+  <ul>
+    <li><strong>Statusfält</strong> ovanför kartan: efterfrågemätaren, stadens namn, datumet, kassan med dess förändring under det senaste året, befolkningen, pengaikonen för budgeten och hastighetsknapparna.</li>
+    <li><strong>Verktyg</strong> till vänster: en knapp för varje verktyg, med priset i verktygstipset.</li>
+    <li><strong>Sidopanel</strong> till höger: minikartan ovanför meddelandena och, avskild med en linje, utvärderingen.</li>
+    <li><strong>Grafer</strong> hopfällda under kartan.</li>
+  </ul>
+  <p>
+    Pilen på en avdelare fäller verktygen, sidopanelen, minikartan, utvärderingen eller graferna åt sidan och tillbaka, och att dra i
+    avdelaren ändrar storleken på dem; <kbd>F8</kbd> når avdelarna med tangentbordet. En avisering om en plats i staden, till
+    exempel svaret från frågeverktyget, tar meddelandenas plats tills du stänger den med <kbd>Esc</kbd>.
+  </p>
+  <p>
+    Verktygen: <ToolIcon tool="bulldozer" />schaktmaskin, <ToolIcon tool="wire" />kraftledning, <ToolIcon tool="roads" />väg, <ToolIcon tool="rail" />järnväg, <ToolIcon tool="park" />park, <ToolIcon tool="residential" />bostäder, <ToolIcon tool="commercial" />affärer, <ToolIcon tool="industrial" />industri, <ToolIcon tool="fire" />brandstation, <ToolIcon tool="police" />polisstation, <ToolIcon tool="stadium" />arena, <ToolIcon tool="seaport" />hamn, <ToolIcon tool="airport" />flygplats, <ToolIcon tool="powerplant" />kolkraftverk, <ToolIcon tool="nuclear" />kärnkraftverk
+    och <ToolIcon tool="query" />fråga. Kostnader och regler finns i <a href={manual('/mechanics/#tools')}>tabellen över verktyg</a>.
+  </p>
+
+  <h2 id="demand-indicator">Efterfrågemätaren</h2>
+  <p>
+    Den lilla mätaren i statusfältet visar tre staplar för efterfrågan på bostads-, affärs- och industrizoner. En stapel över
+    mitten betyder att folk vill ha mer av den sorten, en stapel under betyder att det finns för mycket av den. Zoner växer där efterfrågan är
+    hög, så den visar vad du bör zonindela härnäst; ett klick på den öppnar utvärderingen. Varför efterfrågan stiger eller sjunker förklaras i <a href={manual('/mechanics/#zones-and-demand')}>zoner och efterfrågan</a>.
+  </p>
+
+  <h2 id="map-and-overlays">Kartan och datakartorna</h2>
+  <p>
+    Minikartan visar hela staden. Menyn <em>Zoner</em> begränsar den till alla zoner eller till bostads-, affärs-, industri- eller
+    transportrutor. Menyn <em>Datakartor</em> målar ett mått över den:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Datakarta</th><th>Visar</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Befolkningstäthet</td><td>var många bor och arbetar</td></tr>
+      <tr><td>Tillväxtstakt</td><td>var befolkningen ökar eller minskar</td></tr>
+      <tr><td>Markvärde</td><td>hur värdefull en plats är; det höjer skatterna och tillväxten</td></tr>
+      <tr><td>Brottsnivå</td><td>var brottsligheten är hög</td></tr>
+      <tr><td>Förorening</td><td>var luften är smutsig</td></tr>
+      <tr><td>Trafiktäthet</td><td>var vägarna är fullpackade</td></tr>
+      <tr><td>Kraftnät</td><td>vilka rutor som har ström</td></tr>
+      <tr><td>Brandtäckning</td><td>hur långt en brandstation når</td></tr>
+      <tr><td>Polistäckning</td><td>hur långt en polisstation når</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="Minikartan med datakartan för kraftnätet"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Minikartan med datakartan för kraftnätet visar vilken del av staden som har ström.</figcaption>
+  </figure>
+
+  <h2 id="budget-window">Budgetfönstret</h2>
+  <p>
+    Klicka på kassan eller pengaikonen för att öppna budgeten. Överst ställer du in <em>skattenivån</em>; under den finns tre penganivåer,
+    för transportbudgeten (vägar och järnvägar), polisbudgeten och brandbudgeten, med vad var och en efterfrågar och vad som betalas ut. <em>Årliga kvitton</em> listar de insamlade skatterna och det senaste årets utgifter. I slutet av varje år öppnas fönstret av sig självt så att du kan justera budgeten; med <em>Autobudget</em> påslaget förblir det stängt och de nivåer du har ställt in gäller. Siffrorna och deras verkan finns i <a href={manual('/mechanics/#economy')}>ekonomi</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="Budgetfönstret"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Budgetfönstret: skattenivå, penganivåer och det senaste årets kvitton.</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">Utvärderingen</h2>
+  <p>
+    Utvärderingen är invånarnas dom, uppdaterad en gång om året. <em>Folkets åsikter</em> visar hur många av dem som tycker att du
+    gör ett bra jobb och vilka de värsta problemen är, <em>Statistik</em> visar befolkning, nettomigrering, uppskattat värde, stadens
+    kategori och svårighetsgraden, och stadens poäng går från 0 till 1000. Hur den sätts samman finns i <a href={manual('/mechanics/#evaluation')}>utvärdering och stadsklasser</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="Utvärderingen med folkets åsikter, statistik och stadens poäng"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Utvärderingen: folkets åsikter, statistik och stadens poäng.</figcaption>
+  </figure>
+
+  <h2 id="graphs">Graferna</h2>
+  <p>
+    Graferna under kartan visar stadens historia. Sex knappar slår kurvor på och av: bostads-, affärs- och
+    industribefolkning, pengaflöde, brott och förorening. Ytterligare två knappar väljer mellan de senaste 10 åren och de senaste
+    120 åren.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="Graferna över en stads historia"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Graferna visar hur befolkning, pengar, brott och förorening har utvecklats.</figcaption>
+  </figure>
+
+  <h2 id="menus">Menyer</h2>
+  <table>
+    <thead>
+      <tr><th>Meny</th><th>Vad den innehåller</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Spel</td><td>Ny stad, Ladda stad, Spara stad, Spara stad som, Återställ automatisk sparning, Senaste städer, Exempelstäder, Scenarier och Avsluta</td></tr>
+      <tr><td>Alternativ</td><td>Undermenyn Svårhetsgrad (Lätt, Medel, Svår), Autobudget, Autoschaktning, Gå automatiskt till händelser, Katastrofer (på eller av), Ljud, Inställningar, Mjuk skalning, Zooma in och Zooma ut</td></tr>
+      <tr><td>Redigera</td><td>Ångra och Gör om, bara om <em>Tillåt ångra</em> är påslaget i inställningarna</td></tr>
+      <tr><td>Katastrofer</td><td>Starta själv ett monster, en eldsvåda, en översvämning, en härdsmälta, en tornado, en jordbävning eller en flygolycka; spelet frågar först</td></tr>
+      <tr><td>Zoner, Datakartor</td><td>Vad minikartan visar</td></tr>
+      <tr><td>Hjälp</td><td>Om</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Varje meny kan nås med tangentbordet: håll ned <kbd>Alt</kbd> och tryck på den understrukna bokstaven. <em>Autoschaktning</em> röjer träd och spillror där du bygger, mot en liten extra kostnad; <em>Gå automatiskt till händelser</em> flyttar vyn till
+    platsen för en katastrof eller ett annat meddelande som har en plats.
+  </p>

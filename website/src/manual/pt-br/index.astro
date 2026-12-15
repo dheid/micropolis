@@ -1,0 +1,46 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Este guia é para prefeitos novatos: ele leva você do download até uma cidade em crescimento e aponta os detalhes para quando você quiser saber mais.
+  </p>
+
+  <h2 id="first-steps">Primeiros passos</h2>
+  <p>
+    Funde uma cidade, construa uma usina, três zonas e uma rua, e veja tudo crescer: <a href={manual('/getting-started/#first-steps')}>seus primeiros dez minutos</a>.
+  </p>
+
+  <h2 id="for-beginners">Para iniciantes</h2>
+  <p>
+    Aprenda o mouse, as teclas e as janelas do jogo, e como ler o indicador de demanda e a avaliação: <a href={manual('/controls/')}>controles e interface</a>.
+  </p>
+
+  <h2 id="level-up">Suba de nível</h2>
+  <p>
+    Entenda por que as zonas crescem ou morrem, quanto custa cada ferramenta e como impostos e serviços moldam o orçamento: <a href={manual('/mechanics/')}>objetivo e mecânicas básicas</a>.
+  </p>
+
+  <h2 id="the-world">O mundo</h2>
+  <p>
+    Valor do terreno, poluição, criminalidade, tráfego, incêndios e desastres, e o que cada cenário reserva para você: <a href={manual('/world/')}>o mundo e seus perigos</a>. Dicas para iniciantes, solução de problemas e os créditos estão em <a href={manual('/tips/')}>dicas, perguntas frequentes e créditos</a>.
+  </p>
+
+  <h2 id="play-with-friends">Jogue com amigos</h2>
+  <p>
+    O Micropolis é um jogo para um jogador, então não há nada para entrar. Você pode compartilhar o arquivo de uma cidade salva, e um amigo pode abri-lo
+    no jogo dele: <a href={manual('/getting-started/#load-and-save')}>carregar e salvar</a>.
+  </p>
+
+  <h2 id="chapters">Todos os capítulos</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a>: {chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">Perguntas</h2>
+  <p>
+    Respostas curtas sobre plataformas, requisitos, salvamentos e cenários estão nas <a href={manual('/tips/#faq')}>perguntas frequentes do manual</a>; há mais na <a href={sitePath('/faq/')}>página de perguntas frequentes</a>.
+  </p>

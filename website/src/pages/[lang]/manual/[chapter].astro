@@ -1,0 +1,12 @@
+---
+import ManualPage from '../../../components/ManualPage.astro';
+import { CHAPTER_SLUGS, TRANSLATED_LANGUAGES } from '../../../lib/manual.mjs';
+
+export function getStaticPaths() {
+  return TRANSLATED_LANGUAGES.flatMap((lang) => CHAPTER_SLUGS.map((chapter) => ({ params: { lang, chapter } })));
+}
+
+const { lang, chapter } = Astro.params;
+---
+
+<ManualPage lang={lang} chapter={chapter} />

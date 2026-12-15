@@ -1,0 +1,188 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    本章介绍如何只用鼠标或只用键盘来操控游戏，以及如何看懂游戏中的各个窗口。
+  </p>
+
+  <nav class="contents" aria-label="本章内容">
+    <h2>本章内容</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">鼠标与键盘</a></li>
+      <li><a href="#the-main-window">主窗口</a></li>
+      <li><a href="#demand-indicator">需求指示器</a></li>
+      <li><a href="#map-and-overlays">地图与图层</a></li>
+      <li><a href="#budget-window">预算窗口</a></li>
+      <li><a href="#evaluation-window">评估</a></li>
+      <li><a href="#graphs">图表</a></li>
+      <li><a href="#menus">菜单</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">鼠标与键盘</h2>
+  <p>
+    先在左侧选一个工具，再在地图上点击或拖动。拖动时，计划建造的格子会以灰色虚影覆盖在地图上；
+    在你松开之前，不会建造任何东西，也不会扣费。工具无法建造的格子会被划上叉，消息栏会说明原因：水面、树木、瓦砾、挡路的建筑，或者城市边缘。
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>操作</th><th>鼠标</th><th>键盘</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>用选中的工具建造</td><td>按住左键点击或拖动</td><td><kbd>Tab</kbd> 设定起点（<kbd>Enter</kbd> 也可以），方向键绘制，<kbd>Enter</kbd> 建造，<kbd>Esc</kbd> 放弃</td></tr>
+      <tr><td>查询一个格子</td><td>右键单击；按住拖动可查询经过的每一格</td><td>按住 <kbd>Q</kbd>，或选择查询工具</td></tr>
+      <tr><td>按住按键期间临时使用某个工具</td><td></td><td><kbd>B</kbd> 推土机，<kbd>R</kbd> 道路，<kbd>P</kbd> 电线，<kbd>T</kbd> 铁路，<kbd>Q</kbd> 查询</td></tr>
+      <tr><td>下一个或上一个工具</td><td>在工具栏中点击</td><td><kbd>X</kbd> 和 <kbd>Z</kbd></td></tr>
+      <tr><td>用公园工具画直线</td><td>拖动时按住 <kbd>Ctrl</kbd></td><td></td></tr>
+      <tr><td>移动地图</td><td>用中键拖动，或按住 <kbd>Space</kbd> 并用左键拖动</td><td>方向键（<kbd>Shift</kbd> 一次移动一整屏）</td></tr>
+      <tr><td>缩放</td><td><kbd>Ctrl</kbd> 加滚轮，以指针所在位置为中心</td><td><kbd>+</kbd> 和 <kbd>-</kbd></td></tr>
+      <tr><td>速度</td><td>状态栏最右端的速度按钮</td><td><kbd>1</kbd> 超慢，<kbd>2</kbd> 慢速，<kbd>3</kbd> 正常，<kbd>4</kbd> 快速，<kbd>5</kbd> 超快</td></tr>
+      <tr><td>暂停与继续</td><td>暂停按钮</td><td><kbd>0</kbd> 或 <kbd>Pause</kbd> 键</td></tr>
+      <tr><td>停止所有声音</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    方向键用来移动地图；当 <kbd>Tab</kbd> 把焦点移到地图上之后，方向键则移动标记建造位置的框。
+    设置决定鼠标滚轮和触控板上的双指操作是缩放还是移动地图。<kbd>Ctrl</kbd>+<kbd>N</kbd>、<kbd>Ctrl</kbd>+<kbd>O</kbd>、<kbd>Ctrl</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>、<kbd>Ctrl</kbd>+<kbd>,</kbd> 和 <kbd>Ctrl</kbd>+<kbd>Q</kbd> 分别用于新建、载入和保存城市，打开设置和退出。
+    整个游戏不用鼠标也能玩；<a href={sitePath('/accessibility/')}>无障碍页面</a>介绍了还有哪些帮助。
+  </p>
+
+  <h2 id="the-main-window">主窗口</h2>
+  <p>地图占据窗口的大部分；它周围有：</p>
+  <ul>
+    <li><strong>状态栏</strong>在地图上方：需求指示器、城市名称、日期、资金及其在去年的变化、人口、用于打开预算的金钱图标，以及速度按钮。</li>
+    <li><strong>工具</strong>在左侧：每种工具一个按钮，价格显示在提示文字里。</li>
+    <li><strong>侧边栏</strong>在右侧：小地图在消息之上，评估则由一条线隔开。</li>
+    <li><strong>图表</strong>折叠在地图下方。</li>
+  </ul>
+  <p>
+    分隔条上的箭头可以把工具、侧边栏、小地图、评估或图表折叠起来再展开，拖动分隔条可以调整它们的大小；用键盘按 <kbd>F8</kbd> 可以到达分隔条。关于城市中某个地点的通知，
+    例如查询工具的结果，会取代消息显示，直到你按 <kbd>Esc</kbd> 把它关闭。
+  </p>
+  <p>
+    工具有：<ToolIcon tool="bulldozer" />推土机、<ToolIcon tool="wire" />电线、<ToolIcon tool="roads" />道路、<ToolIcon tool="rail" />铁路、<ToolIcon tool="park" />公园、<ToolIcon tool="residential" />住宅区、<ToolIcon tool="commercial" />商业区、<ToolIcon tool="industrial" />工业区、<ToolIcon tool="fire" />消防局、<ToolIcon tool="police" />警察局、<ToolIcon tool="stadium" />体育场、<ToolIcon tool="seaport" />港口、<ToolIcon tool="airport" />机场、<ToolIcon tool="powerplant" />燃煤发电厂、<ToolIcon tool="nuclear" />核电站
+    和<ToolIcon tool="query" />查询。造价和规则见<a href={manual('/mechanics/#tools')}>工具表</a>。
+  </p>
+
+  <h2 id="demand-indicator">需求指示器</h2>
+  <p>
+    状态栏里的小仪表有三根柱子，分别表示住宅区、商业区和工业区的需求。柱子高于中线，表示人们想要更多这类区域；低于中线，表示这类区域太多了。哪里需求高，区域就在哪里成长，所以它会告诉你接下来该划什么区；点击它会打开评估。需求为什么上升或下降，见<a href={manual('/mechanics/#zones-and-demand')}>区域与需求</a>。
+  </p>
+
+  <h2 id="map-and-overlays">地图与图层</h2>
+  <p>
+    小地图显示整座城市。<em>区域</em>菜单可以把它限定为全部区域，或只显示住宅、商业、工业或交通格子。<em>图层</em>菜单会在其上叠加一项测量数据：
+  </p>
+  <table>
+    <thead>
+      <tr><th>图层</th><th>显示内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>人口密度</td><td>许多人居住和工作的地方</td></tr>
+      <tr><td>增长率</td><td>人口在哪里上升或下降</td></tr>
+      <tr><td>地价</td><td>一个地方的价值有多高；它会提高税收和增长</td></tr>
+      <tr><td>犯罪率</td><td>犯罪高发的地方</td></tr>
+      <tr><td>污染</td><td>空气脏的地方</td></tr>
+      <tr><td>交通密度</td><td>道路拥挤的地方</td></tr>
+      <tr><td>电网</td><td>哪些格子有电</td></tr>
+      <tr><td>消防覆盖</td><td>消防局能照顾到的范围</td></tr>
+      <tr><td>警力覆盖</td><td>警察局能照顾到的范围</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="打开电网图层的小地图"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>打开电网图层的小地图，显示城市的哪一部分有电。</figcaption>
+  </figure>
+
+  <h2 id="budget-window">预算窗口</h2>
+  <p>
+    点击资金或金钱图标即可打开预算。顶部用来设置<em>税率</em>；下面是三个拨款比例，
+    分别对应交通经费（道路和铁路）、警察经费和消防经费，并显示各自的申请额和实拨额。<em>年度收入</em>列出去年征收的税款和支出。每年年底，窗口会自动打开，方便你调整预算；开启<em>自动预算</em>后，窗口不会弹出，你设定的税率会继续生效。数字及其影响见<a href={manual('/mechanics/#economy')}>经济</a>。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="预算窗口"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>预算窗口：税率、拨款比例和去年的收支。</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">评估</h2>
+  <p>
+    评估是市民的评判，每年更新一次。<em>民意</em>显示其中有多少人认为你干得不错，以及最严重的问题是什么；<em>统计</em>显示人口、净迁入、估价、城市的等级和难度；城市评分的范围是 0 到 1000。评分如何得出，见<a href={manual('/mechanics/#evaluation')}>评估与城市等级</a>。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="显示民意、统计和城市评分的评估窗口"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>评估：民意、统计和城市评分。</figcaption>
+  </figure>
+
+  <h2 id="graphs">图表</h2>
+  <p>
+    地图下方的图表展示城市的历史。六个按钮用来开关曲线：住宅、商业和
+    工业人口，现金流，犯罪和污染。另外两个按钮在最近 10 年和最近
+    120 年之间切换。
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="城市历史的图表"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>图表展示人口、资金、犯罪和污染是如何发展的。</figcaption>
+  </figure>
+
+  <h2 id="menus">菜单</h2>
+  <table>
+    <thead>
+      <tr><th>菜单</th><th>包含什么</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>游戏</td><td>新建城市、载入城市、保存城市、城市另存为、恢复自动存档、最近的城市、示例城市、情景和退出</td></tr>
+      <tr><td>选项</td><td>子菜单难度（简单、中等、困难），自动预算、自动清理、自动前往事件地点、灾害（开或关）、声音、设置、平滑缩放、放大和缩小</td></tr>
+      <tr><td>编辑</td><td>撤销和重做，仅当在设置中开启了<em>允许撤销</em>时可用</td></tr>
+      <tr><td>灾害</td><td>亲自引发怪兽、火灾、洪水、核熔毁、龙卷风、地震或空难；游戏会先询问</td></tr>
+      <tr><td>区域、图层</td><td>小地图显示的内容</td></tr>
+      <tr><td>帮助</td><td>关于</td></tr>
+    </tbody>
+  </table>
+  <p>
+    每个菜单都可以用键盘打开：按住 <kbd>Alt</kbd> 再按带下划线的字母。<em>自动清理</em>会在你建造的地方清除树木和瓦砾，需要付一点额外费用；<em>自动前往事件地点</em>会把视图移到
+    灾害或其他带有地点的消息发生的位置。
+  </p>

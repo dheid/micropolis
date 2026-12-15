@@ -1,0 +1,116 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    本章带新市长从下载走到第一座小镇：需要什么、如何建立、保存和载入城市，以及先建什么。
+  </p>
+
+  <nav class="contents" aria-label="本章内容">
+    <h2>本章内容</h2>
+    <ul>
+      <li><a href="#requirements-and-install">系统要求与安装</a></li>
+      <li><a href="#found-a-city">建立城市</a></li>
+      <li><a href="#first-steps">第一步：你的前十分钟</a></li>
+      <li><a href="#load-and-save">载入与保存</a></li>
+      <li><a href="#settings">设置</a></li>
+      <li><a href="#the-goal">目标</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">系统要求与安装</h2>
+  <p>
+    你需要一台带图形桌面的 64 位电脑，屏幕至少 1280&nbsp;×&nbsp;800 像素；安装包自带 Java。下载地址、系统版本，以及 Windows 或 macOS 只会显示一次的警告，都在<a href={sitePath('/install/')}>安装与游玩</a>页面。
+  </p>
+
+  <h2 id="found-a-city">建立城市</h2>
+  <p>
+    启动时，欢迎窗口提供<em>建立新城市</em>、<em>打开城市</em>，玩过之后还有<em>继续游戏</em>，用来接着玩上次的城市。新城市从一张地图预览开始，地形是自动生成的（河流、湖泊和树木）；<em>上一张地图</em>和<em>下一张地图</em>可以翻看其他地图，<em>在此地图上建市</em>开始游戏；在开始界面关闭窗口也是一样的效果。右下角的<em>使用手册</em>会在浏览器中打开这份手册，它下面的<em>设置…</em>让你在开始游戏之前打开<a href="#settings">设置</a>。
+    之后，<kbd>Ctrl</kbd>+<kbd>N</kbd>或<em>游戏 → 新建城市…</em>同样可以建立新城市。
+  </p>
+  <p>
+    城市在你保存之前没有名字：文件名会成为窗口标题中的城市名。
+    难度在<em>选项 → 难度</em>中选择（设置里也可以）；它决定你的初始资金和经济的宽松程度。
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>难度</th><th>初始资金</th><th>税收</th><th>道路和铁路的维护费</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>简单</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>中等</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>困难</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    难度还会改变一个税率：在这个税率下，人们既不会被吸引，也不会被赶走，见<a href={manual('/mechanics/#taxes')}>税收</a>。建议从简单难度开始。
+  </p>
+
+  <h2 id="first-steps">第一步：你的前十分钟</h2>
+  <p>
+    城市会在三样东西汇合的地方成长：电力、道路和可建设的空地。工具在地图左侧；选中工具时会显示它的价格，<a href={manual('/mechanics/#tools')}>全部工具的表格</a>里列出了所有工具。
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>建一座发电厂</strong>，选在平地上，不要占用你想盖住宅的地方。
+      燃煤发电厂造价 3,000，占地 4&nbsp;×&nbsp;4 格。
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>划定区域</strong>：点一下就是一个 3&nbsp;×&nbsp;3 的区域（每个 100）。先划几个住宅区，再划一个商业区和一个工业区：人们需要住所、商店和工作。区域一开始是空的，会自己慢慢填满。
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>接通电力。</strong>电力沿电线（每格 5）传输，也会经过彼此相邻的区域格子，所以一排紧挨着的区域能把电传下去。没有电的区域无法成长，只会萎缩。
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>铺设道路</strong>（每格 10），沿着区域铺，拖动即可画出一条线。人和货物都在道路上通行。
+    </li>
+    <li>
+      <strong>让时间流动。</strong>速度按钮在状态栏的最右端。留意顶部的需求指示器：
+      某根柱子升高，就说明那类区域有需求。
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>增设服务设施</strong>：城市有几百人之后，
+      再建一座警察局和一座消防局，各 500。
+    </li>
+  </ol>
+  <p>
+    保存只需一个快捷键（<kbd>Ctrl</kbd>+<kbd>S</kbd>），游戏也会每 5 分钟自动为你保存。
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>常见错误：</strong>区域一直空着，通常是因为没有电，或者旁边没有路。在小地图上打开电网图层
+      （<em>图层 → 电网</em>），就能看到哪些地方已经接通。
+    </p>
+  </div>
+
+  <h2 id="load-and-save">载入与保存</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd>载入城市，<kbd>Ctrl</kbd>+<kbd>S</kbd>保存，<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>另存为其他名字。<em>游戏 → 最近的城市</em>列出你最近打开过的城市。
+    保存绝不会损坏之前的文件，即使保存到一半失败也一样。保存下来的城市是一个单独的文件，可以复制到另一台电脑上。
+  </p>
+  <p>
+    城市有变化时，游戏每 5 分钟自动保存一次，并在你主目录下的 <code>.micropolis/autosave</code> 中保留最近三份自动存档；<em>游戏 → 恢复自动存档…</em>可以把其中一份找回来。
+  </p>
+  <p>
+    游戏菜单里的<em>示例城市…</em>会打开原版游戏的 23 座现成城市之一；保存时会要求你起一个新名字，所以随游戏附带的城市不会被改动。<em>情景…</em>会开始七座带有难题和期限的城市之一，见<a href={manual('/mechanics/#the-goal')}>目标</a>。
+  </p>
+
+  <h2 id="settings">设置</h2>
+  <p>
+    <em>选项 → 设置…</em>（<kbd>Ctrl</kbd>+<kbd>,</kbd>）里有声音、平滑缩放、关闭晃动和闪烁、
+    难度、颜色主题（浅色、深色或高对比度）、缩放、界面大小和语言。选项菜单还能开关<em>自动预算</em>、<em>自动清理</em>、<em>自动前往事件地点</em>和<em>灾害</em>。游戏会记住你的选择。
+    界面大小和语言在重启后生效。
+  </p>
+
+  <h2 id="the-goal">目标</h2>
+  <p>
+    经典游戏没有终点：你要把城市建设得尽可能大、尽可能让人满意，
+    而评估会告诉你市民怎样评价你。七个情景则不同：每个都有一个难题和一个期限，
+    期限一到，你的城市就会受到评判，你要么获胜，要么被罢免。两者的更多内容见<a href={manual('/mechanics/#the-goal')}>目标与核心机制</a>。
+  </p>

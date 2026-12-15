@@ -1,0 +1,195 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Ce chapitre montre comment piloter le jeu à la souris ou au seul clavier, et comment lire les fenêtres du jeu.
+  </p>
+
+  <nav class="contents" aria-label="Dans ce chapitre">
+    <h2>Dans ce chapitre</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">Souris et clavier</a></li>
+      <li><a href="#the-main-window">La fenêtre principale</a></li>
+      <li><a href="#demand-indicator">L'indicateur de demande</a></li>
+      <li><a href="#map-and-overlays">La carte et les calques</a></li>
+      <li><a href="#budget-window">La fenêtre du budget</a></li>
+      <li><a href="#evaluation-window">L'évaluation</a></li>
+      <li><a href="#graphs">Les graphiques</a></li>
+      <li><a href="#menus">Menus</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">Souris et clavier</h2>
+  <p>
+    Choisissez un outil à gauche, puis cliquez ou faites glisser sur la carte. Pendant le glissement, les cases prévues apparaissent en grisé sur la carte ;
+    rien n'est construit ni payé avant que vous relâchiez. Les cases où l'outil ne peut pas construire sont barrées, et le volet des messages dit
+    pourquoi : eau, arbres, décombres, un bâtiment gênant ou le bord de la ville.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Action</th><th>Souris</th><th>Clavier</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Construire avec l'outil sélectionné</td><td>Clic ou glissement avec le bouton gauche</td><td><kbd>Tab</kbd> fixe le départ (<kbd>Enter</kbd> aussi), les flèches dessinent, <kbd>Enter</kbd> construit, <kbd>Esc</kbd> abandonne</td></tr>
+      <tr><td>Interroger une case</td><td>Clic droit ; maintenez et faites glisser pour interroger chaque case traversée</td><td>Maintenez <kbd>Q</kbd>, ou sélectionnez l'outil d'information</td></tr>
+      <tr><td>Garder un outil tant que la touche est enfoncée</td><td></td><td><kbd>B</kbd> bulldozer, <kbd>R</kbd> route, <kbd>P</kbd> ligne électrique, <kbd>T</kbd> voie ferrée, <kbd>Q</kbd> information</td></tr>
+      <tr><td>Outil suivant ou précédent</td><td>Cliquez dessus dans la palette</td><td><kbd>X</kbd> et <kbd>Z</kbd></td></tr>
+      <tr><td>Tracer une ligne droite avec l'outil parc</td><td>Maintenez <kbd>Ctrl</kbd> en faisant glisser</td><td></td></tr>
+      <tr><td>Déplacer la carte</td><td>Glissez avec le bouton du milieu, ou maintenez <kbd>Space</kbd> et glissez avec le bouton gauche</td><td>Flèches (<kbd>Shift</kbd> déplace d'un écran entier)</td></tr>
+      <tr><td>Zoom</td><td><kbd>Ctrl</kbd> et la molette, à l'endroit du pointeur</td><td><kbd>+</kbd> et <kbd>-</kbd></td></tr>
+      <tr><td>Vitesse</td><td>Les boutons de vitesse à l'extrémité droite de la barre d'état</td><td><kbd>1</kbd> Super lente, <kbd>2</kbd> Lente, <kbd>3</kbd> Normale, <kbd>4</kbd> Rapide, <kbd>5</kbd> Super rapide</td></tr>
+      <tr><td>Mettre en pause et reprendre</td><td>Le bouton de pause</td><td><kbd>0</kbd> ou la touche <kbd>Pause</kbd></td></tr>
+      <tr><td>Couper tous les sons</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Les flèches déplacent la carte ou, une fois que <kbd>Tab</kbd> a mis le focus sur la carte, le cadre qui marque la case où les touches construisent.
+    Les paramètres décident si la molette de la souris et deux doigts sur un pavé tactile zooment ou déplacent la carte. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> et <kbd>Ctrl</kbd>+<kbd>Q</kbd> créent, chargent et sauvegardent une ville, ouvrent les paramètres et quittent le jeu.
+    On peut jouer sans souris ; <a href={sitePath('/accessibility/')}>la page d'accessibilité</a> indique ce qui peut aider d'autre.
+  </p>
+
+  <h2 id="the-main-window">La fenêtre principale</h2>
+  <p>La carte occupe l'essentiel de la fenêtre ; autour d'elle :</p>
+  <ul>
+    <li><strong>Barre d'état</strong> au-dessus de la carte : l'indicateur de demande, le nom de la ville, la date, les fonds avec leur variation sur la dernière année, la population, l'icône d'argent pour le budget et les boutons de vitesse.</li>
+    <li><strong>Outils</strong> à gauche : un bouton pour chaque outil, avec son prix dans l'info-bulle.</li>
+    <li><strong>Panneau latéral</strong> à droite : la minicarte au-dessus des messages et, séparée par une ligne, l'évaluation.</li>
+    <li><strong>Graphiques</strong> repliés sous la carte.</li>
+  </ul>
+  <p>
+    La flèche sur un séparateur replie et déplie les outils, le panneau latéral, la minicarte, l'évaluation ou les graphiques, et glisser
+    le séparateur les redimensionne ; <kbd>F8</kbd> atteint les séparateurs au clavier. Une notification sur un endroit de la ville, par
+    exemple la réponse de l'outil d'information, prend la place des messages jusqu'à ce que vous la fermiez avec <kbd>Esc</kbd>.
+  </p>
+  <p>
+    Les outils : <ToolIcon tool="bulldozer" />bulldozer, <ToolIcon tool="wire" />ligne électrique, <ToolIcon tool="roads" />route, <ToolIcon tool="rail" />voie ferrée, <ToolIcon tool="park" />parc, <ToolIcon tool="residential" />résidence, <ToolIcon tool="commercial" />commerce, <ToolIcon tool="industrial" />industrie, <ToolIcon tool="fire" />caserne de pompiers, <ToolIcon tool="police" />poste de police, <ToolIcon tool="stadium" />stade, <ToolIcon tool="seaport" />port maritime, <ToolIcon tool="airport" />aéroport, <ToolIcon tool="powerplant" />centrale au charbon, <ToolIcon tool="nuclear" />centrale
+    nucléaire et <ToolIcon tool="query" />information. Les coûts et les règles sont dans <a href={manual('/mechanics/#tools')}>le tableau des outils</a>.
+  </p>
+
+  <h2 id="demand-indicator">L'indicateur de demande</h2>
+  <p>
+    Le petit cadran de la barre d'état montre trois barres pour la demande en zones résidentielles, commerciales et industrielles. Une barre au-dessus du
+    milieu signifie que les gens veulent plus de ce type de zone, une barre en dessous signifie qu'il y en a trop. Les zones se développent là où la demande est
+    forte : l'indicateur vous dit donc quoi délimiter ensuite ; un clic dessus ouvre l'évaluation. Pourquoi la demande monte ou baisse est expliqué dans <a href={manual('/mechanics/#zones-and-demand')}>zones et demande</a>.
+  </p>
+
+  <h2 id="map-and-overlays">La carte et les calques</h2>
+  <p>
+    La minicarte montre toute la ville. Le menu <em>Zones</em> la limite à toutes les zones ou aux cases résidentielles, commerciales, industrielles ou
+    de transport. Le menu <em>Calques</em> y peint une mesure :
+  </p>
+  <table>
+    <thead>
+      <tr><th>Calque</th><th>Montre</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Densité de population</td><td>où beaucoup de gens vivent et travaillent</td></tr>
+      <tr><td>Taux de croissance</td><td>où la population augmente ou diminue</td></tr>
+      <tr><td>Valeur du terrain</td><td>la valeur d'un endroit ; elle fait monter les impôts et la croissance</td></tr>
+      <tr><td>Taux de criminalité</td><td>où la criminalité est élevée</td></tr>
+      <tr><td>Pollution</td><td>où l'air est sale</td></tr>
+      <tr><td>Densité du trafic</td><td>où les routes sont encombrées</td></tr>
+      <tr><td>Carte énergétique</td><td>quelles cases ont du courant</td></tr>
+      <tr><td>Couverture incendie</td><td>jusqu'où porte une caserne de pompiers</td></tr>
+      <tr><td>Couverture policière</td><td>jusqu'où porte un poste de police</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="La minicarte avec le calque de la carte énergétique"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>La minicarte avec le calque de la carte énergétique montre quelle partie de la ville a du courant.</figcaption>
+  </figure>
+
+  <h2 id="budget-window">La fenêtre du budget</h2>
+  <p>
+    Cliquez sur les fonds ou sur l'icône d'argent pour ouvrir le budget. En haut, vous réglez le <em>taux d'imposition</em> ; en dessous, trois niveaux de financement,
+    pour le fonds des transports (routes et voies ferrées), celui de la police et celui de la lutte contre l'incendie, avec ce que chacun demande et ce qui est payé. <em>Revenus annuels</em> liste les impôts perçus et les dépenses de la dernière année. À la fin de chaque année, la fenêtre s'ouvre d'elle-même pour que vous ajustiez le budget ; avec <em>Budget automatique</em> activé, elle reste fermée et les taux que vous avez fixés restent en vigueur. Les chiffres et leur effet sont dans <a href={manual('/mechanics/#economy')}>économie</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="La fenêtre du budget"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>La fenêtre du budget : taux d'imposition, niveaux de financement et recettes de la dernière année.</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">L'évaluation</h2>
+  <p>
+    L'évaluation est le verdict des citoyens, mis à jour une fois par an. <em>Opinion publique</em> montre combien d'entre eux pensent que vous
+    faites du bon travail et quels sont les pires problèmes, <em>Statistiques</em> montre la population, la migration nette, la valeur estimée, la catégorie
+    de la ville et la difficulté, et le score de la ville va de 0 à 1000. Sa composition est expliquée dans <a href={manual('/mechanics/#evaluation')}>évaluation et classes de ville</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="L'évaluation avec l'opinion publique, les statistiques et le score de la ville"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>L'évaluation : opinion publique, statistiques et score de la ville.</figcaption>
+  </figure>
+
+  <h2 id="graphs">Les graphiques</h2>
+  <p>
+    Les graphiques sous la carte montrent l'historique de la ville. Six boutons affichent ou masquent des courbes : population résidentielle, commerciale et
+    industrielle, flux de trésorerie, criminalité et pollution. Deux autres boutons choisissent entre les 10 dernières années et les
+    120 dernières années.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="Les graphiques de l'historique d'une ville"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Les graphiques montrent l'évolution de la population, de l'argent, de la criminalité et de la pollution.</figcaption>
+  </figure>
+
+  <h2 id="menus">Menus</h2>
+  <table>
+    <thead>
+      <tr><th>Menu</th><th>Ce qu'il contient</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Jeu</td><td>Nouvelle ville, Charger une ville, Sauvegarder la ville, Sauvegarder la ville sous, Restaurer une sauvegarde automatique, Villes récentes, Villes d'exemple, Scénarios et Quitter</td></tr>
+      <tr><td>Options</td><td>Le sous-menu Difficulté (Facile, Moyenne, Difficile), Budget automatique, Bulldozer automatique, Aller automatiquement aux événements, Désastres (activés ou non), Son, Paramètres, Mise à l'échelle lissée, Zoom avant et Zoom arrière</td></tr>
+      <tr><td>Édition</td><td>Annuler et Rétablir, seulement si <em>Autoriser l'annulation</em> est activé dans les paramètres</td></tr>
+      <tr><td>Désastres</td><td>Déclencher vous-même un monstre, un incendie, une inondation, une catastrophe nucléaire, une tornade, un tremblement de terre ou un crash aérien ; le jeu demande d'abord confirmation</td></tr>
+      <tr><td>Zones, Calques</td><td>Ce que montre la minicarte</td></tr>
+      <tr><td>Aide</td><td>À propos</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Chaque menu est accessible au clavier : maintenez <kbd>Alt</kbd> et appuyez sur la lettre soulignée. <em>Bulldozer automatique</em> dégage les arbres et les décombres là où vous construisez, moyennant un petit surcoût ; <em>Aller automatiquement aux événements</em> déplace la vue vers
+    le lieu d'un désastre ou d'un autre message qui en a un.
+  </p>

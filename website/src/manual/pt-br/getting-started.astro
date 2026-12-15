@@ -1,0 +1,125 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Este capítulo leva um prefeito novato do download até uma primeira cidadezinha: o que você precisa, como fundar, salvar e carregar uma cidade
+    e o que construir primeiro.
+  </p>
+
+  <nav class="contents" aria-label="Neste capítulo">
+    <h2>Neste capítulo</h2>
+    <ul>
+      <li><a href="#requirements-and-install">Requisitos e instalação</a></li>
+      <li><a href="#found-a-city">Fundar uma cidade</a></li>
+      <li><a href="#first-steps">Primeiros passos: seus primeiros dez minutos</a></li>
+      <li><a href="#load-and-save">Carregar e salvar</a></li>
+      <li><a href="#settings">Configurações</a></li>
+      <li><a href="#the-goal">O objetivo</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">Requisitos e instalação</h2>
+  <p>
+    Você precisa de um computador de 64 bits com área de trabalho gráfica e uma tela de pelo menos 1280&nbsp;×&nbsp;800 pixels; os instaladores trazem o próprio
+    Java. Os downloads, as versões de sistema e o aviso que o Windows ou o macOS mostra uma vez estão em <a href={sitePath('/install/')}>Instalar e jogar</a>.
+  </p>
+
+  <h2 id="found-a-city">Fundar uma cidade</h2>
+  <p>
+    Na abertura, a janela de boas-vindas oferece <em>Fundar uma nova cidade</em>, <em>Abrir uma cidade</em> e, depois que você já jogou, <em>Continuar</em> com a última cidade que você jogou. Uma nova cidade começa com uma pré-visualização do mapa de um terreno gerado (rios, lagos e árvores); <em>Mapa anterior</em> e <em>Próximo mapa</em> percorrem outros mapas, e <em>Fundar cidade neste mapa</em> inicia o jogo; fechar a janela na abertura faz o mesmo. <em>Manual</em>, no canto inferior direito, abre este manual no navegador, e <em>Configurações…</em>, logo abaixo, abre as <a href="#settings">configurações</a> antes de você jogar.
+    Mais tarde, <kbd>Ctrl</kbd>+<kbd>N</kbd> ou <em>Jogo → Nova cidade…</em> faz o mesmo.
+  </p>
+  <p>
+    A cidade não tem nome até você salvá-la: o nome do arquivo passa a ser o nome na barra de título da janela.
+    A dificuldade é escolhida em <em>Opções → Dificuldade</em> (e nas configurações); ela define o dinheiro com que você começa e quão
+    generosa é a economia.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Dificuldade</th><th>Caixa inicial</th><th>Receita de impostos</th><th>Manutenção de ruas e trilhos</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Fácil</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>Médio</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>Difícil</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    A dificuldade também muda a alíquota em que as pessoas não são nem atraídas nem afastadas, veja <a href={manual('/mechanics/#taxes')}>impostos</a>. Comece no Fácil.
+  </p>
+
+  <h2 id="first-steps">Primeiros passos: seus primeiros dez minutos</h2>
+  <p>
+    Uma cidade cresce onde três coisas se encontram: energia, uma rua e espaço para construir. As ferramentas ficam à esquerda do mapa; o preço de uma
+    ferramenta aparece quando você a seleciona, e a <a href={manual('/mechanics/#tools')}>tabela de todas as ferramentas</a> traz a lista completa.
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>Coloque uma usina</strong> em terreno plano, não no lugar onde você quer casas.
+      A usina a carvão custa 3,000 e ocupa 4&nbsp;×&nbsp;4 quadrados.
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>Demarque o terreno</strong>: um clique cria uma zona de 3&nbsp;×&nbsp;3 (100 cada). Comece com algumas zonas residenciais, uma zona comercial e uma
+      industrial: as pessoas precisam de casas, lojas e empregos. As zonas começam vazias e se enchem sozinhas.
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>Ligue a energia.</strong> A energia passa pelas linhas de energia (5 por quadrado) e pelos
+      quadrados das zonas que se tocam, então uma fileira de zonas a repassa. Uma zona sem energia não cresce, só encolhe.
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>Trace ruas</strong> (10 por quadrado) ao longo das zonas; arraste para desenhar uma linha. Pessoas e mercadorias
+      circulam pelas ruas.
+    </li>
+    <li>
+      <strong>Deixe o tempo correr.</strong> Os botões de velocidade ficam na extremidade direita da barra de status. Observe o indicador de demanda no alto:
+      quando uma barra sobe, aquele tipo de zona é desejado.
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>Acrescente serviços</strong> quando a cidade tiver algumas centenas de habitantes:
+      uma delegacia e um quartel de bombeiros custam 500 cada.
+    </li>
+  </ol>
+  <p>
+    Salvar está a um atalho de distância (<kbd>Ctrl</kbd>+<kbd>S</kbd>), e o jogo salva por você a cada 5 minutos.
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>Erro comum:</strong> zonas que continuam vazias geralmente não têm energia nem uma rua ao lado. Abra a camada de energia
+      no minimapa (<em>Camadas → Rede elétrica</em>) para ver o que está ligado.
+    </p>
+  </div>
+
+  <h2 id="load-and-save">Carregar e salvar</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd> carrega uma cidade, <kbd>Ctrl</kbd>+<kbd>S</kbd> a salva, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> a salva com outro nome. <em>Jogo → Cidades recentes</em> lista as cidades que você abriu há pouco.
+    Salvar nunca danifica o arquivo anterior, mesmo que falhe no meio. Uma cidade salva é um único arquivo que você pode copiar para outro
+    computador.
+  </p>
+  <p>
+    Enquanto a cidade muda, o jogo a salva automaticamente a cada 5 minutos e guarda os últimos três salvamentos automáticos em <code>.micropolis/autosave</code> na sua pasta pessoal; <em>Jogo → Restaurar salvamento automático…</em> recupera um deles.
+  </p>
+  <p>
+    <em>Cidades de exemplo…</em> no menu Jogo abre uma das 23 cidades prontas do jogo original; ao salvar uma delas, o jogo pede um novo
+    nome, e assim a cidade que vem com o jogo continua como está. <em>Cenários…</em> inicia uma de sete cidades com um problema e um prazo, veja <a href={manual('/mechanics/#the-goal')}>o objetivo</a>.
+  </p>
+
+  <h2 id="settings">Configurações</h2>
+  <p>
+    <em>Opções → Configurações…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) reúne som, suavização da escala, desligar tremor e piscar,
+    dificuldade, o tema de cores (claro, escuro ou alto contraste), zoom, tamanho da interface e idioma. O menu Opções também liga e desliga <em>Orçamento automático</em>, <em>Demolição automática</em>, <em>Ir ao local automaticamente</em> e <em>Desastres</em>. O jogo se lembra das suas escolhas.
+    O tamanho da interface e o idioma valem depois de reiniciar.
+  </p>
+
+  <h2 id="the-goal">O objetivo</h2>
+  <p>
+    No jogo clássico não há fim: você constrói uma cidade que cresce e fica tão grande e tão feliz quanto você conseguir, e a
+    avaliação diz como os cidadãos julgam você. Os sete cenários são diferentes: cada um tem um problema e um prazo, e quando
+    o prazo chega sua cidade é julgada e você vence ou é destituído do cargo. Mais sobre os dois em <a href={manual('/mechanics/#the-goal')}>objetivo e mecânicas básicas</a>.
+  </p>

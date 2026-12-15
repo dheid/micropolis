@@ -1,0 +1,45 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    このガイドは新米市長のためのものです。ダウンロードから、成長する都市づくりまでを案内し、詳しく知りたいときの参照先も示します。
+  </p>
+
+  <h2 id="first-steps">はじめの一歩</h2>
+  <p>
+    都市を建設し、発電所と3種類の区画と道路をつくって、成長を見守りましょう：<a href={manual('/getting-started/#first-steps')}>最初の10分</a>。
+  </p>
+
+  <h2 id="for-beginners">初心者向け</h2>
+  <p>
+    マウス、キー、ゲームの各ウィンドウの使い方と、需要インジケーターや評価の見方を学びます：<a href={manual('/controls/')}>操作と画面</a>。
+  </p>
+
+  <h2 id="level-up">一歩先へ</h2>
+  <p>
+    区画が成長したり衰退したりする理由、各ツールの費用、税金とサービスが予算にどう影響するかを理解します：<a href={manual('/mechanics/')}>目標と基本のしくみ</a>。
+  </p>
+
+  <h2 id="the-world">世界</h2>
+  <p>
+    地価、公害、犯罪、交通、火災、災害、そして各シナリオが投げかける試練：<a href={manual('/world/')}>世界と災害</a>。初心者向けのヒント、困ったときの対処、クレジットは<a href={manual('/tips/')}>ヒント、よくある質問、クレジット</a>にあります。
+  </p>
+
+  <h2 id="play-with-friends">友だちと遊ぶ</h2>
+  <p>
+    Micropolis は1人用のゲームなので、参加するものはありません。保存した都市のファイルを共有すれば、友だちが自分のゲームで開けます：<a href={manual('/getting-started/#load-and-save')}>読み込みと保存</a>。
+  </p>
+
+  <h2 id="chapters">すべての章</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a>：{chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">質問</h2>
+  <p>
+    対応機種、動作環境、保存、シナリオについての短い回答は<a href={manual('/tips/#faq')}>マニュアルのよくある質問</a>にあります。ほかの質問は<a href={sitePath('/faq/')}>FAQ ページ</a>で確認できます。
+  </p>

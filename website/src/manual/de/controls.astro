@@ -1,0 +1,195 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Dieses Kapitel zeigt, wie du das Spiel allein mit der Maus oder allein mit der Tastatur steuerst und wie du die Fenster des Spiels liest.
+  </p>
+
+  <nav class="contents" aria-label="In diesem Kapitel">
+    <h2>In diesem Kapitel</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">Maus und Tastatur</a></li>
+      <li><a href="#the-main-window">Das Hauptfenster</a></li>
+      <li><a href="#demand-indicator">Die Nachfrageanzeige</a></li>
+      <li><a href="#map-and-overlays">Die Karte und die Einblendungen</a></li>
+      <li><a href="#budget-window">Das Haushaltsfenster</a></li>
+      <li><a href="#evaluation-window">Die Bewertung</a></li>
+      <li><a href="#graphs">Die Diagramme</a></li>
+      <li><a href="#menus">Menüs</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">Maus und Tastatur</h2>
+  <p>
+    Wähle links ein Werkzeug und klicke oder ziehe dann auf der Karte. Während du ziehst, liegen die geplanten Felder als graue Schatten über der Karte;
+    gebaut und bezahlt wird erst, wenn du loslässt. Felder, auf denen das Werkzeug nicht bauen kann, sind durchgestrichen, und das Meldungsfeld sagt,
+    warum: Wasser, Bäume, Trümmer, ein Gebäude im Weg oder der Rand der Stadt.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Aktion</th><th>Maus</th><th>Tastatur</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Mit dem gewählten Werkzeug bauen</td><td>Mit der linken Taste klicken oder ziehen</td><td><kbd>Tab</kbd> setzt den Start (<kbd>Enter</kbd> auch), die Pfeiltasten zeichnen, <kbd>Enter</kbd> baut, <kbd>Esc</kbd> bricht ab</td></tr>
+      <tr><td>Ein Feld abfragen</td><td>Rechtsklick; gedrückt halten und ziehen, um jedes überfahrene Feld abzufragen</td><td><kbd>Q</kbd> gedrückt halten oder das Abfragewerkzeug wählen</td></tr>
+      <tr><td>Ein Werkzeug halten, solange die Taste unten ist</td><td></td><td><kbd>B</kbd> Bagger, <kbd>R</kbd> Straße, <kbd>P</kbd> Stromleitung, <kbd>T</kbd> Schiene, <kbd>Q</kbd> Abfrage</td></tr>
+      <tr><td>Nächstes oder vorheriges Werkzeug</td><td>In der Palette anklicken</td><td><kbd>X</kbd> und <kbd>Z</kbd></td></tr>
+      <tr><td>Mit dem Parkwerkzeug eine gerade Linie zeichnen</td><td><kbd>Ctrl</kbd> beim Ziehen gedrückt halten</td><td></td></tr>
+      <tr><td>Die Karte verschieben</td><td>Mit der mittleren Taste ziehen oder <kbd>Space</kbd> halten und mit der linken ziehen</td><td>Pfeiltasten (<kbd>Shift</kbd> verschiebt um einen ganzen Bildschirm)</td></tr>
+      <tr><td>Zoom</td><td><kbd>Ctrl</kbd> und das Mausrad, am Mauszeiger</td><td><kbd>+</kbd> und <kbd>-</kbd></td></tr>
+      <tr><td>Geschwindigkeit</td><td>Die Geschwindigkeitsknöpfe am rechten Ende der Statusleiste</td><td><kbd>1</kbd> Sehr langsam, <kbd>2</kbd> Langsam, <kbd>3</kbd> Normal, <kbd>4</kbd> Schnell, <kbd>5</kbd> Sehr schnell</td></tr>
+      <tr><td>Pausieren und fortsetzen</td><td>Der Pause-Knopf</td><td><kbd>0</kbd> oder die Taste <kbd>Pause</kbd></td></tr>
+      <tr><td>Alle Töne stoppen</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Die Pfeiltasten verschieben die Karte oder, sobald <kbd>Tab</kbd> den Fokus auf die Karte gesetzt hat, den Rahmen, der das Feld markiert, auf dem die Tasten bauen.
+    Die Einstellungen legen fest, ob das Mausrad und zwei Finger auf einem Touchpad zoomen oder die Karte verschieben. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> und <kbd>Ctrl</kbd>+<kbd>Q</kbd> erstellen, laden und speichern eine Stadt, öffnen die Einstellungen und beenden das Spiel.
+    Das ganze Spiel lässt sich ohne Maus spielen; <a href={sitePath('/accessibility/')}>die Seite zur Barrierefreiheit</a> sagt, was sonst noch hilft.
+  </p>
+
+  <h2 id="the-main-window">Das Hauptfenster</h2>
+  <p>Die Karte nimmt den größten Teil des Fensters ein; um sie herum:</p>
+  <ul>
+    <li><strong>Statusleiste</strong> über der Karte: die Nachfrageanzeige, der Name der Stadt, das Datum, das Geld mit seiner Veränderung im letzten Jahr, die Einwohnerzahl, das Geldsymbol für den Haushalt und die Geschwindigkeitsknöpfe.</li>
+    <li><strong>Werkzeuge</strong> links: ein Knopf für jedes Werkzeug, mit seinem Preis im Tooltip.</li>
+    <li><strong>Seitenleiste</strong> rechts: die Minikarte über den Meldungen und, durch eine Linie abgesetzt, die Bewertung.</li>
+    <li><strong>Diagramme</strong> eingeklappt unter der Karte.</li>
+  </ul>
+  <p>
+    Der Pfeil an einer Trennlinie klappt die Werkzeuge, die Seitenleiste, die Minikarte, die Bewertung oder die Diagramme weg und wieder auf, und durch Ziehen
+    der Trennlinie änderst du ihre Größe; mit <kbd>F8</kbd> erreichst du die Trennlinien per Tastatur. Eine Benachrichtigung über einen Ort in der Stadt, zum
+    Beispiel die Antwort des Abfragewerkzeugs, ersetzt die Meldungen, bis du sie mit <kbd>Esc</kbd> schließt.
+  </p>
+  <p>
+    Die Werkzeuge: <ToolIcon tool="bulldozer" />Bagger, <ToolIcon tool="wire" />Stromleitung, <ToolIcon tool="roads" />Straße, <ToolIcon tool="rail" />Schiene, <ToolIcon tool="park" />Park, <ToolIcon tool="residential" />Wohngebiet, <ToolIcon tool="commercial" />Bürogebiet, <ToolIcon tool="industrial" />Industriegebiet, <ToolIcon tool="fire" />Feuerwehr, <ToolIcon tool="police" />Polizeistation, <ToolIcon tool="stadium" />Stadion, <ToolIcon tool="seaport" />Hafen, <ToolIcon tool="airport" />Flughafen, <ToolIcon tool="powerplant" />Kohlekraftwerk, <ToolIcon tool="nuclear" />Kernkraftwerk
+    und <ToolIcon tool="query" />Abfrage. Kosten und Regeln stehen in <a href={manual('/mechanics/#tools')}>der Tabelle der Werkzeuge</a>.
+  </p>
+
+  <h2 id="demand-indicator">Die Nachfrageanzeige</h2>
+  <p>
+    Das kleine Messgerät in der Statusleiste zeigt drei Balken für die Nachfrage nach Wohn-, Büro- und Industriegebieten. Ein Balken über der
+    Mitte heißt, dass die Menschen mehr von dieser Art wollen, ein Balken darunter heißt, dass es davon zu viel gibt. Gebiete wachsen dort, wo die Nachfrage
+    hoch ist, sie sagt dir also, was du als Nächstes ausweisen solltest; ein Klick darauf öffnet die Bewertung. Warum die Nachfrage steigt oder fällt, steht unter <a href={manual('/mechanics/#zones-and-demand')}>Gebiete und Nachfrage</a>.
+  </p>
+
+  <h2 id="map-and-overlays">Die Karte und die Einblendungen</h2>
+  <p>
+    Die Minikarte zeigt die ganze Stadt. Das Menü <em>Gebiete</em> beschränkt sie auf alle Gebiete oder nur auf Wohn-, Büro-, Industrie- oder
+    Verkehrsfelder. Das Menü <em>Einblendungen</em> legt einen Messwert über sie:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Einblendung</th><th>Zeigt</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bevölkerungsdichte</td><td>wo viele Menschen wohnen und arbeiten</td></tr>
+      <tr><td>Wachstumsrate</td><td>wo die Bevölkerung steigt oder sinkt</td></tr>
+      <tr><td>Grundstückswert</td><td>wie wertvoll ein Ort ist; er erhöht Steuern und Wachstum</td></tr>
+      <tr><td>Verbrechensrate</td><td>wo die Kriminalität hoch ist</td></tr>
+      <tr><td>Luftverschmutzung</td><td>wo die Luft schmutzig ist</td></tr>
+      <tr><td>Verkehrsdichte</td><td>wo die Straßen überfüllt sind</td></tr>
+      <tr><td>Stromnetz</td><td>welche Felder Strom haben</td></tr>
+      <tr><td>Feuerwehrabdeckung</td><td>wie weit eine Feuerwehr reicht</td></tr>
+      <tr><td>Polizeipräsenz</td><td>wie weit eine Polizeistation reicht</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="Die Minikarte mit der Einblendung des Stromnetzes"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Die Minikarte mit der Einblendung des Stromnetzes zeigt, welcher Teil der Stadt Strom hat.</figcaption>
+  </figure>
+
+  <h2 id="budget-window">Das Haushaltsfenster</h2>
+  <p>
+    Klicke auf das Geld oder das Geldsymbol, um den Haushalt zu öffnen. Oben stellst du die <em>Steuerrate</em> ein; darunter stehen drei Finanzierungshöhen
+    für den Verkehr (Straßen und Schienen), die Polizei und die Feuerwehr, mit dem, was jeweils angefordert und was bezahlt wird. <em>Jährliche Einkünfte</em> listet die erhobenen Steuern und die Ausgaben des letzten Jahres auf. Am Ende jedes Jahres öffnet sich das Fenster von selbst, damit du den Haushalt anpassen kannst; ist <em>Automatischer Haushalt</em> eingeschaltet, bleibt es geschlossen, und die Sätze, die du eingestellt hast, bleiben gültig. Die Zahlen und ihre Wirkung stehen unter <a href={manual('/mechanics/#economy')}>Wirtschaft</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="Das Haushaltsfenster"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Das Haushaltsfenster: Steuerrate, Finanzierungshöhen und die Einkünfte des letzten Jahres.</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">Die Bewertung</h2>
+  <p>
+    Die Bewertung ist das Urteil der Einwohner und wird einmal im Jahr aktualisiert. <em>Öffentliche Meinung</em> zeigt, wie viele von ihnen finden, dass du
+    gute Arbeit leistest, und was die schlimmsten Probleme sind, <em>Statistik</em> zeigt Bevölkerung, Nettozuwanderung, Schätzwert, die Kategorie
+    der Stadt und den Schwierigkeitsgrad, und die Stadtbewertung reicht von 0 bis 1000. Wie sie sich zusammensetzt, steht unter <a href={manual('/mechanics/#evaluation')}>Bewertung und Stadtklassen</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="Die Bewertung mit öffentlicher Meinung, Statistik und Stadtbewertung"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Die Bewertung: öffentliche Meinung, Statistik und Stadtbewertung.</figcaption>
+  </figure>
+
+  <h2 id="graphs">Die Diagramme</h2>
+  <p>
+    Die Diagramme unter der Karte zeigen die Geschichte der Stadt. Sechs Knöpfe schalten Kurven ein und aus: die Bevölkerung der Wohn-, Büro- und
+    Industriegebiete, Geldfluss, Kriminalität und Luftverschmutzung. Zwei weitere Knöpfe wählen zwischen den letzten 10 Jahren und den letzten
+    120 Jahren.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="Die Diagramme zur Geschichte einer Stadt"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Die Diagramme zeigen, wie sich Bevölkerung, Geld, Kriminalität und Luftverschmutzung entwickelt haben.</figcaption>
+  </figure>
+
+  <h2 id="menus">Menüs</h2>
+  <table>
+    <thead>
+      <tr><th>Menü</th><th>Was darin ist</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Spiel</td><td>Neue Stadt, Stadt laden, Stadt speichern, Stadt speichern unter, Autospeicherung laden, Letzte Städte, Beispielstädte, Szenarien und Beenden</td></tr>
+      <tr><td>Optionen</td><td>Das Untermenü Schwierigkeit (Leicht, Mittel, Schwer), Automatischer Haushalt, Automatisch planieren, Automatisch zum Ereignis springen, Katastrophen (ein oder aus), Ton, Einstellungen, Weiche Skalierung, Vergrößern und Verkleinern</td></tr>
+      <tr><td>Bearbeiten</td><td>Rückgängig und Wiederholen, nur wenn <em>Rückgängig erlauben</em> in den Einstellungen eingeschaltet ist</td></tr>
+      <tr><td>Katastrophen</td><td>Starte selbst ein Monster, Feuer, eine Flut, Kernschmelze, einen Wirbelsturm, ein Erdbeben oder einen Flugzeugabsturz; das Spiel fragt vorher nach</td></tr>
+      <tr><td>Gebiete, Einblendungen</td><td>Was die Minikarte zeigt</td></tr>
+      <tr><td>Hilfe</td><td>Über</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Jedes Menü lässt sich mit der Tastatur erreichen: <kbd>Alt</kbd> gedrückt halten und den unterstrichenen Buchstaben drücken. <em>Automatisch planieren</em> räumt Bäume und Trümmer dort weg, wo du baust, gegen einen kleinen Aufpreis; <em>Automatisch zum Ereignis springen</em> verschiebt die Ansicht zu
+    dem Ort einer Katastrophe oder einer anderen Meldung, die einen hat.
+  </p>

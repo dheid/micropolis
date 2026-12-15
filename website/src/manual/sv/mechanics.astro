@@ -1,0 +1,227 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Det här kapitlet förklarar reglerna bakom staden: vad du arbetar mot, vad som får zoner att växa, varifrån pengarna
+    kommer och vart de går, och vad varje verktyg kostar.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#the-core-loop">Spelets kärna</a></li>
+      <li><a href="#zones-and-demand">Zoner och efterfrågan</a></li>
+      <li><a href="#power">Ström</a></li>
+      <li><a href="#roads-and-rails">Vägar och järnvägar</a></li>
+      <li><a href="#services">Service</a></li>
+      <li><a href="#tools">Varje verktyg, med sin kostnad</a></li>
+      <li><a href="#economy">Ekonomi: skatter, penganivåer och budget</a></li>
+      <li><a href="#evaluation">Utvärdering och stadsklasser</a></li>
+      <li><a href="#the-goal">Målet och scenarierna</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="the-core-loop">Spelets kärna</h2>
+  <p>
+    Du zonindelar mark och kopplar ihop den; folk flyttar in, arbetar, betalar skatt och ställer krav; efterfrågemätaren, utvärderingen och
+    meddelandena visar vad som saknas. Du svarar med nya zoner, ström, vägar och service och håller budgeten i balans. Spelet
+    går efter sin egen klocka: ett år har 48 veckor, och skatterna görs upp och staden utvärderas en gång om året.
+  </p>
+
+  <h2 id="zones-and-demand">Zoner och efterfrågan</h2>
+  <p>
+    Bostadszoner rymmer hem, affärszoner butiker och kontor, industrizoner fabriker. En zon är 3&nbsp;×&nbsp;3 rutor och börjar
+    tom; den växer från enstaka hus till fulla byggnader, eller krymper igen, av sig själv. Om den växer beror på:
+  </p>
+  <ul>
+    <li><strong>Efterfrågan</strong> på den sortens zon, staplarna i efterfrågemätaren.</li>
+    <li><strong>Ström:</strong> en zon utan ström kan inte växa, den kan bara krympa.</li>
+    <li><strong>Platsen:</strong> markvärde och förorening, och en väg som leder någonstans. En zon utan vägförbindelse till mål krymper.</li>
+  </ul>
+  <p>
+    Efterfrågan följer stadens balans: hem behöver jobb och butiker, fabriker behöver arbetare. Den påverkas också av skattenivån,
+    se <a href="#taxes">skatter</a>. Sjukhus och kyrkor dyker upp i bostadsområden när staden behöver dem.
+  </p>
+  <p>
+    Tre byggnader höjer ett tak för tillväxten: när ett område har vuxit till en viss storlek stannar bostadstillväxten tills staden har
+    en <strong>arena</strong>, industritillväxten tills den har en <strong>hamn</strong>, och affärstillväxten tills den har en <strong>flygplats</strong>. Efterfrågan på den sorten kan då inte stiga över noll. Om en stapel inte vill stiga trots att allt annat
+    ser bra ut, bygg den passande byggnaden.
+  </p>
+
+  <h2 id="power">Ström</h2>
+  <p>
+    Ström går från ett kraftverk längs kraftledningar och genom rutorna i zoner som rör vid varandra; vanliga vägar leder den inte, men
+    en kraftledning kan korsa en väg. Ett kolkraftverk (<ToolIcon tool="powerplant" />) försörjer 700 rutor, ett kärnkraftverk
+    (<ToolIcon tool="nuclear" />) 2,000 rutor. Varje ruta som för ström räknas: en kraftledning och var och en av de nio rutorna i
+    en zon.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Tumregel:</strong> en zon med sin andel kraftledningar använder omkring 10 rutor, så ett kolkraftverk räcker till ungefär 70
+      zoner och ett kärnkraftverk till ungefär 200. Det är en uppskattning; spelet räknar rutor, inte zoner. När kraftverken inte kan
+      försörja staden rapporterar spelet ett strömavbrott, och rutorna som kapaciteten inte når förblir utan ström.
+    </p>
+  </div>
+  <p>
+    Spelet jämför den samlade kapaciteten hos alla kraftverk med staden, så ett kraftverk som inte är anslutet räknas ändå. Kraftnätskartan
+    på minikartan visar vilka rutor som har ström.
+  </p>
+
+  <h2 id="roads-and-rails">Vägar och järnvägar</h2>
+  <p>
+    Vägar och järnvägar förbinder zonerna. Folk och varor färdas på dem, och trafiken blir ett problem när för många använder samma
+    väg: trafikkartan visar var, och järnvägar eller en andra rutt lättar på det. En väg över vatten blir en bro om en väg
+    redan leder till vattenkanten.
+  </p>
+  <p>
+    Vägar och järnvägar kostar underhåll, som betalas ur transportbudgeten, se <a href="#economy">ekonomi</a>. Om du finansierar dem för lite
+    förfaller de: under 30 av 32 poäng vägeffekt (omkring 94 % finansiering) har varje väg- eller järnvägsruta en liten chans att
+    förfalla varje gång spelet tittar på den, och chansen är större ju lägre finansieringen är. På land blir rutan spillror; på vatten
+    försvinner bron. En ruta som också bär en kraftledning förfaller aldrig.
+  </p>
+
+  <h2 id="services">Service</h2>
+  <ul>
+    <li><ToolIcon tool="fire" /><strong>Brandstationer</strong> skyddar området runt sig mot bränder; brandtäckningskartan visar hur långt de når.</li>
+    <li><ToolIcon tool="police" /><strong>Polisstationer</strong> sänker brottsligheten runt sig; polistäckningskartan visar hur långt de når.</li>
+      </ul>
+  <p>
+    Stationer kostar underhåll, 100 per station och år, och deras verkan beror på hur stor del av de efterfrågade pengarna du
+    finansierar i budgeten.
+  </p>
+
+  <h2 id="tools">Varje verktyg, med sin kostnad</h2>
+  <p>
+    Kostnaden dras när du släpper musknappen, och bara om du har råd med hela sträckan. Att bygga på träd eller
+    spillror med <em>Autoschaktning</em> påslaget lägger till 1 per röjd ruta.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Verktyg</th><th>Storlek</th><th>Kostnad</th><th>Regler</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><ToolIcon tool="bulldozer" />Schaktmaskin</td><td>1&nbsp;×&nbsp;1</td><td>1 per röjd ruta</td><td>Röjer mark, spillror, vägar, ledningar och byggnader; att riva en zon eller byggnad kostar totalt 1 till.</td></tr>
+      <tr><td><ToolIcon tool="wire" />Kraftledning</td><td>1&nbsp;×&nbsp;1</td><td>5 (25 under vatten)</td><td>För ström; kan korsa vägar och järnvägar.</td></tr>
+      <tr><td><ToolIcon tool="roads" />Väg</td><td>1&nbsp;×&nbsp;1</td><td>10 (50 över vatten)</td><td>Över vatten blir den en bro, om en väg leder till stranden.</td></tr>
+      <tr><td><ToolIcon tool="rail" />Järnväg</td><td>1&nbsp;×&nbsp;1</td><td>20 (100 under vatten)</td><td>Räknas dubbelt för underhållet.</td></tr>
+      <tr><td><ToolIcon tool="residential" />Bostäder</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Hem.</td></tr>
+      <tr><td><ToolIcon tool="commercial" />Affärer</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Butiker och kontor.</td></tr>
+      <tr><td><ToolIcon tool="industrial" />Industri</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Fabriker; de förorenar.</td></tr>
+      <tr><td><ToolIcon tool="fire" />Brandstation</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 i underhåll per år.</td></tr>
+      <tr><td><ToolIcon tool="police" />Polisstation</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 i underhåll per år.</td></tr>
+      <tr><td><ToolIcon tool="park" />Park</td><td>1&nbsp;×&nbsp;1</td><td>10</td><td>Håll ned <kbd>Ctrl</kbd> för att plantera en rak linje.</td></tr>
+      <tr><td><ToolIcon tool="powerplant" />Kolkraftverk</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Försörjer 700 rutor; förorenar.</td></tr>
+      <tr><td><ToolIcon tool="nuclear" />Kärnkraftverk</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Försörjer 2,000 rutor.</td></tr>
+      <tr><td><ToolIcon tool="stadium" />Arena</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Höjer taket för bostadstillväxten.</td></tr>
+      <tr><td><ToolIcon tool="seaport" />Hamn</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Höjer taket för industritillväxten.</td></tr>
+      <tr><td><ToolIcon tool="airport" />Flygplats</td><td>6&nbsp;×&nbsp;6</td><td>10,000</td><td>Höjer taket för affärstillväxten.</td></tr>
+      <tr><td><ToolIcon tool="query" />Fråga</td><td>1&nbsp;×&nbsp;1</td><td>gratis</td><td>Visar markvärde, täthet, brott, förorening och tillväxt för en ruta.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="economy">Ekonomi: skatter, penganivåer och budget</h2>
+  <p>
+    Skatter och utgifter bokförs varje vecka och görs upp en gång om året, när budgetfönstret öppnas (om inte <em>Autobudget</em> är
+    på). Kassan sjunker aldrig under noll vid uppgörelsen: staden betalar inte mer än den har.
+  </p>
+  <ul>
+    <li>
+      <strong>Inkomsten</strong> växer med befolkningen, det genomsnittliga markvärdet och skattenivån, och multipliceras med 1.4, 1.2 eller 0.8
+      på Lätt, Medel och Svår.
+    </li>
+    <li>
+      <strong>Underhållet av vägar och järnvägar</strong> är 1 per vägruta och 2 per järnvägsruta och år, multiplicerat med 0.7, 0.9 eller 1.2.
+    </li>
+    <li>
+      <strong>Underhållet av stationer</strong> är 100 per brandstation och 100 per polisstation och år.
+    </li>
+  </ul>
+  <p>
+    Budgetfönstret har ett reglage för varje tjänst. Vid 100 % får tjänsten de pengar den efterfrågar; under det får den den delen
+    och fungerar i motsvarande grad sämre. Om staden inte har råd med allt betalas transportbudgeten först, sedan brandstationerna,
+    och polisen får det som blir över.
+  </p>
+
+  <h3 id="taxes">Skatter</h3>
+  <p>
+    Skattenivån är ett tal från 0 till 20 procent; en ny stad börjar på 7 procent. Nivån avgör hur attraktiv staden är.
+    Folk varken lockas eller stöts bort vid en nivå på 7 procent på Lätt, 6 på Medel och 5 på Svår; under den får efterfrågan en bonus,
+    över den ett avdrag. En låg nivå drar till sig folk men ger lite pengar, så den bästa nivån är den högsta som håller efterfrågan
+    växande.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Skattenivå på Lätt</th><th>0 %</th><th>3 %</th><th>5 %</th><th>6 %</th><th>7 %</th><th>9 %</th><th>10 %</th><th>12 %</th><th>15 %</th><th>20 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Verkan på efterfrågan</th><td>+200</td><td>+100</td><td>+50</td><td>+30</td><td>0</td><td>−40</td><td>−100</td><td>−200</td><td>−350</td><td>−600</td></tr>
+    </tbody>
+  </table>
+  <p>
+    På Medel kommer samma verkan vid en nivå som är en enhet lägre, på Svår två enheter lägre. Verkan läggs på efterfrågan om och om igen,
+    så en hög nivå fortsätter att trycka bort folk, och en låg fortsätter att dra in dem. Över 12 procent kallar spelets rådgivare
+    staden överbeskattad, och stadens poäng sänks av nivån.
+  </p>
+
+  <h2 id="evaluation">Utvärdering och stadsklasser</h2>
+  <p>
+    En gång om året dömer invånarna staden. De pekar ut de värsta problemen (brott, förorening, hyreskostnader, skatter, trafik,
+    arbetslöshet och bränder; de fyra värsta visas), röstar om borgmästaren gör ett bra jobb, och spelet räknar fram en
+    poäng från 0 till 1000. Den nya poängen är medelvärdet av den gamla och den nyss uppskattade, så den rör sig långsamt. Poängen
+    sänks av:
+  </p>
+  <ul>
+    <li>problemen som invånarna klagar på;</li>
+    <li>zoner som väntar på en arena, hamn eller flygplats, och mycket låg efterfrågan;</li>
+    <li>vägar, polis och brandstationer som är underfinansierade;</li>
+    <li>bränder och skattenivån;</li>
+    <li>zoner utan ström: poängen multipliceras med andelen zoner som har ström;</li>
+    <li>en krympande befolkning; en växande höjer den.</li>
+  </ul>
+  <p>
+    Det <em>uppskattade värdet</em> i statistiken summerar det staden har byggt: 5,000 per vägruta, 10,000 per järnvägsruta, 1,000,000 per
+    polis- eller brandstation, 400,000 per sjukhus, 3,000,000 per arena eller kolkraftverk, 5,000,000 per hamn, 6,000,000 per kärnkraftverk och
+    10,000,000 per flygplats.
+  </p>
+  <p>Stadens storlek avgör dess klass; den övre gränsen hör till den lägre klassen.</p>
+  <table>
+    <thead>
+      <tr><th>Klass</th><th>Befolkning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>By</td><td>upp till 2,000</td></tr>
+      <tr><td>Tätort</td><td>upp till 10,000</td></tr>
+      <tr><td>Stad</td><td>upp till 50,000</td></tr>
+      <tr><td>Huvudstad</td><td>upp till 100,000</td></tr>
+      <tr><td>Metropolis</td><td>upp till 500,000</td></tr>
+      <tr><td>Megalopolis</td><td>fler än 500,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="the-goal">Målet och scenarierna</h2>
+  <p>
+    Det klassiska spelet har inget slutmål: du låter staden växa till en storlek och en kvalitet som du är nöjd med, och klassen och poängen
+    visar hur långt du har kommit. De sju <em>scenarierna</em> har ett. Vart och ett börjar ett givet år med ett problem och en tidsgräns;
+    när tiden är ute bedöms staden, och du vinner eller röstas bort från ditt ämbete.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>År</th><th>Problem</th><th>Tidsgräns</th><th>Du vinner om…</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>1900</td><td>En stad som tråkar ut sina invånare</td><td>30 år</td><td>staden är en metropol (över 100,000 invånare)</td></tr>
+      <tr><td>San Francisco</td><td>1906</td><td>En jordbävning och bränderna efter den</td><td>5 år</td><td>staden är en metropol</td></tr>
+      <tr><td>Bern</td><td>1965</td><td>Gator som blir mer igenkorkade för varje dag</td><td>10 år</td><td>den genomsnittliga trafiktätheten är under 80</td></tr>
+      <tr><td>Tokyo</td><td>1957</td><td>Ett monster som lockas av föroreningen</td><td>5 år</td><td>stadens poäng är över 500</td></tr>
+      <tr><td>Detroit</td><td>1972</td><td>Lågkonjunktur, fallande markvärden och brott</td><td>10 år</td><td>den genomsnittliga brottsnivån är under 60</td></tr>
+      <tr><td>Boston</td><td>2010</td><td>En kärnkraftshärdsmälta mitt i staden</td><td>5 år</td><td>stadens poäng är över 500</td></tr>
+      <tr><td>Rio de Janeiro</td><td>2047</td><td>En kust som svämmas över av det stigande havet</td><td>10 år</td><td>stadens poäng är över 500</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Trafik och brott avser genomsnitten över hela staden som trafik- och brottskartorna bygger på. Ett scenario kan sparas och fortsättas som vilken annan stad som helst. Originalet meddelar ingenting när ett scenario startar; slå på <em>Visa scenariots mål</em> i menyn Alternativ för att se dess namn och mål i meddelanderutan.
+  </p>
