@@ -22,6 +22,12 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
 - **Pictures** are drawn during the build, without Maven, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
   the sample cities, scenarios and the panels of the game), so they always match the release and none is committed.
   Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
+- **Manual**: a hub and three chapters under `/manual/` (`src/pages/manual/`, the chapter list in `src/lib/manual.mjs`),
+  written as plain Astro pages from the engine code and reached from the *Guide* link of the header. The tool icons are the
+  flat icons of the game, imported from `micropolis-presentation-views` at build time (`src/lib/toolIcons.mjs`), so they are
+  neither copied nor shipped with the game; the pictures are the generated ones. Astro's HTML compression drops a line
+  break between text and an inline element (`<a>`, `<em>`, `<kbd>`) and glues the words together, so such an element stays
+  on the line of the word before it.
 - **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs`. Section 4 of the
   [Micropolis Public Name License](../MicropolisPublicNameLicense.md) says the name must not be used in domain names or
   subdomains, which is why the issue ruled a custom domain out; the maintainer decided otherwise and carries that risk.
