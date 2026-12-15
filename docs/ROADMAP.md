@@ -88,9 +88,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 **Platforms**
 
-- [ ] Android app as a long-term target (target: Android 17). Preparation: the D8 spike (#579), toolkit-free classes out
-  of the Swing modules (#580), panel models (#581), streams instead of paths (#582), logging without `System.Logger`
-  (#583), input without hover, right click or shortcuts (#584) and an Android API build check (#585). Shared logic lives
+- [ ] Android app as a long-term target (target: Android 17). The preparation is planned in the milestone
+  [Android preparation](https://github.com/dheid/micropolis/milestone/8), whose description gives the order of work;
+  done so far: Java 21 bytecode (#587) and the rule for input without hover, right click or shortcuts (#584). Shared logic lives
   in `micropolis-presentation-client`, which must stay free of any UI toolkit ([ARCHITECTURE.md](ARCHITECTURE.md#modules)).
   Distribution (APK in GitHub releases, F-Droid or other) is the maintainer's decision, still open
   ([#586](https://github.com/dheid/micropolis/issues/586)).

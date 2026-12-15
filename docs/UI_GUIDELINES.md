@@ -3,8 +3,9 @@
 What Micropolis takes from established game UX, accessibility and store quality guidelines. The binding rules are in
 [Rules](#rules); the other sections give the background, the thresholds and the sources.
 
-Micropolis is an offline desktop game for mouse and keyboard; touch screens count only for reachability and target
-size ([Input and navigation](#input-and-navigation)). Parts of a guide that only concern consoles,
+Micropolis is an offline game; its current front end is made for the desktop with mouse and keyboard. Touch screens
+count for reachability and target size ([Input and navigation](#input-and-navigation)), because an Android app is a
+long-term target ([ROADMAP.md](ROADMAP.md#platforms)). Parts of a guide that only concern consoles,
 online play, voice chat, subtitled dialogue or purchases are left out. Nothing here claims certification or
 compliance. Guidelines change, so check the source before relying on a number.
 
