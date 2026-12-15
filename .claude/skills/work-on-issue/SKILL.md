@@ -99,8 +99,9 @@ gh pr create --base main --title '<type>: <subject>' --body-file <body file>
 ```
 
 - The title type is one of `feat fix perf refactor docs test build ci chore revert` (no `style`).
-- Fill in every item of `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<n>` (or `Part of #<n>`), how the test failed
-  before the change, which commands ran, what could not be tested, justified dependencies and suppressions.
+- Fill in every section of `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<n>` (or `Part of #<n>`), the review guide
+  (where to start, what to check closely, what is mechanical), how the test failed before the change, which commands
+  ran, what could not be tested, and each line of "Impact".
 - Never approve or merge the own pull request (8.1).
 - Before pushing more commits later, check that the pull request was not merged meanwhile:
   `test "$(gh api repos/dheid/micropolis/pulls/<pr> --jq .merged)" = false && git push`.

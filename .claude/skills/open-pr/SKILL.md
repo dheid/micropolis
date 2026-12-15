@@ -18,7 +18,7 @@ gh pr list -R dheid/micropolis --head "$(git branch --show-current)" --json url,
 
 ## 2. Write the body
 
-Copy [pr-body.md](pr-body.md) to the scratchpad, fill it in and tick only what is true. Say honestly what was not run
+Copy `.github/PULL_REQUEST_TEMPLATE.md` to the scratchpad, fill in every section, delete the HTML hints and tick only what is true. Say honestly what was not run
 or not tested. The title is `<type>: <subject>` with a type from `feat fix perf refactor docs test build ci chore
 revert`, at most 72 characters.
 
@@ -29,7 +29,7 @@ decision), always against `main`.
 
 ```bash
 git push -q -u origin HEAD
-gh pr create -R dheid/micropolis --base main --title '<type>: <subject>' --body-file <filled pr-body.md>
+gh pr create -R dheid/micropolis --base main --title '<type>: <subject>' --body-file <filled template>
 ```
 
 ## 4. Bind and switch on the automation
