@@ -62,8 +62,23 @@ prepare_rpm_spec() {
   ' "target/jpackage-template/jdk.jpackage/$template" > "$resources/micropolis.spec"
 }
 
-# complete_deb <package file>: adds what prepare_linux_metadata staged, the long description and
-# the replacement of our earlier packages
+# create_menu_dirs <maintainer script>: xdg-desktop-menu, which jpackage calls, fails on a system
+# without a desktop environment (server, container) because the menu directories do not exist, and
+# that would leave the package half configured
+create_menu_dirs() {
+  awk '
+    /xdg-desktop-menu (un)?install / {
+      print "mkdir -p /usr/share/applications /usr/share/desktop-directories /etc/xdg/menus/applications-merged"
+      patched++
+    }
+    { print }
+    END { if (!patched) { print "Unknown jpackage maintainer script" > "/dev/stderr"; exit 1 } }
+  ' "$1" > target/deb-script
+  cp target/deb-script "$1" # keeps the permissions of the script
+}
+
+# complete_deb <package file>: adds what prepare_linux_metadata staged, the long description, the
+# menu directories and the replacement of our earlier packages
 complete_deb() {
   local root=target/deb-root
   rm -rf "$root"
@@ -76,6 +91,8 @@ complete_deb() {
     /^Description:/ { print description }
   ' "$root/DEBIAN/control" > target/deb-control
   cp target/deb-control "$root/DEBIAN/control"
+  create_menu_dirs "$root/DEBIAN/postinst"
+  create_menu_dirs "$root/DEBIAN/prerm"
   dpkg-deb --root-owner-group -b "$root" "$1" > /dev/null
   rm -rf "$root"
 }

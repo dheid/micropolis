@@ -132,12 +132,6 @@ case "$(uname -s)" in
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
       MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
     fi
-    if [[ -n "${CI:-}" ]]; then
-      # the package's postinst runs xdg-desktop-menu, which fails on a runner without a desktop
-      # environment because the menu directories do not exist (reproduced in ubuntu:24.04)
-      sudo mkdir -p /usr/share/applications /usr/share/desktop-directories \
-        /etc/xdg/menus/applications-merged
-    fi
     packaging/check-metadata.sh
     install_placeholder 2.4.1
     install_from_repository
