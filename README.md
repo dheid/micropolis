@@ -16,6 +16,23 @@ Micropolis is an open source city simulation in Java, based on the GPL release o
 power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to
 the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all part of the service.
 
+![Happy Isle, a city of towers, power plants and fire stations, seen in the main window](docs/images/screenshot-happy-isle.png)
+
+![The population density overlay of Happy Isle, from red for the densest districts to grey for empty land](docs/images/screenshot-population-density.png)
+
+## ✨ Features
+
+- **Build the city:** zone residential, commercial and industrial land, then lay roads, rails, power lines and
+  parks, with the original tools and their costs.
+- **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
+  complain about.
+- **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
+- **Read the city:** overlays such as population density, and graphs of the history of the city.
+- **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
+- **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
+- **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable.
+- **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
+
 ## 🎮 Play
 
 Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**, or from the
