@@ -160,6 +160,8 @@ jobs:
               mv "release/$tag"/*.deb debs/
             fi
           done
+      - name: Install apt-ftparchive
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends apt-utils
       - name: Build the repository
         id: repository
         env:
