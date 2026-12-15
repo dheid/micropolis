@@ -98,14 +98,14 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
-- Coverage report after `verify`: `micropolis-presentation-painter/target/site/jacoco-aggregate/index.html`; each module has its own
+- Coverage report after `verify`: `micropolis-distribution/target/site/jacoco-aggregate/index.html`; each module has its own
   gate and report in `<module>/target/site/jacoco/`.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
   `micropolis-presentation-playtest` (the headless playtest session),
   `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window` (the layers of the Swing front end),
-  `micropolis-presentation-painter` (the pictures of the playtest) and `micropolis-testing`
-  (shared test tools); see
+  `micropolis-presentation-painter` (the pictures of the playtest), `micropolis-distribution` (the player JAR and the
+  checks of the whole game) and `micropolis-testing` (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.
 
 ## 3. Work on it

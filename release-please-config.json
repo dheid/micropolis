@@ -58,6 +58,11 @@
           "type": "xml",
           "path": "micropolis-presentation-painter/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
+        },
+        {
+          "type": "xml",
+          "path": "micropolis-distribution/pom.xml",
+          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
         }
       ]
     }
