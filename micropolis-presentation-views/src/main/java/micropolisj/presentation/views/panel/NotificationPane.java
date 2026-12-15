@@ -8,8 +8,8 @@
 
 package micropolisj.presentation.views.panel;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.awt.Point;
@@ -21,6 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JViewport;
 import javax.swing.SwingConstants;
+import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.ZoneStatus;
@@ -36,8 +37,11 @@ import org.jspecify.annotations.Nullable;
 public final class NotificationPane extends JPanel {
   private static final int VIEWPORT_EDGE = 160;
 
-  /** The widest line of the text, so that it fits into the side panel. */
+  /** The widest line of the text before the panel around it has a width, as in a picture. */
   private static final int TEXT_WIDTH = 240;
+
+  /** The room on either side of the text. */
+  private static final int TEXT_SIDE = 4;
 
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
@@ -47,6 +51,9 @@ public final class NotificationPane extends JPanel {
   private final MicropolisDrawingArea mapView;
   private final JPanel mainPane;
   private @Nullable JComponent infoPane;
+
+  /** Told whenever the notification is shown or hidden, so that a panel can make room for it. */
+  @Setter private transient Runnable visibilityListener = () -> {};
 
   public NotificationPane(MapSource city) {
     super(new BorderLayout());
@@ -126,42 +133,32 @@ public final class NotificationPane extends JPanel {
 
   private void showDetail(MicropolisMessage msg) {
     headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
-    colorHeader(kindOf(msg));
+    NotificationHeading.colorFor(headerLbl, msg);
 
     // the details hold markup of their own
     JLabel detail =
         new WrappedLabel(
-            "<p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p>", TEXT_WIDTH);
-    detail.setBorder(Spacing.border(8, 4, 8, 4));
+            "<p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p>", this::textWidth);
+    detail.setBorder(Spacing.border(8, TEXT_SIDE, 8, TEXT_SIDE));
     replaceDetail(detail);
 
     setVisible(true);
   }
 
-  private static String kindOf(MicropolisMessage message) {
-    if (message.isPraise()) {
-      return "milestone";
+  /** As wide as the panel that holds the notification, so that the text uses its whole width. */
+  private int textWidth() {
+    Container holder = getParent();
+    int width = holder == null ? 0 : holder.getWidth();
+    if (width == 0) {
+      return Spacing.length(TEXT_WIDTH);
     }
-    return switch (message) {
-      case POP_2K_REACHED,
-          POP_10K_REACHED,
-          POP_50K_REACHED,
-          POP_100K_REACHED,
-          POP_500K_REACHED,
-          SCENARIO_WON ->
-          "milestone";
-      default -> "alert";
-    };
+    return width - Spacing.length(2 * TEXT_SIDE);
   }
 
-  // a style is applied again when the theme changes, a color set directly would stay
-  private void colorHeader(String kind) {
-    headerLbl.putClientProperty(
-        FlatClientProperties.STYLE,
-        "foreground: $Micropolis.notification.foreground;"
-            + " background: $Micropolis.notification."
-            + kind
-            + ".background");
+  @Override
+  public void setVisible(boolean shown) {
+    super.setVisible(shown);
+    visibilityListener.run();
   }
 
   private void replaceDetail(JComponent detail) {
@@ -174,7 +171,7 @@ public final class NotificationPane extends JPanel {
 
   public void showZoneStatus(int xpos, int ypos, ZoneStatus zone) {
     headerLbl.setText(STRINGS.getString("notification.query_hdr"));
-    colorHeader("query");
+    NotificationHeading.colorForQuery(headerLbl);
 
     setPicture(xpos, ypos);
 

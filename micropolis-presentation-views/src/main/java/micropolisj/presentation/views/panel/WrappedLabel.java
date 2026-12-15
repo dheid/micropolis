@@ -3,6 +3,7 @@ package micropolisj.presentation.views.panel;
 import com.google.common.html.HtmlEscapers;
 import java.awt.Dimension;
 import java.awt.Insets;
+import java.util.function.IntSupplier;
 import javax.swing.JLabel;
 import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.text.View;
@@ -15,14 +16,23 @@ import micropolisj.subsystem.platform.Spacing;
 final class WrappedLabel extends JLabel {
   private static final long serialVersionUID = 1L;
 
-  /** The widest line in pixels, before enlarging with the interface. */
-  private final int widest;
+  /** The widest line in pixels, enlarged with the interface already. */
+  private final transient IntSupplier widest;
 
   /**
    * @param markup the HTML of the text, without the {@code html} element
    * @param widest the widest line in pixels, before enlarging with the interface
    */
   WrappedLabel(String markup, int widest) {
+    this(markup, () -> Spacing.length(widest));
+  }
+
+  /**
+   * @param markup the HTML of the text, without the {@code html} element
+   * @param widest the widest line in pixels at the time of asking, as for a text as wide as a panel
+   *     that the player resizes
+   */
+  WrappedLabel(String markup, IntSupplier widest) {
     super("<html>" + markup + "</html>");
     this.widest = widest;
   }
@@ -35,13 +45,32 @@ final class WrappedLabel extends JLabel {
   // a label asks its text for one line; the lines of the wrapped text decide the height
   @Override
   public Dimension getPreferredSize() {
-    View text = (View) getClientProperty(BasicHTML.propertyKey);
-    float width = Math.min(text.getPreferredSpan(View.X_AXIS), Spacing.length(widest));
+    View text = text();
+    // once wrapped, the text wants the width of its lines, so it is wrapped at the widest first
+    int widestNow = widest.getAsInt();
+    text.setSize(widestNow, 0);
+    float width = Math.min(text.getPreferredSpan(View.X_AXIS), widestNow);
     text.setSize(width, 0);
     float height = text.getPreferredSpan(View.Y_AXIS);
     Insets insets = getInsets();
     return new Dimension(
         (int) Math.ceil(width) + insets.left + insets.right,
         (int) Math.ceil(height) + insets.top + insets.bottom);
+  }
+
+  // the label paints the text as wide as its lines were last wrapped, so they follow the bounds
+  @Override
+  public void setBounds(int x, int y, int width, int height) {
+    boolean resized = width != getWidth();
+    super.setBounds(x, y, width, height);
+    if (resized) {
+      Insets insets = getInsets();
+      text().setSize(Math.max(0, width - insets.left - insets.right), 0);
+      revalidate();
+    }
+  }
+
+  private View text() {
+    return (View) getClientProperty(BasicHTML.propertyKey);
   }
 }

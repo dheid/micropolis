@@ -7,7 +7,6 @@ import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Optional;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -16,7 +15,6 @@ import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.subsystem.platform.PixelArt;
 import micropolisj.subsystem.platform.Spacing;
 
 /** Name, date, funds and population of the city in one row. */
@@ -29,14 +27,11 @@ public final class StatusPanel extends JPanel {
   /** Room between a label and its value. */
   private static final int VALUE_GAP = 4;
 
-  private static final String BUDGET_ICON = "/grmony.png";
-
   private final JLabel name = new JLabel();
   private final JLabel date = new JLabel();
   private final JButton funds = new JButton();
   private final JLabel yearlyChange = new JLabel();
   private final JLabel population = new JLabel();
-  private final JButton budget = budgetButton();
 
   public StatusPanel() {
     super(new GridBagLayout());
@@ -48,7 +43,6 @@ public final class StatusPanel extends JPanel {
     addLabeled("main.date_label", date);
     addLabeled("main.funds_label", funds);
     place(yearlyChange, VALUE_GAP);
-    place(budget, VALUE_GAP);
     addLabeled("main.population_label", population);
   }
 
@@ -80,22 +74,9 @@ public final class StatusPanel extends JPanel {
     name.setVisible(cityName.isPresent());
   }
 
-  /** Makes a click on the funds or on the budget icon run {@code openBudget}. */
+  /** Makes a click on the funds run {@code openBudget}. */
   public void openBudgetWith(Runnable openBudget) {
     funds.addActionListener(event -> openBudget.run());
-    budget.addActionListener(event -> openBudget.run());
-  }
-
-  /** The money icon of the classic game, which opens the budget like a click on the funds. */
-  private static JButton budgetButton() {
-    JButton button =
-        new JButton(PixelArt.icon(new ImageIcon(StatusPanel.class.getResource(BUDGET_ICON))));
-    button.putClientProperty(
-        FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
-    String open = GuiStrings.STRINGS.getString("main.funds_tooltip");
-    button.setToolTipText(open);
-    button.getAccessibleContext().setAccessibleName(open);
-    return button;
   }
 
   private void addLabeled(String labelKey, JComponent value) {

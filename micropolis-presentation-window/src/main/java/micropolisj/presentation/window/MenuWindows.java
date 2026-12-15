@@ -6,8 +6,6 @@ interface MenuWindows {
 
   void settings();
 
-  void budget();
-
   void about();
 
   void secrets();

@@ -29,7 +29,16 @@ public final class SidePanel extends JPanel {
   /** Room for about five messages, which the evaluation leaves when it unfolds. */
   private static final int MESSAGES_HEIGHT = 120;
 
+  /** Room for the heading and a few lines of the evaluation beside a notification. */
+  private static final int EVALUATION_ROOM = 80;
+
   private final FoldingPane evaluationFold;
+  private final JPanel messagesSection;
+  private final JPanel messageArea = new JPanel(new BorderLayout());
+  private final JScrollPane messageList;
+
+  /** Where the divider below the messages was before a notification took their place. */
+  private int messagesPlace;
 
   /** The width of the mini map without its caption, framed. */
   private final transient IntSupplier mapWidth;
@@ -42,9 +51,14 @@ public final class SidePanel extends JPanel {
     super(new BorderLayout());
     miniMap.preferWidth(WIDTH);
     // scroll, so that nothing is cut off with a large interface
+    messageList = roomFor(scrolling(messages));
+    // the notification details a message, so it takes the place of the messages while shown
+    messageArea.add(notification, BorderLayout.CENTER);
+    messageArea.add(messageList, BorderLayout.CENTER);
+    messagesSection = titled("side.messages", messageArea);
     evaluationFold =
         FoldingPane.below(
-            titled("side.messages", roomFor(scrolling(messages))),
+            messagesSection,
             titledBelowLine("side.evaluation", scrolling(evaluation)),
             "side.evaluation");
     mapWidth =
@@ -53,7 +67,32 @@ public final class SidePanel extends JPanel {
           return miniMap.getView().getPreferredSize().width + frame.left + frame.right;
         };
     add(FoldingPane.above(miniMap, evaluationFold, "side.mini_map"), BorderLayout.CENTER);
-    add(notification, BorderLayout.PAGE_END);
+    notification.setVisibilityListener(() -> showNotificationOrMessages(notification));
+  }
+
+  private void showNotificationOrMessages(NotificationPane notification) {
+    boolean shown = notification.isVisible();
+    boolean wasShown = !messageList.isVisible();
+    messageList.setVisible(!shown);
+    messageArea.add(shown ? notification : messageList, BorderLayout.CENTER);
+    messageArea.revalidate();
+    if (shown && !wasShown) {
+      messagesPlace = evaluationFold.getDividerLocation();
+    }
+    if (shown) {
+      evaluationFold.setDividerLocation(roomForNotification());
+    } else if (wasShown) {
+      evaluationFold.setDividerLocation(messagesPlace);
+    }
+  }
+
+  /** As much as the notification needs, while the evaluation keeps a few lines. */
+  private int roomForNotification() {
+    int room =
+        evaluationFold.getHeight()
+            - evaluationFold.getDividerSize()
+            - Spacing.length(EVALUATION_ROOM);
+    return Math.max(messagesPlace, Math.min(messagesSection.getPreferredSize().height, room));
   }
 
   /** Unfolds the evaluation, if it is folded. */

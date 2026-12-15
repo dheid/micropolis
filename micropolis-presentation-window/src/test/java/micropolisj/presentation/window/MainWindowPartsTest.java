@@ -51,7 +51,7 @@ class MainWindowPartsTest {
 
     assertThat(find(status, AbstractButton.class))
         .extracting(AbstractButton::getText)
-        .contains(GameFormats.funds(1234));
+        .containsExactly(GameFormats.funds(1234));
   }
 
   @Test

@@ -8,8 +8,6 @@ import java.text.MessageFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -30,29 +28,6 @@ class StatusPanelTest {
 
   private List<String> labels() {
     return Snapshot.parts(status, JLabel.class).map(JLabel::getText).toList();
-  }
-
-  private JButton budgetButton() {
-    return Snapshot.parts(status, JButton.class)
-        .filter(button -> button.getIcon() != null)
-        .findFirst()
-        .orElseThrow();
-  }
-
-  @Test
-  void opensTheBudgetWithItsIcon() {
-    AtomicBoolean opened = new AtomicBoolean();
-    status.openBudgetWith(() -> opened.set(true));
-
-    budgetButton().doClick();
-
-    assertThat(opened).isTrue();
-  }
-
-  @Test
-  void namesTheBudgetIconForScreenReaders() {
-    assertThat(budgetButton().getAccessibleContext().getAccessibleName())
-        .isEqualTo(GuiStrings.STRINGS.getString("main.funds_tooltip"));
   }
 
   @Test

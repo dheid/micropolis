@@ -36,12 +36,13 @@ evaluation. It works offline and collects no data. Curious mayors may stumble ov
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
 The map takes most of the window. One row above it shows the demand, the name of the city, the date, the funds with
-their change in the last year, the population and the speed; the tools are on the left. On the right, the mini map
-sits above the messages and, set off by a line, the evaluation; a notification about a place in the city appears below
-them. The graphs of the history of the city wait folded below the map. The arrow on a divider folds the tools, the side
-panel, the mini map, the evaluation or the graphs away and back, and dragging it resizes them, except the tools, which
-keep their width; F8 reaches the dividers with the keyboard. The demand indicator unfolds the evaluation; the money icon
-next to the funds, a click on the funds and **Windows → Budget** open the budget. Esc closes the notification.
+their change in the last year, the population, a money icon for the budget and the speed; the tools are on the left.
+On the right, the mini map sits above the messages and, set off by a line, the evaluation; a notification about a
+place in the city takes the place of the messages until it is closed. The graphs of the history of the city wait
+folded below the map. The arrow on a divider folds the tools, the side panel, the mini map, the evaluation or the
+graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
+with the keyboard. The demand indicator unfolds the evaluation; the money icon and a click on the funds open the
+budget. Esc closes the notification.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once

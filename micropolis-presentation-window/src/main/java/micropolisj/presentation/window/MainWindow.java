@@ -246,12 +246,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             strokes,
             new MenuItems(errors));
     // the displays of the status panel are shortcuts, as in the original game
-    status.openBudgetWith(() -> errors.guard(() -> actions.viewBudget(windows::budget)));
     demandButton.addActionListener(event -> errors.guard(sidePanel::showEvaluation));
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
-    buildLayout();
+    buildLayout(() -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)));
     pack();
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
@@ -363,14 +362,16 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return Path.of(System.getProperty("user.home"), ".micropolis", "autosave");
   }
 
-  private void buildLayout() {
+  private void buildLayout(Runnable openBudget) {
     setIconImages(AppIcon.windowImages());
     ToolPalette palette = new ToolPalette(this::useTool);
     // the tools keep their width, the side panel takes as much as the player gives it
     FoldingPane mapWithTools = FoldingPane.fixedLeftOf(palette, graphsFold, "main.tools_caption");
     add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(palette);
-    add(new StatusBar(demandButton, status, speedControls), BorderLayout.PAGE_START);
+    StatusBar bar = new StatusBar(demandButton, status, speedControls);
+    bar.openBudgetWith(openBudget);
+    add(bar, BorderLayout.PAGE_START);
   }
 
   private void bindKeys(ErrorReporter errors) {
@@ -668,11 +669,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         simulation.whilePaused(() ->
             new SettingsDialog(MainWindow.this, preferences.currentOptions(), preferences::apply)
                 .setVisible(true));
-      }
-
-      @Override
-      public void budget() {
-        showBudgetWindow();
       }
 
       @Override
