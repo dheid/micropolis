@@ -1,10 +1,10 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.persistence;
 
 import java.util.Optional;
 import micropolisj.gameplay.City;
 
 /** The part of the game that shows the city being played. */
-interface CityHost {
+public interface CityHost {
   City city();
 
   void play(City city);
