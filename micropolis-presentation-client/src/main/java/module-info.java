@@ -2,6 +2,7 @@
 // whatever draws it. ClientArchitectureTest keeps every UI toolkit out of it.
 module micropolis.presentation.client {
   requires com.google.common;
+  requires org.slf4j;
   requires micropolis.gameplay;
   requires java.prefs;
   requires static lombok;
