@@ -245,7 +245,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
-   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store and pushes the new version to the AUR.
+   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
@@ -311,6 +311,28 @@ Java port, so before the first upload:
   package has votes.
 
 Without the secret the release is published without the AUR upload and the run shows a warning.
+
+**winget** (`DanielHeid.Micropolis` in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs)). The job
+`publish-winget` only updates a listed package and only submits a signed MSI, so set up Windows code signing first.
+Then, once:
+
+- Fork `microsoft/winget-pkgs` and create a classic personal access token of the fork owner with the scope
+  `public_repo` only.
+- Submit the first version of a signed release with [komac](https://github.com/russellbanks/Komac):
+  `komac new DanielHeid.Micropolis --urls <URL of the MSI>`. Use installer type `wix` and scope `user` (the MSI installs
+  per user), upgrade behavior `install`, moniker `micropolis`, publisher `Daniel Heid`, license `GPL-3.0-or-later`,
+  the homepage, the text of [`packaging/description.txt`](packaging/description.txt), the tags `game`, `city-builder`
+  and `simulation`, and the release notes URL.
+- Before submitting, run `winget validate --manifest <folder>`, and in Windows Sandbox `winget install --manifest
+  <folder>`, start the game from the Start menu (icon, sound) and `winget uninstall` it. Answer the moderators until
+  the pull request is merged.
+- Store the token as secret `WINGET_TOKEN` of the environment `winget` (deployment branches limited to `main`).
+- Add `winget install DanielHeid.Micropolis` to the README, whose section the website install page shows. After the
+  next release, check in Windows Sandbox that `winget upgrade` keeps settings and saved cities.
+
+Without the secret or without a valid signature the release is published without the winget submission and the run
+shows a warning. Dependabot does not see komac, so raise `KOMAC_VERSION` and `KOMAC_SHA256` in `release.yml` by hand,
+for example when winget asks for a newer manifest version. The token expires; renew it in time.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)` and `Static analysis` jobs above.
