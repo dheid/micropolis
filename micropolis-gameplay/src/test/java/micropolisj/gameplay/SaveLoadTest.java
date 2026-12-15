@@ -3,12 +3,14 @@ package micropolisj.gameplay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.CityFileFormatException;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -42,9 +44,9 @@ class SaveLoadTest {
     TestTown.tick(original, 4000);
     Path file = dir.resolve("town.cty");
 
-    original.getStorage().save(file);
+    AtomicFile.write(file, original.getStorage()::save);
     City loaded = new City(new Random(1));
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(property.apply(loaded)).isEqualTo(property.apply(original));
   }
@@ -53,10 +55,10 @@ class SaveLoadTest {
   void aNewlyFoundedCityLoadsAsItWasSaved(@TempDir Path folder) throws IOException {
     City founded = new City(new Random(1));
     Path file = folder.resolve("new.cty");
-    founded.getStorage().save(file);
+    AtomicFile.write(file, founded.getStorage()::save);
     City loaded = new City(new Random(1));
 
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(loaded.getEvaluation().getCityScore())
         .isEqualTo(founded.getEvaluation().getCityScore());
@@ -67,10 +69,10 @@ class SaveLoadTest {
     City original = TestTown.town(5);
     TestTown.tick(original, 1000);
     Path file = dir.resolve("town.cty");
-    original.getStorage().save(file);
+    AtomicFile.write(file, original.getStorage()::save);
 
     City loaded = new City(new Random(1));
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     int time = loaded.getSimulation().time().getCityTime();
     TestTown.tick(loaded, 2000);
 
@@ -82,7 +84,10 @@ class SaveLoadTest {
     Path file = dir.resolve("broken.cty");
     Files.write(file, new byte[100]);
 
-    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(file))
+    assertThatThrownBy(() ->
+            new City(new Random(1))
+                .getStorage()
+                .open(new ByteArrayInputStream(Files.readAllBytes(file))))
         .isInstanceOf(CityFileFormatException.class);
   }
 
@@ -90,7 +95,10 @@ class SaveLoadTest {
   void missingFileIsRejected() {
     Path missing = dir.resolve("missing.cty");
 
-    assertThatThrownBy(() -> new City(new Random(1)).getStorage().open(missing))
+    assertThatThrownBy(() ->
+            new City(new Random(1))
+                .getStorage()
+                .open(new ByteArrayInputStream(Files.readAllBytes(missing))))
         .isInstanceOf(IOException.class);
   }
 }

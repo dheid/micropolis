@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 import java.util.ArrayList;
 import java.util.List;

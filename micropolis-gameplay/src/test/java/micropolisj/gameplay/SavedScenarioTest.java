@@ -2,12 +2,14 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import org.junit.jupiter.api.Test;
@@ -28,13 +30,13 @@ class SavedScenarioTest {
 
   private City savedAndLoaded(City city) throws IOException {
     Path file = dir.resolve("scenario.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     return loaded(file);
   }
 
   private static City loaded(Path file) throws IOException {
     City city = new City(new Random(3));
-    city.getStorage().open(file);
+    city.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     return city;
   }
 
@@ -47,7 +49,7 @@ class SavedScenarioTest {
             new ScenarioProgress(
                 Scenario.RIO_DE_JANEIRO, /* eventRunning= */ true, eventWeeks, deadlineWeeks));
     Path file = dir.resolve("rio.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     return file;
   }
 

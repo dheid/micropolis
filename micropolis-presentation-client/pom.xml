@@ -30,6 +30,13 @@
     </dependency>
     <dependency>
       <groupId>org.drjekyll</groupId>
+      <artifactId>micropolis-foundation</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-testing</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

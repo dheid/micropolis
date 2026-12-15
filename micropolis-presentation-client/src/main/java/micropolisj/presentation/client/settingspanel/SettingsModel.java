@@ -1,0 +1,89 @@
+package micropolisj.presentation.client.settingspanel;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import lombok.Getter;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.setting.WheelMode;
+
+/**
+ * The options the settings form shows and takes. Nothing leaves the model until the front end reads
+ * {@link #getOptions()} after the player confirmed; values are normalized by {@link GameOptions}.
+ */
+public final class SettingsModel {
+  /** The options as the player left them. */
+  @Getter private GameOptions options;
+
+  public SettingsModel(GameOptions current) {
+    options = checkNotNull(current, "current");
+  }
+
+  /** Shows the defaults again; the player still has to confirm. */
+  public void reset() {
+    options = GameOptions.defaults();
+  }
+
+  public boolean isSmoothScaling() {
+    return options.interpolation() == InterpolationMode.BILINEAR;
+  }
+
+  public void setSmoothScaling(boolean smooth) {
+    options =
+        options.withInterpolation(
+            smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR);
+  }
+
+  public void setSound(boolean on) {
+    options = options.withSound(on);
+  }
+
+  public void setReducedMotion(boolean on) {
+    options = options.withReducedMotion(on);
+  }
+
+  public void setAutosave(boolean on) {
+    options = options.withAutosave(on);
+  }
+
+  public void setPauseInBackground(boolean on) {
+    options = options.withPauseInBackground(on);
+  }
+
+  public void setResumeLastCity(boolean on) {
+    options = options.withResumeLastCity(on);
+  }
+
+  public void setPraise(boolean on) {
+    options = options.withPraise(on);
+  }
+
+  public void setUndo(boolean on) {
+    options = options.withUndo(on);
+  }
+
+  public void setDifficulty(int level) {
+    options = options.withDifficulty(level);
+  }
+
+  public void setLanguage(String languageTag) {
+    options = options.withLanguage(languageTag);
+  }
+
+  public void setZoom(int size) {
+    options = options.withZoom(size);
+  }
+
+  public void setUiScale(int percent) {
+    options = options.withUiScale(percent);
+  }
+
+  public void setTheme(InterfaceTheme theme) {
+    options = options.withTheme(theme);
+  }
+
+  public void setWheel(WheelMode wheel) {
+    options = options.withWheel(wheel);
+  }
+}

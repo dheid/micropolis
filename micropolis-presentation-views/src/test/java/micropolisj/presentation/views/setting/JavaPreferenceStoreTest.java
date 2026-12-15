@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.setting;
+package micropolisj.presentation.views.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;

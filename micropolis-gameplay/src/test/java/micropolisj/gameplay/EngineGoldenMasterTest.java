@@ -2,6 +2,7 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +10,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.zip.CRC32;
 import micropolisj.gameplay.generation.MapGenerator;
+import micropolisj.gameplay.persistence.AtomicFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,7 +26,7 @@ class EngineGoldenMasterTest {
   /** The digest of the classic layout of the saved city, which holds all simulation results. */
   private static long digest(City city, Path dir) throws IOException {
     Path file = dir.resolve("city.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     CRC32 crc = new CRC32();
     crc.update(Files.readAllBytes(file), 0, CLASSIC_LENGTH);
     return crc.getValue();
@@ -67,7 +69,7 @@ class EngineGoldenMasterTest {
     TestTown.tick(city, 20_000);
     long saved = digest(city, dir);
     City loaded = new City(new Random(1));
-    loaded.getStorage().open(dir.resolve("city.cty"));
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(dir.resolve("city.cty"))));
 
     assertThat(digest(loaded, dir)).isEqualTo(saved);
   }

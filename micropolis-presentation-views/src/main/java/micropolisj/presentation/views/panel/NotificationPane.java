@@ -26,8 +26,9 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.notification.Notice;
+import micropolisj.presentation.client.notification.NotificationModel;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.client.text.LocalizedBundle;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.ThemeLineBorder;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
@@ -44,7 +45,6 @@ public final class NotificationPane extends JPanel {
   private static final int TEXT_SIDE = 4;
 
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
-  private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
   private final JLabel headerLbl;
   private final JPanel mapBox;
   private final JViewport mapViewport;
@@ -103,11 +103,16 @@ public final class NotificationPane extends JPanel {
     mapView.dispose();
   }
 
-  private void setPicture(int xpos, int ypos) {
+  private void showPlace(@Nullable CityLocation place) {
+    if (place == null) {
+      mapBox.setVisible(false);
+      return;
+    }
     Dimension sz = Spacing.size(VIEWPORT_EDGE, VIEWPORT_EDGE);
 
     mapBox.setVisible(true);
-    Rectangle r = mapView.getTileBounds(xpos, ypos);
+    mapBox.setVisible(true);
+    Rectangle r = mapView.getTileBounds(place.getX(), place.getY());
 
     mapViewport.setViewPosition(
         new Point(r.x + r.width / 2 - sz.width / 2, r.y + r.height / 2 - sz.height / 2));
@@ -115,30 +120,22 @@ public final class NotificationPane extends JPanel {
 
   /** Opens the notice of a message that has one, without a map if it has no place. */
   public void cityMessage(MicropolisMessage msg, @Nullable CityLocation loc) {
-    if (!msg.isUseNotificationPane()) {
-      return;
+    if (NotificationModel.opensNotice(msg)) {
+      showNotice(NotificationModel.ofMessage(msg, loc));
     }
-    if (loc != null) {
-      showMessage(msg, loc.getX(), loc.getY());
-      return;
-    }
-    mapBox.setVisible(false);
-    showDetail(msg);
   }
 
   public void showMessage(MicropolisMessage msg, int xpos, int ypos) {
-    setPicture(xpos, ypos);
-    showDetail(msg);
+    showNotice(NotificationModel.ofMessage(msg, new CityLocation(xpos, ypos)));
   }
 
-  private void showDetail(MicropolisMessage msg) {
-    headerLbl.setText(MESSAGE_STRINGS.getString(msg.name() + ".title"));
-    NotificationHeading.colorFor(headerLbl, msg);
+  private void showNotice(Notice notice) {
+    headerLbl.setText(notice.title());
+    NotificationHeading.colorFor(headerLbl, notice.kind());
+    showPlace(notice.location());
 
     // the details hold markup of their own
-    JLabel detail =
-        new WrappedLabel(
-            "<p>" + MESSAGE_STRINGS.getString(msg.name() + ".detail") + "</p>", this::textWidth);
+    JLabel detail = new WrappedLabel(notice.detail(), this::textWidth);
     detail.setBorder(Spacing.border(8, TEXT_SIDE, 8, TEXT_SIDE));
     replaceDetail(detail);
 
@@ -170,10 +167,10 @@ public final class NotificationPane extends JPanel {
   }
 
   public void showZoneStatus(int xpos, int ypos, ZoneStatus zone) {
-    headerLbl.setText(STRINGS.getString("notification.query_hdr"));
-    NotificationHeading.colorForQuery(headerLbl);
-
-    setPicture(xpos, ypos);
+    Notice notice = NotificationModel.ofQuery(new CityLocation(xpos, ypos));
+    headerLbl.setText(notice.title());
+    NotificationHeading.colorFor(headerLbl, notice.kind());
+    showPlace(notice.location());
 
     replaceDetail(ZoneStatusTable.create(zone));
 

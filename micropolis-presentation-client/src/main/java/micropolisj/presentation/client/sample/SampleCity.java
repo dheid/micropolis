@@ -5,9 +5,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -58,19 +55,10 @@ public enum SampleCity {
     return in;
   }
 
-  /**
-   * Replaces the city of {@code storage} with this sample city. The engine reads files only, so it
-   * loads a copy that is deleted again.
-   */
+  /** Replaces the city of {@code storage} with this sample city. */
   public void loadInto(CityStorage storage) {
     try (InputStream shipped = shippedFile()) {
-      Path copy = Files.createTempFile("micropolis-sample", ".cty");
-      try {
-        Files.copy(shipped, copy, StandardCopyOption.REPLACE_EXISTING);
-        storage.open(copy);
-      } finally {
-        Files.delete(copy);
-      }
+      storage.open(shipped);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read sample city " + file, e);
     }

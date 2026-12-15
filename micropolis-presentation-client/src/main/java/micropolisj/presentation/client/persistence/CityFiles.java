@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import org.jspecify.annotations.Nullable;
@@ -114,7 +115,7 @@ public final class CityFiles {
       return saveAs();
     }
     try {
-      game.city().getStorage().save(currentFile.toPath());
+      AtomicFile.write(currentFile.toPath(), game.city().getStorage()::save);
       markSaved();
       return true;
     } catch (IOException e) {
@@ -184,7 +185,7 @@ public final class CityFiles {
   private boolean saveTo(File file) {
     currentFile = file;
     try {
-      game.city().getStorage().save(file.toPath());
+      AtomicFile.write(file.toPath(), game.city().getStorage()::save);
     } catch (IOException | RuntimeException e) {
       LOG.log(Level.ERROR, "Cannot save city file " + file, e);
       prompts.showError(CityFileNames.message("main.error_save_city", file));

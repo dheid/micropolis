@@ -20,7 +20,7 @@ class MenuBarFixture {
   private final MainMenuBar bar =
       new MainMenuBar(
           game.getActions(),
-          game.getPreferences(),
+          PreferencesFixture.preferencesOf(game),
           game.getFiles(),
           game.getRestore(),
           game.getRecent(),

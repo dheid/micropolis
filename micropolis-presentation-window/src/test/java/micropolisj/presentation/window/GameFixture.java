@@ -12,6 +12,8 @@ import lombok.Setter;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.loop.SimulationListener;
+import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
@@ -22,7 +24,6 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
-import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
@@ -85,9 +86,6 @@ public final class GameFixture implements CityHost, SimulationListener {
           settings,
           messages::add,
           destruction);
-  private final SettingsActions preferences =
-      new SettingsActions(
-          settings, new SwingSettingsSurface(() -> city().getSettings(), map, zoom), () -> {});
 
   @Override
   public City city() {

@@ -1,8 +1,7 @@
 package micropolisj.presentation.playtest.check;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -27,15 +26,9 @@ final class SaveLoadCheck {
   }
 
   private static byte[] reload(byte[] saved) throws IOException {
-    Path file = Files.createTempFile("playtest", ".cty");
-    try {
-      Files.write(file, saved);
-      // the city is only read, so no chance is ever drawn
-      City loaded = new City(new Random(0));
-      loaded.getStorage().open(file);
-      return loaded.getStorage().toBytes();
-    } finally {
-      Files.delete(file);
-    }
+    // the city is only read, so no chance is ever drawn
+    City loaded = new City(new Random(0));
+    loaded.getStorage().open(new ByteArrayInputStream(saved));
+    return loaded.getStorage().toBytes();
   }
 }

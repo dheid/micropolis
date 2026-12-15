@@ -1,0 +1,38 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.presentation.client.notification;
+
+import micropolisj.foundation.map.CityLocation;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What the notification pane shows.
+ *
+ * @param title the heading
+ * @param detail the text below it, with markup of its own, empty where the front end shows
+ *     something else (the table of a queried zone)
+ * @param kind the sort of the notice
+ * @param location the place to show on the map, or null for a notice without a place
+ */
+public record Notice(
+    String title, String detail, NoticeKind kind, @Nullable CityLocation location) {
+  // keeps a copy of the place, because a location can be moved
+  public Notice {
+    location = copyOf(location);
+  }
+
+  @Override
+  public @Nullable CityLocation location() {
+    return copyOf(location);
+  }
+
+  private static @Nullable CityLocation copyOf(@Nullable CityLocation place) {
+    return place == null ? null : new CityLocation(place.getX(), place.getY());
+  }
+}
