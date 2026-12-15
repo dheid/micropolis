@@ -6,7 +6,7 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.views.dialog;
+package micropolisj.presentation.client.budget;
 
 import micropolisj.gameplay.economy.BudgetControl;
 

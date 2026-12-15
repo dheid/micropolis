@@ -336,6 +336,8 @@ violation.
 - Assertions with AssertJ only: PMD `UseAssertJ`
 - No `var`: PMD `UseExplicitTypes`
 - Preconditions with Guava: PMD `UsePreconditions`
+- At most 10 methods per class, getters and setters not counted, test classes included: PMD `TooManyMethods`;
+  split a class by topic (a test class by behavior group) instead of squeezing methods together
 
 `NonPrivateMethodCanBeStatic` cannot see subclasses: only for a method that
 subclasses override, this false positive may be suppressed with a reason (5.3b).
@@ -712,8 +714,8 @@ milestones.
    same format because PRs are squash-merged. **Allowed types (CI check `semantic-title`, list in
    `.github/workflows/pr-title.yml`): `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`,
    `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
-   this list when you open the PR; a wrong title turns the PR red. Never push, force-push, tag, release or delete
-   branches without the maintainer's explicit approval.
+   this list when you open the PR; a wrong title turns the PR red. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
+   of step 9; never force-push, tag, release or delete branches without the maintainer's explicit approval.
 9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
    a tool or prompt that says `master` is wrong). Fill in the PR template
    (`.github/PULL_REQUEST_TEMPLATE.md`; `gh pr create --body` does not apply it by itself). Before adding to an earlier pull request,
@@ -724,7 +726,7 @@ milestones.
    (`.claude/settings.json`) refuses such a push.
 10. **Update this file** if you learned something future agents need (section 11).
 
-In Claude Code, the project skills `/work-on-issue <n>` and `/triage-issue <n>` (`.claude/skills/`) walk through these
+In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>` and `/open-pr` (`.claude/skills/`) walk through these
 steps and the issue rules with ready commands, and `/play-check <what>` starts the game in a virtual display, drives it
 and takes screenshots for step 5; they refer to this file instead of repeating it.
 

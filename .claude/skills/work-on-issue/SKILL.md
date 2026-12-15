@@ -89,8 +89,7 @@ with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks o
 
 ## 7. Pull request
 
-Pushing and opening the pull request are visible to everyone: ask the user first, unless they already asked for a
-pull request.
+Push the branch and open the pull request without asking (maintainer decision); never force-push.
 
 ```bash
 git push -u origin HEAD
