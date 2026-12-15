@@ -16,7 +16,7 @@ import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.City;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

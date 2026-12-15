@@ -13,7 +13,7 @@ import micropolisj.engine.tool.ToolTarget;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gui.input.CursorTools;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /**

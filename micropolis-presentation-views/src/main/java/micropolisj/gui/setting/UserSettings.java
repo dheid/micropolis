@@ -10,7 +10,7 @@ import micropolisj.client.setting.FoundSecretList;
 import micropolisj.client.setting.JavaPreferenceStore;
 import micropolisj.client.setting.PreferenceStore;
 import micropolisj.client.setting.RecentCityList;
-import micropolisj.gui.platform.DisplayScaling;
+import micropolisj.subsystem.platform.DisplayScaling;
 import org.jspecify.annotations.Nullable;
 
 /**

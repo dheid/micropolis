@@ -55,7 +55,7 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package
 when unsure where a class belongs.
 
 **The single most important architectural rule:** `micropolisj.engine` must never import
-anything from `micropolisj.gui`, `java.awt` (except where already unavoidable and documented) or
+anything from `micropolisj.gui`, `micropolisj.subsystem`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
@@ -149,7 +149,7 @@ this file, Google Java Style or the compiler checks, and state the reason, becau
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
 as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
 remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked` packages (JSpecify,
-`package-info.java`); `micropolisj.engine` and `micropolisj.gui` are, tests included, and new packages should be.
+`package-info.java`); `micropolisj.engine`, `micropolisj.gui` and `micropolisj.subsystem` are, tests included, and new packages should be.
 Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 
 **Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),

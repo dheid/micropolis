@@ -26,7 +26,7 @@ import micropolisj.engine.event.Sound;
 import micropolisj.engine.statistics.HistoryView;
 import micropolisj.engine.view.CityEventSource;
 import micropolisj.foundation.map.CityLocation;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** Panel with the graphs of the city history. */

@@ -6,7 +6,7 @@ import java.awt.Dimension;
 import java.util.Random;
 import micropolisj.engine.City;
 import micropolisj.gui.panel.DemandIndicator;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 

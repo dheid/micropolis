@@ -23,10 +23,10 @@ import javax.swing.JTextArea;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.engine.build.BuildInfo;
-import micropolisj.gui.platform.AppIcon;
-import micropolisj.gui.platform.Browser;
-import micropolisj.gui.platform.RuntimeInfo;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.AppIcon;
+import micropolisj.subsystem.platform.Browser;
+import micropolisj.subsystem.platform.RuntimeInfo;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The content of the About dialog: version, links, credits and licenses. */
 final class AboutPanel extends JPanel {

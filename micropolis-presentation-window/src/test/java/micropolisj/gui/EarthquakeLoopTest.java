@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import micropolisj.engine.City;
-import micropolisj.gui.platform.FakeScheduler;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.platform.FakeScheduler;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;
 
 /** The shaking of the map while the simulation halts. */

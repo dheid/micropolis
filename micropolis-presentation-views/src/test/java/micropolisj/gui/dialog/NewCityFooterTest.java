@@ -15,7 +15,7 @@ import javax.swing.SwingUtilities;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.City;
 import micropolisj.engine.setting.GameLevel;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

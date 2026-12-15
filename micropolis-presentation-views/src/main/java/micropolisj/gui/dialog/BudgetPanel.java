@@ -34,8 +34,8 @@ import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.economy.BudgetControl;
 import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 
 /**
  * The budget form: tax rate, funding levels and balance. Changes of the rates take effect at once;

@@ -8,11 +8,11 @@ module micropolis.subsystems {
   requires static lombok;
   requires static org.jspecify;
 
-  exports micropolisj.gui.audio;
-  exports micropolisj.gui.platform;
-  exports micropolisj.gui.render;
+  exports micropolisj.subsystem.audio;
+  exports micropolisj.subsystem.platform;
+  exports micropolisj.subsystem.render;
 
   // FlatLaf reads the colors of the themes from the files next to their classes
-  opens micropolisj.gui.platform to
+  opens micropolisj.subsystem.platform to
       com.formdev.flatlaf;
 }

@@ -20,11 +20,11 @@ import lombok.Getter;
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gui.input.MenuKeys;
-import micropolisj.gui.platform.PixelArt;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.platform.PixelArt;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /** The overview map with its menus to choose zones and overlays, their name and the legend. */
 public final class MiniMapPanel extends JPanel {

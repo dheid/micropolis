@@ -5,10 +5,10 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import micropolisj.foundation.view.MapSource;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.playtest.picture.PictureRequest;
 import micropolisj.playtest.picture.Tile;
 import micropolisj.playtest.picture.TileArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** A section of the map with its sprites, drawn like in the game. */
 final class MapPicture {

@@ -7,7 +7,7 @@ import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import lombok.Getter;
 import micropolisj.engine.City;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 
 /** A keyboard cursor on a map that is larger than the view showing a part of it. */

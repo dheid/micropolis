@@ -16,11 +16,11 @@ import micropolisj.client.persistence.MutableClock;
 import micropolisj.client.prompt.FakePrompts;
 import micropolisj.engine.City;
 import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.prompt.FakeDestructionPrompts;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.gui.setting.InMemorySettings;
 import micropolisj.gui.setting.UserSettings;
+import micropolisj.subsystem.platform.FakeScheduler;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 
 /** The parts of a running game without its windows. */

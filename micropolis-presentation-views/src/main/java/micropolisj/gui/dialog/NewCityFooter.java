@@ -10,7 +10,7 @@ import javax.swing.JRootPane;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /**

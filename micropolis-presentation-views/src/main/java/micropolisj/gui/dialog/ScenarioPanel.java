@@ -23,9 +23,9 @@ import micropolisj.client.text.GameFormats;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.scenario.Scenario;
 import micropolisj.foundation.view.MapSource;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /**
  * The list of scenarios with the city, the facts and the briefing of the selected one. Free of

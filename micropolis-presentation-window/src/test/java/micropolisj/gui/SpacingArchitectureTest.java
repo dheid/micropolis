@@ -17,9 +17,9 @@ class SpacingArchitectureTest {
   private static final ArchRule FIXED_SPACING_GROWS_WITH_THE_INTERFACE =
       noClasses()
           .that()
-          .resideInAPackage(FRONT_END)
+          .resideInAnyPackage(FRONT_END.toArray(String[]::new))
           .and()
-          .doNotHaveFullyQualifiedName("micropolisj.gui.platform.Spacing")
+          .doNotHaveFullyQualifiedName("micropolisj.subsystem.platform.Spacing")
           .should()
           .callConstructor(Insets.class, int.class, int.class, int.class, int.class)
           .orShould()

@@ -11,7 +11,7 @@ import javax.swing.SwingUtilities;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.ErrorChoice;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 
 /**
  * Tells the player that something went wrong. The details of an unexpected error unfold inside the

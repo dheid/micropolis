@@ -34,8 +34,8 @@ import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.engine.event.Sound;
 import micropolisj.engine.view.CityEventSource;
 import micropolisj.foundation.map.CityLocation;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** Panel with the public opinion and the statistics of the city. */

@@ -1,6 +1,6 @@
 package micropolisj.gui.dialog;
 
-import static micropolisj.gui.platform.Snapshot.parts;
+import static micropolisj.subsystem.platform.Snapshot.parts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
@@ -8,8 +8,8 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.UIManager;
 import micropolisj.engine.City;
-import micropolisj.gui.platform.Snapshot;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.platform.Snapshot;
+import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

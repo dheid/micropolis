@@ -18,8 +18,8 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.CitySettings;
 import micropolisj.engine.setting.Speed;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The options below the budget form, which take effect when the player continues. */
 @RequiredArgsConstructor

@@ -1,8 +1,8 @@
 package micropolisj.testing;
 
 import micropolisj.engine.City;
-import micropolisj.gui.render.MicropolisDrawingArea;
-import micropolisj.gui.render.OverlayMapView;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /** Shows another city in a map view, as the main window does when the city is replaced. */
 public final class MapReplacement {

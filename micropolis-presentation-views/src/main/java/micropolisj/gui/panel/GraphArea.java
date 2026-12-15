@@ -30,7 +30,7 @@ import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import micropolisj.engine.statistics.History;
 import micropolisj.engine.statistics.HistoryView;
-import micropolisj.gui.platform.ThemeLineBorder;
+import micropolisj.subsystem.platform.ThemeLineBorder;
 
 final class GraphArea extends JComponent {
   private static final int LEFT_MARGIN = 4;

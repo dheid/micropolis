@@ -8,8 +8,8 @@ import javax.swing.JDialog;
 import javax.swing.KeyStroke;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.engine.build.BuildInfo;
-import micropolisj.gui.platform.DesktopBrowser;
-import micropolisj.gui.platform.RuntimeInfo;
+import micropolisj.subsystem.platform.DesktopBrowser;
+import micropolisj.subsystem.platform.RuntimeInfo;
 
 /** Window around the {@link AboutPanel}. */
 public final class AboutDialog extends JDialog {
