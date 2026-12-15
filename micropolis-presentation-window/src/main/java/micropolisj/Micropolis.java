@@ -14,6 +14,7 @@ import java.util.Random;
 import java.util.prefs.Preferences;
 import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.game.DisplayRequirement;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.setting.JavaPreferenceStore;
@@ -42,12 +43,8 @@ final class Micropolis {
   }
 
   public static void main(String[] args) {
-    int exitCode =
-        new DisplayRequirement(/* headless= */ GraphicsEnvironment.isHeadless(), GuiStrings.STRINGS)
-            .reportMissingDisplayTo(System.err);
-    if (exitCode != 0) {
-      System.exit(exitCode);
-    }
+    new DisplayRequirement(GraphicsEnvironment.isHeadless(), GuiStrings.STRINGS)
+        .exitUnlessMet(System::exit);
     UserSettings settings =
         new UserSettings(new JavaPreferenceStore(Preferences.userRoot().node(PREFERENCES_NODE)));
     float zoom = DisplayScaling.system().apply(settings.getOptions().uiScale());
