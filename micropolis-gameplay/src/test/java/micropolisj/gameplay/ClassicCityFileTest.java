@@ -2,12 +2,14 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,7 +21,7 @@ class ClassicCityFileTest {
 
   private byte[] savedTown() throws IOException {
     Path file = dir.resolve("town.cty");
-    TestTown.town(5).getStorage().save(file);
+    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
     return Files.readAllBytes(file);
   }
 
@@ -27,8 +29,8 @@ class ClassicCityFileTest {
     Path file = dir.resolve("loaded.cty");
     Files.write(file, content);
     City city = new City(new Random(1));
-    city.getStorage().open(file);
-    city.getStorage().save(file);
+    city.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
+    AtomicFile.write(file, city.getStorage()::save);
     return Files.readAllBytes(file);
   }
 
@@ -50,7 +52,7 @@ class ClassicCityFileTest {
     Path file = dir.resolve("old.cty");
     Files.write(file, new byte[100_000]);
 
-    TestTown.town(5).getStorage().save(file);
+    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
 
     assertThat(Files.size(file)).isEqualTo(savedTown().length);
   }

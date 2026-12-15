@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 
@@ -51,6 +52,6 @@ final class CityFilesFixture {
   }
 
   static void writeCity(File file, City city) throws IOException {
-    city.getStorage().save(file.toPath());
+    AtomicFile.write(file.toPath(), city.getStorage()::save);
   }
 }

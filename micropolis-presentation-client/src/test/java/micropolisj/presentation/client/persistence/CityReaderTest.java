@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,7 +39,7 @@ class CityReaderTest {
 
   @Test
   void readsASavedCity() throws IOException {
-    played.getStorage().save(dir.resolve("saved.cty"));
+    AtomicFile.write(dir.resolve("saved.cty"), played.getStorage()::save);
 
     assertThat(reader.read(file("saved.cty"), prompts)).isPresent();
   }

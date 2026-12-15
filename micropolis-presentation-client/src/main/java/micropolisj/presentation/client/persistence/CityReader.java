@@ -2,8 +2,10 @@ package micropolisj.presentation.client.persistence;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.nio.file.Files;
 import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +26,9 @@ public final class CityReader {
   public Optional<City> read(File file, UserPrompts errors) {
     try {
       City city = cities.get();
-      city.getStorage().open(file.toPath());
+      try (InputStream in = Files.newInputStream(file.toPath())) {
+        city.getStorage().open(in);
+      }
       return Optional.of(city);
     } catch (CityFileFormatException | RuntimeException e) {
       LOG.log(Level.ERROR, "Damaged or foreign city file " + file, e);

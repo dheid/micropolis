@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.persistence.AtomicFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,7 +41,7 @@ class LoadSanitizingCityStateTest {
     City loaded = PatchedCity.withShort(dir, LAND_VALUE_OFFSET, (short) -1);
     Path file = dir.resolve("resaved.cty");
 
-    loaded.getStorage().save(file);
+    AtomicFile.write(file, loaded.getStorage()::save);
 
     assertThat(ByteBuffer.wrap(Files.readAllBytes(file)).getShort(LAND_VALUE_OFFSET)).isZero();
   }

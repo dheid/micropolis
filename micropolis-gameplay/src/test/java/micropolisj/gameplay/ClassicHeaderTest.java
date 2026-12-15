@@ -2,11 +2,13 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,14 +36,14 @@ class ClassicHeaderTest {
     return content;
   }
 
-  private City loaded(City city, byte[] content) throws IOException {
-    city.getStorage().open(Files.write(dir.resolve("city.cty"), content));
+  private static City loaded(City city, byte[] content) throws IOException {
+    city.getStorage().open(new ByteArrayInputStream(content));
     return city;
   }
 
   private byte[] savedAfterLoading(byte[] content) throws IOException {
     Path saved = dir.resolve("saved.cty");
-    loaded(new City(new Random(1)), content).getStorage().save(saved);
+    AtomicFile.write(saved, loaded(new City(new Random(1)), content).getStorage()::save);
     return Files.readAllBytes(saved);
   }
 
