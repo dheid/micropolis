@@ -65,7 +65,7 @@ line:
 { <command above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
 ```
 
-- Engine changes that touch packages, dependencies or `module-info.java` also need the painter module (architecture tests).
+- Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).
 - A full `mvnd -B verify` only for `pom.xml`, the build or API used by another module.
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.
