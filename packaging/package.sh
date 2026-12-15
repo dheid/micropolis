@@ -5,7 +5,8 @@
 # Usage: packaging/package.sh [installer-type...]
 #   installer-type: msi | exe | dmg | pkg | deb | rpm (default: msi on Windows, dmg on macOS,
 #                   deb on Linux); several types may be given; snap stages the app image in
-#                   target/snap for snapcraft (snap/snapcraft.yaml)
+#                   target/snap for snapcraft (snap/snapcraft.yaml); appimage builds the AppImage
+#                   with its .zsync file (Linux, needs zsyncmake, downloads appimagetool)
 # Requires JDK 25+ (jpackage on PATH) and the platform's packaging tools (WiX on Windows,
 # fakeroot/dpkg-deb on Linux for deb, rpmbuild for rpm). Results are written to target/dist.
 set -euo pipefail
@@ -58,6 +59,7 @@ case "$os" in
   linux)   platform_opts=(--linux-shortcut --linux-menu-group Game --linux-app-category games
              --resource-dir target/jpackage-resources)
            source packaging/linux-metadata.sh
+           source packaging/appimage.sh
            prepare_linux_metadata "$app_version" ;;
   macos)   platform_opts=(--mac-package-name Micropolis) ;;
 esac
@@ -80,6 +82,11 @@ for type in "${types[@]}"; do
   if [[ "$type" == snap ]]; then
     echo "==> Snap input (target/snap)"
     prepare_snap "$description"
+    continue
+  fi
+  if [[ "$type" == appimage ]]; then
+    echo "==> AppImage"
+    build_appimage "$version" "$description"
     continue
   fi
   echo "==> Installer ($type)"

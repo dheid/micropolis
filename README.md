@@ -45,7 +45,7 @@ You do **not** need to install Java – the installers bring their own.
 | macOS (Apple Silicon) | `Micropolis-<version>.dmg`, the portable `…-macos-portable.zip`, or `brew` (below) |
 | Debian / Ubuntu       | `micropolis-java_<version>_amd64.deb`, or install it with `apt` or `snap` (below)  |
 | Fedora / openSUSE     | `micropolis-<version>-1.x86_64.rpm`                                                |
-| Any other Linux       | `…-linux-portable.tar.gz`, then run `Micropolis/bin/Micropolis`                    |
+| Any other Linux       | `Micropolis-<version>-x86_64.AppImage` (below), or `…-linux-portable.tar.gz`       |
 | Java fans             | `micropolis-<version>.jar` with Java 25+: `java -jar micropolis-<version>.jar`     |
 
 **System requirements:** a 64-bit computer with a graphical desktop, a screen of at least 1280 × 800 pixels, and about
@@ -77,6 +77,16 @@ open and save cities anywhere in your home folder except in hidden folders. For 
 allow it once: `sudo snap connect micropolis-java:removable-media`. Each release also carries the `.snap` file, which
 `sudo snap install --dangerous micropolis-java_<version>_amd64.snap` installs without the store (and without updates).
 
+**AppImage** (any 64-bit Linux, no installation): make the downloaded file executable and start it.
+
+```bash
+chmod +x Micropolis-*-x86_64.AppImage
+./Micropolis-*-x86_64.AppImage
+```
+
+[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and tools built on it update it to the newest
+release. The portable archive is started with `Micropolis/bin/Micropolis`.
+
 **Install with Homebrew** (macOS on Apple Silicon, Linux), so that `brew upgrade` brings each new release:
 
 ```bash
@@ -89,7 +99,8 @@ starts it, but there is no app in the Applications folder, which only the `.dmg`
 project's own [tap](https://github.com/dheid/homebrew-micropolis) until Homebrew accepts it into its main repository.
 
 On Linux, GNOME takes the icon in the dock from the menu entry of an installed package, so the game shows a generic
-gear there when it is started from the JAR or the portable archive without the `.deb`, the `.rpm` or the snap installed.
+gear there when it is started from the JAR or the portable archive without the `.deb`, the `.rpm` or the snap installed. The same goes for the
+AppImage, unless a tool such as AppImageLauncher added it to the menu.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
 evaluation. It works offline and collects no data. Curious mayors may stumble over

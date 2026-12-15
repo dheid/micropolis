@@ -6,6 +6,7 @@
   "assets": [
     { "name": "micropolis_0.0.0_amd64.deb", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis_0.0.0_amd64.deb" },
     { "name": "micropolis-0.0.0.x86_64.rpm", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.x86_64.rpm" },
+    { "name": "Micropolis-0.0.0-x86_64.AppImage", "size": 95000000, "browser_download_url": "https://example.invalid/Micropolis-0.0.0-x86_64.AppImage" },
     { "name": "micropolis-0.0.0-linux-portable.tar.gz", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0-linux-portable.tar.gz" },
     { "name": "micropolis-0.0.0.msi", "size": 80000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.msi" },
     { "name": "micropolis-0.0.0-windows-portable.zip", "size": 80000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0-windows-portable.zip" },
