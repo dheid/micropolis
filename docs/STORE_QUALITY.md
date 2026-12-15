@@ -24,8 +24,10 @@ Checked on 2026-12-15 against version 2.4.1.
 ## What the build checks
 
 `packaging/smoke-test.sh` runs after packaging on every platform (workflow `package.yml`). It installs the package and
-starts the game. On Linux it also checks that:
+starts the game. On Linux it installs the deb package from a signed APT repository built from it (as the website
+publishes it), after a placeholder of the old package name `micropolis`, and also checks that:
 
+- the package replaced our old `micropolis` package (2.x) and leaves Ubuntu's `micropolis` (0.0.x) installable,
 - no process of the installation stays after the game was stopped,
 - the package registers no auto-start entry (XDG autostart, systemd unit, cron job),
 - uninstalling removes every file of the package.

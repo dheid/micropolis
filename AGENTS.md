@@ -848,4 +848,8 @@ once they turn into a general rule; delete them once fixed.
   starts `website.yml` itself with `gh workflow run` (`workflow_dispatch` is the exception to that rule); and `npm audit` findings
   of transitive packages break `dependency-review` (`fail-on-severity: moderate`), so `website/package.json` pins fixed versions
   with `overrides` until the parent packages catch up.
+- 2026-12-15 – apt reads `file://` sources as the user `_apt`, which may not enter `/home/runner` (mode 750), so a
+  local repository fails with "Permission denied" – pass `-o APT::Sandbox::User=root` (`smoke-test.sh`, `website.yml`);
+  and `xvfb-run` as process 1 of a Docker container hangs after the script ends – test the smoke test in a container
+  with `docker run --init`.
 

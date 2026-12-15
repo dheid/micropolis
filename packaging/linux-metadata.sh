@@ -1,27 +1,43 @@
 # shellcheck shell=bash
 # Sourced by package.sh: the metadata of the Linux packages that jpackage has no option for,
-# namely the long description, AppStream metadata and an icon for software centers.
+# namely the long description, AppStream metadata, an icon for software centers and the
+# relations of the deb package to other packages.
 
 component=io.github.dheid.micropolis
 metadata=target/linux-metadata   # files to add to the packages, as installed below /
 resources=target/jpackage-resources
+# The deb package has its own name, because Ubuntu's universe ships the C version of the game as
+# "micropolis". The rpm package keeps the name jpackage derives from --name.
+deb_package=micropolis-java
+rpm_package=micropolis
+# Our deb packages up to 2.5 were called "micropolis" too. Ubuntu's starts with 0.0, so only
+# versions from 1 on are ours and are replaced, while Ubuntu's stays installable.
+old_deb_package='micropolis (>= 1~)'
 
 # the paragraphs of description.txt as continuation lines of a Debian or RPM description
 debian_description() {
   sed -e 's/^$/./' -e 's/^/ /' packaging/description.txt
 }
 
-# prepare_linux_metadata <version>
+# metainfo <package name> <version>: the AppStream metadata of a package, whose desktop entry
+# jpackage names after the package
+metainfo() {
+  local paragraphs
+  paragraphs="$(awk 'BEGIN { RS = ""; } { print "    <p>"; print; print "    </p>" }' packaging/description.txt)"
+  awk -v description="$paragraphs" -v package="$1" -v version="$2" -v date="$(git log -1 --format=%cs)" '
+    $0 == "@DESCRIPTION@" { print description; next }
+    { sub("@PACKAGE@", package); sub("@VERSION@", version); sub("@DATE@", date); print }
+  ' "packaging/linux/$component.metainfo.xml"
+}
+
+# prepare_linux_metadata <version>: stages the files of the rpm package; complete_deb adapts them
 prepare_linux_metadata() {
-  local share="$metadata/usr/share" paragraphs
+  local share="$metadata/usr/share"
+  linux_version=$1
   rm -rf "$metadata" "$resources"
   mkdir -p "$share/metainfo" "$share/icons/hicolor/256x256/apps" "$resources"
   cp packaging/icons/micropolis.png "$share/icons/hicolor/256x256/apps/$component.png"
-  paragraphs="$(awk 'BEGIN { RS = ""; } { print "    <p>"; print; print "    </p>" }' packaging/description.txt)"
-  awk -v description="$paragraphs" -v version="$1" -v date="$(git log -1 --format=%cs)" '
-    $0 == "@DESCRIPTION@" { print description; next }
-    { sub("@VERSION@", version); sub("@DATE@", date); print }
-  ' "packaging/linux/$component.metainfo.xml" > "$share/metainfo/$component.metainfo.xml"
+  metainfo "$rpm_package" "$linux_version" > "$share/metainfo/$component.metainfo.xml"
   cp packaging/linux/Micropolis.desktop "$resources/"
 }
 
@@ -46,13 +62,16 @@ prepare_rpm_spec() {
   ' "target/jpackage-template/jdk.jpackage/$template" > "$resources/micropolis.spec"
 }
 
-# complete_deb <package file>: adds what prepare_linux_metadata staged and the long description
+# complete_deb <package file>: adds what prepare_linux_metadata staged, the long description and
+# the replacement of our earlier packages
 complete_deb() {
   local root=target/deb-root
   rm -rf "$root"
   dpkg-deb -R "$1" "$root"
   cp -r "$metadata/usr" "$root/"
-  awk -v description="$(debian_description)" '
+  metainfo "$deb_package" "$linux_version" > "$root/usr/share/metainfo/$component.metainfo.xml"
+  awk -v description="$(debian_description)" -v old="$old_deb_package" '
+    /^Description:/ { print "Conflicts: " old; print "Replaces: " old }
     { print }
     /^Description:/ { print description }
   ' "$root/DEBIAN/control" > target/deb-control

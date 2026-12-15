@@ -3,12 +3,16 @@
 # starts and keeps running, so a broken bundled runtime or a missing module is caught before a
 # release. JAVA_HOME is unset so a system Java cannot mask a broken bundled runtime.
 #
+# On Linux, it installs the deb package from an APT repository built from it, after an earlier
+# version of the package under its old name.
+#
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
 # Linux needs xvfb (the script re-executes itself under xvfb-run).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 dist=target/dist
+package=micropolis-java # the deb package (packaging/linux-metadata.sh)
 run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
 
 # Stops the game. On Windows, killing the bash job does not end the real Micropolis.exe process.
@@ -55,7 +59,7 @@ check_nothing_left_running() {
 # or cron job), because the game must only start when the player starts it.
 check_no_autostart() {
   local files
-  files="$(dpkg -L micropolis)"
+  files="$(dpkg -L "$package")"
   if grep -E '/autostart/|/systemd/|/cron\.' <<< "$files"; then
     echo "The package registers an auto-start entry" >&2
     exit 1
@@ -66,8 +70,8 @@ check_no_autostart() {
 # Removes the package and fails if its files stay behind.
 check_uninstall_removes_everything() {
   local files
-  files="$(dpkg -L micropolis | grep -E '^/(opt|usr)/' | grep -v '/$' || true)"
-  sudo apt-get remove -y -qq micropolis
+  files="$(dpkg -L "$package" | grep -E '^/(opt|usr)/' | grep -v '/$' || true)"
+  sudo apt-get remove -y -qq "$package"
   local left=0 file
   while IFS= read -r file; do
     # directories such as /usr/share/icons/hicolor belong to other packages and stay behind
@@ -76,8 +80,51 @@ check_uninstall_removes_everything() {
       left=1
     fi
   done <<< "$files"
-  [[ $left -eq 0 && ! -e /opt/micropolis ]] || exit 1
+  [[ $left -eq 0 && ! -e "/opt/$package" ]] || exit 1
   echo "OK: uninstalling removed all files of the package"
+}
+
+# install_placeholder <version>: installs an empty package called micropolis, as our deb packages
+# up to 2.5 (versions from 1 on) and Ubuntu's C version of the game (0.0.x) are called
+install_placeholder() {
+  local root=target/placeholder
+  rm -rf "$root"
+  mkdir -p "$root/DEBIAN"
+  printf '%s\n' 'Package: micropolis' "Version: $1" 'Architecture: all' \
+    'Maintainer: Smoke test <smoke-test@localhost>' 'Description: placeholder of the smoke test' \
+    > "$root/DEBIAN/control"
+  dpkg-deb --root-owner-group -b "$root" target/placeholder.deb > /dev/null
+  sudo dpkg -i target/placeholder.deb > /dev/null
+}
+
+# Builds a signed APT repository from the package with a key made for the test and installs the
+# package from it as README.md tells players to, so the repository is checked before it is published.
+install_from_repository() {
+  local repository="$PWD/target/apt" sources
+  GNUPGHOME="$(mktemp -d)"
+  export GNUPGHOME
+  gpg --batch --quiet --passphrase '' --quick-gen-key 'Micropolis smoke test' ed25519 sign never
+  packaging/apt-repository.sh "$repository" "file://$repository" 'Micropolis smoke test' \
+    "$dist"/"$package"_*.deb
+  rm -rf "$GNUPGHOME"
+  unset GNUPGHOME
+  sources=/etc/apt/sources.list.d/micropolis.sources
+  sudo install -D -m 644 "$repository/micropolis.asc" /etc/apt/keyrings/micropolis.asc
+  sudo install -m 644 "$repository/micropolis.sources" "$sources"
+  # reads only this source, so the test needs no network, and keeps the lists of the others; as root,
+  # because the user _apt that apt reads with may not enter the home directory of the runner
+  sudo apt-get update -qq -o Dir::Etc::SourceList="$sources" -o Dir::Etc::SourceParts=/nonexistent \
+    -o APT::Get::List-Cleanup=false -o APT::Sandbox::User=root
+  sudo apt-get install -y -qq -o APT::Sandbox::User=root "$package"
+}
+
+# Fails if the package called micropolis is still installed.
+check_placeholder_removed() {
+  if [[ "$(dpkg-query -W -f '${db:Status-Status}' micropolis 2>/dev/null)" == installed ]]; then
+    echo "Installing $package did not replace the earlier package micropolis" >&2
+    exit 1
+  fi
+  echo "OK: $package replaced the earlier package micropolis"
 }
 
 case "$(uname -s)" in
@@ -92,10 +139,15 @@ case "$(uname -s)" in
         /etc/xdg/menus/applications-merged
     fi
     packaging/check-metadata.sh
-    # apt treats an argument without a leading ./ or / as a package name, not a file
-    sudo apt-get install -y -qq "$PWD/$(echo "$dist"/micropolis_*.deb)"
-    check_running /opt/micropolis/bin/Micropolis
-    check_nothing_left_running /opt/micropolis
+    install_placeholder 2.4.1
+    install_from_repository
+    check_placeholder_removed
+    # Ubuntu's package stays installable: dpkg would refuse it if ours conflicted with it
+    install_placeholder 0.0.20071228-3
+    sudo dpkg -r micropolis > /dev/null
+    echo "OK: the package micropolis of Ubuntu can be installed next to $package"
+    check_running "/opt/$package/bin/Micropolis"
+    check_nothing_left_running "/opt/$package"
     check_no_autostart
     check_uninstall_removes_everything
     ;;

@@ -70,16 +70,17 @@ java -jar target/micropolis-*.jar      # play what you built
 
 Useful commands:
 
-|                         Command                         |                                                                                  What it does                                                                                  |
-|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `mvnd verify`                                           | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses                                                                  |
-| `mvnd verify -pl micropolis-gameplay -am`               | One module and the modules it needs (always with `-am`)                                                                                                                        |
-| `mvnd process-test-classes -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                                                                                       |
-| `mvnd test -Dtest=ToolsTest`                            | One test class (`#method` for a single test)                                                                                                                                   |
-| `mvnd spotless:check`                                   | Is everything formatted? (`spotless:apply` fixes it)                                                                                                                           |
-| `packaging/package.sh`                                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                                                                                        |
-| `packaging/check-metadata.sh`                           | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)                                                                             |
-| `packaging/smoke-test.sh`                               | Install that installer, check the game starts and, on Linux, that nothing stays running, no auto-start entry exists and uninstalling is clean (CI runs it; Linux needs `xvfb`) |
+|                         Command                         |                                                                                                                        What it does                                                                                                                        |
+|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `mvnd verify`                                           | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses                                                                                                                                              |
+| `mvnd verify -pl micropolis-gameplay -am`               | One module and the modules it needs (always with `-am`)                                                                                                                                                                                                    |
+| `mvnd process-test-classes -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                                                                                                                                                                   |
+| `mvnd test -Dtest=ToolsTest`                            | One test class (`#method` for a single test)                                                                                                                                                                                                               |
+| `mvnd spotless:check`                                   | Is everything formatted? (`spotless:apply` fixes it)                                                                                                                                                                                                       |
+| `packaging/package.sh`                                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                                                                                                                                                                    |
+| `packaging/check-metadata.sh`                           | Check publisher, license, homepage and AppStream data of the Linux packages (needs `appstreamcli`)                                                                                                                                                         |
+| `packaging/smoke-test.sh`                               | Install that installer, check the game starts and, on Linux, that it installs from an APT repository and replaces the old package, nothing stays running, no auto-start entry exists and uninstalling is clean (CI runs it; Linux needs `xvfb` and `sudo`) |
+| `packaging/apt-repository.sh`                           | Build a signed APT repository from deb packages (needs `apt-ftparchive` and `gpg`; the website workflow publishes it)                                                                                                                                      |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
@@ -328,3 +329,17 @@ starts it by hand, for example for the first deployment (it has no input). Maint
 settings page (with *Enforce HTTPS*, available once GitHub has issued the certificate); the domain `daniel-heid.de` is verified in the account's
 *Settings → Pages* with a `_github-pages-challenge-dheid` TXT record, so that nobody else can take the subdomain over. The repository's
 *Website* field (the link on the repository's start page) points to the same address, which is set once in `website/site.config.mjs`.
+
+Each deployment also publishes the deb packages of the three latest releases as a signed APT repository below `/apt`
+(`packaging/apt-repository.sh`; README.md, *Install with apt*), after checking it with `apt` on the runner. Releases
+before the package was called `micropolis-java` are left out. Maintainers create the signing key once, without a
+passphrase, because the secret protects it:
+
+```bash
+gpg --quick-gen-key 'Micropolis APT repository <mail@daniel-heid.de>' ed25519 sign never
+gpg --armor --export-secret-keys 'Micropolis APT repository'   # the value of the secret
+```
+
+and store it as secret `APT_SIGNING_KEY` of the environment `apt-repository` (*Settings → Environments*, deployment
+branches limited to `main`). Keep a copy offline: players trust this key, so a new key makes them download it again.
+Without the secret the site is deployed without the repository and the run shows a warning.
