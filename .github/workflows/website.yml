@@ -35,28 +35,49 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up JDK 25 and caches
-        uses: ./.github/actions/setup-java-maven
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: website/package-lock.json
-      - name: Build the game (the playtest draws the pictures)
-        # tests, static analysis and coverage ran in build.yml
-        run: ./mvnw -B -ntp package -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
+      - name: Get the game of the latest release
+        # The site is built without Maven: the playtest in the JAR of the latest release draws the pictures, so
+        # they show exactly the game that the download buttons offer.
+        id: game
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'micropolis-*.jar' --pattern SHA256SUMS --dir release
+          (cd release && sha256sum --check --ignore-missing SHA256SUMS)
+          if unzip -l release/micropolis-*.jar | grep -q 'micropolisj/presentation/playtest/Playtest.class'; then
+            echo "playtest=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "::warning::The latest release has no playtest yet, so the pictures cannot be drawn and the site was not built"
+            echo "playtest=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::The latest release has no playtest, so the pictures cannot be drawn"
+            exit 1
+          fi
       - name: Install the site's dependencies
+        if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm ci
       - name: Draw the pictures
+        if: steps.game.outputs.playtest == 'true'
         working-directory: website
-        run: npm run pictures
+        run: npm run pictures -- ../release/micropolis-*.jar
       - name: Build the site
+        if: steps.game.outputs.playtest == 'true'
         working-directory: website
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
         run: npm run build
       - name: Check the links
+        if: steps.game.outputs.playtest == 'true'
         working-directory: website
         run: npm run check-links
       - name: Upload the site

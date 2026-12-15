@@ -40,7 +40,7 @@ safer or faster – never worse in any of these dimensions.
 - **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux and Windows for every PR (macOS temporarily off, see `build.yml`; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Maven modules): the homepage at `https://micropolis.daniel-heid.de`,
-  built and deployed by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
+  built without Maven and deployed after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
   [website/DESIGN.md](website/DESIGN.md)
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long

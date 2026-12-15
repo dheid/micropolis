@@ -2,7 +2,8 @@
 // section Pictures), so that they always match the code of the release and no image is committed.
 //
 // Usage: node scripts/generate-pictures.mjs [path/to/micropolis.jar]
-// Without an argument it takes target/micropolis-*.jar of the repository.
+// Without an argument it takes the newest target/micropolis-*.jar of the repository; the workflow gives the JAR of
+// the latest release, so that the pictures show the game that the site offers.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
