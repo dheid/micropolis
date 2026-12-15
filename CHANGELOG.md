@@ -1,5 +1,58 @@
 # Changelog
 
+## [2.5.0](https://github.com/dheid/micropolis/compare/v2.4.1...v2.5.0) (2026-12-15)
+
+
+### Features
+
+* add secrets that reward curiosity ([#485](https://github.com/dheid/micropolis/issues/485)) ([ad1baa9](https://github.com/dheid/micropolis/commit/ad1baa9e72235787481c2eb9284c3ec0f7ec389e))
+* add the Auto Goto option of the original ([#506](https://github.com/dheid/micropolis/issues/506)) ([ac1107a](https://github.com/dheid/micropolis/commit/ac1107a86d830d7c551ddcf8ed682a75036540bc))
+* add the keyboard shortcuts of the original game ([#484](https://github.com/dheid/micropolis/issues/484)) ([2e5b1e8](https://github.com/dheid/micropolis/commit/2e5b1e892ba74c0d34bacc2cb9fb504776136e3d))
+* add the project homepage on GitHub Pages ([#652](https://github.com/dheid/micropolis/issues/652)) ([370a1ae](https://github.com/dheid/micropolis/commit/370a1aef8dc7b6b0aa5d25e0472e1131be35ffc6))
+* add the standard keyboard shortcuts ([#477](https://github.com/dheid/micropolis/issues/477)) ([1b391b3](https://github.com/dheid/micropolis/commit/1b391b3c4dd0d4643dd4c4a109fa8fc83a6f8d70))
+* build and query with the keyboard only ([#493](https://github.com/dheid/micropolis/issues/493)) ([942369f](https://github.com/dheid/micropolis/commit/942369f8d2613aadab8daf49d76fd1269db4f2ca))
+* build the website for another address on demand ([#661](https://github.com/dheid/micropolis/issues/661)) ([656dc86](https://github.com/dheid/micropolis/commit/656dc867943b763bf40b761754554222e1f95c60))
+* collapse repeated lines in the message pane ([#526](https://github.com/dheid/micropolis/issues/526)) ([f95d869](https://github.com/dheid/micropolis/commit/f95d8698376aaf888e9ec855ffcc914d23355b87))
+* continue the last city directly at start ([#483](https://github.com/dheid/micropolis/issues/483)) ([b5bf40c](https://github.com/dheid/micropolis/commit/b5bf40c7b9979466281197a72c960fdb18e47d9a))
+* control the game speed in the main window ([#574](https://github.com/dheid/micropolis/issues/574)) ([0fbdf4b](https://github.com/dheid/micropolis/commit/0fbdf4be9edd06bab7667d88291da599bafef81b))
+* drag the map with Space and the left mouse button ([#480](https://github.com/dheid/micropolis/issues/480)) ([9edd8bb](https://github.com/dheid/micropolis/commit/9edd8bb3fa22343e203e1789b9f806c3539a106b))
+* draw tool previews as ghosts of the planned tiles ([#531](https://github.com/dheid/micropolis/issues/531)) ([9a860fd](https://github.com/dheid/micropolis/commit/9a860fd3964aac860e4690ef06122c6a8ec290d0))
+* explain why the population suddenly drops ([#651](https://github.com/dheid/micropolis/issues/651)) ([f4922af](https://github.com/dheid/micropolis/commit/f4922af0739beebc6a7a69737782137acce99312))
+* forecast what an action changes in the playtest ([#650](https://github.com/dheid/micropolis/issues/650)) ([8109469](https://github.com/dheid/micropolis/commit/81094698f321fcb1b66d6c9d4714ac5cb95be3ba))
+* generate tool icons without the checkerboard ([#644](https://github.com/dheid/micropolis/issues/644)) ([983edfe](https://github.com/dheid/micropolis/commit/983edfe936b2ef923c75337ec0c3a083e52a1df0))
+* give every speed level a keyboard shortcut ([#520](https://github.com/dheid/micropolis/issues/520)) ([f2ffd73](https://github.com/dheid/micropolis/commit/f2ffd7301093faa2416d17ee7fdedea4e3c3a3f5))
+* give the map most of the main window ([#577](https://github.com/dheid/micropolis/issues/577)) ([cb1f93e](https://github.com/dheid/micropolis/commit/cb1f93e26f4f31b18753d07bf6451945cdf775a0))
+* group the welcome window by task and remove Quit ([#575](https://github.com/dheid/micropolis/issues/575)) ([8812319](https://github.com/dheid/micropolis/commit/881231923b0eb9b85b9de7c506155e04e0cebd1e))
+* keep the header of classic city files when saving ([#472](https://github.com/dheid/micropolis/issues/472)) ([a301a90](https://github.com/dheid/micropolis/commit/a301a904a6ef9bb3c7e9b9a6ea3bb949cf2f13f3))
+* keep the selected tool and the visible map area in the client ([#639](https://github.com/dheid/micropolis/issues/639)) ([0260574](https://github.com/dheid/micropolis/commit/0260574bd26d008e549c6ebb50c4907bef64e5e0))
+* load city files with the overlay of the C++ engine ([#469](https://github.com/dheid/micropolis/issues/469)) ([4b1f76f](https://github.com/dheid/micropolis/commit/4b1f76f87312fa466a358b10e4887c303d734953))
+* open budget and evaluation from the status displays ([#508](https://github.com/dheid/micropolis/issues/508)) ([bea639d](https://github.com/dheid/micropolis/commit/bea639d5c217f50563dbc8391c07ee8b8d5403bf))
+* pan the map with the arrow keys ([#486](https://github.com/dheid/micropolis/issues/486)) ([681d3c3](https://github.com/dheid/micropolis/commit/681d3c3fd57b3cb0f20ac3799c1061552f7f3916))
+* pan the map with two fingers on a touchpad ([#470](https://github.com/dheid/micropolis/issues/470)) ([cb38718](https://github.com/dheid/micropolis/commit/cb387181af09388f19c25d6e57113b0f6c4fbe6e))
+* play the classic scenarios of the GPL release ([#494](https://github.com/dheid/micropolis/issues/494)) ([27752e1](https://github.com/dheid/micropolis/commit/27752e1e218a14b67b10da6fdd9de0e6ecf464f4))
+* play the sound of the original when a tool is selected ([#642](https://github.com/dheid/micropolis/issues/642)) ([5043481](https://github.com/dheid/micropolis/commit/50434810e6ad2879d3655f7a9b10d7493d001b11))
+* praise the player when a top city problem is solved ([#488](https://github.com/dheid/micropolis/issues/488)) ([d76ecea](https://github.com/dheid/micropolis/commit/d76ecea22fc5fd51c761626b5d2540f2fd005019))
+* put project metadata, license and commit into the player JAR ([#643](https://github.com/dheid/micropolis/issues/643)) ([bad1675](https://github.com/dheid/micropolis/commit/bad1675c287989b822dc8b0dc2ea6c06e2994b2e))
+* query while dragging with the right mouse button ([#529](https://github.com/dheid/micropolis/issues/529)) ([1dbb23c](https://github.com/dheid/micropolis/commit/1dbb23c477026543e684e73bb4d4b1b1c0f0cd88))
+* read cities from an InputStream ([#617](https://github.com/dheid/micropolis/issues/617)) ([7c7c33b](https://github.com/dheid/micropolis/commit/7c7c33b51c41a089a15a247b2249c583552af3e9))
+* save energy while the window is minimized or the game is paused ([#481](https://github.com/dheid/micropolis/issues/481)) ([048b6b2](https://github.com/dheid/micropolis/commit/048b6b2946627905bf997339fc5823f835ff4f8c))
+* ship the sample cities of the original ([#487](https://github.com/dheid/micropolis/issues/487)) ([14ce40f](https://github.com/dheid/micropolis/commit/14ce40f1baa54d4e4a26b83154bc63fcff9afcfb))
+* show the flat tool icons in the tool palette ([#645](https://github.com/dheid/micropolis/issues/645)) ([30ef143](https://github.com/dheid/micropolis/commit/30ef1435c4409ad80fd59be30905a946b0e1187e))
+* show the name of the selected map view next to the mini map legend ([#528](https://github.com/dheid/micropolis/issues/528)) ([11208a8](https://github.com/dheid/micropolis/commit/11208a84ab0ca0fff37e4152e06ff86f243ae918))
+* show why a building cannot be placed ([#532](https://github.com/dheid/micropolis/issues/532)) ([39adc58](https://github.com/dheid/micropolis/commit/39adc58927c8e8e436c69cf95842ba7f1d16d0ff))
+* undo and redo building tools ([#570](https://github.com/dheid/micropolis/issues/570)) ([d2323e8](https://github.com/dheid/micropolis/commit/d2323e8ec660186f64630b6396087db9798cf4a3))
+
+
+### Bug Fixes
+
+* add package metadata to the installers ([#478](https://github.com/dheid/micropolis/issues/478)) ([021174d](https://github.com/dheid/micropolis/commit/021174da33a9242ef7747bd430326e56f3f2efed))
+* close dialogs and side panes with Esc ([#474](https://github.com/dheid/micropolis/issues/474)) ([eff76f8](https://github.com/dheid/micropolis/commit/eff76f820305dc5204949c3f14abef14fd0ac207))
+* keep the side panel narrow when the window grows before it is shown ([#653](https://github.com/dheid/micropolis/issues/653)) ([aa0146c](https://github.com/dheid/micropolis/commit/aa0146cca560717605d522008c220e30a246f039))
+* name dialog actions and stop stacking error dialogs ([#473](https://github.com/dheid/micropolis/issues/473)) ([c45f773](https://github.com/dheid/micropolis/commit/c45f773a9ec68a3411a093a77e7fb2b1917b44c4))
+* show a message when the game starts without a display ([#656](https://github.com/dheid/micropolis/issues/656)) ([0d2aa72](https://github.com/dheid/micropolis/commit/0d2aa72ed8f5a90c6316ec4df60b10dfbd1ca0b6))
+* show date and population as soon as a city is loaded ([#523](https://github.com/dheid/micropolis/issues/523)) ([890ab47](https://github.com/dheid/micropolis/commit/890ab4778d395b8f80c36f22b9192f1ff84faeea))
+* stop the overlay map from changing the simulation ([#512](https://github.com/dheid/micropolis/issues/512)) ([0400509](https://github.com/dheid/micropolis/commit/0400509b316779d00d4af7788fe5382ef3b34e70))
+
 ## [2.4.1](https://github.com/dheid/micropolis/compare/v2.4.0...v2.4.1) (2026-12-14)
 
 
