@@ -316,9 +316,11 @@ npm ci
 npm run pictures        # draws src/generated/pictures and public/preview.png; with the JAR in target/, or give a JAR as argument:
                         #   npm run pictures -- ../release/micropolis-<version>.jar
                         # or write grey placeholders without a game: npm run pictures -- --placeholders
-npm run build           # writes dist/; MICROPOLIS_RELEASE_JSON=<saved API answer> builds without network
+npm run build           # writes dist/
+                        # without network, with the made-up release of tests/fixtures/release.json:
+                        #   MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build
 npm run check-links     # internal links and fragments
-npm test                # every language of the manual has the same chapters, headings, tables and pictures
+npm test                # the manual translations match and the release fixture has a file for every download
 npm run preview         # serves dist/ at http://localhost:4321
 ```
 

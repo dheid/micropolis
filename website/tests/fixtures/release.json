@@ -1,0 +1,16 @@
+{
+  "tag_name": "v0.0.0",
+  "html_url": "https://github.com/dheid/micropolis/releases/tag/v0.0.0",
+  "published_at": "2026-01-01T00:00:00Z",
+  "body": "### Features\n\n* a made-up release note for local builds ([#1](https://github.com/dheid/micropolis/issues/1))\n",
+  "assets": [
+    { "name": "micropolis_0.0.0_amd64.deb", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis_0.0.0_amd64.deb" },
+    { "name": "micropolis-0.0.0.x86_64.rpm", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.x86_64.rpm" },
+    { "name": "micropolis-0.0.0-linux-portable.tar.gz", "size": 90000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0-linux-portable.tar.gz" },
+    { "name": "micropolis-0.0.0.msi", "size": 80000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.msi" },
+    { "name": "micropolis-0.0.0-windows-portable.zip", "size": 80000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0-windows-portable.zip" },
+    { "name": "micropolis-0.0.0.dmg", "size": 85000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.dmg" },
+    { "name": "micropolis-0.0.0-macos-portable.zip", "size": 85000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0-macos-portable.zip" },
+    { "name": "micropolis-0.0.0.jar", "size": 20000000, "browser_download_url": "https://example.invalid/micropolis-0.0.0.jar" }
+  ]
+}
