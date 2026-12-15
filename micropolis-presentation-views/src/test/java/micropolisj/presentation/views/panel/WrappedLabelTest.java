@@ -20,6 +20,14 @@ class WrappedLabelTest {
   }
 
   @Test
+  void claimsNoMoreWidthThanAShortTextNeeds() {
+    WrappedLabel label = WrappedLabel.plain(TEXT, 600);
+
+    assertThat(label.getPreferredSize().width)
+        .isLessThanOrEqualTo(label.getFontMetrics(label.getFont()).stringWidth(TEXT) + 2);
+  }
+
+  @Test
   void wrapsWiderWhenItMayGrowAfterAnEarlierMeasure() {
     AtomicInteger widest = new AtomicInteger(240);
     WrappedLabel label = new WrappedLabel(LONG, widest::get);

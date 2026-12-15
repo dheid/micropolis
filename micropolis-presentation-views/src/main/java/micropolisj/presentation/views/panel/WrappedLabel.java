@@ -42,14 +42,19 @@ final class WrappedLabel extends JLabel {
     return new WrappedLabel(HtmlEscapers.htmlEscaper().escape(text), widest);
   }
 
+  /** A plain text whose widest line is known only at the time of asking. */
+  static WrappedLabel plain(String text, IntSupplier widest) {
+    return new WrappedLabel(HtmlEscapers.htmlEscaper().escape(text), widest);
+  }
+
   // a label asks its text for one line; the lines of the wrapped text decide the height
   @Override
   public Dimension getPreferredSize() {
+    // once wrapped, a text wants the width it was wrapped at, so the unwrapped width comes from a
+    // fresh copy of it
+    float unwrapped = BasicHTML.createHTMLView(this, getText()).getPreferredSpan(View.X_AXIS);
+    float width = Math.min(unwrapped, widest.getAsInt());
     View text = text();
-    // once wrapped, the text wants the width of its lines, so it is wrapped at the widest first
-    int widestNow = widest.getAsInt();
-    text.setSize(widestNow, 0);
-    float width = Math.min(text.getPreferredSpan(View.X_AXIS), widestNow);
     text.setSize(width, 0);
     float height = text.getPreferredSpan(View.Y_AXIS);
     Insets insets = getInsets();

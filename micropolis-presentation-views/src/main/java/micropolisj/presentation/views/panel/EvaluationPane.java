@@ -95,8 +95,8 @@ public final class EvaluationPane extends JPanel implements CityListener {
   private void addPublicOpinion(LabeledTable table) {
     table.addHeading(GUI_STRINGS.getString("public-opinion"), TOP_GAP);
     table.addText(GUI_STRINGS.getString("public-opinion-1"), TOP_GAP);
-    table.addRow(text("public-opinion-yes"), yesLbl);
-    table.addRow(text("public-opinion-no"), noLbl);
+    table.addRow(GUI_STRINGS.getString("public-opinion-yes"), yesLbl);
+    table.addRow(GUI_STRINGS.getString("public-opinion-no"), noLbl);
     table.addText(GUI_STRINGS.getString("public-opinion-2"), TOP_GAP);
     for (int i = 0; i < SHOWN_PROBLEMS; i++) {
       table.addRow(voterProblemLbl[i], voterCountLbl[i]);
@@ -105,18 +105,14 @@ public final class EvaluationPane extends JPanel implements CityListener {
 
   private void addStatistics(LabeledTable table) {
     table.addHeading(GUI_STRINGS.getString("statistics-head"), SECTION_GAP);
-    table.addRow(text("stats-population"), popLbl);
-    table.addRow(text("stats-net-migration"), deltaLbl);
-    table.addRow(text("stats-assessed-value"), assessLbl);
-    table.addRow(text("stats-category"), cityClassLbl);
-    table.addRow(text("stats-game-level"), gameLevelLbl);
+    table.addRow(GUI_STRINGS.getString("stats-population"), popLbl);
+    table.addRow(GUI_STRINGS.getString("stats-net-migration"), deltaLbl);
+    table.addRow(GUI_STRINGS.getString("stats-assessed-value"), assessLbl);
+    table.addRow(GUI_STRINGS.getString("stats-category"), cityClassLbl);
+    table.addRow(GUI_STRINGS.getString("stats-game-level"), gameLevelLbl);
     table.addHeading(GUI_STRINGS.getString("city-score-head"), SECTION_GAP);
-    table.addRow(text("city-score-current"), scoreLbl);
-    table.addRow(text("city-score-change"), scoreDeltaLbl);
-  }
-
-  private static JLabel text(String key) {
-    return new JLabel(GUI_STRINGS.getString(key));
+    table.addRow(GUI_STRINGS.getString("city-score-current"), scoreLbl);
+    table.addRow(GUI_STRINGS.getString("city-score-change"), scoreDeltaLbl);
   }
 
   @Override

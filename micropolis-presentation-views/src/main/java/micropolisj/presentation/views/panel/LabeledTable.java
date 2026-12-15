@@ -3,6 +3,8 @@ package micropolisj.presentation.views.panel;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -29,6 +31,9 @@ final class LabeledTable extends JPanel {
           GridColumns.column(1, 0.0, GridBagConstraints.LINE_END, Spacing.insets(0, 0, 0, GAP)));
   private int rows;
 
+  /** The values of the rows, whose widest decides the width of their column. */
+  private final List<JComponent> values = new ArrayList<>();
+
   /**
    * @param widest the width in pixels (enlarged with the interface) that texts over both columns
    *     wrap at
@@ -50,10 +55,25 @@ final class LabeledTable extends JPanel {
     addWide(WrappedLabel.plain(text, widest - 2 * GAP), gapAbove);
   }
 
+  /** Adds a row of a label with the given text, which wraps to leave room for the values. */
+  void addRow(String label, JComponent value) {
+    addRow(WrappedLabel.plain(label, this::labelWidth), value);
+  }
+
   /** Adds a row of a label and its value. */
   void addRow(JComponent label, JComponent value) {
+    values.add(value);
     columns.addRow(this, rows, label, value);
     rows++;
+  }
+
+  /** The room the column of labels leaves for the widest value. */
+  private int labelWidth() {
+    int widestValue = 0;
+    for (JComponent value : values) {
+      widestValue = Math.max(widestValue, value.getPreferredSize().width);
+    }
+    return Math.max(0, Spacing.length(widest - 3 * GAP) - widestValue);
   }
 
   private void addWide(JComponent cell, int gapAbove) {
