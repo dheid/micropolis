@@ -119,7 +119,10 @@ rebuild with `-Dmaven.build.cache.skipCache=true` when an input the cache does n
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
 `process-test-classes`, `verify -pl <module> -am`); a full `verify` of all modules after every small
-step wastes minutes. No command is mandatory; combine Maven phases, goals, `-pl` and `-Dtest` as the task needs.
+step wastes minutes. The usual order: red and green with `-Dtest=… -pl <module> -am`, static analysis with
+`process-test-classes -pl <module> -am` after each larger step, and `verify -pl <changed modules> -am` once before the
+commit and again after each fix, which the build cache keeps short. No command is mandatory; combine Maven phases,
+goals, `-pl` and `-Dtest` as the task needs.
 What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
 with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the

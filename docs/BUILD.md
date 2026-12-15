@@ -26,8 +26,11 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 - Moving the player JAR and the whole-game checks into `micropolis-distribution` (#551) does not add work: the same
   tests, report and JAR run once, in a module behind both window and painter (not timed separately).
 - Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class
-  (`CityDynamicsTest`, about 18 s) sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed
-  the engine tests down – keep `forkCount` and split long test classes instead.
+  (`CityDynamicsTest`, about 18 s then) set the lower bound. JUnit's parallel mode in one JVM broke GUI tests and
+  slowed the engine tests down – keep `forkCount` and split long test classes instead. On 2026-12-15 no class set the
+  bound any more: the engine's test classes took 82 s together (about 21 s on four forks) and the longest
+  (`DeterministicSimulationTest`) 13 s, the client's 17 s against 6 s, so splitting a class would not shorten the
+  build – compare sum and maximum (`target/surefire-reports`) before splitting one.
 - `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
   JIT.
 - Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder is the
