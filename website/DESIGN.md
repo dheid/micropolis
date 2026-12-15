@@ -113,5 +113,6 @@ list, and the cards have text labels.
 
 ## Checks
 
-`npm run check-links` (linkinator, internal links and fragments) runs in the workflow; Lighthouse, keyboard use and
-the network and storage panels were checked by hand, the results are in the pull request.
+`npm run check-links` (linkinator, internal links and fragments; no word glued to a link or code element) runs in the
+workflow; Lighthouse, keyboard use and the network and storage panels were checked by hand, the results are in the pull
+request.
