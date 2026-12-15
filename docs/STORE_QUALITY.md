@@ -32,6 +32,8 @@ publishes it), after a placeholder of the old package name `micropolis`, and als
 - the package registers no auto-start entry (XDG autostart, systemd unit, cron job),
 - uninstalling removes every file of the package.
 
+If the AppImage was built too, the smoke test starts it without FUSE and checks that it carries its update information.
+
 The snap (`snap/snapcraft.yaml`) goes through the Snap Store's own review tools (`review-tools.snap-review`), and
 `packaging/smoke-test.sh <file.snap>` checks what the App Center shows (`packaging/check-metadata.sh`), installs it,
 starts it and checks that no process stays after it was stopped. snapd removes all its files on `snap remove`.

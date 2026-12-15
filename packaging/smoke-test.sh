@@ -4,7 +4,7 @@
 # release. JAVA_HOME is unset so a system Java cannot mask a broken bundled runtime.
 #
 # On Linux, it installs the deb package from an APT repository built from it, after an earlier
-# version of the package under its old name.
+# version of the package under its old name, and starts the AppImage if there is one.
 #
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
 #        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
@@ -128,6 +128,20 @@ check_placeholder_removed() {
   echo "OK: $package replaced the earlier package micropolis"
 }
 
+# check_appimage <AppImage>: checks that AppImageUpdate finds a newer release, and starts it the way
+# a distribution without FUSE does, which CI runners need too
+check_appimage() {
+  local image
+  image="$(realpath "$1")"
+  [[ -f "$image.zsync" ]] || { echo "Missing $image.zsync" >&2; exit 1; }
+  "$image" --appimage-updateinformation | grep -q "^gh-releases-zsync|dheid|micropolis|latest|" \
+    || { echo "The AppImage carries no update information" >&2; exit 1; }
+  APPIMAGE_EXTRACT_AND_RUN=1 check_running "$image"
+  # stopping the runtime, which only waits for the game it extracted, leaves the game running
+  pkill -f '^[^ ]*/appimage_extracted_' || true
+  check_nothing_left_running '^[^ ]*/appimage_extracted_'
+}
+
 # check_snap <snap file>: installs the snap as the Snap Store would, without the store's signature,
 # starts it and removes it again, so a missing library or plug shows before a release
 check_snap() {
@@ -160,6 +174,11 @@ case "$(uname -s)" in
     check_nothing_left_running "/opt/$package"
     check_no_autostart
     check_uninstall_removes_everything
+    # only there if package.sh built it (package.sh appimage)
+    appimage="$(echo "$dist"/Micropolis-*-x86_64.AppImage)"
+    if [[ -f "$appimage" ]]; then
+      check_appimage "$appimage"
+    fi
     ;;
   Darwin*)
     mount_point="$(mktemp -d)"

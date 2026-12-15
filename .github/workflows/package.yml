@@ -50,7 +50,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            types: deb rpm
+            types: deb rpm appimage
           - os: windows-latest
             types: msi
           - os: macos-latest # Apple Silicon
@@ -70,7 +70,7 @@ jobs:
         uses: ./.github/actions/setup-java-maven
       - name: Install rpm and AppStream tooling
         if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm rpm2cpio cpio fakeroot appstream
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm rpm2cpio cpio fakeroot appstream zsync
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}

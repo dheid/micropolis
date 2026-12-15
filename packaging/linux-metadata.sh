@@ -100,6 +100,19 @@ complete_deb() {
   rm -rf "$root"
 }
 
+# desktop_entry <description> <launcher>: fills the placeholders of the jpackage template as jpackage
+# does for the deb and rpm packages
+desktop_entry() {
+  awk -v name=Micropolis -v comment="$1" -v launcher="$2" -v icon="$component" '
+    /^DESKTOP_MIMES$/ { next }
+    {
+      sub("APPLICATION_NAME", name); sub("APPLICATION_DESCRIPTION", comment)
+      sub("APPLICATION_LAUNCHER", launcher); sub("APPLICATION_ICON", icon)
+      sub("DEPLOY_BUNDLE_CATEGORY", "Game;"); print
+    }
+  ' packaging/linux/Micropolis.desktop
+}
+
 # prepare_snap: stages the app image with its desktop entry, AppStream metadata and icon in target/snap,
 # which snap/snapcraft.yaml packs as it is
 prepare_snap() {
@@ -114,13 +127,5 @@ prepare_snap() {
   printf '%s\n' "java-options=-Djava.util.prefs.userRoot=\${SNAP_USER_DATA}" \
     "java-options=-Dmicropolis.home=\${SNAP_USER_DATA}/.micropolis" >> "$root/Micropolis/lib/app/Micropolis.cfg"
   metainfo "$snap_package" "$linux_version" > "$share/metainfo/$component.metainfo.xml"
-  # fills the placeholders of the jpackage template as jpackage does for the deb and rpm packages
-  awk -v name=Micropolis -v comment="$1" -v launcher="$snap_package" -v icon="$component" '
-    /^DESKTOP_MIMES$/ { next }
-    {
-      sub("APPLICATION_NAME", name); sub("APPLICATION_DESCRIPTION", comment)
-      sub("APPLICATION_LAUNCHER", launcher); sub("APPLICATION_ICON", icon)
-      sub("DEPLOY_BUNDLE_CATEGORY", "Game;"); print
-    }
-  ' packaging/linux/Micropolis.desktop > "$share/applications/$snap_package-Micropolis.desktop"
+  desktop_entry "$1" "$snap_package" > "$share/applications/$snap_package-Micropolis.desktop"
 }

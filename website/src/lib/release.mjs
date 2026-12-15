@@ -6,11 +6,13 @@ const SYSTEMS = [
   {
     id: 'linux',
     name: 'Linux',
-    summary: 'DEB · RPM · portable tar.gz',
+    summary: 'DEB · RPM · AppImage · portable tar.gz',
     requirement: '64-bit, glibc 2.39 or newer',
     files: [
       { label: '.deb', match: /_amd64\.deb$/ },
       { label: '.rpm', match: /\.x86_64\.rpm$/ },
+      // optional: releases up to 2.6 have none
+      { label: '.AppImage', match: /-x86_64\.AppImage$/, optional: true },
       { label: 'portable .tar.gz', match: /-linux-portable\.tar\.gz$/ },
     ],
   },
@@ -86,8 +88,11 @@ export async function latestRelease() {
   const version = release.tag_name.replace(/^v/, '');
   const systems = SYSTEMS.map((system) => ({
     ...system,
-    files: system.files.map((file) => {
+    files: system.files.flatMap((file) => {
       const asset = release.assets.find((candidate) => file.match.test(candidate.name));
+      if (!asset && file.optional) {
+        return [];
+      }
       if (!asset) {
         throw new Error(`Release ${release.tag_name} has no file for ${system.name} ${file.label}`);
       }
