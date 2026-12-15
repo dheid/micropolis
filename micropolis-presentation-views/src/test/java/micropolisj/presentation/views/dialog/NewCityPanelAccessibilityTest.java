@@ -16,6 +16,7 @@ import javax.swing.DefaultButtonModel;
 import javax.swing.JRadioButton;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;

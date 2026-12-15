@@ -15,6 +15,7 @@ import javax.swing.JRadioButton;
 import javax.swing.JRootPane;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;

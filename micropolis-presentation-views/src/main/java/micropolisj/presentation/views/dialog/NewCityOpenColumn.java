@@ -17,6 +17,7 @@ import javax.swing.JLabel;
 import javax.swing.JRootPane;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.ThemeLineBorder;

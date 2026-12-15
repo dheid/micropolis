@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.dialog;
+package micropolisj.presentation.client.newcity;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;

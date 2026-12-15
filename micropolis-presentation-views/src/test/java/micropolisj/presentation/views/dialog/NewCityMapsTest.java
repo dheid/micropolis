@@ -7,6 +7,8 @@ import java.util.Random;
 import java.util.function.Consumer;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.newcity.NewCityActions;
+import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
