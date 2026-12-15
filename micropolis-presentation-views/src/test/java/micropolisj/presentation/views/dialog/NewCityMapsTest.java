@@ -1,6 +1,6 @@
 package micropolisj.presentation.views.dialog;
 
-import static micropolisj.presentation.views.dialog.NewCityPanelTest.button;
+import static micropolisj.presentation.views.dialog.NewCityPanelTest.arrow;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
@@ -26,7 +26,7 @@ class NewCityMapsTest {
   void thereIsNothingBeforeTheFirstMap() {
     NewCityPanel panel = panel(city -> {});
 
-    assertThat(button(panel, "welcome.previous_map").isEnabled()).isFalse();
+    assertThat(arrow(panel, "welcome.previous_map").isEnabled()).isFalse();
   }
 
   @Test
@@ -34,7 +34,7 @@ class NewCityMapsTest {
     NewCityPanel panel = panel(city -> {});
     NewMap first = panel.getShownMap();
 
-    button(panel, NEXT).doClick();
+    arrow(panel, NEXT).doClick();
 
     assertThat(panel.getShownMap()).isNotSameAs(first);
   }
@@ -43,9 +43,9 @@ class NewCityMapsTest {
   void goingBackShowsTheFirstMapAgain() {
     NewCityPanel panel = panel(city -> {});
     NewMap first = panel.getShownMap();
-    button(panel, NEXT).doClick();
+    arrow(panel, NEXT).doClick();
 
-    button(panel, "welcome.previous_map").doClick();
+    arrow(panel, "welcome.previous_map").doClick();
 
     assertThat(panel.getShownMap()).isSameAs(first);
   }
@@ -53,11 +53,11 @@ class NewCityMapsTest {
   @Test
   void goingForwardAgainShowsTheSameSecondMap() {
     NewCityPanel panel = panel(city -> {});
-    button(panel, NEXT).doClick();
+    arrow(panel, NEXT).doClick();
     NewMap second = panel.getShownMap();
-    button(panel, "welcome.previous_map").doClick();
+    arrow(panel, "welcome.previous_map").doClick();
 
-    button(panel, NEXT).doClick();
+    arrow(panel, NEXT).doClick();
 
     assertThat(panel.getShownMap()).isSameAs(second);
   }
