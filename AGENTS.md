@@ -37,7 +37,7 @@ safer or faster – never worse in any of these dimensions.
   the look of the classic mode stay the same; native libraries under the condition in 5.7
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
-- **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux and Windows for every PR (macOS temporarily off, see `build.yml`; Linux only on
+- **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux, Windows and macOS for every PR (Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Maven modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Maven and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
