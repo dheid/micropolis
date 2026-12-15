@@ -149,7 +149,7 @@ agent worktrees are other checkouts.
 **Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
 with additional opt-in checks and NullAway inside `javac` (flags in `.mvn/jvm.config` and the
 compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `process-test-classes`; CI
-runs SpotBugs, PMD, `spotless:check` and the coverage gates on Linux only. Exclude a rule only when it contradicts
+runs SpotBugs, PMD and `spotless:check` once, in the Linux job `Static analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
 as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
