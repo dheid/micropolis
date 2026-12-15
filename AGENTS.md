@@ -108,9 +108,21 @@ inexplicably.
 checkout. The architecture tests that cover all modules run in distribution, so a change to packages, dependencies
 or `module-info.java` of another module needs the distribution module too.
 
+**Build cache** (Apache Maven Build Cache Extension, `.mvn/extensions.xml`): a module whose sources, effective POM,
+check files in the repository root and reactor dependencies did not change since a successful build is restored from
+`~/.m2/build-cache` instead of being compiled, analyzed and tested again, so `-am` costs almost nothing for unchanged
+modules. A build with `-Dtest` or skipped checks never stands in for a full one
+(`.mvn/maven-build-cache-config.xml`). The key holds no checkout path, so all worktrees share the entries and a new one
+restores the modules it does not change; keep absolute paths out of plugin settings, or out of the key. Force a
+rebuild with `-Dmaven.build.cache.skipCache=true` when an input the cache does not see changed (list in
+[docs/BUILD.md](docs/BUILD.md#build-cache)); CI switches the cache off.
+
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
 `process-test-classes`, `verify -pl <module> -am`); a full `verify` of all modules after every small
-step wastes minutes. No command is mandatory; combine Maven phases, goals, `-pl` and `-Dtest` as the task needs.
+step wastes minutes. The usual order: red and green with `-Dtest=… -pl <module> -am`, static analysis with
+`process-test-classes -pl <module> -am` after each larger step, and `verify -pl <changed modules> -am` once before the
+commit and again after each fix, which the build cache keeps short. No command is mandatory; combine Maven phases,
+goals, `-pl` and `-Dtest` as the task needs.
 What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
 with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the

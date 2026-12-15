@@ -26,12 +26,15 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
 - Moving the player JAR and the whole-game checks into `micropolis-distribution` (#551) does not add work: the same
   tests, report and JAR run once, in a module behind both window and painter (not timed separately).
 - Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class
-  (`CityDynamicsTest`, about 18 s) sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed
-  the engine tests down – keep `forkCount` and split long test classes instead.
+  (`CityDynamicsTest`, about 18 s then) set the lower bound. JUnit's parallel mode in one JVM broke GUI tests and
+  slowed the engine tests down – keep `forkCount` and split long test classes instead. On 2026-12-15 no class set the
+  bound any more: the engine's test classes took 82 s together (about 21 s on four forks) and the longest
+  (`DeterministicSimulationTest`) 13 s, the client's 17 s against 6 s, so splitting a class would not shorten the
+  build – compare sum and maximum (`target/surefire-reports`) before splitting one.
 - `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
   JIT.
-- Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder and the
-  build cache extension are the candidates if the build must get faster.
+- Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder is the
+  candidate if the build must get faster (the build cache extension is in use, see below).
 - Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
   about 60 s, SpotBugs about 17 s) is not incremental. PMD's analysis cache (`analysisCache`, `target/pmd/pmd.cache`)
   analyzes only changed files again and cuts PMD from about 2 s to 0.6 s locally; in CI it is empty.
@@ -59,6 +62,36 @@ window 41 s → distribution 19 s made up about 235 s.
   generic and enclosing types saved nothing measurable.
 - The largest remaining lever is Maven 4's concurrent builder, which starts a module once the classes it needs are
   compiled instead of after their tests.
+
+## Build cache
+
+The [Apache Maven Build Cache Extension](https://maven.apache.org/extensions/maven-build-cache-extension/)
+(`.mvn/extensions.xml`, configuration in `.mvn/maven-build-cache-config.xml`) stores every successful module build in
+`~/.m2/build-cache` under a hash of its inputs and restores it when the inputs come again. Measured on 2026-12-15 (16
+cores, mvnd, `verify -pl micropolis-presentation-window -am`): 133 s without cache entries, 55 s after a change in the
+window module only, 2 s without any change, and 6 s in a new worktree after another checkout had built the same code.
+
+- Inputs: the module's sources and resources, its effective POM, the hashes of the reactor modules it uses, files that
+  plugin settings name and the root files listed under `input/global` (`pmd-ruleset.xml`, the baselines,
+  `lombok.config`, `.mvn/jvm.config`, `.mvn/maven.config`, `.mvn/test-logging.properties`). Left out: `.cache/`,
+  because Spotless rewrites its index in every build, and the Markdown files of the root, which the views module's scan
+  of the root (for `LICENSE`) would otherwise count.
+- Shared by all checkouts: the parameters that hold the checkout path (PMD's rulesets and baseline, SpotBugs' filter,
+  Spotless' index, the shade output) are left out of the key, the files they name are inputs instead, and Surefire
+  names the logging configuration relative to the module. A new absolute path in a plugin setting splits the cache
+  per checkout again: check with `grep -c worktrees ~/.m2/build-cache/v1.2/org.drjekyll/<module>/*/local/buildinfo.xml`.
+- Restored besides the JAR: `target/site` and `target/jacoco.exec`, so that the aggregate coverage report stays
+  complete in a checkout that did not run the tests itself.
+- Not seen: the JDK and the Maven version, environment variables, and files a test reads without a plugin naming them;
+  the commit hash in the engine's `build.properties` stays that of the cached build. After changing one of these, build
+  with `-Dmaven.build.cache.skipCache=true`.
+- `~/.m2/build-cache` keeps the last three builds of each module and may be deleted at any time.
+- `reconcile` keeps a build that skipped or narrowed a check (`-DskipTests`, `-Dpmd.skip`, `-Djacoco.skip` …) from
+  standing in for a full one; `-Dtest` changes the effective POM (profile `targeted-test`) and gets its own key.
+- `runAlways`: Spotless, because the root project's key does not cover the Markdown files it formats, and the shade
+  plugin, because the player JAR goes to the root's `target/`, which a restore does not fill.
+- CI sets `MAVEN_ARGS=-Dmaven.build.cache.enabled=false` (`.github/actions/setup-java-maven`): every job starts empty,
+  and a release must not be assembled from cached modules.
 
 ## Maven Daemon
 

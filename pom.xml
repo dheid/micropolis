@@ -248,7 +248,8 @@
             <argLine>@{jacocoArgLine} ${argLine} -Xshare:off -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=${project.build.directory}"</argLine>
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
-              <java.util.logging.config.file>${maven.multiModuleProjectDirectory}/.mvn/test-logging.properties</java.util.logging.config.file>
+              <!-- relative to the module, where the tests run, so that the build cache key holds no checkout path -->
+              <java.util.logging.config.file>../.mvn/test-logging.properties</java.util.logging.config.file>
               <jazzer.hooks>${jazzer.hooks}</jazzer.hooks>
               <!-- ArchUnit logs through SLF4J; without a provider SLF4J warns on every test run -->
               <slf4j.internal.verbosity>ERROR</slf4j.internal.verbosity>
