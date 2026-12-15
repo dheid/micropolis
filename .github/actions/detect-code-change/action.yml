@@ -23,7 +23,7 @@ runs:
         code=true
         if [ -n "$PR_NUMBER" ] && files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename'); then
           if [ -n "$files" ] && ! printf '%s\n' "$files" \
-            | grep -qvE '^(docs/|\.github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE\.md$|CODEOWNERS$)|[^/]*\.md$|LICENSE$)'; then
+            | grep -qvE '^(docs/|website/|\.github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE\.md$|CODEOWNERS$|workflows/website\.yml$)|[^/]*\.md$|LICENSE$)'; then
             code=false
           fi
         fi
