@@ -1,7 +1,7 @@
 name: Warm caches
 
 # Pull requests can only read caches written on main. Pushes to main only build on Linux (see
-# build.yml), so this workflow fills the Windows and macOS caches whenever dependencies change and
+# build.yml), so this workflow fills the Windows caches whenever dependencies change and
 # twice a week (GitHub evicts caches that were not used for 7 days).
 
 on:
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
