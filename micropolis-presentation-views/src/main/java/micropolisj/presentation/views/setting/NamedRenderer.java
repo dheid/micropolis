@@ -1,24 +1,24 @@
 package micropolisj.presentation.views.setting;
 
-import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
-
 import java.awt.Component;
+import java.util.function.Function;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
-/** Shows each value of an enum by its translated name, found under the given key prefix. */
+/** Shows each value of a combo box by the text the model gives it. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class ChoiceRenderer extends DefaultListCellRenderer {
+final class NamedRenderer<T> extends DefaultListCellRenderer {
   private static final long serialVersionUID = 1L;
 
-  private final String keyPrefix;
+  private final transient Function<T, String> names;
 
   @Override
+  @SuppressWarnings("unchecked")
   public Component getListCellRendererComponent(
       JList<?> list, Object value, int index, boolean selected, boolean focused) {
-    String name = STRINGS.getString(keyPrefix + ((Enum<?>) value).name());
-    return super.getListCellRendererComponent(list, name, index, selected, focused);
+    return super.getListCellRendererComponent(
+        list, names.apply((T) value), index, selected, focused);
   }
 }

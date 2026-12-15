@@ -166,6 +166,7 @@ micropolisj
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause: the running simulation and the pause while nobody watches
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
+    │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
@@ -209,8 +210,8 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 ### Panel models
 
 A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
-end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; notification and
-settings panels follow in #602 and #603). The budget panel is the pattern:
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; the settings form followed in #603, the
+notification panel follows in #602). The budget panel is the pattern:
 
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its

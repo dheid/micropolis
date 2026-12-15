@@ -1,0 +1,61 @@
+package micropolisj.presentation.client.settingspanel;
+
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
+
+import java.text.NumberFormat;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.IntStream;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.UiScale;
+import micropolisj.foundation.setting.ZoomLevels;
+import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.setting.WheelMode;
+
+/** The values the settings form offers for each option and their texts. */
+public final class SettingsChoices {
+  /** Language tags; the empty one follows the system. */
+  public static final List<String> LANGUAGES =
+      List.of("", "en", "de", "es", "fr", "pt-BR", "sv", "ja", "zh-CN", "hi", "bn");
+
+  public static final List<Integer> DIFFICULTIES =
+      IntStream.rangeClosed(GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL).boxed().toList();
+
+  public static final List<Integer> ZOOM_LEVELS = Arrays.stream(ZoomLevels.all()).boxed().toList();
+
+  public static final List<Integer> UI_SCALES = UiScale.choices();
+  public static final List<InterfaceTheme> THEMES = List.of(InterfaceTheme.values());
+  public static final List<WheelMode> WHEEL_MODES = List.of(WheelMode.values());
+
+  private SettingsChoices() {}
+
+  /** A language by its own name, the system one by its text. */
+  public static String languageName(String languageTag) {
+    if (languageTag.isEmpty()) {
+      return STRINGS.getString("settings.language.system");
+    }
+    Locale language = Locale.forLanguageTag(languageTag);
+    return language.getDisplayName(language);
+  }
+
+  /** The automatic scale by its text, any other as a percentage in the given locale. */
+  public static String uiScaleName(int percent, Locale locale) {
+    if (percent == UiScale.AUTOMATIC) {
+      return STRINGS.getString("settings.ui_scale.automatic");
+    }
+    return NumberFormat.getPercentInstance(locale).format(percent / 100.0);
+  }
+
+  public static String themeName(InterfaceTheme theme) {
+    return STRINGS.getString("settings.theme." + theme.name());
+  }
+
+  public static String wheelName(WheelMode wheel) {
+    return STRINGS.getString("settings.wheel." + wheel.name());
+  }
+
+  public static String difficultyName(int level) {
+    return STRINGS.getString("menu.difficulty." + level);
+  }
+}

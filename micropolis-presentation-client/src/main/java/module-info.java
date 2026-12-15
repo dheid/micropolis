@@ -18,6 +18,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
   exports micropolisj.presentation.client.setting;
+  exports micropolisj.presentation.client.settingspanel;
   exports micropolisj.presentation.client.text;
   exports micropolisj.presentation.client.tool;
 }
