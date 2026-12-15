@@ -47,6 +47,8 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.game.GameActions;
+import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
@@ -60,7 +62,9 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowBounds;
@@ -91,7 +95,6 @@ import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.views.setting.SettingsDialog;
 import micropolisj.presentation.window.secret.SecretFinder;
-import micropolisj.presentation.window.secret.Secrets;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.InterfaceLook;
@@ -137,6 +140,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final WindowPlacement placement;
   private final CityViews views;
   private final Secrets secrets;
+  private final SecretFinder secretFinder;
   private final Autosave autosave;
   private City engine;
 
@@ -199,6 +203,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> engine.getSettings().getOptions().simSpeed(),
             speedControls::show);
     secrets = new Secrets(settings, this::announceSecret);
+    secretFinder = new SecretFinder(secrets::found);
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
@@ -346,7 +351,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void watchTypedKeys() {
-    SecretFinder secretFinder = secrets.getFinder();
     KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     keyboard.addKeyEventDispatcher(secretFinder);
     addWindowListener(
@@ -536,7 +540,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   @Override
   public void censusChanged() {
-    secrets.getFinder().scanned(engine.getCityMap());
+    secretFinder.scanned(engine.getCityMap());
   }
 
   @Override
@@ -645,7 +649,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         () -> simulation.askPaused(destructionPrompts::confirmDemolition),
         (x, y) -> {
           notificationPane.showZoneStatus(x, y, engine.getZoneQuery().statusAt(x, y));
-          secrets.getFinder().queried(x, y);
+          secretFinder.queried(x, y);
         },
         () -> {
           changes.playerActed();

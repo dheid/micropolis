@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import micropolisj.gameplay.persistence.AtomicFile;
+import micropolisj.presentation.client.game.NewCityChoice;
 import micropolisj.presentation.client.sample.SampleCity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

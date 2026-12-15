@@ -10,12 +10,12 @@ import micropolisj.foundation.view.EarthquakeShake;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.Simulation;
-import micropolisj.presentation.client.persistence.SimulationPause;
+import micropolisj.presentation.client.game.GameSimulation;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
-public final class SimulationLoop implements SimulationPause {
+public final class SimulationLoop implements GameSimulation {
 
   private final Scheduler scheduler;
   private final Supplier<Simulation> simulations;
@@ -31,6 +31,7 @@ public final class SimulationLoop implements SimulationPause {
   }
 
   /** Starts ticking; does nothing if the loop already runs or the game is paused. */
+  @Override
   public void start() {
     Simulation simulated = simulations.get();
     CitySettings chosen = choices.get();
@@ -48,6 +49,7 @@ public final class SimulationLoop implements SimulationPause {
     }
   }
 
+  @Override
   public void stop() {
     if (task != null) {
       task.cancel();

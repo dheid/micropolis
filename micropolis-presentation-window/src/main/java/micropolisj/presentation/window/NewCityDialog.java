@@ -16,6 +16,7 @@ import java.awt.event.WindowEvent;
 import java.util.function.Supplier;
 import javax.swing.JDialog;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.game.NewCityChoice;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.persistence.CityFiles;

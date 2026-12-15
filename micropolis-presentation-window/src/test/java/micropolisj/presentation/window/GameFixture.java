@@ -12,12 +12,12 @@ import lombok.Setter;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
-import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityReader;
@@ -48,7 +48,6 @@ public final class GameFixture implements CityHost, SimulationListener {
       new SimulationLoop(scheduler, () -> city().getSimulation(), () -> city().getSettings(), this);
   private final MicropolisDrawingArea map = CityMaps.drawingArea(current);
   private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
-  private final RecentCities recent = new RecentCities(settings, () -> {});
   private final List<Runnable> autosaveWrites = new ArrayList<>();
   @Setter private Path autosaveDirectory = Path.of("target", "no-autosaves");
   private final Autosave autosave =
@@ -59,16 +58,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           () -> city().getStorage(),
           () -> settings.getOptions().autosave());
   private final CityFiles files =
-      new CityFiles(
-          this,
-          prompts,
-          simulation,
-          changes,
-          recent,
-          autosave,
-          () -> new City(new Random(2)),
-          // the scenario list is opened by its own tests, not through this fixture
-          Optional::empty);
+      CityFilesFactory.create(this, prompts, simulation, changes, settings, autosave);
   private final AutosaveRestore restore =
       new AutosaveRestore(
           files,
@@ -99,7 +89,7 @@ public final class GameFixture implements CityHost, SimulationListener {
 
   @Override
   public void named(Optional<String> cityName) {
-    shownCaption = CityFileNames.caption(cityName);
+    shownCaption = CityFilesFactory.caption(cityName);
   }
 
   @Override

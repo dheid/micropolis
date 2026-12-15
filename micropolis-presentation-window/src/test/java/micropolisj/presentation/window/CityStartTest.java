@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
+import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,7 +38,7 @@ class CityStartTest {
   @Test
   void forgetsAllRecentCities() {
     savedCity();
-    game.getRecent().clear();
+    new RecentCities(game.getSettings(), () -> {}).clear();
 
     assertThat(game.getSettings().getRecentCities()).isEmpty();
   }
@@ -68,7 +69,7 @@ class CityStartTest {
   @Test
   void doesNotListAnAutosaveAsRecentCity() {
     autosaved();
-    game.getRecent().clear();
+    new RecentCities(game.getSettings(), () -> {}).clear();
     game.getRestore().choose();
 
     assertThat(game.getSettings().getRecentCities()).isEmpty();

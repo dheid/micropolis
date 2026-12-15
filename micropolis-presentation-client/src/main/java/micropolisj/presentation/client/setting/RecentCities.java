@@ -1,13 +1,12 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.setting;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.persistence.RecentCityRecorder;
-import micropolisj.presentation.client.setting.UserSettings;
 
 /** The cities the player used last, stored with the settings and shown in the menu. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class RecentCities implements RecentCityRecorder {
+@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
+public final class RecentCities implements RecentCityRecorder {
   private final UserSettings settings;
   private final Runnable changed;
 
@@ -23,7 +22,7 @@ final class RecentCities implements RecentCityRecorder {
     store();
   }
 
-  void clear() {
+  public void clear() {
     settings.clearRecentCities();
     store();
   }
