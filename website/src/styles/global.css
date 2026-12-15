@@ -304,7 +304,6 @@ h2.display {
 .hero-picture {
   object-fit: cover;
   object-position: left center;
-  image-rendering: pixelated;
 }
 
 .hero-content {
@@ -394,10 +393,6 @@ h2.display {
   background: var(--bg-charcoal);
   color: var(--text-muted);
   font-size: 0.875rem;
-}
-
-.pixel {
-  image-rendering: pixelated;
 }
 
 /* Spotlight blocks */

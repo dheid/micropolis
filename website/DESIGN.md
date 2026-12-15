@@ -90,8 +90,9 @@ list, and the cards have text labels.
   pressed), upper case with a chevron, at least 44 px high; the focus ring is a 3 px white outline.
 - Cards are square pictures with a title, one line and a row of labels; they lift by 4 px on hover (not under
   `prefers-reduced-motion`).
-- Pixel art is scaled with `image-rendering: pixelated`; the frames of the spotlight pictures glow in the blue of the
-  commercial zones.
+- The screenshots are generated at twice the resolution of the game (whole pixels) and shrunk smoothly by the browser,
+  because `image-rendering: pixelated` drops pixels unevenly at other sizes; only the footer strip and the tool icons
+  use it. The frames of the spotlight pictures glow in the blue of the commercial zones.
 - Nothing moves on its own: no carousel, no parallax, no animation. The gallery is a CSS scroll-snap strip that works
   with keyboard, touch and wheel; its buttons appear only with JavaScript.
 

@@ -13,9 +13,9 @@ const HERO_FORMATS = ['avif', 'webp'];
 const heroSources = await Promise.all(
   HERO_FORMATS.map(async (format) => ({
     type: `image/${format}`,
-    small: await getImage({ src: pictures.heroMobile, format, width: pictures.heroMobile.width, quality: 80 }),
-    medium: await getImage({ src: pictures.hero, format, width: 1080, quality: 80 }),
-    large: await getImage({ src: pictures.hero, format, width: pictures.hero.width, quality: 80 }),
+    small: await getImage({ src: pictures.heroMobile, format, width: pictures.heroMobile.width, quality: 90 }),
+    medium: await getImage({ src: pictures.hero, format, width: 1080, quality: 90 }),
+    large: await getImage({ src: pictures.hero, format, width: pictures.hero.width, quality: 90 }),
   })),
 );
 const heroFallback = await getImage({ src: pictures.hero, format: 'png', width: pictures.hero.width });
@@ -128,14 +128,13 @@ const structuredData = {
             <li class="card">
               <a class="card-link" href={card.href}>
                 <Picture
-                  class="pixel"
                   src={card.picture}
                   alt={card.alt}
                   formats={['webp']}
                   widths={[card.picture.width]}
                   sizes="(min-width: 60rem) 22vw, 90vw"
                   loading="lazy"
-                  quality={80}
+                  quality={90}
                 />
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
@@ -153,14 +152,14 @@ const structuredData = {
   <section class="band band-charcoal" aria-labelledby="spotlight-release-title">
     <div class="container spotlight">
       <Picture
-        class="pixel framed"
+        class="framed"
         src={pictures.galleryFire}
         alt="City blocks with fires after an earthquake"
         formats={['webp']}
         widths={[pictures.galleryFire.width]}
         sizes="(min-width: 60rem) 40vw, 90vw"
         loading="lazy"
-        quality={80}
+        quality={90}
       />
       <div>
         <p class="eyebrow">New in {release.version}</p>
@@ -183,24 +182,24 @@ const structuredData = {
     <div class="container spotlight spotlight-reverse">
       <div class="framed-pair">
         <Picture
-          class="pixel framed"
+          class="framed"
           src={pictures.panelBudgetDe}
           alt="The budget window in German"
           formats={['webp']}
           widths={[pictures.panelBudgetDe.width]}
           sizes="(min-width: 60rem) 25vw, 60vw"
           loading="lazy"
-          quality={80}
+          quality={90}
         />
         <Picture
-          class="pixel framed"
+          class="framed"
           src={pictures.panelEvaluationJa}
           alt="The evaluation window in Japanese"
           formats={['webp']}
           widths={[pictures.panelEvaluationJa.width]}
           sizes="(min-width: 60rem) 15vw, 40vw"
           loading="lazy"
-          quality={80}
+          quality={90}
         />
       </div>
       <div>
@@ -283,7 +282,6 @@ const structuredData = {
           <li>
             <figure>
               <Picture
-                class="pixel"
                 src={item.picture}
                 alt={item.alt}
                 formats={['webp']}
@@ -291,7 +289,7 @@ const structuredData = {
                 height={300}
                 sizes="400px"
                 loading="lazy"
-                quality={80}
+                quality={90}
               />
               <figcaption>{item.caption}</figcaption>
             </figure>
