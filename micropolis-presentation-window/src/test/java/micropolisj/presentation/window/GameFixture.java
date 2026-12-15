@@ -12,6 +12,8 @@ import lombok.Setter;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.loop.SimulationListener;
+import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;

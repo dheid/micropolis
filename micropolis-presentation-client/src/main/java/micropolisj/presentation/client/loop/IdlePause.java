@@ -1,4 +1,4 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.loop;
 
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -15,8 +15,8 @@ import micropolisj.gameplay.setting.Speed;
  * minimized or another application is in front. The chosen speed stays, so the game goes on as
  * before when the player comes back.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class IdlePause {
+@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
+public final class IdlePause {
   private final SuspendableScheduler simulation;
   private final Consumer<Boolean> blinking;
   private final BooleanSupplier pauseInBackground;
@@ -25,18 +25,18 @@ final class IdlePause {
   private boolean minimized;
   private boolean inForeground = true;
 
-  void setMinimized(boolean minimized) {
+  public void setMinimized(boolean minimized) {
     this.minimized = minimized;
     update();
   }
 
-  void setInForeground(boolean inForeground) {
+  public void setInForeground(boolean inForeground) {
     this.inForeground = inForeground;
     update();
   }
 
   /** Applies a changed speed or option. */
-  void update() {
+  public void update() {
     boolean suspended = pauseInBackground.getAsBoolean() && (minimized || !inForeground);
     if (suspended) {
       simulation.suspend();
