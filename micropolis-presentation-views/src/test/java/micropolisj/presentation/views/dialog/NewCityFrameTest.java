@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.UIManager;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.subsystem.platform.Snapshot;
 import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;

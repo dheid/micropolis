@@ -148,6 +148,7 @@ micropolisj
     │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
+    │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   └── text          GuiStrings, LocalizedBundle, GameFormats
     ├── views             micropolis-presentation-views

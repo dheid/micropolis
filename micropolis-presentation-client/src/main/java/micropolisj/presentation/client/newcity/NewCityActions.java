@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.dialog;
+package micropolisj.presentation.client.newcity;
 
 /**
  * What the buttons of the {@link NewCityPanel} do, so that the panel takes one parameter instead of

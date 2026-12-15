@@ -23,6 +23,7 @@ import javax.swing.JRadioButton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.ThemeLineBorder;

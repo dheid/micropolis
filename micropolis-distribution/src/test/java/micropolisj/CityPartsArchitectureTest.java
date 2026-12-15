@@ -29,7 +29,7 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.window.MainWindow",
           "micropolisj.presentation.window.NewCityChoice",
           "micropolisj.presentation.window.NewCityDialog",
-          "micropolisj.presentation.views.dialog.GeneratedMaps",
+          "micropolisj.presentation.client.newcity.GeneratedMaps",
           "micropolisj.presentation.views.dialog.SampleCityDialog",
           "micropolisj.presentation.views.dialog.ScenarioDialog",
           "micropolisj.presentation.client.persistence.CityReader",

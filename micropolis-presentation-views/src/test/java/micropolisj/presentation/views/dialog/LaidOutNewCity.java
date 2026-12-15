@@ -11,6 +11,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 

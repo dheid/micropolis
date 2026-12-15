@@ -17,6 +17,8 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import lombok.Getter;
+import micropolisj.presentation.client.newcity.NewCityActions;
+import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
