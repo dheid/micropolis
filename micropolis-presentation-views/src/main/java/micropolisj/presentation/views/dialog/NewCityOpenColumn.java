@@ -10,6 +10,7 @@ package micropolisj.presentation.views.dialog;
 
 import java.net.URI;
 import java.text.MessageFormat;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -22,6 +23,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.text.ManualAddress;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.platform.ThemeLineBorder;
@@ -35,7 +37,6 @@ public final class NewCityOpenColumn {
   private static final int GAP = 8;
   private static final int BLOCK_GAP = 2 * GAP;
   private static final int CANCEL_GAP = 3 * GAP;
-  private static final String MANUAL = "https://micropolis.daniel-heid.de/manual/";
 
   @Getter(AccessLevel.PACKAGE)
   private final StackedPanel column = new StackedPanel();
@@ -71,21 +72,26 @@ public final class NewCityOpenColumn {
     link.getAccessibleContext()
         .setAccessibleName(
             MessageFormat.format(GuiStrings.STRINGS.getString("about.opens_browser"), label));
-    link.setToolTipText(MANUAL);
+    link.setToolTipText(manualAddress());
     link.addActionListener(evt -> openManual());
     return link;
   }
 
+  private static String manualAddress() {
+    return ManualAddress.forLocale(Locale.getDefault());
+  }
+
   /** Opens the manual, or shows its address to copy where no browser starts. */
   private void openManual() {
-    if (browser.open(URI.create(MANUAL))) {
+    String manual = manualAddress();
+    if (browser.open(URI.create(manual))) {
       address.setVisible(false);
       return;
     }
-    address.setText(GuiStrings.STRINGS.getString("about.no_browser") + "\n" + MANUAL);
+    address.setText(GuiStrings.STRINGS.getString("about.no_browser") + "\n" + manual);
     address.setVisible(true);
     address.requestFocusInWindow();
-    address.select(address.getText().length() - MANUAL.length(), address.getText().length());
+    address.select(address.getText().length() - manual.length(), address.getText().length());
     column.revalidate();
   }
 

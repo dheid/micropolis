@@ -8,6 +8,7 @@ import java.net.URI;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JTextArea;
@@ -16,6 +17,8 @@ import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.testing.CityPanels;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** The button of the {@link NewCityPanel} that opens the manual in the browser. */
@@ -24,6 +27,18 @@ class NewCityManualTest {
 
   private final List<URI> opened = new ArrayList<>();
   private boolean browserWorks = true;
+  private Locale system;
+
+  @BeforeEach
+  void speakEnglish() {
+    system = Locale.getDefault();
+    Locale.setDefault(Locale.US);
+  }
+
+  @AfterEach
+  void restoreLanguage() {
+    Locale.setDefault(system);
+  }
 
   private NewCityPanel panel() {
     return new NewCityPanel(
@@ -52,6 +67,16 @@ class NewCityManualTest {
     manualButton(panel).doClick();
 
     assertThat(opened).containsExactly(URI.create(MANUAL));
+  }
+
+  @Test
+  void opensTheManualInTheLanguageOfTheGame() {
+    Locale.setDefault(Locale.GERMANY);
+    NewCityPanel panel = panel();
+
+    manualButton(panel).doClick();
+
+    assertThat(opened).containsExactly(URI.create("https://micropolis.daniel-heid.de/de/manual/"));
   }
 
   @Test
