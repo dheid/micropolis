@@ -19,6 +19,7 @@ import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.views.input.MenuKeys;
 

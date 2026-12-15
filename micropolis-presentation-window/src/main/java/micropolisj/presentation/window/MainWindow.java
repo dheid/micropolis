@@ -61,6 +61,7 @@ import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowBounds;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -231,7 +232,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             actions::setSpeed, () -> SwingUtilities.invokeLater(() -> doNewCity(false)));
     preferences =
         new SettingsActions(
-            () -> getPlayed().getSettings(), settings, drawingArea, zoom, this::reloadOptions);
+            settings,
+            new SwingSettingsSurface(() -> getPlayed().getSettings(), drawingArea, zoom),
+            this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
     files =
         new CityFiles(
