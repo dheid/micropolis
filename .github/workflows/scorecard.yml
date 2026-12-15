@@ -29,7 +29,7 @@ jobs:
           publish_results: true
           # Fine-grained token with read-only "Administration", so that Scorecard can read the branch ruleset
           # (docs/SUPPLY_CHAIN.md); without the secret the check sees only part of the settings.
-          repo_token: }
+          repo_token: ${{ secrets.SCORECARD_TOKEN || github.token }}
       - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: results.sarif
