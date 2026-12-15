@@ -1,7 +1,7 @@
 package micropolisj.playtest.answer;
 
 import java.util.Objects;
-import micropolisj.engine.CensusCounter;
+import micropolisj.gameplay.CensusCounter;
 import org.jspecify.annotations.Nullable;
 
 /** The few facts every answer is about, each reported only when it changed. */

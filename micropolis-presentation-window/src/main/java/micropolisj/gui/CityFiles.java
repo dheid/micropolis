@@ -16,7 +16,7 @@ import micropolisj.client.persistence.SampleCities;
 import micropolisj.client.persistence.ScenarioCities;
 import micropolisj.client.prompt.ScenarioChooser;
 import micropolisj.client.prompt.UserPrompts;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.jspecify.annotations.Nullable;
 
 /** Saving and loading of the current city, including the question about unsaved changes. */

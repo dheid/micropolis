@@ -3,8 +3,8 @@ package micropolisj.playtest.check;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import micropolisj.engine.CensusCounter;
-import micropolisj.engine.CensusView;
+import micropolisj.gameplay.CensusCounter;
+import micropolisj.gameplay.CensusView;
 
 /** Invariants of the numbers of a city. */
 final class CityChecks {

@@ -10,7 +10,7 @@ import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Optional;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

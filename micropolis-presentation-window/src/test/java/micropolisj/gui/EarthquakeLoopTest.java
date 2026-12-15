@@ -3,7 +3,7 @@ package micropolisj.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.platform.FakeScheduler;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import org.junit.jupiter.api.Test;

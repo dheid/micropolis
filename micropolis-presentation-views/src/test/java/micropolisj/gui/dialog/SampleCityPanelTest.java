@@ -16,7 +16,7 @@ import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
 import micropolisj.client.sample.SampleCity;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;

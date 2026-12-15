@@ -1,7 +1,7 @@
 package micropolisj.playtest.picture;
 
 import java.io.IOException;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 
 /**
  * Draws pictures of a city. The engine has no graphics of its own, so the front end provides this

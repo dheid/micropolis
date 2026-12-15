@@ -1,0 +1,93 @@
+package micropolisj.gameplay.overlay;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import micropolisj.foundation.view.OverlayView;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.TestTown;
+import org.junit.jupiter.api.Test;
+
+class ScanAllocationTest {
+
+  private static final int RUNS = 200;
+
+  private final CityParts parts = TestTown.flatParts(7);
+
+  private final City city = TestTown.buildTown(new City(parts));
+
+  /** The average bytes one run allocates after a warm-up. */
+  private static long allocatedPerRun(Runnable scan) {
+    ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+    for (int i = 0; i < RUNS; i++) {
+      scan.run();
+    }
+    long before = threads.getCurrentThreadAllocatedBytes();
+    for (int i = 0; i < RUNS; i++) {
+      scan.run();
+    }
+    return (threads.getCurrentThreadAllocatedBytes() - before) / RUNS;
+  }
+
+  @Test
+  void scanningThePopulationDensityAllocatesNothing() {
+    PopulationDensityScan scan = new PopulationDensityScan(parts.getMap(), parts.getZones());
+
+    assertThat(allocatedPerRun(scan::scan)).isLessThan(100);
+  }
+
+  @Test
+  void scanningPollutionAndLandValueAllocatesNothing() {
+    PollutionLandValueScan scan =
+        new PollutionLandValueScan(
+            parts.getMap(),
+            new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            city.getRandom());
+    OverlayView crime = city.getMapSource().overlays().crime();
+
+    assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
+  }
+
+  @Test
+  void scanningCrimeAllocatesNothing() {
+    TestTown.tick(city, 500);
+    CrimeScan scan =
+        new CrimeScan(
+            city.getCityMap().getWidth(), city.getCityMap().getHeight(), city.getRandom());
+    OverlayView landValue = city.getMapSource().overlays().pollution();
+
+    assertThat(
+            allocatedPerRun(() ->
+                scan.scan(
+                    landValue,
+                    city.getMapSource().overlays().populationDensity(),
+                    city.getMapSource().overlays().policeCoverage())))
+        .isLessThan(100);
+  }
+
+  @Test
+  void spreadingCoverageAllocatesNothing() {
+    StationCoverage coverage =
+        new StationCoverage(city.getCityMap().getWidth(), city.getCityMap().getHeight());
+
+    assertThat(allocatedPerRun(coverage::spread)).isLessThan(100);
+  }
+
+  @Test
+  void updatingTrafficAndGrowthAllocatesNothing() {
+    TrafficMap traffic =
+        new TrafficMap(city.getCityMap().getWidth(), city.getCityMap().getHeight());
+    GrowthRateMap growth =
+        new GrowthRateMap(city.getCityMap().getWidth(), city.getCityMap().getHeight());
+
+    assertThat(
+            allocatedPerRun(() -> {
+              traffic.addTrip(0, 0, city.getRandom());
+              traffic.decay();
+              growth.decay();
+            }))
+        .isLessThan(100);
+  }
+}

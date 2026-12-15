@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  * Architecture rules of the whole game, checked in every build. They live in the painter module,
  * because only there all modules are on the class path. The layers are checked by {@code
  * LayersArchitectureTest}, rules for the inside of the simulation are in {@code
- * micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end in {@code
+ * micropolisj.gameplay.SimulationArchitectureTest}, rules for the inside of the front end in {@code
  * micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in {@code
  * micropolisj.playtest.PlaytestArchitectureTest}.
  */

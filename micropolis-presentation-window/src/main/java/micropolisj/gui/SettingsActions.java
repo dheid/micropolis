@@ -3,7 +3,7 @@ package micropolisj.gui;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.CitySettings;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.gui.render.InterpolationMode;
 import micropolisj.gui.render.MicropolisDrawingArea;

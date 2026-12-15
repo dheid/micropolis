@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import micropolisj.client.prompt.FakePrompts;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

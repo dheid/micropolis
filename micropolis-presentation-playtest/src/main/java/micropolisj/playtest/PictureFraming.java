@@ -2,9 +2,9 @@ package micropolisj.playtest;
 
 import java.util.List;
 import java.util.Locale;
-import micropolisj.engine.event.MicropolisMessage;
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.playtest.check.Finding;
 import micropolisj.playtest.command.ScreenshotCommand;
 import micropolisj.playtest.picture.PictureRequest;

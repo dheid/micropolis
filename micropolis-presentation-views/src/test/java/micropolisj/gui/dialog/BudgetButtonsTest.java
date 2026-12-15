@@ -13,10 +13,10 @@ import javax.swing.JCheckBox;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
-import micropolisj.engine.CityOptions;
-import micropolisj.engine.economy.CityBudget;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.CityOptions;
+import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

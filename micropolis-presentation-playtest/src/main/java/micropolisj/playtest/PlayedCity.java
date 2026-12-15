@@ -2,7 +2,7 @@ package micropolisj.playtest;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.playtest.answer.ActionOutcome;
 import micropolisj.playtest.answer.CityReport;
 import micropolisj.playtest.answer.DrainedEvents;

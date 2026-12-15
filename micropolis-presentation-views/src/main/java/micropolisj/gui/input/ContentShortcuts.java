@@ -15,7 +15,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.setting.Speed;
 
 /** The keys of the main window that have no menu item of their own. */
 public final class ContentShortcuts {

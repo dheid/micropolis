@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicLong;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.playtest.check.Findings;
 import micropolisj.playtest.command.Command;
 import micropolisj.playtest.command.CommandReader;

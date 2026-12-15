@@ -1,6 +1,6 @@
 package micropolisj.gui.input;
 
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;
 
 /** The tool the player builds with, or none before the first choice. */

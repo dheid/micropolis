@@ -12,7 +12,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.build.BuildInfo;
+import micropolisj.gameplay.build.BuildInfo;
 import micropolisj.gui.platform.RuntimeInfo;
 
 /** An About panel with a browser and a clipboard that only remember what they were given. */

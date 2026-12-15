@@ -16,8 +16,8 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.CitySettings;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 

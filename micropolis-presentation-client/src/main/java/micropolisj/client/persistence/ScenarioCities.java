@@ -8,8 +8,8 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.ScenarioChooser;
 import micropolisj.client.scenario.ShippedScenario;
-import micropolisj.engine.City;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.scenario.Scenario;
 
 /** Starting the scenarios of the original. */
 @RequiredArgsConstructor

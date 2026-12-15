@@ -15,7 +15,7 @@ Closes #<!-- issue number; use "Part of #…" if the issue stays open -->
 - [ ] Everything the change affects was built, tested and checked locally (or the PR changes only Markdown): tests, formatting, PMD, SpotBugs, coverage gates (which commands: …)
 - [ ] Test-driven: new or changed behavior has a test that was written first and failed without the change (how: …), one assertion per test
 - [ ] State encapsulated, packages cohesive, coupling low, only needed packages exported; no `@VisibleForTesting` (split the class instead); Clean Code principles respected (AGENTS.md 5.3, 5.6)
-- [ ] `micropolisj.engine` still has no dependency on `gui`, `java.awt`, `javax.swing` or another UI toolkit
+- [ ] `micropolisj.gameplay` still has no dependency on `gui`, `java.awt`, `javax.swing` or another UI toolkit
 - [ ] Old save files still load; same seed still gives the same city (or the change is deliberate and explained above)
 - [ ] User-visible text is in the resource bundles for **all** languages (`# TODO translate` is fine)
 - [ ] UI changes: keyboard, contrast, not color or sound alone; one primary action, consistent margins, labeled groups, short labels ([UI rules](../docs/UI_GUIDELINES.md#rules)) – or no UI change

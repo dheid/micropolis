@@ -15,7 +15,7 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.StyledDocument;
 import micropolisj.client.text.GuiStrings;
 import micropolisj.client.text.LocalizedBundle;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 
 /**
  * Scrolling list of the messages to the player. A message that repeats the line before it does not

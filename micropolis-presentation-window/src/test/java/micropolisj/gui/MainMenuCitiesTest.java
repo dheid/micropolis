@@ -13,7 +13,7 @@ import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import micropolisj.client.persistence.AutosaveFixture;
 import micropolisj.client.sample.SampleCity;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

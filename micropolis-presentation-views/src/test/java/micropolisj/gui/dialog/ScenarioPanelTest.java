@@ -14,8 +14,8 @@ import javax.swing.JList;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.platform.SuspendableScheduler;
 
 /**

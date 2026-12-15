@@ -11,7 +11,7 @@ import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import micropolisj.client.sample.SampleCity;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import org.jspecify.annotations.Nullable;
 
 /** Window around the {@link SampleCityPanel}. */
