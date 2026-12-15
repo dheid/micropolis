@@ -28,7 +28,8 @@ public record GameOptions(
     InterfaceTheme theme,
     WheelMode wheel,
     @With boolean resumeLastCity,
-    @With boolean praise) {
+    @With boolean praise,
+    @With boolean undo) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -56,7 +57,8 @@ public record GameOptions(
         InterfaceTheme.LIGHT,
         WheelMode.AUTOMATIC,
         /* resumeLastCity= */ false,
-        /* praise= */ true);
+        /* praise= */ true,
+        /* undo= */ false);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -73,7 +75,8 @@ public record GameOptions(
         theme,
         wheel,
         resumeLastCity,
-        praise);
+        praise,
+        undo);
   }
 
   /** Whether the player wants to see the message. */

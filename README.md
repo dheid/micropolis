@@ -111,6 +111,11 @@ played last; the setting **Open the Last City at Start** skips the question.
 When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
 helped. **Praise for Solved Problems** in the settings switches this off.
 
+**Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
+placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city
+can pay. The last 50 strokes can be taken back; another city starts without them. The original game had no undo, so
+it is off by default.
+
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
 **Options → Smooth scaling** for the blocky pixel-art look.

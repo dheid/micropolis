@@ -14,8 +14,9 @@ class ToolFixture {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
-  private final ToolController tools =
-      new ToolController(map, city::getToolTarget, city::getCityMap, feedback);
+  private final ToolOutcome outcome =
+      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
+  private final ToolController tools = new ToolController(map, city::getToolTarget, outcome);
   private final MouseStrokes strokes = new MouseStrokes(map, tools);
 
   MouseEvent mouse(int id, int button, int x) {
