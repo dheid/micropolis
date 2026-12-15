@@ -244,7 +244,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
-   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store.
+   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store and pushes the new version to the AUR.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to Maven Central (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
@@ -294,6 +294,22 @@ exists; otherwise it skips signing. Setup after acceptance:
 
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
 expire (one year by default); renew them in time.
+
+**Arch User Repository** ([`packaging/aur/micropolis-java/PKGBUILD`](packaging/aur/micropolis-java/PKGBUILD), built
+from the source archive of the release tag). The name `micropolis-java` is held there by a package of another, older
+Java port, so before the first upload:
+
+- Ask its maintainer in a comment on [the AUR page](https://aur.archlinux.org/packages/micropolis-java) to hand it
+  over or add you as co-maintainer; if there is no answer within two weeks, file an orphan request.
+- Create an SSH key for this job only, add its public half to your AUR account and store the private half as secret
+  `AUR_SSH_PRIVATE_KEY` of the environment `aur` (deployment branches limited to `main`).
+- Before pushing a changed `PKGBUILD`, check it in a clean chroot (`extra-x86_64-build` of `devtools`) and run
+  `namcap` on it and on the package. Its "may not be needed" warnings for the X11, font and sound libraries are wrong,
+  because the Java runtime loads them.
+- After the first upload, add `yay -S micropolis-java` to the README, and ask for adoption into `extra` once the
+  package has votes.
+
+Without the secret the release is published without the AUR upload and the run shows a warning.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)` and `Static analysis` jobs above.
