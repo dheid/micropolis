@@ -51,7 +51,8 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
 - **Fuzzing**: Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its
   unit tests.
 - **CII-Best-Practices**: Keep README, CONTRIBUTING, SECURITY and the test/CI setup truthful; they back the answers of
-  the OpenSSF Best Practices badge.
+  the OpenSSF Best Practices badge; its proposed answers are in `.bestpractices.json`, which the badge site reads from the
+  repository root, so update it when an answer changes.
 - **Maintained, Contributors**: Triage issues, keep `good first issue` / `help wanted` labels meaningful, answer
   contributors – activity and community are scored.
 

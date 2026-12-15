@@ -7,10 +7,11 @@ Only the latest released version of this project is supported with security upda
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability, please **do not open a public issue**.
-Instead, report it privately by emailing [mail@daniel-heid.de](mailto:mail@daniel-heid.de)
-with a description of the issue and steps to reproduce it.
+Instead, report it privately with
+[GitHub private vulnerability reporting](https://github.com/dheid/micropolis/security/advisories/new) or by emailing
+[mail@daniel-heid.de](mailto:mail@daniel-heid.de), with a description of the issue and steps to reproduce it.
 
-You should expect an initial response within a few days. If the vulnerability is
+You can expect an initial response within 14 days. If the vulnerability is
 confirmed, a fix will be released as soon as possible and you will be credited
 in the release notes, unless you prefer to remain anonymous.
 
