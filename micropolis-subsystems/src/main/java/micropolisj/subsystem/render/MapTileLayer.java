@@ -19,7 +19,7 @@ import lombok.AccessLevel;
 import lombok.Setter;
 import micropolisj.foundation.map.PlannedTilesView;
 import micropolisj.foundation.map.TileView;
-import micropolisj.subsystem.platform.Scheduler;
+import micropolisj.foundation.timing.Scheduler;
 import org.jspecify.annotations.Nullable;
 
 /** The tiles of the large map: blinking where power is missing and shaking in an earthquake. */

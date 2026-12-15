@@ -7,8 +7,8 @@ import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.subsystem.platform.ScheduledTask;
-import micropolisj.subsystem.platform.Scheduler;
+import micropolisj.foundation.timing.ScheduledTask;
+import micropolisj.foundation.timing.Scheduler;
 import org.jspecify.annotations.Nullable;
 
 /**

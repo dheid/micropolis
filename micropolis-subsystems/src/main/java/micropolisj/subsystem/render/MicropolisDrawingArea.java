@@ -24,10 +24,10 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.PlannedTilesView;
+import micropolisj.foundation.timing.Scheduler;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.foundation.view.SpriteView;
-import micropolisj.subsystem.platform.Scheduler;
 import micropolisj.subsystem.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
 

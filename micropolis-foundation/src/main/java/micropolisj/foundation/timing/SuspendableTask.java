@@ -1,4 +1,4 @@
-package micropolisj.subsystem.platform;
+package micropolisj.foundation.timing;
 
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;

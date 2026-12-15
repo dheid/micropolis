@@ -1,4 +1,4 @@
-package micropolisj.subsystem.platform;
+package micropolisj.foundation.timing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
