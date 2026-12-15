@@ -1,4 +1,4 @@
-package micropolisj.painter;
+package micropolisj.presentation.painter;
 
 import com.google.common.util.concurrent.Uninterruptibles;
 import java.awt.image.BufferedImage;

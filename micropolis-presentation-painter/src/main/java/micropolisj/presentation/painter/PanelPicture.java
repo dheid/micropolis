@@ -1,4 +1,4 @@
-package micropolisj.painter;
+package micropolisj.presentation.painter;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 

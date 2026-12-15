@@ -1,4 +1,4 @@
-package micropolisj.painter;
+package micropolisj.presentation.painter;
 
 import java.awt.BasicStroke;
 import java.awt.Color;

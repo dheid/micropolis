@@ -1,7 +1,7 @@
 // Draws the pictures of the headless playtest with the drawing code of the Swing front end; the
 // only
 // module that knows both adapters.
-import micropolisj.painter.SwingCityPainter;
+import micropolisj.presentation.painter.SwingCityPainter;
 import micropolisj.presentation.playtest.picture.CityPainter;
 
 module micropolis.presentation.painter {

@@ -1,4 +1,4 @@
-package micropolisj.painter;
+package micropolisj.presentation.painter;
 
 import java.awt.Component;
 import java.awt.Container;

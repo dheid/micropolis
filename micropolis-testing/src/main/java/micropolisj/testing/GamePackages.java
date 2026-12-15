@@ -36,7 +36,7 @@ public final class GamePackages {
   public static final String PLAYTEST = "micropolisj.presentation.playtest..";
 
   /** Draws the pictures of the playtest with the front end; the only one that knows both. */
-  public static final String PAINTER = "micropolisj.painter..";
+  public static final String PAINTER = "micropolisj.presentation.painter..";
 
   /** One slice per top-level package of the game, for the cycle check. */
   public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";

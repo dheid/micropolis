@@ -1,4 +1,4 @@
-package micropolisj.painter;
+package micropolisj.presentation.painter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
