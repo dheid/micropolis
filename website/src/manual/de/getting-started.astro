@@ -1,0 +1,125 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Dieses Kapitel führt einen neuen Bürgermeister vom Download zur ersten kleinen Stadt: was du brauchst, wie du eine Stadt gründest, speicherst und lädst
+    und was du zuerst baust.
+  </p>
+
+  <nav class="contents" aria-label="In diesem Kapitel">
+    <h2>In diesem Kapitel</h2>
+    <ul>
+      <li><a href="#requirements-and-install">Voraussetzungen und Installation</a></li>
+      <li><a href="#found-a-city">Eine Stadt gründen</a></li>
+      <li><a href="#first-steps">Erste Schritte: deine ersten zehn Minuten</a></li>
+      <li><a href="#load-and-save">Laden und Speichern</a></li>
+      <li><a href="#settings">Einstellungen</a></li>
+      <li><a href="#the-goal">Das Ziel</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">Voraussetzungen und Installation</h2>
+  <p>
+    Du brauchst einen 64-Bit-Computer mit grafischer Oberfläche und einem Bildschirm von mindestens 1280&nbsp;×&nbsp;800 Pixeln; die Installationsprogramme bringen ihr eigenes
+    Java mit. Downloads, Systemversionen und die Warnung, die Windows oder macOS einmal zeigt, findest du unter <a href={sitePath('/install/')}>Installieren und spielen</a>.
+  </p>
+
+  <h2 id="found-a-city">Eine Stadt gründen</h2>
+  <p>
+    Beim Start bietet das Willkommensfenster <em>Neue Stadt gründen</em>, <em>Stadt öffnen</em> und, sobald du gespielt hast, <em>Weiterspielen</em> mit der Stadt, die du zuletzt gespielt hast. Eine neue Stadt beginnt mit einer Kartenvorschau aus erzeugtem Gelände (Flüsse, Seen und Bäume); mit <em>Vorherige Karte</em> und <em>Nächste Karte</em> blätterst du durch andere Karten, und <em>Auf dieser Karte gründen</em> startet das Spiel; das Fenster beim Start zu schließen, tut dasselbe. <em>Anleitung</em> unten rechts öffnet diese Anleitung in deinem Browser, und <em>Einstellungen…</em> darunter öffnet die <a href="#settings">Einstellungen</a>, bevor du spielst.
+    Später tut <kbd>Ctrl</kbd>+<kbd>N</kbd> oder <em>Spiel → Neue Stadt…</em> dasselbe.
+  </p>
+  <p>
+    Die Stadt hat keinen Namen, bis du sie speicherst: Der Dateiname wird zum Namen in der Titelleiste des Fensters.
+    Den Schwierigkeitsgrad wählst du unter <em>Optionen → Schwierigkeit</em> (und in den Einstellungen); er bestimmt, mit wie viel Geld du beginnst und wie
+    großzügig die Wirtschaft ist.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Schwierigkeit</th><th>Startkapital</th><th>Steuereinnahmen</th><th>Unterhalt für Straßen und Schienen</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Leicht</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>Mittel</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>Schwer</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Der Schwierigkeitsgrad verschiebt auch den Steuersatz, bei dem Menschen weder angezogen noch abgeschreckt werden, siehe <a href={manual('/mechanics/#taxes')}>Steuern</a>. Beginne mit Leicht.
+  </p>
+
+  <h2 id="first-steps">Erste Schritte: deine ersten zehn Minuten</h2>
+  <p>
+    Eine Stadt wächst dort, wo drei Dinge zusammenkommen: Strom, eine Straße und Platz zum Bauen. Die Werkzeuge liegen links neben der Karte; der Preis eines
+    Werkzeugs erscheint, wenn du es auswählst, die <a href={manual('/mechanics/#tools')}>Tabelle aller Werkzeuge</a> listet sie auf.
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>Setze ein Kraftwerk</strong> auf ebenes Land, nicht dorthin, wo du Wohnhäuser haben willst.
+      Das Kohlekraftwerk kostet 3,000 und ist 4&nbsp;×&nbsp;4 Felder groß.
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>Weise Land aus</strong>: Ein Klick ergibt ein Gebiet von 3&nbsp;×&nbsp;3 Feldern (je 100). Beginne mit einigen Wohngebieten, einem Bürogebiet und einem
+      Industriegebiet: Menschen brauchen Wohnungen, Läden und Arbeit. Gebiete sind zunächst leer und füllen sich von selbst.
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>Schließe den Strom an.</strong> Strom fließt durch Stromleitungen (5 pro Feld) und durch die
+      Felder von Gebieten, die aneinandergrenzen, eine Reihe von Gebieten gibt ihn also weiter. Ein Gebiet ohne Strom kann nicht wachsen, es kann nur schrumpfen.
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>Baue Straßen</strong> (10 pro Feld) an den Gebieten entlang, zieh mit der Maus, um eine Linie zu zeichnen. Menschen und Waren
+      reisen auf Straßen.
+    </li>
+    <li>
+      <strong>Lass die Zeit laufen.</strong> Die Geschwindigkeitsknöpfe sitzen am rechten Ende der Statusleiste. Behalte oben die Nachfrageanzeige im Blick:
+      Steigt ein Balken, ist diese Art von Gebiet gefragt.
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>Ergänze Dienste</strong>, wenn die Stadt ein paar hundert Einwohner hat:
+      eine Polizeistation und eine Feuerwehr kosten je 500.
+    </li>
+  </ol>
+  <p>
+    Speichern ist nur einen Tastendruck entfernt (<kbd>Ctrl</kbd>+<kbd>S</kbd>), und das Spiel speichert auch selbst alle 5 Minuten.
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>Häufiger Fehler:</strong> Gebiete, die leer bleiben, haben meist keinen Strom oder keine Straße in der Nähe. Öffne die Einblendung für den Strom
+      auf der Minikarte (<em>Einblendungen → Stromnetz</em>), um zu sehen, was angeschlossen ist.
+    </p>
+  </div>
+
+  <h2 id="load-and-save">Laden und Speichern</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd> lädt eine Stadt, <kbd>Ctrl</kbd>+<kbd>S</kbd> speichert sie, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> speichert sie unter einem anderen Namen. <em>Spiel → Letzte Städte</em> listet die Städte, die du zuletzt geöffnet hast.
+    Das Speichern beschädigt nie die vorherige Datei, auch wenn es auf halbem Weg scheitert. Eine gespeicherte Stadt ist eine einzelne Datei, die du auf einen anderen
+    Computer kopieren kannst.
+  </p>
+  <p>
+    Solange sich die Stadt verändert, speichert das Spiel sie alle 5 Minuten automatisch und behält die letzten drei Autospeicherungen in <code>.micropolis/autosave</code> in deinem Home-Ordner; <em>Spiel → Autospeicherung laden…</em> holt eine zurück.
+  </p>
+  <p>
+    <em>Beispielstädte…</em> im Menü Spiel öffnet eine von 23 fertigen Städten des Originalspiels; beim Speichern wirst du nach einem neuen
+    Namen gefragt, die mitgelieferte Stadt bleibt also unverändert. <em>Szenarien…</em> startet eine von sieben Städten mit einem Problem und einer Frist, siehe <a href={manual('/mechanics/#the-goal')}>das Ziel</a>.
+  </p>
+
+  <h2 id="settings">Einstellungen</h2>
+  <p>
+    <em>Optionen → Einstellungen…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) enthält Ton, weiche Skalierung, das Abschalten von Wackeln und Blinken,
+    Schwierigkeitsgrad, Farbthema (hell, dunkel oder hoher Kontrast), Zoom, Größe der Oberfläche und Sprache. Das Menü Optionen schaltet außerdem <em>Automatischer Haushalt</em>, <em>Automatisch planieren</em>, <em>Automatisch zum Ereignis springen</em> und <em>Katastrophen</em> ein und aus. Das Spiel merkt sich deine Auswahl.
+    Die Größe der Oberfläche und die Sprache gelten nach einem Neustart.
+  </p>
+
+  <h2 id="the-goal">Das Ziel</h2>
+  <p>
+    Im klassischen Spiel gibt es kein Ende: Du baust eine Stadt, die so groß und so glücklich wird, wie du sie machen kannst, und die
+    Bewertung sagt dir, wie die Einwohner dich beurteilen. Die sieben Szenarien sind anders: Jedes hat ein Problem und eine Frist, und wenn
+    die Frist abläuft, wird deine Stadt beurteilt, und du gewinnst oder wirst abgewählt. Mehr zu beidem unter <a href={manual('/mechanics/#the-goal')}>Ziel und Spielmechanik</a>.
+  </p>

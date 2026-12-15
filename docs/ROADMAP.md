@@ -93,6 +93,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] English player manual on the website: getting started, controls and interface, goal and core mechanics, the world and its
   dangers, tips, FAQ and credits, written from the engine code ([#126](https://github.com/dheid/micropolis/issues/126),
   [#127](https://github.com/dheid/micropolis/issues/127)).
+- [x] The manual in every language of the game, chosen by the language of the game
+  ([#129](https://github.com/dheid/micropolis/issues/129)).
 
 **Platforms**
 

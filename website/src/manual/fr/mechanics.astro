@@ -1,0 +1,227 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Ce chapitre explique les règles qui régissent la ville : ce vers quoi vous travaillez, ce qui fait grandir les zones, d'où vient l'argent et où il
+    va, et ce que coûte chaque outil.
+  </p>
+
+  <nav class="contents" aria-label="Dans ce chapitre">
+    <h2>Dans ce chapitre</h2>
+    <ul>
+      <li><a href="#the-core-loop">La boucle de base</a></li>
+      <li><a href="#zones-and-demand">Zones et demande</a></li>
+      <li><a href="#power">Électricité</a></li>
+      <li><a href="#roads-and-rails">Routes et voies ferrées</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#tools">Chaque outil, avec son coût</a></li>
+      <li><a href="#economy">Économie : impôts, financement et budget</a></li>
+      <li><a href="#evaluation">Évaluation et classes de ville</a></li>
+      <li><a href="#the-goal">L'objectif et les scénarios</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="the-core-loop">La boucle de base</h2>
+  <p>
+    Vous délimitez des terrains et vous les raccordez ; les gens s'installent, travaillent, paient des impôts et formulent des exigences ; l'indicateur de demande, l'évaluation et les
+    messages vous disent ce qui manque. Vous répondez par de nouvelles zones, de l'électricité, des routes et des services, et vous gardez le budget en
+    équilibre. Le jeu suit sa propre horloge : une année compte 48 semaines, et les impôts sont réglés et la ville évaluée une fois par an.
+  </p>
+
+  <h2 id="zones-and-demand">Zones et demande</h2>
+  <p>
+    Les zones résidentielles accueillent des logements, les zones commerciales des commerces et des bureaux, les zones industrielles des usines. Une zone mesure 3&nbsp;×&nbsp;3 cases et démarre
+    vide ; elle passe toute seule de quelques maisons à de vrais bâtiments, ou rétrécit à nouveau. Sa croissance dépend de :
+  </p>
+  <ul>
+    <li><strong>La demande</strong> pour ce type de zone, la barre de l'indicateur de demande.</li>
+    <li><strong>L'électricité :</strong> une zone sans courant ne peut pas grandir, elle ne peut que rétrécir.</li>
+    <li><strong>L'emplacement :</strong> valeur du terrain et pollution, et une route qui mène quelque part. Une zone sans liaison routière vers des destinations rétrécit.</li>
+  </ul>
+  <p>
+    La demande suit l'équilibre de la ville : les logements ont besoin d'emplois et de commerces, les usines ont besoin d'ouvriers. Elle est aussi influencée par le taux d'imposition,
+    voir <a href="#taxes">impôts</a>. Des hôpitaux et des églises apparaissent dans les quartiers résidentiels selon les besoins de la ville.
+  </p>
+  <p>
+    Trois bâtiments lèvent un plafond de croissance : quand un secteur a atteint une certaine taille, la croissance résidentielle s'arrête tant que la ville n'a pas
+    de <strong>stade</strong>, la croissance industrielle tant qu'elle n'a pas de <strong>port maritime</strong>, et la croissance commerciale tant qu'elle n'a pas d'<strong>aéroport</strong>. La demande de ce type ne peut alors pas dépasser zéro. Si une barre refuse de monter alors que tout le reste
+    semble en ordre, construisez le bâtiment correspondant.
+  </p>
+
+  <h2 id="power">Électricité</h2>
+  <p>
+    Le courant circule depuis une centrale le long des lignes électriques et à travers les cases des zones qui se touchent ; les routes simples ne le transportent pas, mais
+    une ligne électrique peut croiser une route. Une centrale au charbon (<ToolIcon tool="powerplant" />) alimente 700 cases, une centrale nucléaire
+    (<ToolIcon tool="nuclear" />) 2,000 cases. Chaque case qui porte du courant compte : une ligne électrique, et chacune des neuf cases d'une
+    zone.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Règle approximative :</strong> une zone avec sa part de lignes électriques utilise environ 10 cases ; une centrale au charbon alimente donc à peu près 70
+      zones et une centrale nucléaire à peu près 200. C'est une estimation ; le jeu compte des cases, pas des zones. Quand les centrales ne peuvent pas
+      couvrir la ville, le jeu signale une baisse de tension et les cases que la capacité n'atteint pas restent sans courant.
+    </p>
+  </div>
+  <p>
+    Le jeu compare la capacité totale de toutes les centrales avec la ville : une centrale qui n'est pas raccordée compte donc quand même. Le calque d'électricité
+    de la minicarte montre quelles cases ont du courant.
+  </p>
+
+  <h2 id="roads-and-rails">Routes et voies ferrées</h2>
+  <p>
+    Les routes et les voies ferrées relient les zones. Les gens et les marchandises y circulent, et la circulation devient un problème quand trop de monde emprunte la même
+    route : le calque de trafic montre où, et les voies ferrées ou un second itinéraire la soulagent. Une route au-dessus de l'eau devient un pont si une route
+    mène déjà au bord de l'eau.
+  </p>
+  <p>
+    Les routes et les voies ferrées coûtent de l'entretien, payé par le fonds des transports, voir <a href="#economy">économie</a>. Si vous les financez trop peu, elles
+    se dégradent : en dessous de 30 des 32 points d'effet routier (environ 94 % de financement), chaque case de route ou de voie ferrée a une petite chance de
+    se détériorer chaque fois que le jeu la regarde, d'autant plus grande que le financement est bas. Sur terre, la case se change en décombres ; sur l'eau,
+    le pont disparaît. Une case qui porte aussi une ligne électrique ne se détériore jamais.
+  </p>
+
+  <h2 id="services">Services</h2>
+  <ul>
+    <li><ToolIcon tool="fire" /><strong>Les casernes de pompiers</strong> protègent leurs environs des incendies ; le calque d'incendie montre jusqu'où elles portent.</li>
+    <li><ToolIcon tool="police" /><strong>Les postes de police</strong> font baisser la criminalité autour d'eux ; le calque de police montre jusqu'où ils portent.</li>
+      </ul>
+  <p>
+    Les bâtiments coûtent de l'entretien, 100 par bâtiment et par an, et leur effet dépend de la part de l'argent demandé que vous
+    financez dans le budget.
+  </p>
+
+  <h2 id="tools">Chaque outil, avec son coût</h2>
+  <p>
+    Le coût est prélevé quand vous relâchez le bouton de la souris, et seulement si vous pouvez payer le tracé entier. Construire sur des arbres ou des
+    décombres avec <em>Bulldozer automatique</em> activé ajoute 1 par case dégagée.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Outil</th><th>Taille</th><th>Coût</th><th>Règles</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><ToolIcon tool="bulldozer" />Bulldozer</td><td>1&nbsp;×&nbsp;1</td><td>1 par case dégagée</td><td>Dégage terrain, décombres, routes, lignes et bâtiments ; démolir une zone ou un bâtiment coûte 1 de plus au total.</td></tr>
+      <tr><td><ToolIcon tool="wire" />Ligne électrique</td><td>1&nbsp;×&nbsp;1</td><td>5 (25 sous l'eau)</td><td>Transporte le courant ; peut croiser routes et voies ferrées.</td></tr>
+      <tr><td><ToolIcon tool="roads" />Route</td><td>1&nbsp;×&nbsp;1</td><td>10 (50 sur l'eau)</td><td>Sur l'eau, elle devient un pont, si une route mène à la rive.</td></tr>
+      <tr><td><ToolIcon tool="rail" />Voie ferrée</td><td>1&nbsp;×&nbsp;1</td><td>20 (100 sous l'eau)</td><td>Compte double pour l'entretien.</td></tr>
+      <tr><td><ToolIcon tool="residential" />Résidence</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Logements.</td></tr>
+      <tr><td><ToolIcon tool="commercial" />Commerce</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Commerces et bureaux.</td></tr>
+      <tr><td><ToolIcon tool="industrial" />Industrie</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Usines ; elles polluent.</td></tr>
+      <tr><td><ToolIcon tool="fire" />Caserne de pompiers</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 d'entretien par an.</td></tr>
+      <tr><td><ToolIcon tool="police" />Poste de police</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 d'entretien par an.</td></tr>
+      <tr><td><ToolIcon tool="park" />Parc</td><td>1&nbsp;×&nbsp;1</td><td>10</td><td>Maintenez <kbd>Ctrl</kbd> pour planter une ligne droite.</td></tr>
+      <tr><td><ToolIcon tool="powerplant" />Centrale au charbon</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Alimente 700 cases ; pollue.</td></tr>
+      <tr><td><ToolIcon tool="nuclear" />Centrale nucléaire</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Alimente 2,000 cases.</td></tr>
+      <tr><td><ToolIcon tool="stadium" />Stade</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Lève le plafond de la croissance résidentielle.</td></tr>
+      <tr><td><ToolIcon tool="seaport" />Port maritime</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Lève le plafond de la croissance industrielle.</td></tr>
+      <tr><td><ToolIcon tool="airport" />Aéroport</td><td>6&nbsp;×&nbsp;6</td><td>10,000</td><td>Lève le plafond de la croissance commerciale.</td></tr>
+      <tr><td><ToolIcon tool="query" />Information</td><td>1&nbsp;×&nbsp;1</td><td>gratuit</td><td>Montre la valeur du terrain, la densité, la criminalité, la pollution et la croissance d'une case.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="economy">Économie : impôts, financement et budget</h2>
+  <p>
+    Les impôts et les dépenses sont comptabilisés chaque semaine et réglés une fois par an, quand la fenêtre du budget s'ouvre (sauf si <em>Budget automatique</em> est
+    activé). Les fonds ne descendent jamais sous zéro lors du règlement : la ville ne paie pas plus qu'elle n'a.
+  </p>
+  <ul>
+    <li>
+      Les <strong>recettes</strong> augmentent avec la population, la valeur moyenne du terrain et le taux d'imposition, et sont multipliées par 1.4, 1.2 ou 0.8
+      en Facile, Moyenne et Difficile.
+    </li>
+    <li>
+      L'<strong>entretien des routes et des voies ferrées</strong> est de 1 par case de route et 2 par case de voie ferrée et par an, multiplié par 0.7, 0.9 ou 1.2.
+    </li>
+    <li>
+      L'<strong>entretien des bâtiments de service</strong> est de 100 par caserne de pompiers et 100 par poste de police et par an.
+    </li>
+  </ul>
+  <p>
+    La fenêtre du budget a un curseur pour chaque service. À 100 %, le service reçoit l'argent qu'il demande ; en dessous, il reçoit cette part
+    et fonctionne d'autant moins bien. Si la ville ne peut pas tout payer, le fonds des transports est payé en premier, puis les casernes de pompiers,
+    et la police reçoit ce qui reste.
+  </p>
+
+  <h3 id="taxes">Impôts</h3>
+  <p>
+    Le taux d'imposition est un nombre de 0 à 20 pour cent ; une nouvelle ville démarre à 7 pour cent. Le taux détermine l'attrait de la ville.
+    Les gens ne sont ni attirés ni repoussés à un taux de 7 pour cent en Facile, 6 en Moyenne et 5 en Difficile ; en dessous, la demande reçoit un bonus,
+    au-dessus, une pénalité. Un taux bas attire du monde mais rapporte peu d'argent : le meilleur taux est donc le plus élevé qui maintient la demande
+    en croissance.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Taux d'imposition en Facile</th><th>0 %</th><th>3 %</th><th>5 %</th><th>6 %</th><th>7 %</th><th>9 %</th><th>10 %</th><th>12 %</th><th>15 %</th><th>20 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Effet sur la demande</th><td>+200</td><td>+100</td><td>+50</td><td>+30</td><td>0</td><td>−40</td><td>−100</td><td>−200</td><td>−350</td><td>−600</td></tr>
+    </tbody>
+  </table>
+  <p>
+    En Moyenne, le même effet vient pour un taux inférieur d'un point, en Difficile de deux points. L'effet s'ajoute sans cesse à la demande,
+    si bien qu'un taux élevé continue de chasser les gens et qu'un taux bas continue de les attirer. Au-dessus de 12 pour cent, les conseillers du jeu
+    déclarent la ville surimposée, et le score de la ville est abaissé du montant du taux.
+  </p>
+
+  <h2 id="evaluation">Évaluation et classes de ville</h2>
+  <p>
+    Une fois par an, les citoyens jugent la ville. Ils citent les pires problèmes (criminalité, pollution, prix de l'immobilier, taxes, circulation,
+    chômage et incendies ; les quatre pires sont affichés), votent pour dire si le maire fait du bon travail, et le jeu calcule un
+    score de 0 à 1000. Le nouveau score est la moyenne de l'ancien et du score fraîchement évalué : il évolue donc lentement. Le score est
+    abaissé par :
+  </p>
+  <ul>
+    <li>les problèmes dont se plaignent les citoyens ;</li>
+    <li>les zones qui attendent un stade, un port maritime ou un aéroport, et une demande très faible ;</li>
+    <li>les routes, postes de police et casernes de pompiers sous-financés ;</li>
+    <li>les incendies, et le taux d'imposition ;</li>
+    <li>les zones sans courant : le score est multiplié par la part de zones alimentées ;</li>
+    <li>une population en baisse ; une population en hausse le relève.</li>
+  </ul>
+  <p>
+    La <em>valeur estimée</em> dans les statistiques additionne ce que la ville a construit : 5,000 par case de route, 10,000 par case de voie ferrée, 1,000,000 par
+    poste de police ou caserne de pompiers, 400,000 par hôpital, 3,000,000 par stade ou centrale au charbon, 5,000,000 par port maritime, 6,000,000 par centrale nucléaire et
+    10,000,000 par aéroport.
+  </p>
+  <p>La taille de la ville détermine sa classe ; la limite supérieure appartient à la classe inférieure.</p>
+  <table>
+    <thead>
+      <tr><th>Classe</th><th>Population</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Village</td><td>jusqu'à 2,000</td></tr>
+      <tr><td>Commune</td><td>jusqu'à 10,000</td></tr>
+      <tr><td>Ville</td><td>jusqu'à 50,000</td></tr>
+      <tr><td>Capitale</td><td>jusqu'à 100,000</td></tr>
+      <tr><td>Métropole</td><td>jusqu'à 500,000</td></tr>
+      <tr><td>Mégapole</td><td>plus de 500,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="the-goal">L'objectif et les scénarios</h2>
+  <p>
+    Le jeu classique n'a pas d'objectif final : vous faites grandir la ville jusqu'à une taille et une qualité qui vous plaisent, et la classe et le score
+    montrent le chemin parcouru. Les sept <em>scénarios</em> en ont un. Chacun commence une année donnée avec un problème et une échéance ;
+    à l'échéance, la ville est jugée, et vous gagnez ou êtes destitué.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scénario</th><th>Année</th><th>Problème</th><th>Échéance</th><th>Vous gagnez si…</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>1900</td><td>Une bourgade qui ennuie ses habitants</td><td>30 ans</td><td>la ville est une métropole (plus de 100,000 habitants)</td></tr>
+      <tr><td>San Francisco</td><td>1906</td><td>Un tremblement de terre et les incendies qui suivent</td><td>5 ans</td><td>la ville est une métropole</td></tr>
+      <tr><td>Bern</td><td>1965</td><td>Des rues de plus en plus embouteillées chaque jour</td><td>10 ans</td><td>la densité moyenne du trafic est inférieure à 80</td></tr>
+      <tr><td>Tokyo</td><td>1957</td><td>Un monstre attiré par la pollution</td><td>5 ans</td><td>le score de la ville dépasse 500</td></tr>
+      <tr><td>Detroit</td><td>1972</td><td>Récession, chute de la valeur des terrains et criminalité</td><td>10 ans</td><td>le taux moyen de criminalité est inférieur à 60</td></tr>
+      <tr><td>Boston</td><td>2010</td><td>Une fusion nucléaire en plein centre-ville</td><td>5 ans</td><td>le score de la ville dépasse 500</td></tr>
+      <tr><td>Rio de Janeiro</td><td>2047</td><td>Une côte inondée par la montée des eaux</td><td>10 ans</td><td>le score de la ville dépasse 500</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Circulation et criminalité désignent les moyennes sur toute la ville sur lesquelles reposent les calques de trafic et de criminalité. Un scénario peut être sauvegardé et poursuivi comme n'importe quelle autre ville. L'original n'annonce rien au début d'un scénario ; activez <em>Afficher l'objectif du scénario</em> dans le menu Options pour voir son nom et son objectif dans le volet des messages.
+  </p>

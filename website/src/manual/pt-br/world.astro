@@ -1,0 +1,139 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Onde você constrói importa tanto quanto o que você constrói. Este capítulo explica o terreno, os quatro mapas invisíveis que o julgam e
+    os desastres que põem sua cidade à prova.
+  </p>
+
+  <nav class="contents" aria-label="Neste capítulo">
+    <h2>Neste capítulo</h2>
+    <ul>
+      <li><a href="#terrain">Terreno</a></li>
+      <li><a href="#land-value">Valor do terreno</a></li>
+      <li><a href="#pollution">Poluição</a></li>
+      <li><a href="#crime">Criminalidade</a></li>
+      <li><a href="#traffic">Tráfego</a></li>
+      <li><a href="#fire">Incêndios</a></li>
+      <li><a href="#disasters">Desastres</a></li>
+      <li><a href="#scenarios">O que acontece nos cenários</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Terreno</h2>
+  <p>
+    Um mapa novo é feito de terra nua, árvores, rios e lagos. Árvores e água não custam nada e valorizam o terreno ao redor, veja
+    <a href="#land-value">valor do terreno</a>. Você pode construir na terra nua de imediato; árvores e escombros precisam ser limpos antes,
+    com a ferramenta <ToolIcon tool="bulldozer" />Demolir ou com a <em>Demolição automática</em>. Ruas e linhas de energia podem cruzar a água, veja
+    <a href={manual('/mechanics/#tools')}>as ferramentas</a>. A água também decide onde uma inundação pode começar: só na margem de um rio ou lago.
+  </p>
+
+  <h2 id="land-value">Valor do terreno</h2>
+  <p>
+    Cada parte desenvolvida do mapa tem um valor de terreno de 1 a 250 que você pode mostrar com a camada de valor do terreno. Ele se compõe de:
+  </p>
+  <ul>
+    <li><strong>Distância do centro:</strong> quanto mais perto do meio da cidade, maior o valor.</li>
+    <li><strong>Natureza:</strong> árvores, parques e água por perto o aumentam.</li>
+    <li><strong>Poluição:</strong> subtraída com toda a força, veja <a href="#pollution">poluição</a>.</li>
+    <li><strong>Criminalidade:</strong> onde o crime é muito alto (acima de 190 de 250), o valor cai mais 20.</li>
+  </ul>
+  <p>Terreno sem desenvolvimento ainda não tem valor; a média conta só as partes que têm construções.</p>
+
+  <h2 id="pollution">Poluição</h2>
+  <p>
+    A poluição vem de fábricas e usinas, de cada quadrado de rua e trilho com seu tráfego, de incêndios e, a mais forte, do
+    solo radioativo depois de uma fusão nuclear. Ela se espalha pelas partes vizinhas do mapa e some com a distância. A camada de poluição
+    a mostra. A poluição reduz o valor do terreno, faz os cidadãos reclamarem na avaliação e, acima de uma média de 60, pode fazer um monstro
+    aparecer, veja <a href="#disasters">desastres</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Mantenha a indústria longe das casas.</strong> Ponha fábricas e usinas a carvão na borda do mapa e separe-as das casas com parques ou água. Uma usina nuclear não solta fumaça própria, mas leia antes o risco em <a href="#disasters">desastres</a>.
+    </p>
+  </div>
+
+  <h2 id="crime">Criminalidade</h2>
+  <p>
+    O crime é maior onde o valor do terreno é baixo e muita gente vive junta. Para cada parte do mapa o jogo parte de 128, subtrai o valor do
+    terreno, soma a densidade populacional e subtrai a força da cobertura policial; o resultado é limitado de 0 a 250. Assim você reduz o
+    crime elevando o valor do terreno e construindo <ToolIcon tool="police" />delegacias, e as mantém financiadas no
+    <a href={manual('/controls/')}>orçamento</a>. Partes sem construções não têm crime. A camada de criminalidade mostra os números.
+  </p>
+
+  <h2 id="traffic">Tráfego</h2>
+  <p>
+    As zonas mandam suas pessoas em viagens por ruas e trilhos. Uma viagem precisa de uma ligação por rua com um destino a até 30 quadrados; zonas
+    que não encontram nenhum perdem suas pessoas. Cada viagem deixa tráfego nos quadrados de rua que usa, e a densidade diminui de novo, a menos que mais
+    viagens continuem usando a mesma rua. A camada de tráfego mostra de 0 a 240; abaixo de 64 não se veem carros, e as ruas movimentadas são onde a
+    densidade é alta. O tráfego é um dos problemas que os cidadãos citam na avaliação. Alivie um congestionamento com uma segunda rota, uma linha de trilhos ou espalhando os destinos.
+  </p>
+
+  <h2 id="fire">Incêndios</h2>
+  <p>
+    Um incêndio queima um quadrado e pode se espalhar para cada um dos quatro vizinhos; ele se apaga virando escombros mais cedo quanto melhor um quartel de bombeiros cobre o
+    lugar. Sem nenhuma cobertura, um quadrado em chamas dura cerca de cinco vezes mais do que com a melhor cobertura. A camada de bombeiros mostra a cobertura. Incêndios começam por acaso, depois de terremotos, por causa de monstros, quedas de avião e
+    fusões nucleares, ou quando você mesmo provoca um no menu Desastres.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Um quartel de bombeiros para cada bairro.</strong> A cobertura alcança só uma distância curta, então um quartel para a cidade inteira
+      não a protege. Mantenha a verba dos bombeiros no nível pedido.
+    </p>
+  </div>
+
+  <h2 id="disasters">Desastres</h2>
+  <p>
+    Toda semana o jogo rola um dado para um desastre aleatório: em média um a cada 481 semanas no Fácil, um a cada 241 no Médio e um a cada 61 no Difícil
+    (um ano tem 48 semanas). Se ele acontece, ocorre um destes:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Desastre</th><th>O que acontece</th><th>Como lidar</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Incêndio</td><td>Um incêndio começa em um quadrado de construção aleatório (nunca no centro de uma zona).</td><td>Quartéis de bombeiros; reconstruir os escombros.</td></tr>
+      <tr><td>Inundação</td><td>A água invade a terra ao lado de um rio ou lago e se espalha por cerca de 30 semanas.</td><td>Construir longe da margem; a água recua sozinha.</td></tr>
+      <tr><td>Tornado</td><td>Um tornado atravessa o mapa e destrói o que toca até se dissipar.</td><td>Nada o detém; consertar depois.</td></tr>
+      <tr><td>Terremoto</td><td>Entre 300 e 1,000 quadrados aleatórios são atingidos; prédios viram escombros, cerca de um quarto deles pega fogo.</td><td>Quartéis de bombeiros e dinheiro para a reconstrução.</td></tr>
+      <tr><td>Monstro</td><td>Um monstro sai da água e anda em direção ao lugar mais poluído. Só se a poluição média estiver acima de 60.</td><td>Mantenha a poluição baixa. Ele não fica para sempre.</td></tr>
+      <tr><td>Fusão nuclear</td><td>Uma usina nuclear explode, pega fogo e deixa solo radioativo ao redor.</td><td>É raro (veja abaixo); não dependa de energia nuclear em uma cidade grande se não puder arcar com a perda.</td></tr>
+      <tr><td>Queda de avião</td><td>Um avião ou helicóptero cai e começa um incêndio.</td><td>Quartéis de bombeiros; só pelo menu Desastres.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Dos nove resultados igualmente prováveis de um desastre aleatório, dois são incêndios, duas inundações, um é um tornado, um um terremoto, dois são um
+    monstro (que só vem a uma cidade poluída) e um é nada. Cada usina nuclear também tem a sua própria chance minúscula a cada vez que o jogo a verifica,
+    três vezes maior no Difícil (1 em 10,001) do que no Fácil (1 em 30,001).
+  </p>
+  <p>
+    Todos os desastres podem ser desligados em <em>Opções → Desastres</em>. O menu <em>Desastres</em> provoca qualquer um deles de propósito, depois de uma pergunta, o que é um bom jeito de testar
+    se seus quartéis de bombeiros estão bem posicionados. A exceção é um cenário: o desastre dele acontece de qualquer forma, seja qual for sua configuração.
+  </p>
+
+  <h2 id="scenarios">O que acontece nos cenários</h2>
+  <p>
+    A tabela de cenários com seus objetivos está em <a href={manual('/mechanics/#the-goal')}>objetivo e mecânicas básicas</a>. Aqui está o que eles
+    lançam sobre você, e quando:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Cenário</th><th>Caixa inicial</th><th>Evento</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>Nenhum. Tire a cidade do seu sono fazendo-a crescer.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>Um terremoto após 10 semanas.</td></tr>
+      <tr><td>Bern</td><td>20,000</td><td>Nenhum; o tráfego é o problema.</td></tr>
+      <tr><td>Tokyo</td><td>20,000</td><td>Um monstro após 3 semanas.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>Nenhum; o crime é o problema.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>Uma fusão nuclear após 5 semanas.</td></tr>
+      <tr><td>Rio de Janeiro</td><td>20,000</td><td>Uma inundação a cada 24 semanas durante as primeiras 96 semanas, ou seja, dois anos.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Os desastres aleatórios vêm além disso, a menos que você os tenha desligado.
+  </p>

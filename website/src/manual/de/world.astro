@@ -1,0 +1,139 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Wo du baust, ist so wichtig wie das, was du baust. Dieses Kapitel erklärt das Land, die vier unsichtbaren Karten, die es beurteilen, und
+    die Katastrophen, die deine Stadt auf die Probe stellen.
+  </p>
+
+  <nav class="contents" aria-label="In diesem Kapitel">
+    <h2>In diesem Kapitel</h2>
+    <ul>
+      <li><a href="#terrain">Gelände</a></li>
+      <li><a href="#land-value">Grundstückswert</a></li>
+      <li><a href="#pollution">Luftverschmutzung</a></li>
+      <li><a href="#crime">Kriminalität</a></li>
+      <li><a href="#traffic">Verkehr</a></li>
+      <li><a href="#fire">Feuer</a></li>
+      <li><a href="#disasters">Katastrophen</a></li>
+      <li><a href="#scenarios">Was in den Szenarien geschieht</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Gelände</h2>
+  <p>
+    Eine neue Karte besteht aus blankem Boden, Bäumen, Flüssen und Seen. Bäume und Wasser kosten nichts und machen das Land um sie herum wertvoller,
+    siehe <a href="#land-value">Grundstückswert</a>. Auf blankem Boden kannst du sofort bauen; Bäume und Trümmer müssen zuerst geräumt werden,
+    vom <ToolIcon tool="bulldozer" />Bagger oder durch <em>Automatisch planieren</em>. Straßen und Stromleitungen können Wasser überqueren, siehe
+    <a href={manual('/mechanics/#tools')}>die Werkzeuge</a>. Wasser entscheidet auch, wo eine Flut beginnen kann: nur am Rand eines Flusses oder Sees.
+  </p>
+
+  <h2 id="land-value">Grundstückswert</h2>
+  <p>
+    Jeder bebaute Teil der Karte hat einen Grundstückswert von 1 bis 250, den du mit der Einblendung des Grundstückswerts anzeigen kannst. Er setzt sich zusammen aus:
+  </p>
+  <ul>
+    <li><strong>Entfernung vom Zentrum:</strong> je näher an der Mitte der Stadt, desto höher der Wert.</li>
+    <li><strong>Natur:</strong> Bäume, Parks und Wasser in der Nähe erhöhen ihn.</li>
+    <li><strong>Luftverschmutzung:</strong> wird in voller Stärke abgezogen, siehe <a href="#pollution">Luftverschmutzung</a>.</li>
+    <li><strong>Kriminalität:</strong> wo sie sehr hoch ist (über 190 von 250), sinkt der Wert um weitere 20.</li>
+  </ul>
+  <p>Unbebautes Land hat noch keinen Wert; der Durchschnitt zählt nur die Teile mit Gebäuden.</p>
+
+  <h2 id="pollution">Luftverschmutzung</h2>
+  <p>
+    Luftverschmutzung kommt von Fabriken und Kraftwerken, von jedem Straßen- und Schienenfeld mit seinem Verkehr, von Bränden und, am stärksten, von
+    verstrahltem Boden nach einer Kernschmelze. Sie breitet sich auf die benachbarten Teile der Karte aus und nimmt mit der Entfernung ab. Die Einblendung der Luftverschmutzung
+    zeigt sie. Luftverschmutzung senkt den Grundstückswert, lässt die Einwohner in der Bewertung klagen und kann ab einem Durchschnitt von 60 ein Monster
+    anlocken, siehe <a href="#disasters">Katastrophen</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Halte Industrie von Wohnungen fern.</strong> Setze Fabriken und Kohlekraftwerke an den Rand der Karte und trenne sie mit Parks oder Wasser von den Wohnungen. Ein Kernkraftwerk erzeugt keinen eigenen Rauch, aber lies zuerst das Risiko unter <a href="#disasters">Katastrophen</a>.
+    </p>
+  </div>
+
+  <h2 id="crime">Kriminalität</h2>
+  <p>
+    Die Kriminalität ist dort am höchsten, wo der Grundstückswert niedrig ist und viele Menschen dicht beieinander wohnen. Für jeden Teil der Karte nimmt das Spiel 128, zieht den Grundstückswert
+    ab, addiert die Bevölkerungsdichte und zieht die Stärke der Polizeipräsenz ab; das Ergebnis wird auf 0 bis 250 begrenzt. Du senkst die Kriminalität also,
+    indem du den Wert des Landes erhöhst und <ToolIcon tool="police" />Polizeistationen baust, und du hältst sie im
+    <a href={manual('/controls/')}>Haushalt</a> finanziert. Teile ohne Bebauung haben keine Kriminalität. Die Einblendung der Verbrechensrate zeigt die Zahlen.
+  </p>
+
+  <h2 id="traffic">Verkehr</h2>
+  <p>
+    Gebiete schicken ihre Menschen auf Fahrten entlang von Straßen und Schienen. Eine Fahrt braucht eine Straßenverbindung zu einem Ziel innerhalb von 30 Feldern; Gebiete,
+    die keine finden, verlieren ihre Menschen. Jede Fahrt hinterlässt Verkehr auf den Straßenfeldern, die sie benutzt, und die Dichte klingt wieder ab, wenn nicht weitere
+    Fahrten dieselbe Straße benutzen. Die Einblendung der Verkehrsdichte zeigt 0 bis 240; unter 64 siehst du keine Autos, und stark befahrene Straßen sind dort, wo die
+    Dichte hoch ist. Verkehr gehört zu den Problemen, die die Einwohner in der Bewertung nennen. Entlaste einen Stau mit einer zweiten Route, einer Bahnlinie oder indem du die Ziele verteilst.
+  </p>
+
+  <h2 id="fire">Feuer</h2>
+  <p>
+    Ein Feuer brennt ein Feld nieder und kann auf jeden der vier Nachbarn übergreifen; es brennt umso früher zu Trümmern herunter, je besser eine Feuerwehr den
+    Ort abdeckt. Ohne jede Abdeckung brennt ein Feld etwa fünfmal so lange wie bei bester Abdeckung. Die Einblendung der Feuerwehrabdeckung zeigt die Abdeckung. Feuer entstehen zufällig, nach Erdbeben, durch Monster, Abstürze und
+    Kernschmelzen oder wenn du eines im Menü Katastrophen auslöst.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Eine Feuerwehr für jedes Viertel.</strong> Die Abdeckung reicht nur eine kurze Strecke, eine Feuerwehr für die ganze Stadt
+      schützt sie also nicht. Halte den Feuerwehretat auf der angeforderten Höhe.
+    </p>
+  </div>
+
+  <h2 id="disasters">Katastrophen</h2>
+  <p>
+    Jede Woche würfelt das Spiel eine zufällige Katastrophe aus: im Durchschnitt eine in 481 Wochen bei Leicht, eine in 241 bei Mittel und eine in 61 bei Schwer
+    (ein Jahr hat 48 Wochen). Trifft sie ein, geschieht eines davon:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Katastrophe</th><th>Was geschieht</th><th>Was du tun kannst</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Feuer</td><td>Ein Feuer bricht auf einem zufälligen Gebäudefeld aus (nie in der Mitte eines Gebiets).</td><td>Feuerwehren; die Trümmer wieder bebauen.</td></tr>
+      <tr><td>Flut</td><td>Wasser strömt auf das Land neben einem Fluss oder See und breitet sich etwa 30 Wochen lang aus.</td><td>Baue abseits des Ufers; das Wasser geht von selbst zurück.</td></tr>
+      <tr><td>Wirbelsturm</td><td>Ein Wirbelsturm zieht über die Karte und zerstört, was er berührt, bis er sich auflöst.</td><td>Nichts hält ihn auf; danach reparieren.</td></tr>
+      <tr><td>Erdbeben</td><td>Zwischen 300 und 1,000 zufällige Felder werden getroffen; Gebäude werden zu Trümmern, etwa ein Viertel davon brennt.</td><td>Feuerwehren und Geld für den Wiederaufbau.</td></tr>
+      <tr><td>Monster</td><td>Ein Monster steigt aus dem Wasser und läuft zum am stärksten verschmutzten Ort. Nur wenn die durchschnittliche Luftverschmutzung über 60 liegt.</td><td>Halte die Luftverschmutzung niedrig. Es bleibt nicht für immer.</td></tr>
+      <tr><td>Kernschmelze</td><td>Ein Kernkraftwerk explodiert, brennt und hinterlässt verstrahlten Boden um sich herum.</td><td>Sie ist selten (siehe unten); verlass dich in einer großen Stadt nicht auf Kernkraft, wenn du den Verlust nicht verkraften kannst.</td></tr>
+      <tr><td>Flugzeugabsturz</td><td>Ein Flugzeug oder Hubschrauber stürzt ab und löst ein Feuer aus.</td><td>Feuerwehren; nur über das Menü Katastrophen.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Von den neun gleich wahrscheinlichen Ausgängen einer zufälligen Katastrophe sind zwei Feuer, zwei Fluten, einer ein Wirbelsturm, einer ein Erdbeben, zwei ein
+    Monster (das nur in einer verschmutzten Stadt kommt) und einer gar nichts. Jedes Kernkraftwerk hat außerdem bei jeder Prüfung des Spiels seine eigene winzige Chance,
+    bei Schwer dreimal so hoch (1 zu 10,001) wie bei Leicht (1 zu 30,001).
+  </p>
+  <p>
+    Alle Katastrophen lassen sich unter <em>Optionen → Katastrophen</em> abschalten. Das Menü <em>Katastrophen</em> löst jede davon absichtlich aus, nach einer Rückfrage, was ein guter Weg ist, um zu testen,
+    wie gut deine Feuerwehren platziert sind. Eine Ausnahme ist ein Szenario: Seine eigene Katastrophe kommt, egal was du eingestellt hast.
+  </p>
+
+  <h2 id="scenarios">Was in den Szenarien geschieht</h2>
+  <p>
+    Die Tabelle der Szenarien mit ihren Zielen steht unter <a href={manual('/mechanics/#the-goal')}>Ziel und Spielmechanik</a>. Hier steht, was sie dir
+    entgegenwerfen und wann:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Szenario</th><th>Startkapital</th><th>Ereignis</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>Keines. Hol die Stadt aus ihrem Schlaf.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>Ein Erdbeben nach 10 Wochen.</td></tr>
+      <tr><td>Bern</td><td>20,000</td><td>Keines; der Verkehr ist das Problem.</td></tr>
+      <tr><td>Tokio</td><td>20,000</td><td>Ein Monster nach 3 Wochen.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>Keines; die Kriminalität ist das Problem.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>Eine Kernschmelze nach 5 Wochen.</td></tr>
+      <tr><td>Rio de Janeiro</td><td>20,000</td><td>Alle 24 Wochen eine Flut in den ersten 96 Wochen, also zwei Jahren.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Die zufälligen Katastrophen kommen zusätzlich, es sei denn, du hast sie abgeschaltet.
+  </p>

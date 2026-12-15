@@ -1,10 +1,10 @@
 ---
-import Manual from '../../layouts/Manual.astro';
-import { sitePath } from '../../../site.config.mjs';
+import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
 ---
 
-<Manual title="The world and its dangers" description="Terrain, land value, pollution, crime, traffic, fire and the disasters of Micropolis, and what happens in each scenario. Checked against the game's code.">
   <p class="lead">
     Where you build matters as much as what you build. This chapter explains the land, the four invisible maps that judge it, and
     the disasters that test your city.
@@ -29,7 +29,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
     A new map is made of bare ground, trees, rivers and lakes. Trees and water cost nothing and make the land around them more
     valuable, see <a href="#land-value">land value</a>. You can build on bare ground at once; trees and rubble have to be cleared first,
     by the <ToolIcon tool="bulldozer" />bulldozer or by <em>Auto Bulldoze</em>. Roads and power lines can cross water, see
-    <a href={sitePath('/manual/mechanics/#tools')}>the tools</a>. Water also decides where a flood can start: only the edge of a river or lake.
+    <a href={manual('/mechanics/#tools')}>the tools</a>. Water also decides where a flood can start: only the edge of a river or lake.
   </p>
 
   <h2 id="land-value">Land value</h2>
@@ -62,7 +62,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
     Crime is highest where land value is low and many people live close together. For every part of the map the game takes 128, subtracts the land
     value, adds the population density and subtracts the strength of the police coverage; the result is limited to 0 to 250. So you reduce
     crime by raising the value of the land and by building <ToolIcon tool="police" />police stations, and you keep them funded in the
-    <a href={sitePath('/manual/controls/')}>budget</a>. Parts without development have no crime. The crime overlay shows the numbers.
+    <a href={manual('/controls/')}>budget</a>. Parts without development have no crime. The crime overlay shows the numbers.
   </p>
 
   <h2 id="traffic">Traffic</h2>
@@ -117,7 +117,7 @@ import ToolIcon from '../../components/ToolIcon.astro';
 
   <h2 id="scenarios">What happens in the scenarios</h2>
   <p>
-    The table of scenarios with their goals is in <a href={sitePath('/manual/mechanics/#the-goal')}>goal and core mechanics</a>. Here is what they
+    The table of scenarios with their goals is in <a href={manual('/mechanics/#the-goal')}>goal and core mechanics</a>. Here is what they
     throw at you, and when:
   </p>
   <table>
@@ -137,4 +137,3 @@ import ToolIcon from '../../components/ToolIcon.astro';
   <p>
     The random disasters come on top, unless you switched them off.
   </p>
-</Manual>

@@ -1,0 +1,90 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    都市を育てるいくつかの習慣、初心者がよく尋ねる質問への回答、そしてクレジットです。
+  </p>
+
+  <nav class="contents" aria-label="この章の内容">
+    <h2>この章の内容</h2>
+    <ul>
+      <li><a href="#tips">都市を育てる5つのヒント</a></li>
+      <li><a href="#troubleshooting">困ったときは</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="#help">ヘルプとサポート</a></li>
+      <li><a href="#health">点滅と動きについて</a></li>
+      <li><a href="#credits">法的事項とクレジット</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="tips">都市を育てる5つのヒント</h2>
+  <ol>
+    <li><strong>まず電力。</strong>区画を指定する前に、発電所、送電線、道路を1本つくりましょう。電力のない区画は成長しません。</li>
+    <li><strong>バランスよく区画を指定する。</strong><a href={manual('/controls/')}>需要インジケーター</a>に従います。バーが高いときはその種類を、バーが求める分だけ指定します。</li>
+    <li><strong>予算を黒字に保つ。</strong>初級では税率を7パーセントのままにして、サービスは満額で支給します。変えるときは1ポイントずつ、需要を見ながら行います。</li>
+    <li><strong>住宅と工場を離す。</strong>公害と犯罪は地価を下げます。工業は端に置き、間に公園と水を挟み、近所ごとに警察署と消防署を置きましょう。</li>
+    <li><strong>こまめに保存する。</strong>危険なことを試す前に保存し、災害メニューは都市のコピーで使って、どう耐えるかを見ましょう。</li>
+  </ol>
+
+  <h2 id="troubleshooting">困ったときは</h2>
+  <table>
+    <thead>
+      <tr><th>問題</th><th>確認すること</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>何も成長しない。</td><td>区画に電力がありますか（送電網の表示）。道路がほかの区画につながっていますか。需要のバーはゼロより上ですか。</td></tr>
+      <tr><td>住宅地の需要が上がらない。</td><td>都市に<a href={manual('/mechanics/#zones-and-demand')}>スタジアム</a>が必要かもしれません（工業は港、商業は空港）。または税率が高すぎます。</td></tr>
+      <tr><td>区画が縮小する、放棄される。</td><td>道路の接続がない、電力がない、または公害や犯罪が高い。情報表示を開いてください。<a href={manual('/world/')}>世界</a>を見てください。</td></tr>
+      <tr><td>お金が尽きる。</td><td>税率を少し上げる、サービスの支給を減らす、不要な道路の建設をやめる。<a href={manual('/mechanics/#economy')}>経済</a>を見てください。</td></tr>
+      <tr><td>道路が渋滞する。</td><td>別のルートか線路。<a href={manual('/world/#traffic')}>交通</a>を見てください。</td></tr>
+      <tr><td>火災が広がっている。</td><td>すぐ隣に消防署を建てます。<a href={manual('/world/#fire')}>火災</a>を見てください。</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">よくある質問</h2>
+  <h3 id="faq-platforms">Micropolis はどのシステムで動きますか？</h3>
+  <p>Windows 10 以降、Apple Silicon 搭載の macOS 14 以降、そして Linux です。詳細は<a href={sitePath('/install/')}>インストールと遊び方</a>にあります。</p>
+  <h3 id="faq-requirements">何が必要ですか？</h3>
+  <p>グラフィカルなデスクトップを備えた64ビットのコンピューター、1280&nbsp;×&nbsp;800ピクセル以上の画面、そして約1 GB の空きメモリです。Java はインストーラーに含まれています。</p>
+  <h3 id="faq-saves">都市はどこに保存されますか？失うことはありますか？</h3>
+  <p>選んだ場所です。ゲームは5分ごとにも自動保存し、直近3つの自動保存を残します。保存が以前のファイルを壊すことはありません。</p>
+  <h3 id="faq-scenarios">シナリオを遊ばなければいけませんか？</h3>
+  <p>いいえ。シナリオは目標のある都市です。サンプル都市と空のマップがあるので、自由に建設することもできます。</p>
+  <h3 id="faq-disasters">災害をオフにできますか？</h3>
+  <p>
+    はい、<em>オプション → 災害</em>でできます。偶然に、火災、洪水、竜巻、地震、そして汚染された都市では怪獣が襲うことがあり、
+    上級のほうが初級より頻繁に起こります。災害メニューから、好きな災害を起こすこともできます。詳細：<a href={manual('/world/#disasters')}>災害</a>。
+  </p>
+  <h3 id="faq-undo">失敗を取り消せますか？</h3>
+  <p>オリジナルには取り消しがなかったので、初期状態ではオフです。設定で<em>取り消しを許可</em>をオンにすると、編集メニューか<kbd>Ctrl</kbd>+<kbd>Z</kbd>が使えます。</p>
+  <h3 id="faq-multiplayer">マルチプレイはありますか？</h3>
+  <p>いいえ。Micropolis は1人用のゲームです。</p>
+  <p>ほかの回答は、サイトの<a href={sitePath('/faq/')}>FAQ ページ</a>にあります。</p>
+
+  <h2 id="help">ヘルプとサポート</h2>
+  <ul>
+    <li>不具合を見つけた、またはアイデアがありますか？<a href={`${REPOSITORY_URL}/issues`}>課題トラッカー</a>で課題を作成してください。</li>
+    <li>セキュリティの問題は非公開で報告してください。<a href={`${REPOSITORY_URL}/security/policy`}>セキュリティポリシー</a>を見てください。</li>
+    <li>協力したいですか？<a href={sitePath('/contributing/')}>貢献</a>に方法が書かれています。翻訳も歓迎します。<a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>翻訳</a>を見てください。</li>
+    <li>プライバシー：ゲームはデータを収集しません。<a href={sitePath('/privacy/')}>プライバシー</a>を見てください。</li>
+  </ul>
+
+  <h2 id="health">点滅と動きについて</h2>
+  <p>
+    ゲームでは、火災、爆発、そして地震のときのマップの揺れがアニメーションし、一部のインジケーターは点滅します。
+    これらの効果は、1秒に3回未満の点滅に抑えられています。点滅や動きに敏感な方、画面から離れて休憩をとる方は、設定で
+    <em>揺れと点滅を無効にする</em>をオンにし、<a href={sitePath('/accessibility/')}>アクセシビリティ</a>を読んでください。時々
+    休憩をとりましょう。ゲームを一時停止すれば、都市は待っていてくれます。
+  </p>
+
+  <h2 id="credits">法的事項とクレジット</h2>
+  <p>
+    Micropolis は GNU General Public License バージョン3に基づくフリーソフトウェアです。Electronic Arts と Jason Long による
+    Micropolis の GPL 版（オリジナルの都市建設ゲームのオープン版）に由来し、その MicropolisJ を引き継いでいます。
+    <em>Micropolis</em> という名称は、Micropolis Public Name License で保護されています。完全なクレジット、ライセンス、商標に関する
+    表示は、<a href={sitePath('/credits/')}>クレジットとライセンス</a>にあります。
+  </p>

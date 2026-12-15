@@ -1,0 +1,125 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Det här kapitlet tar en ny borgmästare från nedladdningen till en första liten stad: vad du behöver, hur du grundar, sparar och
+    laddar en stad och vad du ska bygga först.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#requirements-and-install">Krav och installation</a></li>
+      <li><a href="#found-a-city">Grunda en stad</a></li>
+      <li><a href="#first-steps">Första stegen: dina första tio minuter</a></li>
+      <li><a href="#load-and-save">Ladda och spara</a></li>
+      <li><a href="#settings">Inställningar</a></li>
+      <li><a href="#the-goal">Målet</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">Krav och installation</h2>
+  <p>
+    Du behöver en 64-bitarsdator med grafiskt skrivbord och en skärm på minst 1280&nbsp;×&nbsp;800 pixlar; installationsprogrammen har
+    Java med sig. Nedladdningar, systemversioner och varningen som Windows eller macOS visar en gång finns under <a href={sitePath('/install/')}>Installera och spela</a>.
+  </p>
+
+  <h2 id="found-a-city">Grunda en stad</h2>
+  <p>
+    Vid starten erbjuder välkomstfönstret <em>Grunda en ny stad</em>, <em>Öppna en stad</em> och, när du har spelat, <em>Fortsätt</em> med staden du spelade senast. En ny stad börjar med en kartförhandsvisning av genererad terräng (floder, sjöar och träd); <em>Föreg. karta</em> och <em>Nästa karta</em> bläddrar bland andra kartor, och <em>Grunda stad på den här kartan</em> startar spelet; att stänga fönstret vid starten gör samma sak. <em>Handbok</em> längst ner till höger öppnar den här handboken i webbläsaren, och <em>Inställningar…</em> under den öppnar <a href="#settings">inställningarna</a> innan du spelar.
+    Senare gör <kbd>Ctrl</kbd>+<kbd>N</kbd> eller <em>Spel → Ny stad…</em> detsamma.
+  </p>
+  <p>
+    Staden har inget namn förrän du sparar den: filens namn blir namnet i fönstrets titel.
+    Svårighetsgraden väljs under <em>Alternativ → Svårhetsgrad</em> (och i inställningarna); den avgör hur mycket pengar du börjar med och hur
+    generös ekonomin är.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Svårighetsgrad</th><th>Startkapital</th><th>Skatteinkomst</th><th>Underhåll av vägar och järnvägar</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lätt</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>Medel</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>Svår</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Svårighetsgraden flyttar också den skattenivå där folk varken lockas eller stöts bort, se <a href={manual('/mechanics/#taxes')}>skatter</a>. Börja på Lätt.
+  </p>
+
+  <h2 id="first-steps">Första stegen: dina första tio minuter</h2>
+  <p>
+    En stad växer där tre saker möts: ström, en väg och plats att bygga på. Verktygen finns till vänster om kartan; priset på ett
+    verktyg visas när du väljer det, och <a href={manual('/mechanics/#tools')}>tabellen över alla verktyg</a> listar dem.
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>Placera ett kraftverk</strong> på plan mark, inte där du vill ha bostäder.
+      Kolkraftverket kostar 3,000 och är 4&nbsp;×&nbsp;4 rutor stort.
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>Zonindela mark</strong>: klicka en gång för en zon på 3&nbsp;×&nbsp;3 rutor (100 styck). Börja med några bostadszoner, en affärszon och en
+      industrizon: folk behöver hem, affärer och jobb. Zonerna börjar tomma och fylls av sig själva.
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>Koppla in strömmen.</strong> Ström går genom kraftledningar (5 per ruta) och genom
+      rutorna i zoner som rör vid varandra, så en rad zoner för den vidare. En zon utan ström kan inte växa, den kan bara krympa.
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>Lägg vägar</strong> (10 per ruta) längs zonerna, dra för att rita en linje. Folk och varor
+      färdas på vägar.
+    </li>
+    <li>
+      <strong>Låt tiden gå.</strong> Hastighetsknapparna sitter längst till höger i statusfältet. Titta på efterfrågemätaren högst upp:
+      när en stapel stiger efterfrågas den sortens zon.
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>Lägg till service</strong> när staden har några hundra invånare:
+      en polisstation och en brandstation kostar 500 styck.
+    </li>
+  </ol>
+  <p>
+    Att spara är en genväg bort (<kbd>Ctrl</kbd>+<kbd>S</kbd>), och spelet sparar åt dig var 5:e minut.
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>Vanligt misstag:</strong> zoner som förblir tomma saknar oftast ström eller en väg intill sig. Öppna kraftnätskartan
+      på minikartan (<em>Datakartor → Kraftnät</em>) för att se vad som är anslutet.
+    </p>
+  </div>
+
+  <h2 id="load-and-save">Ladda och spara</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd> laddar en stad, <kbd>Ctrl</kbd>+<kbd>S</kbd> sparar den, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> sparar under ett annat namn. <em>Spel → Senaste städer</em> listar städerna du nyligen öppnat.
+    Att spara skadar aldrig den tidigare filen, inte ens om det misslyckas halvvägs. En sparad stad är en enda fil som du kan kopiera till en annan
+    dator.
+  </p>
+  <p>
+    Medan staden förändras sparar spelet den automatiskt var 5:e minut och behåller de tre senaste autosparningarna i <code>.micropolis/autosave</code> i din hemkatalog; <em>Spel → Återställ automatisk sparning…</em> hämtar tillbaka en.
+  </p>
+  <p>
+    <em>Exempelstäder…</em> i Spel-menyn öppnar en av 23 färdiga städer från originalspelet; när du sparar en frågar spelet efter ett nytt
+    namn, så att den medföljande staden förblir som den är. <em>Scenarier…</em> startar en av sju städer med ett problem och en tidsgräns, se <a href={manual('/mechanics/#the-goal')}>målet</a>.
+  </p>
+
+  <h2 id="settings">Inställningar</h2>
+  <p>
+    <em>Alternativ → Inställningar…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) rymmer ljud, mjuk skalning, att stänga av skakningar och blinkningar,
+    svårighetsgrad, färgtema (ljust, mörkt eller hög kontrast), zoom, gränssnittets storlek och språk. Menyn Alternativ slår också på och av <em>Autobudget</em>, <em>Autoschaktning</em>, <em>Gå automatiskt till händelser</em> och <em>Katastrofer</em>. Spelet kommer ihåg dina val.
+    Gränssnittets storlek och språket gäller efter en omstart.
+  </p>
+
+  <h2 id="the-goal">Målet</h2>
+  <p>
+    I det klassiska spelet finns inget slut: du bygger en stad som växer och blir så stor och så nöjd du kan få den, och
+    utvärderingen visar hur invånarna bedömer dig. De sju scenarierna är annorlunda: vart och ett har ett problem och en tidsgräns, och när
+    tiden är ute bedöms din stad och du vinner eller röstas bort från ditt ämbete. Mer om båda i <a href={manual('/mechanics/#the-goal')}>mål och grundmekanik</a>.
+  </p>

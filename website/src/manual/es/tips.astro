@@ -1,0 +1,90 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Unos cuantos hábitos que hacen crecer las ciudades, respuestas a las preguntas más frecuentes de los principiantes y los créditos.
+  </p>
+
+  <nav class="contents" aria-label="En este capítulo">
+    <h2>En este capítulo</h2>
+    <ul>
+      <li><a href="#tips">Cinco consejos para una ciudad en crecimiento</a></li>
+      <li><a href="#troubleshooting">Cuando algo va mal</a></li>
+      <li><a href="#faq">Preguntas frecuentes</a></li>
+      <li><a href="#help">Ayuda y soporte</a></li>
+      <li><a href="#health">Una nota sobre destellos y movimiento</a></li>
+      <li><a href="#credits">Aspectos legales y créditos</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="tips">Cinco consejos para una ciudad en crecimiento</h2>
+  <ol>
+    <li><strong>Primero la electricidad.</strong> Construye la central, los cables eléctricos y una carretera antes de zonificar; las zonas sin electricidad nunca crecen.</li>
+    <li><strong>Zonifica con equilibrio.</strong> Sigue el <a href={manual('/controls/')}>indicador de demanda</a>: cuando una barra está alta, zonifica ese tipo, y no más de lo que pide la barra.</li>
+    <li><strong>Mantén el presupuesto en positivo.</strong> Deja la tasa de impuestos en el 7 por ciento en Fácil y financia los servicios por completo; cámbiala de punto en punto y observa la demanda.</li>
+    <li><strong>Separa las viviendas de las fábricas.</strong> La contaminación y la delincuencia reducen el valor del suelo; pon la industria en el borde, parques y agua en medio, y una comisaría y una estación de bomberos en cada barrio.</li>
+    <li><strong>Guarda a menudo.</strong> Guarda antes de probar algo arriesgado, y usa el menú Catástrofes en una copia de tu ciudad para ver cómo responde.</li>
+  </ol>
+
+  <h2 id="troubleshooting">Cuando algo va mal</h2>
+  <table>
+    <thead>
+      <tr><th>Problema</th><th>Qué mirar</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>No crece nada.</td><td>¿Tiene electricidad la zona (capa de electricidad)? ¿Lleva una carretera a otras zonas? ¿Está la barra de demanda por encima de cero?</td></tr>
+      <tr><td>La demanda residencial no sube.</td><td>Puede que la ciudad necesite un <a href={manual('/mechanics/#zones-and-demand')}>estadio</a> (para la industria: un puerto; para las tiendas: un aeropuerto), o que la tasa de impuestos sea demasiado alta.</td></tr>
+      <tr><td>Las zonas se reducen o se abandonan.</td><td>Sin conexión por carretera, sin electricidad, o con mucha contaminación y delincuencia. Abre las capas, véase <a href={manual('/world/')}>el mundo</a>.</td></tr>
+      <tr><td>Se acaba el dinero.</td><td>Sube un poco la tasa de impuestos, financia menos los servicios o deja de construir carreteras que no necesitas; véase <a href={manual('/mechanics/#economy')}>economía</a>.</td></tr>
+      <tr><td>Carreteras atascadas.</td><td>Una segunda ruta o vías; véase <a href={manual('/world/#traffic')}>tráfico</a>.</td></tr>
+      <tr><td>Un incendio se extiende.</td><td>Construye una estación de bomberos a su lado; véase <a href={manual('/world/#fire')}>incendios</a>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">Preguntas frecuentes</h2>
+  <h3 id="faq-platforms">¿En qué sistemas funciona Micropolis?</h3>
+  <p>Windows 10 o posterior, macOS 14 o posterior en Apple Silicon y Linux. Los detalles están en <a href={sitePath('/install/')}>Instalar y jugar</a>.</p>
+  <h3 id="faq-requirements">¿Qué necesito?</h3>
+  <p>Un ordenador de 64 bits con escritorio gráfico, una pantalla de al menos 1280&nbsp;×&nbsp;800 píxeles y aproximadamente 1 GB de memoria libre. Java viene incluido en los instaladores.</p>
+  <h3 id="faq-saves">¿Dónde se guardan mis ciudades y puedo perderlas?</h3>
+  <p>Donde tú elijas. El juego también guarda cada 5 minutos y conserva los tres últimos autoguardados; guardar nunca daña el archivo anterior.</p>
+  <h3 id="faq-scenarios">¿Tengo que jugar los escenarios?</h3>
+  <p>No. Son ciudades con un objetivo; las ciudades de ejemplo y un mapa vacío sirven para construir libremente.</p>
+  <h3 id="faq-disasters">¿Puedo desactivar las catástrofes?</h3>
+  <p>
+    Sí, en <em>Opciones → Catástrofes</em>. Por azar pueden golpear incendios, inundaciones, tornados, terremotos y, en una ciudad contaminada, un monstruo;
+    llegan más a menudo en Difícil que en Fácil. También puedes iniciar cualquier catástrofe desde el menú Catástrofes. Detalles: <a href={manual('/world/#disasters')}>catástrofes</a>.
+  </p>
+  <h3 id="faq-undo">¿Puedo deshacer un error?</h3>
+  <p>El original no tenía deshacer, así que viene desactivado. Activa <em>Permitir deshacer</em> en los ajustes y usa el menú Editar o <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+  <h3 id="faq-multiplayer">¿Hay multijugador?</h3>
+  <p>No. Micropolis es un juego para un solo jugador.</p>
+  <p>Hay más respuestas en la <a href={sitePath('/faq/')}>página de preguntas frecuentes</a> del sitio.</p>
+
+  <h2 id="help">Ayuda y soporte</h2>
+  <ul>
+    <li>¿Has encontrado un error o tienes una idea? Abre una incidencia en el <a href={`${REPOSITORY_URL}/issues`}>gestor de incidencias</a>.</li>
+    <li>Los problemas de seguridad se comunican de forma privada, véase la <a href={`${REPOSITORY_URL}/security/policy`}>política de seguridad</a>.</li>
+    <li>¿Quieres ayudar? <a href={sitePath('/contributing/')}>Contribuir</a> explica cómo, y las traducciones son bienvenidas, véase <a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>traducir</a>.</li>
+    <li>Privacidad: el juego no recopila datos, véase <a href={sitePath('/privacy/')}>privacidad</a>.</li>
+  </ul>
+
+  <h2 id="health">Una nota sobre destellos y movimiento</h2>
+  <p>
+    El juego anima los incendios, las explosiones y un mapa que tiembla durante un terremoto, y algunos indicadores parpadean. Los efectos se mantienen
+    por debajo de tres destellos por segundo. Si eres sensible a los destellos o al movimiento, o haces pausas frente a la pantalla, activa
+    <em>Desactivar temblores y parpadeos</em> en los ajustes y lee <a href={sitePath('/accessibility/')}>accesibilidad</a>. Haz una
+    pausa de vez en cuando; a una ciudad no le importa esperar si pausas el juego.
+  </p>
+
+  <h2 id="credits">Aspectos legales y créditos</h2>
+  <p>
+    Micropolis es software libre bajo la Licencia Pública General de GNU, versión 3. Deriva de la versión GPL de Micropolis
+    (la versión abierta del juego original de construcción de ciudades) de Electronic Arts y Jason Long, cuyo MicropolisJ continúa. El
+    nombre <em>Micropolis</em> está protegido por la Micropolis Public Name License. Los créditos completos, la licencia y el aviso de marca
+    están en <a href={sitePath('/credits/')}>créditos y licencia</a>.
+  </p>

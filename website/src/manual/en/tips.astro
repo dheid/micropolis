@@ -1,9 +1,10 @@
 ---
-import Manual from '../../layouts/Manual.astro';
+import { manualPath } from '../../lib/manual.mjs';
 import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
 ---
 
-<Manual title="Tips, FAQ and credits" description="Beginner tips for Micropolis, answers to common questions, what to do when a city goes wrong, where to get help, and who made the game.">
   <p class="lead">
     A few habits that make cities grow, answers to the questions beginners ask most, and the credits.
   </p>
@@ -23,7 +24,7 @@ import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
   <h2 id="tips">Five tips for a growing city</h2>
   <ol>
     <li><strong>Power first.</strong> Build the plant, the power lines and one road before you zone; unpowered zones never grow.</li>
-    <li><strong>Zone in a balance.</strong> Follow the <a href={sitePath('/manual/controls/')}>demand indicator</a>: when one bar is high, zone that kind, and not more than the bar asks for.</li>
+    <li><strong>Zone in a balance.</strong> Follow the <a href={manual('/controls/')}>demand indicator</a>: when one bar is high, zone that kind, and not more than the bar asks for.</li>
     <li><strong>Keep the budget in the black.</strong> Leave the tax rate at 7 percent on Easy and fund the services fully; change it by a point at a time and watch the demand.</li>
     <li><strong>Separate homes from factories.</strong> Pollution and crime lower the land value; put industry at the edge, parks and water between, and a police and a fire station in every neighborhood.</li>
     <li><strong>Save often.</strong> Save before you try something risky, and use the Disasters menu on a copy of your city to see how it copes.</li>
@@ -36,11 +37,11 @@ import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
     </thead>
     <tbody>
       <tr><td>Nothing grows.</td><td>Is a zone powered (power overlay)? Does a road lead to other zones? Is the demand bar above zero?</td></tr>
-      <tr><td>Residential demand will not rise.</td><td>The city may need a <a href={sitePath('/manual/mechanics/#zones-and-demand')}>stadium</a> (industry: a seaport, shops: an airport), or the tax rate is too high.</td></tr>
-      <tr><td>Zones shrink or are abandoned.</td><td>No road connection, no power, or high pollution and crime. Open the overlays, see <a href={sitePath('/manual/world/')}>the world</a>.</td></tr>
-      <tr><td>The money runs out.</td><td>Raise the tax rate a little, fund services less, or stop building roads you do not need; see <a href={sitePath('/manual/mechanics/#economy')}>economy</a>.</td></tr>
-      <tr><td>Jammed roads.</td><td>A second route or rails; see <a href={sitePath('/manual/world/#traffic')}>traffic</a>.</td></tr>
-      <tr><td>A fire is spreading.</td><td>Build a fire station next to it; see <a href={sitePath('/manual/world/#fire')}>fire</a>.</td></tr>
+      <tr><td>Residential demand will not rise.</td><td>The city may need a <a href={manual('/mechanics/#zones-and-demand')}>stadium</a> (industry: a seaport, shops: an airport), or the tax rate is too high.</td></tr>
+      <tr><td>Zones shrink or are abandoned.</td><td>No road connection, no power, or high pollution and crime. Open the overlays, see <a href={manual('/world/')}>the world</a>.</td></tr>
+      <tr><td>The money runs out.</td><td>Raise the tax rate a little, fund services less, or stop building roads you do not need; see <a href={manual('/mechanics/#economy')}>economy</a>.</td></tr>
+      <tr><td>Jammed roads.</td><td>A second route or rails; see <a href={manual('/world/#traffic')}>traffic</a>.</td></tr>
+      <tr><td>A fire is spreading.</td><td>Build a fire station next to it; see <a href={manual('/world/#fire')}>fire</a>.</td></tr>
     </tbody>
   </table>
 
@@ -56,7 +57,7 @@ import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
   <h3 id="faq-disasters">Can I switch the disasters off?</h3>
   <p>
     Yes, under <em>Options → Disasters</em>. By chance fires, floods, tornadoes, earthquakes and, in a polluted city, a monster can strike;
-    they come more often on Hard than on Easy. You can also start any disaster from the Disasters menu. Details: <a href={sitePath('/manual/world/#disasters')}>disasters</a>.
+    they come more often on Hard than on Easy. You can also start any disaster from the Disasters menu. Details: <a href={manual('/world/#disasters')}>disasters</a>.
   </p>
   <h3 id="faq-undo">Can I undo a mistake?</h3>
   <p>The original had no undo, so it is off. Switch on <em>Allow Undo</em> in the settings and use the Edit menu or <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
@@ -87,4 +88,3 @@ import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
     name <em>Micropolis</em> is protected by the Micropolis Public Name License. The full credits, the license and the trademark
     notice are on <a href={sitePath('/credits/')}>credits and license</a>.
   </p>
-</Manual>

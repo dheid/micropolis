@@ -1,28 +1,45 @@
 ---
 import Base from './Base.astro';
-import { sitePath } from '../../site.config.mjs';
-import { CHAPTERS } from '../lib/manual.mjs';
+import { LANGUAGES, chaptersOf, manualMeta, manualPath } from '../lib/manual.mjs';
 
 interface Props {
   title: string;
   description: string;
+  lang: string;
+  // The chapter in every language, or the hub (the empty string) when the page is not a chapter.
+  chapter?: string;
 }
 
-const { title, description } = Astro.props;
-const position = CHAPTERS.findIndex((chapter) => chapter.href === Astro.url.pathname);
-const previous = position > 0 ? CHAPTERS[position - 1] : undefined;
-const next = position >= 0 && position < CHAPTERS.length - 1 ? CHAPTERS[position + 1] : undefined;
+const { title, description, lang, chapter = '' } = Astro.props;
+const meta = manualMeta(lang);
+const chapters = chaptersOf(lang);
+const position = chapters.findIndex((entry) => entry.slug === chapter);
+const previous = position > 0 ? chapters[position - 1] : undefined;
+const next = position >= 0 && position < chapters.length - 1 ? chapters[position + 1] : undefined;
+const pageIn = (language: string) => manualPath(language, chapter ? `/${chapter}/` : '/');
+const alternates = LANGUAGES.map((language) => ({ lang: manualMeta(language).htmlLang, href: pageIn(language) }));
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} lang={meta.htmlLang} alternates={alternates}>
   <div class="band band-dark">
     <article class="container prose manual">
-      <p class="manual-trail"><a href={sitePath('/manual/')}>Manual</a></p>
+      {chapter && <p class="manual-trail"><a href={manualPath(lang, '/')}>{meta.trail}</a></p>}
       <h1>{title}</h1>
       <slot />
-      <nav class="manual-pager" aria-label="Chapters">
+      <nav class="manual-pager" aria-label={meta.chaptersLabel}>
         <span>{previous && <a href={previous.href} rel="prev">← {previous.title}</a>}</span>
         <span>{next && <a href={next.href} rel="next">{next.title} →</a>}</span>
+      </nav>
+      <nav class="manual-languages" aria-label={meta.languagesLabel}>
+        <ul>
+          {LANGUAGES.map((language) => (
+            <li>
+              {language === lang
+                ? <span aria-current="true">{manualMeta(language).name}</span>
+                : <a href={pageIn(language)} hreflang={manualMeta(language).htmlLang} lang={manualMeta(language).htmlLang}>{manualMeta(language).name}</a>}
+            </li>
+          ))}
+        </ul>
       </nav>
     </article>
   </div>

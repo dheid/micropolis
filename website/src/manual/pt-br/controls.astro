@@ -1,0 +1,195 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { Picture } from 'astro:assets';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import * as pictures from '../../lib/pictures.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Este capítulo mostra como conduzir o jogo só com o mouse ou só com o teclado, e como ler as janelas do jogo.
+  </p>
+
+  <nav class="contents" aria-label="Neste capítulo">
+    <h2>Neste capítulo</h2>
+    <ul>
+      <li><a href="#mouse-and-keyboard">Mouse e teclado</a></li>
+      <li><a href="#the-main-window">A janela principal</a></li>
+      <li><a href="#demand-indicator">O indicador de demanda</a></li>
+      <li><a href="#map-and-overlays">O mapa e as camadas</a></li>
+      <li><a href="#budget-window">A janela de orçamento</a></li>
+      <li><a href="#evaluation-window">A avaliação</a></li>
+      <li><a href="#graphs">Os gráficos</a></li>
+      <li><a href="#menus">Menus</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="mouse-and-keyboard">Mouse e teclado</h2>
+  <p>
+    Escolha uma ferramenta à esquerda e depois clique ou arraste no mapa. Enquanto você arrasta, os quadrados planejados aparecem sobre o mapa como fantasmas cinza;
+    nada é construído nem pago antes de você soltar. Os quadrados em que a ferramenta não pode construir aparecem riscados, e o painel de mensagens diz
+    por quê: água, árvores, escombros, um prédio no caminho ou a borda da cidade.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Ação</th><th>Mouse</th><th>Teclado</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Construir com a ferramenta selecionada</td><td>Clicar ou arrastar com o botão esquerdo</td><td><kbd>Tab</kbd> define o início (<kbd>Enter</kbd> também), as setas desenham, <kbd>Enter</kbd> constrói, <kbd>Esc</kbd> abandona</td></tr>
+      <tr><td>Consultar um quadrado</td><td>Clique com o botão direito; segure e arraste para consultar cada quadrado por onde passar</td><td>Segure <kbd>Q</kbd> ou selecione a ferramenta Consulta</td></tr>
+      <tr><td>Usar uma ferramenta enquanto a tecla está pressionada</td><td></td><td><kbd>B</kbd> demolir, <kbd>R</kbd> rua, <kbd>P</kbd> linha de energia, <kbd>T</kbd> trilho, <kbd>Q</kbd> consulta</td></tr>
+      <tr><td>Próxima ou anterior ferramenta</td><td>Clicar nela na paleta</td><td><kbd>X</kbd> e <kbd>Z</kbd></td></tr>
+      <tr><td>Desenhar uma linha reta com a ferramenta Parque</td><td>Segurar <kbd>Ctrl</kbd> ao arrastar</td><td></td></tr>
+      <tr><td>Mover o mapa</td><td>Arrastar com o botão do meio, ou segurar <kbd>Space</kbd> e arrastar com o esquerdo</td><td>Setas (<kbd>Shift</kbd> move uma tela inteira)</td></tr>
+      <tr><td>Zoom</td><td><kbd>Ctrl</kbd> e a roda, no ponteiro</td><td><kbd>+</kbd> e <kbd>-</kbd></td></tr>
+      <tr><td>Velocidade</td><td>Os botões de velocidade na extremidade direita da barra de status</td><td><kbd>1</kbd> Muito lento, <kbd>2</kbd> Lento, <kbd>3</kbd> Normal, <kbd>4</kbd> Rápido, <kbd>5</kbd> Muito rápido</td></tr>
+      <tr><td>Pausar e continuar</td><td>O botão de pausa</td><td><kbd>0</kbd> ou a tecla <kbd>Pause</kbd></td></tr>
+      <tr><td>Parar todos os sons</td><td></td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table>
+  <p>
+    As setas movem o mapa ou, depois que <kbd>Tab</kbd> coloca o foco no mapa, a moldura que marca o quadrado em que as teclas constroem.
+    As configurações decidem se a roda do mouse e dois dedos no touchpad ampliam ou movem o mapa. <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>,</kbd> e <kbd>Ctrl</kbd>+<kbd>Q</kbd> criam, carregam e salvam uma cidade, abrem as configurações e saem do jogo.
+    O jogo inteiro pode ser jogado sem mouse; <a href={sitePath('/accessibility/')}>a página de acessibilidade</a> diz o que mais ajuda.
+  </p>
+
+  <h2 id="the-main-window">A janela principal</h2>
+  <p>O mapa ocupa a maior parte da janela; ao redor dele:</p>
+  <ul>
+    <li><strong>Barra de status</strong> acima do mapa: o indicador de demanda, o nome da cidade, a data, o caixa com a variação no último ano, a população, o ícone de dinheiro para o orçamento e os botões de velocidade.</li>
+    <li><strong>Ferramentas</strong> à esquerda: um botão para cada ferramenta, com o preço na dica.</li>
+    <li><strong>Painel lateral</strong> à direita: o minimapa acima das mensagens e, separada por uma linha, a avaliação.</li>
+    <li><strong>Gráficos</strong> recolhidos abaixo do mapa.</li>
+  </ul>
+  <p>
+    A seta de um divisor recolhe e expande as ferramentas, o painel lateral, o minimapa, a avaliação ou os gráficos, e arrastar
+    o divisor muda o tamanho deles; <kbd>F8</kbd> alcança os divisores pelo teclado. Uma notificação sobre um lugar da cidade, por
+    exemplo a resposta da ferramenta Consulta, ocupa o lugar das mensagens até você fechá-la com <kbd>Esc</kbd>.
+  </p>
+  <p>
+    As ferramentas: <ToolIcon tool="bulldozer" />demolir, <ToolIcon tool="wire" />linha de energia, <ToolIcon tool="roads" />rua, <ToolIcon tool="rail" />trilho, <ToolIcon tool="park" />parque, <ToolIcon tool="residential" />residencial, <ToolIcon tool="commercial" />comercial, <ToolIcon tool="industrial" />industrial, <ToolIcon tool="fire" />quartel de bombeiros, <ToolIcon tool="police" />delegacia, <ToolIcon tool="stadium" />estádio, <ToolIcon tool="seaport" />porto, <ToolIcon tool="airport" />aeroporto, <ToolIcon tool="powerplant" />usina a carvão, <ToolIcon tool="nuclear" />usina
+    nuclear e <ToolIcon tool="query" />consulta. Custos e regras estão na <a href={manual('/mechanics/#tools')}>tabela de ferramentas</a>.
+  </p>
+
+  <h2 id="demand-indicator">O indicador de demanda</h2>
+  <p>
+    O pequeno medidor na barra de status mostra três barras para a demanda de zonas residenciais, comerciais e industriais. Uma barra acima do
+    meio significa que as pessoas querem mais daquele tipo; uma barra abaixo significa que há demais. As zonas crescem onde a demanda é
+    alta, então ele diz o que demarcar em seguida; clicar nele abre a avaliação. Por que a demanda sobe ou cai é explicado em <a href={manual('/mechanics/#zones-and-demand')}>zonas e demanda</a>.
+  </p>
+
+  <h2 id="map-and-overlays">O mapa e as camadas</h2>
+  <p>
+    O minimapa mostra a cidade inteira. O menu <em>Zonas</em> o limita a todas as zonas ou a quadrados residenciais, comerciais, industriais ou
+    de transporte. O menu <em>Camadas</em> pinta uma medição por cima dele:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Camada</th><th>Mostra</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Densidade populacional</td><td>onde muita gente mora e trabalha</td></tr>
+      <tr><td>Taxa de crescimento</td><td>onde a população está subindo ou caindo</td></tr>
+      <tr><td>Valor do terreno</td><td>quanto vale um lugar; ele aumenta os impostos e o crescimento</td></tr>
+      <tr><td>Criminalidade</td><td>onde o crime é alto</td></tr>
+      <tr><td>Poluição</td><td>onde o ar está sujo</td></tr>
+      <tr><td>Densidade do tráfego</td><td>onde as ruas estão cheias</td></tr>
+      <tr><td>Rede elétrica</td><td>quais quadrados têm energia</td></tr>
+      <tr><td>Cobertura dos bombeiros</td><td>até onde chega um quartel de bombeiros</td></tr>
+      <tr><td>Cobertura policial</td><td>até onde chega uma delegacia</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryPower}
+      alt="O minimapa com a camada da rede elétrica"
+      formats={['webp']}
+      widths={[pictures.galleryPower.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>O minimapa com a camada da rede elétrica mostra qual parte da cidade tem energia.</figcaption>
+  </figure>
+
+  <h2 id="budget-window">A janela de orçamento</h2>
+  <p>
+    Clique no caixa ou no ícone de dinheiro para abrir o orçamento. No alto você define a <em>alíquota</em>; abaixo dela ficam três níveis de verba,
+    para o fundo de transporte (ruas e trilhos), o fundo da polícia e o fundo dos bombeiros, com o que cada um pede e o que é pago. <em>Receita anual</em> lista os impostos arrecadados e as despesas do último ano. No fim de cada ano a janela abre sozinha para você ajustar o orçamento; com <em>Orçamento automático</em> ligado ela fica fechada e as alíquotas que você definiu continuam valendo. Os números e seu efeito estão em <a href={manual('/mechanics/#economy')}>economia</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryBudget}
+      alt="A janela de orçamento"
+      formats={['webp']}
+      widths={[pictures.galleryBudget.width]}
+      sizes="(min-width: 60rem) 30rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>A janela de orçamento: alíquota, níveis de verba e a receita do último ano.</figcaption>
+  </figure>
+
+  <h2 id="evaluation-window">A avaliação</h2>
+  <p>
+    A avaliação é o veredito dos cidadãos, atualizado uma vez por ano. <em>Opinião pública</em> mostra quantos deles acham que você está
+    fazendo um bom trabalho e quais são os piores problemas, <em>Estatísticas</em> mostra população, saldo migratório, valor avaliado, a categoria
+    da cidade e a dificuldade, e a nota da cidade vai de 0 a 1000. Como ela é composta está em <a href={manual('/mechanics/#evaluation')}>avaliação e categorias de cidade</a>.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryEvaluation}
+      alt="A avaliação com a opinião pública, as estatísticas e a nota da cidade"
+      formats={['webp']}
+      widths={[pictures.galleryEvaluation.width]}
+      sizes="(min-width: 60rem) 24rem, 80vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>A avaliação: opinião pública, estatísticas e a nota da cidade.</figcaption>
+  </figure>
+
+  <h2 id="graphs">Os gráficos</h2>
+  <p>
+    Os gráficos abaixo do mapa mostram o histórico da cidade. Seis botões ligam e desligam curvas: população residencial, comercial e
+    industrial, fluxo de caixa, crime e poluição. Mais dois botões escolhem entre os últimos 10 anos e os últimos
+    120 anos.
+  </p>
+  <figure>
+    <Picture
+      class="pixel"
+      src={pictures.galleryGraphs}
+      alt="Os gráficos do histórico de uma cidade"
+      formats={['webp']}
+      widths={[pictures.galleryGraphs.width]}
+      sizes="(min-width: 60rem) 40rem, 90vw"
+      loading="lazy"
+      quality={80}
+    />
+    <figcaption>Os gráficos mostram como população, dinheiro, crime e poluição evoluíram.</figcaption>
+  </figure>
+
+  <h2 id="menus">Menus</h2>
+  <table>
+    <thead>
+      <tr><th>Menu</th><th>O que há nele</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Jogo</td><td>Nova cidade, Carregar cidade, Salvar cidade, Salvar cidade como, Restaurar salvamento automático, Cidades recentes, Cidades de exemplo, Cenários e Sair</td></tr>
+      <tr><td>Opções</td><td>O submenu Dificuldade (Fácil, Médio, Difícil), Orçamento automático, Demolição automática, Ir ao local automaticamente, Desastres (ligado ou desligado), Som, Configurações, Suavizar escala, Ampliar e Reduzir</td></tr>
+      <tr><td>Editar</td><td>Desfazer e Refazer, só se <em>Permitir desfazer</em> estiver ligado nas configurações</td></tr>
+      <tr><td>Desastres</td><td>Provocar você mesmo um monstro, incêndio, inundação, fusão nuclear, tornado, terremoto ou queda de avião; o jogo pergunta antes</td></tr>
+      <tr><td>Zonas, Camadas</td><td>O que o minimapa mostra</td></tr>
+      <tr><td>Ajuda</td><td>Sobre</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Todos os menus podem ser acessados pelo teclado: segure <kbd>Alt</kbd> e pressione a letra sublinhada. <em>Demolição automática</em> limpa árvores e escombros onde você constrói, por um pequeno custo extra; <em>Ir ao local automaticamente</em> leva a visão
+    ao lugar de um desastre ou de outra mensagem que tenha um local.
+  </p>

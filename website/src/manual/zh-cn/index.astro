@@ -1,0 +1,45 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    这份指南写给新上任的市长：带你从下载一路走到一座不断成长的城市，需要细节时再指引你去查阅。
+  </p>
+
+  <h2 id="first-steps">第一步</h2>
+  <p>
+    建立一座城市，修一座发电厂、划三种区域、铺一条路，然后看它成长：<a href={manual('/getting-started/#first-steps')}>你的前十分钟</a>。
+  </p>
+
+  <h2 id="for-beginners">新手入门</h2>
+  <p>
+    学会鼠标、按键和游戏中的各个窗口，并学会看懂需求指示器和评估：<a href={manual('/controls/')}>操作与界面</a>。
+  </p>
+
+  <h2 id="level-up">进阶</h2>
+  <p>
+    了解区域为什么会成长或衰败、每种工具的造价，以及税收和服务如何影响预算：<a href={manual('/mechanics/')}>目标与核心机制</a>。
+  </p>
+
+  <h2 id="the-world">世界</h2>
+  <p>
+    地价、污染、犯罪、交通、火灾和灾害，以及每个情景会给你出什么难题：<a href={manual('/world/')}>世界与灾害</a>。新手技巧、故障排查和制作名单见<a href={manual('/tips/')}>技巧、常见问题与制作名单</a>。
+  </p>
+
+  <h2 id="play-with-friends">与朋友同乐</h2>
+  <p>
+    Micropolis 是单人游戏，所以没有什么可加入的。你可以分享保存好的城市文件，朋友能在自己的游戏里打开它：<a href={manual('/getting-started/#load-and-save')}>载入与保存</a>。
+  </p>
+
+  <h2 id="chapters">全部章节</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a>：{chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">常见问题</h2>
+  <p>
+    关于平台、系统要求、存档和情景的简短回答在<a href={manual('/tips/#faq')}>手册常见问题</a>里；更多问答见<a href={sitePath('/faq/')}>常见问题页面</a>。
+  </p>

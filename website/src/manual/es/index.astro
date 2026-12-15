@@ -1,0 +1,46 @@
+---
+import { chaptersOf, manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Esta guía es para alcaldes novatos: te lleva de la descarga a una ciudad en crecimiento y te señala los detalles para cuando los quieras.
+  </p>
+
+  <h2 id="first-steps">Primeros pasos</h2>
+  <p>
+    Funda una ciudad, construye una central eléctrica, tres zonas y una carretera, y mírala crecer: <a href={manual('/getting-started/#first-steps')}>tus primeros diez minutos</a>.
+  </p>
+
+  <h2 id="for-beginners">Para principiantes</h2>
+  <p>
+    Aprende el ratón, las teclas y las ventanas del juego, y cómo leer el indicador de demanda y la evaluación: <a href={manual('/controls/')}>controles e interfaz</a>.
+  </p>
+
+  <h2 id="level-up">Sube de nivel</h2>
+  <p>
+    Entiende por qué las zonas crecen o mueren, cuánto cuesta cada herramienta y cómo los impuestos y los servicios dan forma al presupuesto: <a href={manual('/mechanics/')}>objetivo y mecánicas básicas</a>.
+  </p>
+
+  <h2 id="the-world">El mundo</h2>
+  <p>
+    El valor del suelo, la contaminación, la delincuencia, el tráfico, los incendios y las catástrofes, y lo que te depara cada escenario: <a href={manual('/world/')}>el mundo y sus peligros</a>. Los consejos para principiantes, la solución de problemas y los créditos están en <a href={manual('/tips/')}>consejos, preguntas frecuentes y créditos</a>.
+  </p>
+
+  <h2 id="play-with-friends">Juega con amigos</h2>
+  <p>
+    Micropolis es un juego para un solo jugador, así que no hay a qué unirse. Puedes compartir un archivo de ciudad guardado y un amigo puede abrirlo
+    en su juego: <a href={manual('/getting-started/#load-and-save')}>cargar y guardar</a>.
+  </p>
+
+  <h2 id="chapters">Todos los capítulos</h2>
+  <ol class="manual-guide">
+    {chaptersOf(lang).map((chapter) => <li><a href={chapter.href}>{chapter.title}</a>: {chapter.summary}</li>)}
+  </ol>
+
+  <h2 id="questions">Preguntas</h2>
+  <p>
+    Respuestas breves sobre plataformas, requisitos, partidas guardadas y escenarios están en las <a href={manual('/tips/#faq')}>preguntas frecuentes del manual</a>; hay más en la <a href={sitePath('/faq/')}>página de preguntas frecuentes</a>.
+  </p>

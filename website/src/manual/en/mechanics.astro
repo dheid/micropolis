@@ -1,10 +1,10 @@
 ---
-import Manual from '../../layouts/Manual.astro';
-import { sitePath } from '../../../site.config.mjs';
+import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
 ---
 
-<Manual title="Goal and core mechanics" description="How a Micropolis city works: the goal, zones and demand, power, roads, services, taxes and the budget, the evaluation, the city classes and every tool with its cost. Checked against the game's code.">
   <p class="lead">
     This chapter explains the rules behind the city: what you are working towards, what makes zones grow, where the money comes
     from and goes, and what every tool costs.
@@ -225,4 +225,3 @@ import ToolIcon from '../../components/ToolIcon.astro';
   <p>
     Traffic and crime mean the averages over the whole city that the traffic and crime overlays are based on. A scenario can be saved and continued like any other city. The original announces nothing when a scenario starts; switch on <em>Show Scenario Goal</em> in the Options menu to see its name and goal in the message pane.
   </p>
-</Manual>

@@ -1,0 +1,87 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    几个能让城市成长的习惯、新手最常问的问题的解答，以及制作名单。
+  </p>
+
+  <nav class="contents" aria-label="本章内容">
+    <h2>本章内容</h2>
+    <ul>
+      <li><a href="#tips">让城市成长的五个技巧</a></li>
+      <li><a href="#troubleshooting">出问题时怎么办</a></li>
+      <li><a href="#faq">常见问题</a></li>
+      <li><a href="#help">帮助与支持</a></li>
+      <li><a href="#health">关于闪烁和动态效果的提示</a></li>
+      <li><a href="#credits">法律信息与制作名单</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="tips">让城市成长的五个技巧</h2>
+  <ol>
+    <li><strong>先通电。</strong>在划区之前，先建好发电厂、电线和一条路；没有电的区域永远不会成长。</li>
+    <li><strong>均衡划区。</strong>跟着<a href={manual('/controls/')}>需求指示器</a>走：哪根柱子高，就划哪种区域，而且不要超出柱子所要求的量。</li>
+    <li><strong>让预算保持盈余。</strong>简单难度下把税率保持在 7 %，并给服务设施足额拨款；每次只调整一个百分点，并观察需求的变化。</li>
+    <li><strong>把住宅和工厂分开。</strong>污染和犯罪会降低地价；把工业放在边缘，中间隔着公园和水面，并在每个街区都建一座警察局和一座消防局。</li>
+    <li><strong>常保存。</strong>在尝试有风险的事情之前先保存，并在你城市的副本上使用灾害菜单，看看它能不能扛住。</li>
+  </ol>
+
+  <h2 id="troubleshooting">出问题时怎么办</h2>
+  <table>
+    <thead>
+      <tr><th>问题</th><th>检查什么</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>什么都不成长。</td><td>区域通电了吗（看电网图层）？有没有路通向其他区域？需求柱子高于零吗？</td></tr>
+      <tr><td>住宅需求升不上去。</td><td>城市可能需要一座<a href={manual('/mechanics/#zones-and-demand')}>体育场</a>（工业需要港口，商业需要机场），或者税率太高。</td></tr>
+      <tr><td>区域萎缩或被废弃。</td><td>没有道路连接、没有电，或者污染和犯罪很高。打开各个图层，见<a href={manual('/world/')}>世界与灾害</a>。</td></tr>
+      <tr><td>钱花光了。</td><td>把税率稍微提高一点，减少服务拨款，或者停止修建不需要的道路；见<a href={manual('/mechanics/#economy')}>经济</a>。</td></tr>
+      <tr><td>道路堵塞。</td><td>第二条路线或铁路；见<a href={manual('/world/#traffic')}>交通</a>。</td></tr>
+      <tr><td>火灾正在蔓延。</td><td>在旁边建一座消防局；见<a href={manual('/world/#fire')}>火灾</a>。</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">常见问题</h2>
+  <h3 id="faq-platforms">Micropolis 能在哪些系统上运行？</h3>
+  <p>Windows 10 或更新版本、搭载 Apple 芯片的 macOS 14 或更新版本，以及 Linux。详情见<a href={sitePath('/install/')}>安装与游玩</a>。</p>
+  <h3 id="faq-requirements">我需要什么条件？</h3>
+  <p>一台带图形桌面的 64 位电脑，屏幕至少 1280&nbsp;×&nbsp;800 像素，以及约 1 GB 的可用内存。Java 包含在安装包里。</p>
+  <h3 id="faq-saves">我的城市保存在哪里？会丢失吗？</h3>
+  <p>保存在你选择的位置。游戏还会每 5 分钟自动保存一次，并保留最近三份自动存档；保存绝不会损坏之前的文件。</p>
+  <h3 id="faq-scenarios">我必须玩情景吗？</h3>
+  <p>不必。它们是带有目标的城市；示例城市和空白地图可以让你自由建设。</p>
+  <h3 id="faq-disasters">可以关闭灾害吗？</h3>
+  <p>
+    可以，在<em>选项 → 灾害</em>里。火灾、洪水、龙卷风、地震，以及在污染严重的城市里出现的怪兽，都可能随机来袭；
+    它们在困难难度下比在简单难度下更常发生。你也可以从灾害菜单里引发任何一种灾害。详情：<a href={manual('/world/#disasters')}>灾害</a>。
+  </p>
+  <h3 id="faq-undo">可以撤销错误操作吗？</h3>
+  <p>原版没有撤销，所以它默认是关闭的。在设置中开启<em>允许撤销</em>，然后使用编辑菜单或 <kbd>Ctrl</kbd>+<kbd>Z</kbd>。</p>
+  <h3 id="faq-multiplayer">有多人游戏吗？</h3>
+  <p>没有。Micropolis 是单人游戏。</p>
+  <p>更多解答见网站的<a href={sitePath('/faq/')}>常见问题页面</a>。</p>
+
+  <h2 id="help">帮助与支持</h2>
+  <ul>
+    <li>发现了错误，或者有新想法？请在<a href={`${REPOSITORY_URL}/issues`}>问题跟踪器</a>里提一个 issue。</li>
+    <li>安全问题请私下报告，见<a href={`${REPOSITORY_URL}/security/policy`}>安全政策</a>。</li>
+    <li>想帮忙？<a href={sitePath('/contributing/')}>参与贡献</a>介绍了方法，也欢迎翻译，见<a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>翻译指南</a>。</li>
+    <li>隐私：游戏不收集任何数据，见<a href={sitePath('/privacy/')}>隐私</a>。</li>
+  </ul>
+
+  <h2 id="health">关于闪烁和动态效果的提示</h2>
+  <p>
+    游戏会为火灾、爆炸和地震时晃动的地图加入动画，有些指示器也会闪烁。这些效果每秒闪烁都不超过三次。如果你对闪烁或动态效果敏感，或者想让眼睛离开屏幕休息一下，请在设置中开启
+    <em>关闭晃动和闪烁</em>，并阅读<a href={sitePath('/accessibility/')}>无障碍</a>。也请时不时休息一下；只要你暂停游戏，城市是不介意等你的。
+  </p>
+
+  <h2 id="credits">法律信息与制作名单</h2>
+  <p>
+    Micropolis 是依据 GNU 通用公共许可证第 3 版发布的自由软件。它源自 Electronic Arts 和 Jason Long 发布的 Micropolis 的 GPL 版本
+    （原版城市建设游戏的开源版本），并延续了他的 MicropolisJ。
+    <em>Micropolis</em> 这个名称受 Micropolis 公共名称许可证保护。完整的制作名单、许可证和商标声明在<a href={sitePath('/credits/')}>制作名单与许可证</a>。
+  </p>

@@ -1,0 +1,125 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Ce chapitre conduit un nouveau maire du téléchargement à une première petite commune : ce qu'il faut avoir, comment fonder, sauvegarder et charger une ville,
+    et que construire en premier.
+  </p>
+
+  <nav class="contents" aria-label="Dans ce chapitre">
+    <h2>Dans ce chapitre</h2>
+    <ul>
+      <li><a href="#requirements-and-install">Configuration requise et installation</a></li>
+      <li><a href="#found-a-city">Fonder une ville</a></li>
+      <li><a href="#first-steps">Premiers pas : vos dix premières minutes</a></li>
+      <li><a href="#load-and-save">Charger et sauvegarder</a></li>
+      <li><a href="#settings">Paramètres</a></li>
+      <li><a href="#the-goal">L'objectif</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">Configuration requise et installation</h2>
+  <p>
+    Il vous faut un ordinateur 64 bits avec un bureau graphique et un écran d'au moins 1280&nbsp;×&nbsp;800 pixels ; les installateurs apportent leur propre
+    Java. Les téléchargements, les versions de système et l'avertissement que Windows ou macOS affiche une seule fois sont sur <a href={sitePath('/install/')}>Installer et jouer</a>.
+  </p>
+
+  <h2 id="found-a-city">Fonder une ville</h2>
+  <p>
+    Au démarrage, la fenêtre d'accueil propose <em>Fonder une nouvelle ville</em>, <em>Ouvrir une ville</em> et, une fois que vous avez joué, <em>Continuer</em> avec la dernière ville jouée. Une nouvelle ville commence par un aperçu de la carte, un terrain généré (rivières, lacs et arbres) ; <em>Carte précédente</em> et <em>Carte suivante</em> font défiler d'autres cartes, et <em>Fonder une ville sur cette carte</em> lance la partie ; fermer la fenêtre au démarrage fait la même chose. <em>Manuel</em>, en bas à droite, ouvre ce manuel dans votre navigateur, et <em>Paramètres…</em> en dessous ouvre les <a href="#settings">paramètres</a> avant de jouer.
+    Plus tard, <kbd>Ctrl</kbd>+<kbd>N</kbd> ou <em>Jeu → Nouvelle ville…</em> fait la même chose.
+  </p>
+  <p>
+    La ville n'a pas de nom tant que vous ne la sauvegardez pas : le nom du fichier devient le nom dans le titre de la fenêtre.
+    La difficulté se choisit sous <em>Options → Difficulté</em> (et dans les paramètres) ; elle détermine l'argent de départ et la
+    générosité de l'économie.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Difficulté</th><th>Fonds de départ</th><th>Recettes fiscales</th><th>Entretien des routes et des voies ferrées</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Facile</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>Moyenne</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>Difficile</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    La difficulté déplace aussi le taux d'imposition auquel les gens ne sont ni attirés ni repoussés, voir <a href={manual('/mechanics/#taxes')}>les impôts</a>. Commencez en Facile.
+  </p>
+
+  <h2 id="first-steps">Premiers pas : vos dix premières minutes</h2>
+  <p>
+    Une ville grandit là où trois choses se rencontrent : de l'électricité, une route et de la place pour construire. Les outils sont à gauche de la carte ; le prix d'un
+    outil s'affiche quand vous le sélectionnez, et le <a href={manual('/mechanics/#tools')}>tableau de tous les outils</a> les énumère.
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>Placez une centrale électrique</strong> sur un terrain plat, pas à l'endroit où vous voulez des maisons.
+      La centrale au charbon coûte 3,000 et mesure 4&nbsp;×&nbsp;4 cases.
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>Délimitez des zones</strong> : un clic crée une zone de 3&nbsp;×&nbsp;3 (100 chacune). Commencez par quelques zones résidentielles, une zone commerciale et une
+      zone industrielle : il faut aux gens des logements, des commerces et des emplois. Les zones démarrent vides et se remplissent toutes seules.
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>Raccordez l'électricité.</strong> Le courant circule par les lignes électriques (5 par case) et par les
+      cases des zones qui se touchent : une rangée de zones le transmet donc. Une zone sans courant ne peut pas grandir, elle ne peut que rétrécir.
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>Tracez des routes</strong> (10 par case) le long des zones ; faites glisser la souris pour dessiner une ligne. Les gens et les marchandises
+      circulent sur les routes.
+    </li>
+    <li>
+      <strong>Laissez le temps passer.</strong> Les boutons de vitesse sont à l'extrémité droite de la barre d'état. Surveillez l'indicateur de demande en haut :
+      quand une barre monte, ce type de zone est demandé.
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>Ajoutez des services</strong> quand la ville compte quelques centaines d'habitants :
+      un poste de police et une caserne de pompiers coûtent 500 chacun.
+    </li>
+  </ol>
+  <p>
+    La sauvegarde est à un raccourci de distance (<kbd>Ctrl</kbd>+<kbd>S</kbd>), et le jeu sauvegarde pour vous toutes les 5 minutes.
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>Erreur courante :</strong> des zones qui restent vides n'ont généralement ni courant ni route à côté. Ouvrez le calque d'électricité
+      sur la minicarte (<em>Calques → Carte énergétique</em>) pour voir ce qui est raccordé.
+    </p>
+  </div>
+
+  <h2 id="load-and-save">Charger et sauvegarder</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd> charge une ville, <kbd>Ctrl</kbd>+<kbd>S</kbd> la sauvegarde, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> la sauvegarde sous un autre nom. <em>Jeu → Villes récentes</em> liste les villes que vous avez ouvertes récemment.
+    La sauvegarde n'abîme jamais le fichier précédent, même si elle échoue à mi-chemin. Une ville sauvegardée est un seul fichier que vous pouvez copier sur un autre
+    ordinateur.
+  </p>
+  <p>
+    Tant que la ville évolue, le jeu la sauvegarde automatiquement toutes les 5 minutes et garde les trois dernières sauvegardes automatiques dans <code>.micropolis/autosave</code> de votre dossier personnel ; <em>Jeu → Restaurer une sauvegarde automatique…</em> en ramène une.
+  </p>
+  <p>
+    <em>Villes d'exemple…</em> dans le menu Jeu ouvre l'une des 23 villes toutes faites du jeu original ; en sauvegarder une demande un nouveau
+    nom, si bien que la ville livrée avec le jeu reste intacte. <em>Scénarios…</em> lance l'une des sept villes avec un problème et une échéance, voir <a href={manual('/mechanics/#the-goal')}>l'objectif</a>.
+  </p>
+
+  <h2 id="settings">Paramètres</h2>
+  <p>
+    <em>Options → Paramètres…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) regroupe le son, la mise à l'échelle lissée, la désactivation des secousses et du clignotement,
+    la difficulté, le thème de couleurs (clair, sombre ou contraste élevé), le zoom, la taille de l'interface et la langue. Le menu Options active et désactive aussi <em>Budget automatique</em>, <em>Bulldozer automatique</em>, <em>Aller automatiquement aux événements</em> et <em>Désastres</em>. Le jeu retient vos choix.
+    La taille de l'interface et la langue s'appliquent après un redémarrage.
+  </p>
+
+  <h2 id="the-goal">L'objectif</h2>
+  <p>
+    Dans le jeu classique, il n'y a pas de fin : vous bâtissez une ville qui devient aussi grande et aussi heureuse que vous le pouvez, et
+    l'évaluation vous dit comment les citoyens vous jugent. Les sept scénarios sont différents : chacun a un problème et une échéance, et
+    à l'échéance votre ville est jugée et vous gagnez ou êtes destitué. Plus de détails sur les deux dans <a href={manual('/mechanics/#the-goal')}>objectif et mécanismes de base</a>.
+  </p>

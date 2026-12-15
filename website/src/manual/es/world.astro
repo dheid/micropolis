@@ -1,0 +1,139 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Dónde construyes importa tanto como lo que construyes. Este capítulo explica el terreno, los cuatro mapas invisibles que lo juzgan y
+    las catástrofes que ponen a prueba tu ciudad.
+  </p>
+
+  <nav class="contents" aria-label="En este capítulo">
+    <h2>En este capítulo</h2>
+    <ul>
+      <li><a href="#terrain">Terreno</a></li>
+      <li><a href="#land-value">Valor del suelo</a></li>
+      <li><a href="#pollution">Contaminación</a></li>
+      <li><a href="#crime">Delincuencia</a></li>
+      <li><a href="#traffic">Tráfico</a></li>
+      <li><a href="#fire">Incendios</a></li>
+      <li><a href="#disasters">Catástrofes</a></li>
+      <li><a href="#scenarios">Qué ocurre en los escenarios</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="terrain">Terreno</h2>
+  <p>
+    Un mapa nuevo se compone de suelo desnudo, árboles, ríos y lagos. Los árboles y el agua no cuestan nada y hacen que el terreno que los rodea valga más,
+    véase <a href="#land-value">valor del suelo</a>. Puedes construir en suelo desnudo de inmediato; los árboles y los escombros hay que despejarlos antes,
+    con la <ToolIcon tool="bulldozer" />excavadora o con <em>Demolición automática</em>. Las carreteras y los cables eléctricos pueden cruzar el agua, véanse
+    <a href={manual('/mechanics/#tools')}>las herramientas</a>. El agua también decide dónde puede empezar una inundación: solo en la orilla de un río o lago.
+  </p>
+
+  <h2 id="land-value">Valor del suelo</h2>
+  <p>
+    Cada parte urbanizada del mapa tiene un valor del suelo de 1 a 250 que puedes mostrar con la capa de valor del suelo. Se compone de:
+  </p>
+  <ul>
+    <li><strong>La distancia al centro:</strong> cuanto más cerca del medio de la ciudad, mayor es el valor.</li>
+    <li><strong>La naturaleza:</strong> los árboles, los parques y el agua cercanos lo aumentan.</li>
+    <li><strong>La contaminación:</strong> se resta con toda su fuerza, véase <a href="#pollution">contaminación</a>.</li>
+    <li><strong>La delincuencia:</strong> donde es muy alta (por encima de 190 de 250), el valor baja otros 20.</li>
+  </ul>
+  <p>El suelo sin urbanizar aún no tiene valor; la media solo cuenta las partes que tienen edificios.</p>
+
+  <h2 id="pollution">Contaminación</h2>
+  <p>
+    La contaminación procede de las fábricas y las centrales eléctricas, de cada casilla de carretera y de vía con su tráfico, de los incendios y, con más fuerza, del
+    suelo radiactivo tras una fusión nuclear. Se extiende a las partes vecinas del mapa y se debilita con la distancia. La capa de contaminación
+    la muestra. La contaminación reduce el valor del suelo, hace que los ciudadanos se quejen en la evaluación y, con una media superior a 60, puede hacer que llegue
+    un monstruo, véanse las <a href="#disasters">catástrofes</a>.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Mantén la industria lejos de las viviendas.</strong> Pon las fábricas y las centrales de carbón en el borde del mapa y sepáralas de las viviendas con parques o agua. Una central nuclear no añade humo propio, pero lee antes el riesgo en <a href="#disasters">catástrofes</a>.
+    </p>
+  </div>
+
+  <h2 id="crime">Delincuencia</h2>
+  <p>
+    La delincuencia es mayor donde el valor del suelo es bajo y mucha gente vive junta. Para cada parte del mapa el juego toma 128, resta el valor
+    del suelo, suma la densidad de población y resta la fuerza de la cobertura policial; el resultado se limita de 0 a 250. Así que reduces
+    la delincuencia subiendo el valor del suelo y construyendo <ToolIcon tool="police" />comisarías, y las mantienes financiadas en el
+    <a href={manual('/controls/')}>presupuesto</a>. Las partes sin urbanizar no tienen delincuencia. La capa de criminalidad muestra las cifras.
+  </p>
+
+  <h2 id="traffic">Tráfico</h2>
+  <p>
+    Las zonas envían a su gente de viaje por carreteras y vías. Un viaje necesita una conexión por carretera con un destino a menos de 30 casillas; las zonas
+    que no encuentran ninguna pierden a su gente. Cada viaje deja tráfico en las casillas de carretera que usa, y la densidad vuelve a bajar a menos que más
+    viajes sigan usando la misma carretera. La capa de tráfico muestra de 0 a 240; por debajo de 64 no se ven coches, y las carreteras con más tráfico son aquellas donde la
+    densidad es alta. El tráfico es uno de los problemas que los ciudadanos nombran en la evaluación. Alivia un atasco con una segunda ruta, una línea de vía o repartiendo mejor los destinos.
+  </p>
+
+  <h2 id="fire">Incendios</h2>
+  <p>
+    Un incendio quema una casilla y puede propagarse a cada una de las cuatro vecinas; se consume hasta dejar escombros antes cuanto mejor cubre una estación de bomberos
+    el lugar. Sin ninguna cobertura, una casilla en llamas dura unas cinco veces más que con la mejor cobertura. La capa de bomberos muestra la cobertura. Los incendios empiezan por azar, tras terremotos, por monstruos, accidentes y
+    fusiones nucleares, o cuando provocas uno desde el menú Catástrofes.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Una estación de bomberos para cada barrio.</strong> La cobertura solo llega a poca distancia, así que una sola estación para toda la ciudad
+      no la protege. Mantén el fondo de bomberos en el nivel solicitado.
+    </p>
+  </div>
+
+  <h2 id="disasters">Catástrofes</h2>
+  <p>
+    Cada semana el juego tira un dado para una catástrofe aleatoria: de media una cada 481 semanas en Fácil, una cada 241 en Media y una cada 61 en Difícil
+    (un año tiene 48 semanas). Si ocurre, sucede una de estas:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Catástrofe</th><th>Qué ocurre</th><th>Cómo afrontarla</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Incendio</td><td>Se inicia un incendio en una casilla de edificio al azar (nunca en el centro de una zona).</td><td>Estaciones de bomberos; reconstruye los escombros.</td></tr>
+      <tr><td>Inundación</td><td>El agua se vierte sobre el terreno junto a un río o lago y se extiende durante unas 30 semanas.</td><td>Construye lejos de la orilla; el agua se retira sola.</td></tr>
+      <tr><td>Tornado</td><td>Un tornado cruza el mapa y destruye lo que toca hasta que se desvanece.</td><td>Nada lo detiene; repara después.</td></tr>
+      <tr><td>Terremoto</td><td>Entre 300 y 1,000 casillas al azar resultan afectadas; los edificios se convierten en escombros y alrededor de una cuarta parte arde.</td><td>Estaciones de bomberos y dinero para la reconstrucción.</td></tr>
+      <tr><td>Monstruo</td><td>Un monstruo sale del agua y camina hacia el lugar más contaminado. Solo si la contaminación media supera 60.</td><td>Mantén baja la contaminación. No se queda para siempre.</td></tr>
+      <tr><td>Fusión nuclear</td><td>Una central nuclear explota, arde y deja suelo radiactivo a su alrededor.</td><td>Es rara (véase abajo); no dependas de la energía nuclear en una ciudad grande si no puedes permitirte la pérdida.</td></tr>
+      <tr><td>Accidente aéreo</td><td>Un avión o un helicóptero se estrella y provoca un incendio.</td><td>Estaciones de bomberos; solo desde el menú Catástrofes.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    De los nueve resultados igualmente probables de una catástrofe aleatoria, dos son incendios, dos inundaciones, uno es un tornado, uno un terremoto, dos son un
+    monstruo (que solo llega a una ciudad contaminada) y uno es nada en absoluto. Cada central nuclear tiene además su propia probabilidad minúscula cada vez que el juego la comprueba,
+    tres veces mayor en Difícil (1 entre 10,001) que en Fácil (1 entre 30,001).
+  </p>
+  <p>
+    Todas las catástrofes se pueden desactivar en <em>Opciones → Catástrofes</em>. El menú <em>Catástrofes</em> inicia cualquiera de ellas a propósito, tras una pregunta, lo que es una buena forma de comprobar
+    lo bien colocadas que están tus estaciones de bomberos. La excepción es un escenario: su propia catástrofe llega pase lo que pase con tus ajustes.
+  </p>
+
+  <h2 id="scenarios">Qué ocurre en los escenarios</h2>
+  <p>
+    La tabla de escenarios con sus objetivos está en <a href={manual('/mechanics/#the-goal')}>objetivo y mecánicas básicas</a>. Aquí está lo que te
+    lanzan, y cuándo:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Escenario</th><th>Fondos iniciales</th><th>Suceso</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>5,000</td><td>Ninguno. Saca a la ciudad de su letargo.</td></tr>
+      <tr><td>San Francisco</td><td>20,000</td><td>Un terremoto a las 10 semanas.</td></tr>
+      <tr><td>Berna</td><td>20,000</td><td>Ninguno; el problema es el tráfico.</td></tr>
+      <tr><td>Tokio</td><td>20,000</td><td>Un monstruo a las 3 semanas.</td></tr>
+      <tr><td>Detroit</td><td>20,000</td><td>Ninguno; el problema es la delincuencia.</td></tr>
+      <tr><td>Boston</td><td>20,000</td><td>Una fusión nuclear a las 5 semanas.</td></tr>
+      <tr><td>Río de Janeiro</td><td>20,000</td><td>Una inundación cada 24 semanas durante las primeras 96 semanas, que son dos años.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Las catástrofes aleatorias llegan además, salvo que las hayas desactivado.
+  </p>

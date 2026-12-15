@@ -39,3 +39,25 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
 New user-visible text goes into the English bundle **and** into every existing language file; the rule for text you
 cannot translate (`# TODO translate`) is in [AGENTS.md section 4](../AGENTS.md#4-definition-of-done). Translators find
 such keys with a quick search.
+
+## The manual
+
+The [player manual](https://micropolis.daniel-heid.de/manual/) on the website is translated into the languages of the game; the game's *Manual*
+button opens the one for the language of the game, and English where there is none. Its pages are Astro files in
+`website/src/manual/<language>/` (`pt-br` and `zh-cn` in lower case, as in the address), next to English, the source:
+
+- `meta.mjs`: the name of the language, the titles and summaries of the chapters and the few words around them.
+- `index.astro` (the hub) and one file per chapter: `getting-started`, `controls`, `mechanics`, `world`, `tips`.
+
+To translate or improve a language, copy the English folder, translate the text and add the language to `src/lib/manual.mjs` and to
+`ManualAddress`:
+
+1. Use the words the game shows: menus and tools from `GuiStrings_<code>`, budget and evaluation from `CityStrings_<code>`,
+   scenarios from `CityMessages_<code>`.
+2. Keep everything that is not text: tags, `id` anchors, `manual('…')` link targets, `<ToolIcon>` and `<Picture>`, the key names in
+   `<kbd>`, and every number and rule. Do not add, remove or reorder sections, table rows or pictures.
+3. A passage that cannot be translated reliably stays English with `{/* TODO translate */}` above it.
+4. `cd website && npm test` checks that the language has the same chapters, headings, links, tables and pictures as English and that
+   no page is still a copy of the English one; `npm run build` shows the result at `/<language>/manual/`.
+
+The manual chapters were translated by an AI and need the review of native speakers in every language; corrections are welcome.
