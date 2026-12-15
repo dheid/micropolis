@@ -36,7 +36,7 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
 - **License**: `LICENSE` stays untouched; new files must be GPL-3.0 compatible.
 - **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Maven, GitHub Actions and the npm packages of `website/`
   (commit `website/package-lock.json`, install with `npm ci`).
-- **CI-Tests**: Every pull request that changes code is built and tested on Linux and Windows (macOS is off for pull requests for now, see `build.yml`); never merge with CI red.
+- **CI-Tests**: Every pull request that changes code is built and tested on Linux, Windows and macOS; never merge with CI red.
 - **Branch-Protection**: Everything reaches `main` through a pull request. Never push to `main`, never bypass or
   weaken the ruleset (pull request with resolved threads, required checks, linear history, no
   force pushes or deletion). If a required check is renamed, update the ruleset in the same change and tell the

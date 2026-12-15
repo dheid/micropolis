@@ -1,8 +1,6 @@
 name: Java CI
 
-# Pull requests run on Linux and Windows; macOS is switched off for pull requests until GitHub's macOS
-# runners are reliable again (re-add "macos-latest" to the pull_request matrix below and the
-# Build (macos-latest) required check in the branch ruleset). Pushes to main (the same tree that was
+# Pull requests run on Linux, Windows and macOS. Pushes to main (the same tree that was
 # already tested in the pull request, because branches must be up to date) only run on Linux.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds.
@@ -30,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
