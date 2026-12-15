@@ -33,18 +33,18 @@ public final class GamePackages {
    * draw the map and play sounds.
    */
   public static final List<String> FRONT_END =
-      List.of("micropolisj.gui..", "micropolisj.subsystem..");
+      List.of(
+          "micropolisj.subsystem..",
+          "micropolisj.presentation.views..",
+          "micropolisj.presentation.window..");
 
-  public static final String CLIENT = "micropolisj.client..";
+  public static final String CLIENT = "micropolisj.presentation.client..";
 
   /** The headless playtest session: a second front end that reads commands as text. */
-  public static final String PLAYTEST = "micropolisj.playtest..";
+  public static final String PLAYTEST = "micropolisj.presentation.playtest..";
 
   /** Draws the pictures of the playtest with the front end; the only one that knows both. */
-  public static final String PAINTER = "micropolisj.painter..";
-
-  /** One slice per top-level package of the game, for the cycle check. */
-  public static final String TOP_LEVEL_SLICES = "micropolisj.(*)..";
+  public static final String PAINTER = "micropolisj.presentation.painter..";
 
   /** Loading and saving city files: the save format, its validation and atomic writing. */
   public static final String SAVE_FORMAT = "micropolisj.gameplay.persistence..";
@@ -53,12 +53,15 @@ public final class GamePackages {
   public static final String SIMULATION_SLICES = "micropolisj.gameplay.(*)..";
 
   /** One slice per subpackage of the playtest; the session in the parent is in none. */
-  public static final String PLAYTEST_SLICES = "micropolisj.playtest.(*)..";
+  public static final String PLAYTEST_SLICES = "micropolisj.presentation.playtest.(*)..";
 
-  /** One slice per subpackage of the front end; the window and its controllers are in none. */
-  public static final String FRONT_END_SLICES = "micropolisj.[gui|subsystem].(*)..";
+  /** One slice per subsystem of the front end. */
+  public static final String SUBSYSTEM_SLICES = "micropolisj.subsystem.(*)..";
 
-  public static final String CLIENT_SLICES = "micropolisj.client.(*)..";
+  /** One slice per kind of view of the front end. */
+  public static final String VIEW_SLICES = "micropolisj.presentation.views.(*)..";
+
+  public static final String CLIENT_SLICES = "micropolisj.presentation.client.(*)..";
 
   /**
    * What a city is made of and remembers on top of its map in the foundation: money, statistics,
@@ -166,11 +169,11 @@ public final class GamePackages {
    */
   public static final List<String> FRONT_END_VIEWS =
       List.of(
-          "micropolisj.gui.panel..",
-          "micropolisj.gui.dialog..",
-          "micropolisj.gui.prompt..",
-          "micropolisj.gui.setting..",
-          "micropolisj.gui.input..");
+          "micropolisj.presentation.views.panel..",
+          "micropolisj.presentation.views.dialog..",
+          "micropolisj.presentation.views.prompt..",
+          "micropolisj.presentation.views.setting..",
+          "micropolisj.presentation.views.input..");
 
   /**
    * The main window with the controllers next to it and the secrets it finds ({@code
@@ -178,7 +181,7 @@ public final class GamePackages {
    * them.
    */
   public static final List<String> FRONT_END_WINDOW =
-      List.of("micropolisj.gui", "micropolisj.gui.secret..");
+      List.of("micropolisj.presentation.window", "micropolisj.presentation.window.secret..");
 
   private GamePackages() {}
 }

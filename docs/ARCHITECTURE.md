@@ -27,7 +27,9 @@ show that, so that the compiler keeps the core free of the adapters and their li
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                             | –                                   | ArchUnit (a test dependency)          |
 
 The names show the [layer](https://github.com/dheid/micropolis/issues/541) of a module: foundation, gameplay, subsystems
-and `presentation-*` (`micropolis-testing` is outside the layers); among the packages only `micropolisj.gameplay` follows these names so far.
+and `presentation-*` (`micropolis-testing` is outside the layers). The packages of the gameplay and presentation modules
+follow these names (`micropolisj.gameplay`, `micropolisj.presentation.*`); the foundation and the subsystems
+(`micropolisj.subsystem`) keep theirs.
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
@@ -55,16 +57,6 @@ packages with the code under test. Players get one JAR with all modules (`maven-
 ```
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-presentation-window)
-├── playtest              micropolis-presentation-playtest: headless session driven by JSON commands, with checks that report
-│   │                     findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
-│   │                     session, its city and the classes that carry out the commands
-│   ├── command           the commands, how they are read, and the small interfaces (`Playing`) they act through
-│   ├── answer            the records the session answers with
-│   ├── check             checks that watch the city, and their findings
-│   ├── report            the report folder and its replay
-│   ├── picture           what the painter is asked to draw (`CityPainter`), the only exported playtest package
-│   └── protocol          the JSON mapper and `CommandException`
-├── painter               micropolis-presentation-painter: draws the pictures of the playtest (implements the `CityPainter` service)
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter)
@@ -93,30 +85,42 @@ micropolisj
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
-├── client                micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
-│   ├── persistence       Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities
-│   ├── sample            SampleCity: the shipped cities of the original
-│   ├── scenario          ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-│   ├── setting           PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
-│   ├── prompt            UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
-│   ├── audio             CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
-│   └── text              GuiStrings, LocalizedBundle, GameFormats
-├── gui                   micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it hold the logic
-│   │                     (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar, SwingUserPrompts …)
-│   ├── secret            Secret, SecretFinder, Secrets (surprises that only read the city)
-│   ├── panel             micropolis-presentation-views: panels around the map (demand, graphs, messages, mini map, tools)
-│   ├── dialog            micropolis-presentation-views: about, budget, new city, sample city and scenario panels and dialogs
-│   ├── setting           micropolis-presentation-views: UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
-│   ├── prompt            micropolis-presentation-views: ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
-│   └── input             micropolis-presentation-views: key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
-└── subsystem             micropolis-subsystems: the services of the Swing front end below its views
-    ├── render            map drawing, tile images, overlays, zoom levels, scrolling
-    ├── audio             ClipSoundOutput
-    └── platform          look, Scheduler, Browser, DisplayScaling, icon
+├── subsystem             micropolis-subsystems: the services of the Swing front end below its views
+│   ├── render            map drawing, tile images, overlays, zoom levels, scrolling
+│   ├── audio             ClipSoundOutput
+│   └── platform          look, Scheduler, Browser, DisplayScaling, icon
+└── presentation
+    ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
+    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities
+    │   ├── sample        SampleCity: the shipped cities of the original
+    │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
+    │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
+    │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
+    │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
+    │   └── text          GuiStrings, LocalizedBundle, GameFormats
+    ├── views             micropolis-presentation-views
+    │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
+    │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
+    │   ├── setting       UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
+    │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
+    │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys and its ToolSelection, SpaceKey, MapCursor)
+    ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
+    │   │                 hold the logic (SimulationLoop, GameActions, CityFiles, ToolController, MainMenuBar …)
+    │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
+    ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
+    │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
+    │   │                 session, its city and the classes that carry out the commands
+    │   ├── command       the commands, how they are read, and the small interfaces (`Playing`) they act through
+    │   ├── answer        the records the session answers with
+    │   ├── check         checks that watch the city, and their findings
+    │   ├── report        the report folder and its replay
+    │   ├── picture       what the painter is asked to draw (`CityPainter`), the only exported playtest package
+    │   └── protocol      the JSON mapper and `CommandException`
+    └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
 micropolis-foundation/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-presentation-playtest/src/main/resources
-└── micropolisj/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
+└── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
@@ -154,11 +158,11 @@ The Swing front end is one adapter in three layers, each a Maven module of its o
 layer from using a higher one. Drawing and sound serve every view without knowing one, and a view can be shown
 (by the painter of the playtest, for example) without the window.
 
-|   Layer    |                        Packages                        |              Module              |    Used by    |
-|------------|--------------------------------------------------------|----------------------------------|---------------|
-| Window     | `micropolisj.gui`, `secret`                            | `micropolis-presentation-window` | launcher      |
-| Views      | `panel`, `dialog`, `prompt`, `setting`, `input`        | `micropolis-presentation-views`  | window        |
-| Subsystems | `micropolisj.subsystem`: `platform`, `render`, `audio` | `micropolis-subsystems`          | views, window |
+|   Layer    |                    Packages                     |              Module              |    Used by    |
+|------------|-------------------------------------------------|----------------------------------|---------------|
+| Window     | `presentation.window`, `window.secret`          | `micropolis-presentation-window` | launcher      |
+| Views      | `panel`, `dialog`, `prompt`, `setting`, `input` | `micropolis-presentation-views`  | window        |
+| Subsystems | `subsystem.{platform,render,audio}`             | `micropolis-subsystems`          | views, window |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
@@ -184,7 +188,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `SimulationLayersArchitectureTest` (gameplay): the [layers of the simulation](#layers-of-the-simulation)
 - `DeterminismArchitectureTest` (gameplay): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
-- `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no gui and no launcher
+- `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher
 - `LayersArchitectureTest` (distribution, the only module that sees all others): layers launcher → gui → client → engine →
   foundation, playtest → engine and painter → gui, client, engine, playtest; the subsystems of the front end and the
   engine use only the foundation and not each other, and the foundation uses no other layer
@@ -192,14 +196,14 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or gui; the city model in
+- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client, subsystems or views; the city model in
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
 - `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
   front end in one of them
 
-The parent packages `engine`, `gui` and `playtest` are hubs and stay out of the cycle check. A layer test that requires
+The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class
 path of every module and ignores it (`GamePackages.FOUNDATION`), because `LayersArchitectureTest` places it. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is

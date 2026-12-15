@@ -57,10 +57,10 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package
 when unsure where a class belongs.
 
 **The single most important architectural rule:** `micropolisj.gameplay` must never import
-anything from `micropolisj.gui`, `micropolisj.subsystem`, `java.awt` (except where already unavoidable and documented) or
+anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
-`micropolisj.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
+`micropolisj.presentation.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
 toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-views` and
 `micropolis-presentation-window` keep what draws or takes input with Swing, AWT or `javax.sound`.
 
@@ -92,7 +92,7 @@ mvnd -B process-test-classes -pl micropolis-gameplay -am    # static analysis of
 mvnd -B test -pl micropolis-distribution -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
-java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
+java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
 
 **No `clean` before a build** (maintainer decision), because it only costs time: the compiler recompiles a module
@@ -151,7 +151,7 @@ this file, Google Java Style or the compiler checks, and state the reason, becau
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
 as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
 remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked` packages (JSpecify,
-`package-info.java`); `micropolisj.gameplay`, `micropolisj.gui` and `micropolisj.subsystem` are, tests included, and new packages should be.
+`package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
 Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 
 **Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
@@ -271,7 +271,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Single Responsibility: new functionality goes into focused classes, not into the composition root `gameplay.City` (it
   only builds the parts and hands them out, and only the classes that found, load, switch or paint whole cities know it,
   `CityPartsArchitectureTest`; a new step of the simulation is a phase in `SimulationSchedule`) or the already huge
-  `gui.MainWindow`. When touching those classes, extract cohesive parts behind small
+  `presentation.window.MainWindow`. When touching those classes, extract cohesive parts behind small
   interfaces – with tests first.
 - Immutability by default: `final` fields, defensive copies of arrays/collections crossing API
   boundaries, unmodifiable views for read access.
@@ -281,7 +281,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
   and packages depend on as few others as possible – on small interfaces rather than on concrete classes
   that do more than the caller needs. A class or
   method may be `public` so that packages stay small and cohesive; the API boundary to other modules
-  is `module-info.java`, whose `exports` list only the packages other modules use (`gui` talking to
+  is `module-info.java`, whose `exports` list only the packages other modules use (`presentation` talking to
   `engine`), and ArchUnit keeps other modules out of internal packages. `protected` only for a real
   extension point; `final` classes and methods unless designed for extension.
 - **Tests use honest APIs.** Tests exercise the API a production caller would use; **never use
@@ -453,7 +453,7 @@ comment.
   envy).
 - **SOLID**: Single Responsibility, Open/Closed (extend by adding types, e.g. new tools or sprites, rather than editing
   switch chains), Liskov Substitution, Interface Segregation (small, role-based interfaces such as the listener
-  interfaces), Dependency Inversion (the engine depends on abstractions it owns, never on `gui`). Prefer composition
+  interfaces), Dependency Inversion (the engine depends on abstractions it owns, never on a front end). Prefer composition
   over inheritance.
 - **DRY**: every piece of knowledge has one authoritative place; but do not unify code that only looks alike (wrong
   abstraction is worse than duplication).

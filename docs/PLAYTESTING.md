@@ -5,7 +5,7 @@ words and replay what happened. It uses the same code paths as the game (`ToolSt
 
 ```bash
 printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":480}' \
-  | java -cp target/micropolis-*.jar micropolisj.playtest.Playtest
+  | java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest
 ```
 
 An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md).
@@ -48,7 +48,7 @@ and `--max-steps` and `--max-commands` override the limits. The commands of `--s
 them, so close the input to play only the script:
 
 ```bash
-java -cp target/micropolis-*.jar micropolisj.playtest.Playtest --scenario first-town --report report < /dev/null
+java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest --scenario first-town --report report < /dev/null
 ```
 
 |      Name       |                       Goal                        |
@@ -64,7 +64,7 @@ token budget. Each runs in under a second, so all of them belong to the normal t
 workflow of [#293](https://github.com/dheid/micropolis/issues/293) instead.
 
 `PlaytestFlowTest` also plays the command files in
-`micropolis-presentation-playtest/src/test/resources/micropolisj/playtest/flows`. Longer games check which messages the city
+`micropolis-presentation-playtest/src/test/resources/micropolisj/presentation/playtest/flows`. Longer games check which messages the city
 reports, such as population milestones or missing funding; the others check one part of the game each, such as
 building rules, power supply, disasters, the budget or saving and loading, by the answers that follow the commands.
 Add a file and its case in the test.
@@ -227,7 +227,7 @@ The folder holds no paths of the computer: in `commands.jsonl` the files of `loa
 Run from the folder that holds the report, with the game version that `report.md` names:
 
 ```bash
-java -cp micropolis-2.3.0.jar micropolisj.playtest.Playtest --replay report
+java -cp micropolis-2.3.0.jar micropolisj.presentation.playtest.Playtest --replay report
 ```
 
 A replay needs no AI. It plays the commands again in `report/replay`, the only place it writes cities to, and judges
@@ -253,7 +253,7 @@ silently misbehave.
 
 ## Token budget
 
-The reference playtest (`micropolis-presentation-playtest/src/test/resources/micropolisj/playtest/reference-playtest.jsonl`: 20 game
+The reference playtest (`micropolis-presentation-playtest/src/test/resources/micropolisj/presentation/playtest/reference-playtest.jsonl`: 20 game
 years of a small city with overview, map section, evaluation and budget) reads about 1700 characters of commands and
 writes about 8500 characters of answers, roughly 2100 tokens at 4 characters per token (an estimate, not counted with
 a model's tokenizer). A test keeps the answers below 10000 characters. The scripted moves of each scenario answer

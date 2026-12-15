@@ -332,7 +332,7 @@ destructive primary action gets no default button (see [Dialogs](#dialogs)).
 
 **Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
 units) at 100 % scaling, scaled with the UI. Inside, 8 px between related controls, 16 px between groups and 24 px
-above the button row. Keep these values as named constants in one place of the `gui` package instead of literals
+above the button row. Keep these values as named constants in one place of the front end instead of literals
 in each panel, so that all dialogs share the same rhythm. Size the window from its content (`pack()`); the dominant
 element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
 large empty area beside them.

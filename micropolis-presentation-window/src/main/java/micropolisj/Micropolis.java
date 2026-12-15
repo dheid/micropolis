@@ -12,8 +12,8 @@ import java.util.Locale;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
-import micropolisj.gui.MainWindow;
-import micropolisj.gui.setting.UserSettings;
+import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.window.MainWindow;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingTexts;
 

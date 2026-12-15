@@ -1,0 +1,103 @@
+package micropolisj.presentation.window;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.Disasters;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.Speed;
+import micropolisj.presentation.client.prompt.DestructionPrompts;
+import micropolisj.presentation.views.setting.UserSettings;
+
+/** The changes the player makes to the running game through the menus. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+final class GameActions {
+  private final Supplier<CitySettings> choices;
+  private final Supplier<Disasters> disasters;
+  private final UnsavedChanges changes;
+  private final SimulationLoop simulation;
+  private final UserSettings settings;
+  private final Consumer<MicropolisMessage> messages;
+
+  private final DestructionPrompts prompts;
+
+  private Speed speedBeforePause = Speed.NORMAL;
+
+  void toggleAutoBudget() {
+    changes.playerActed();
+    choices.get().toggleAutoBudget();
+  }
+
+  void toggleAutoBulldoze() {
+    changes.playerActed();
+    choices.get().toggleAutoBulldoze();
+  }
+
+  void toggleAutoGo() {
+    changes.playerActed();
+    choices.get().toggleAutoGo();
+  }
+
+  void toggleDisasters() {
+    changes.playerActed();
+    choices.get().toggleDisasters();
+  }
+
+  void setDifficulty(int level) {
+    choices.get().setGameLevel(level);
+    settings.rememberDifficulty(level);
+  }
+
+  void setSpeed(Speed speed) {
+    simulation.stop();
+    choices.get().setSpeed(speed);
+    simulation.start();
+  }
+
+  /** Changes to the speed. Choosing the pause again resumes the game at the speed it had before. */
+  void chooseSpeed(Speed wanted) {
+    Speed current = choices.get().getOptions().simSpeed();
+    if (wanted == Speed.PAUSED && current == Speed.PAUSED) {
+      setSpeed(speedBeforePause);
+      return;
+    }
+    if (wanted == Speed.PAUSED) {
+      speedBeforePause = current;
+    }
+    setSpeed(wanted);
+  }
+
+  /** Starts the disaster if the player confirms it; a single click must not damage the city. */
+  void invoke(Disaster disaster) {
+    if (!simulation.askPaused(() -> prompts.confirmDisaster(disaster))) {
+      return;
+    }
+    changes.playerActed();
+    Disasters started = disasters.get();
+    switch (disaster) {
+      case FIRE -> started.fire();
+      case FLOOD -> started.flood();
+      case MONSTER -> started.monster();
+      case MELTDOWN -> explainIfNotStarted(started.meltdown(), MicropolisMessage.NO_NUCLEAR_PLANTS);
+      case TORNADO -> started.tornado();
+      case EARTHQUAKE -> started.earthquake();
+      case AIR_CRASH -> explainIfNotStarted(started.airCrash(), MicropolisMessage.NO_AIRPLANE);
+    }
+  }
+
+  /** Tells the player why a disaster that found no target did not happen. */
+  private void explainIfNotStarted(boolean started, MicropolisMessage explanation) {
+    if (!started) {
+      messages.accept(explanation);
+    }
+  }
+
+  /** The player looks at the budget, which may change funding. */
+  void viewBudget(Runnable show) {
+    changes.playerActed();
+    show.run();
+  }
+}

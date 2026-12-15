@@ -1,0 +1,94 @@
+package micropolisj.presentation.views.setting;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.render.InterpolationMode;
+import org.junit.jupiter.api.Test;
+
+class GameOptionsTest {
+
+  @Test
+  void changesOnlyTheSound() {
+    assertThat(GameOptions.defaults().withSound(false))
+        .isEqualTo(
+            new GameOptions(
+                /* sound= */ false,
+                0,
+                "",
+                16,
+                InterpolationMode.BILINEAR,
+                /* reducedMotion= */ false,
+                0,
+                /* autosave= */ true,
+                /* pauseInBackground= */ true,
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
+  }
+
+  @Test
+  void changesOnlyTheInterpolationMode() {
+    assertThat(GameOptions.defaults().withInterpolation(InterpolationMode.NEAREST_NEIGHBOR))
+        .isEqualTo(
+            new GameOptions(
+                /* sound= */ true,
+                0,
+                "",
+                16,
+                InterpolationMode.NEAREST_NEIGHBOR,
+                /* reducedMotion= */ false,
+                0,
+                /* autosave= */ true,
+                /* pauseInBackground= */ true,
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
+  }
+
+  @Test
+  void changesOnlyDifficultyAndZoom() {
+    assertThat(GameOptions.defaults().withDifficultyAndZoom(2, 24))
+        .isEqualTo(
+            new GameOptions(
+                /* sound= */ true,
+                2,
+                "",
+                24,
+                InterpolationMode.BILINEAR,
+                /* reducedMotion= */ false,
+                0,
+                /* autosave= */ true,
+                /* pauseInBackground= */ true,
+                InterfaceTheme.LIGHT,
+                WheelMode.AUTOMATIC,
+                /* resumeLastCity= */ false,
+                /* praise= */ true));
+  }
+
+  @Test
+  void movesByDefault() {
+    assertThat(GameOptions.defaults().reducedMotion()).isFalse();
+  }
+
+  @Test
+  void holdsBackPraiseThatIsSwitchedOff() {
+    assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.CRIME_SOLVED))
+        .isFalse();
+  }
+
+  @Test
+  void showsOtherMessagesWithoutPraise() {
+    assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.HIGH_CRIME))
+        .isTrue();
+  }
+
+  @Test
+  void praisesByDefault() {
+    assertThat(GameOptions.defaults().shows(MicropolisMessage.CRIME_SOLVED)).isTrue();
+  }
+}

@@ -5,12 +5,13 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 import static micropolisj.testing.GamePackages.CITY_MODEL;
 import static micropolisj.testing.GamePackages.CLIENT_SLICES;
-import static micropolisj.testing.GamePackages.FRONT_END_SLICES;
 import static micropolisj.testing.GamePackages.GAMEPLAY;
 import static micropolisj.testing.GamePackages.PAINTER;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SIMULATION_INTERNALS;
 import static micropolisj.testing.GamePackages.SIMULATION_SLICES;
+import static micropolisj.testing.GamePackages.SUBSYSTEM_SLICES;
+import static micropolisj.testing.GamePackages.VIEW_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,11 +30,11 @@ import org.junit.jupiter.api.Test;
  * Rules for the subpackages of simulation and front end, checked in every build, so that the
  * grouping by topic does not erode into a tangle again.
  *
- * <p>The parent packages {@code micropolisj.gameplay} and {@code micropolisj.gui} are left out of
- * the cycle checks on purpose: {@code gameplay.City} and {@code gameplay.CityParts} create the
- * parts in the subpackages, which read the views and events of the parent package back, and {@code
- * gui.MainWindow} wires all parts of the front end with the controllers next to it. Splitting these
- * hubs is a refactoring of its own.
+ * <p>The parent packages {@code micropolisj.gameplay} and {@code micropolisj.presentation.window}
+ * are left out of the cycle checks on purpose: {@code gameplay.City} and {@code gameplay.CityParts}
+ * create the parts in the subpackages, which read the views and events of the parent package back,
+ * and {@code presentation.window.MainWindow} wires all parts of the front end with the controllers
+ * next to it. Splitting these hubs is a refactoring of its own.
  */
 class PackageStructureTest {
 
@@ -49,10 +50,18 @@ class PackageStructureTest {
           .beFreeOfCycles()
           .because("a topic of the simulation must remain understandable and testable on its own");
 
-  /** Subpackages of the front end depend on each other in one direction only. */
-  private static final ArchRule FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES =
+  /** Subsystems of the front end depend on each other in one direction only. */
+  private static final ArchRule SUBSYSTEMS_ARE_FREE_OF_CYCLES =
       slices()
-          .matching(FRONT_END_SLICES)
+          .matching(SUBSYSTEM_SLICES)
+          .should()
+          .beFreeOfCycles()
+          .because("a part of the front end must remain replaceable and testable on its own");
+
+  /** Views depend on each other in one direction only. */
+  private static final ArchRule VIEWS_ARE_FREE_OF_CYCLES =
+      slices()
+          .matching(VIEW_SLICES)
           .should()
           .beFreeOfCycles()
           .because("a part of the front end must remain replaceable and testable on its own");
@@ -161,9 +170,16 @@ class PackageStructureTest {
   }
 
   @Test
-  void frontEndSubpackagesAreFreeOfCycles() {
-    assertThat(violationsOf(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES))
-        .as(FRONT_END_SUBPACKAGES_ARE_FREE_OF_CYCLES.getDescription())
+  void subsystemsAreFreeOfCycles() {
+    assertThat(violationsOf(SUBSYSTEMS_ARE_FREE_OF_CYCLES))
+        .as(SUBSYSTEMS_ARE_FREE_OF_CYCLES.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void viewsAreFreeOfCycles() {
+    assertThat(violationsOf(VIEWS_ARE_FREE_OF_CYCLES))
+        .as(VIEWS_ARE_FREE_OF_CYCLES.getDescription())
         .isEmpty();
   }
 

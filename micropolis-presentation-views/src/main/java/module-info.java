@@ -12,9 +12,9 @@ module micropolis.presentation.views {
   requires static org.jspecify;
 
   // the window wires them; the painter of the playtest draws with the panels and dialogs
-  exports micropolisj.gui.dialog;
-  exports micropolisj.gui.input;
-  exports micropolisj.gui.panel;
-  exports micropolisj.gui.prompt;
-  exports micropolisj.gui.setting;
+  exports micropolisj.presentation.views.dialog;
+  exports micropolisj.presentation.views.input;
+  exports micropolisj.presentation.views.panel;
+  exports micropolisj.presentation.views.prompt;
+  exports micropolisj.presentation.views.setting;
 }

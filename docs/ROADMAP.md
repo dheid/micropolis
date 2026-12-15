@@ -53,7 +53,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   `gameplay.Micropolis`, and replace that facade by the composition root `gameplay.City`, which only the classes that
   found, load, switch or paint whole cities know (#496).
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
-- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.playtest`, #170; compact
+- [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.presentation.playtest`, #170; compact
   versioned protocol, #171).
 - [x] The playtest reports crashes, broken invariants and anomalies as findings with stable fingerprints (#172).
 - [x] The playtest takes pictures of the map and the panels without a display, and of every finding (#173).

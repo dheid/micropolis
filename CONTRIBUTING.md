@@ -112,8 +112,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
 2. **Code.** The architecture in one line: `micropolisj.gameplay` is the pure simulation and **must never** import
-   `micropolisj.gui`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in
-   `micropolisj.gui` and listens to the engine. [ArchUnit](https://www.archunit.org) tests check this and the other
+   `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in
+   `micropolisj.subsystem` and `micropolisj.presentation` and listens to the engine. [ArchUnit](https://www.archunit.org) tests check this and the other
    structural rules in every build. All rules on architecture, style, tests, performance, save files, UI and game
    design are in **[AGENTS.md](AGENTS.md)** – the project's rulebook, not just for AI agents. Please read at least
    sections 4 (Definition of Done) and 5 (code quality).

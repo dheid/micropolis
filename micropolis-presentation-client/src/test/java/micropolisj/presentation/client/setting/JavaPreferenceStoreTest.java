@@ -1,0 +1,59 @@
+package micropolisj.presentation.client.setting;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import org.junit.jupiter.api.Test;
+
+class JavaPreferenceStoreTest {
+
+  private static final String KEY = "key";
+
+  private final JavaPreferenceStore store = new JavaPreferenceStore(new UnwritableNode());
+
+  @Test
+  void readsBackText() {
+    store.put(KEY, "value");
+
+    assertThat(store.get(KEY, "")).isEqualTo("value");
+  }
+
+  @Test
+  void readsBackNumbers() {
+    store.putInt(KEY, 7);
+
+    assertThat(store.getInt(KEY, 0)).isEqualTo(7);
+  }
+
+  @Test
+  void readsBackFlags() {
+    store.putBoolean(KEY, true);
+
+    assertThat(store.getBoolean(KEY, false)).isTrue();
+  }
+
+  @Test
+  void forgetsRemovedKeys() {
+    store.put(KEY, "value");
+
+    store.remove(KEY);
+
+    assertThat(store.get(KEY, "gone")).isEqualTo("gone");
+  }
+
+  @Test
+  void survivesAFailingBackingStore() {
+    // the store logs the failure through System.Logger, whose default backend is java.util.logging;
+    // keep the expected warning out of the build output
+    Logger logger = Logger.getLogger(JavaPreferenceStore.class.getName());
+    Level previous = logger.getLevel();
+    logger.setLevel(Level.OFF);
+    try {
+      assertThatCode(store::flush).doesNotThrowAnyException();
+    } finally {
+      logger.setLevel(previous);
+    }
+  }
+}
