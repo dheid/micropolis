@@ -63,7 +63,8 @@ implements, so that drawing cannot reach into the rules of the game (`LayersArch
 
 The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. Between engine and
 Swing, the client holds what any front end shows, stores and asks, without a UI toolkit, so that Swing becomes a thin
-adapter ([#537](https://github.com/dheid/micropolis/issues/537)). Below the engine and the subsystems of the front end,
+adapter ([#537](https://github.com/dheid/micropolis/issues/537)); it is also the home of all logic that needs no UI
+toolkit, because Android is an intended target platform ([ROADMAP.md](ROADMAP.md#platforms)). Below the engine and the subsystems of the front end,
 the foundation holds the tile data, the geometry and the read and event contracts both use, so that drawing and sound
 need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). The module boundaries
 show that, so that the compiler keeps the core free of the adapters and their libraries:
