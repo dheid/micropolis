@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.UserPrompts;
 
 /**

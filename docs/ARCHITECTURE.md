@@ -142,7 +142,7 @@ micropolisj
 │   └── platform          look, Scheduler, Browser, DisplayScaling, icon
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
-    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities
+    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
