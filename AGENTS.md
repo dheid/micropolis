@@ -59,8 +59,9 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package
 when unsure where a class belongs.
 
 **The single most important architectural rule:** `micropolisj.gameplay` must never import
-anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` (except where already unavoidable and documented) or
-`javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
+anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` or
+`javax.swing`, nor from any other UI toolkit, not even `java.awt.geom` or `java.awt.Point`, because Android has no AWT
+(`SimulationArchitectureTest`). The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.presentation.client` (`ClientArchitectureTest`), the home of all logic that needs no UI toolkit, because Android is an intended target platform ([ROADMAP.md](docs/ROADMAP.md#platforms)): front-end logic that needs no drawing belongs there, so that another
 toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-views` and
