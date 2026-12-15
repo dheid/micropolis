@@ -34,7 +34,6 @@ import org.jspecify.annotations.Nullable;
 
 /** The city map with its sprites and the preview of the current tool. */
 public final class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
-  public static final int SHAKE_STEPS = 40;
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
   private static final int DEFAULT_TILE_SIZE = 16;
   private final MapTileLayer tiles;
