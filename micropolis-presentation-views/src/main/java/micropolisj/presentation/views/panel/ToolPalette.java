@@ -53,23 +53,23 @@ public final class ToolPalette extends JToolBar implements ToolSelection {
     JPanel grid = new JPanel(new GridBagLayout());
     add(grid);
 
+    // the tools start at the top, the name and the cost of the chosen one follow below them
     GridBagConstraints constraints = new GridBagConstraints();
     constraints.gridx = 0;
     constraints.gridy = 0;
     constraints.anchor = GridBagConstraints.PAGE_START;
-    constraints.insets = Spacing.insets(8, 0, 0, 0);
+    constraints.weightx = 1.0;
+    for (List<MicropolisTool> tools : ROWS) {
+      grid.add(row(tools), constraints);
+      constraints.gridy++;
+    }
+
+    constraints.insets = Spacing.insets(12, 0, 0, 0);
     grid.add(name, constraints);
 
-    constraints.gridy = 1;
-    constraints.insets = Spacing.insets(0, 0, 12, 0);
-    grid.add(cost, constraints);
-
-    constraints.weightx = 1.0;
+    constraints.gridy++;
     constraints.insets = Spacing.insets(0, 0, 0, 0);
-    for (List<MicropolisTool> tools : ROWS) {
-      constraints.gridy++;
-      grid.add(row(tools), constraints);
-    }
+    grid.add(cost, constraints);
 
     // glue that aligns everything to the top
     constraints.gridy++;

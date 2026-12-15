@@ -62,7 +62,6 @@ final class MainMenuBar extends JMenuBar {
     add(edit);
     addOptionsMenu(zoom, windows);
     addDisastersMenu();
-    addWindowsMenu(windows);
     JMenu help = MenuItems.menu("menu.help");
     items.add(help, "menu.help.about", windows::about);
     secrets = items.add(help, "menu.help.secrets", windows::secrets);
@@ -209,14 +208,6 @@ final class MainMenuBar extends JMenuBar {
             Disaster.AIR_CRASH)) {
       items.add(menu, "menu.disasters." + disaster.name(), () -> game.invoke(disaster));
     }
-    add(menu);
-  }
-
-  private void addWindowsMenu(MenuWindows windows) {
-    JMenu menu = MenuItems.menu("menu.windows");
-    items.add(menu, "menu.windows.budget", () -> game.viewBudget(windows::budget));
-    items.add(menu, "menu.windows.evaluation", windows::evaluation);
-    items.add(menu, "menu.windows.graph", windows::graphs);
     add(menu);
   }
 }

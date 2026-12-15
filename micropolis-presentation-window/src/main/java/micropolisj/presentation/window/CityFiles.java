@@ -63,7 +63,7 @@ final class CityFiles {
             this::mayDiscard,
             (city, title) -> {
               started(city, Optional.empty());
-              game.captionChanged(CityFileNames.namedCaption(title));
+              game.named(Optional.of(title));
             },
             prompts);
     this.scenarios =
@@ -73,7 +73,7 @@ final class CityFiles {
             this::mayDiscard,
             (city, scenario) -> {
               started(city, Optional.empty());
-              game.captionChanged(CityFileNames.namedCaption(scenario.getTitle()));
+              game.named(Optional.of(scenario.getTitle()));
             },
             scenarioChooser);
   }
@@ -90,7 +90,7 @@ final class CityFiles {
   /** The city shown has nothing to lose. */
   void markSaved() {
     changes.saved();
-    game.captionChanged(CityFileNames.caption(Optional.ofNullable(currentFile)));
+    game.named(Optional.ofNullable(currentFile).map(CityFileNames::name));
   }
 
   /**

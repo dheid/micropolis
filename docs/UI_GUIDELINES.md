@@ -143,6 +143,13 @@ only text, controls and `Spacing`:
   150 %, some pixels are one device pixel wider than others.
 - All tools fit on 1280 × 800 up to 175 % (`PixelArtZoomTest`); larger sizes need a larger screen, as the rest of the
   window does.
+- The side panel right of the map is 260 pixels wide, enlarged with the interface (`SidePanel`), so that the map
+  keeps most of the window. Whatever shows in it fits that width in every language: tables keep a label and a value
+  column, and longer texts wrap (`WrappedLabel`, `EvaluationPaneTest`).
+- Parts beside the map fold away on a divider of their own (`FoldingPane`, a `JSplitPane` on which FlatLaf shows
+  only the arrow that folds), instead of a close button, so that the player gets the room back and finds the part
+  where it was. The tools keep their width (`FoldingPane.fixedLeftOf`), because their icons are drawn for it; dragging
+  their divider past half their width folds them.
 - "Automatic" leaves FlatLaf at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
   (`DisplayScaling`).
 - A change takes effect after a restart: Java reads its factor once at startup, and applying only the FlatLaf part at

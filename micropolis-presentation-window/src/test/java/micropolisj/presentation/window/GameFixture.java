@@ -13,6 +13,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
+import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -93,8 +94,8 @@ public final class GameFixture implements CityHost, SimulationListener {
   }
 
   @Override
-  public void captionChanged(String newCaption) {
-    shownCaption = newCaption;
+  public void named(Optional<String> cityName) {
+    shownCaption = CityFileNames.caption(cityName);
   }
 
   @Override

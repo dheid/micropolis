@@ -131,6 +131,6 @@ class PanesTest {
     pane.fundsChanged();
     pane.optionsChanged();
     paint(pane, 600, 300);
-    assertThat(pane.isVisible()).isFalse();
+    assertThat(pane.isVisible()).isTrue();
   }
 }

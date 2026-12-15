@@ -23,15 +23,14 @@ public final class CityFileNames {
     return name.endsWith(SUFFIX) ? name.substring(0, name.length() - SUFFIX.length()) : name;
   }
 
-  /** The window title for the city saved in {@code file}, or for a new one. */
-  public static String caption(Optional<File> file) {
-    return file.map(CityFileNames::name)
+  /** The window title for a city of this name, or for a new one that has none. */
+  public static String caption(Optional<String> cityName) {
+    return cityName
         .map(CityFileNames::namedCaption)
         .orElseGet(() -> GuiStrings.STRINGS.getString("main.caption_unnamed_city"));
   }
 
-  /** The window title for a city of this name. */
-  public static String namedCaption(String name) {
+  private static String namedCaption(String name) {
     return MessageFormat.format(GuiStrings.STRINGS.getString("main.caption_named_city"), name);
   }
 

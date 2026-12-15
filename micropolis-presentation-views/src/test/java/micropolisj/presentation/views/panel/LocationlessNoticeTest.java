@@ -39,10 +39,13 @@ class LocationlessNoticeTest {
   }
 
   private Optional<Boolean> mapVisibility() {
-    return tree(pane)
-        .filter(JViewport.class::isInstance)
-        .findFirst()
-        .map(viewport -> viewport.getParent().isVisible());
+    return tree(pane).filter(JViewport.class::isInstance).findFirst().map(this::isShownInPane);
+  }
+
+  /** Whether the component and every container between it and the pane are visible. */
+  private boolean isShownInPane(Component component) {
+    return Stream.iterate(component, part -> !pane.equals(part), Component::getParent)
+        .allMatch(Component::isVisible);
   }
 
   @ParameterizedTest
@@ -87,12 +90,12 @@ class LocationlessNoticeTest {
   }
 
   @Test
-  void keepsHeightWithoutLocation() {
-    pane.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(10, 10));
+  void leavesTheRoomOfTheMapToTheSidePanelWithoutLocation() {
+    pane.showMessage(MicropolisMessage.HIGH_CRIME, 10, 10);
     int located = pane.getPreferredSize().height;
 
     pane.cityMessage(MicropolisMessage.HIGH_CRIME, null);
 
-    assertThat(pane.getPreferredSize().height).isEqualTo(located);
+    assertThat(pane.getPreferredSize().height).isLessThan(located);
   }
 }

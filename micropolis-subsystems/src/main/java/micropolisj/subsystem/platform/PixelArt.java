@@ -17,16 +17,19 @@ public final class PixelArt {
 
   /** A copy of the graphics that takes the pixels of the art; dispose of it after painting. */
   public static Graphics2D graphics(Graphics g) {
+    return graphics(g, UIScale.getZoomFactor());
+  }
+
+  /**
+   * A copy of the graphics that takes the pixels of the art at another scale than the interface;
+   * dispose of it after painting.
+   */
+  public static Graphics2D graphics(Graphics g, double scale) {
     Graphics2D copy = (Graphics2D) g.create();
     copy.setRenderingHint(
         RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-    copy.scale(UIScale.getZoomFactor(), UIScale.getZoomFactor());
+    copy.scale(scale, scale);
     return copy;
-  }
-
-  /** The pixel of the art at a place on the enlarged component. */
-  public static int pixel(int place) {
-    return (int) (place / UIScale.getZoomFactor());
   }
 
   /** The icon, enlarged with the interface. */

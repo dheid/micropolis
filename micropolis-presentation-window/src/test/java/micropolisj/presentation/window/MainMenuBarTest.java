@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 class MainMenuBarTest {
   private static final String GAME = "menu.game";
   private static final String OPTIONS = "menu.options";
-  private static final String WINDOWS = "menu.windows";
 
   private final MenuBarFixture fixture = new MenuBarFixture();
 
@@ -58,10 +57,9 @@ class MainMenuBarTest {
   }
 
   @Test
-  void opensTheBudgetWindow() {
-    fixture.item(WINDOWS, "menu.windows.budget").doClick();
-
-    assertThat(fixture.getWindows().getOpened()).containsExactly("budget");
+  void hasNoWindowsMenuAsThePanelsUnfoldInTheWindowAndTheBudgetOpensFromTheStatusBar() {
+    // game, edit, options, disasters and help
+    assertThat(fixture.getBar().getSubElements()).hasSize(5);
   }
 
   @Test

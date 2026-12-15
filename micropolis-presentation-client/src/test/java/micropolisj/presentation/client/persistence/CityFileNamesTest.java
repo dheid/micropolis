@@ -41,7 +41,7 @@ class CityFileNamesTest {
 
   @Test
   void captionsANamedCityWithItsName() {
-    assertThat(CityFileNames.caption(Optional.of(NAMED)))
+    assertThat(CityFileNames.caption(Optional.of(NAME)))
         .isEqualTo(MessageFormat.format(STRINGS.getString("main.caption_named_city"), NAME));
   }
 
