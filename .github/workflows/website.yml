@@ -1,16 +1,23 @@
 name: Website
 
 # Builds the homepage (website/, Astro) and publishes it with GitHub Pages.
-# - pull requests that change the site or the README it renders: build and check the links only; this
+# - pull requests that change the site or what it renders (the README, the logo): build and check the links only; this
 #   check is not required, so a paths filter is fine
-# - manually and after every release: build and deploy. The site changes only with a release (maintainer decision), so
-#   a merge to main alone does not update it. release.yml starts this workflow with workflow_dispatch after
-#   publishing, because a release published with GITHUB_TOKEN does not trigger the `release` event of other workflows;
-#   a run started by the event itself would also run on the tag, which the environment github-pages does not allow.
-# The site shows the latest release (its files and notes) and pictures drawn by the playtest of the game.
+# - pushes to main with such a change: build and deploy, so the site changes when it changes, not with every merge
+# - after every release: the site shows the latest release (files, notes) and pictures of its game, so release.yml
+#   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
+#   the `release` event of other workflows, and a run on the tag would be refused by the environment github-pages)
+# - manually (Run workflow): the first deployment, or a rebuild
 # Settings > Pages > Source must be "GitHub Actions" (CONTRIBUTING.md, section on the website).
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'README.md'
+      - 'packaging/icons/micropolis.svg'
+      - '.github/workflows/website.yml'
   pull_request:
     paths:
       - 'website/**'
@@ -57,8 +64,8 @@ jobs:
           (cd release && sha256sum --check --ignore-missing SHA256SUMS)
           if unzip -l release/micropolis-*.jar | grep -q 'micropolisj/presentation/playtest/Playtest.class'; then
             echo "playtest=true" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            echo "::warning::The latest release has no playtest yet, so the pictures cannot be drawn and the site was not built"
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo "::warning::The latest release has no playtest yet, so the pictures cannot be drawn and the site was not built (until the next release)"
             echo "playtest=false" >> "$GITHUB_OUTPUT"
           else
             echo "::error::The latest release has no playtest, so the pictures cannot be drawn"

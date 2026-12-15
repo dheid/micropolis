@@ -314,7 +314,8 @@ npm run check-links     # internal links and fragments
 npm run preview         # serves dist/ at http://localhost:4321
 ```
 
-`.github/workflows/website.yml` builds the site for pull requests that change it and deploys it after every release (`release.yml` starts it; a
-merge to `main` alone does not update the site) and on request (*Actions → Website → Run workflow*, also for the first deployment). Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
+`.github/workflows/website.yml` builds the site for pull requests that change it and deploys it when a merge to `main` changes the site, the README
+or the logo, and after every release (`release.yml` starts it, because the site shows the latest release); *Actions → Website → Run workflow*
+starts it by hand, for example for the first deployment. Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
 `micropolis.daniel-heid.de` needs a `CNAME` record for `dheid.github.io` at the DNS provider and is entered in the same
 settings page (with *Enforce HTTPS*); the address is set once in `website/site.config.mjs`.
