@@ -7,7 +7,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.presentation.views.setting.LastCity;
+import micropolisj.gameplay.persistence.AtomicFile;
+import micropolisj.presentation.client.setting.LastCity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -25,7 +26,7 @@ class ResumeLastCityTest {
 
   private void savedCity() throws IOException {
     File file = dir.resolve("town.cty").toFile();
-    game.city().getStorage().save(file.toPath());
+    AtomicFile.write(file.toPath(), game.city().getStorage()::save);
     game.getSettings().addRecentCity(file.getPath());
   }
 

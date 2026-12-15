@@ -3,6 +3,7 @@ package micropolisj.presentation.views.setting;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.subsystem.platform.InterfaceLook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

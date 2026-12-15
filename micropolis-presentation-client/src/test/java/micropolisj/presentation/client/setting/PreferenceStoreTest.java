@@ -10,7 +10,7 @@ class PreferenceStoreTest {
 
   @Test
   void keepsItsValuesWhenFlushedWithoutABuffer() {
-    store.put("key", "value");
+    store.store("key", "value");
     store.flush();
 
     assertThat(store.get("key", "")).isEqualTo("value");

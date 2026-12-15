@@ -15,30 +15,30 @@ class JavaPreferenceStoreTest {
 
   @Test
   void readsBackText() {
-    store.put(KEY, "value");
+    store.store(KEY, "value");
 
     assertThat(store.get(KEY, "")).isEqualTo("value");
   }
 
   @Test
   void readsBackNumbers() {
-    store.putInt(KEY, 7);
+    store.storeInt(KEY, 7);
 
     assertThat(store.getInt(KEY, 0)).isEqualTo(7);
   }
 
   @Test
   void readsBackFlags() {
-    store.putBoolean(KEY, true);
+    store.storeBoolean(KEY, true);
 
     assertThat(store.getBoolean(KEY, false)).isTrue();
   }
 
   @Test
   void forgetsRemovedKeys() {
-    store.put(KEY, "value");
+    store.store(KEY, "value");
 
-    store.remove(KEY);
+    store.forget(KEY);
 
     assertThat(store.get(KEY, "gone")).isEqualTo("gone");
   }

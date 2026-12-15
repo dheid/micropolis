@@ -19,7 +19,7 @@ public final class JavaPreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void put(String key, String value) {
+  public void store(String key, String value) {
     node.put(key, value);
   }
 
@@ -29,7 +29,7 @@ public final class JavaPreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void putBoolean(String key, boolean value) {
+  public void storeBoolean(String key, boolean value) {
     node.putBoolean(key, value);
   }
 
@@ -39,12 +39,12 @@ public final class JavaPreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void putInt(String key, int value) {
+  public void storeInt(String key, int value) {
     node.putInt(key, value);
   }
 
   @Override
-  public void remove(String key) {
+  public void forget(String key) {
     node.remove(key);
   }
 

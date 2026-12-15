@@ -2,14 +2,17 @@ package micropolisj.presentation.client.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.IntStream;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.MapSanitizer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -78,10 +81,10 @@ class SampleCityTest {
   void canBeSavedAndLoadedAgain(SampleCity sample, @TempDir Path dir) throws IOException {
     City city = open(sample);
     Path file = dir.resolve("mine.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     City again = new City(new Random(2));
 
-    again.getStorage().open(file);
+    again.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(again.getStorage().toBytes()).isEqualTo(city.getStorage().toBytes());
   }

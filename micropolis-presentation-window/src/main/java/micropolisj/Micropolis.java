@@ -12,8 +12,9 @@ import java.util.Locale;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.window.MainWindow;
+import micropolisj.subsystem.platform.DisplayScaling;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingTexts;
 
@@ -32,7 +33,7 @@ final class Micropolis {
 
   public static void main(String[] args) {
     UserSettings settings = UserSettings.load();
-    float zoom = settings.applyUiScale();
+    float zoom = DisplayScaling.system().apply(settings.getOptions().uiScale());
     SwingUtilities.invokeLater(() -> createAndShowGui(settings, zoom));
   }
 }

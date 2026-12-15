@@ -159,22 +159,23 @@ micropolisj
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode
+    │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
+    │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
-    │   └── tool          CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
+    │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
-    │   ├── setting       UserSettings, GameOptions, StoredOptions, WindowBounds, LastCity, settings dialog
+    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens)
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (SimulationLoop, GameActions, ToolController, ToolReactions, MainMenuBar …)
+    │   │                 hold the logic (SimulationLoop, GameActions, MouseStrokes, ToolReactions, MainMenuBar …)
     │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
@@ -206,8 +207,8 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 ### Panel models
 
 A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
-end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); evaluation, notification and
-settings panels follow in #601, #602 and #603). The budget panel is the pattern:
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; notification and
+settings panels follow in #602 and #603). The budget panel is the pattern:
 
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
@@ -215,6 +216,9 @@ settings panels follow in #601, #602 and #603). The budget panel is the pattern:
 - The panel only renders the model and forwards input to it. What belongs to the toolkit stays there: layout, widgets,
   listener cleanup (`BudgetPanel.dispose`) and the quirks of its widgets (the entries rounding the funding).
 - Option parts get a small model of their own (`BudgetOptionsModel`).
+- The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
+  notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
 
 ## The simulation of the original
 

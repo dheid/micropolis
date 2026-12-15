@@ -2,9 +2,12 @@ package micropolisj.gameplay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,9 +39,9 @@ class SavedTaxYearTest {
 
   private City savedAndLoaded(City city) throws IOException {
     Path file = dir.resolve("middle.cty");
-    city.getStorage().save(file);
+    AtomicFile.write(file, city.getStorage()::save);
     City loaded = new City(new Random(1));
-    loaded.getStorage().open(file);
+    loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     return loaded;
   }
 

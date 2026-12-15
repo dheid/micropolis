@@ -6,14 +6,11 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.awt.Rectangle;
-import java.util.Collection;
 import java.util.Optional;
-import micropolisj.presentation.client.setting.PreferenceStore;
 
 /**
  * The normal (non-maximized) bounds of the main window plus its maximized state, persisted in the
@@ -22,8 +19,7 @@ import micropolisj.presentation.client.setting.PreferenceStore;
  *
  * <p>Stored values are untrusted input in the same sense as a preferences file edited by hand or
  * written by an older version: {@link #loadFrom(PreferenceStore)} therefore only returns bounds
- * with a plausible size, and {@link #isVisibleOnAny(Collection)} rejects bounds that would open
- * (almost) completely off-screen, e.g. after a monitor was disconnected.
+ * with a plausible size; the views check that a restored window is reachable on a screen.
  */
 public record WindowBounds(int x, int y, int width, int height, boolean maximized) {
 
@@ -50,14 +46,6 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
   /** Sanity cap so corrupt values cannot produce an absurd window. */
   static final int MAX_HEIGHT = 10_000;
 
-  /** A restored window must show at least this much of its width on some screen to be reachable. */
-  static final int MIN_VISIBLE_WIDTH = 100;
-
-  /**
-   * A restored window must show at least this much of its height on some screen to be reachable.
-   */
-  static final int MIN_VISIBLE_HEIGHT = 50;
-
   /**
    * Loads the stored bounds, or returns empty when nothing was stored yet (first start) or the
    * stored values are incomplete or implausible.
@@ -83,62 +71,24 @@ public record WindowBounds(int x, int y, int width, int height, boolean maximize
   /** Stores these bounds in the given store; the caller decides when to flush. */
   void saveTo(PreferenceStore prefs) {
     checkNotNull(prefs, "prefs");
-    prefs.putInt(X_PREF, x);
-    prefs.putInt(Y_PREF, y);
-    prefs.putInt(WIDTH_PREF, width);
-    prefs.putInt(HEIGHT_PREF, height);
-    prefs.putBoolean(MAXIMIZED_PREF, maximized);
+    prefs.storeInt(X_PREF, x);
+    prefs.storeInt(Y_PREF, y);
+    prefs.storeInt(WIDTH_PREF, width);
+    prefs.storeInt(HEIGHT_PREF, height);
+    prefs.storeBoolean(MAXIMIZED_PREF, maximized);
   }
 
   /** Removes any stored bounds, e.g. after the settings were reset to their defaults. */
   static void clear(PreferenceStore prefs) {
     checkNotNull(prefs, "prefs");
-    prefs.remove(X_PREF);
-    prefs.remove(Y_PREF);
-    prefs.remove(WIDTH_PREF);
-    prefs.remove(HEIGHT_PREF);
-    prefs.remove(MAXIMIZED_PREF);
+    prefs.forget(X_PREF);
+    prefs.forget(Y_PREF);
+    prefs.forget(WIDTH_PREF);
+    prefs.forget(HEIGHT_PREF);
+    prefs.forget(MAXIMIZED_PREF);
   }
 
   boolean hasPlausibleSize() {
     return width >= MIN_WIDTH && width <= MAX_WIDTH && height >= MIN_HEIGHT && height <= MAX_HEIGHT;
-  }
-
-  /**
-   * Returns true when a usable part of these bounds lies on at least one of the given screens. Long
-   * arithmetic is used because corrupt coordinates near {@code Integer.MAX_VALUE} would overflow
-   * plain {@code int} edge computation.
-   */
-  public boolean isVisibleOnAny(Collection<Rectangle> screens) {
-    checkNotNull(screens, "screens");
-    long left = x;
-    long top = y;
-    long right = left + width;
-    long bottom = top + height;
-    for (Rectangle screen : screens) {
-      long visibleWidth =
-          Math.min(right, (long) screen.x + screen.width) - Math.max(left, screen.x);
-      long visibleHeight =
-          Math.min(bottom, (long) screen.y + screen.height) - Math.max(top, screen.y);
-      if (visibleWidth >= MIN_VISIBLE_WIDTH && visibleHeight >= MIN_VISIBLE_HEIGHT) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns true when the given bounds cover the whole usable area of one of the screens, i.e. look
-   * like a maximized window.
-   */
-  public static boolean coversAny(Rectangle bounds, Collection<Rectangle> screens) {
-    checkNotNull(bounds, "bounds");
-    checkNotNull(screens, "screens");
-    for (Rectangle screen : screens) {
-      if (bounds.contains(screen)) {
-        return true;
-      }
-    }
-    return false;
   }
 }

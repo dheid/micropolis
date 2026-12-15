@@ -17,7 +17,7 @@ public class FakePreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void put(String key, String value) {
+  public void store(String key, String value) {
     values.put(key, value);
   }
 
@@ -34,7 +34,7 @@ public class FakePreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void putBoolean(String key, boolean value) {
+  public void storeBoolean(String key, boolean value) {
     values.put(key, value);
   }
 
@@ -51,12 +51,12 @@ public class FakePreferenceStore implements PreferenceStore {
   }
 
   @Override
-  public void putInt(String key, int value) {
+  public void storeInt(String key, int value) {
     values.put(key, value);
   }
 
   @Override
-  public void remove(String key) {
+  public void forget(String key) {
     values.remove(key);
   }
 }
