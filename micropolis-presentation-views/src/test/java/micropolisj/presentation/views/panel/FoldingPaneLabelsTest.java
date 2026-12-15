@@ -20,7 +20,7 @@ class FoldingPaneLabelsTest {
   @Test
   void offersOnlyTheArrowThatFoldsALeadingPart() {
     assertThat(
-            FoldingPane.leftOf(part, main, NAME)
+            FoldingPane.fixedLeftOf(part, main, NAME)
                 .getClientProperty(FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE))
         .isEqualTo(FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE_RIGHT);
   }
@@ -35,13 +35,13 @@ class FoldingPaneLabelsTest {
 
   @Test
   void namesThePartForScreenReaders() {
-    assertThat(FoldingPane.leftOf(part, main, NAME).getAccessibleContext().getAccessibleName())
+    assertThat(FoldingPane.fixedLeftOf(part, main, NAME).getAccessibleContext().getAccessibleName())
         .isEqualTo(GuiStrings.STRINGS.getString(NAME));
   }
 
   @Test
   void explainsTheArrowsOfTheDivider() {
-    FoldingPane pane = FoldingPane.leftOf(part, main, NAME);
+    FoldingPane pane = FoldingPane.fixedLeftOf(part, main, NAME);
 
     assertThat(Snapshot.parts(((BasicSplitPaneUI) pane.getUI()).getDivider(), JButton.class))
         .isNotEmpty()

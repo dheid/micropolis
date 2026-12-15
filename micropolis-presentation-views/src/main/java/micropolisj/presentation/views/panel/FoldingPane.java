@@ -16,16 +16,19 @@ import javax.swing.JSplitPane;
 public final class FoldingPane extends JSplitPane {
   private static final long serialVersionUID = 1L;
 
-  private final JComponent part;
-  private final boolean partLeads;
+  private final transient DividerPlaces places;
+
+  /** Whether the part keeps its size, set once by the factory that makes such a pane. */
+  private boolean fixedSize;
+
   private boolean placed;
   private boolean startFolded;
 
   private FoldingPane(
       int orientation, JComponent leading, JComponent trailing, JComponent part, String key) {
     super(orientation, true, leading, trailing);
-    this.part = part;
-    this.partLeads = part.equals(leading);
+    boolean partLeads = part.equals(leading);
+    places = new DividerPlaces(this, part);
     part.setMinimumSize(new Dimension());
     setOneTouchExpandable(true);
     setResizeWeight(partLeads ? 0.0 : 1.0);
@@ -39,12 +42,20 @@ public final class FoldingPane extends JSplitPane {
   }
 
   /**
-   * The part on the left of the main one, as the tools left of the map.
+   * The part on the left of the main one that folds but keeps its width, as the tools left of the
+   * map.
    *
    * @param key the text in the bundle that names the part
    */
-  public static FoldingPane leftOf(JComponent part, JComponent main, String key) {
-    return new FoldingPane(HORIZONTAL_SPLIT, part, main, part, key);
+  public static FoldingPane fixedLeftOf(JComponent part, JComponent main, String key) {
+    FoldingPane pane = new FoldingPane(HORIZONTAL_SPLIT, part, main, part, key);
+    pane.fixedSize = true;
+    return pane;
+  }
+
+  /** The part on the right of the main one, as the side panel right of the map. */
+  public static FoldingPane rightOf(JComponent main, JComponent part, String key) {
+    return new FoldingPane(HORIZONTAL_SPLIT, main, part, part, key);
   }
 
   /** The part above the main one, as the mini map. */
@@ -67,7 +78,7 @@ public final class FoldingPane extends JSplitPane {
   /** Folds the part away; before the first layout, as soon as the pane has its size. */
   public void fold() {
     if (placed) {
-      setDividerLocation(partLeads ? getMinimumDividerLocation() : getMaximumDividerLocation());
+      setDividerLocation(places.folded());
     } else {
       startFolded = true;
     }
@@ -80,17 +91,12 @@ public final class FoldingPane extends JSplitPane {
     }
     startFolded = false;
     if (placed) {
-      showPart();
+      setDividerLocation(places.unfolded());
     }
   }
 
   public boolean isFolded() {
-    if (!placed) {
-      return startFolded;
-    }
-    return partLeads
-        ? getDividerLocation() <= getMinimumDividerLocation()
-        : getDividerLocation() >= getMaximumDividerLocation();
+    return placed ? places.folds(getDividerLocation()) : startFolded;
   }
 
   /**
@@ -101,23 +107,18 @@ public final class FoldingPane extends JSplitPane {
   public void doLayout() {
     if (!placed && isSized()) {
       placed = true;
-      if (startFolded) {
-        fold();
-      } else {
-        showPart();
-      }
+      setDividerLocation(startFolded ? places.folded() : places.unfolded());
     }
     super.doLayout();
   }
 
-  /** Gives the part its preferred size, as far as the main one keeps its minimum. */
-  private void showPart() {
-    Dimension preferred = part.getPreferredSize();
-    int partLength = getOrientation() == HORIZONTAL_SPLIT ? preferred.width : preferred.height;
-    setDividerLocation(
-        partLeads
-            ? Math.min(getMaximumDividerLocation(), getMinimumDividerLocation() + partLength)
-            : Math.max(getMinimumDividerLocation(), getMaximumDividerLocation() - partLength));
+  /**
+   * Moves the divider; a part of fixed size only folds, when the divider is moved more than halfway
+   * towards folding it, and keeps its size otherwise.
+   */
+  @Override
+  public void setDividerLocation(int location) {
+    super.setDividerLocation(fixedSize && placed ? places.nearest(location) : location);
   }
 
   // the look and feel makes a new divider, which needs the explanation again

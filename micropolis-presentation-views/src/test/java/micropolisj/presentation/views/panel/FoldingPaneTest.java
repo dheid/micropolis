@@ -26,7 +26,7 @@ class FoldingPaneTest {
 
   @Test
   void showsTheLeadingPartAtFirst() {
-    FoldingPane pane = FoldingPane.leftOf(part, main, NAME);
+    FoldingPane pane = FoldingPane.fixedLeftOf(part, main, NAME);
 
     layOut(pane, 500, 300);
 
@@ -35,7 +35,7 @@ class FoldingPaneTest {
 
   @Test
   void foldsTheLeadingPartAway() {
-    FoldingPane pane = FoldingPane.leftOf(part, main, NAME);
+    FoldingPane pane = FoldingPane.fixedLeftOf(part, main, NAME);
     layOut(pane, 500, 300);
 
     pane.fold();
@@ -59,7 +59,7 @@ class FoldingPaneTest {
 
   @Test
   void keepsAFoldedPartFoldedWhenItGrows() {
-    FoldingPane pane = FoldingPane.leftOf(part, main, NAME);
+    FoldingPane pane = FoldingPane.fixedLeftOf(part, main, NAME);
     layOut(pane, 500, 300);
     pane.fold();
     pane.doLayout();
@@ -101,7 +101,7 @@ class FoldingPaneTest {
 
   @Test
   void tellsWhetherThePartIsUnfolded() {
-    FoldingPane pane = FoldingPane.leftOf(part, main, NAME);
+    FoldingPane pane = FoldingPane.fixedLeftOf(part, main, NAME);
 
     layOut(pane, 500, 300);
 

@@ -148,7 +148,8 @@ only text, controls and `Spacing`:
   column, and longer texts wrap (`WrappedLabel`, `EvaluationPaneTest`).
 - Parts beside the map fold away on a divider of their own (`FoldingPane`, a `JSplitPane` on which FlatLaf shows
   only the arrow that folds), instead of a close button, so that the player gets the room back and finds the part
-  where it was.
+  where it was. The tools keep their width (`FoldingPane.fixedLeftOf`), because their icons are drawn for it; dragging
+  their divider past half their width folds them.
 - "Automatic" leaves FlatLaf at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
   (`DisplayScaling`).
 - A change takes effect after a restart: Java reads its factor once at startup, and applying only the FlatLaf part at

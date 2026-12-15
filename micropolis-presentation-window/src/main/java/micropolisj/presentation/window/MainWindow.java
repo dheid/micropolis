@@ -35,7 +35,6 @@ import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import micropolisj.foundation.map.CityLocation;
@@ -366,13 +365,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void buildLayout() {
     setIconImages(AppIcon.windowImages());
-    JPanel mainArea = new JPanel(new BorderLayout());
-    add(mainArea, BorderLayout.CENTER);
     ToolPalette palette = new ToolPalette(this::useTool);
-    mainArea.add(
-        FoldingPane.leftOf(palette, graphsFold, "main.tools_caption"), BorderLayout.CENTER);
+    // the tools keep their width, the side panel takes as much as the player gives it
+    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(palette, graphsFold, "main.tools_caption");
+    add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(palette);
-    mainArea.add(sidePanel, BorderLayout.LINE_END);
     add(new StatusBar(demandButton, status, speedControls), BorderLayout.PAGE_START);
   }
 
