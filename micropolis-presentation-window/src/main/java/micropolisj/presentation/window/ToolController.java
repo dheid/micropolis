@@ -4,10 +4,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
-import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolStroke;
@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
  * Applies the selected tool to the tiles the player names, with the mouse or with the keyboard: a
  * stroke begins at one tile, is drawn on to others and is applied as a whole.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ToolController implements CursorTools {
 
   /** The cursor covers this one tile where no tool says how wide it is. */
@@ -43,16 +44,6 @@ final class ToolController implements CursorTools {
   private int lastY;
   // the tile asked about last, so that resting on it does not ask again
   private @Nullable CityLocation queried;
-
-  ToolController(
-      MicropolisDrawingArea map,
-      Supplier<ToolTarget> target,
-      Supplier<CityMap> tiles,
-      ToolFeedback effects) {
-    this.map = map;
-    this.target = target;
-    outcome = new ToolOutcome(tiles, effects);
-  }
 
   /**
    * Aborts the stroke being drawn.

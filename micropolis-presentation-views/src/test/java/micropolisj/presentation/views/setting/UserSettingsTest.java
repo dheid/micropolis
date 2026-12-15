@@ -23,7 +23,8 @@ class UserSettingsTest {
           InterfaceTheme.HIGH_CONTRAST,
           WheelMode.PAN,
           /* resumeLastCity= */ true,
-          /* praise= */ false);
+          /* praise= */ false,
+          /* undo= */ true);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

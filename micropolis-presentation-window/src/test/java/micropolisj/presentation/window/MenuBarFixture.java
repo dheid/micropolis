@@ -11,6 +11,11 @@ import micropolisj.presentation.client.text.GuiStrings;
 class MenuBarFixture {
   private final GameFixture game = new GameFixture();
   private final RecordingMenuWindows windows = new RecordingMenuWindows();
+  private final ToolOutcome strokes =
+      new ToolOutcome(
+          () -> game.city().getToolTarget(),
+          () -> game.city().getCityMap(),
+          new RecordingToolFeedback());
   private final MainMenuBar bar =
       new MainMenuBar(
           game.getActions(),
@@ -20,7 +25,8 @@ class MenuBarFixture {
           game.getRecent(),
           game.getZoom(),
           windows,
-          new ErrorReporter(game.getPrompts(), () -> {}));
+          strokes,
+          new MenuItems(new ErrorReporter(game.getPrompts(), () -> {})));
 
   JMenuItem item(String menuKey, String itemKey) {
     String menuLabel = GuiStrings.STRINGS.getString(menuKey);

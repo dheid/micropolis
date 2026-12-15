@@ -29,7 +29,10 @@ class ToolCursorVisibilityTest {
     City city = new City(new Random(11));
     MicropolisDrawingArea area = CityMaps.drawingArea(city);
     ToolController tools =
-        new ToolController(area, city::getToolTarget, city::getCityMap, new SilentEffects());
+        new ToolController(
+            area,
+            city::getToolTarget,
+            new ToolOutcome(city::getToolTarget, city::getCityMap, new SilentEffects()));
 
     tools.showAt(10, 10);
 

@@ -18,7 +18,6 @@ import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.views.input.MenuKeys;
 import micropolisj.subsystem.render.InterpolationMode;
 
@@ -42,6 +41,7 @@ final class MainMenuBar extends JMenuBar {
   private JMenuItem sound;
   private JMenuItem smoothScaling;
   private final JMenuItem secrets;
+  private final JMenu edit = MenuItems.menu("menu.edit");
 
   MainMenuBar(
       GameActions game,
@@ -51,13 +51,18 @@ final class MainMenuBar extends JMenuBar {
       RecentCities recent,
       ZoomController zoom,
       MenuWindows windows,
-      ErrorReporter errors) {
+      ToolOutcome strokes,
+      MenuItems items) {
     this.game = game;
     this.preferences = preferences;
     this.files = files;
     this.recent = recent;
-    this.items = new MenuItems(errors);
+    this.items = items;
     addGameMenu(windows, autosaves);
+    // undo is an aid beyond the original game, offered only if the player allows it
+    items.add(edit, "menu.edit.undo", strokes::undo);
+    items.add(edit, "menu.edit.redo", strokes::redo);
+    add(edit);
     addOptionsMenu(zoom, windows);
     addDisastersMenu();
     addSpeedMenu();
@@ -74,8 +79,13 @@ final class MainMenuBar extends JMenuBar {
     secrets.setVisible(anyFound);
   }
 
-  /** Ticks the items that describe the given state. */
-  void showOptions(CityOptions options, boolean soundOn, InterpolationMode interpolation) {
+  /** Ticks the items that describe the given state, and offers undo if the player allows it. */
+  void showOptions(
+      CityOptions options, boolean soundOn, InterpolationMode interpolation, boolean undo) {
+    edit.setVisible(undo);
+    for (int i = 0; i < edit.getItemCount(); i++) {
+      edit.getItem(i).setEnabled(undo);
+    }
     autoBudget.setSelected(options.autoBudget());
     autoBulldoze.setSelected(options.autoBulldoze());
     autoGoto.setSelected(options.autoGo());

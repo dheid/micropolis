@@ -27,7 +27,8 @@ class GameOptionsTest {
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
-                /* praise= */ true));
+                /* praise= */ true,
+                /* undo= */ false));
   }
 
   @Test
@@ -47,7 +48,8 @@ class GameOptionsTest {
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
-                /* praise= */ true));
+                /* praise= */ true,
+                /* undo= */ false));
   }
 
   @Test
@@ -67,7 +69,8 @@ class GameOptionsTest {
                 InterfaceTheme.LIGHT,
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
-                /* praise= */ true));
+                /* praise= */ true,
+                /* undo= */ false));
   }
 
   @Test
@@ -85,6 +88,11 @@ class GameOptionsTest {
   void showsOtherMessagesWithoutPraise() {
     assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.HIGH_CRIME))
         .isTrue();
+  }
+
+  @Test
+  void undoIsOffByDefault() {
+    assertThat(GameOptions.defaults().undo()).isFalse();
   }
 
   @Test
