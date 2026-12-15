@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.input;
+package micropolisj.presentation.client.tool;
 
 /**
  * What the keyboard asks of the selected tool at the tile the cursor names. The keys mirror the

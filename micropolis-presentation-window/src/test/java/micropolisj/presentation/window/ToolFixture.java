@@ -5,6 +5,7 @@ import java.awt.event.MouseEvent;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 

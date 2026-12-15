@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.awt.Rectangle;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.presentation.client.tool.CursorTools;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /**

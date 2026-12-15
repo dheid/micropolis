@@ -1,6 +1,7 @@
 package micropolisj.presentation.views.input;
 
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tool.ToolSelection;
 import org.jspecify.annotations.Nullable;
 
 /** Remembers the tool the keys take up, in place of the tool palette. */

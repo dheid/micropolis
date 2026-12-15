@@ -1,0 +1,41 @@
+package micropolisj.presentation.client.tool;
+
+import java.util.ArrayList;
+import java.util.List;
+import lombok.Getter;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.event.Sound;
+
+/** Records what the tools report, so that tests can check it. */
+class RecordingToolFeedback implements ToolFeedback {
+  static final String QUERY = "query";
+  static final String BUILT_EVENT = "built";
+
+  @Getter private final List<String> events = new ArrayList<>();
+
+  @Override
+  public boolean confirmDemolition() {
+    return false;
+  }
+
+  @Override
+  public void queried(int x, int y) {
+    events.add(QUERY);
+  }
+
+  @Override
+  public void built() {
+    events.add(BUILT_EVENT);
+  }
+
+  @Override
+  public void message(MicropolisMessage message) {
+    events.add(message.name());
+  }
+
+  @Override
+  public void sound(Sound sound, CityLocation location) {
+    events.add(sound.name());
+  }
+}

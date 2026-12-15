@@ -53,6 +53,9 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tool.ToolFeedback;
+import micropolisj.presentation.client.tool.ToolOutcome;
+import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.views.dialog.AboutDialog;
 import micropolisj.presentation.views.dialog.BudgetDialog;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
@@ -60,7 +63,6 @@ import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.presentation.views.input.ToolKeys;
-import micropolisj.presentation.views.input.ToolSelection;
 import micropolisj.presentation.views.panel.DemandButton;
 import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.EvaluationPane;
@@ -626,35 +628,18 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
-    return new ToolFeedback() {
-
-      @Override
-      public boolean confirmDemolition() {
-        return simulation.askPaused(destructionPrompts::confirmDemolition);
-      }
-
-      @Override
-      public void queried(int x, int y) {
-        notificationPane.showZoneStatus(x, y, engine.getZoneQuery().statusAt(x, y));
-        secrets.getFinder().queried(x, y);
-      }
-
-      @Override
-      public void built() {
-        changes.playerActed();
-        autosave.cityChanged();
-      }
-
-      @Override
-      public void message(MicropolisMessage message) {
-        messagesPane.appendCityMessage(message);
-      }
-
-      @Override
-      public void sound(Sound sound, CityLocation location) {
-        citySound(sound, location);
-      }
-    };
+    return new ToolReactions(
+        () -> simulation.askPaused(destructionPrompts::confirmDemolition),
+        (x, y) -> {
+          notificationPane.showZoneStatus(x, y, engine.getZoneQuery().statusAt(x, y));
+          secrets.getFinder().queried(x, y);
+        },
+        () -> {
+          changes.playerActed();
+          autosave.cityChanged();
+        },
+        messagesPane::appendCityMessage,
+        this::citySound);
   }
 
   private MenuWindows openedWindows() {

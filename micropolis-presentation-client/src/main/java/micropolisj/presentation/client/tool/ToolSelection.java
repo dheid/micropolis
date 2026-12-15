@@ -1,4 +1,4 @@
-package micropolisj.presentation.views.input;
+package micropolisj.presentation.client.tool;
 
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;

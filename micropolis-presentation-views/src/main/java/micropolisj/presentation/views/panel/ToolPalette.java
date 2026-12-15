@@ -19,7 +19,7 @@ import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.input.ToolSelection;
+import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.subsystem.platform.PixelArt;
 import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
