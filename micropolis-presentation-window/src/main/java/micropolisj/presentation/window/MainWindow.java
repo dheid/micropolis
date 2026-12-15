@@ -24,7 +24,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeListener;
-import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.List;
@@ -183,7 +182,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
         new Autosave(
-            () -> new AutosaveFolder(autosaveDirectory()),
+            () -> AutosaveFolder.ofPlayer(System.getProperties()),
             InstantSource.system(),
             backgroundWriter(),
             () -> getPlayed().getStorage(),
@@ -379,10 +378,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   @SuppressWarnings("PMD.DoNotUseThreads") // file access must stay off the event dispatch thread
   private static Executor backgroundWriter() {
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
-  }
-
-  private static Path autosaveDirectory() {
-    return Path.of(System.getProperty("user.home"), ".micropolis", "autosave");
   }
 
   private void buildLayout(Runnable openBudget) {
