@@ -22,7 +22,8 @@ show that, so that the compiler keeps the core free of the adapters and their li
 | `micropolis-subsystems`            | adapter, [front end](#layers-of-the-front-end) subsystems: look and platform, drawing the map, sound output | foundation                          | Guava, FlatLaf                        |
 | `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                | subsystems, client, gameplay        | Guava, FlatLaf                        |
 | `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                       | views, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the front end; builds the player JAR                                       | window, views, subsystems, playtest | Guava                                 |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                              | views, subsystems, playtest         | Guava                                 |
+| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game          | all modules above                   | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                             | –                                   | ArchUnit (a test dependency)          |
 
 The names show the [layer](https://github.com/dheid/micropolis/issues/541) of a module: foundation, gameplay, subsystems
@@ -30,26 +31,25 @@ and `presentation-*` (`micropolis-testing` is outside the layers). The packages 
 follow these names (`micropolisj.gameplay`, `micropolisj.presentation.*`); the foundation and the subsystems
 (`micropolisj.gui`) keep theirs.
 
-The two adapters do not know each other, so the front end and the playtest build in parallel. `micropolis-presentation-painter`
-joins them: it implements the `CityPainter` service of the playtest with the views and panels of the front end, which
-`micropolis-presentation-views` and `micropolis-subsystems` export for it (`ArchitectureTest` keeps every other package out
-of them); as the only module that sees all others, it also holds the architecture tests of the whole game, the player
-JAR and the coverage report of all modules (which counts only modules the painter names, so it names the foundation
-too). The engine and the subsystems pass the foundation on (`requires transitive`), so the table lists it only where
-nothing else brings it. `micropolis-testing` depends on no other module, because that would be a Maven cycle;
-fixtures that need the city stay in the test sources of the module that uses them. Fakes that the tests of another
-module need are packed into a test JAR (`maven-jar-plugin` goal `test-jar`), which that module uses in test
-scope and `ProductionClasses` leaves out: those of the client (`FakePrompts`, `FakePreferenceStore`, `MutableClock`,
-`AutosaveFixture`), of the front end subsystems (`FakeScheduler`, `FakeDisplay`, `CityMaps`, `GoldenImage`,
-`ReferenceCity`, the look for every test run in `InterfaceLookSession`) and of the views (`CityPanels`,
-`CityReplacement`). A resource lives in the module of the class that loads it, because on the module path
-`Class.getResource` finds only the resources of its own module.
-A new module also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a
-release.
+The two adapters do not know each other, so the front end and the playtest build in parallel.
+`micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
+panels of the front end, which `micropolis-presentation-views` and `micropolis-subsystems` export for it
+(`ArchitectureTest` keeps every other package out of them). `micropolis-distribution` is no layer and holds no code: as
+the only module that sees all others, it builds the player JAR and the coverage report of all modules (which counts only
+modules it names, so it names each) and holds the architecture tests of the whole game. The engine and the subsystems
+pass the foundation on (`requires transitive`), so the table lists it only where nothing else brings it.
+`micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that need the city stay
+in the test sources of the module that uses them. Fakes that the tests of another module need are packed into a test JAR
+(`maven-jar-plugin` goal `test-jar`), which that module uses in test scope and `ProductionClasses` leaves out: those of
+the client (`FakePrompts`, `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), of the front end subsystems
+(`FakeScheduler`, `FakeDisplay`, `CityMaps`, `GoldenImage`, `ReferenceCity`, the look for every test run in
+`InterfaceLookSession`) and of the views (`CityPanels`, `CityReplacement`). A resource lives in the module of the class
+that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
+also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
 
 The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
-packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in painter), written to
+packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in distribution), written to
 `target/` in the repository root.
 
 ## Packages
@@ -189,19 +189,27 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `DeterminismArchitectureTest` (gameplay): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
 - `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher
-- `LayersArchitectureTest` (painter, the only module that sees all others): layers launcher → gui → client → engine →
+- `LayersArchitectureTest` (distribution, the only module that sees all others): layers launcher → gui → client → engine →
   foundation, playtest → engine and painter → gui, client, engine, playtest; the subsystems of the front end and the
   engine use only the foundation and not each other, and the foundation uses no other layer
-- `ArchitectureTest` (painter): no package cycles, no mutable static fields, `System.Logger` only, no object
+- `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` only, no object
   deserialization or class loading by name
-- `CityPartsArchitectureTest` (painter): only the classes that found, load, switch or paint whole cities know the composition
+- `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (painter): no cycles between the subpackages of engine, client, subsystems or views; the city model in
-  `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
-  uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
-- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
-- `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
-  front end in one of them
+  <<<<<<< HEAD
+- 
+
+`PackageStructureTest` (painter): no cycles between the subpackages of engine, client, subsystems or views; the city model in
+=============================================================================================================================
+
+- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or gui; the city model in
+
+>>>>>>> origin/main
+>>>>>>> `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
+>>>>>>> uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
+>>>>>>> - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
+>>>>>>> - `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
+>>>>>>> front end in one of them
 
 The parent packages `engine`, `gui`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class

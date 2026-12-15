@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
  * Architecture rules of the simulation, checked in every build: the engine stays headless and
  * independent of any front end, and keeps its save format and tool pattern (AGENTS.md sections 2
  * and 6.1). Determinism has its own rules in {@link DeterminismArchitectureTest}; rules that
- * concern the whole game are in {@code micropolisj.ArchitectureTest} of the painter module, which
- * sees all modules.
+ * concern the whole game are in {@code micropolisj.ArchitectureTest} of the distribution module,
+ * which sees all modules.
  */
 class SimulationArchitectureTest {
 

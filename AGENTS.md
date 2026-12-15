@@ -29,7 +29,8 @@ safer or faster – never worse in any of these dimensions.
 - **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
-  `micropolis-presentation-painter` (JPMS modules) and `micropolis-testing` (shared test tools); enforcer requires
+  `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
+  `micropolis-testing` (shared test tools); enforcer requires
   Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7
@@ -42,14 +43,15 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Nine Maven modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+Ten Maven modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
 subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
 `micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
 files), `micropolis-presentation-playtest` (the headless playtest adapter), the Swing front end in three layers –
 `micropolis-subsystems` (look and platform, drawing the map, sound output), `micropolis-presentation-views` (panels,
 dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
-–, `micropolis-presentation-painter` (draws the playtest pictures with the front end, builds the player JAR) and
-`micropolis-testing` (shared test tools). The names show the layer of a module (foundation, gameplay, subsystems,
+–, `micropolis-presentation-painter` (draws the playtest pictures with the front end), `micropolis-distribution` (above all
+layers: builds the player JAR, the coverage report of all modules and checks the whole game) and `micropolis-testing`
+(shared test tools). The names show the layer of a module (foundation, gameplay, subsystems,
 `presentation-*`); of the packages only `micropolisj.gameplay` is named that way. The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs.
@@ -87,7 +89,7 @@ mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a s
 mvnd -B verify -pl micropolis-gameplay -am                    # one module with all its checks (engine: 40 s, all: 80 s)
 mvnd -B test -pl micropolis-presentation-window -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
 mvnd -B process-test-classes -pl micropolis-gameplay -am    # static analysis of one module, no tests (20 s)
-mvnd -B test -pl micropolis-presentation-painter -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
+mvnd -B test -pl micropolis-distribution -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
 java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
@@ -100,8 +102,8 @@ inexplicably.
 
 **Module builds** speed up work in progress: `-pl` names the module, `-am` adds the modules it needs. Never leave out
 `-am`, because Maven then takes the other modules from `~/.m2/repository`, which may be outdated or come from another
-checkout. The architecture tests that cover all modules run in painter, so a change to packages, dependencies
-or `module-info.java` of another module needs the painter module too.
+checkout. The architecture tests that cover all modules run in distribution, so a change to packages, dependencies
+or `module-info.java` of another module needs the distribution module too.
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
 `process-test-classes`, `verify -pl <module> -am`); a full `verify` of all modules after every small
@@ -117,7 +119,7 @@ it; only `-Dtest` switches them off (profile `targeted-test`), because a test is
 modules is only for changes to `pom.xml`, the build itself or what another module uses (exported API,
 `module-info.java`), because CI runs it for every pull request anyway (maintainer decision).
 
-Coverage report (after `verify`): `micropolis-presentation-painter/target/site/jacoco-aggregate/index.html`, per module in
+Coverage report (after `verify`): `micropolis-distribution/target/site/jacoco-aggregate/index.html`, per module in
 `<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
 all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 97.5 % for the engine
 (`micropolis-gameplay/pom.xml`), 96.9 % for the client
@@ -796,7 +798,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
   part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
   the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
-  `micropolis-presentation-painter/target/site/jacoco-aggregate/jacoco.csv` against `main`.
+  `micropolis-distribution/target/site/jacoco-aggregate/jacoco.csv` against `main`.
 - 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
   any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
   largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'

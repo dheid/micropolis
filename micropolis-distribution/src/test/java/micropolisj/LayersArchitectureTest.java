@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The layers of the whole game, checked in the painter module, because only there all modules are
- * on the class path. The layers inside the simulation are checked by {@code
+ * The layers of the whole game, checked in the distribution module, because only there all modules
+ * are on the class path. The layers inside the simulation are checked by {@code
  * micropolisj.gameplay.SimulationLayersArchitectureTest}, those inside the front end by {@code
  * micropolisj.presentation.window.FrontEndLayersArchitectureTest}.
  */

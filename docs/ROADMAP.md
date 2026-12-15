@@ -43,6 +43,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   so that drawing, sound and input know no view and the views know no window.
 - [x] Foundation module `micropolis-foundation` with tile data, geometry and the read contracts of the map, so that
   drawing and sound need neither the engine nor the client (#548).
+- [x] Player JAR, coverage report of all modules and whole-game architecture tests in `micropolis-distribution`, above all
+  layers (#551).
 - [x] Module names that show their layer: `micropolis-gameplay`, `micropolis-subsystems` and `micropolis-presentation-*`
   (#550); the packages follow (#552, #553, #554).
 - [ ] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537): module, rule and
