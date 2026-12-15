@@ -9,12 +9,13 @@ import micropolisj.foundation.timing.Scheduler;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.Simulation;
+import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** Drives the simulation of the current city, and the screen shake during an earthquake. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class SimulationLoop {
+final class SimulationLoop implements SimulationPause {
 
   private final Scheduler scheduler;
   private final Supplier<Simulation> simulations;
@@ -57,7 +58,8 @@ final class SimulationLoop {
   }
 
   /** Runs {@code action} with the simulation halted, for example while a dialog is open. */
-  void whilePaused(Runnable action) {
+  @Override
+  public void whilePaused(Runnable action) {
     askPaused(() -> {
       action.run();
       return true;
@@ -68,7 +70,8 @@ final class SimulationLoop {
    * Puts a question to the player with the simulation halted. The answer may end a pause, for
    * example in the budget dialog, so a game that was paused before is started too.
    */
-  boolean askPaused(BooleanSupplier question) {
+  @Override
+  public boolean askPaused(BooleanSupplier question) {
     boolean wasRunning = isRunning();
     boolean wasPaused = choices.get().getOptions().simSpeed() == Speed.PAUSED;
     stop();

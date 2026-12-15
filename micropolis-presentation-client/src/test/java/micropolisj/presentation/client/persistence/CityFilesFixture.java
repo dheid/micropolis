@@ -1,0 +1,56 @@
+package micropolisj.presentation.client.persistence;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.InstantSource;
+import java.util.Optional;
+import java.util.Random;
+import lombok.Getter;
+import micropolisj.gameplay.City;
+import micropolisj.presentation.client.prompt.FakePrompts;
+import micropolisj.presentation.client.prompt.ScenarioChooser;
+
+/** City files with fakes for the window, the simulation and the recent cities. */
+@Getter
+final class CityFilesFixture {
+  private final FakePrompts prompts = new FakePrompts();
+  private final UnsavedChanges changes = new UnsavedChanges();
+  private final FakeRecentCities recent = new FakeRecentCities();
+  private final City first = new City(new Random(1));
+  private final City second = new City(new Random(2));
+  private final FakeCityHost host = new FakeCityHost(first);
+  private final SimulationPause pause = new RunningPause();
+  private final Path dir;
+  private final CityFiles files;
+
+  CityFilesFixture(Path dir) {
+    this.dir = dir;
+    Autosave autosave =
+        new Autosave(
+            () -> new AutosaveFolder(dir),
+            InstantSource.system(),
+            Runnable::run,
+            () -> host.city().getStorage(),
+            () -> true);
+    ScenarioChooser noScenario = Optional::empty;
+    this.files =
+        new CityFiles(
+            host,
+            prompts,
+            pause,
+            changes,
+            recent,
+            autosave,
+            () -> new City(new Random(3)),
+            noScenario);
+  }
+
+  File file(String name) {
+    return dir.resolve(name).toFile();
+  }
+
+  static void writeCity(File file, City city) throws IOException {
+    city.getStorage().save(file.toPath());
+  }
+}
