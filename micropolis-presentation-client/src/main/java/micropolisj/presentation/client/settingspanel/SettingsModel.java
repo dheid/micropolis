@@ -59,6 +59,10 @@ public final class SettingsModel {
     options = options.withPraise(on);
   }
 
+  public void setExplanations(boolean on) {
+    options = options.withExplanations(on);
+  }
+
   public void setUndo(boolean on) {
     options = options.withUndo(on);
   }

@@ -43,7 +43,10 @@ class AdvisorGrowthTest {
     census.restore(CensusCounter.RESIDENTIAL_POPULATION, 100);
     advise(16);
 
-    assertThat(recorder.getMessages()).containsExactly(MicropolisMessage.POP_2K_REACHED);
+    // the fall to 1,000 is explained as a drop, which this test does not look at
+    assertThat(recorder.getMessages())
+        .filteredOn(MicropolisMessage.POP_2K_REACHED::equals)
+        .containsExactly(MicropolisMessage.POP_2K_REACHED);
   }
 
   @Test

@@ -28,6 +28,7 @@ public record GameOptions(
     @With WheelMode wheel,
     @With boolean resumeLastCity,
     @With boolean praise,
+    @With boolean explanations,
     @With boolean undo) {
 
   private static final int DEFAULT_ZOOM = 16;
@@ -57,6 +58,7 @@ public record GameOptions(
         WheelMode.AUTOMATIC,
         /* resumeLastCity= */ false,
         /* praise= */ true,
+        /* explanations= */ true,
         /* undo= */ false);
   }
 
@@ -75,11 +77,14 @@ public record GameOptions(
         wheel,
         resumeLastCity,
         praise,
+        explanations,
         undo);
   }
 
-  /** Whether the player wants to see the message. */
+  /**
+   * Whether the player wants to see the message, as praise and explanations can be switched off.
+   */
   public boolean shows(MicropolisMessage message) {
-    return praise || !message.isPraise();
+    return (praise || !message.isPraise()) && (explanations || !message.isExplanation());
   }
 }

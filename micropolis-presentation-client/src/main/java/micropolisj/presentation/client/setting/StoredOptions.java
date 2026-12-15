@@ -23,6 +23,8 @@ public final class StoredOptions {
 
   private static final String PRAISE_KEY = "praise";
 
+  private static final String EXPLANATIONS_KEY = "explanations";
+
   private static final String UNDO_KEY = "undo";
 
   private StoredOptions() {}
@@ -44,6 +46,7 @@ public final class StoredOptions {
         readEnum(preferences, WHEEL_KEY, WheelMode.class, defaults.wheel()),
         preferences.getBoolean(RESUME_KEY, defaults.resumeLastCity()),
         preferences.getBoolean(PRAISE_KEY, defaults.praise()),
+        preferences.getBoolean(EXPLANATIONS_KEY, defaults.explanations()),
         preferences.getBoolean(UNDO_KEY, defaults.undo()));
   }
 
@@ -69,6 +72,7 @@ public final class StoredOptions {
     preferences.store(WHEEL_KEY, options.wheel().name());
     preferences.storeBoolean(RESUME_KEY, options.resumeLastCity());
     preferences.storeBoolean(PRAISE_KEY, options.praise());
+    preferences.storeBoolean(EXPLANATIONS_KEY, options.explanations());
     preferences.storeBoolean(UNDO_KEY, options.undo());
     if (options.language().isEmpty()) {
       preferences.forget(LANGUAGE_KEY);

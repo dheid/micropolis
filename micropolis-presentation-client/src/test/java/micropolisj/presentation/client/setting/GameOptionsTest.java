@@ -27,6 +27,7 @@ class GameOptionsTest {
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
+                /* explanations= */ true,
                 /* undo= */ false));
   }
 
@@ -48,6 +49,7 @@ class GameOptionsTest {
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
+                /* explanations= */ true,
                 /* undo= */ false));
   }
 
@@ -69,6 +71,7 @@ class GameOptionsTest {
                 WheelMode.AUTOMATIC,
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
+                /* explanations= */ true,
                 /* undo= */ false));
   }
 
@@ -87,6 +90,20 @@ class GameOptionsTest {
   void showsOtherMessagesWithoutPraise() {
     assertThat(GameOptions.defaults().withPraise(false).shows(MicropolisMessage.HIGH_CRIME))
         .isTrue();
+  }
+
+  @Test
+  void holdsBackExplanationsThatAreSwitchedOff() {
+    assertThat(
+            GameOptions.defaults()
+                .withExplanations(false)
+                .shows(MicropolisMessage.POPULATION_DROP_BLACKOUT))
+        .isFalse();
+  }
+
+  @Test
+  void explainsByDefault() {
+    assertThat(GameOptions.defaults().shows(MicropolisMessage.POPULATION_DROP_BLACKOUT)).isTrue();
   }
 
   @Test

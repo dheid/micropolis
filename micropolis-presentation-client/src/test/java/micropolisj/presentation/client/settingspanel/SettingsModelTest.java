@@ -51,6 +51,13 @@ class SettingsModelTest {
   }
 
   @Test
+  void switchesExplanationsOff() {
+    model.setExplanations(false);
+
+    assertThat(model.getOptions().explanations()).isFalse();
+  }
+
+  @Test
   void normalizesZoomAndScaleToTheNearestChoice() {
     model.setZoom(23);
     model.setUiScale(101);

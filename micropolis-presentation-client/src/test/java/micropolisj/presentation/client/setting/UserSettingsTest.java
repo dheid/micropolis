@@ -22,6 +22,7 @@ class UserSettingsTest {
           WheelMode.PAN,
           /* resumeLastCity= */ true,
           /* praise= */ false,
+          /* explanations= */ false,
           /* undo= */ true);
 
   private final FakePreferenceStore store = new FakePreferenceStore();

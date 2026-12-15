@@ -16,6 +16,14 @@ import micropolisj.gameplay.economy.CityBudget;
 /** Everything an {@link Advice} is judged by. */
 record Situation(CensusView census, CityBudget budget, Demand demand, CityCondition city) {
 
+  /** What the original counts as the jobs of one unit of commercial or industrial population. */
+  private static final int JOBS_PER_POPULATION_UNIT = 8;
+
+  private static final int POLLUTION_LIMIT = 60;
+  private static final int CRIME_LIMIT = 100;
+  private static final int TRAFFIC_LIMIT = 60;
+  private static final int TAX_LIMIT = 12;
+
   int zoneCount() {
     return census.get(CensusCounter.RESIDENTIAL_ZONE)
         + census.get(CensusCounter.COMMERCIAL_ZONE)
@@ -28,6 +36,31 @@ record Situation(CensusView census, CityBudget budget, Demand demand, CityCondit
       count += census.get(other);
     }
     return count == 0;
+  }
+
+  /** Residents outnumber the jobs of the commercial and industrial buildings by a quarter. */
+  boolean lacksJobs() {
+    int jobs =
+        (census.get(CensusCounter.COMMERCIAL_POPULATION)
+                + census.get(CensusCounter.INDUSTRIAL_POPULATION))
+            * JOBS_PER_POPULATION_UNIT;
+    return jobs != 0 && census.get(CensusCounter.RESIDENTIAL_POPULATION) * 4L > jobs * 5L;
+  }
+
+  boolean isPolluted() {
+    return city.pollutionAverage() > POLLUTION_LIMIT;
+  }
+
+  boolean isCrimeRidden() {
+    return city.crimeAverage() > CRIME_LIMIT;
+  }
+
+  boolean isCongested() {
+    return city.trafficAverage() > TRAFFIC_LIMIT;
+  }
+
+  boolean isOvertaxed() {
+    return budget.getCityTax() > TAX_LIMIT;
   }
 
   /** Less than 70 % of the zones have power. */
