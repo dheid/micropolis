@@ -26,6 +26,13 @@ const links = [
         {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
       </ul>
     </details>
+    <script is:inline>
+      // A link to a section of the same page loads nothing, so the menu would stay open over it.
+      // Without JavaScript the menu still opens and its links work.
+      document.querySelector(".menu").addEventListener("click", function (event) {
+        if (event.target.closest("a")) this.open = false;
+      });
+    </script>
     <a class="button button-outline button-small" href={sitePath('/#download')}>Download</a>
   </div>
 </header>

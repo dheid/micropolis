@@ -34,8 +34,8 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   [Micropolis Public Name License](../MicropolisPublicNameLicense.md) says the name must not be used in domain names or
   subdomains, which is why the issue ruled a custom domain out; the maintainer decided otherwise and carries that risk.
 - **Privacy**: no cookies, no web storage, no analytics and no request to another host; fonts, scripts and pictures are
-  self-hosted. The one inline script (preselecting the visitor's system, enabling the gallery buttons) stores and
-  sends nothing, and every link works without it.
+  self-hosted. The inline scripts (preselecting the visitor's system, enabling the gallery buttons, closing
+  the mobile menu after a choice) store and send nothing, and every link works without them.
 
 ## Colors
 
