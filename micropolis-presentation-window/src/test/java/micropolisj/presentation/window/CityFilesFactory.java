@@ -10,6 +10,7 @@ import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.UserPrompts;
+import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.UserSettings;
 
@@ -37,6 +38,7 @@ final class CityFilesFactory {
         autosave,
         () -> new City(new Random(2)),
         // the scenario list is opened by its own tests, not through this fixture
-        Optional::empty);
+        Optional::empty,
+        new ScenarioAnnouncer(() -> false, text -> {}));
   }
 }

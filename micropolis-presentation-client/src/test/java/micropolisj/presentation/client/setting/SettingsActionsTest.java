@@ -23,6 +23,13 @@ class SettingsActionsTest {
   }
 
   @Test
+  void toggleAnnounceScenarioFlipsTheStoredOption() {
+    actions.toggleAnnounceScenario();
+
+    assertThat(settings.getOptions().announceScenario()).isTrue();
+  }
+
+  @Test
   void toggleSoundNotifiesTheListener() {
     actions.toggleSound();
 

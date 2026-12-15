@@ -29,7 +29,8 @@ class SettingsPanelTest {
           /* resumeLastCity= */ true,
           /* praise= */ false,
           /* explanations= */ false,
-          /* undo= */ false);
+          /* undo= */ false,
+          /* announceScenario= */ false);
 
   private final AtomicReference<GameOptions> accepted = new AtomicReference<>();
   private final AtomicReference<Boolean> cancelled = new AtomicReference<>(false);

@@ -28,7 +28,8 @@ class GameOptionsTest {
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
                 /* explanations= */ true,
-                /* undo= */ false));
+                /* undo= */ false,
+                /* announceScenario= */ false));
   }
 
   @Test
@@ -50,7 +51,8 @@ class GameOptionsTest {
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
                 /* explanations= */ true,
-                /* undo= */ false));
+                /* undo= */ false,
+                /* announceScenario= */ false));
   }
 
   @Test
@@ -72,7 +74,8 @@ class GameOptionsTest {
                 /* resumeLastCity= */ false,
                 /* praise= */ true,
                 /* explanations= */ true,
-                /* undo= */ false));
+                /* undo= */ false,
+                /* announceScenario= */ false));
   }
 
   @Test

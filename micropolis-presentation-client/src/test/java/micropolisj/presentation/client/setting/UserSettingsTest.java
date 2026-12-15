@@ -23,7 +23,8 @@ class UserSettingsTest {
           /* resumeLastCity= */ true,
           /* praise= */ false,
           /* explanations= */ false,
-          /* undo= */ true);
+          /* undo= */ true,
+          /* announceScenario= */ true);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

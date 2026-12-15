@@ -62,6 +62,7 @@ import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.LastCity;
@@ -253,7 +254,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(this));
+            () -> ScenarioDialog.choose(this),
+            new ScenarioAnnouncer(
+                () -> settings.getOptions().announceScenario(), messagesPane::append));
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     MenuWindows windows = openedWindows();
@@ -580,6 +583,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     menuBar.showOptions(
         engine.getSettings().getOptions(),
         settings.getOptions().sound(),
+        settings.getOptions().announceScenario(),
         drawingArea.getInterpolationMode(),
         settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
