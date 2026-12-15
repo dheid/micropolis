@@ -208,14 +208,14 @@ in the package of the class under test. Practical help:
 
 **What CI checks** (all must be green before merging):
 
-|               Check                |                                                                                                               Meaning                                                                                                                |
-|------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Build (ubuntu / windows / macos)` | Build and tests on Linux, Windows and macOS; the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
-| `Static analysis`                  | Formatting (`spotless:check`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                      |
-| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                               |
-| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                  |
-| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                       |
-| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                              |
+|               Check                |                                                                                                                                                               Meaning                                                                                                                                                               |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build and tests on Linux, Windows and macOS; the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) and PRs that change only the website (`website/`, `website.yml`; its own workflow checks them) skip the work but still report the check. After merging, `main` is only built on Linux. |
+| `Static analysis`                  | Formatting (`spotless:check`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                                                                     |
+| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                                                              |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                                                                                                                 |
+| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                                                                                                                      |
+| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                                                                                             |
 
 ## 5. Review and merge
 
@@ -322,9 +322,8 @@ npm run preview         # serves dist/ at http://localhost:4321
 
 `.github/workflows/website.yml` checks pull requests that change the site (a build with placeholder pictures and the link check, no game needed) and deploys it when a merge to `main` changes the site, the README
 or the logo, and after every release (`release.yml` starts it, because the site shows the latest release); *Actions → Website → Run workflow*
-starts it by hand, for example for the first deployment; its input *site_url* builds the site for another address, for example
-`https://dheid.github.io/micropolis/` (all links get that path as base; locally `SITE_URL=… npm run build`) while the custom domain does not work yet, and the next run without input switches back. Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
-`micropolis.daniel-heid.de` needs a `CNAME` record for `dheid.github.io` at the DNS provider and is entered in the same
+starts it by hand, for example for the first deployment (it has no input). Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
+`micropolis.daniel-heid.de` needs a `CNAME` record to GitHub Pages at the DNS provider and is entered in the same
 settings page (with *Enforce HTTPS*, available once GitHub has issued the certificate); the domain `daniel-heid.de` is verified in the account's
 *Settings → Pages* with a `_github-pages-challenge-dheid` TXT record, so that nobody else can take the subdomain over. The repository's
 *Website* field (the link on the repository's start page) points to the same address, which is set once in `website/site.config.mjs`.

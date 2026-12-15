@@ -8,8 +8,7 @@ name: Website
 # - after every release: the site shows the latest release (files, notes) and pictures of its game, so release.yml
 #   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
 #   the `release` event of other workflows, and a run on the tag would be refused by the environment github-pages)
-# - manually (Run workflow): the first deployment, or a rebuild; the input site_url shows the site at another address,
-#   for example https://dheid.github.io/micropolis/ while the custom domain does not work yet
+# - manually (Run workflow, no input): the first deployment, or a rebuild
 # Settings > Pages > Source must be "GitHub Actions" (CONTRIBUTING.md, section on the website).
 
 on:
@@ -27,11 +26,6 @@ on:
       - 'packaging/icons/micropolis.svg'
       - '.github/workflows/website.yml'
   workflow_dispatch:
-    inputs:
-      site_url:
-        description: 'Address of the site, if not the custom domain, e.g. https://dheid.github.io/micropolis/'
-        required: false
-        default: ''
 
 permissions:
   contents: read
@@ -155,12 +149,9 @@ jobs:
         working-directory: website
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
-          SITE_URL: ${{ inputs.site_url }} # empty: the custom domain (website/site.config.mjs)
         run: npm run build
       - name: Check the links
         working-directory: website
-        env:
-          SITE_URL: ${{ inputs.site_url }}
         run: npm run check-links
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

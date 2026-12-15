@@ -1,5 +1,4 @@
-// Checks the internal links and fragments of dist/. A site built for an address with a path (SITE_URL, see
-// site.config.mjs) links below that path, while dist/ holds the pages at its root, so the path is rewritten away.
+// Checks the internal links and fragments of dist/.
 import { spawnSync } from 'node:child_process';
 import { sitePath } from '../site.config.mjs';
 
