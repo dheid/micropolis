@@ -56,13 +56,15 @@ class WrappedLabelTest {
   }
 
   @Test
-  void measuresTheTextInTheFontOfItsStyle() {
+  void measuresTheTextAgainInTheFontOfANewStyle() {
     WrappedLabel label = WrappedLabel.plain(TEXT, 1000);
+    // measured once in the plain font; the HTML text draws in a font that, on macOS, measures
+    // narrower than the font of the label, so the label is compared with itself
+    int plain = label.getPreferredSize().width;
 
     label.putClientProperty(FlatClientProperties.STYLE_CLASS, "h3");
     label.updateUI();
 
-    assertThat(label.getPreferredSize().width)
-        .isGreaterThanOrEqualTo(label.getFontMetrics(label.getFont()).stringWidth(TEXT));
+    assertThat(label.getPreferredSize().width).isGreaterThan(plain);
   }
 }
