@@ -103,6 +103,19 @@ reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useMo
 packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in distribution), written to
 `target/` in the repository root.
 
+### Android check with D8
+
+Spike of 2026-12-15 ([#579](https://github.com/dheid/micropolis/issues/579)): D8 8.10.9 (build-tools 36.0.0,
+`android.jar` of API 36) compiled the JARs of foundation, gameplay and client (class-file version 65, release 21) with
+Guava 33.8.0-jre, Failureaccess and slf4j-api to one `classes.dex` **without any error or warning** for `--min-api` 26,
+35 and 36 (D8 8.10.9 knows no API 37). The modules can stay on release 21; records, pattern `switch`, lambdas and string
+concatenation are desugared. D8 does not check which platform APIs exist, so the used JDK types were compared with
+`android.jar`: `java.util.prefs.Preferences`, `java.nio.file.*` and `java.lang.runtime.ObjectMethods` are there, but
+`System.Logger` (used in four client classes: `ErrorReporter`, `Autosave`, `CityReader`, `JavaPreferenceStore`) is not,
+so the client would crash at run time on a device; it needs another logging path
+([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
+and whether `Preferences` has a working backend on Android (it has none by default).
+
 ## Packages
 
 ```
