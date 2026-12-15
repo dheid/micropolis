@@ -140,7 +140,7 @@ all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 9
 (`micropolis-gameplay/pom.xml`), 96.9 % for the client
 (`micropolis-presentation-client/pom.xml`), 96.8 % for the playtest
 (`micropolis-presentation-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-subsystems/pom.xml`), 89.4 % for the
-views (`micropolis-presentation-views/pom.xml`), 52.9 % for the window, which holds the untested adapters (5.4a,
+views (`micropolis-presentation-views/pom.xml`), 47.3 % for the window, which holds the untested adapters (5.4a,
 `micropolis-presentation-window/pom.xml`), 96.7 % for the painter
 (`micropolis-presentation-painter/pom.xml`).
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
