@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -20,6 +21,7 @@ final class IdlePause {
   private final Consumer<Boolean> blinking;
   private final BooleanSupplier pauseInBackground;
   private final Supplier<Speed> speed;
+  private final BiConsumer<Speed, Boolean> shown;
   private boolean minimized;
   private boolean inForeground = true;
 
@@ -41,6 +43,7 @@ final class IdlePause {
     } else {
       simulation.resume();
     }
+    shown.accept(speed.get(), suspended);
     blinking.accept(!suspended && !minimized && speed.get() != Speed.PAUSED);
   }
 }

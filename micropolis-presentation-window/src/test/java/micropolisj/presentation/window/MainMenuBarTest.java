@@ -2,7 +2,8 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.gameplay.setting.Speed;
+import javax.swing.JMenu;
+import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,6 @@ class MainMenuBarTest {
   private static final String GAME = "menu.game";
   private static final String OPTIONS = "menu.options";
   private static final String WINDOWS = "menu.windows";
-  private static final String SPEED = "menu.speed";
 
   private final MenuBarFixture fixture = new MenuBarFixture();
 
@@ -44,11 +44,10 @@ class MainMenuBarTest {
   }
 
   @Test
-  void selectsTheSuperSlowSpeed() {
-    fixture.item(SPEED, "menu.speed.SUPER_SLOW").doClick();
-
-    assertThat(fixture.getGame().city().getSettings().getOptions().simSpeed())
-        .isEqualTo(Speed.SUPER_SLOW);
+  void leavesTheSpeedToTheControlsOfTheWindow() {
+    assertThat(fixture.getBar().getSubElements())
+        .extracting(menu -> ((JMenu) menu.getComponent()).getText())
+        .doesNotContain(GuiStrings.STRINGS.getString("speed"));
   }
 
   @Test

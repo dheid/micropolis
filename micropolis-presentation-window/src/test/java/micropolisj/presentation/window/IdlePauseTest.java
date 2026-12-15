@@ -2,6 +2,8 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import micropolisj.gameplay.City;
@@ -16,12 +18,14 @@ class IdlePauseTest {
   private final SuspendableScheduler simulation = new SuspendableScheduler(scheduler);
   private boolean pauseInBackground = true;
   private final AtomicBoolean blinking = new AtomicBoolean();
+  private final List<String> shown = new ArrayList<>();
   private final IdlePause idle =
       new IdlePause(
           simulation,
           blinking::set,
           () -> pauseInBackground,
-          () -> city.getSettings().getOptions().simSpeed());
+          () -> city.getSettings().getOptions().simSpeed(),
+          (speed, waiting) -> shown.add(speed + (waiting ? " waiting" : "")));
 
   private void startSimulation() {
     simulation.repeat(1, () -> {});
@@ -50,6 +54,20 @@ class IdlePauseTest {
     idle.setMinimized(false);
 
     assertThat(scheduler.activeTasks()).isOne();
+  }
+
+  @Test
+  void showsThatTheGameWaitsInTheBackground() {
+    idle.setInForeground(false);
+
+    assertThat(shown).containsExactly("NORMAL waiting");
+  }
+
+  @Test
+  void showsTheChosenSpeedWhileTheGameRuns() {
+    idle.update();
+
+    assertThat(shown).containsExactly("NORMAL");
   }
 
   @Test
