@@ -115,7 +115,7 @@ micropolisj
 micropolis-foundation/src/main/resources
 └── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 micropolis-presentation-playtest/src/main/resources
-└── micropolisj/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
+└── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)

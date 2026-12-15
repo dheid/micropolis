@@ -9,10 +9,10 @@ import java.util.Random;
 import micropolisj.engine.City;
 import micropolisj.engine.generation.MapGenerator;
 import micropolisj.foundation.map.MapState;
-import micropolisj.playtest.picture.CityPainter;
-import micropolisj.playtest.picture.PictureRequest;
-import micropolisj.playtest.picture.PictureView;
-import micropolisj.playtest.picture.TileArea;
+import micropolisj.presentation.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.PictureRequest;
+import micropolisj.presentation.playtest.picture.PictureView;
+import micropolisj.presentation.playtest.picture.TileArea;
 import org.junit.jupiter.api.Test;
 
 /** The language of the texts in pictures of panels. */

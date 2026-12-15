@@ -90,7 +90,7 @@ mvnd -B process-test-classes -pl micropolis-gameplay -am    # static analysis of
 mvnd -B test -pl micropolis-presentation-painter -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
 mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
 java -jar target/micropolis-*.jar       # run the game (after package)
-java -cp target/micropolis-*.jar micropolisj.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
+java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
 
 **No `clean` before a build** (maintainer decision), because it only costs time: the compiler recompiles a module

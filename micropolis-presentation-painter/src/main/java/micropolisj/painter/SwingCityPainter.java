@@ -11,8 +11,8 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 import micropolisj.engine.City;
 import micropolisj.gui.platform.InterfaceLook;
-import micropolisj.playtest.picture.CityPainter;
-import micropolisj.playtest.picture.PictureRequest;
+import micropolisj.presentation.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.PictureRequest;
 
 /**
  * Paints pictures with the components of the game, on their UI thread. The same city gives the same

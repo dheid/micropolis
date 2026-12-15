@@ -4,7 +4,7 @@ You are playtesting Micropolis, a city simulation, without a window. The person 
 scenario. These instructions are used unchanged by hand and in CI, so change them only through a reviewed pull request.
 
 Read only this file, the file of your scenario in
-`micropolis-presentation-playtest/src/main/resources/micropolisj/playtest/command/scenarios/` and [PLAYTESTING.md](PLAYTESTING.md) up to
+`micropolis-presentation-playtest/src/main/resources/micropolisj/presentation/playtest/command/scenarios/` and [PLAYTESTING.md](PLAYTESTING.md) up to
 "Answers and exit codes". Do not read the source code.
 
 ## Play
@@ -16,7 +16,7 @@ Read only this file, the file of your scenario in
 
 ```bash
 : > moves.jsonl
-java -cp "$JAR" micropolisj.playtest.Playtest --scenario NAME --script moves.jsonl --report report | tail -n 1
+java -cp "$JAR" micropolisj.presentation.playtest.Playtest --scenario NAME --script moves.jsonl --report report | tail -n 1
 ```
 
 4. Play on: append commands to `moves.jsonl` and run the same call again. The same input gives the same city, so read

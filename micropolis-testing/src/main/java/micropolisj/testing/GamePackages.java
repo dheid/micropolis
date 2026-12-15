@@ -33,7 +33,7 @@ public final class GamePackages {
   public static final String CLIENT = "micropolisj.presentation.client..";
 
   /** The headless playtest session: a second front end that reads commands as text. */
-  public static final String PLAYTEST = "micropolisj.playtest..";
+  public static final String PLAYTEST = "micropolisj.presentation.playtest..";
 
   /** Draws the pictures of the playtest with the front end; the only one that knows both. */
   public static final String PAINTER = "micropolisj.painter..";
@@ -48,7 +48,7 @@ public final class GamePackages {
   public static final String SIMULATION_SLICES = "micropolisj.engine.(*)..";
 
   /** One slice per subpackage of the playtest; the session in the parent is in none. */
-  public static final String PLAYTEST_SLICES = "micropolisj.playtest.(*)..";
+  public static final String PLAYTEST_SLICES = "micropolisj.presentation.playtest.(*)..";
 
   /** One slice per subpackage of the front end; the window and its controllers are in none. */
   public static final String FRONT_END_SLICES = "micropolisj.gui.(*)..";

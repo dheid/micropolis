@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  * LayersArchitectureTest}, rules for the inside of the simulation are in {@code
  * micropolisj.engine.SimulationArchitectureTest}, rules for the inside of the front end in {@code
  * micropolisj.gui.FrontEndArchitectureTest}, rules for the inside of the playtest in {@code
- * micropolisj.playtest.PlaytestArchitectureTest}.
+ * micropolisj.presentation.playtest.PlaytestArchitectureTest}.
  */
 class ArchitectureTest {
 
@@ -61,7 +61,7 @@ class ArchitectureTest {
   private static final ArchRule NO_STANDARD_STREAMS =
       noClasses()
           .that()
-          .doNotHaveFullyQualifiedName("micropolisj.playtest.Playtest")
+          .doNotHaveFullyQualifiedName("micropolisj.presentation.playtest.Playtest")
           .should(ACCESS_STANDARD_STREAMS)
           .because("output on standard streams gets lost in a desktop game");
 

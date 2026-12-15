@@ -2,7 +2,7 @@
 // only
 // module that knows both adapters.
 import micropolisj.painter.SwingCityPainter;
-import micropolisj.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.CityPainter;
 
 module micropolis.presentation.painter {
   requires com.google.common;

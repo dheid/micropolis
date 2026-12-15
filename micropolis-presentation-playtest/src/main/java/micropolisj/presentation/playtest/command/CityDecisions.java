@@ -1,0 +1,25 @@
+package micropolisj.presentation.playtest.command;
+
+import micropolisj.presentation.playtest.answer.BudgetReport;
+import micropolisj.presentation.playtest.answer.CityOption;
+import micropolisj.presentation.playtest.answer.Department;
+import micropolisj.presentation.playtest.answer.Difficulty;
+import micropolisj.presentation.playtest.answer.DifficultyChange;
+import micropolisj.presentation.playtest.answer.SettingChange;
+import micropolisj.presentation.playtest.protocol.CommandException;
+
+/** What the player decides in menus and the budget window. */
+public interface CityDecisions {
+
+  /** Sets the tax rate. */
+  BudgetReport tax(int rate) throws CommandException;
+
+  /** Sets the funding of a department. */
+  BudgetReport funding(Department department, int percent) throws CommandException;
+
+  /** Switches an option of the city on or off. */
+  SettingChange switchOption(CityOption option, boolean on) throws CommandException;
+
+  /** Changes the difficulty. */
+  DifficultyChange difficulty(Difficulty difficulty) throws CommandException;
+}
