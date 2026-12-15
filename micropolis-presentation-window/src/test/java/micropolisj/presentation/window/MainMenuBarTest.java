@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.JMenu;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +55,24 @@ class MainMenuBarTest {
     fixture.item(OPTIONS, "menu.options.auto_goto").doClick();
 
     assertThat(fixture.getGame().city().getSettings().getOptions().autoGo()).isTrue();
+  }
+
+  @Test
+  void zoomsInFromTheMenu() {
+    int before = fixture.getGame().getMap().getTileWidth();
+
+    fixture.item(OPTIONS, "menu.options.zoom_in").doClick();
+
+    assertThat(fixture.getGame().getMap().getTileWidth()).isGreaterThan(before);
+  }
+
+  @Test
+  void choosesTheDifficultyFromTheMenu() {
+    JMenu levels = (JMenu) fixture.item(OPTIONS, "menu.difficulty");
+    levels.getItem(levels.getItemCount() - 1).doClick();
+
+    assertThat(fixture.getGame().getSettings().getOptions().difficulty())
+        .isEqualTo(GameLevel.MAX_LEVEL);
   }
 
   @Test

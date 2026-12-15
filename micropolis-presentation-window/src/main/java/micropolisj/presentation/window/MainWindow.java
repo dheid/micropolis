@@ -73,6 +73,7 @@ import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
+import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.views.dialog.AboutDialog;
 import micropolisj.presentation.views.dialog.BudgetDialog;

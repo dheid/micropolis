@@ -256,6 +256,9 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
+- `SwingModulesArchitectureTest` (window): every class of views and window uses a platform API (AWT, Swing, sound,
+  image I/O, accessibility, `java.util.prefs`, FlatLaf) directly or through another class of these modules; toolkit-free
+  logic belongs in the client
 - `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the Swing front end
 
 The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
