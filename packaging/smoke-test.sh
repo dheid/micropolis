@@ -70,7 +70,8 @@ check_uninstall_removes_everything() {
   sudo apt-get remove -y -qq micropolis
   local left=0 file
   while IFS= read -r file; do
-    if [[ -e "$file" ]]; then
+    # directories such as /usr/share/icons/hicolor belong to other packages and stay behind
+    if [[ -e "$file" && ! -d "$file" ]]; then
       echo "Left behind after uninstalling: $file" >&2
       left=1
     fi
