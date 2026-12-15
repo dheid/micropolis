@@ -167,7 +167,7 @@ micropolisj
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
-    │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
+    │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
     │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
@@ -198,7 +198,7 @@ micropolis-presentation-playtest/src/main/resources
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
-├── sounds/               sound effects
+├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected)
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-subsystems/src/main/resources
 ├── graphics/             tiles, sprites, zone images (sprites and the game icon in the root)

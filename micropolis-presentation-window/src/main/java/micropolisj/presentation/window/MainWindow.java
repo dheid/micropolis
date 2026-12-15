@@ -427,6 +427,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void useTool(@Nullable MicropolisTool tool) {
     tools.setTool(tool);
+    sounds.playTool(tool);
     playerView.selectTool(tool);
     // the cursor takes the shape and the color of the new tool at once
     cursor.show();

@@ -1,0 +1,47 @@
+package micropolisj.presentation.client.audio;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.net.URL;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+import micropolisj.gameplay.tool.MicropolisTool;
+
+/**
+ * The audio files that play when the player selects a tool, as in {@code EditorPalletSounds} of the
+ * original.
+ */
+final class ToolSoundFiles {
+  private static final Map<MicropolisTool, String> NAMES = new EnumMap<>(MicropolisTool.class);
+
+  static {
+    NAMES.put(MicropolisTool.RESIDENTIAL, "res");
+    NAMES.put(MicropolisTool.COMMERCIAL, "com");
+    NAMES.put(MicropolisTool.INDUSTRIAL, "ind");
+    NAMES.put(MicropolisTool.FIRE, "fire");
+    NAMES.put(MicropolisTool.QUERY, "query");
+    NAMES.put(MicropolisTool.POLICE, "police");
+    NAMES.put(MicropolisTool.WIRE, "wire");
+    NAMES.put(MicropolisTool.BULLDOZER, "bulldozer");
+    NAMES.put(MicropolisTool.RAIL, "rail");
+    NAMES.put(MicropolisTool.ROADS, "road");
+    NAMES.put(MicropolisTool.STADIUM, "stadium");
+    NAMES.put(MicropolisTool.PARK, "park");
+    NAMES.put(MicropolisTool.SEAPORT, "seaport");
+    NAMES.put(MicropolisTool.POWERPLANT, "coal");
+    NAMES.put(MicropolisTool.NUCLEAR, "nuclear");
+    NAMES.put(MicropolisTool.AIRPORT, "airport");
+  }
+
+  private ToolSoundFiles() {}
+
+  /** The file of the tool, or empty if selecting it is silent. */
+  static Optional<URL> find(MicropolisTool tool) {
+    return Optional.ofNullable(NAMES.get(tool))
+        .map(name -> {
+          String resource = "/sounds/tool-" + name + ".wav";
+          return checkNotNull(ToolSoundFiles.class.getResource(resource), resource);
+        });
+  }
+}
