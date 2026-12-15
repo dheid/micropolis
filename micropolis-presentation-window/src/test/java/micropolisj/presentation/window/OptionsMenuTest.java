@@ -19,6 +19,7 @@ class OptionsMenuTest {
         .showOptions(
             fixture.getGame().city().getSettings().getOptions(),
             /* soundOn= */ true,
+            /* announcesScenario= */ false,
             InterpolationMode.BILINEAR,
             /* undo= */ false);
 
