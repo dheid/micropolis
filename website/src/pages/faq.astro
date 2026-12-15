@@ -1,0 +1,47 @@
+---
+import Page from '../layouts/Page.astro';
+import { REPOSITORY_URL } from '../../site.config.mjs';
+---
+
+<Page title="Frequently asked questions" description="Short answers about Micropolis: requirements, Java, disasters, scenarios, overlays, languages, saved cities and data.">
+  <h2 id="what-do-i-need-to-run-micropolis">What do I need to run Micropolis?</h2>
+  <p>A 64-bit computer with a graphical desktop and a screen of at least 1280 × 800 pixels. The details are on <a href="/install/">Install and play</a>.</p>
+
+  <h2 id="do-i-need-java">Do I need Java?</h2>
+  <p>No. The installers and portable archives bring their own runtime. Only the plain JAR needs Java 25 or newer.</p>
+
+  <h2 id="which-disasters-are-there">Which disasters are there?</h2>
+  <p>Fire, flood, earthquake, tornado, nuclear meltdown, a monster and an air crash. Disasters can be switched off in the settings, and the game asks before it starts one.</p>
+
+  <h2 id="what-are-the-scenarios-and-sample-cities">What are the scenarios and sample cities?</h2>
+  <p>
+    The scenarios are cities of the original game with a problem to solve, such as Dullsville or San Francisco.
+    The sample cities, such as Kowloon or Happy Isle, are ready-made cities to explore. Both are in the Game menu; saving a
+    sample city asks for a new name, so the shipped one stays as it is.
+  </p>
+
+  <h2 id="what-do-the-overlays-show">What do the overlays show?</h2>
+  <p>The mini map can show zones, roads, population density, growth, land value, crime, pollution, traffic, power, fire and police coverage.</p>
+
+  <h2 id="which-languages-does-it-speak">Which languages does it speak?</h2>
+  <p>
+    English, German, Spanish, French, Brazilian Portuguese, Swedish, Japanese, Simplified Chinese, Hindi and Bengali. It picks the
+    language of your system. Missing yours? <a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>Translating is easy</a>.
+  </p>
+
+  <h2 id="where-are-my-cities-saved">Where are my cities saved?</h2>
+  <p>
+    Where you choose. In addition the game saves automatically every 5 minutes and keeps the last three autosaves in
+    <code>.micropolis/autosave</code> in your home folder; <em>Game → Restore Autosave…</em> brings one back.
+  </p>
+
+  <h2 id="does-it-collect-data">Does it collect data?</h2>
+  <p>No. The game works offline and collects no data, and this site uses no cookies and no tracking, see the <a href="/privacy/">privacy page</a>.</p>
+
+  <h2 id="why-does-windows-or-macos-warn-me">Why does Windows or macOS warn me?</h2>
+  <p>
+    The installers are not code-signed yet. Windows SmartScreen ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app →
+    "Open") ask once whether you trust them. You can check a download against its checksum and signature, see the
+    <a href="/code-signing-policy/">code signing policy</a>.
+  </p>
+</Page>

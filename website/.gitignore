@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+# drawn by scripts/generate-pictures.mjs from the game
+src/generated/
+# the logo (copied from packaging/icons/micropolis.svg) and the preview picture, written by scripts/generate-pictures.mjs
+public/logo.svg
+public/preview.png

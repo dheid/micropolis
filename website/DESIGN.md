@@ -1,0 +1,108 @@
+# Design note of the homepage
+
+The site feels like the homepage of a current game, not like a documentation site: large game art first, bold display
+headings, dark full-width bands, few words per section and one call to action each. It has its own identity, built from
+the Micropolis logo and the pictures of the game itself; it uses no artwork, logo, font or trade dress of a commercial
+game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/micropolis/issues/4).
+
+## Decisions
+
+- **Generator: [Astro](https://astro.build)** without a theme. It writes static HTML without client JavaScript for
+  content, allows a fully custom start page next to Markdown-based pages, needs no front matter (Spotless' Markdown
+  formatter would break it), has an official sitemap integration and is updated by Dependabot (npm, with a committed
+  `package-lock.json` and `npm ci`). Hugo and Jekyll were the alternatives: Hugo is a binary that Dependabot cannot
+  update, Jekyll brings a Ruby toolchain. Starlight is a documentation theme and would have to be fought for the start
+  page. Candidates and reasons are in [docs/LIBRARIES.md](../docs/LIBRARIES.md).
+- **One source per fact**: the pages *Install and play*, *Accessibility*, *Code signing policy* and *Credits and
+  license* are the sections of the [README](../README.md), rendered at build time by `src/lib/readme.mjs`; the
+  trademark attribution in the footer is a paragraph of the same file. Contributing, security and the release notes link
+  to GitHub instead of copying.
+- **Downloads** come from the latest release, read from the GitHub API during the build (`src/lib/release.mjs`); the
+  build fails if a file is missing, so no button is dead. `release.yml` starts the site workflow after publishing.
+- **Pictures** are drawn during the build by the headless playtest of the game (`scripts/generate-pictures.mjs`, from
+  the sample cities, scenarios and the panels of the game), so they always match the release and none is committed.
+  Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
+- **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs`. Section 4 of the
+  [Micropolis Public Name License](../MicropolisPublicNameLicense.md) says the name must not be used in domain names or
+  subdomains, which is why the issue ruled a custom domain out; the maintainer decided otherwise and carries that risk.
+- **Privacy**: no cookies, no web storage, no analytics and no request to another host; fonts, scripts and pictures are
+  self-hosted. The one inline script (preselecting the visitor's system, enabling the gallery buttons) stores and
+  sends nothing, and every link works without it.
+
+## Colors
+
+Dark backgrounds in three shades alternate between the bands; accents come from the zones of the game: green
+(residential) for downloads and primary buttons, blue (commercial) for frames and links, yellow (industrial) for
+highlights and the community band. Contrast ratios are WCAG 2.x, computed from the final colors (AA: 4.5 : 1 for text,
+3 : 1 for large text and controls).
+
+|       Token       |   Value   |             Used for              |
+|-------------------|-----------|-----------------------------------|
+| `--bg-near-black` | `#0b0d10` | header, footer, hero box          |
+| `--bg-dark`       | `#12161b` | bands (start, content pages)      |
+| `--bg-charcoal`   | `#1c2229` | alternating bands, cards          |
+| `--text`          | `#eef2f6` | body text and headings            |
+| `--text-muted`    | `#b4bfca` | secondary text                    |
+| `--link`          | `#7cc0ff` | links                             |
+| `--green`         | `#43d65c` | primary button, outline, accent   |
+| `--green-text`    | `#06140a` | text on green                     |
+| `--yellow`        | `#f2c230` | accent button, community band     |
+| `--yellow-text`   | `#17120a` | text on yellow, buttons on yellow |
+| `--blue`          | `#5aa9ff` | picture frames                    |
+| `--focus`         | `#ffffff` | focus ring, 3 px                  |
+
+|                         Pair                         |                       Contrast |
+|------------------------------------------------------|-------------------------------:|
+| text on near black / dark / charcoal                 |             17.3 / 16.1 / 14.2 |
+| muted text on near black / dark / charcoal           |               10.4 / 9.7 / 8.6 |
+| link on dark / charcoal                              |                      9.4 / 8.3 |
+| green text on near black / dark                      |                     10.2 / 9.5 |
+| green text on the detected download card (`#0f2615`) | text 14.3, link 8.3, muted 8.6 |
+| dark text on green button                            |                            9.9 |
+| dark text on yellow                                  |                           11.1 |
+| text on the dark buttons of the yellow band          |                           16.6 |
+| yellow on charcoal / dark                            |                     9.6 / 10.8 |
+| blue frame on dark / charcoal (graphics, 3 : 1)      |                      7.4 / 6.5 |
+
+Color is never the only carrier of information: buttons say what they do, the detected system is also first in the
+list, and the cards have text labels.
+
+## Typography
+
+- **Display**: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License 1.1, copyright
+  2012 The Press Start 2P Project Authors), a pixel font that matches the tiles of the game, in upper case, only for
+  headings, navigation and buttons. It comes from the npm package `@fontsource/press-start-2p`, is bundled as WOFF2 by
+  the build, preloaded and shown with `font-display: swap`.
+- **Body**: the system font stack (`system-ui`, Segoe UI, Roboto …), so nothing has to be loaded. Body text is 16 px
+  or larger and zooms to 200 %; headings scale with `clamp()`.
+
+## Buttons, cards and pictures
+
+- Buttons are solid, rectangular and beveled (a lighter top and left edge, a darker bottom and right edge, inverted when
+  pressed), upper case with a chevron, at least 44 px high; the focus ring is a 3 px white outline.
+- Cards are square pictures with a title, one line and a row of labels; they lift by 4 px on hover (not under
+  `prefers-reduced-motion`).
+- Pixel art is scaled with `image-rendering: pixelated`; the frames of the spotlight pictures glow in the blue of the
+  commercial zones.
+- Nothing moves on its own: no carousel, no parallax, no animation. The gallery is a CSS scroll-snap strip that works
+  with keyboard, touch and wheel; its buttons appear only with JavaScript.
+
+## Section pattern of the start page
+
+1. **Sticky header**: logo and name, *Play*, *Features*, *Guide*, *Community*, and an outlined *Download* button; below
+   52 rem the navigation is a `<details>` menu. The code signing policy is no menu item.
+2. **Hero**: full-width city picture (crop for narrow screens), a solid box at the lower left with the pitch, the
+   primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
+3. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
+4. **Spotlight blocks**: *What's new* from the release notes and *Ten languages*, alternating, in a framed picture.
+5. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
+   SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
+6. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
+7. **Community band** in yellow: source code, good first issues, report a problem.
+8. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
+   the game's own tiles.
+
+## Checks
+
+`npm run check-links` (linkinator, internal links and fragments) runs in the workflow; Lighthouse, keyboard use and
+the network and storage panels were checked by hand, the results are in the pull request.

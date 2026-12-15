@@ -1,0 +1,57 @@
+---
+import '@fontsource/press-start-2p/latin-400.css';
+import displayFont from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_URL } from '../../site.config.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  structuredData?: object;
+  isStartPage?: boolean;
+}
+
+const { title, description, structuredData, isStartPage = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const previewUrl = new URL('/preview.png', SITE_URL).href;
+const fullTitle = isStartPage ? title : `${title} · Micropolis`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Micropolis" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={previewUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A lively city of Micropolis seen from above: zones, roads and parks" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={previewUrl} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0d10" />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

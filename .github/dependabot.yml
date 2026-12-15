@@ -22,3 +22,13 @@ updates:
           actions-all:
               patterns:
                   - "*"
+
+    - package-ecosystem: "npm"
+      directory: "/website"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10
+      groups:
+          npm-all:
+              patterns:
+                  - "*"

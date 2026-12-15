@@ -39,6 +39,9 @@ safer or faster – never worse in any of these dimensions.
 - **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
 - **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux and Windows for every PR (macOS temporarily off, see `build.yml`; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
+- **Website**: `website/` (Astro, Node.js 22+, outside the Maven modules): the homepage at `https://micropolis.daniel-heid.de`,
+  built and deployed by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
+  [website/DESIGN.md](website/DESIGN.md)
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
@@ -836,4 +839,8 @@ once they turn into a general rule; delete them once fixed.
   the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
   of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
   (`CityHistory`), until the engine can copy itself (#380).
+- 2026-12-15 – A release published with `GITHUB_TOKEN` does not trigger the `release` event of other workflows, so `release.yml`
+  starts `website.yml` itself with `gh workflow run` (`workflow_dispatch` is the exception to that rule); and `npm audit` findings
+  of transitive packages break `dependency-review` (`fail-on-severity: moderate`), so `website/package.json` pins fixed versions
+  with `overrides` until the parent packages catch up.
 

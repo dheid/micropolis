@@ -16,7 +16,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 
 ## 🎮 Play
 
-Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**.
+Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**, or from the
+[homepage](https://micropolis.daniel-heid.de), which links the same files.
 You do **not** need to install Java – the installers bring their own.
 
 |        System         |                                    Download                                    |

@@ -1,0 +1,10 @@
+---
+import Page from '../layouts/Page.astro';
+import { readmeSection } from '../lib/readme.mjs';
+
+const credits = readmeSection('Credits and license');
+---
+
+<Page title="Credits and license" description="Who made Micropolis, under which license it is published and the trademark notice of the Micropolis Public Name License.">
+  <Fragment set:html={credits.html} />
+</Page>

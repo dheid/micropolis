@@ -1,0 +1,10 @@
+---
+import Page from '../layouts/Page.astro';
+import { readmeSection } from '../lib/readme.mjs';
+
+const accessibility = readmeSection('Accessibility');
+---
+
+<Page title="Accessibility" description="What Micropolis offers for players who need more time, larger text or fewer effects, and what is not there yet.">
+  <Fragment set:html={accessibility.html} />
+</Page>

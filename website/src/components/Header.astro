@@ -1,0 +1,29 @@
+---
+const links = [
+  { label: 'Play', href: '/#download' },
+  { label: 'Features', href: '/#discover' },
+  { label: 'Guide', href: '/install/' },
+  { label: 'Community', href: '/#community' },
+];
+---
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/">
+      <img src="/logo.svg" alt="" width="40" height="40" />
+      <span class="display">Micropolis</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <ul class="nav-list">
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+    <details class="menu">
+      <summary class="menu-button">Menu</summary>
+      <ul class="menu-list">
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </details>
+    <a class="button button-outline button-small" href="/#download">Download</a>
+  </div>
+</header>

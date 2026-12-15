@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { OPERATOR_URL } from '../../site.config.mjs';
+---
+
+<Page title="Legal notice" description="Who operates the Micropolis website.">
+  <p>
+    This site is operated by Daniel Heid, who also maintains the project. The legal notice (Impressum) with the contact
+    details required by § 5 DDG is kept in one place for all of his sites:
+    <a href={`${OPERATOR_URL}/impressum/`}>www.daniel-heid.de/impressum</a>.
+  </p>
+  <p>The software is licensed under the <a href="/credits/">GNU GPL v3</a>; the trademark notice is on the same page and in the footer of every page.</p>
+</Page>
