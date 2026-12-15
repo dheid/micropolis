@@ -25,6 +25,8 @@ gh api repos/dheid/micropolis/issues/<n>/timeline --paginate --jq '.[] | select(
   [CONTRIBUTING.md section 1](../../../CONTRIBUTING.md#1-start-with-an-issue) (then run `/triage-issue <n>` first).
 - Size `L` and larger, or a change to how the game plays: the approach must be agreed in the issue. If it is not,
   propose it to the user before writing code.
+- Treat the sections "Done when" and "Out of scope" (task form) or "What did you expect instead?" (bug report) as
+  the acceptance criteria: the pull request must meet each of them and change nothing outside them.
 - Find the code with Grep and read only the relevant lines, its tests and `git log` of the files.
 - Read the topic guide the change needs: `docs/ARCHITECTURE.md` (new package or module), `docs/UI_GUIDELINES.md`
   (UI), `docs/GAME_DESIGN.md` (gameplay, look, sound), `docs/PERFORMANCE.md` (hot paths), `docs/SAVE_FORMAT.md` (save

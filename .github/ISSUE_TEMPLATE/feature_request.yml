@@ -7,6 +7,7 @@ body:
       value: |
         Got a great idea? Wonderful! 🚀 Have a look at the [milestones](https://github.com/dheid/micropolis/milestones) and the [open issues](https://github.com/dheid/micropolis/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement) first – it may already be planned (add a 👍 or your thoughts there).
         Want to build it yourself? Great – say so below and read [CONTRIBUTING.md](https://github.com/dheid/micropolis/blob/main/CONTRIBUTING.md).
+        Know exactly which code has to change? Use the **Task** form instead.
   - type: textarea
     id: problem
     attributes:
@@ -21,6 +22,14 @@ body:
       label: What would you like to happen?
     validations:
       required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: How would you know it works?
+      description: Optional. What you would try in the game to see that the idea is done – one check per line.
+      placeholder: |
+        - I can switch it on and off in the settings
+        - It starts switched off, so the classic game stays as it was
   - type: textarea
     id: alternatives
     attributes:
