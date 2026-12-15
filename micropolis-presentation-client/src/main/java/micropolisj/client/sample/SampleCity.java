@@ -12,7 +12,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.text.GuiStrings;
-import micropolisj.engine.CityStorage;
+import micropolisj.gameplay.CityStorage;
 
 /**
  * The sample cities of the original ({@code cities/SOURCE.md}). Their names are proper names, so

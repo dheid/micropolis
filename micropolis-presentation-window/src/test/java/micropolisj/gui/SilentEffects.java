@@ -1,8 +1,8 @@
 package micropolisj.gui;
 
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.event.Sound;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.event.Sound;
 
 final class SilentEffects implements ToolFeedback {
   @Override

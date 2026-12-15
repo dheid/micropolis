@@ -3,7 +3,7 @@ package micropolisj.gui.setting;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.client.setting.WheelMode;
-import micropolisj.engine.event.MicropolisMessage;
+import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gui.platform.InterfaceTheme;
 import micropolisj.gui.render.InterpolationMode;
 import org.junit.jupiter.api.Test;

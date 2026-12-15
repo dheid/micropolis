@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.UserPrompts;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 
 /** Opening the sample cities. */
 @RequiredArgsConstructor

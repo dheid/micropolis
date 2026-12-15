@@ -15,10 +15,10 @@ import javax.swing.JRadioButtonMenuItem;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import micropolisj.client.prompt.ErrorReporter;
-import micropolisj.engine.CityOptions;
-import micropolisj.engine.Disaster;
-import micropolisj.engine.setting.GameLevel;
-import micropolisj.engine.setting.Speed;
+import micropolisj.gameplay.CityOptions;
+import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.Speed;
 import micropolisj.gui.input.MenuKeys;
 import micropolisj.gui.render.InterpolationMode;
 

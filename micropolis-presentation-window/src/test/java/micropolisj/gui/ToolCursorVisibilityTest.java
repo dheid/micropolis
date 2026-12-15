@@ -6,7 +6,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;

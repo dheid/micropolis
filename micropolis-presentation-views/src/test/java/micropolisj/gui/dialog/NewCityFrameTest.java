@@ -7,7 +7,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 import javax.swing.UIManager;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.platform.Snapshot;
 import micropolisj.gui.render.OverlayMapView;
 import micropolisj.testing.CityPanels;

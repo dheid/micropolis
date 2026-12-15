@@ -2,9 +2,9 @@ package micropolisj.playtest;
 
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.CitySettings;
-import micropolisj.engine.economy.BudgetView;
-import micropolisj.engine.simulation.Simulation;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.simulation.Simulation;
 import micropolisj.playtest.answer.Advance;
 import micropolisj.playtest.answer.StopReason;
 import micropolisj.playtest.check.InspectedCity;

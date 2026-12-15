@@ -3,13 +3,13 @@ package micropolisj.playtest.answer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import micropolisj.engine.CensusCounter;
-import micropolisj.engine.economy.BudgetNumbers;
-import micropolisj.engine.evaluation.CityProblem;
-import micropolisj.engine.evaluation.EvaluationView;
-import micropolisj.engine.simulation.SimulationTime;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.CensusCounter;
+import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.evaluation.CityProblem;
+import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.simulation.SimulationTime;
 
 /** Describes a city in words and quantities. */
 public final class CityReport {

@@ -1,7 +1,7 @@
 package micropolisj.playtest;
 
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.ZoneStatus;
+import micropolisj.gameplay.ZoneStatus;
 import micropolisj.playtest.answer.ActionOutcome;
 import micropolisj.playtest.answer.BudgetReport;
 import micropolisj.playtest.answer.CityReport;

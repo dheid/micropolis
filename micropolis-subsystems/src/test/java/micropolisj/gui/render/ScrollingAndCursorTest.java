@@ -6,7 +6,7 @@ import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.util.Random;
 import javax.swing.SwingConstants;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.testing.CityMaps;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

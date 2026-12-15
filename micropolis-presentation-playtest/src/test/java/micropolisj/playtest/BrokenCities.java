@@ -1,7 +1,7 @@
 package micropolisj.playtest;
 
 import java.util.Random;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 
 /** Cities for the tests of the checks. */
 public final class BrokenCities {

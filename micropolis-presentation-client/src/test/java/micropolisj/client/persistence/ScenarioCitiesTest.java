@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import micropolisj.engine.City;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.scenario.Scenario;
 import org.junit.jupiter.api.Test;
 
 class ScenarioCitiesTest {

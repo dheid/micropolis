@@ -17,7 +17,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.client.text.LocalizedBundle;
-import micropolisj.engine.ZoneStatus;
+import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gui.platform.GridColumns;
 import micropolisj.gui.platform.Spacing;
 

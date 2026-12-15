@@ -3,9 +3,9 @@ package micropolisj.gui.dialog;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
-import micropolisj.engine.City;
-import micropolisj.engine.generation.MapGenerator;
-import micropolisj.engine.setting.GameLevel;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.generation.MapGenerator;
+import micropolisj.gameplay.setting.GameLevel;
 
 /** Generates the maps of the "new city" window, each in an empty city of its own. */
 @RequiredArgsConstructor

@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micropolisj.engine.City;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 class LonelyStadiumTest {

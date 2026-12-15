@@ -3,8 +3,8 @@ package micropolisj.gui.render;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
-import micropolisj.engine.City;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.MapReplacement;
 import org.junit.jupiter.api.Test;

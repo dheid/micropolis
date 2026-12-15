@@ -6,7 +6,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.util.Random;
 import javax.swing.AbstractButton;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

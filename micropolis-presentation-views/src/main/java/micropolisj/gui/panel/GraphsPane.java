@@ -20,12 +20,12 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
-import micropolisj.engine.CityListener;
-import micropolisj.engine.event.MicropolisMessage;
-import micropolisj.engine.event.Sound;
-import micropolisj.engine.statistics.HistoryView;
-import micropolisj.engine.view.CityEventSource;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.CityListener;
+import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.statistics.HistoryView;
+import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.gui.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 

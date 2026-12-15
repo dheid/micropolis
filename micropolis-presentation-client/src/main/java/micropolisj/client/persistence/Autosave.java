@@ -10,7 +10,7 @@ import java.time.InstantSource;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import micropolisj.engine.CityStorage;
+import micropolisj.gameplay.CityStorage;
 
 /**
  * Saves the city every few minutes while it changes. It has no timer of its own, so a paused or

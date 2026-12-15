@@ -1,7 +1,7 @@
 package micropolisj.client.prompt;
 
 import java.util.Optional;
-import micropolisj.engine.scenario.Scenario;
+import micropolisj.gameplay.scenario.Scenario;
 
 /**
  * Lets the player pick one of the scenarios shipped with the game, so that tests can answer the

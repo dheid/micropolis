@@ -5,7 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.ScenarioChooser;
 import micropolisj.client.prompt.UserPrompts;
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.setting.LastCity;
 import micropolisj.gui.setting.UserSettings;
 

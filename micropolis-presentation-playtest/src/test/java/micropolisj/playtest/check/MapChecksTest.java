@@ -5,8 +5,8 @@ import static micropolisj.foundation.map.TileConstants.PWRBIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import micropolisj.engine.City;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.playtest.BrokenCities;
 import org.junit.jupiter.api.Test;
 

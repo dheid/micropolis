@@ -8,9 +8,9 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.client.prompt.UserPrompts;
-import micropolisj.engine.City;
-import micropolisj.engine.persistence.CityFileFormatException;
-import micropolisj.engine.persistence.NewerCityFileException;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.persistence.CityFileFormatException;
+import micropolisj.gameplay.persistence.NewerCityFileException;
 
 /** Reads saved cities and tells the player why a file cannot be opened. */
 @RequiredArgsConstructor

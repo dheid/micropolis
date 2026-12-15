@@ -1,6 +1,6 @@
 package micropolisj.testing;
 
-import micropolisj.engine.City;
+import micropolisj.gameplay.City;
 import micropolisj.gui.panel.DemandIndicator;
 import micropolisj.gui.panel.EvaluationPane;
 import micropolisj.gui.panel.GraphsPane;

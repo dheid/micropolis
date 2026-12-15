@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
-import micropolisj.engine.tool.MicropolisTool;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** What a tool dragged across the map builds, and what Ctrl does to it. */
