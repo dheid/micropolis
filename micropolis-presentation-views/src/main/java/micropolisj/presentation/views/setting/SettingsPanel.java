@@ -21,13 +21,13 @@ import javax.swing.JRadioButton;
 import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.foundation.setting.UiScale;
+import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.setting.WheelMode;
-import micropolisj.subsystem.platform.InterfaceTheme;
 import micropolisj.subsystem.platform.Spacing;
-import micropolisj.subsystem.platform.UiScale;
-import micropolisj.subsystem.render.InterpolationMode;
-import micropolisj.subsystem.render.ZoomLevels;
 
 /**
  * The form of the settings dialog. Nothing is changed until the player confirms with Save. Free of

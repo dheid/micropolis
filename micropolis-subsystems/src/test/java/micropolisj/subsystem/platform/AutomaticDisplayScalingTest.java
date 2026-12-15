@@ -2,6 +2,7 @@ package micropolisj.subsystem.platform;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.foundation.setting.UiScale;
 import org.junit.jupiter.api.Test;
 
 class AutomaticDisplayScalingTest {

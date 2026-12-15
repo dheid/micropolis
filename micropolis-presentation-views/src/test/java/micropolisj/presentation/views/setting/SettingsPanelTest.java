@@ -7,10 +7,10 @@ import java.awt.Container;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import javax.swing.AbstractButton;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.subsystem.platform.InterfaceTheme;
-import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class SettingsPanelTest {

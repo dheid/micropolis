@@ -8,4 +8,6 @@
 
 package micropolisj.subsystem.render;
 
+import micropolisj.foundation.setting.InterpolationMode;
+
 record TileCacheKey(int size, InterpolationMode interpolationMode) {}

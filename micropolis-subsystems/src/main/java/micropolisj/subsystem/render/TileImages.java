@@ -31,6 +31,7 @@ import javax.swing.ImageIcon;
 import lombok.Getter;
 import micropolisj.foundation.map.TileRecipe;
 import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.foundation.view.SpriteKind;
 import org.jspecify.annotations.Nullable;
 
@@ -125,7 +126,7 @@ public final class TileImages {
     // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
     BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
     Graphics2D gr = bi.createGraphics();
-    interpolationMode.applyTo(gr, STD_SIZE, tileWidth);
+    InterpolationHints.apply(interpolationMode, gr, STD_SIZE, tileWidth);
     for (FrameSpec layer : layers) {
       gr.drawImage(
           layer.image().getImage(),
@@ -200,7 +201,7 @@ public final class TileImages {
       bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
     }
     Graphics2D gr = bi.createGraphics();
-    interpolationMode.applyTo(gr, ii.getIconWidth(), destWidth);
+    InterpolationHints.apply(interpolationMode, gr, ii.getIconWidth(), destWidth);
 
     gr.drawImage(
         ii.getImage(),

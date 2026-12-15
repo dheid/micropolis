@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.setting.UiScale;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,8 +63,8 @@ public final class DisplayScaling {
     if (os != null && os.startsWith("Mac")) {
       return (float) percent / UNSCALED;
     }
-    set(UiScale.wholeFactor(percent) * UNSCALED);
-    return UiScale.zoomOnTopOfWholeFactor(percent);
+    set(ScreenScale.wholeFactor(percent) * UNSCALED);
+    return ScreenScale.zoomOnTopOfWholeFactor(percent);
   }
 
   private void applyAutomatic(@Nullable String os) {
@@ -84,7 +85,7 @@ public final class DisplayScaling {
   private OptionalInt desktopScale() {
     Matcher dpi = DPI.matcher(command.apply(List.of("xrdb", "-query")).orElse(""));
     if (dpi.find()) {
-      int scale = UiScale.forDpi(Integer.parseInt(dpi.group(1)));
+      int scale = ScreenScale.forDpi(Integer.parseInt(dpi.group(1)));
       if (scale > UNSCALED) {
         return OptionalInt.of(scale);
       }
@@ -101,7 +102,8 @@ public final class DisplayScaling {
       boolean primary = screen.group(1) != null;
       if (first || primary) {
         scale =
-            UiScale.forScreen(Integer.parseInt(screen.group(2)), Integer.parseInt(screen.group(3)));
+            ScreenScale.forScreen(
+                Integer.parseInt(screen.group(2)), Integer.parseInt(screen.group(3)));
         first = false;
       }
     }
