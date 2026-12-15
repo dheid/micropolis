@@ -1,0 +1,45 @@
+# Maintainer: Daniel Heid <mail@daniel-heid.de>
+# The package of the Arch User Repository (CONTRIBUTING.md, releases). The job publish-aur of release.yml sets
+# pkgver and sha256sums for each release and writes .SRCINFO, so do not edit them by hand.
+
+pkgname=micropolis-java
+pkgver=2.6.1
+pkgrel=1
+pkgdesc='Open source city simulation based on the classic city-building game'
+arch=('any')
+url='https://micropolis.daniel-heid.de'
+license=('GPL-3.0-only')
+# the Java runtime of Arch loads the X11, font and sound libraries without depending on them
+depends=('java-runtime>=25' 'hicolor-icon-theme' 'alsa-lib' 'fontconfig' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst')
+makedepends=('java-environment>=25' 'maven')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/dheid/micropolis/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "micropolis-$pkgver"
+  # the source tarball has no .git, so the build number of the About dialog is given here
+  mvn -B -ntp -Dmaven.repo.local="$srcdir/m2" -Dmaven.build.cache.enabled=false \
+    -Dmaven.gitcommitid.skip=true -Dgit.commit.id.abbrev="v$pkgver" \
+    -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true -Dspotless.apply.skip=true \
+    -pl micropolis-distribution -am package
+}
+
+package() {
+  cd "micropolis-$pkgver"
+  # shellcheck source=/dev/null
+  source packaging/linux-metadata.sh
+  local share="$pkgdir/usr/share"
+
+  install -Dm644 "target/micropolis-$pkgver.jar" "$share/java/$pkgname/$pkgname.jar"
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
+#!/bin/sh
+exec /usr/bin/java -Xmx1g --enable-native-access=ALL-UNNAMED -jar /usr/share/java/$pkgname/$pkgname.jar "\$@"
+END
+
+  install -d "$share/applications" "$share/metainfo"
+  desktop_entry 'Open source city simulation' "$pkgname" > "$share/applications/$pkgname-Micropolis.desktop"
+  # unlike the other packages this one uses the Java of the system
+  metainfo "$pkgname" "$pkgver" | sed 's/ It includes its own Java runtime\.//' > "$share/metainfo/$component.metainfo.xml"
+  install -Dm644 packaging/icons/micropolis.png "$share/icons/hicolor/256x256/apps/$component.png"
+  install -Dm644 packaging/icons/micropolis.svg "$share/icons/hicolor/scalable/apps/$component.svg"
+}

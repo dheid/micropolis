@@ -22,12 +22,17 @@ debian_description() {
   sed -e 's/^$/./' -e 's/^/ /' packaging/description.txt
 }
 
+# the day of the last commit; makepkg builds from a tarball without .git and sets SOURCE_DATE_EPOCH instead
+release_date() {
+  date -u -d "@${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}" +%F
+}
+
 # metainfo <package name> <version>: the AppStream metadata of a package, whose desktop entry
 # jpackage names after the package
 metainfo() {
   local paragraphs
   paragraphs="$(awk 'BEGIN { RS = ""; } { print "    <p>"; print; print "    </p>" }' packaging/description.txt)"
-  awk -v description="$paragraphs" -v package="$1" -v version="$2" -v date="$(git log -1 --format=%cs)" '
+  awk -v description="$paragraphs" -v package="$1" -v version="$2" -v date="$(release_date)" '
     $0 == "@DESCRIPTION@" { print description; next }
     { sub("@PACKAGE@", package); sub("@VERSION@", version); sub("@DATE@", date); print }
   ' "packaging/linux/$component.metainfo.xml"
@@ -100,19 +105,6 @@ complete_deb() {
   rm -rf "$root"
 }
 
-# desktop_entry <description> <launcher>: fills the placeholders of the jpackage template as jpackage
-# does for the deb and rpm packages
-desktop_entry() {
-  awk -v name=Micropolis -v comment="$1" -v launcher="$2" -v icon="$component" '
-    /^DESKTOP_MIMES$/ { next }
-    {
-      sub("APPLICATION_NAME", name); sub("APPLICATION_DESCRIPTION", comment)
-      sub("APPLICATION_LAUNCHER", launcher); sub("APPLICATION_ICON", icon)
-      sub("DEPLOY_BUNDLE_CATEGORY", "Game;"); print
-    }
-  ' packaging/linux/Micropolis.desktop
-}
-
 # prepare_snap: stages the app image with its desktop entry, AppStream metadata and icon in target/snap,
 # which snap/snapcraft.yaml packs as it is
 prepare_snap() {
@@ -128,4 +120,17 @@ prepare_snap() {
     "java-options=-Dmicropolis.home=\${SNAP_USER_DATA}/.micropolis" >> "$root/Micropolis/lib/app/Micropolis.cfg"
   metainfo "$snap_package" "$linux_version" > "$share/metainfo/$component.metainfo.xml"
   desktop_entry "$1" "$snap_package" > "$share/applications/$snap_package-Micropolis.desktop"
+}
+
+# desktop_entry <comment> <launcher>: fills the placeholders of the jpackage template as jpackage does
+# for the deb and rpm packages
+desktop_entry() {
+  awk -v name=Micropolis -v comment="$1" -v launcher="$2" -v icon="$component" '
+    /^DESKTOP_MIMES$/ { next }
+    {
+      sub("APPLICATION_NAME", name); sub("APPLICATION_DESCRIPTION", comment)
+      sub("APPLICATION_LAUNCHER", launcher); sub("APPLICATION_ICON", icon)
+      sub("DEPLOY_BUNDLE_CATEGORY", "Game;"); print
+    }
+  ' packaging/linux/Micropolis.desktop
 }
