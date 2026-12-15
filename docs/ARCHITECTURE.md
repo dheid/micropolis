@@ -167,7 +167,7 @@ micropolisj
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
-    │   └── tool          CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
+    │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
@@ -175,7 +175,7 @@ micropolisj
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (SimulationLoop, GameActions, ToolController, ToolReactions, MainMenuBar …)
+    │   │                 hold the logic (SimulationLoop, GameActions, MouseStrokes, ToolReactions, MainMenuBar …)
     │   └── secret        Secret, SecretFinder, Secrets (surprises that only read the city)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the

@@ -58,6 +58,7 @@ import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolSelection;
@@ -202,7 +203,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
             toolFeedback(changes));
-    tools = new ToolController(drawingArea, () -> getPlayed().getToolTarget(), strokes);
+    tools =
+        new ToolController(
+            new DrawingAreaToolView(drawingArea), () -> getPlayed().getToolTarget(), strokes);
     cursor = new MapCursor(drawingArea, tools);
     autoGoto =
         new AutoGoto(
