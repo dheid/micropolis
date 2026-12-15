@@ -32,7 +32,8 @@ import lombok.Getter;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
-import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.budget.BudgetOptionsModel;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.GridColumns;
 import micropolisj.subsystem.platform.Spacing;
@@ -43,10 +44,8 @@ import micropolisj.subsystem.platform.Spacing;
  */
 public final class BudgetPanel extends JPanel {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
-  private final BudgetControl budget;
-  private final Supplier<BudgetNumbers> forecast;
+  private final BudgetModel model;
   private final JSpinner taxRateEntry;
-  private final BudgetRates originalRates;
   private final JLabel roadFundRequest = new JLabel();
   private final JLabel roadFundAlloc = new JLabel();
   private final JSlider roadFundEntry;
@@ -71,10 +70,8 @@ public final class BudgetPanel extends JPanel {
       Runnable onClose) {
     super(new BorderLayout());
     this.onClose = onClose;
-    this.budget = budget;
-    this.forecast = forecast;
-    originalRates = BudgetRates.from(budget);
-    options = new BudgetOptions(settings);
+    model = new BudgetModel(budget, forecast);
+    options = new BudgetOptions(new BudgetOptionsModel(settings));
 
     // give text fields of the fund-level spinners a minimum size
     taxRateEntry = new JSpinner(new SpinnerNumberModel(7, 0, 20, 1));
@@ -112,14 +109,24 @@ public final class BudgetPanel extends JPanel {
     add(buttonPane, BorderLayout.PAGE_END);
 
     JButton resetBtn = new JButton(STRINGS.getString("budgetdlg.reset"));
-    resetBtn.addActionListener(ev -> onResetClicked());
+    resetBtn.addActionListener(ev -> {
+      model.reset();
+      showEntries();
+      // showing the entries rounded the funding to the whole percent of the sliders
+      model.cancel();
+      showForecast();
+    });
     buttonPane.add(resetBtn);
 
     // the primary action stands at the far right
-    applyButton.addActionListener(ev -> onContinueClicked());
+    applyButton.addActionListener(ev -> {
+      options.apply();
+      onClose.run();
+    });
     buttonPane.add(applyButton);
 
-    loadBudgetNumbers(true);
+    showEntries();
+    showForecast();
 
     registerKeyboardAction(
         event -> cancel(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), WHEN_IN_FOCUSED_WINDOW);
@@ -134,7 +141,7 @@ public final class BudgetPanel extends JPanel {
 
   /** Takes back all changes and closes, the safe way out of the dialog. */
   void cancel() {
-    originalRates.restore(budget);
+    model.cancel();
     onClose.run();
   }
 
@@ -160,38 +167,32 @@ public final class BudgetPanel extends JPanel {
   }
 
   private void applyChange() {
-    int newTaxRate = ((Number) taxRateEntry.getValue()).intValue();
-    int newRoadPct = ((Number) roadFundEntry.getValue()).intValue();
-    int newPolicePct = ((Number) policeFundEntry.getValue()).intValue();
-    int newFirePct = ((Number) fireFundEntry.getValue()).intValue();
+    model.chooseTaxRate(((Number) taxRateEntry.getValue()).intValue());
+    model.fundRoads(((Number) roadFundEntry.getValue()).intValue());
+    model.fundPoliceStations(((Number) policeFundEntry.getValue()).intValue());
+    model.fundFireStations(((Number) fireFundEntry.getValue()).intValue());
 
-    budget.chooseCityTax(newTaxRate);
-    budget.fundRoads(newRoadPct / 100.0);
-    budget.fundPoliceStations(newPolicePct / 100.0);
-    budget.fundFireStations(newFirePct / 100.0);
-
-    loadBudgetNumbers(false);
+    showForecast();
   }
 
-  private void loadBudgetNumbers(boolean updateEntries) {
-    BudgetNumbers b = forecast.get();
-    if (updateEntries) {
-      taxRateEntry.setValue(b.getTaxRate());
-      roadFundEntry.setValue((int) Math.round(b.getRoadPercent() * 100.0));
-      policeFundEntry.setValue((int) Math.round(b.getPolicePercent() * 100.0));
-      fireFundEntry.setValue((int) Math.round(b.getFirePercent() * 100.0));
-    }
+  private void showEntries() {
+    taxRateEntry.setValue(model.getTaxRate());
+    roadFundEntry.setValue(model.getRoadPercent());
+    policeFundEntry.setValue(model.getPolicePercent());
+    fireFundEntry.setValue(model.getFirePercent());
+  }
 
-    taxRevenueLbl.setText(GameFormats.funds(b.getTaxIncome()));
+  private void showForecast() {
+    taxRevenueLbl.setText(model.getTaxRevenueText());
 
-    roadFundRequest.setText(GameFormats.funds(b.getRoadRequest()));
-    roadFundAlloc.setText(GameFormats.funds(b.getRoadFunded()));
+    roadFundRequest.setText(model.getRoadRequestText());
+    roadFundAlloc.setText(model.getRoadAllocationText());
 
-    policeFundRequest.setText(GameFormats.funds(b.getPoliceRequest()));
-    policeFundAlloc.setText(GameFormats.funds(b.getPoliceFunded()));
+    policeFundRequest.setText(model.getPoliceRequestText());
+    policeFundAlloc.setText(model.getPoliceAllocationText());
 
-    fireFundRequest.setText(GameFormats.funds(b.getFireRequest()));
-    fireFundAlloc.setText(GameFormats.funds(b.getFireFunded()));
+    fireFundRequest.setText(model.getFireRequestText());
+    fireFundAlloc.setText(model.getFireAllocationText());
   }
 
   private JComponent makeFundingRatesPane() {
@@ -258,18 +259,5 @@ public final class BudgetPanel extends JPanel {
         taxRevenueLbl);
 
     return pane;
-  }
-
-  private void onContinueClicked() {
-    options.apply();
-    onClose.run();
-  }
-
-  private void onResetClicked() {
-    originalRates.restore(budget);
-    loadBudgetNumbers(true);
-    // showing the values rounded the funding to the whole percent of the sliders
-    originalRates.restore(budget);
-    loadBudgetNumbers(false);
   }
 }

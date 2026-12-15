@@ -150,6 +150,7 @@ micropolisj
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
+    │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── audio         CitySounds, SoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats
     │   └── tool          CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
@@ -188,6 +189,19 @@ micropolis-subsystems/src/main/resources
 micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
 ```
+
+### Panel models
+
+A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); evaluation, notification and
+settings panels follow in #601, #602 and #603). The budget panel is the pattern:
+
+- The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
+  texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
+  contracts. It knows no UI toolkit and is tested headless with a hand-written fake of the contract.
+- The panel only renders the model and forwards input to it. What belongs to the toolkit stays there: layout, widgets,
+  listener cleanup (`BudgetPanel.dispose`) and the quirks of its widgets (the entries rounding the funding).
+- Option parts get a small model of their own (`BudgetOptionsModel`).
 
 ## The simulation of the original
 

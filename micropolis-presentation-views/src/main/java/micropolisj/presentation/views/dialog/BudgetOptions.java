@@ -15,8 +15,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.gameplay.CitySettings;
-import micropolisj.gameplay.setting.Speed;
+import micropolisj.presentation.client.budget.BudgetOptionsModel;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.GridColumns;
 import micropolisj.subsystem.platform.Spacing;
@@ -26,7 +25,7 @@ import micropolisj.subsystem.platform.Spacing;
 final class BudgetOptions {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
 
-  private final CitySettings settings;
+  private final BudgetOptionsModel model;
   private final JCheckBox autoBudgetBtn = new JCheckBox(STRINGS.getString("budgetdlg.auto_budget"));
   private final JCheckBox pauseBtn = new JCheckBox(STRINGS.getString("budgetdlg.pause_game"));
 
@@ -36,21 +35,14 @@ final class BudgetOptions {
 
     new GridColumns(column(0), column(1)).addRow(optionsPane, 0, autoBudgetBtn, pauseBtn);
 
-    autoBudgetBtn.setSelected(settings.getOptions().autoBudget());
-    pauseBtn.setSelected(settings.getOptions().simSpeed() == Speed.PAUSED);
+    autoBudgetBtn.setSelected(model.isAutoBudget());
+    pauseBtn.setSelected(model.isPaused());
 
     return optionsPane;
   }
 
   void apply() {
-    if (autoBudgetBtn.isSelected() != settings.getOptions().autoBudget()) {
-      settings.toggleAutoBudget();
-    }
-    if (pauseBtn.isSelected() && settings.getOptions().simSpeed() != Speed.PAUSED) {
-      settings.setSpeed(Speed.PAUSED);
-    } else if (!pauseBtn.isSelected() && settings.getOptions().simSpeed() == Speed.PAUSED) {
-      settings.setSpeed(Speed.NORMAL);
-    }
+    model.apply(autoBudgetBtn.isSelected(), pauseBtn.isSelected());
   }
 
   private static GridBagConstraints column(int gridx) {
