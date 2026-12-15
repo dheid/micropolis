@@ -42,6 +42,24 @@ PMD and SpotBugs are bound to `process-test-classes`, so one `verify` replaces `
 followed by `verify`: `clean verify` of all modules took 2:05 min instead of 1:09 min plus 1:55 min (16 cores, mvnd),
 and a deliberate PMD violation in the foundation failed after 13 s without running a test.
 
+## Pull request CI (2026-12-15)
+
+A pull request took 4½–5 min; `verify` alone took 240–280 s on Linux and 210–250 s on Windows. The GitHub log showed
+that the modules ran almost one after another despite `--threads=1C`, because Maven 3 starts a module only after the
+tests of the modules it needs: foundation 21 s → gameplay 54 s → client 36 s → subsystems 33 s → views 31 s →
+window 41 s → distribution 19 s made up about 235 s.
+
+- `micropolis-subsystems` needed the client only for one test of the client's texts (now in the client module), so it
+  waited for the client without reason; it now runs next to client and playtest.
+- SpotBugs (about 73 s in all modules) and PMD (about 18 s) ran in every module on that path; CI runs them, with
+  `spotless:check`, in the job `Static analysis` next to the builds.
+- Rejected: `resolveMissingDependenciesFromClassPath=false` in `archunit.properties` made the architecture tests about
+  a third faster, but ArchUnit then no longer knows the supertypes of JDK classes, so rules such as
+  `areAssignableTo(InstantSource.class)` (`Clock`) would miss violations. Limiting only the resolution of annotation,
+  generic and enclosing types saved nothing measurable.
+- The largest remaining lever is Maven 4's concurrent builder, which starts a module once the classes it needs are
+  compiled instead of after their tests.
+
 ## Maven Daemon
 
 `mvnd` bundles its own Maven version (mvnd 1.0.6: Maven 3.9.16), while CI uses the wrapper's version from

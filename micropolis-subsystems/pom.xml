@@ -32,24 +32,11 @@
       <artifactId>micropolis-foundation</artifactId>
       <version>${project.version}</version>
     </dependency>
-    <!-- the tests draw real cities and play the sounds of the client -->
-    <dependency>
-      <groupId>org.drjekyll</groupId>
-      <artifactId>micropolis-presentation-client</artifactId>
-      <version>${project.version}</version>
-      <scope>test</scope>
-    </dependency>
+    <!-- the tests draw real cities -->
     <dependency>
       <groupId>org.drjekyll</groupId>
       <artifactId>micropolis-gameplay</artifactId>
       <version>${project.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.drjekyll</groupId>
-      <artifactId>micropolis-presentation-client</artifactId>
-      <version>${project.version}</version>
-      <type>test-jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>

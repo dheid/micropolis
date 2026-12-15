@@ -1,4 +1,4 @@
-package micropolisj.subsystem.render;
+package micropolisj.presentation.client.text;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

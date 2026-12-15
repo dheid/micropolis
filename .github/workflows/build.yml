@@ -5,6 +5,7 @@ name: Java CI
 # Build (macos-latest) required check in the branch ruleset). Pushes to main (the same tree that was
 # already tested in the pull request, because branches must be up to date) only run on Linux.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
+# Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds.
 
 on:
   push:
@@ -31,49 +32,30 @@ jobs:
       matrix:
         os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
-      - name: Detect documentation-only change
-        id: scope
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          # Anything that is not clearly documentation counts as code (also when the lookup fails).
-          code=true
-          if [ -n "$PR_NUMBER" ] && files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename'); then
-            if [ -n "$files" ] && ! printf '%s\n' "$files" \
-              | grep -qvE '^(docs/|\.github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE\.md$|CODEOWNERS$)|[^/]*\.md$|LICENSE$)'; then
-              code=false
-            fi
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Code changes: $code"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.scope.outputs.code == 'true'
         with:
           persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-maven
-      - name: Check formatting
-        # the build below reformats silently (spotless:apply), so only this step can fail on drift
-        if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
-        shell: bash
-        run: ./mvnw -B -ntp spotless:check
       - name: Build, test and check coverage
-        # Formatting and the coverage gate (jacoco.minimum.* in pom.xml) only need to run once.
+        # The coverage gate (jacoco.minimum.* in pom.xml) only needs to run once. Formatting, PMD and
+        # SpotBugs run in the job "Static analysis" next to this one, so they do not delay the tests.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         # javac fails on its own warnings; this also fails on those of Maven plugins and the JVM.
         run: |
-          ./mvnw -B -ntp verify 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./mvnw -B -ntp verify -Dspotless.apply.skip=true -Dpmd.skip=true -Dspotbugs.skip=true 2>&1 \
+            | tee "$RUNNER_TEMP/build.log"
           if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
       - name: Build and test
-        # PMD and SpotBugs analyze the same code on every system, so they only run on Linux.
+        # PMD and SpotBugs analyze the same code on every system, so they only run in "Static analysis".
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
         run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
@@ -121,6 +103,39 @@ jobs:
           path: "*/target/*.hprof"
           if-no-files-found: ignore
           retention-days: 1
+
+  analysis:
+    # Runs next to the builds instead of inside them, because SpotBugs and PMD took about a minute of
+    # the Linux build's critical path. Locally they still run before the tests (AGENTS.md, section 3).
+    name: Static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25 and caches
+        if: steps.scope.outputs.code == 'true'
+        uses: ./.github/actions/setup-java-maven
+      - name: Check formatting, compile and analyze
+        # spotless:check runs instead of the build's spotless:apply, which would hide drift. The
+        # compiler (Error Prone, NullAway), PMD and SpotBugs run up to process-test-classes, no tests.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        # javac fails on its own warnings; this also fails on those of Maven plugins and the JVM.
+        run: |
+          ./mvnw -B -ntp spotless:check process-test-classes -Dspotless.apply.skip=true 2>&1 \
+            | tee "$RUNNER_TEMP/analysis.log"
+          if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/analysis.log"; then
+            echo "::error::The analysis printed warnings, see the lines above."
+            exit 1
+          fi
 
   coverage-badge:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch

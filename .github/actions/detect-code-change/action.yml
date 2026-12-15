@@ -1,0 +1,31 @@
+name: Detect code changes
+description: >-
+  Tells whether a pull request changes more than documentation, so that documentation-only pull
+  requests skip the expensive steps but still report the required checks. Anything that is not
+  clearly documentation counts as code, also when the lookup fails or the event is no pull request.
+
+outputs:
+  code:
+    description: "'true' if the change needs the build, 'false' for documentation only"
+    value: ${{ steps.scope.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Detect documentation-only change
+      id: scope
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        code=true
+        if [ -n "$PR_NUMBER" ] && files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename'); then
+          if [ -n "$files" ] && ! printf '%s\n' "$files" \
+            | grep -qvE '^(docs/|\.github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE\.md$|CODEOWNERS$)|[^/]*\.md$|LICENSE$)'; then
+            code=false
+          fi
+        fi
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "Code changes: $code"
