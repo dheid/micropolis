@@ -3,7 +3,8 @@
 What Micropolis takes from established game UX, accessibility and store quality guidelines. The binding rules are in
 [Rules](#rules); the other sections give the background, the thresholds and the sources.
 
-Micropolis is an offline desktop game for mouse and keyboard. Parts of a guide that only concern consoles, touch,
+Micropolis is an offline desktop game for mouse and keyboard; touch screens count only for reachability and target
+size ([Input and navigation](#input-and-navigation)). Parts of a guide that only concern consoles,
 online play, voice chat, subtitled dialogue or purchases are left out. Nothing here claims certification or
 compliance. Guidelines change, so check the source before relying on a number.
 
@@ -203,6 +204,13 @@ keys.
 - Clicks act on release, so that moving off the target cancels them (XAG 107). Map painting previews the result
   first.
 - Targets are large and well spaced; no action depends on hitting a moving object (GAG; APX *Improved Precision*).
+- Every action is reachable without hovering, without the right mouse button and without a keyboard shortcut as its
+  only path; a shortcut or a context menu is an extra way, never the only one (touch screens and single-device
+  players, [#584](https://github.com/dheid/micropolis/issues/584)).
+- Information shown on hover is also available otherwise, for example by selecting the item or through a panel.
+- Touch targets follow Google's [touch target guidance](https://support.google.com/accessibility/android/answer/7101858)
+  (48×48 dp where a touch screen is the input); the px sizes in [Targets, spacing and icons](#targets-spacing-and-icons)
+  are the desktop minimum.
 - The focus is always visible, never goes off screen, and moves into a dialog when it opens; Esc leaves every
   dialog and returns the focus (XAG 112, 113).
 
@@ -405,7 +413,8 @@ ones.
 ### Targets, spacing and icons
 
 - Clickable controls are at least 24×24 px at 100 % scaling (WCAG 2.2, 2.5.8), 28×28 where space allows
-  (HIG). Material asks for 48×48 dp on touch screens, which Micropolis does not target.
+  (HIG). Material asks for 48×48 dp on touch screens; the touch rule in [Input and navigation](#input-and-navigation)
+  links it.
 - Space controls on an 8 px grid (4 px for small offsets), scaled with the UI (Material).
 - One icon style for the whole toolbar, a tooltip and an accessible name for every icon-only control, and the
   shortcut in the tooltip if there is one (Fluent).
