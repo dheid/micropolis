@@ -50,6 +50,9 @@ public final class FoldingPane extends JSplitPane {
   public static FoldingPane fixedLeftOf(JComponent part, JComponent main, String key) {
     FoldingPane pane = new FoldingPane(HORIZONTAL_SPLIT, part, main, part, key);
     pane.fixedSize = true;
+    // no grip dots and no resize cursor, which would promise a resizing that does not happen
+    pane.putClientProperty(FlatClientProperties.STYLE, "style: plain");
+    FoldArrows.keepArrowCursor(pane);
     return pane;
   }
 
@@ -126,6 +129,9 @@ public final class FoldingPane extends JSplitPane {
   public void updateUI() {
     super.updateUI();
     FoldArrows.explain(this);
+    if (fixedSize) {
+      FoldArrows.keepArrowCursor(this);
+    }
   }
 
   /** Whether the pane has its size, which the limits of the divider follow. */

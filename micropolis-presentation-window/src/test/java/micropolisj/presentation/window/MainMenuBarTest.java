@@ -2,7 +2,9 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import javax.swing.JMenu;
+import javax.swing.JMenuItem;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,20 @@ class MainMenuBarTest {
     fixture.item(OPTIONS, "menu.options.auto_goto").doClick();
 
     assertThat(fixture.getGame().city().getSettings().getOptions().autoGo()).isTrue();
+  }
+
+  @Test
+  void leavesOnlyTheBudgetInTheWindowsMenuAsThePanelsUnfoldInTheWindow() {
+    JMenu windows =
+        Arrays.stream(fixture.getBar().getSubElements())
+            .map(menu -> (JMenu) menu.getComponent())
+            .filter(menu -> menu.getText().equals(GuiStrings.STRINGS.getString(WINDOWS)))
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(windows.getMenuComponents())
+        .extracting(item -> ((JMenuItem) item).getText())
+        .containsExactly(GuiStrings.STRINGS.getString("menu.windows.budget"));
   }
 
   @Test

@@ -3,6 +3,7 @@ package micropolisj.presentation.views.panel;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.awt.Component;
+import java.awt.Cursor;
 import javax.swing.JComponent;
 import javax.swing.JSplitPane;
 import javax.swing.plaf.basic.BasicSplitPaneUI;
@@ -23,6 +24,13 @@ final class FoldArrows {
               .setAccessibleName(pane.getAccessibleContext().getAccessibleName());
         }
       }
+    }
+  }
+
+  /** Keeps the arrow cursor on the divider, which does not resize the part. */
+  static void keepArrowCursor(JSplitPane pane) {
+    if (pane.getUI() instanceof BasicSplitPaneUI split && split.getDivider() != null) {
+      split.getDivider().setCursor(Cursor.getDefaultCursor());
     }
   }
 }

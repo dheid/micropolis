@@ -24,16 +24,6 @@ class RecordingMenuWindows implements MenuWindows {
   }
 
   @Override
-  public void evaluation() {
-    opened.add("evaluation");
-  }
-
-  @Override
-  public void graphs() {
-    opened.add("graphs");
-  }
-
-  @Override
   public void about() {
     opened.add("about");
   }

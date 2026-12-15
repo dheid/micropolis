@@ -161,7 +161,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             status);
     sidePanel = new SidePanel(miniMap, messagesPane, evaluationPane, notificationPane);
     // the graphs below the map, as wide as it, folded until the player asks for them
-    graphsFold = FoldingPane.foldedBelow(drawingAreaScroll, graphsPane, "menu.windows.graph");
+    graphsFold = FoldingPane.foldedBelow(drawingAreaScroll, graphsPane, "main.graphs");
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -247,7 +247,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             new MenuItems(errors));
     // the displays of the status panel are shortcuts, as in the original game
     status.openBudgetWith(() -> errors.guard(() -> actions.viewBudget(windows::budget)));
-    demandButton.addActionListener(event -> errors.guard(windows::evaluation));
+    demandButton.addActionListener(event -> errors.guard(sidePanel::showEvaluation));
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
@@ -673,16 +673,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void budget() {
         showBudgetWindow();
-      }
-
-      @Override
-      public void evaluation() {
-        sidePanel.showEvaluation();
-      }
-
-      @Override
-      public void graphs() {
-        graphsFold.unfold();
       }
 
       @Override

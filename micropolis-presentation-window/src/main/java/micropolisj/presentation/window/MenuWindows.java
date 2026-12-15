@@ -8,10 +8,6 @@ interface MenuWindows {
 
   void budget();
 
-  void evaluation();
-
-  void graphs();
-
   void about();
 
   void secrets();

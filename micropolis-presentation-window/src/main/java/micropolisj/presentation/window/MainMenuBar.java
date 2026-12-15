@@ -215,8 +215,6 @@ final class MainMenuBar extends JMenuBar {
   private void addWindowsMenu(MenuWindows windows) {
     JMenu menu = MenuItems.menu("menu.windows");
     items.add(menu, "menu.windows.budget", () -> game.viewBudget(windows::budget));
-    items.add(menu, "menu.windows.evaluation", windows::evaluation);
-    items.add(menu, "menu.windows.graph", windows::graphs);
     add(menu);
   }
 }

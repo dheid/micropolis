@@ -5,10 +5,13 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Insets;
+import java.util.function.IntSupplier;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
@@ -21,13 +24,15 @@ public final class SidePanel extends JPanel {
   /** Wide enough for the statistics, narrow enough to leave most of the window to the map. */
   private static final int WIDTH = 260;
 
-  private static final String HEADING = "h4";
+  private static final String HEADING_STYLE = "h4";
 
   /** Room for about five messages, which the evaluation leaves when it unfolds. */
   private static final int MESSAGES_HEIGHT = 120;
 
   private final FoldingPane evaluationFold;
-  private final FoldingPane miniMapFold;
+
+  /** The width of the mini map without its caption, framed. */
+  private final transient IntSupplier mapWidth;
 
   public SidePanel(
       MiniMapPanel miniMap,
@@ -40,10 +45,14 @@ public final class SidePanel extends JPanel {
     evaluationFold =
         FoldingPane.below(
             titled("side.messages", roomFor(scrolling(messages))),
-            titled("side.evaluation", scrolling(evaluation)),
+            titledBelowLine("side.evaluation", scrolling(evaluation)),
             "side.evaluation");
-    miniMapFold = FoldingPane.above(miniMap, evaluationFold, "side.mini_map");
-    add(miniMapFold, BorderLayout.CENTER);
+    mapWidth =
+        () -> {
+          Insets frame = miniMap.getInsets();
+          return miniMap.getView().getPreferredSize().width + frame.left + frame.right;
+        };
+    add(FoldingPane.above(miniMap, evaluationFold, "side.mini_map"), BorderLayout.CENTER);
     add(notification, BorderLayout.PAGE_END);
   }
 
@@ -53,11 +62,27 @@ public final class SidePanel extends JPanel {
   }
 
   private static JPanel titled(String key, JComponent content) {
+    return section(heading(key), content);
+  }
+
+  /** A section set off from the one above by a line, which the divider alone hardly shows. */
+  private static JPanel titledBelowLine(String key, JComponent content) {
+    JPanel top = new JPanel(new BorderLayout());
+    top.add(new JSeparator(), BorderLayout.PAGE_START);
+    top.add(heading(key), BorderLayout.CENTER);
+    return section(top, content);
+  }
+
+  private static JLabel heading(String key) {
     JLabel heading = new JLabel(STRINGS.getString(key));
-    heading.putClientProperty(FlatClientProperties.STYLE_CLASS, HEADING);
+    heading.putClientProperty(FlatClientProperties.STYLE_CLASS, HEADING_STYLE);
     heading.setBorder(Spacing.border(4, 6, 4, 6));
+    return heading;
+  }
+
+  private static JPanel section(JComponent top, JComponent content) {
     JPanel section = new JPanel(new BorderLayout());
-    section.add(heading, BorderLayout.PAGE_START);
+    section.add(top, BorderLayout.PAGE_START);
     section.add(content, BorderLayout.CENTER);
     return section;
   }
@@ -74,12 +99,9 @@ public final class SidePanel extends JPanel {
     return scroll;
   }
 
+  /** As wide as the map, whatever the caption above it needs, so that the map keeps its room. */
   @Override
   public Dimension getPreferredSize() {
-    return new Dimension(miniMap().width, super.getPreferredSize().height);
-  }
-
-  private Dimension miniMap() {
-    return miniMapFold.getTopComponent().getPreferredSize();
+    return new Dimension(mapWidth.getAsInt(), super.getPreferredSize().height);
   }
 }

@@ -7,7 +7,6 @@ import java.awt.BorderLayout;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
-import javax.swing.Box;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -63,12 +62,11 @@ public final class MiniMapPanel extends JPanel {
             MapState.FIRE_OVERLAY,
             MapState.POLICE_OVERLAY));
 
-    // a row of its own, so that long translations have the whole width of the map
-    Box caption = Box.createHorizontalBox();
+    // rows of their own, so that long translations and the legend have the whole width of the map
+    JPanel caption = new JPanel(new BorderLayout());
     caption.setBorder(Spacing.border(2, 4, 2, 4));
-    caption.add(name);
-    caption.add(Box.createHorizontalGlue());
-    caption.add(legend);
+    caption.add(name, BorderLayout.PAGE_START);
+    caption.add(legend, BorderLayout.PAGE_END);
 
     JPanel header = new JPanel(new BorderLayout());
     header.add(menuBar, BorderLayout.PAGE_START);
