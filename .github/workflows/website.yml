@@ -3,23 +3,20 @@ name: Website
 # Builds the homepage (website/, Astro) and publishes it with GitHub Pages.
 # - pull requests that change the site or the README it renders: build and check the links only; this
 #   check is not required, so a paths filter is fine
-# - pushes to main, published releases and manually: build and deploy
-# The site shows the latest release (its files and notes) and pictures drawn by the playtest of the game,
-# so it is rebuilt for every release: release.yml starts this workflow after publishing, because a release
-# published with GITHUB_TOKEN does not trigger the `release` event of other workflows.
+# - manually and after every release: build and deploy. The site changes only with a release (maintainer decision), so
+#   a merge to main alone does not update it. release.yml starts this workflow with workflow_dispatch after
+#   publishing, because a release published with GITHUB_TOKEN does not trigger the `release` event of other workflows;
+#   a run started by the event itself would also run on the tag, which the environment github-pages does not allow.
+# The site shows the latest release (its files and notes) and pictures drawn by the playtest of the game.
 # Settings > Pages > Source must be "GitHub Actions" (CONTRIBUTING.md, section on the website).
 
 on:
-  push:
-    branches: [main]
   pull_request:
     paths:
       - 'website/**'
       - 'README.md'
       - 'packaging/icons/micropolis.svg'
       - '.github/workflows/website.yml'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
