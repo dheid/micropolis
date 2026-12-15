@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Replaces the checkerboard behind the unselected tool icons with one flat color.
+
+Every tool has two icons (tool.<TOOL>.icon and tool.<TOOL>.selected_icon in GuiStrings.properties). The unselected one
+is the selected one with a black-and-white checkerboard of single pixels laid over the ground. This script finds the
+checkerboard automatically and writes a new PNG per tool (tool.<TOOL>.flat_icon) next to the originals, which stay
+unchanged. The output is deterministic, so running it again changes nothing.
+
+Setup:  python3 -m pip install Pillow
+Run:    python3 tools/flatten_tool_icons.py            (writes the icons)
+Check:  python3 tools/flatten_tool_icons.py --check    (exit 1 if a committed icon differs from the script's output)
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+PROPERTIES = ROOT / "micropolis-presentation-client/src/main/resources/strings/GuiStrings.properties"
+RESOURCES = ROOT / "micropolis-presentation-views/src/main/resources"
+
+# Light neutral gray: still clearly darker than the white ground of the selected icons, and it gives the outlines of the
+# icons a contrast of at least 3:1 for most of their pixels (see docs/UI_GUIDELINES.md).
+FLAT_BACKGROUND = (0xDC, 0xDC, 0xDC, 0xFF)
+BLACK = (0, 0, 0, 0xFF)
+WHITE = (0xFF, 0xFF, 0xFF, 0xFF)
+NEIGHBORS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+MIN_CHECKER_NEIGHBORS = 2
+MIN_CHECKER_NEIGHBORS_WITHOUT_DIFFERENCE = 3
+KEY = re.compile(r"^tool\.([A-Z_]+)\.(icon|selected_icon)\s*=\s*/(\S+)$", re.MULTILINE)
+
+
+def icon_pairs():
+    """Returns (tool, unselected file, selected file) for every tool of the properties file."""
+    files = {}
+    for tool, kind, name in KEY.findall(PROPERTIES.read_text(encoding="utf-8")):
+        files.setdefault(tool, {})[kind] = name
+    return [(tool, kinds["icon"], kinds["selected_icon"]) for tool, kinds in files.items()]
+
+
+def checker_phase(plain, selected):
+    """Parity of x + y of the white checkerboard pixels: the one whose checkerboard colors match most of the
+    black and white pixels that differ between the icons."""
+    matches = [0, 0]
+    for y in range(plain.height):
+        for x in range(plain.width):
+            pixel = plain.getpixel((x, y))
+            if pixel != selected.getpixel((x, y)) and pixel in (BLACK, WHITE):
+                for phase in (0, 1):
+                    matches[phase] += pixel == checker_color(x, y, phase)
+    return 0 if matches[0] >= matches[1] else 1
+
+
+def checker_color(x, y, phase):
+    return WHITE if (x + y) % 2 == phase else BLACK
+
+
+def checkerboard(plain, selected):
+    """Coordinates of the checkerboard pixels of the unselected icon."""
+    phase = checker_phase(plain, selected)
+
+    def has_checker_color(x, y):
+        return (
+            0 <= x < plain.width
+            and 0 <= y < plain.height
+            and plain.getpixel((x, y)) == checker_color(x, y, phase)
+        )
+
+    found = set()
+    for y in range(plain.height):
+        for x in range(plain.width):
+            if not has_checker_color(x, y):
+                continue
+            neighbors = sum(has_checker_color(x + dx, y + dy) for dx, dy in NEIGHBORS)
+            differs = plain.getpixel((x, y)) != selected.getpixel((x, y))
+            if neighbors >= MIN_CHECKER_NEIGHBORS and (
+                differs or neighbors >= MIN_CHECKER_NEIGHBORS_WITHOUT_DIFFERENCE
+            ):
+                found.add((x, y))
+    return found
+
+
+def flatten(plain, selected):
+    flat = plain.copy()
+    for x, y in checkerboard(plain, selected):
+        flat.putpixel((x, y), FLAT_BACKGROUND)
+    return flat
+
+
+def flat_name(plain_name):
+    return plain_name.removesuffix(".png") + "flat.png"
+
+
+def encoded(image):
+    """PNG bytes without metadata, so that the same picture always gives the same file."""
+    from io import BytesIO
+
+    buffer = BytesIO()
+    image.save(buffer, "PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="report icons that differ from the committed ones")
+    differing = []
+    check = parser.parse_args().check
+    for tool, plain_name, selected_name in icon_pairs():
+        plain = Image.open(RESOURCES / plain_name).convert("RGBA")
+        selected = Image.open(RESOURCES / selected_name).convert("RGBA")
+        data = encoded(flatten(plain, selected))
+        target = RESOURCES / flat_name(plain_name)
+        if target.exists() and target.read_bytes() == data:
+            continue
+        differing.append(target.name)
+        if not check:
+            target.write_bytes(data)
+    if check and differing:
+        print("Outdated tool icons, run tools/flatten_tool_icons.py: " + ", ".join(differing))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
