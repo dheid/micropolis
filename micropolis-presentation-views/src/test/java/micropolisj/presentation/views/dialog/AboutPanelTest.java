@@ -21,6 +21,11 @@ class AboutPanelTest {
   }
 
   @Test
+  void showsTheOperatingSystem() {
+    assertThat(about.texts()).contains("Linux 6.1 (amd64)");
+  }
+
+  @Test
   void copyPutsVersionBuildJavaAndSystemOnTheClipboard() {
     about.click("about.copy");
 
