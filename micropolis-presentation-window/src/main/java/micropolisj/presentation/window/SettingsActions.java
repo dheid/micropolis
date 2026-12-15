@@ -4,11 +4,11 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CitySettings;
-import micropolisj.gui.platform.InterfaceLook;
-import micropolisj.gui.render.InterpolationMode;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.presentation.views.setting.GameOptions;
 import micropolisj.presentation.views.setting.UserSettings;
+import micropolisj.subsystem.platform.InterfaceLook;
+import micropolisj.subsystem.render.InterpolationMode;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The changes the player makes to the preferences of the game. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)

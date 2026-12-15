@@ -8,9 +8,9 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.scenario.Scenario;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.client.scenario.ShippedScenario;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.render.OverlayMapView;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

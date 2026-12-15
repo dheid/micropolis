@@ -21,11 +21,11 @@ import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import micropolisj.foundation.view.MapSource;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /**
  * The list of sample cities with a preview and a description of the selected one. Free of window

@@ -17,9 +17,9 @@ import javax.swing.JPanel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The options below the budget form, which take effect when the player continues. */
 @RequiredArgsConstructor

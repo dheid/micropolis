@@ -5,11 +5,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import lombok.With;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.gui.platform.InterfaceTheme;
-import micropolisj.gui.platform.UiScale;
-import micropolisj.gui.render.InterpolationMode;
-import micropolisj.gui.render.ZoomLevels;
 import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.platform.UiScale;
+import micropolisj.subsystem.render.InterpolationMode;
+import micropolisj.subsystem.render.ZoomLevels;
 
 /**
  * The options a player can edit in the settings dialog. Out-of-range values are normalized because

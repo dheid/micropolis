@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.gui.platform.FakeScheduler;
+import micropolisj.subsystem.platform.FakeScheduler;
 import org.junit.jupiter.api.Test;
 
 class SimulationLoopTest {

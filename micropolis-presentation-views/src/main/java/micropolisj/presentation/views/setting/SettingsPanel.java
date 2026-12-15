@@ -22,12 +22,12 @@ import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.gui.platform.InterfaceTheme;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.UiScale;
-import micropolisj.gui.render.InterpolationMode;
-import micropolisj.gui.render.ZoomLevels;
 import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.UiScale;
+import micropolisj.subsystem.render.InterpolationMode;
+import micropolisj.subsystem.render.ZoomLevels;
 
 /**
  * The form of the settings dialog. Nothing is changed until the player confirms with Save. Free of

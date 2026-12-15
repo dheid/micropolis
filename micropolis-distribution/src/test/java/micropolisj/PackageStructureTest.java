@@ -135,7 +135,7 @@ class PackageStructureTest {
   private static final ArchRule DRAWING_CHANGES_NOTHING =
       noClasses()
           .that()
-          .resideInAnyPackage("micropolisj.gui.render..", PAINTER)
+          .resideInAnyPackage("micropolisj.subsystem.render..", PAINTER)
           .should()
           .callMethodWhere(
               DescribedPredicate.describe(

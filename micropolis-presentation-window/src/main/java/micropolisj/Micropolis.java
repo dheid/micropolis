@@ -12,10 +12,10 @@ import java.util.Locale;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
-import micropolisj.gui.platform.InterfaceLook;
-import micropolisj.gui.platform.SwingTexts;
 import micropolisj.presentation.views.setting.UserSettings;
 import micropolisj.presentation.window.MainWindow;
+import micropolisj.subsystem.platform.InterfaceLook;
+import micropolisj.subsystem.platform.SwingTexts;
 
 final class Micropolis {
   private Micropolis() {}

@@ -17,9 +17,9 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.gameplay.ZoneStatus;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.LocalizedBundle;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 
 /** What a query tells about a place of the city. */
 final class ZoneStatusTable {

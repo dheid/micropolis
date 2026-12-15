@@ -2,7 +2,6 @@ package micropolisj.presentation.window;
 
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
@@ -10,6 +9,7 @@ import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.presentation.views.panel.StatusPanel;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
 record CityViews(

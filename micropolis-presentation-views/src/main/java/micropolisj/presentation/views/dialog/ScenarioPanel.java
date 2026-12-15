@@ -20,12 +20,12 @@ import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.scenario.Scenario;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.client.scenario.ShippedScenario;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /**
  * The list of scenarios with the city, the facts and the briefing of the selected one. Free of

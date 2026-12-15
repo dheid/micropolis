@@ -18,9 +18,9 @@ import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.gui.render.InterpolationMode;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.views.input.MenuKeys;
+import micropolisj.subsystem.render.InterpolationMode;
 
 /** The menu bar of the main window. */
 final class MainMenuBar extends JMenuBar {

@@ -13,8 +13,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The building blocks of the {@link AboutPanel}. */
 final class AboutWidgets {

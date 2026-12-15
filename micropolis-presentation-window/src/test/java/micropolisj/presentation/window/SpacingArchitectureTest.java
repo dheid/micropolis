@@ -19,7 +19,7 @@ class SpacingArchitectureTest {
           .that()
           .resideInAnyPackage(FRONT_END.toArray(String[]::new))
           .and()
-          .doNotHaveFullyQualifiedName("micropolisj.gui.platform.Spacing")
+          .doNotHaveFullyQualifiedName("micropolisj.subsystem.platform.Spacing")
           .should()
           .callConstructor(Insets.class, int.class, int.class, int.class, int.class)
           .orShould()

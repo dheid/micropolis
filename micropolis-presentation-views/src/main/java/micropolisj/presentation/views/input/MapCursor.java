@@ -4,7 +4,7 @@ import java.awt.Dimension;
 import java.awt.Rectangle;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /**
  * The tile the keyboard builds on. The arrow keys move it, the view follows it and the apply key

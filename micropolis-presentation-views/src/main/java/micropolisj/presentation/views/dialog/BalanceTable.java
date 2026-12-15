@@ -17,9 +17,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.statistics.FinancialHistory;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
 
 /** The balance of the last two years in the budget form. */
 final class BalanceTable {

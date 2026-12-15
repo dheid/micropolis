@@ -14,7 +14,6 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.statistics.HistoryView;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.gameplay.view.ZoneQuery;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
 import micropolisj.presentation.views.dialog.BudgetPanel;
@@ -22,6 +21,7 @@ import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.NotificationPane;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
 final class PanelPicture {

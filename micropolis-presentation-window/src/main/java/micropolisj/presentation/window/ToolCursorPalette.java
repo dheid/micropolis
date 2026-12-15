@@ -3,9 +3,9 @@ package micropolisj.presentation.window;
 import java.awt.Color;
 import java.util.ResourceBundle;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.gui.render.ColorParser;
-import micropolisj.gui.render.ToolCursorColors;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.render.ColorParser;
+import micropolisj.subsystem.render.ToolCursorColors;
 
 /**
  * The colors of the tool cursor, taken from the strings of the tool: {@code tool.<NAME>.border} and

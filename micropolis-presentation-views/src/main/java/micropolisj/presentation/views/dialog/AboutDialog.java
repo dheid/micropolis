@@ -7,9 +7,9 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
 import micropolisj.gameplay.build.BuildInfo;
-import micropolisj.gui.platform.DesktopBrowser;
-import micropolisj.gui.platform.RuntimeInfo;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.DesktopBrowser;
+import micropolisj.subsystem.platform.RuntimeInfo;
 
 /** Window around the {@link AboutPanel}. */
 public final class AboutDialog extends JDialog {

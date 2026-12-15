@@ -29,10 +29,10 @@ import javax.swing.KeyStroke;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.gui.platform.Spacing;
-import micropolisj.gui.platform.ThemeLineBorder;
-import micropolisj.gui.render.OverlayMapView;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Spacing;
+import micropolisj.subsystem.platform.ThemeLineBorder;
+import micropolisj.subsystem.render.OverlayMapView;
 
 /**
  * Map browser and difficulty selection of the "new city" window. Free of window code, so it can be

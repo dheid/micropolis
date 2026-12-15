@@ -3,8 +3,8 @@ package micropolisj.presentation.window;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.formdev.flatlaf.util.Animator;
-import micropolisj.gui.platform.InterfaceLook;
 import micropolisj.presentation.views.setting.GameOptions;
+import micropolisj.subsystem.platform.InterfaceLook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

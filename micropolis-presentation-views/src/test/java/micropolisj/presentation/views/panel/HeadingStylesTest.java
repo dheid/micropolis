@@ -1,6 +1,6 @@
 package micropolisj.presentation.views.panel;
 
-import static micropolisj.gui.platform.Snapshot.parts;
+import static micropolisj.subsystem.platform.Snapshot.parts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Font;

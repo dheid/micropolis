@@ -13,7 +13,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import lombok.AccessLevel;
 import lombok.Getter;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 
 /**
  * A dialog whose buttons name their action. The primary button comes last and is the default; the

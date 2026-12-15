@@ -1,6 +1,6 @@
 package micropolisj.presentation.views.panel;
 
-import static micropolisj.gui.platform.Snapshot.parts;
+import static micropolisj.subsystem.platform.Snapshot.parts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
@@ -14,8 +14,8 @@ import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.gui.platform.Snapshot;
-import micropolisj.gui.render.MicropolisDrawingArea;
+import micropolisj.subsystem.platform.Snapshot;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;

@@ -12,8 +12,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.build.BuildInfo;
-import micropolisj.gui.platform.RuntimeInfo;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.RuntimeInfo;
 
 /** An About panel with a browser and a clipboard that only remember what they were given. */
 @Getter(AccessLevel.PACKAGE)

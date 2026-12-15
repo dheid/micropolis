@@ -18,10 +18,10 @@ import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.gui.platform.PixelArt;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.input.ToolSelection;
+import micropolisj.subsystem.platform.PixelArt;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** The tool bar with the building tools; shows name and cost of the selected one. */

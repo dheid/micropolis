@@ -12,8 +12,8 @@ import javax.swing.JSpinner;
 import javax.swing.KeyStroke;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.economy.CityBudget;
-import micropolisj.gui.platform.Snapshot;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.Snapshot;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 

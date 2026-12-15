@@ -28,10 +28,13 @@ public final class GamePackages {
   /** The simulation: city state, rules, tools, sprites, loading and saving. */
   public static final String SIMULATION = "micropolisj.gameplay..";
 
-  /** The front end: windows, rendering, sound output, input handling and settings. */
+  /**
+   * The Swing front end: windows, input handling and settings, and the subsystems below them that
+   * draw the map and play sounds.
+   */
   public static final List<String> FRONT_END =
       List.of(
-          "micropolisj.gui..",
+          "micropolisj.subsystem..",
           "micropolisj.presentation.views..",
           "micropolisj.presentation.window..");
 
@@ -53,7 +56,7 @@ public final class GamePackages {
   public static final String PLAYTEST_SLICES = "micropolisj.presentation.playtest.(*)..";
 
   /** One slice per subsystem of the front end. */
-  public static final String SUBSYSTEM_SLICES = "micropolisj.gui.(*)..";
+  public static final String SUBSYSTEM_SLICES = "micropolisj.subsystem.(*)..";
 
   /** One slice per kind of view of the front end. */
   public static final String VIEW_SLICES = "micropolisj.presentation.views.(*)..";
@@ -144,11 +147,21 @@ public final class GamePackages {
           "org.eclipse.swt..");
 
   /**
+   * What the simulation, the client and the playtest must not use: the Swing front end with its
+   * launcher and every presentation toolkit.
+   */
+  public static final List<String> FRONT_END_LAUNCHER_AND_TOOLKITS =
+      Stream.of(FRONT_END, List.of(LAUNCHER), PRESENTATION_TOOLKITS).flatMap(List::stream).toList();
+
+  /**
    * The services the views of the front end build on: look and platform, drawing the map, sound
    * output ({@code micropolis-subsystems}). They know no view or window.
    */
   public static final List<String> FRONT_END_SUBSYSTEMS =
-      List.of("micropolisj.gui.platform..", "micropolisj.gui.render..", "micropolisj.gui.audio..");
+      List.of(
+          "micropolisj.subsystem.platform..",
+          "micropolisj.subsystem.render..",
+          "micropolisj.subsystem.audio..");
 
   /**
    * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings
@@ -169,10 +182,6 @@ public final class GamePackages {
    */
   public static final List<String> FRONT_END_WINDOW =
       List.of("micropolisj.presentation.window", "micropolisj.presentation.window.secret..");
-
-  /** What the simulation and a presentation without a UI toolkit must not depend on. */
-  public static final List<String> FRONT_END_LAUNCHER_AND_TOOLKITS =
-      Stream.of(FRONT_END, List.of(LAUNCHER), PRESENTATION_TOOLKITS).flatMap(List::stream).toList();
 
   private GamePackages() {}
 }

@@ -32,10 +32,10 @@ import lombok.Getter;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
-import micropolisj.gui.platform.GridColumns;
-import micropolisj.gui.platform.Spacing;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.subsystem.platform.GridColumns;
+import micropolisj.subsystem.platform.Spacing;
 
 /**
  * The budget form: tax rate, funding levels and balance. Changes of the rates take effect at once;

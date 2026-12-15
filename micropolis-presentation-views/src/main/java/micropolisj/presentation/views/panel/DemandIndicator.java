@@ -25,8 +25,8 @@ import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.view.CityEventSource;
-import micropolisj.gui.platform.PixelArt;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.PixelArt;
+import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
 /** Bar chart of the demand for residential, commercial and industrial zones. */

@@ -29,7 +29,7 @@ show that, so that the compiler keeps the core free of the adapters and their li
 The names show the [layer](https://github.com/dheid/micropolis/issues/541) of a module: foundation, gameplay, subsystems
 and `presentation-*` (`micropolis-testing` is outside the layers). The packages of the gameplay and presentation modules
 follow these names (`micropolisj.gameplay`, `micropolisj.presentation.*`); the foundation and the subsystems
-(`micropolisj.gui`) keep theirs.
+(`micropolisj.subsystem`) keep theirs.
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
@@ -85,7 +85,7 @@ micropolisj
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
-├── gui                   micropolis-subsystems: what the views of the Swing front end build on
+├── subsystem             micropolis-subsystems: the services of the Swing front end below its views
 │   ├── render            map drawing, tile images, overlays, zoom levels, scrolling
 │   ├── audio             ClipSoundOutput
 │   └── platform          look, Scheduler, Browser, DisplayScaling, icon
@@ -128,7 +128,7 @@ micropolis-presentation-client/src/main/resources
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-subsystems/src/main/resources
 ├── graphics/             tiles, sprites, zone images (sprites and the game icon in the root)
-├── micropolisj/gui/platform/   the colors of the themes
+├── micropolisj/subsystem/platform/   the colors of the themes
 └── strings/              SwingStrings (hi, bn): the texts of Swing itself
 micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
@@ -162,7 +162,7 @@ layer from using a higher one. Drawing and sound serve every view without knowin
 |------------|-------------------------------------------------|----------------------------------|---------------|
 | Window     | `presentation.window`, `window.secret`          | `micropolis-presentation-window` | launcher      |
 | Views      | `panel`, `dialog`, `prompt`, `setting`, `input` | `micropolis-presentation-views`  | window        |
-| Subsystems | `platform`, `render`, `audio`                   | `micropolis-subsystems`          | views, window |
+| Subsystems | `subsystem.{platform,render,audio}`             | `micropolis-subsystems`          | views, window |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
@@ -196,22 +196,14 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-  <<<<<<< HEAD
-- 
+- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client, subsystems or views; the city model in
+  `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
+  uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
+- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
+- `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
+  front end in one of them
 
-`PackageStructureTest` (painter): no cycles between the subpackages of engine, client, subsystems or views; the city model in
-=============================================================================================================================
-
-- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or gui; the city model in
-
->>>>>>> origin/main
->>>>>>> `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
->>>>>>> uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
->>>>>>> - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
->>>>>>> - `FrontEndLayersArchitectureTest` (window): the [layers of the front end](#layers-of-the-front-end), every package of the
->>>>>>> front end in one of them
-
-The parent packages `engine`, `gui`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
+The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class
 path of every module and ignores it (`GamePackages.FOUNDATION`), because `LayersArchitectureTest` places it. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is

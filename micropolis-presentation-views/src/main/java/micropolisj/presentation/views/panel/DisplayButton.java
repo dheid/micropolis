@@ -10,7 +10,7 @@ import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import micropolisj.gui.platform.Spacing;
+import micropolisj.subsystem.platform.Spacing;
 
 /**
  * For a display that can be clicked: it looks as before, apart from the hand cursor and the focus

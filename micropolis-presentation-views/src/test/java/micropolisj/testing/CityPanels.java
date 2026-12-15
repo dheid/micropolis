@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.scenario.Scenario;
-import micropolisj.gui.render.MicropolisDrawingArea;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.scenario.ShippedScenario;
 import micropolisj.presentation.views.dialog.BudgetPanel;
@@ -17,6 +16,7 @@ import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.NotificationPane;
+import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
 public final class CityPanels {

@@ -2,10 +2,10 @@ package micropolisj.presentation.views.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.gui.platform.InterfaceTheme;
-import micropolisj.gui.render.InterpolationMode;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.subsystem.platform.InterfaceTheme;
+import micropolisj.subsystem.render.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
 class UserSettingsTest {

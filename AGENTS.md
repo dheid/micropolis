@@ -57,7 +57,7 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package
 when unsure where a class belongs.
 
 **The single most important architectural rule:** `micropolisj.gameplay` must never import
-anything from `micropolisj.gui`, `micropolisj.presentation`, `java.awt` (except where already unavoidable and documented) or
+anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` (except where already unavoidable and documented) or
 `javax.swing`, nor from any other UI toolkit. The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.presentation.client` (`ClientArchitectureTest`): front-end logic that needs no drawing belongs there, so that another
@@ -151,7 +151,7 @@ this file, Google Java Style or the compiler checks, and state the reason, becau
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
 as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
 remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked` packages (JSpecify,
-`package-info.java`); `micropolisj.gameplay`, `micropolisj.gui` and `micropolisj.presentation` are, tests included, and new packages should be.
+`package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
 Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 
 **Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
@@ -453,7 +453,7 @@ comment.
   envy).
 - **SOLID**: Single Responsibility, Open/Closed (extend by adding types, e.g. new tools or sprites, rather than editing
   switch chains), Liskov Substitution, Interface Segregation (small, role-based interfaces such as the listener
-  interfaces), Dependency Inversion (the engine depends on abstractions it owns, never on `gui`). Prefer composition
+  interfaces), Dependency Inversion (the engine depends on abstractions it owns, never on a front end). Prefer composition
   over inheritance.
 - **DRY**: every piece of knowledge has one authoritative place; but do not unify code that only looks alike (wrong
   abstraction is worse than duplication).

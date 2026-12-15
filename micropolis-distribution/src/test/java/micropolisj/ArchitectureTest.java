@@ -40,9 +40,7 @@ class ArchitectureTest {
               "micropolisj",
               "micropolisj.foundation..",
               "micropolisj.gameplay..",
-              "micropolisj.gui.audio..",
-              "micropolisj.gui.platform..",
-              "micropolisj.gui.render..",
+              "micropolisj.subsystem..",
               "micropolisj.presentation..",
               "micropolisj.testing..")
           .because("every presentation class belongs to micropolisj.presentation");
