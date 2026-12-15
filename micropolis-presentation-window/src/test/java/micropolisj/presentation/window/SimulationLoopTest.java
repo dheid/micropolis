@@ -67,6 +67,14 @@ class SimulationLoopTest {
   }
 
   @Test
+  void startsWhenThePausedActionEndsThePause() {
+    city.getSettings().setSpeed(Speed.PAUSED);
+    loop.whilePaused(() -> city.getSettings().setSpeed(Speed.NORMAL));
+
+    assertThat(loop.isRunning()).isTrue();
+  }
+
+  @Test
   void resumesAfterAPausedAction() {
     loop.start();
     loop.whilePaused(() -> {});
