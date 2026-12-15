@@ -1,0 +1,125 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+---
+
+<Manual title="Getting started" description="Install Micropolis, found or load a city, choose a difficulty and build your first town in ten minutes.">
+  <p class="lead">
+    This chapter takes a new mayor from the download to a first small town: what you need, how to found, save and load a city,
+    and what to build first.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#requirements-and-install">Requirements and install</a></li>
+      <li><a href="#found-a-city">Found a city</a></li>
+      <li><a href="#first-steps">First steps: your first ten minutes</a></li>
+      <li><a href="#load-and-save">Load and save</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#the-goal">The goal</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="requirements-and-install">Requirements and install</h2>
+  <p>
+    You need a 64-bit computer with a graphical desktop and a screen of at least 1280&nbsp;×&nbsp;800 pixels; the installers bring their own
+    Java. Downloads, system versions and the warning that Windows or macOS shows once are on <a href={sitePath('/install/')}>Install and play</a>.
+  </p>
+
+  <h2 id="found-a-city">Found a city</h2>
+  <p>
+    At the start the welcome window offers <em>Found a New City</em>, <em>Open a City</em> and, once you have played, <em>Continue</em> with the city you played last. A new city begins with a map preview of generated terrain (rivers, lakes and trees); <em>Previous Map</em> and <em>Next Map</em> step through other maps, and <em>Found City on This Map</em> starts the game.
+    Later, <kbd>Ctrl</kbd>+<kbd>N</kbd> or <em>Game → New City…</em> does the same.
+  </p>
+  <p>
+    The city has no name until you save it: the name of the file becomes the name in the window title.
+    The difficulty is chosen under <em>Options → Difficulty</em> (and in the settings); it sets the money you start with and how
+    generous the economy is.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Difficulty</th><th>Starting funds</th><th>Tax income</th><th>Upkeep of roads and rails</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Easy</td><td>20,000</td><td>× 1.4</td><td>× 0.7</td></tr>
+      <tr><td>Medium</td><td>10,000</td><td>× 1.2</td><td>× 0.9</td></tr>
+      <tr><td>Hard</td><td>5,000</td><td>× 0.8</td><td>× 1.2</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The difficulty also moves the tax rate at which people are neither attracted nor put off, see <a href={sitePath('/manual/mechanics/#taxes')}>taxes</a>. Start on Easy.
+  </p>
+
+  <h2 id="first-steps">First steps: your first ten minutes</h2>
+  <p>
+    A city grows where three things meet: power, a road and room to build. The tools are on the left of the map; the price of a
+    tool is shown when you select it, the <a href={sitePath('/manual/mechanics/#tools')}>table of all tools</a> lists them.
+  </p>
+  <ol>
+    <li>
+      <ToolIcon tool="powerplant" /><strong>Place a power plant</strong> on flat land, not on the spot where you want houses.
+      The coal plant costs 3,000 and is 4&nbsp;×&nbsp;4 tiles big.
+    </li>
+    <li>
+      <ToolIcon tool="residential" /><ToolIcon tool="commercial" /><ToolIcon tool="industrial" /> <strong>Zone land</strong>: click once for a 3&nbsp;×&nbsp;3 zone (100 each). Start with a few residential zones, one commercial and one
+      industrial zone: people need homes, shops and jobs. Zones start empty and fill by themselves.
+    </li>
+    <li>
+      <ToolIcon tool="wire" /><strong>Connect the power.</strong> Power flows through power lines (5 per tile) and through the
+      tiles of zones that touch each other, so a row of zones passes it on. A zone without power cannot grow, it can only shrink.
+    </li>
+    <li>
+      <ToolIcon tool="roads" /><strong>Lay roads</strong> (10 per tile) along the zones, drag to draw a line. People and goods
+      travel on roads.
+    </li>
+    <li>
+      <strong>Let time run.</strong> The speed buttons are at the right end of the status bar. Watch the demand indicator at the top:
+      when a bar rises, that kind of zone is wanted.
+    </li>
+    <li>
+      <ToolIcon tool="police" /><ToolIcon tool="fire" /><strong>Add services</strong> when the city has a few hundred people:
+      a police station and a fire station cost 500 each.
+    </li>
+  </ol>
+  <p>
+    Saving is one shortcut away (<kbd>Ctrl</kbd>+<kbd>S</kbd>), and the game saves for you every 5 minutes.
+  </p>
+
+  <div class="tip">
+    <p>
+      <strong>Common mistake:</strong> zones that stay empty usually have no power or no road next to them. Open the power overlay
+      on the mini map (<em>Overlays → Power Grid</em>) to see what is connected.
+    </p>
+  </div>
+
+  <h2 id="load-and-save">Load and save</h2>
+  <p>
+    <kbd>Ctrl</kbd>+<kbd>O</kbd> loads a city, <kbd>Ctrl</kbd>+<kbd>S</kbd> saves it, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves under another name. <em>Game → Recent Cities</em> lists the cities you opened lately.
+    Saving never damages the previous file, even if it fails half way. A saved city is a single file that you can copy to another
+    computer.
+  </p>
+  <p>
+    While the city changes, the game saves it automatically every 5 minutes and keeps the last three autosaves in <code>.micropolis/autosave</code> in your home folder; <em>Game → Restore Autosave…</em> brings one back.
+  </p>
+  <p>
+    <em>Sample Cities…</em> in the Game menu opens one of 23 ready-made cities of the original game; saving one asks for a new
+    name, so the shipped city stays as it is. <em>Scenarios…</em> starts one of seven cities with a problem and a deadline, see <a href={sitePath('/manual/mechanics/#the-goal')}>the goal</a>.
+  </p>
+
+  <h2 id="settings">Settings</h2>
+  <p>
+    <em>Options → Settings…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds sound, smooth scaling, turning off shaking and blinking,
+    difficulty, the color theme (light, dark or high contrast), zoom, interface size and language. The Options menu also switches <em>Auto Budget</em>, <em>Auto Bulldoze</em>, <em>Auto Goto</em> and <em>Disasters</em> on and off. The game remembers your choices.
+    The interface size and the language apply after a restart.
+  </p>
+
+  <h2 id="the-goal">The goal</h2>
+  <p>
+    In the classic game there is no end: you build a city that grows as large and as happy as you can make it, and the
+    evaluation tells you how the citizens judge you. The seven scenarios are different: each has a problem and a deadline, and when
+    the deadline comes your city is judged and you win or are voted out of office. More on both in <a href={sitePath('/manual/mechanics/#the-goal')}>goal and core mechanics</a>.
+  </p>
+</Manual>

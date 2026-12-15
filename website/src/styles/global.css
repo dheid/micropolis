@@ -717,3 +717,83 @@ code {
     transform: none;
   }
 }
+
+/* The manual */
+.manual-trail {
+  margin: 0 0 0.5rem;
+}
+
+.manual .lead {
+  font-size: 1.15rem;
+}
+
+.manual .contents {
+  padding: 1rem 1.5rem;
+  background: var(--bg-charcoal);
+  border-left: 4px solid var(--blue);
+}
+
+.manual .contents h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.manual .tip {
+  padding: 0.75rem 1rem;
+  background: var(--bg-charcoal);
+  border-left: 4px solid var(--yellow);
+}
+
+.manual .tip > :first-child {
+  margin-top: 0;
+}
+
+.manual .tip > :last-child {
+  margin-bottom: 0;
+}
+
+.manual figure {
+  margin: 1.5rem 0;
+}
+
+.manual figure img {
+  max-width: 100%;
+  height: auto;
+  border: 3px solid var(--blue);
+}
+
+.manual figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.manual .tool-icon {
+  display: inline-block;
+  vertical-align: middle;
+  max-height: 2rem;
+  width: auto;
+  margin-right: 0.5rem;
+  image-rendering: pixelated;
+}
+
+.manual-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--text-muted);
+}
+
+.manual-guide {
+  padding-left: 1.25rem;
+}
+
+kbd {
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--text-muted);
+  border-bottom-width: 2px;
+  background: var(--bg-charcoal);
+  font-size: 0.9em;
+}

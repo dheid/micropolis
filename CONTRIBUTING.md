@@ -208,14 +208,14 @@ in the package of the class under test. Practical help:
 
 **What CI checks** (all must be green before merging):
 
-|               Check               |                                                                                                                                         Meaning                                                                                                                                         |
-|-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Build (ubuntu / windows)`        | Build and tests on Linux and Windows (macOS is off for pull requests for now, see `build.yml`); the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
-| `Static analysis`                 | Formatting (`spotless:check`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                         |
-| `semantic-title`                  | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                  |
-| `Analyze (java-kotlin / actions)` | Static security analysis of Java code and workflows                                                                                                                                                                                                                                     |
-| `dependency-review`               | New dependencies have no known vulnerabilities                                                                                                                                                                                                                                          |
-| `Package (…)`                     | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                                                 |
+|               Check                |                                                                                                               Meaning                                                                                                                |
+|------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Build (ubuntu / windows / macos)` | Build and tests on Linux, Windows and macOS; the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) skip the work but still report the check. After merging, `main` is only built on Linux. |
+| `Static analysis`                  | Formatting (`spotless:check`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                      |
+| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                               |
+| `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                  |
+| `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                       |
+| `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                              |
 
 ## 5. Review and merge
 
@@ -303,7 +303,10 @@ The homepage at https://micropolis.daniel-heid.de is an [Astro](https://astro.bu
 Node.js 22 or newer and a game JAR with the playtest, because the playtest draws the pictures (docs/PLAYTESTING.md); the
 workflow draws them in its own job with the JAR of the latest release, so the site is built without Maven and without Java. The page
 texts of *Install and play*, *Accessibility*, *Code signing policy* and *Credits and license* are the sections of
-`README.md`, so change them there. The latest release is read from the GitHub API during the build.
+`README.md`, so change them there. The player manual is the set of pages in `website/src/pages/manual/`; it is delivered
+only on the website, never with the game, and every number in it is checked against the engine (sources and decisions in
+[docs/LIBRARIES.md](docs/LIBRARIES.md#manual-of-the-gpl-release-287-checked-2026-12-14)). The latest release is read from
+the GitHub API during the build.
 
 ```bash
 cd website

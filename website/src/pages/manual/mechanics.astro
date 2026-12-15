@@ -1,0 +1,248 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import { sitePath } from '../../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+---
+
+<Manual title="Goal and core mechanics" description="How a Micropolis city works: the goal, zones and demand, power, roads, services, taxes and the budget, the evaluation, the city classes and every tool with its cost. Checked against the game's code.">
+  <p class="lead">
+    This chapter explains the rules behind the city: what you are working towards, what makes zones grow, where the money comes
+    from and goes, and what every tool costs.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#the-core-loop">The core loop</a></li>
+      <li><a href="#zones-and-demand">Zones and demand</a></li>
+      <li><a href="#power">Power</a></li>
+      <li><a href="#roads-and-rails">Roads and rails</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#tools">Every tool, with its cost</a></li>
+      <li><a href="#economy">Economy: taxes, funding and the budget</a></li>
+      <li><a href="#evaluation">Evaluation and city classes</a></li>
+      <li><a href="#the-goal">The goal and the scenarios</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="the-core-loop">The core loop</h2>
+  <p>
+    You zone land and connect it; people move in, work, pay taxes and make demands; the demand indicator, the evaluation and the
+    messages tell you what is missing. You answer with new zones, power, roads and services and keep the budget in balance. The
+    game runs on its own clock: a year has 48 weeks, and the taxes are settled and the city evaluated once a year.
+  </p>
+
+  <h2 id="zones-and-demand">Zones and demand</h2>
+  <p>
+    Residential zones hold homes, commercial zones shops and offices, industrial zones factories. A zone is 3&nbsp;×&nbsp;3 tiles and starts
+    empty; it grows from single houses to full buildings, or shrinks again, by itself. Whether it grows depends on:
+  </p>
+  <ul>
+    <li><strong>Demand</strong> for that kind of zone, the bar of the demand indicator.</li>
+    <li><strong>Power:</strong> a zone without power cannot grow, it can only shrink.</li>
+    <li><strong>The place:</strong> land value and pollution, and a road that leads somewhere. A zone without a road connection to destinations shrinks.</li>
+  </ul>
+  <p>
+    The demand follows the balance of the city: homes need jobs and shops, factories need workers. It is also pushed by the tax rate,
+    see <a href="#taxes">taxes</a>. Hospitals and churches appear in residential areas as the city needs them.
+  </p>
+  <p>
+    Three buildings lift a ceiling on growth: once an area has grown to a certain size, residential growth stops until the city has
+    a <strong>stadium</strong>, industrial growth until it has a <strong>seaport</strong>, and commercial growth until it has an <strong>airport</strong>. The demand of that kind then cannot rise above zero. If a bar will not rise although everything else
+    looks fine, build the matching building.
+  </p>
+
+  <h2 id="power">Power</h2>
+  <p>
+    Power flows from a plant along power lines and through the tiles of zones that touch each other; plain roads do not carry it, but
+    a power line can cross a road. A coal plant (<ToolIcon tool="powerplant" />) supplies 700 tiles, a nuclear plant
+    (<ToolIcon tool="nuclear" />) 2,000 tiles. Every tile that carries power counts: a power line, and each of the nine tiles of
+    a zone.
+  </p>
+  <div class="tip">
+    <p>
+      <strong>Rule of thumb:</strong> a zone with its share of power lines uses about 10 tiles, so one coal plant carries roughly 70
+      zones and one nuclear plant roughly 200. This is an estimate; the game counts tiles, not zones. When the plants cannot
+      cover the city, the game reports a brownout and the tiles that the capacity does not reach stay without power.
+    </p>
+  </div>
+  <p>
+    The game compares the total capacity of all plants with the city, so a plant that is not connected still counts. The power
+    overlay of the mini map shows which tiles have power.
+  </p>
+
+  <h2 id="roads-and-rails">Roads and rails</h2>
+  <p>
+    Roads and rails connect the zones. People and goods travel on them, and traffic becomes a problem when too many use the same
+    road: the traffic overlay shows where, and rails or a second route relieve it. A road over water becomes a bridge if a road
+    already leads to the water's edge.
+  </p>
+  <p>
+    Roads and rails cost upkeep, paid from the transport fund, see <a href="#economy">economy</a>. If you fund them too little, they
+    fall apart: below 30 of 32 points of road effect (about 94 % funding), each road or rail tile has a small chance of
+    deteriorating whenever the game looks at it, the more likely the lower the funding. On land the tile turns to rubble; on water
+    the bridge disappears. A tile that also carries a power line never deteriorates.
+  </p>
+
+  <h2 id="services">Services</h2>
+  <ul>
+    <li><ToolIcon tool="fire" /><strong>Fire stations</strong> protect the area around them from fires; the fire overlay shows how far they reach.</li>
+    <li><ToolIcon tool="police" /><strong>Police stations</strong> lower the crime around them; the police overlay shows how far they reach.</li>
+      </ul>
+  <p>
+    Stations cost upkeep, 100 per station and year, and their effect depends on how much of the requested money you
+    fund in the budget.
+  </p>
+
+  <h2 id="tools">Every tool, with its cost</h2>
+  <p>
+    The cost is charged when you let go of the mouse button, and only if you can afford the whole stroke. Building on trees or
+    rubble with <em>Auto Bulldoze</em> switched on adds 1 per cleared tile.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Tool</th><th>Size</th><th>Cost</th><th>Rules</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><ToolIcon tool="bulldozer" />Bulldozer</td><td>1&nbsp;×&nbsp;1</td><td>1 per tile cleared</td><td>Clears land, rubble, roads, lines and buildings; demolishing a zone or building costs 1 more in total.</td></tr>
+      <tr><td><ToolIcon tool="wire" />Power line</td><td>1&nbsp;×&nbsp;1</td><td>5 (25 underwater)</td><td>Carries power; can cross roads and rails.</td></tr>
+      <tr><td><ToolIcon tool="roads" />Road</td><td>1&nbsp;×&nbsp;1</td><td>10 (50 over water)</td><td>Over water it becomes a bridge, if a road leads to the shore.</td></tr>
+      <tr><td><ToolIcon tool="rail" />Rail</td><td>1&nbsp;×&nbsp;1</td><td>20 (100 underwater)</td><td>Counts double for upkeep.</td></tr>
+      <tr><td><ToolIcon tool="residential" />Residential</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Homes.</td></tr>
+      <tr><td><ToolIcon tool="commercial" />Commercial</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Shops and offices.</td></tr>
+      <tr><td><ToolIcon tool="industrial" />Industrial</td><td>3&nbsp;×&nbsp;3</td><td>100</td><td>Factories; they pollute.</td></tr>
+      <tr><td><ToolIcon tool="fire" />Fire station</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 upkeep per year.</td></tr>
+      <tr><td><ToolIcon tool="police" />Police station</td><td>3&nbsp;×&nbsp;3</td><td>500</td><td>100 upkeep per year.</td></tr>
+      <tr><td><ToolIcon tool="park" />Park</td><td>1&nbsp;×&nbsp;1</td><td>10</td><td>Hold <kbd>Ctrl</kbd> to plant a straight line.</td></tr>
+      <tr><td><ToolIcon tool="powerplant" />Coal power plant</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Supplies 700 tiles; pollutes.</td></tr>
+      <tr><td><ToolIcon tool="nuclear" />Nuclear power plant</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Supplies 2,000 tiles.</td></tr>
+      <tr><td><ToolIcon tool="stadium" />Stadium</td><td>4&nbsp;×&nbsp;4</td><td>5,000</td><td>Lifts the ceiling on residential growth.</td></tr>
+      <tr><td><ToolIcon tool="seaport" />Seaport</td><td>4&nbsp;×&nbsp;4</td><td>3,000</td><td>Lifts the ceiling on industrial growth.</td></tr>
+      <tr><td><ToolIcon tool="airport" />Airport</td><td>6&nbsp;×&nbsp;6</td><td>10,000</td><td>Lifts the ceiling on commercial growth.</td></tr>
+      <tr><td><ToolIcon tool="query" />Query</td><td>1&nbsp;×&nbsp;1</td><td>free</td><td>Shows land value, density, crime, pollution and growth of a tile.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="economy">Economy: taxes, funding and the budget</h2>
+  <p>
+    Taxes and expenses are booked every week and settled once a year, when the budget window opens (unless <em>Auto Budget</em> is
+    on). The funds never drop below zero at the settlement: the city pays no more than it has.
+  </p>
+  <ul>
+    <li>
+      <strong>Income</strong> grows with the population, the average land value and the tax rate, and is multiplied by 1.4, 1.2 or 0.8
+      on Easy, Medium and Hard.
+    </li>
+    <li>
+      <strong>Upkeep of roads and rails</strong> is 1 per road tile and 2 per rail tile and year, multiplied by 0.7, 0.9 or 1.2.
+    </li>
+    <li>
+      <strong>Upkeep of stations</strong> is 100 per fire station and 100 per police station and year.
+    </li>
+  </ul>
+  <p>
+    The budget window has a slider for each service. At 100 % the service gets the money it requests; below that it gets that part
+    and works that much less well. If the city cannot afford everything, the transport fund is paid first, then the fire stations,
+    and the police gets what is left.
+  </p>
+
+  <h3 id="taxes">Taxes</h3>
+  <p>
+    The tax rate is a number from 0 to 20 percent; a new city starts at 7 percent. The rate decides how attractive the city is.
+    People are neither attracted nor put off at a rate of 7 percent on Easy, 6 on Medium and 5 on Hard; below it demand gets a bonus,
+    above it a penalty. A low rate brings people but little money, so the best rate is the highest one that keeps the demand
+    growing.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Tax rate on Easy</th><th>0 %</th><th>3 %</th><th>5 %</th><th>6 %</th><th>7 %</th><th>9 %</th><th>10 %</th><th>12 %</th><th>15 %</th><th>20 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Effect on demand</th><td>+200</td><td>+100</td><td>+50</td><td>+30</td><td>0</td><td>−40</td><td>−100</td><td>−200</td><td>−350</td><td>−600</td></tr>
+    </tbody>
+  </table>
+  <p>
+    On Medium the same effect comes at a rate one point lower, on Hard two points lower. The effect is added to the demand again and
+    again, so a high rate keeps pushing people away, and a low one keeps pulling them in. Above 12 percent the game's advisors
+    call the city overtaxed, and the score of the city is lowered by the rate.
+  </p>
+
+  <h2 id="evaluation">Evaluation and city classes</h2>
+  <p>
+    Once a year the citizens judge the city. They name the worst problems (crime, pollution, housing costs, taxes, traffic,
+    unemployment and fires; the four worst are shown), vote on whether the mayor does a good job, and the game calculates a
+    score from 0 to 1000. The new score is the average of the old one and the newly assessed one, so it moves slowly. The score is
+    lowered by:
+  </p>
+  <ul>
+    <li>the problems the citizens complain about;</li>
+    <li>zones that wait for a stadium, seaport or airport, and very low demand;</li>
+    <li>roads, police and fire stations that are underfunded;</li>
+    <li>fires, and the tax rate;</li>
+    <li>zones without power: the score is multiplied by the share of powered zones;</li>
+    <li>a shrinking population; a growing one raises it.</li>
+  </ul>
+  <p>
+    The <em>assessed value</em> in the statistics adds up what the city has built: 5,000 per road tile, 10,000 per rail tile, 1,000,000 per
+    police or fire station, 400,000 per hospital, 3,000,000 per stadium or coal plant, 5,000,000 per seaport, 6,000,000 per nuclear plant and
+    10,000,000 per airport.
+  </p>
+  <p>The size of the city decides its class; the upper limit belongs to the lower class.</p>
+  <table>
+    <thead>
+      <tr><th>Class</th><th>Population</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Village</td><td>up to 2,000</td></tr>
+      <tr><td>Town</td><td>up to 10,000</td></tr>
+      <tr><td>City</td><td>up to 50,000</td></tr>
+      <tr><td>Capital</td><td>up to 100,000</td></tr>
+      <tr><td>Metropolis</td><td>up to 500,000</td></tr>
+      <tr><td>Megalopolis</td><td>more than 500,000</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="the-goal">The goal and the scenarios</h2>
+  <p>
+    The classic game has no final goal: you grow the city to a size and a quality that please you, and the class and the score
+    show how far you have come. The seven <em>scenarios</em> have one. Each starts in a given year with a problem and a deadline;
+    at the deadline the city is judged, and you win or are voted out of office.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>Year</th><th>Problem</th><th>Deadline</th><th>You win if…</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dullsville</td><td>1900</td><td>A town that bores its residents</td><td>30 years</td><td>the city is a metropolis (over 100,000 inhabitants)</td></tr>
+      <tr><td>San Francisco</td><td>1906</td><td>An earthquake and the fires after it</td><td>5 years</td><td>the city is a metropolis</td></tr>
+      <tr><td>Bern</td><td>1965</td><td>Streets that get more congested every day</td><td>10 years</td><td>the average traffic density is below 80</td></tr>
+      <tr><td>Tokyo</td><td>1957</td><td>A monster drawn to the pollution</td><td>5 years</td><td>the city score is above 500</td></tr>
+      <tr><td>Detroit</td><td>1972</td><td>Recession, falling land values and crime</td><td>10 years</td><td>the average crime rate is below 60</td></tr>
+      <tr><td>Boston</td><td>2010</td><td>A nuclear meltdown in the middle of the city</td><td>5 years</td><td>the city score is above 500</td></tr>
+      <tr><td>Rio de Janeiro</td><td>2047</td><td>A coast flooded by the rising sea</td><td>10 years</td><td>the city score is above 500</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Traffic and crime mean the averages over the whole city that the traffic and crime overlays are based on. A scenario can be saved and continued like any other city.
+  </p>
+
+  <h2 id="faq">FAQ</h2>
+  <h3 id="faq-platforms">Which systems does Micropolis run on?</h3>
+  <p>Windows 10 or newer, macOS 14 or newer on Apple Silicon and Linux. Details are on <a href={sitePath('/install/')}>Install and play</a>.</p>
+  <h3 id="faq-requirements">What do I need?</h3>
+  <p>A 64-bit computer with a graphical desktop, a screen of at least 1280&nbsp;×&nbsp;800 pixels and about 1 GB of free memory. Java is part of the installers.</p>
+  <h3 id="faq-saves">Where are my cities saved, and can I lose them?</h3>
+  <p>Where you choose. The game also saves every 5 minutes and keeps the last three autosaves; saving never damages the previous file.</p>
+  <h3 id="faq-scenarios">Do I have to play the scenarios?</h3>
+  <p>No. They are cities with a goal; the sample cities and an empty map are there to build freely.</p>
+  <h3 id="faq-disasters">Can I switch the disasters off?</h3>
+  <p>
+    Yes, under <em>Options → Disasters</em>. By chance fires, floods, tornadoes, earthquakes and, in a polluted city, a monster can strike;
+    they come more often on Hard than on Easy. You can also start any disaster from the Disasters menu.
+  </p>
+  <h3 id="faq-undo">Can I undo a mistake?</h3>
+  <p>The original had no undo, so it is off. Switch on <em>Allow Undo</em> in the settings and use the Edit menu or <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+  <h3 id="faq-multiplayer">Is there multiplayer?</h3>
+  <p>No. Micropolis is a single-player game.</p>
+</Manual>

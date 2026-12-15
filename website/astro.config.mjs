@@ -9,4 +9,6 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
   integrations: [sitemap()],
+  // The manual shows the icons of the game, which live in the Maven modules next to the site.
+  vite: { server: { fs: { allow: ['..'] } } },
 });
