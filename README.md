@@ -54,6 +54,11 @@ tested in CI on Windows Server, macOS and Ubuntu 24.04; they run on Windows 10 o
 Silicon and Linux with glibc 2.39 or newer, the systems the bundled Java 25 supports. The plain JAR needs Java 25 or
 newer. The game needs a display and does not start without one.
 
+**Silent install on Windows:** `msiexec /i Micropolis.msi /qn` installs for the current user without dialogs. Scripts and
+installers that always want the newest version download it from
+<https://github.com/dheid/micropolis/releases/latest/download/Micropolis.msi>, a copy of `Micropolis-<version>.msi`
+that releases after 2.6.1 carry.
+
 **Install with apt** (Ubuntu 24.04, Debian 13 or newer), so that `apt upgrade` brings each new release:
 
 ```bash

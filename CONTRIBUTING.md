@@ -243,7 +243,8 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 2. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
    CycloneDX SBOM are attached, contributors other than the maintainer and bots are thanked in the
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
-   and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
+   and attaches them too, the MSI a second time as `Micropolis.msi`, so that
+   `releases/latest/download/Micropolis.msi` stays a stable address. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
    Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store and pushes the new version to the AUR.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
