@@ -196,7 +196,8 @@ in the package of the class under test. Practical help:
 - **Title = future commit message**, Conventional Commits style (`fix: keep alpha channel of tiles`). PRs are squash-merged and the
   title ends up on `main` and in the changelog. A CI check enforces it: one of the types in the table above, followed
   by `: ` and a description.
-- Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) – the checklist is the Definition of Done in short.
+- Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) – it tells reviewers where to start, how the change
+  was verified and what it affects; the checklist is the Definition of Done in short.
   Link the issue with `Closes #123` (or `Part of #123` if the issue stays open).
 - Keep it small and focused: one logical change per PR. Mixed refactorings are hard to review.
 - Visible change? Add a screenshot or GIF. Say on which OS you tried it.
