@@ -30,6 +30,8 @@ import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import micropolisj.gameplay.statistics.History;
 import micropolisj.gameplay.statistics.HistoryView;
+import micropolisj.presentation.client.graph.GraphData;
+import micropolisj.presentation.client.graph.PlotArea;
 import micropolisj.subsystem.platform.ThemeLineBorder;
 
 final class GraphArea extends JComponent {

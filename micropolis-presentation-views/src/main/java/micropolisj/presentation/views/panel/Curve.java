@@ -9,5 +9,6 @@
 package micropolisj.presentation.views.panel;
 
 import java.awt.geom.Path2D;
+import micropolisj.presentation.client.graph.GraphData;
 
 record Curve(GraphData graph, Path2D.Double path) {}

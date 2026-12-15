@@ -6,9 +6,9 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.views.panel;
+package micropolisj.presentation.client.graph;
 
-enum TimePeriod {
+public enum TimePeriod {
   TEN_YEARS,
   ONETWENTY_YEARS
 }

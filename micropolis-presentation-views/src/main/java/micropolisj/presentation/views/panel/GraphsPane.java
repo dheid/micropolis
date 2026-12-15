@@ -25,6 +25,8 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.statistics.HistoryView;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.graph.GraphData;
+import micropolisj.presentation.client.graph.TimePeriod;
 import micropolisj.subsystem.platform.Spacing;
 import org.jspecify.annotations.Nullable;
 
