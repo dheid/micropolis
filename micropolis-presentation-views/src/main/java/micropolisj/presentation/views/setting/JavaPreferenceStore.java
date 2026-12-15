@@ -1,8 +1,9 @@
-package micropolisj.presentation.client.setting;
+package micropolisj.presentation.views.setting;
 
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import lombok.RequiredArgsConstructor;
+import micropolisj.presentation.client.setting.PreferenceStore;
 
 /** A {@link PreferenceStore} backed by a {@link Preferences} node. */
 @RequiredArgsConstructor

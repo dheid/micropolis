@@ -111,7 +111,7 @@ Guava 33.8.0-jre, Failureaccess and slf4j-api to one `classes.dex` **without any
 35 and 36 (D8 8.10.9 knows no API 37). The modules can stay on release 21; records, pattern `switch`, lambdas and string
 concatenation are desugared. D8 does not check which platform APIs exist, so the used JDK types were compared with
 `android.jar`: `java.util.prefs.Preferences`, `java.nio.file.*` and `java.lang.runtime.ObjectMethods` are there, but
-`System.Logger` (used in four client classes: `ErrorReporter`, `Autosave`, `CityReader`, `JavaPreferenceStore`) is not,
+`System.Logger` (used in three client classes: `ErrorReporter`, `Autosave`, `CityReader`) is not,
 so the client would crash at run time on a device; it needs another logging path
 ([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
 and whether `Preferences` has a working backend on Android (it has none by default).
@@ -160,7 +160,7 @@ micropolisj
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, JavaPreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
+    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
@@ -172,7 +172,7 @@ micropolisj
     ├── views             micropolis-presentation-views
     │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
-    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens)
+    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens), JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        ConfirmationPrompt, ErrorPrompt, SavePrompt, CityChooser (the Swing dialogs of the prompts)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it

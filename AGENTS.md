@@ -561,7 +561,7 @@ For every interface that programs or models talk to (maintainer requirement):
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.
 - Stored settings are a compatibility contract too: never derive a storage location from a package or class name.
-  `UserSettings` keeps its preferences node pinned to `/micropolisj/gui`, because `userNodeForPackage` would have
+  `Micropolis` (the window) keeps the preferences node pinned to `/micropolisj/gui`, because `userNodeForPackage` would have
   reset the settings of players when the class moved.
 
 ### 6.3 GUI and player experience

@@ -3,7 +3,6 @@
 module micropolis.presentation.client {
   requires com.google.common;
   requires micropolis.gameplay;
-  requires java.prefs;
   requires static lombok;
   requires static org.jspecify;
 
