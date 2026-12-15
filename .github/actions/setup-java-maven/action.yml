@@ -24,3 +24,8 @@ runs:
       with:
         path: ~/.m2/wrapper/dists
         key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+    - name: Switch off the local build cache
+      # Every job starts from a fresh checkout, so the cache of .mvn/extensions.xml could only
+      # cost time there, and a release must never be assembled from cached modules.
+      shell: bash
+      run: echo "MAVEN_ARGS=-Dmaven.build.cache.enabled=false" >> "$GITHUB_ENV"
