@@ -320,4 +320,6 @@ npm run preview         # serves dist/ at http://localhost:4321
 or the logo, and after every release (`release.yml` starts it, because the site shows the latest release); *Actions → Website → Run workflow*
 starts it by hand, for example for the first deployment. Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
 `micropolis.daniel-heid.de` needs a `CNAME` record for `dheid.github.io` at the DNS provider and is entered in the same
-settings page (with *Enforce HTTPS*); the address is set once in `website/site.config.mjs`.
+settings page (with *Enforce HTTPS*, available once GitHub has issued the certificate); the domain `daniel-heid.de` is verified in the account's
+*Settings → Pages* with a `_github-pages-challenge-dheid` TXT record, so that nobody else can take the subdomain over. The repository's
+*Website* field (the link on the repository's start page) points to the same address, which is set once in `website/site.config.mjs`.
