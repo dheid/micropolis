@@ -832,4 +832,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
+- 2026-12-15 – `SettingsPanelSizeTest` limits the settings dialog to 1280 × 760 in French at 175 %; a new checkbox needs
+  a row that stays under 1280 pixels, so fill the rows by measured label width (the longest labels are about 750 pixels
+  wide, two of them fill a row) instead of adding a row.
 

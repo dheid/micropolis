@@ -51,8 +51,8 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(28, MicropolisMessage.NEED_SEAPORT, s -> s.demand().isIndCap()),
           new Advice(30, MicropolisMessage.NEED_AIRPORT, s -> s.demand().isComCap()),
           new Advice(32, MicropolisMessage.BLACKOUTS, Situation::isBlackout),
-          new Advice(35, MicropolisMessage.HIGH_POLLUTION, s -> s.city().pollutionAverage() > 60),
-          new Advice(42, MicropolisMessage.HIGH_CRIME, s -> s.city().crimeAverage() > 100),
+          new Advice(35, MicropolisMessage.HIGH_POLLUTION, Situation::isPolluted),
+          new Advice(42, MicropolisMessage.HIGH_CRIME, Situation::isCrimeRidden),
           new Advice(
               45,
               MicropolisMessage.NEED_FIRESTATION,
@@ -61,7 +61,7 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
               48,
               MicropolisMessage.NEED_POLICE,
               s -> s.city().totalPop() > 60 && s.hasNo(CensusCounter.POLICE_STATION)),
-          new Advice(51, MicropolisMessage.HIGH_TAXES, s -> s.budget().getCityTax() > 12),
+          new Advice(51, MicropolisMessage.HIGH_TAXES, Situation::isOvertaxed),
           new Advice(
               54,
               MicropolisMessage.ROADS_NEED_FUNDING,
@@ -74,7 +74,7 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
               60,
               MicropolisMessage.POLICE_NEED_FUNDING,
               s -> s.budget().getPoliceEffect() < 700 && s.city().totalPop() > 20),
-          new Advice(63, MicropolisMessage.HIGH_TRAFFIC, s -> s.city().trafficAverage() > 60));
+          new Advice(63, MicropolisMessage.HIGH_TRAFFIC, Situation::isCongested));
 
   static @Nullable Advice ofCityTime(int cityTime) {
     for (Advice advice : ALL) {

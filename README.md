@@ -122,6 +122,10 @@ played last; the setting **Open the Last City at Start** skips the question.
 When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
 helped. **Praise for Solved Problems** in the settings switches this off.
 
+When the population falls by a tenth or more within four weeks, the game names the most likely cause (no power, too
+few jobs, pollution, crime, traffic or taxes) and what to do about it. **Explain Population Drops** in the settings
+switches this off.
+
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city
 can pay. The last 50 strokes can be taken back; another city starts without them. The original game had no undo, so

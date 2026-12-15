@@ -70,16 +70,35 @@ public enum MicropolisMessage {
   SCENARIO_LOST(/* useNotificationPane= */ true),
 
   // a problem that left the top problems of the city, so the player learns what worked
-  CRIME_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  CRIME_SOLVED_BY_POLICE(/* useNotificationPane= */ true, /* praise= */ true),
-  POLLUTION_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  HOUSING_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  TAXES_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  TRAFFIC_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  TRAFFIC_SOLVED_BY_RAIL(/* useNotificationPane= */ true, /* praise= */ true),
-  UNEMPLOYMENT_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  FIRE_SOLVED(/* useNotificationPane= */ true, /* praise= */ true),
-  FIRE_SOLVED_BY_FIRE_DEPARTMENT(/* useNotificationPane= */ true, /* praise= */ true),
+  CRIME_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  CRIME_SOLVED_BY_POLICE(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  POLLUTION_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  HOUSING_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  TAXES_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  TRAFFIC_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  TRAFFIC_SOLVED_BY_RAIL(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  UNEMPLOYMENT_SOLVED(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  FIRE_SOLVED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  FIRE_SOLVED_BY_FIRE_DEPARTMENT(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+
+  // why the population of the city fell, which the player may switch off
+  POPULATION_DROP(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_BLACKOUT(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_JOBS(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_POLLUTION(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_CRIME(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_TRAFFIC(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+  POPULATION_DROP_TAXES(
+      /* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
 
   // why a tool could not build where the player pointed it
   CANNOT_BUILD_ON_WATER(/* useNotificationPane= */ false),
@@ -94,7 +113,10 @@ public enum MicropolisMessage {
   /** Whether the message praises the player, who may switch such praise off. */
   @Getter private final boolean praise;
 
+  /** Whether the message explains what happens in the city, which the player may switch off. */
+  @Getter private final boolean explanation;
+
   MicropolisMessage(boolean useNotificationPane) {
-    this(useNotificationPane, /* praise= */ false);
+    this(useNotificationPane, /* praise= */ false, /* explanation= */ false);
   }
 }

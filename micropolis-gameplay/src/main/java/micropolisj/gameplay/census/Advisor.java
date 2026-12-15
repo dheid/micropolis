@@ -35,9 +35,12 @@ public final class Advisor {
    */
   private @Nullable MicropolisMessage lastMilestone;
 
+  private final PopulationDrop drop = new PopulationDrop();
+
   public void advise(CityCondition city) {
+    Situation situation = new Situation(census, budget, demand, city);
     if (city.cityTime() % 4 == 0) {
-      checkGrowth();
+      checkGrowth(situation);
     }
 
     Advice advice = Advice.ofCityTime(city.cityTime());
@@ -45,7 +48,7 @@ public final class Advisor {
       return;
     }
     assessDemandCap(advice.message());
-    if (advice.applies(new Situation(census, budget, demand, city))) {
+    if (advice.applies(situation)) {
       report(advice.message());
     }
   }
@@ -71,7 +74,7 @@ public final class Advisor {
     return (residential + commercial * 8 + industrial * 8) * 20;
   }
 
-  private void checkGrowth() {
+  private void checkGrowth(Situation situation) {
     int population =
         populationOf(
             census.get(CensusCounter.RESIDENTIAL_POPULATION),
@@ -83,6 +86,7 @@ public final class Advisor {
         lastMilestone = milestone;
         report(milestone);
       }
+      drop.explain(cityPopulation, population, situation).ifPresent(this::report);
     }
     cityPopulation = population;
   }
