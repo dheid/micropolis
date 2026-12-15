@@ -26,6 +26,18 @@ test('offers the AppImage of a release among the Linux files', async () => {
   assert.ok((await linuxLabels(FIXTURE)).includes('.AppImage'));
 });
 
+test('offers the MSI with the version in its name, not the copy for the stable URL', async () => {
+  const release = JSON.parse(readFileSync(FIXTURE, 'utf8'));
+  release.assets.unshift({ name: 'Micropolis.msi', size: 1, browser_download_url: 'https://example.invalid/x' });
+  const file = join(mkdtempSync(join(tmpdir(), 'micropolis-release-')), 'release.json');
+  writeFileSync(file, JSON.stringify(release));
+  process.env.MICROPOLIS_RELEASE_JSON = file;
+
+  const windows = (await latestRelease()).systems.find((system) => system.id === 'windows');
+
+  assert.equal(windows.files[0].name, 'micropolis-0.0.0.msi');
+});
+
 test('builds from a release without AppImage, because older releases have none', async () => {
   const release = JSON.parse(readFileSync(FIXTURE, 'utf8'));
   release.assets = release.assets.filter((asset) => !asset.name.endsWith('.AppImage'));
