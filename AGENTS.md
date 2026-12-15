@@ -708,7 +708,8 @@ milestones.
 10. **Update this file** if you learned something future agents need (section 11).
 
 In Claude Code, the project skills `/work-on-issue <n>` and `/triage-issue <n>` (`.claude/skills/`) walk through these
-steps and the issue rules with ready commands; they refer to this file instead of repeating it.
+steps and the issue rules with ready commands, and `/play-check <what>` starts the game in a virtual display, drives it
+and takes screenshots for step 5; they refer to this file instead of repeating it.
 
 Issues an agent opens or triages need labels and a milestone as described in
 [CONTRIBUTING.md section 1](CONTRIBUTING.md#1-start-with-an-issue).
