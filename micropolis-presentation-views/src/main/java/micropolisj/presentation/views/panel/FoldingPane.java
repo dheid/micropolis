@@ -4,6 +4,7 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.Dimension;
+import java.awt.Graphics;
 import javax.swing.JComponent;
 import javax.swing.JSplitPane;
 
@@ -22,6 +23,13 @@ public final class FoldingPane extends JSplitPane {
   private boolean fixedSize;
 
   private boolean placed;
+
+  /** The length of the pane along its divider axis when the divider was placed. */
+  private int placedLength;
+
+  /** Whether the pane was drawn, from which on the look and feel keeps the shares by itself. */
+  private boolean painted;
+
   private boolean startFolded;
 
   private FoldingPane(
@@ -80,10 +88,9 @@ public final class FoldingPane extends JSplitPane {
 
   /** Folds the part away; before the first layout, as soon as the pane has its size. */
   public void fold() {
+    startFolded = true;
     if (placed) {
       setDividerLocation(places.folded());
-    } else {
-      startFolded = true;
     }
   }
 
@@ -104,15 +111,25 @@ public final class FoldingPane extends JSplitPane {
 
   /**
    * Places the divider on the first layout, because the look and feel would give the parts their
-   * preferred sizes only if they fit and otherwise take the room from one of them.
+   * preferred sizes only if they fit and otherwise take the room from one of them. A window that is
+   * maximized before it is shown grows the pane afterwards, and the look and feel keeps the divider
+   * at its place until the first drawing, so that the part would swallow the new room: place it
+   * again for each size until then.
    */
   @Override
   public void doLayout() {
-    if (!placed && isSized()) {
+    if (isSized() && (!placed || (!painted && places.paneLength() != placedLength))) {
       placed = true;
+      placedLength = places.paneLength();
       setDividerLocation(startFolded ? places.folded() : places.unfolded());
     }
     super.doLayout();
+  }
+
+  @Override
+  public void paint(Graphics graphics) {
+    painted = true;
+    super.paint(graphics);
   }
 
   /**

@@ -16,6 +16,13 @@ final class DividerPlaces {
     this.partLeads = part.equals(pane.getLeftComponent());
   }
 
+  /** The length of the pane along its divider axis. */
+  int paneLength() {
+    return pane.getOrientation() == JSplitPane.HORIZONTAL_SPLIT
+        ? pane.getWidth()
+        : pane.getHeight();
+  }
+
   /** Where the part is folded away. */
   int folded() {
     return partLeads ? pane.getMinimumDividerLocation() : pane.getMaximumDividerLocation();
