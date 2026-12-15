@@ -1,0 +1,90 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import { REPOSITORY_URL, sitePath } from '../../../site.config.mjs';
+---
+
+<Manual title="Tips, FAQ and credits" description="Beginner tips for Micropolis, answers to common questions, what to do when a city goes wrong, where to get help, and who made the game.">
+  <p class="lead">
+    A few habits that make cities grow, answers to the questions beginners ask most, and the credits.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#tips">Five tips for a growing city</a></li>
+      <li><a href="#troubleshooting">When something goes wrong</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#help">Help and support</a></li>
+      <li><a href="#health">A note on flashing and motion</a></li>
+      <li><a href="#credits">Legal and credits</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="tips">Five tips for a growing city</h2>
+  <ol>
+    <li><strong>Power first.</strong> Build the plant, the power lines and one road before you zone; unpowered zones never grow.</li>
+    <li><strong>Zone in a balance.</strong> Follow the <a href={sitePath('/manual/controls/')}>demand indicator</a>: when one bar is high, zone that kind, and not more than the bar asks for.</li>
+    <li><strong>Keep the budget in the black.</strong> Leave the tax rate at 7 percent on Easy and fund the services fully; change it by a point at a time and watch the demand.</li>
+    <li><strong>Separate homes from factories.</strong> Pollution and crime lower the land value; put industry at the edge, parks and water between, and a police and a fire station in every neighborhood.</li>
+    <li><strong>Save often.</strong> Save before you try something risky, and use the Disasters menu on a copy of your city to see how it copes.</li>
+  </ol>
+
+  <h2 id="troubleshooting">When something goes wrong</h2>
+  <table>
+    <thead>
+      <tr><th>Problem</th><th>Look at</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nothing grows.</td><td>Is a zone powered (power overlay)? Does a road lead to other zones? Is the demand bar above zero?</td></tr>
+      <tr><td>Residential demand will not rise.</td><td>The city may need a <a href={sitePath('/manual/mechanics/#zones-and-demand')}>stadium</a> (industry: a seaport, shops: an airport), or the tax rate is too high.</td></tr>
+      <tr><td>Zones shrink or are abandoned.</td><td>No road connection, no power, or high pollution and crime. Open the overlays, see <a href={sitePath('/manual/world/')}>the world</a>.</td></tr>
+      <tr><td>The money runs out.</td><td>Raise the tax rate a little, fund services less, or stop building roads you do not need; see <a href={sitePath('/manual/mechanics/#economy')}>economy</a>.</td></tr>
+      <tr><td>Jammed roads.</td><td>A second route or rails; see <a href={sitePath('/manual/world/#traffic')}>traffic</a>.</td></tr>
+      <tr><td>A fire is spreading.</td><td>Build a fire station next to it; see <a href={sitePath('/manual/world/#fire')}>fire</a>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">FAQ</h2>
+  <h3 id="faq-platforms">Which systems does Micropolis run on?</h3>
+  <p>Windows 10 or newer, macOS 14 or newer on Apple Silicon and Linux. Details are on <a href={sitePath('/install/')}>Install and play</a>.</p>
+  <h3 id="faq-requirements">What do I need?</h3>
+  <p>A 64-bit computer with a graphical desktop, a screen of at least 1280&nbsp;×&nbsp;800 pixels and about 1 GB of free memory. Java is part of the installers.</p>
+  <h3 id="faq-saves">Where are my cities saved, and can I lose them?</h3>
+  <p>Where you choose. The game also saves every 5 minutes and keeps the last three autosaves; saving never damages the previous file.</p>
+  <h3 id="faq-scenarios">Do I have to play the scenarios?</h3>
+  <p>No. They are cities with a goal; the sample cities and an empty map are there to build freely.</p>
+  <h3 id="faq-disasters">Can I switch the disasters off?</h3>
+  <p>
+    Yes, under <em>Options → Disasters</em>. By chance fires, floods, tornadoes, earthquakes and, in a polluted city, a monster can strike;
+    they come more often on Hard than on Easy. You can also start any disaster from the Disasters menu. Details: <a href={sitePath('/manual/world/#disasters')}>disasters</a>.
+  </p>
+  <h3 id="faq-undo">Can I undo a mistake?</h3>
+  <p>The original had no undo, so it is off. Switch on <em>Allow Undo</em> in the settings and use the Edit menu or <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+  <h3 id="faq-multiplayer">Is there multiplayer?</h3>
+  <p>No. Micropolis is a single-player game.</p>
+  <p>More answers are on the <a href={sitePath('/faq/')}>FAQ page</a> of the site.</p>
+
+  <h2 id="help">Help and support</h2>
+  <ul>
+    <li>Found a bug or have an idea? Open an issue in the <a href={`${REPOSITORY_URL}/issues`}>issue tracker</a>.</li>
+    <li>Security problems are reported privately, see the <a href={`${REPOSITORY_URL}/security/policy`}>security policy</a>.</li>
+    <li>Want to help? <a href={sitePath('/contributing/')}>Contributing</a> explains how, and translations are welcome, see <a href={`${REPOSITORY_URL}/blob/main/docs/TRANSLATING.md`}>translating</a>.</li>
+    <li>Privacy: the game collects no data, see <a href={sitePath('/privacy/')}>privacy</a>.</li>
+  </ul>
+
+  <h2 id="health">A note on flashing and motion</h2>
+  <p>
+    The game animates fires, explosions and a shaking map during an earthquake, and some indicators blink. The effects stay
+    below three flashes per second. If you are sensitive to flashing or motion, or take breaks from the screen, switch on
+    <em>Turn Off Shaking and Blinking</em> in the settings and read <a href={sitePath('/accessibility/')}>accessibility</a>. Take a
+    break from time to time; a city does not mind waiting if you pause the game.
+  </p>
+
+  <h2 id="credits">Legal and credits</h2>
+  <p>
+    Micropolis is free software under the GNU General Public License, version 3. It is derived from the GPL release of Micropolis
+    (the open version of the original city-building game) by Electronic Arts and Jason Long, whose MicropolisJ it continues. The
+    name <em>Micropolis</em> is protected by the Micropolis Public Name License. The full credits, the license and the trademark
+    notice are on <a href={sitePath('/credits/')}>credits and license</a>.
+  </p>
+</Manual>
