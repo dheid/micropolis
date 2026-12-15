@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.6.0](https://github.com/dheid/micropolis/compare/v2.5.0...v2.6.0) (2026-12-15)
+
+
+### Features
+
+* publish an APT repository and rename the deb package ([#678](https://github.com/dheid/micropolis/issues/678)) ([8834fcb](https://github.com/dheid/micropolis/commit/8834fcb8e8b5adaf21f87980ece62854bad69c2f))
+* translate the manual into all supported languages ([#673](https://github.com/dheid/micropolis/issues/673)) ([71d73d0](https://github.com/dheid/micropolis/commit/71d73d0069138d832d2d6c72e323e49e699f70c0))
+
+
+### Bug Fixes
+
+* close the mobile menu of the website after a choice ([#675](https://github.com/dheid/micropolis/issues/675)) ([c6471e0](https://github.com/dheid/micropolis/commit/c6471e0053e66003e261f8944e629881171e4c97))
+
 ## [2.5.0](https://github.com/dheid/micropolis/compare/v2.4.1...v2.5.0) (2026-12-15)
 
 
