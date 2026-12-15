@@ -1,4 +1,4 @@
-package micropolisj.subsystem.platform;
+package micropolisj.foundation.timing;
 
 /** Repeats work on the user interface thread, so that logic can be driven without real time. */
 @FunctionalInterface

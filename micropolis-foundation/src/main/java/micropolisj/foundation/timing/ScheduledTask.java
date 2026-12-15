@@ -1,4 +1,4 @@
-package micropolisj.subsystem.platform;
+package micropolisj.foundation.timing;
 
 /** A repeating piece of work. */
 @FunctionalInterface

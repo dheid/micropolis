@@ -4,11 +4,11 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.timing.ScheduledTask;
+import micropolisj.foundation.timing.Scheduler;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.Simulation;
-import micropolisj.subsystem.platform.ScheduledTask;
-import micropolisj.subsystem.platform.Scheduler;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 

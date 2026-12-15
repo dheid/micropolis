@@ -3,6 +3,8 @@ package micropolisj.subsystem.platform;
 import java.util.function.Consumer;
 import javax.swing.Timer;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.timing.ScheduledTask;
+import micropolisj.foundation.timing.Scheduler;
 
 /** The {@link Scheduler} of the running game, backed by Swing timers. */
 @RequiredArgsConstructor

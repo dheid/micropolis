@@ -6,8 +6,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.subsystem.platform.SuspendableScheduler;
 
 /**
  * Saves energy while nobody watches: stops the blinking of the map while the game is paused or the

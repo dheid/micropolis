@@ -9,6 +9,7 @@ import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.persistence.Autosave;
@@ -22,7 +23,6 @@ import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
 import micropolisj.presentation.views.setting.UserSettings;
-import micropolisj.subsystem.platform.FakeScheduler;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 

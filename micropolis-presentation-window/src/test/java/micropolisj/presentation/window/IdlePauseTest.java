@@ -6,10 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
+import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.subsystem.platform.FakeScheduler;
-import micropolisj.subsystem.platform.SuspendableScheduler;
 import org.junit.jupiter.api.Test;
 
 class IdlePauseTest {

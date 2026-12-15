@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-import micropolisj.subsystem.platform.FakeScheduler;
+import micropolisj.foundation.timing.FakeScheduler;
 import org.junit.jupiter.api.Test;
 
 class ZoneBlinkerTest {
