@@ -6,6 +6,15 @@
   <project_license>GPL-3.0-only</project_license>
   <name>Micropolis</name>
   <summary>Open source city simulation</summary>
+  <summary xml:lang="bn">ওপেন সোর্স শহর সিমুলেশন</summary>
+  <summary xml:lang="de">Quelloffene Städtebau-Simulation</summary>
+  <summary xml:lang="es">Simulación de ciudades de código abierto</summary>
+  <summary xml:lang="fr">Simulation de ville open source</summary>
+  <summary xml:lang="hi">ओपन सोर्स शहर सिमुलेशन</summary>
+  <summary xml:lang="ja">オープンソースの都市シミュレーション</summary>
+  <summary xml:lang="pt_BR">Simulação de cidades de código aberto</summary>
+  <summary xml:lang="sv">Stadssimulering med öppen källkod</summary>
+  <summary xml:lang="zh_CN">开源城市模拟游戏</summary>
   <developer id="io.github.dheid">
     <name>Daniel Heid</name>
   </developer>
@@ -18,23 +27,57 @@
     <category>Game</category>
     <category>Simulation</category>
   </categories>
-  <url type="homepage">https://github.com/dheid/micropolis</url>
+  <url type="homepage">https://micropolis.daniel-heid.de</url>
+  <url type="help">https://micropolis.daniel-heid.de/manual/</url>
   <url type="bugtracker">https://github.com/dheid/micropolis/issues</url>
   <url type="vcs-browser">https://github.com/dheid/micropolis</url>
   <screenshots>
     <screenshot type="default">
       <caption>A grown city in the classic mode</caption>
+      <caption xml:lang="bn">ক্লাসিক মোডে একটি বড় শহর</caption>
+      <caption xml:lang="de">Eine gewachsene Stadt im klassischen Modus</caption>
+      <caption xml:lang="es">Una ciudad desarrollada en el modo clásico</caption>
+      <caption xml:lang="fr">Une grande ville en mode classique</caption>
+      <caption xml:lang="hi">क्लासिक मोड में एक विकसित शहर</caption>
+      <caption xml:lang="ja">クラシックモードで発展した都市</caption>
+      <caption xml:lang="pt_BR">Uma cidade desenvolvida no modo clássico</caption>
+      <caption xml:lang="sv">En utbyggd stad i klassiskt läge</caption>
+      <caption xml:lang="zh_CN">经典模式下的成熟城市</caption>
       <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/city.png</image>
     </screenshot>
     <screenshot>
       <caption>Traffic density on the overview map</caption>
+      <caption xml:lang="bn">সার্বিক মানচিত্রে যানবাহনের ঘনত্ব</caption>
+      <caption xml:lang="de">Verkehrsdichte auf der Übersichtskarte</caption>
+      <caption xml:lang="es">Densidad del tráfico en el mapa general</caption>
+      <caption xml:lang="fr">Densité du trafic sur la carte d'ensemble</caption>
+      <caption xml:lang="hi">अवलोकन मानचित्र पर यातायात घनत्व</caption>
+      <caption xml:lang="ja">全体マップの交通量</caption>
+      <caption xml:lang="pt_BR">Densidade do tráfego no mapa geral</caption>
+      <caption xml:lang="sv">Trafiktäthet på översiktskartan</caption>
+      <caption xml:lang="zh_CN">总览地图上的交通密度</caption>
       <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/overlay.png</image>
     </screenshot>
     <screenshot>
       <caption>Taxes and funding in the budget</caption>
+      <caption xml:lang="bn">বাজেটে কর ও অর্থায়ন</caption>
+      <caption xml:lang="de">Steuern und Finanzierung im Haushalt</caption>
+      <caption xml:lang="es">Impuestos y financiación en el presupuesto</caption>
+      <caption xml:lang="fr">Impôts et financement dans le budget</caption>
+      <caption xml:lang="hi">बजट में कर और वित्तपोषण</caption>
+      <caption xml:lang="ja">予算画面の税金と資金配分</caption>
+      <caption xml:lang="pt_BR">Impostos e verbas no orçamento</caption>
+      <caption xml:lang="sv">Skatter och anslag i budgeten</caption>
+      <caption xml:lang="zh_CN">预算中的税收与拨款</caption>
       <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/budget.png</image>
     </screenshot>
   </screenshots>
+  <keywords>
+    <keyword>city</keyword>
+    <keyword>simulation</keyword>
+    <keyword>city builder</keyword>
+    <keyword>strategy</keyword>
+  </keywords>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-fantasy">mild</content_attribute>
   </content_rating>

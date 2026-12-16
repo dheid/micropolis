@@ -1,0 +1,3 @@
+Planlägg zoner, dra vägar och kraftledningar, få budgeten att gå ihop och håll invånarna nöjda medan staden växer till en storstad. Bränder, översvämningar, jordbävningar, tornador och en väldigt stor ödla hör till jobbet.
+
+Micropolis är fri programvara som för vidare Java-versionen av GPL-utgåvan av det klassiska stadsbyggarspelet.

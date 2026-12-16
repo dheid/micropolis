@@ -98,7 +98,7 @@ for type in "${types[@]}"; do
   esac
   # ${array[@]+...}: an empty array is "unbound" for the old bash of macOS
   jpackage "${common[@]}" "${platform_opts[@]}" ${type_opts[@]+"${type_opts[@]}"} \
-    --about-url https://github.com/dheid/micropolis --license-file LICENSE --type "$type" --dest "$dist"
+    --about-url https://micropolis.daniel-heid.de --license-file LICENSE --type "$type" --dest "$dist"
   if [[ "$type" == deb ]]; then
     complete_deb "$(echo "$dist"/"$deb_package"_*.deb)"
   fi

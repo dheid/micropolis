@@ -1,0 +1,3 @@
+Delimita zonas, tiende carreteras y líneas eléctricas, equilibra el presupuesto y mantén contentos a tus ciudadanos mientras tu pueblo se convierte en una metrópolis. Incendios, inundaciones, terremotos, tornados y un lagarto enorme forman parte del trabajo.
+
+Micropolis es software libre y continúa la versión en Java de la publicación bajo la GPL del clásico juego de construcción de ciudades.

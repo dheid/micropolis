@@ -262,7 +262,9 @@ A change is done only when **all** of the following hold:
 the maintainer uses: source code (identifiers, string literals that are not localized), code comments and Javadoc,
 commit messages, pull request titles and descriptions, issues and all GitHub comments/reviews, release notes and
 changelog entries, and every document (`README.md`, `CONTRIBUTING.md`, `docs/`, this file). Only the localized
-ResourceBundle files (`*_de`, `*_fr`, `*_ja`, `*_sv`, `*_zh_CN` …) contain other languages, because they are the product. If you find
+ResourceBundle files (`*_de`, `*_fr`, `*_ja`, `*_sv`, `*_zh_CN` …) and the store texts of the packages in
+`packaging/` (`description_*.txt`, the Linux metadata and desktop entry) contain other languages, because they are the
+product. If you find
 non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.2 Modern Java, used deliberately

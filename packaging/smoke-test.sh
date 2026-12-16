@@ -206,7 +206,7 @@ case "$(uname -s)" in
     entry="$(powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\\$uninstall','HKLM:\\$uninstall' \
       -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Micropolis' |
       ForEach-Object { \$_.Publisher + '|' + \$_.URLInfoAbout }")" || true # exit 1 on any silenced error
-    grep -q "^Daniel Heid|https://github.com/dheid/micropolis" <<< "$entry" \
+    grep -q "^Daniel Heid|https://micropolis.daniel-heid.de" <<< "$entry" \
       || { echo "Package metadata: publisher or homepage is missing: '$entry'" >&2; exit 1; }
     # package.sh installs per user (--win-per-user-install)
     check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
