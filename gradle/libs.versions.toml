@@ -5,6 +5,7 @@ archunit = "1.5.1"
 assertj = "3.27.7"
 commons-lang = "3.22.0"
 errorprone = "2.53.0"
+errorprone-gradle = "5.2.0"
 flatlaf = "3.8"
 flexmark = "0.64.8"
 google-java-format = "1.28.0"
@@ -27,6 +28,7 @@ archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" 
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+errorprone-gradle = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-gradle" }
 flatlaf = { module = "com.formdev:flatlaf", version.ref = "flatlaf" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
