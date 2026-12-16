@@ -25,7 +25,7 @@ class CityDynamicsTest {
   /** The notifications that the shared town sent while it grew. */
   private final List<String> notifications = new ArrayList<>();
 
-  private final City town = TestTown.town(2);
+  private final City town = TownFixture.town(2);
 
   CityDynamicsTest() {
     town.getCityEvents()
@@ -56,7 +56,7 @@ class CityDynamicsTest {
                 // nothing to do
               }
             });
-    TestTown.tick(town, LONG_RUN);
+    TownFixture.tick(town, LONG_RUN);
   }
 
   @Test
@@ -93,8 +93,8 @@ class CityDynamicsTest {
 
   @Test
   void higherTaxRateYieldsHigherIncome() {
-    City city = TestTown.town(3);
-    TestTown.tick(city, LONG_RUN);
+    City city = TownFixture.town(3);
+    TownFixture.tick(city, LONG_RUN);
 
     city.getBudget().setCityTax(3);
     int lowIncome = city.getBudgetNumbers().get().getTaxIncome();
@@ -105,10 +105,10 @@ class CityDynamicsTest {
 
   @Test
   void valvesStayWithinBounds() {
-    City city = TestTown.town(5);
+    City city = TownFixture.town(5);
     List<Integer> valves = new ArrayList<>();
     for (int i = 0; i < 20; i++) {
-      TestTown.tick(city, 3000);
+      TownFixture.tick(city, 3000);
       valves.add(city.getDemand().getResValve());
       valves.add(city.getDemand().getComValve());
       valves.add(city.getDemand().getIndValve());

@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class PollutionLandValueScanTest {
 
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
 
   private final City city = new City(parts);
   private final PollutionLandValueScan scan =
@@ -23,7 +23,7 @@ class PollutionLandValueScanTest {
           city.getCityMap().getWidth(), city.getCityMap().getHeight(), OverlayGrid.HALF);
 
   private void powerPlant() {
-    TestTown.buildOk(city, MicropolisTool.POWERPLANT, 20, 20);
+    TownFixture.buildOk(city, MicropolisTool.POWERPLANT, 20, 20);
   }
 
   @Test

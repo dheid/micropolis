@@ -34,8 +34,8 @@ class EngineGoldenMasterTest {
 
   @Test
   void savedTownIsUnchanged(@TempDir Path dir) throws IOException {
-    City city = TestTown.town(7);
-    TestTown.tick(city, 20_000);
+    City city = TownFixture.town(7);
+    TownFixture.tick(city, 20_000);
 
     assertThat(digest(city, dir)).isEqualTo(867_039_185L);
   }
@@ -50,23 +50,23 @@ class EngineGoldenMasterTest {
     city.getDisasters().tornado();
     city.getDisasters().monster();
     city.getDisasters().earthquake();
-    TestTown.tick(city, 5_000);
+    TownFixture.tick(city, 5_000);
 
     assertThat(digest(city, dir)).isEqualTo(1_283_481_918L);
   }
 
   @Test
   void poweredTilesAreUnchanged() {
-    City city = TestTown.town(7);
-    TestTown.tick(city, 2_000);
+    City city = TownFixture.town(7);
+    TownFixture.tick(city, 2_000);
 
     assertThat(Arrays.deepHashCode(city.getCityMap().getTiles())).isEqualTo(1_017_129_699);
   }
 
   @Test
   void savingALoadedFileReproducesIt(@TempDir Path dir) throws IOException {
-    City city = TestTown.town(7);
-    TestTown.tick(city, 20_000);
+    City city = TownFixture.town(7);
+    TownFixture.tick(city, 20_000);
     long saved = digest(city, dir);
     City loaded = new City(new Random(1));
     loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(dir.resolve("city.cty"))));

@@ -23,7 +23,6 @@
       <!-- files of the repository root that the checks of every module read -->
       <includes>
         <include>../pmd-ruleset.xml</include>
-        <include>../pmd-baseline.properties</include>
         <include>../spotbugs-baseline.xml</include>
         <include>../lombok.config</include>
         <include>../.mvn/jvm.config</include>
@@ -46,7 +45,6 @@
         <effectivePom>
           <excludeProperties>
             <excludeProperty>rulesets</excludeProperty>
-            <excludeProperty>excludeFromFailureFile</excludeProperty>
           </excludeProperties>
         </effectivePom>
       </plugin>

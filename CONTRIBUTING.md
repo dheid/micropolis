@@ -167,10 +167,10 @@ that fails for the right reason, then the least code that makes it pass, then a 
 failed before your change. Pure docs, formatting and CI changes are exempt. Tests use JUnit Jupiter + AssertJ and live
 in the package of the class under test. Practical help:
 
-- `TestTown.town(seed)` / `TestTown.flatCity(seed)` build small cities. **Always seed the randomness**
+- `TownFixture.town(seed)` / `TownFixture.flatCity(seed)` build small cities. **Always seed the randomness**
   (`new City(new Random(seed))`) – tests must be reproducible.
 - Engine tests of tile behaviors, sprites and disasters need the parts of a city, not the whole `City`:
-  `TestTown.townParts(seed)` / `TestTown.flatParts(seed)` return the `CityParts` of the same cities, instead of
+  `TownFixture.townParts(seed)` / `TownFixture.flatParts(seed)` return the `CityParts` of the same cities, instead of
   building them by hand.
 - `DeterministicSimulationTest` and `EngineGoldenMasterTest` are the *golden masters*: they pin what seeded cities
   look like after many simulation steps (40,000 in `DeterministicSimulationTest`).

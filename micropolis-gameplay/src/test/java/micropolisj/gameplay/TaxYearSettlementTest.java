@@ -12,16 +12,16 @@ class TaxYearSettlementTest {
 
   @Test
   void spendingDuringTheYearDoesNotLeaveTheFundsNegativeAtItsSettlement() {
-    City city = TestTown.town(1);
+    City city = TownFixture.town(1);
     // A long road network makes the yearly road costs larger than the money left after spending.
     for (int y = 30; y <= 40; y += 2) {
       for (int x = 20; x < 90; x++) {
-        TestTown.build(city, MicropolisTool.ROADS, x, y);
+        TownFixture.build(city, MicropolisTool.ROADS, x, y);
       }
     }
 
     // Weeks of the year pass with the roads funded in full; their costs are booked as escrow.
-    TestTown.tick(city, 400);
+    TownFixture.tick(city, 400);
     // The player spends nearly all the money in the middle of the year.
     city.getBudget().setTotalFunds(45);
 

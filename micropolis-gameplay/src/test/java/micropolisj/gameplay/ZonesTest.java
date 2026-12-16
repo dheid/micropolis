@@ -16,7 +16,7 @@ class ZonesTest {
   private static final char COAL_PLANT_CENTER = 750;
   private static final char HOUSE = 249;
 
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
   private final City city = new City(parts);
   private final Zones zones = parts.getZones();
 

@@ -350,7 +350,6 @@
           <rulesets>
             <ruleset>${root.dir}/pmd-ruleset.xml</ruleset>
           </rulesets>
-          <excludeFromFailureFile>${root.dir}/pmd-baseline.properties</excludeFromFailureFile>
           <includeTests>true</includeTests>
           <!-- incremental analysis: target/pmd/pmd.cache survives, because builds run without clean -->
           <analysisCache>true</analysisCache>

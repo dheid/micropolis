@@ -9,15 +9,15 @@ import org.junit.jupiter.api.Test;
 class LongRunSimulationTest {
 
   private static City busyTown(long seed) {
-    City city = TestTown.town(seed);
-    TestTown.buildOk(city, MicropolisTool.STADIUM, 70, 27);
-    TestTown.buildOk(city, MicropolisTool.AIRPORT, 80, 29);
-    TestTown.buildOk(city, MicropolisTool.NUCLEAR, 90, 27);
-    TestTown.buildOk(city, MicropolisTool.FIRE, 30, 28);
-    TestTown.buildOk(city, MicropolisTool.POLICE, 40, 28);
-    TestTown.buildOk(city, MicropolisTool.PARK, 45, 28);
+    City city = TownFixture.town(seed);
+    TownFixture.buildOk(city, MicropolisTool.STADIUM, 70, 27);
+    TownFixture.buildOk(city, MicropolisTool.AIRPORT, 80, 29);
+    TownFixture.buildOk(city, MicropolisTool.NUCLEAR, 90, 27);
+    TownFixture.buildOk(city, MicropolisTool.FIRE, 30, 28);
+    TownFixture.buildOk(city, MicropolisTool.POLICE, 40, 28);
+    TownFixture.buildOk(city, MicropolisTool.PARK, 45, 28);
     for (int x = 60; x < 95; x++) {
-      TestTown.buildOk(city, MicropolisTool.WIRE, x, 25);
+      TownFixture.buildOk(city, MicropolisTool.WIRE, x, 25);
     }
     return city;
   }
@@ -37,7 +37,7 @@ class LongRunSimulationTest {
   void townGrowsWhilePowered() {
     City city = busyTown(1);
 
-    TestTown.tick(city, 30_000);
+    TownFixture.tick(city, 30_000);
 
     assertThat(city.getDemand().getTotalPopulation()).isPositive();
   }
@@ -45,11 +45,11 @@ class LongRunSimulationTest {
   @Test
   void townDeclinesAfterABlackout() {
     City city = busyTown(1);
-    TestTown.tick(city, 30_000);
+    TownFixture.tick(city, 30_000);
     int grownPopulation = city.getDemand().getTotalPopulation();
 
     blackOut(city);
-    TestTown.tick(city, 60_000);
+    TownFixture.tick(city, 60_000);
 
     assertThat(city.getDemand().getTotalPopulation()).isLessThan(grownPopulation);
   }
@@ -57,7 +57,7 @@ class LongRunSimulationTest {
   @Test
   void disastersDoNotBreakTheSimulation() {
     City city = busyTown(9);
-    TestTown.tick(city, 5_000);
+    TownFixture.tick(city, 5_000);
 
     city.getDisasters().fire();
     city.getDisasters().flood();
@@ -65,7 +65,7 @@ class LongRunSimulationTest {
     city.getDisasters().earthquake();
     city.getDisasters().monster();
     city.getDisasters().meltdown();
-    TestTown.tick(city, 5_000);
+    TownFixture.tick(city, 5_000);
 
     assertThat(city.getDemand().getTotalPopulation()).isNotNegative();
   }

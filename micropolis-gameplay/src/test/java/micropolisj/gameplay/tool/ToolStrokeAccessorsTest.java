@@ -3,7 +3,7 @@ package micropolisj.gameplay.tool;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class ToolStrokeAccessorsTest {
@@ -14,7 +14,7 @@ class ToolStrokeAccessorsTest {
 
   @Test
   void strokeEndpointsCanBeMoved() {
-    ToolStroke stroke = roadStroke(TestTown.flatCity(6));
+    ToolStroke stroke = roadStroke(TownFixture.flatCity(6));
 
     stroke.setXpos(11);
     stroke.setYpos(12);
@@ -29,6 +29,6 @@ class ToolStrokeAccessorsTest {
 
   @Test
   void strokeKnowsItsTool() {
-    assertThat(roadStroke(TestTown.flatCity(6)).getTool()).isEqualTo(MicropolisTool.ROADS);
+    assertThat(roadStroke(TownFixture.flatCity(6)).getTool()).isEqualTo(MicropolisTool.ROADS);
   }
 }

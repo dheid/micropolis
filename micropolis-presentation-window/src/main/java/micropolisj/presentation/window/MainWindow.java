@@ -106,6 +106,8 @@ import micropolisj.subsystem.render.MicropolisDrawingArea;
 import org.jspecify.annotations.Nullable;
 
 /** The main window: builds the parts of the user interface and connects them. */
+// The Compose front end will replace this Swing class (docs/MIGRATION.md).
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports", "PMD.TooManyMethods"})
 public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
 
   private static final String ACTIVE_WINDOW = "activeWindow";

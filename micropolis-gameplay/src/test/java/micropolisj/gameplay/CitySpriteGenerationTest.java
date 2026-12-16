@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class CitySpriteGenerationTest {
 
   private static CityParts cityWithChannelOnAllEdges(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     for (int x = 0; x < parts.getMap().getWidth(); x++) {
       parts.getMap().setTile(x, 0, CHANNEL);
       parts.getMap().setTile(x, parts.getMap().getHeight() - 1, CHANNEL);
@@ -33,7 +33,7 @@ class CitySpriteGenerationTest {
 
   @Test
   void noShipAppearsWithoutAChannel() {
-    CityParts parts = TestTown.flatParts(2);
+    CityParts parts = TownFixture.flatParts(2);
 
     parts.getSpawner().generateShip();
 
@@ -42,7 +42,7 @@ class CitySpriteGenerationTest {
 
   @Test
   void onlyOneHelicopterExistsAtATime() {
-    CityParts parts = TestTown.flatParts(3);
+    CityParts parts = TownFixture.flatParts(3);
 
     parts.getSpawner().generateCopter(10, 10);
     parts.getSpawner().generateCopter(20, 20);
@@ -52,7 +52,7 @@ class CitySpriteGenerationTest {
 
   @Test
   void onlyOneAirplaneExistsAtATime() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
 
     parts.getSpawner().generatePlane(10, 10);
     parts.getSpawner().generatePlane(20, 20);
@@ -62,7 +62,7 @@ class CitySpriteGenerationTest {
 
   @Test
   void noTrainAppearsInATownWithoutPopulation() {
-    CityParts parts = TestTown.flatParts(5);
+    CityParts parts = TownFixture.flatParts(5);
 
     for (int i = 0; i < 500; i++) {
       parts.getSpawner().generateTrain(10, 10);

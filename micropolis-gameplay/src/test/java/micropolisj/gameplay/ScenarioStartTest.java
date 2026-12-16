@@ -27,15 +27,15 @@ class ScenarioStartTest {
 
   @BeforeEach
   void writeCityFile() throws IOException {
-    City saved = TestTown.town(5);
+    City saved = TownFixture.town(5);
     saved.getBudget().setTotalFunds(123_456);
-    TestTown.tick(saved, 64);
+    TownFixture.tick(saved, 64);
     file = dir.resolve("scenario-city.cty");
     AtomicFile.write(file, saved.getStorage()::save);
   }
 
   private City started() throws IOException {
-    City city = TestTown.flatCity(5);
+    City city = TownFixture.flatCity(5);
     city.getStorage().openScenario(new ByteArrayInputStream(Files.readAllBytes(file)), PLAYED);
     return city;
   }
@@ -47,7 +47,7 @@ class ScenarioStartTest {
 
   @Test
   void takesTheMapFromTheCityFile() throws IOException {
-    City opened = TestTown.flatCity(5);
+    City opened = TownFixture.flatCity(5);
     opened.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(started().getCityMap().getTiles()).isEqualTo(opened.getCityMap().getTiles());
@@ -60,7 +60,7 @@ class ScenarioStartTest {
 
   @Test
   void keepsTheOptionsThePlayerHadChosen() throws IOException {
-    City city = TestTown.flatCity(5);
+    City city = TownFixture.flatCity(5);
     city.getSettings().toggleAutoBudget();
     boolean chosen = city.getSettings().getOptions().autoBudget();
 

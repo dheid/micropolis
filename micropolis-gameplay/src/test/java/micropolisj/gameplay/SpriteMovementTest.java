@@ -38,14 +38,14 @@ class SpriteMovementTest {
 
   @Test
   void helicopterFliesAroundAndLands() {
-    HelicopterSprite sprite = new HelicopterSprite(TestTown.townParts(1), 40 * 16, 40 * 16);
+    HelicopterSprite sprite = new HelicopterSprite(TownFixture.townParts(1), 40 * 16, 40 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 3000));
   }
 
   @Test
   void airplaneFliesAcrossTheMap() {
-    AirplaneSprite sprite = new AirplaneSprite(TestTown.townParts(2), 40 * 16, 40 * 16);
+    AirplaneSprite sprite = new AirplaneSprite(TownFixture.townParts(2), 40 * 16, 40 * 16);
     int x = sprite.getX();
     int y = sprite.getY();
 
@@ -56,7 +56,7 @@ class SpriteMovementTest {
 
   @Test
   void shipSailsOnWater() {
-    CityParts parts = TestTown.flatParts(3);
+    CityParts parts = TownFixture.flatParts(3);
     City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
@@ -70,7 +70,7 @@ class SpriteMovementTest {
 
   @Test
   void trainFollowsTheRails() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     ToolStroke rail = MicropolisTool.RAIL.beginStroke(new City(parts).getToolTarget(), 20, 30);
     rail.dragTo(60, 30);
     rail.apply();

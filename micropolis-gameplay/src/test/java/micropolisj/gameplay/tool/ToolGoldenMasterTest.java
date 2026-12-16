@@ -11,7 +11,7 @@ import java.util.zip.CRC32C;
 import java.util.zip.Checksum;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -24,7 +24,7 @@ class ToolGoldenMasterTest {
   private static final int Y = 30;
   private static final int[][] NEIGHBOURS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-  private final City city = TestTown.flatCity(7);
+  private final City city = TownFixture.flatCity(7);
   private final Checksum digest = new CRC32C();
 
   private void clearSite() {

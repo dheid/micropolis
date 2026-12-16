@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class TrainRideTest {
 
   private static CityParts cityWithDeadEndTrack() {
-    CityParts parts = TestTown.flatParts(5);
+    CityParts parts = TownFixture.flatParts(5);
     ToolStroke rail = MicropolisTool.RAIL.beginStroke(new City(parts).getToolTarget(), 20, 30);
     rail.dragTo(40, 30);
     rail.apply();
@@ -59,7 +59,7 @@ class TrainRideTest {
 
   @Test
   void trainWithoutRailsRetiresImmediately() {
-    CityParts parts = TestTown.flatParts(6);
+    CityParts parts = TownFixture.flatParts(6);
     TrainSprite train = new TrainSprite(parts, 25, 30);
 
     ride(parts, train, 40);

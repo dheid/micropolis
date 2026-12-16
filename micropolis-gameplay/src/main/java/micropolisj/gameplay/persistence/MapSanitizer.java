@@ -16,7 +16,7 @@ public final class MapSanitizer {
 
   private MapSanitizer() {}
 
-  public static void sanitize(char[][] map) {
+  public static void sanitize(char[]... map) {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         TileSpec spec = Tiles.get(map[y][x] & LOMASK);

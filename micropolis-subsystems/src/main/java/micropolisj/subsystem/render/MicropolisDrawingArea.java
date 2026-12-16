@@ -33,6 +33,8 @@ import micropolisj.subsystem.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
 
 /** The city map with its sprites and the preview of the current tool. */
+// The Compose front end will replace this Swing class (docs/MIGRATION.md).
+@SuppressWarnings("PMD.TooManyMethods")
 public final class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
   private static final int DEFAULT_TILE_SIZE = 16;

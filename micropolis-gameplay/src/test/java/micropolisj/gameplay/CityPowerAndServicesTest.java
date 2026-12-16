@@ -9,45 +9,45 @@ import org.junit.jupiter.api.Test;
 class CityPowerAndServicesTest {
 
   private static City unpoweredZone() {
-    City city = TestTown.flatCity(1);
-    TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
-    TestTown.tick(city, 400);
+    City city = TownFixture.flatCity(1);
+    TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
+    TownFixture.tick(city, 400);
     return city;
   }
 
   private static CityParts townWithServices() {
-    CityParts parts = TestTown.flatParts(6);
-    City city = TestTown.buildTown(new City(parts));
-    TestTown.buildOk(city, MicropolisTool.FIRE, 40, 29);
-    TestTown.buildOk(city, MicropolisTool.POLICE, 44, 29);
-    TestTown.tick(city, 2000);
+    CityParts parts = TownFixture.flatParts(6);
+    City city = TownFixture.buildTown(new City(parts));
+    TownFixture.buildOk(city, MicropolisTool.FIRE, 40, 29);
+    TownFixture.buildOk(city, MicropolisTool.POLICE, 44, 29);
+    TownFixture.tick(city, 2000);
     return parts;
   }
 
   @Test
   void powerPlantIsRegisteredWithTheGrid() {
-    CityParts parts = TestTown.flatParts(1);
-    City city = TestTown.buildTown(new City(parts));
+    CityParts parts = TownFixture.flatParts(1);
+    City city = TownFixture.buildTown(new City(parts));
 
-    TestTown.tick(city, 200);
+    TownFixture.tick(city, 200);
 
     assertThat(parts.getPowerGrid().getPlants()).isNotEmpty();
   }
 
   @Test
   void censusCountsThePowerPlant() {
-    City city = TestTown.town(1);
+    City city = TownFixture.town(1);
 
-    TestTown.tick(city, 200);
+    TownFixture.tick(city, 200);
 
     assertThat(city.getCensus().get(CensusCounter.COAL_PLANT)).isEqualTo(1);
   }
 
   @Test
   void zonesNextToWireArePowered() {
-    City city = TestTown.town(1);
+    City city = TownFixture.town(1);
 
-    TestTown.tick(city, 400);
+    TownFixture.tick(city, 400);
 
     assertThat(city.getCensus().get(CensusCounter.POWERED_ZONE)).isPositive();
   }

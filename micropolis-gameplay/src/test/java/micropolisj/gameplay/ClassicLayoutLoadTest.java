@@ -28,7 +28,7 @@ class ClassicLayoutLoadTest {
   /** The classic layout of a saved town, as the classic editions write it, padded to a size. */
   private Path savedTownPaddedTo(int size) throws IOException {
     Path file = dir.resolve("padded.cty");
-    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
+    AtomicFile.write(file, TownFixture.town(5).getStorage()::save);
     byte[] city = Files.readAllBytes(file);
     byte[] padded = new byte[size];
     System.arraycopy(city, 0, padded, size >= 27_248 ? 128 : 0, CLASSIC_LENGTH);
@@ -56,7 +56,7 @@ class ClassicLayoutLoadTest {
 
     loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
-    assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TestTown.town(5)));
+    assertThat(classicLayout(loaded)).isEqualTo(classicLayout(TownFixture.town(5)));
   }
 
   private byte[] earlierReleaseCity() throws IOException {

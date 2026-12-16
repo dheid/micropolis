@@ -9,7 +9,7 @@ class TileAnimationTest {
 
   @Test
   void animatingAPoweredTileKeepsItPowered() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getCityMap().setTile(60, 50, TileConstants.FIRE);
     city.getCityMap().setTilePower(60, 50, /* power= */ true);
 

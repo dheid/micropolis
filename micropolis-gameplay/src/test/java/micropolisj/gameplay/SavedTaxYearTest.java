@@ -24,16 +24,16 @@ class SavedTaxYearTest {
 
   /** A city whose only expenses are its roads, so that chance never changes the year. */
   private static City roadsOnly() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     for (int x = 20; x < 90; x++) {
-      TestTown.buildOk(city, MicropolisTool.ROADS, x, 10);
+      TownFixture.buildOk(city, MicropolisTool.ROADS, x, 10);
     }
     return city;
   }
 
   private static void tickUntil(City city, int cityTime) {
     while (city.getSimulation().time().getCityTime() < cityTime) {
-      TestTown.tick(city, 1);
+      TownFixture.tick(city, 1);
     }
   }
 

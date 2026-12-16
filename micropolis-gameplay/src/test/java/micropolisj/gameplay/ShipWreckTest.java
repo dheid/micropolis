@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ShipWreckTest {
 
   private static CityParts cityWithChannelRow(long seed, int row) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     for (int x = 0; x < parts.getMap().getWidth(); x++) {
       parts.getMap().setTile(x, row, TileConstants.CHANNEL);
     }
@@ -27,19 +27,19 @@ class ShipWreckTest {
   }
 
   private static CityParts cityWithoutDisasters() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     parts.getSettings().toggleDisasters();
     return parts;
   }
 
   @Test
   void shipOnLandWrecksItself() {
-    assertThat(shipMovedOnLand(TestTown.flatParts(1)).getFrame()).isZero();
+    assertThat(shipMovedOnLand(TownFixture.flatParts(1)).getFrame()).isZero();
   }
 
   @Test
   void shipOnLandExplodes() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
 
     shipMovedOnLand(parts);
 

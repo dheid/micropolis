@@ -39,9 +39,9 @@ class SaveLoadTest {
   @ParameterizedTest
   @MethodSource("savedProperties")
   void savedCityLoadsIdentically(Function<City, Object> property) throws IOException {
-    City original = TestTown.town(5);
+    City original = TownFixture.town(5);
     original.getBudget().setCityTax(11);
-    TestTown.tick(original, 4000);
+    TownFixture.tick(original, 4000);
     Path file = dir.resolve("town.cty");
 
     AtomicFile.write(file, original.getStorage()::save);
@@ -66,15 +66,15 @@ class SaveLoadTest {
 
   @Test
   void loadedCityKeepsSimulating() throws IOException {
-    City original = TestTown.town(5);
-    TestTown.tick(original, 1000);
+    City original = TownFixture.town(5);
+    TownFixture.tick(original, 1000);
     Path file = dir.resolve("town.cty");
     AtomicFile.write(file, original.getStorage()::save);
 
     City loaded = new City(new Random(1));
     loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
     int time = loaded.getSimulation().time().getCityTime();
-    TestTown.tick(loaded, 2000);
+    TownFixture.tick(loaded, 2000);
 
     assertThat(loaded.getSimulation().time().getCityTime()).isGreaterThan(time);
   }

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -15,9 +15,9 @@ class ToolsOnWaterTest {
   private static final int Y = 50;
 
   private static City riverWithNeighbour(MicropolisTool neighbourTool, int dx, int dy) {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getCityMap().setTile(X, Y, TileConstants.RIVER);
-    TestTown.buildOk(city, neighbourTool, X + dx, Y + dy);
+    TownFixture.buildOk(city, neighbourTool, X + dx, Y + dy);
     return city;
   }
 
@@ -39,7 +39,7 @@ class ToolsOnWaterTest {
   void toolOverWaterConnectsToItsOwnKind(MicropolisTool tool, int dx, int dy, int expectedTile) {
     City city = riverWithNeighbour(tool, dx, dy);
 
-    TestTown.buildOk(city, tool, X, Y);
+    TownFixture.buildOk(city, tool, X, Y);
 
     assertThat((int) city.getCityMap().getTile(X, Y)).isEqualTo(expectedTile);
   }
@@ -56,7 +56,7 @@ class ToolsOnWaterTest {
   void toolOverWaterIsRefusedNextToOtherKinds(MicropolisTool tool, MicropolisTool neighbour) {
     City city = riverWithNeighbour(neighbour, 1, 0);
 
-    assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
+    assertThat(TownFixture.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
   }
 
   @ParameterizedTest(name = "refused {0} next to {1} leaves the water")
@@ -71,7 +71,7 @@ class ToolsOnWaterTest {
   void refusedToolLeavesTheWater(MicropolisTool tool, MicropolisTool neighbour) {
     City city = riverWithNeighbour(neighbour, 1, 0);
 
-    TestTown.build(city, tool, X, Y);
+    TownFixture.build(city, tool, X, Y);
 
     assertThat((int) city.getCityMap().getTile(X, Y)).isEqualTo(TileConstants.RIVER);
   }
@@ -79,9 +79,9 @@ class ToolsOnWaterTest {
   @ParameterizedTest(name = "{0} over empty water is refused")
   @CsvSource({"WIRE", "RAIL", "ROADS"})
   void toolOverIsolatedWaterIsRefused(MicropolisTool tool) {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getCityMap().setTile(X, Y, TileConstants.RIVER);
 
-    assertThat(TestTown.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
+    assertThat(TownFixture.build(city, tool, X, Y)).isEqualTo(ToolResult.NONE);
   }
 }

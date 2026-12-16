@@ -8,12 +8,12 @@ class BudgetTimeTest {
 
   @Test
   void isNotDueInANewCity() {
-    assertThat(TestTown.flatCity(1).getSimulation().time().isBudgetTime()).isFalse();
+    assertThat(TownFixture.flatCity(1).getSimulation().time().isBudgetTime()).isFalse();
   }
 
   @Test
   void becomesDueWhileTheCityRuns() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     int step = 0;
     while (step < 10_000 && !city.getSimulation().time().isBudgetTime()) {
       city.getSimulation().step().animate();

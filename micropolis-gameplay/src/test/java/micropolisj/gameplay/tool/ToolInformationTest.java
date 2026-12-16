@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Previews, zone queries and the properties of the tools, none of which change the city. */
@@ -17,12 +17,12 @@ class ToolInformationTest {
 
   @Test
   void toolHasAPreview() {
-    assertThat(previewZone(TestTown.flatCity(1))).isNotNull();
+    assertThat(previewZone(TownFixture.flatCity(1))).isNotNull();
   }
 
   @Test
   void previewDoesNotChangeTheMap() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     previewZone(city);
 
@@ -31,7 +31,7 @@ class ToolInformationTest {
 
   @Test
   void previewCostsNothing() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     int funds = city.getBudget().getTotalFunds();
 
     previewZone(city);
@@ -41,7 +41,7 @@ class ToolInformationTest {
 
   @Test
   void queryZoneStatusDescribesABuilding() {
-    City city = TestTown.town(1);
+    City city = TownFixture.town(1);
 
     assertThat(city.getZoneQuery().statusAt(25, 23))
         .isNotNull()

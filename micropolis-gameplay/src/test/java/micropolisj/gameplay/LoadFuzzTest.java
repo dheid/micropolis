@@ -17,6 +17,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * can be simulated or fails with an {@link IOException}. Runs the seed cities as regression tests;
  * set {@code JAZZER_FUZZ=1} to fuzz.
  */
+// False positive: PMD does not know that a Jazzer @FuzzTest is a test case.
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 class LoadFuzzTest {
 
   private static final int CLASSIC_HEADER_LENGTH = 128;
@@ -30,8 +32,8 @@ class LoadFuzzTest {
   @TempDir private Path dir;
 
   static Stream<Arguments> savedCities() {
-    City town = TestTown.town(1);
-    TestTown.tick(town, 1000);
+    City town = TownFixture.town(1);
+    TownFixture.tick(town, 1000);
     byte[] saved = town.getStorage().toBytes();
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
@@ -57,7 +59,7 @@ class LoadFuzzTest {
     } catch (IOException rejected) {
       return;
     }
-    TestTown.tick(city, 64);
+    TownFixture.tick(city, 64);
     city.getStorage().toBytes();
   }
 }

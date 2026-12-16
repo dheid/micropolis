@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class RoamingDisasterTest {
 
   private static CityParts townWithMonster() {
-    CityParts parts = TestTown.townParts(4);
+    CityParts parts = TownFixture.townParts(4);
     new City(parts).getDisasters().monster();
     return parts;
   }
@@ -32,7 +32,7 @@ class RoamingDisasterTest {
     int x = monster.getX();
     int y = monster.getY();
 
-    TestTown.tick(new City(parts), 400);
+    TownFixture.tick(new City(parts), 400);
 
     assertThat(
             !parts.getSprites().has(SpriteKind.GOD) || monster.getX() != x || monster.getY() != y)
@@ -41,7 +41,7 @@ class RoamingDisasterTest {
 
   @Test
   void tornadoAppears() {
-    CityParts parts = TestTown.townParts(6);
+    CityParts parts = TownFixture.townParts(6);
 
     new City(parts).getDisasters().tornado();
 
@@ -50,9 +50,9 @@ class RoamingDisasterTest {
 
   @Test
   void tornadoEventuallyLeavesWithoutCrashing() {
-    City city = TestTown.town(6);
+    City city = TownFixture.town(6);
     city.getDisasters().tornado();
 
-    assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));
+    assertThatNoException().isThrownBy(() -> TownFixture.tick(city, 6000));
   }
 }

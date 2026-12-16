@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the road, bridge and rail tiles. */
@@ -24,7 +24,7 @@ class TrackBehaviorTest {
 
   @Test
   void roadsAreCountedInTheRoadTotal() {
-    CityParts parts = TestTown.flatParts(7);
+    CityParts parts = TownFixture.flatParts(7);
     parts.getMap().setTile(X, Y, ROADS);
     parts.getCensus().clear(CensusCounter.ROAD);
 
@@ -35,7 +35,7 @@ class TrackBehaviorTest {
 
   @Test
   void closedBridgeWithoutBoatCountsExtraInTheRoadTotal() {
-    CityParts parts = TestTown.flatParts(10);
+    CityParts parts = TownFixture.flatParts(10);
     parts.getMap().setTile(X, Y, HBRIDGE);
     parts.getCensus().clear(CensusCounter.ROAD);
 
@@ -46,7 +46,7 @@ class TrackBehaviorTest {
 
   @Test
   void closedBridgeWithoutBoatStaysClosed() {
-    CityParts parts = TestTown.flatParts(11);
+    CityParts parts = TownFixture.flatParts(11);
     parts.getMap().setTile(X, Y, HBRIDGE);
 
     process(parts, TerrainKind.ROAD);
@@ -56,7 +56,7 @@ class TrackBehaviorTest {
 
   @Test
   void roadWithoutTrafficDropsFromHeavyToLightDensityTile() {
-    CityParts parts = TestTown.flatParts(8);
+    CityParts parts = TownFixture.flatParts(8);
     parts.getMap().setTile(X, Y, HTRFBASE);
 
     process(parts, TerrainKind.ROAD);
@@ -66,7 +66,7 @@ class TrackBehaviorTest {
 
   @Test
   void railsAreCountedInTheRailTotal() {
-    CityParts parts = TestTown.flatParts(9);
+    CityParts parts = TownFixture.flatParts(9);
     parts.getMap().setTile(X, Y, TileConstants.RAILBASE);
     parts.getCensus().clear(CensusCounter.RAIL);
 

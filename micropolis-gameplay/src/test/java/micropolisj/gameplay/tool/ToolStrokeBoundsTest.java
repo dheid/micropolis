@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,7 +20,7 @@ class ToolStrokeBoundsTest {
   })
   void boundsCoverTheDraggedArea(
       MicropolisTool tool, int toX, int toY, int left, int top, int width, int height) {
-    ToolStroke stroke = tool.beginStroke(TestTown.flatCity(1).getToolTarget(), 10, 10);
+    ToolStroke stroke = tool.beginStroke(TownFixture.flatCity(1).getToolTarget(), 10, 10);
     stroke.dragTo(toX, toY);
 
     assertThat(stroke.getBounds()).isEqualTo(new CityRect(left, top, width, height));
@@ -30,7 +30,7 @@ class ToolStrokeBoundsTest {
   void locationIsTheStartOfTheStroke() {
     assertThat(
             MicropolisTool.ROADS
-                .beginStroke(TestTown.flatCity(1).getToolTarget(), 10, 12)
+                .beginStroke(TownFixture.flatCity(1).getToolTarget(), 10, 12)
                 .getLocation())
         .isEqualTo(new CityLocation(10, 12));
   }

@@ -6,12 +6,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.Sprite;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class SpriteSpawnerTest {
 
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
   private final Sprites sprites = parts.getSprites();
   private final SpriteSpawner spawner = new SpriteSpawner(parts);
 

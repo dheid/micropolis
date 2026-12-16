@@ -4,7 +4,7 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** A dragged road covers a straight row or column. */
@@ -15,7 +15,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void dragMoreHorizontallyThanVerticallyConstrainsTheStrokeToARow() {
-    City city = TestTown.flatCity(13);
+    City city = TownFixture.flatCity(13);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 10, Y + 3);
@@ -25,7 +25,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void dragMoreVerticallyThanHorizontallyConstrainsTheStrokeToAColumn() {
-    City city = TestTown.flatCity(14);
+    City city = TownFixture.flatCity(14);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X + 3, Y + 10);
@@ -35,7 +35,7 @@ class RoadStrokeShapeTest {
 
   @Test
   void draggingBackwardsCoversTheSameRowAsDraggingForwards() {
-    City city = TestTown.flatCity(15);
+    City city = TownFixture.flatCity(15);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
 
     stroke.dragTo(X - 10, Y);
@@ -45,13 +45,13 @@ class RoadStrokeShapeTest {
 
   @Test
   void roadStrokeLeavesNoDirtOnTheDraggedTiles() {
-    City city = TestTown.flatCity(16);
+    City city = TownFixture.flatCity(16);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), X, Y);
     stroke.dragTo(X + 4, Y);
 
     stroke.apply();
 
-    assertThat(TestTown.countTiles(city, DIRT, DIRT))
+    assertThat(TownFixture.countTiles(city, DIRT, DIRT))
         .isEqualTo(city.getCityMap().getWidth() * city.getCityMap().getHeight() - 5);
   }
 }

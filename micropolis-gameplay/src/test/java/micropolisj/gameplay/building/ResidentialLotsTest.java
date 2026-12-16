@@ -7,7 +7,7 @@ import static micropolisj.foundation.map.TileConstants.RZB;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.ZoneTown;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class ResidentialLotsTest {
   private static final int Y = 32;
 
   private static CityParts emptyZone(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     ZoneTown.set(parts.getMap(), X, Y, RESCLR);
     return parts;
   }
@@ -28,7 +28,8 @@ class ResidentialLotsTest {
 
     new ResidentialLots(parts.getMap(), parts.getRandom()).buildHouse(X, Y, 2);
 
-    assertThat(TestTown.countTiles(parts.getMap().getTiles(), HOUSE + 6, HOUSE + 8)).isEqualTo(1);
+    assertThat(TownFixture.countTiles(parts.getMap().getTiles(), HOUSE + 6, HOUSE + 8))
+        .isEqualTo(1);
   }
 
   @Test
@@ -44,7 +45,7 @@ class ResidentialLotsTest {
 
   @Test
   void splitsAFullZoneIntoEightHouses() {
-    CityParts parts = TestTown.flatParts(3);
+    CityParts parts = TownFixture.flatParts(3);
     ZoneTown.set(parts.getMap(), X, Y, RZB);
 
     new ResidentialLots(parts.getMap(), parts.getRandom()).splitIntoHouses(X, Y, 0);
@@ -54,7 +55,7 @@ class ResidentialLotsTest {
 
   @Test
   void keepsThePowerOfASplitZone() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     ZoneTown.set(parts.getMap(), X, Y, RZB);
     parts.getMap().setTilePower(X, Y, /* power= */ true);
 

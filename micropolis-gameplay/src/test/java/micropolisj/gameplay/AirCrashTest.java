@@ -9,7 +9,7 @@ class AirCrashTest {
 
   @Test
   void crashingAFlyingAirplaneBringsItDown() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     City city = new City(parts);
     AirplaneSprite plane = new AirplaneSprite(parts, 10, 10);
     parts.getSprites().add(plane);
@@ -21,7 +21,7 @@ class AirCrashTest {
 
   @Test
   void crashReportsThatAnAirplaneWasFound() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     City city = new City(parts);
     parts.getSprites().add(new AirplaneSprite(parts, 10, 10));
 
@@ -30,7 +30,7 @@ class AirCrashTest {
 
   @Test
   void crashWithoutAirplaneReportsFailure() {
-    City city = new City(TestTown.flatParts(4));
+    City city = new City(TownFixture.flatParts(4));
 
     assertThat(city.getDisasters().airCrash()).isFalse();
   }

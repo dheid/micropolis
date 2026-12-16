@@ -5,7 +5,7 @@ import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -17,7 +17,7 @@ class TrafficGenTest {
   @ParameterizedTest
   @ValueSource(ints = {RAILHPOWERV, RAILVPOWERH})
   void railCrossingAPowerLineCountsAsRoadAccess(int crossing) {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     parts.getMap().setTile(ZONE_X - 1, ZONE_Y - 2, (char) crossing);
 
     boolean found = new TrafficGen(parts).findPerimeterRoad(ZONE_X, ZONE_Y);

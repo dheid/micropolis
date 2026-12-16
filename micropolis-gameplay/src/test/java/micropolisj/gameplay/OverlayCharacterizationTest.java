@@ -33,13 +33,13 @@ class OverlayCharacterizationTest {
 
   @Test
   void overlaysOfATownAreUnchanged() {
-    CityParts parts = TestTown.flatParts(7);
-    City city = TestTown.buildTown(new City(parts));
-    TestTown.buildOk(city, MicropolisTool.FIRE, 30, 30);
-    TestTown.buildOk(city, MicropolisTool.POLICE, 40, 30);
-    TestTown.tick(city, 5_000);
+    CityParts parts = TownFixture.flatParts(7);
+    City city = TownFixture.buildTown(new City(parts));
+    TownFixture.buildOk(city, MicropolisTool.FIRE, 30, 30);
+    TownFixture.buildOk(city, MicropolisTool.POLICE, 40, 30);
+    TownFixture.tick(city, 5_000);
     city.getDisasters().fire();
-    TestTown.tick(city, 3_000);
+    TownFixture.tick(city, 3_000);
 
     int[] land = new int[city.getCityMap().getWidth() * city.getCityMap().getHeight()];
     int[] traffic = new int[land.length];

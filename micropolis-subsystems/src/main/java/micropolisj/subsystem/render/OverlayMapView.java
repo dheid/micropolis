@@ -40,6 +40,8 @@ import micropolisj.subsystem.platform.PixelArt;
 import micropolisj.subsystem.platform.Spacing;
 
 /** Small map of the whole city with a selectable overlay. */
+// The Compose front end will replace this Swing class (docs/MIGRATION.md).
+@SuppressWarnings("PMD.TooManyMethods")
 public final class OverlayMapView extends JComponent implements Scrollable, MapListener {
   /** As wide as the focus ring of a control where the theme names no width of its own. */
   private static final int DEFAULT_FOCUS_RING_WIDTH = 2;

@@ -37,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>AutoDozeZ - automatically bulldoze when placing Zone
  * </ul>
  */
+// The one place for the tile numbers of the classic game and the predicates on them.
+@SuppressWarnings({"PMD.ExcessivePublicCount", "PMD.TooManyMethods"})
 public final class TileConstants {
   //
   // terrain mapping

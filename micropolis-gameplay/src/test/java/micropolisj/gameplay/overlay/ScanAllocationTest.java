@@ -7,16 +7,16 @@ import java.lang.management.ManagementFactory;
 import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class ScanAllocationTest {
 
   private static final int RUNS = 200;
 
-  private final CityParts parts = TestTown.flatParts(7);
+  private final CityParts parts = TownFixture.flatParts(7);
 
-  private final City city = TestTown.buildTown(new City(parts));
+  private final City city = TownFixture.buildTown(new City(parts));
 
   /** The average bytes one run allocates after a warm-up. */
   private static long allocatedPerRun(Runnable scan) {
@@ -52,7 +52,7 @@ class ScanAllocationTest {
 
   @Test
   void scanningCrimeAllocatesNothing() {
-    TestTown.tick(city, 500);
+    TownFixture.tick(city, 500);
     CrimeScan scan =
         new CrimeScan(
             city.getCityMap().getWidth(), city.getCityMap().getHeight(), city.getRandom());

@@ -38,7 +38,7 @@ class ScenarioStartBudgetTest {
 
   @BeforeEach
   void startTheScenario() throws IOException {
-    City saved = TestTown.town(5);
+    City saved = TownFixture.town(5);
     saved.getBudget().setCityTax(SAVED_TAX);
     saved.getBudget().setRoadPercent(SAVED_FUNDING);
     saved.getSettings().setSpeed(Speed.SUPER_FAST);
@@ -46,7 +46,7 @@ class ScenarioStartBudgetTest {
     Path file = dir.resolve("scenario-city.cty");
     AtomicFile.write(file, saved.getStorage()::save);
 
-    started = TestTown.flatCity(5);
+    started = TownFixture.flatCity(5);
     started.getStorage().openScenario(new ByteArrayInputStream(Files.readAllBytes(file)), PLAYED);
   }
 

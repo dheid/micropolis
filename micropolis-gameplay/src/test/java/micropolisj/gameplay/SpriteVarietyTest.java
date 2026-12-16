@@ -61,8 +61,8 @@ class SpriteVarietyTest {
   @ParameterizedTest(name = "monster in town {0} stays inside the map")
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void monsterRampagesAndEventuallyLeaves(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
-    City city = TestTown.buildTown(new City(parts));
+    CityParts parts = TownFixture.flatParts(seed);
+    City city = TownFixture.buildTown(new City(parts));
     MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
     for (int i = 0; i < 3000 && !(i > 0 && monster.getFrame() == 0); i++) {
@@ -76,8 +76,8 @@ class SpriteVarietyTest {
   @ParameterizedTest(name = "helicopter in town {0} circles and lands")
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16})
   void helicopterWatchesTheCityThenLands(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
-    City city = TestTown.buildTown(new City(parts));
+    CityParts parts = TownFixture.flatParts(seed);
+    City city = TownFixture.buildTown(new City(parts));
     city.getDisasters().monster();
     HelicopterSprite copter = new HelicopterSprite(parts, 40, 40);
 
@@ -91,7 +91,7 @@ class SpriteVarietyTest {
 
   @Test
   void helicopterFollowsATornado() {
-    CityParts parts = TestTown.townParts(1);
+    CityParts parts = TownFixture.townParts(1);
     new City(parts).getDisasters().tornado();
     HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
     int startDistance = distanceToTornado(parts, copter);
@@ -103,8 +103,8 @@ class SpriteVarietyTest {
 
   @Test
   void helicopterAndMonsterAcceptNewDestinations() {
-    CityParts parts = TestTown.flatParts(2);
-    City city = TestTown.buildTown(new City(parts));
+    CityParts parts = TownFixture.flatParts(2);
+    City city = TownFixture.buildTown(new City(parts));
     HelicopterSprite copter = new HelicopterSprite(parts, 10, 10);
     MonsterSprite monster = new MonsterSprite(parts, 40, 40);
 
@@ -127,7 +127,7 @@ class SpriteVarietyTest {
   @ParameterizedTest
   @MethodSource("factories")
   void explodingSpriteDisappears(Function<CityParts, Sprite> factory) {
-    Sprite sprite = factory.apply(TestTown.townParts(3));
+    Sprite sprite = factory.apply(TownFixture.townParts(3));
 
     sprite.explodeSprite();
 
@@ -137,7 +137,7 @@ class SpriteVarietyTest {
   @ParameterizedTest
   @MethodSource("factories")
   void explodingSpriteLeavesAnExplosion(Function<CityParts, Sprite> factory) {
-    CityParts parts = TestTown.townParts(3);
+    CityParts parts = TownFixture.townParts(3);
 
     factory.apply(parts).explodeSprite();
 
