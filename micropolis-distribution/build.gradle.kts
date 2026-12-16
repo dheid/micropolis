@@ -30,3 +30,6 @@ coverageGate { minimumLineCoverage = "0.90".toBigDecimal() }
 tasks.check { dependsOn("testCodeCoverageReport") }
 
 tasks.named<JacocoReport>("testCodeCoverageReport") { reports.csv.required = true }
+
+// no code of its own, only module-info: pom.xml leaves spotbugs.skip true here
+tasks.named("spotbugsMain") { enabled = false }
