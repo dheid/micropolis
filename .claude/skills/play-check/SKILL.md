@@ -60,6 +60,10 @@ because builds do not clean it.
 - Dividers: `drag` from the divider (`fromX` 2) to a point in another component (`toUid`, for example the map's
   viewport); `toX`/`toY` are relative to the target and must lie inside it.
 - Keys: `press_key`, for example `F8` for the dividers or `ESCAPE` for the notification.
+- After closing a modal dialog (budget, settings, a prompt), call `select_window` 0 before you look at the simulation:
+  `xvfb-run` has no window manager, which would activate the main window again, and the clicks of the tools do not
+  either, so the setting "Pause in the Background and When Minimized" (on by default) keeps the game halted and the
+  speed controls show the pause, whatever speed is chosen. That is the virtual display, not a bug of the game.
 
 ## 5. Look
 
