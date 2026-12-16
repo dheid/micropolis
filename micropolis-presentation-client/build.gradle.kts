@@ -12,4 +12,7 @@ dependencies {
   api(project(":micropolis-gameplay"))
   testImplementation(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))
+  testImplementation(project(":micropolis-foundation", "testArtifacts"))
 }
+
+tasks.processResources { from(rootProject.file("LICENSE")) }

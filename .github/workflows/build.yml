@@ -163,10 +163,10 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
-      - name: List projects
+      - name: Compile all modules
         if: steps.scope.outputs.code == 'true'
         shell: bash
-        run: ./gradlew projects help --no-build-cache
+        run: ./gradlew build --no-build-cache
 
   coverage-badge:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
