@@ -38,17 +38,18 @@ jobs:
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
-        uses: ./.github/actions/setup-java-maven
+        uses: ./.github/actions/setup-java-gradle
       - name: Build, test and check coverage
-        # The coverage gate (jacoco.minimum.* in pom.xml) only needs to run once. Formatting, PMD and
+        # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
         # SpotBugs run in the job "Static analysis" next to this one, so they do not delay the tests.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        # javac fails on its own warnings; this also fails on those of Maven plugins and the JVM.
+        # javac fails on its own warnings and --warning-mode on those of Gradle; this also fails on
+        # those of the JVM.
         run: |
-          ./mvnw -B -ntp verify -Dspotless.apply.skip=true -Dpmd.skip=true -Dspotbugs.skip=true 2>&1 \
+          ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
-          if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/build.log"; then
+          if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
@@ -56,21 +57,23 @@ jobs:
         # PMD and SpotBugs analyze the same code on every system, so they only run in "Static analysis".
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
+        run: >-
+          ./gradlew build --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
+          -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          if [ -f micropolis-distribution/target/site/jacoco-aggregate/jacoco.csv ]; then
+          if [ -f micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.csv ]; then
             awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "### Line coverage: %.1f %%\n", 100*c/(m+c)}' \
-              micropolis-distribution/target/site/jacoco-aggregate/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+              micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.csv >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload coverage report
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jacoco-report
-          path: micropolis-distribution/target/site/jacoco-aggregate
+          path: micropolis-distribution/build/reports/jacoco/testCodeCoverageReport
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload module coverage of main
@@ -80,25 +83,27 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: module-coverage
-          path: "*/target/site/jacoco/jacoco.csv"
+          path: "*/build/reports/jacoco/test/jacocoTestReport.csv"
           if-no-files-found: error
           retention-days: 30
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: surefire-reports-${{ matrix.os }}
-          path: "*/target/surefire-reports"
+          name: test-reports-${{ matrix.os }}
+          path: |
+            */build/reports/tests
+            */build/test-results
           if-no-files-found: ignore
           retention-days: 3
       - name: Upload heap dumps
-        # Written when a test JVM runs out of memory (pom.xml); a dump holds the whole memory of that
+        # Written when a test JVM runs out of memory (build-logic); a dump holds the whole memory of that
         # JVM, so it is kept only briefly.
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: heap-dumps-${{ matrix.os }}
-          path: "*/target/*.hprof"
+          path: "*/build/*.hprof"
           if-no-files-found: ignore
           retention-days: 1
 
@@ -120,53 +125,32 @@ jobs:
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
-        uses: ./.github/actions/setup-java-maven
+        uses: ./.github/actions/setup-java-gradle
       - name: Check formatting, compile and analyze
-        # spotless:check runs instead of the build's spotless:apply, which would hide drift. The
-        # compiler (Error Prone, NullAway), PMD and SpotBugs run up to process-test-classes, no tests.
+        # In CI the build only checks the formatting instead of applying it, which would hide drift.
+        # The compiler (Error Prone, NullAway), PMD and SpotBugs run, no tests.
         if: steps.scope.outputs.code == 'true'
         shell: bash
-        # javac fails on its own warnings; this also fails on those of Maven plugins and the JVM.
+        # javac fails on its own warnings and --warning-mode on those of Gradle; this also fails on
+        # those of the JVM.
         run: |
-          ./mvnw -B -ntp spotless:check process-test-classes -Dspotless.apply.skip=true 2>&1 \
+          ./gradlew spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/analysis.log"
-          if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/analysis.log"; then
+          if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/analysis.log"; then
             echo "::error::The analysis printed warnings, see the lines above."
             exit 1
           fi
-
-  gradle:
-    # Preview of the Gradle build that will replace Maven (docs/MIGRATION.md). Not a required check.
-    name: Gradle build (preview)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Upload analysis reports
+        # SpotBugs writes its findings only here, not to the console.
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          persist-credentials: false
-      - name: Detect documentation-only change
-        id: scope
-        uses: ./.github/actions/detect-code-change
-      - name: Set up JDK 25
-        if: steps.scope.outputs.code == 'true'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-      - name: Set up Gradle
-        # Also validates the wrapper JAR, the only committed binary. The basic cache provider is the
-        # open-source one.
-        if: steps.scope.outputs.code == 'true'
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
-      - name: Compile and test all modules
-        if: steps.scope.outputs.code == 'true'
-        shell: bash
-        run: ./gradlew build --no-build-cache --warning-mode=fail
+          name: analysis-reports
+          path: |
+            */build/reports/pmd
+            */build/reports/spotbugs
+          if-no-files-found: ignore
+          retention-days: 3
 
   coverage-badge:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
@@ -186,7 +170,7 @@ jobs:
       - name: Write badge file
         shell: bash
         run: |
-          pct=$(awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.1f", 100*c/(m+c)}' jacoco/jacoco.csv)
+          pct=$(awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.1f", 100*c/(m+c)}' jacoco/testCodeCoverageReport.csv)
           color=$(awk -v p="$pct" 'BEGIN {print (p>=80 ? "brightgreen" : p>=60 ? "green" : p>=40 ? "yellow" : "orange")}')
           printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
           cat coverage.json

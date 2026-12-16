@@ -1,6 +1,6 @@
 name: Release
 
-# Conventional Commits on main drive a release pull request (version bump in pom.xml and
+# Conventional Commits on main drive a release pull request (version bump in gradle.properties and
 # CHANGELOG.md). Merging that pull request tags the release and creates it as a draft; the jobs
 # below attach the JAR, its CycloneDX SBOM, the native installers and the snap, sign everything and
 # only then publish it, because an immutable release accepts no files after publication; then the
@@ -49,15 +49,15 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
       - name: Set up JDK 25 and caches
-        uses: ./.github/actions/setup-java-maven
-      - name: Build with Maven
-        # the tree was already tested in its pull request, so skip tests, static analysis and coverage here
-        run: ./mvnw -B -ntp package cyclonedx:makeAggregateBom -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
+        uses: ./.github/actions/setup-java-gradle
+      - name: Build with Gradle
+        # the tree was already tested in its pull request, so only the JAR and the SBOM are built here
+        run: ./gradlew :micropolis-distribution:shadowJar :micropolis-distribution:cyclonedxDirectBom
       - name: Upload JAR and SBOM to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
-        run: gh release upload "$TAG_NAME" target/*.jar target/*.cdx.json --clobber
+        run: gh release upload "$TAG_NAME" build/libs/*.jar build/libs/*.cdx.json --clobber
       - name: Thank contributors in the release notes
         # the generated changelog names no authors; mentioning them also lists them on the release page
         env:
