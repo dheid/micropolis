@@ -6,6 +6,7 @@ name: Warm caches
 # were not used for 7 days).
 
 on:
+  pull_request:
   push:
     branches: [main]
     paths:
