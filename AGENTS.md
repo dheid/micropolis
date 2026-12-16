@@ -32,9 +32,13 @@ safer or faster – never worse in any of these dimensions.
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
   `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools); enforcer requires
-  Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence
+  Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence. The build moves to Gradle (milestone
+  [Gradle build](https://github.com/dheid/micropolis/milestone/25)); Maven stays the build of record until that switch
+  is merged. Read [docs/MIGRATION.md](docs/MIGRATION.md) before changing a build file
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
-  the look of the classic mode stay the same; native libraries under the condition in 5.7
+  the look of the classic mode stay the same; native libraries under the condition in 5.7. Compose Multiplatform will
+  replace Swing (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only where Compose requires
+  it; until then, no new Swing features (issues that change Swing code carry `blocked`)
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
 - **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux and Windows for every PR (no macOS for now, because its runners are hardly available; Linux only on
@@ -677,7 +681,8 @@ hygiene and how to check the score. The rules broken most easily:
 - Everything reaches `main` through a pull request; agents never approve or merge their own pull requests, and each
   change is reviewed by a human other than its author.
 - No `paths` filter or job-level `if` on a required check; skip work with step conditions.
-- No committed binaries; releases are built only by the release workflow.
+- No committed binaries, except the Gradle wrapper JAR that CI validates; releases are built only by the release
+  workflow.
 - The pull-request pipeline must not get slower; report run times before and after.
 
 ---

@@ -1,7 +1,9 @@
 # Build notes
 
 Background for the build rules in [AGENTS.md](../AGENTS.md) section 3: how to measure a build, what was measured, and
-the settings that look removable but are not.
+the settings that look removable but are not. It describes the Maven build, which stays the build of record until the
+switch to Gradle; the plan, and which of these settings the Gradle build must carry over, are in
+[MIGRATION.md](MIGRATION.md).
 
 ## Measuring a build
 
@@ -33,8 +35,9 @@ thread is the duration of a plugin. Sort test times with `LC_ALL=C sort -n`, bec
   build – compare sum and maximum (`target/surefire-reports`) before splitting one.
 - `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
   JIT.
-- Gradle would save only 10–20 s of a cold `clean verify` – stay with Maven; Maven 4's concurrent builder is the
-  candidate if the build must get faster (the build cache extension is in use, see below).
+- Gradle would save only 10–20 s of a cold `clean verify`, so speed alone was no reason to switch. The build moves to
+  Gradle anyway (decision of 2026-12-16), because Compose Multiplatform and Android need it
+  ([MIGRATION.md](MIGRATION.md)).
 - Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
   about 60 s, SpotBugs about 17 s) is not incremental. PMD's analysis cache (`analysisCache`, `target/pmd/pmd.cache`)
   analyzes only changed files again and cuts PMD from about 2 s to 0.6 s locally; in CI it is empty.
@@ -60,8 +63,9 @@ window 41 s → distribution 19 s made up about 235 s.
   a third faster, but ArchUnit then no longer knows the supertypes of JDK classes, so rules such as
   `areAssignableTo(InstantSource.class)` (`Clock`) would miss violations. Limiting only the resolution of annotation,
   generic and enclosing types saved nothing measurable.
-- The largest remaining lever is Maven 4's concurrent builder, which starts a module once the classes it needs are
-  compiled instead of after their tests.
+- The largest remaining lever was to start a module once the classes it needs are compiled instead of after their
+  tests. Gradle does that by itself, so the Maven 4 concurrent builder is no longer pursued; the parity check of the
+  Gradle build ([#727](https://github.com/dheid/micropolis/issues/727)) measures the gain.
 
 ## Build cache
 
