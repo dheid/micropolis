@@ -9,3 +9,5 @@ plugins {
 dependencies {
   api(libs.archunit)
 }
+
+tasks.jar { manifest { attributes("Automatic-Module-Name" to "micropolis.testing") } }

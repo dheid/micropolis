@@ -13,4 +13,6 @@ dependencies {
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-subsystems"))
   testImplementation(project(":micropolis-testing"))
+  testImplementation(project(":micropolis-presentation-client", "testArtifacts"))
+  testImplementation(project(":micropolis-subsystems", "testArtifacts"))
 }

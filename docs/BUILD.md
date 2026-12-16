@@ -110,10 +110,13 @@ them.
 ## Gradle build in progress
 
 The build is moving to Gradle ([MIGRATION.md](MIGRATION.md)). Maven stays the build of record; the Gradle build only
-configures so far (`./gradlew projects help`, checked by the CI job `Gradle build (preview)`, which is not required).
+compiles so far (`./gradlew build`, checked by the CI job `Gradle build (preview)`, which is not required). It runs no
+tests yet ([#721](https://github.com/dheid/micropolis/issues/721)).
 
 - `settings.gradle.kts` lists the modules, allows repositories only there and requires JDK 25.
 - `gradle/libs.versions.toml` holds the versions of the POMs; a version changed in one place is changed in the other.
+- The compiler settings are in `micropolis.java-module`; where a module uses test classes of another, it depends on the
+  `testArtifacts` configuration of that module.
 - `build-logic` holds one convention plugin per topic (`micropolis.java-module`, `testing`, `coverage`, `analysis`,
   `formatting`, `player-jar`), each in its own file, so that changes to different topics do not collide.
 
