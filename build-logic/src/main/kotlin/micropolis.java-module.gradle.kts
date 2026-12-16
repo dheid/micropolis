@@ -72,6 +72,8 @@ val junit = libs.findVersion("junit").get().requiredVersion
 val declaredVersions =
   listOf(
     "org.jspecify:jspecify:${libs.findVersion("jspecify").get().requiredVersion}",
+    // ArchUnit asks for an older one
+    "org.slf4j:slf4j-api:${libs.findVersion("slf4j").get().requiredVersion}",
     "org.junit.jupiter:junit-jupiter-api:$junit",
     "org.junit.jupiter:junit-jupiter-params:$junit",
     "org.junit.platform:junit-platform-commons:$junit",

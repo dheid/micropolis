@@ -214,6 +214,10 @@ again and commit them:
 ./gradlew allDependencies --write-locks
 ```
 
+This command succeeds even if a class path cannot be resolved and then keeps its old lock, so search its output for
+`FAILED`. A build that reports a lock constraint after that usually has a version conflict: add the library to
+`declaredVersions` in `micropolis.java-module.gradle.kts`, so that the declared version wins over transitive ones.
+
 Dependabot rewrites them itself (from #729 on). It does that on JDK 21 with an init script that uses deprecated API,
 which is why `settings.gradle.kts` asks for JDK 25 only when no locks are written, and why `--warning-mode=fail` is an
 argument of the CI job instead of a property in `gradle.properties`.
