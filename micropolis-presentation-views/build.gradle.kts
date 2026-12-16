@@ -16,3 +16,6 @@ dependencies {
   testImplementation(project(":micropolis-presentation-client", "testArtifacts"))
   testImplementation(project(":micropolis-subsystems", "testArtifacts"))
 }
+
+// the coverage of its own tests when it left the front end module (89.43 %, 2026-12-14); never lower
+coverageGate { minimumLineCoverage = "0.894".toBigDecimal() }

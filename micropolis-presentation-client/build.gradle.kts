@@ -16,3 +16,6 @@ dependencies {
 }
 
 tasks.processResources { from(rootProject.file("LICENSE")) }
+
+// the coverage its classes had inside the front end module (96.98 %, 2026-12-14); never lower
+coverageGate { minimumLineCoverage = "0.969".toBigDecimal() }

@@ -22,3 +22,6 @@ tasks.processResources {
     filter { line: String -> line.replace("\${project.version}", projectVersion) }
   }
 }
+
+// the simulation keeps a higher bar than the front end: all its packages together
+coverageGate { minimumLineCoverage = "0.975".toBigDecimal() }
