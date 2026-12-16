@@ -22,5 +22,6 @@ jobs:
     steps:
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
+          # without a checkout there are no build files to derive a cache key from
+          cache-disabled: true
           dependency-graph: download-and-submit
