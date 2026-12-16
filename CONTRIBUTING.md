@@ -296,8 +296,10 @@ current user.
 
   Paste the content of `snap-store.txt` into the secret and delete the file.
 
-- Add the screenshots, the homepage and the contact on the listing page of snapcraft.io; name, summary, description,
-  icon, license and links come from the snap itself.
+- After the first upload, set the category *Games*, the screenshots of `packaging/screenshots/` and the website on the
+  listing page of snapcraft.io. Until the page is saved, the store takes name, summary, description, icon, license and
+  links from the snap; afterwards it keeps what the page says, so change these there too, or push them from the `.snap`
+  file of a release with `snapcraft upload-metadata <file.snap> --force`, which overwrites the edits of the page.
 
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
 expire (one year by default); renew them in time.
