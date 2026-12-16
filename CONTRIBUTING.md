@@ -302,18 +302,16 @@ current user.
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
 expire (one year by default); renew them in time.
 
-**Arch User Repository** ([`packaging/aur/micropolis-java/PKGBUILD`](packaging/aur/micropolis-java/PKGBUILD), built
+**Arch User Repository** ([`packaging/aur/micropolisj/PKGBUILD`](packaging/aur/micropolisj/PKGBUILD), built
 from the source archive of the release tag). The name `micropolis-java` is held there by a package of another, older
-Java port, so before the first upload:
+Java port, so the package is called `micropolisj`. Setup, once:
 
-- Ask its maintainer in a comment on [the AUR page](https://aur.archlinux.org/packages/micropolis-java) to hand it
-  over or add you as co-maintainer; if there is no answer within two weeks, file an orphan request.
 - Create an SSH key for this job only, add its public half to your AUR account and store the private half as secret
   `AUR_SSH_PRIVATE_KEY` of the environment `aur` (deployment branches limited to `main`).
 - Before pushing a changed `PKGBUILD`, check it in a clean chroot (`extra-x86_64-build` of `devtools`) and run
   `namcap` on it and on the package. Its "may not be needed" warnings for the X11, font and sound libraries are wrong,
   because the Java runtime loads them.
-- After the first upload, add `yay -S micropolis-java` to the README, and ask for adoption into `extra` once the
+- After the first upload, add `yay -S micropolisj` to the README, and ask for adoption into `extra` once the
   package has votes.
 
 Without the secret the release is published without the AUR upload and the run shows a warning.

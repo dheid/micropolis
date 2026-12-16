@@ -2,7 +2,7 @@
 # The package of the Arch User Repository (CONTRIBUTING.md, releases). The job publish-aur of release.yml sets
 # pkgver and sha256sums for each release and writes .SRCINFO, so do not edit them by hand.
 
-pkgname=micropolis-java
+pkgname=micropolisj
 pkgver=2.6.1
 pkgrel=1
 pkgdesc='Open source city simulation based on the classic city-building game'
