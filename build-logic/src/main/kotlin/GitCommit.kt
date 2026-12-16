@@ -13,7 +13,7 @@ import org.gradle.api.provider.ValueSourceParameters
 /** The commit that is built: full hash and commit time in the format of git-commit-id. */
 data class GitCommit(val revision: String, val time: String) : Serializable {
   val abbreviation
-    get() = revision.take(7)
+    get() = if (revision.length == 40) revision.take(7) else revision
 }
 
 /** Reads HEAD with JGit, so that no git binary is needed; absent without a repository. */

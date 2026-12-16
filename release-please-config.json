@@ -10,61 +10,6 @@
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
-          "type": "xml",
-          "path": "pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-testing/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-foundation/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-gameplay/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-presentation-client/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-presentation-playtest/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-subsystems/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-presentation-views/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-presentation-window/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-presentation-painter/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
-          "type": "xml",
-          "path": "micropolis-distribution/pom.xml",
-          "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
-        },
-        {
           "type": "generic",
           "path": "gradle.properties"
         }

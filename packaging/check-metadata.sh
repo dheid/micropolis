@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the Linux packages in target/dist name publisher, license, homepage and long
+# Checks that the Linux packages in build/dist name publisher, license, homepage and long
 # description and ship AppStream metadata and an icon, so software centers can show them.
 # Reads the package files without installing them.
 #
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-dist=target/dist
+dist=build/dist
 homepage=https://micropolis.daniel-heid.de
 # the languages of the game besides English
 languages="bn de es fr hi ja pt_BR sv zh_CN"

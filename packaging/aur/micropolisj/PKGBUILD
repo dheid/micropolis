@@ -11,17 +11,16 @@ url='https://micropolis.daniel-heid.de'
 license=('GPL-3.0-only')
 # the Java runtime of Arch loads the X11, font and sound libraries without depending on them
 depends=('java-runtime>=25' 'hicolor-icon-theme' 'alsa-lib' 'fontconfig' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst')
-makedepends=('java-environment>=25' 'maven')
+makedepends=('java-environment>=25')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/dheid/micropolis/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 build() {
   cd "micropolis-$pkgver"
   # the source tarball has no .git, so the build number of the About dialog is given here
-  mvn -B -ntp -Dmaven.repo.local="$srcdir/m2" -Dmaven.build.cache.enabled=false \
-    -Dmaven.gitcommitid.skip=true -Dgit.commit.id.abbrev="v$pkgver" \
-    -DskipTests -Djacoco.skip=true -Dpmd.skip=true -Dspotbugs.skip=true -Dspotless.apply.skip=true \
-    -pl micropolis-distribution -am package
+  # the wrapper, because the Gradle of Arch has another version
+  GRADLE_USER_HOME="$srcdir/gradle-home" ./gradlew --no-daemon --no-build-cache \
+    -PscmRevision="v$pkgver" :micropolis-distribution:shadowJar -x spotlessApply
 }
 
 package() {
@@ -30,7 +29,7 @@ package() {
   source packaging/linux-metadata.sh
   local share="$pkgdir/usr/share"
 
-  install -Dm644 "target/micropolis-$pkgver.jar" "$share/java/$pkgname/$pkgname.jar"
+  install -Dm644 "build/libs/micropolis-$pkgver.jar" "$share/java/$pkgname/$pkgname.jar"
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
 #!/bin/sh
 exec /usr/bin/java -Xmx1g --enable-native-access=ALL-UNNAMED -jar /usr/share/java/$pkgname/$pkgname.jar "\$@"

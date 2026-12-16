@@ -1,20 +1,21 @@
 version: 2
 updates:
-    - package-ecosystem: "maven"
+    - package-ecosystem: "gradle"
       directories:
-          - "/**"
+          - "/"
+          - "/build-logic"
       schedule:
           interval: "weekly"
       open-pull-requests-limit: 10
       groups:
-          maven-all:
+          gradle-all:
               patterns:
                   - "*"
 
     - package-ecosystem: "github-actions"
       directories:
           - "/"
-          - "/.github/actions/setup-java-maven"
+          - "/.github/actions/setup-java-gradle"
       schedule:
           interval: "weekly"
       open-pull-requests-limit: 10

@@ -43,7 +43,7 @@ body:
       description: Which test to write first (it must fail before the change, AGENTS.md 5.4) and the command that verifies the result.
       placeholder: |
         Red test: `TaxRatesTest#roundsDownAtTwentyPercent` in `micropolis-presentation-client`.
-        Verify: `mvnd -B verify -pl micropolis-presentation-client -am`
+        Verify: `./gradlew :micropolis-presentation-client:check`
   - type: textarea
     id: out-of-scope
     attributes:

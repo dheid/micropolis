@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.tag_name || github.sha }}
       - name: Set up JDK 25 and caches
-        uses: ./.github/actions/setup-java-maven
+        uses: ./.github/actions/setup-java-gradle
       - name: Install rpm and AppStream tooling
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm rpm2cpio cpio fakeroot appstream zsync
@@ -87,7 +87,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installers-${{ matrix.os }}
-          path: target/dist/*
+          path: build/dist/*
           retention-days: 7
       - name: Upload unsigned files for signing
         if: env.SIGN == 'true'
@@ -95,7 +95,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-unsigned
-          path: target/dist/*
+          path: build/dist/*
           retention-days: 1
           overwrite: true
       - name: Sign with SignPath
@@ -108,18 +108,18 @@ jobs:
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: target/dist # replaces the unsigned files
+          output-artifact-directory: build/dist # replaces the unsigned files
       - name: Copy the MSI to a name without version
         # for the stable URL releases/latest/download/Micropolis.msi; after signing, so that the copy is signed too
         if: runner.os == 'Windows'
         shell: bash
-        run: cp target/dist/Micropolis-*.msi target/dist/Micropolis.msi
+        run: cp build/dist/Micropolis-*.msi build/dist/Micropolis.msi
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$TAG_NAME" target/dist/* --clobber
+        run: gh release upload "$TAG_NAME" build/dist/* --clobber
 
   snap:
     name: Snap
@@ -135,7 +135,7 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.tag_name || github.sha }}
       - name: Set up JDK 25 and caches
-        uses: ./.github/actions/setup-java-maven
+        uses: ./.github/actions/setup-java-gradle
       - name: Stage the app image for the snap
         run: packaging/package.sh snap
       - name: Build the snap
