@@ -98,6 +98,3 @@ val testJar =
 configurations.consumable("testArtifacts")
 
 artifacts.add("testArtifacts", testJar)
-
-// "build" runs the test task, which finds no JUnit 6 tests before #721 configures it; remove with #721
-tasks.withType<Test>().configureEach { failOnNoDiscoveredTests = false }
