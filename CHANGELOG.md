@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/dheid/micropolis/compare/v2.7.0...v2.8.0) (2026-12-16)
+
+
+### Features
+
+* translate the Linux package metadata and link the website ([#716](https://github.com/dheid/micropolis/issues/716)) ([73ab200](https://github.com/dheid/micropolis/commit/73ab200b95b3a9918f8209ff52698fa7e127a49f))
+
 ## [2.7.0](https://github.com/dheid/micropolis/compare/v2.6.1...v2.7.0) (2026-12-16)
 
 
