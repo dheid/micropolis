@@ -109,9 +109,9 @@ them.
 
 ## Gradle build in progress
 
-The build is moving to Gradle ([MIGRATION.md](MIGRATION.md)). Maven stays the build of record; the Gradle build only
-compiles so far (`./gradlew build`, checked by the CI job `Gradle build (preview)`, which is not required). It runs no
-tests yet ([#721](https://github.com/dheid/micropolis/issues/721)).
+The build is moving to Gradle ([MIGRATION.md](MIGRATION.md)). Maven stays the build of record until the switch; the
+Gradle build does everything Maven does (`./gradlew build`, checked by the CI job `Gradle build (preview)`, which is not
+required), see the parity check below.
 
 - `settings.gradle.kts` lists the modules, allows repositories only there and requires JDK 25.
 - `gradle/libs.versions.toml` holds the versions of the POMs; a version changed in one place is changed in the other.
@@ -131,6 +131,59 @@ tests yet ([#721](https://github.com/dheid/micropolis/issues/721)).
    module that builds the player JAR) and declares its dependencies: `api` for those of compile scope in the POM,
    `runtimeOnly` and `testImplementation` for the others, libraries from the version catalog.
 3. Keep build files declarative; build logic belongs in a tested Java class.
+
+## Gradle against Maven (2026-12-16)
+
+Checked on `main` (185791a4) before the switch ([#727](https://github.com/dheid/micropolis/issues/727)), in a fresh
+clone, because Maven reads the commit of the main checkout in a worktree.
+
+### Commands
+
+```bash
+mvnd -B verify cyclonedx:makeAggregateBom dependency:list -DoutputFile=target/deps.txt -Dmaven.build.cache.skipCache=true
+./gradlew build cyclonedxDirectBom --no-build-cache
+./gradlew :<module>:dependencies --configuration runtimeClasspath # and testRuntimeClasspath
+```
+
+Then compare per module: `target/deps.txt` (scopes compile and runtime, for tests also test and provided, without the
+own modules) with the dependency tree; the number of `<testcase` elements in `target/surefire-reports` and
+`build/test-results`; the last `LINE` counter of each `jacoco.xml`; `jar tf`, the manifest, the entry checksums
+(`unzip -v`) and `build.properties` of both JARs; the components of both `*.cdx.json`. For the findings, add in turn
+`var` to a test (PMD), `new Random().nextInt()` (SpotBugs) and `text.toUpperCase()` (Error Prone) to the foundation
+and run both builds.
+
+### Results
+
+Tests per module (3047 in all), line coverage per module and aggregated (9925 of 10623 lines), the three findings and
+`build.properties` are equal. The remaining differences are intended or harmless:
+
+- **Dependencies**: all libraries have the same versions. Gradle also lists the platforms `junit-bom` and `jackson-bom`,
+  which have no code. It has `jspecify` on the run-time class path, as Guava asks for it; the player JAR leaves it out.
+  `lombok` and `apiguardian-api` are compile-only and therefore missing on the test run-time class path.
+- **JAR**: besides `META-INF/maven/**`, which Gradle does not write, it has the directory entries `META-INF/licenses/`
+  and `META-INF/licenses/micropolis/`. The appended licenses and the service files differ in blank and final lines,
+  the manifest only in `Created-By`.
+- **SBOM**: Maven lists `micropolis-distribution` as a component, which is the root component in Gradle; Gradle lists
+  `jackson-bom`.
+- **Findings**: Gradle writes SpotBugs findings only to `build/reports/spotbugs/`, not to the console.
+
+### Times
+
+Wall clock in seconds on one idle developer machine (16 threads, warm daemons); cold: outputs deleted and no build
+cache; change: a comment added to a class of `micropolis-gameplay`. Two runs each.
+
+|       Build        | `mvnd -B verify` | `./gradlew build` |
+|--------------------|------------------|-------------------|
+| Cold               | 143, 120         | 123, 123          |
+| Nothing changed    | 13, 13           | 0.6, 0.6          |
+| Change in gameplay | 118, 117         | 98, 102           |
+
+CI, seconds per job in four pull requests (#746 to #749): Maven `Build (ubuntu-latest)` 188–222, `Build
+(windows-latest)` 233–299 and `Static analysis` 101–155, which run next to each other; `Gradle build (preview)` 382–452
+in one job, 439 of it in `./gradlew build` without build cache. **One Gradle job for everything would make the pull
+request pipeline about 1.5 to 2.5 minutes slower.** The switch ([#728](https://github.com/dheid/micropolis/issues/728))
+therefore keeps tests and static analysis in separate jobs, as Maven does, and measures them; Gradle on Windows has not
+run yet.
 
 ## Settings that look removable but are not
 
