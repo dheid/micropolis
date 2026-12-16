@@ -1,0 +1,15 @@
+plugins {
+  id("micropolis.java-module")
+  id("micropolis.testing")
+  id("micropolis.coverage")
+  id("micropolis.analysis")
+  id("micropolis.formatting")
+}
+
+dependencies {
+  api(libs.guava)
+  api(libs.slf4j.api)
+  api(project(":micropolis-gameplay"))
+  testImplementation(libs.slf4j.jdk14)
+  testImplementation(project(":micropolis-testing"))
+}
