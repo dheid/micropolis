@@ -1,4 +1,5 @@
-// Tests of a module (#721), run as Surefire runs them: the settings of maven-surefire-plugin in pom.xml.
+// Tests of a module (#721), run as Surefire runs them: the settings of maven-surefire-plugin in
+// pom.xml.
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins { java }
@@ -7,7 +8,13 @@ val libs = the<VersionCatalogsExtension>().named("libs")
 
 dependencies {
   for (name in
-    listOf("junit-jupiter-api", "junit-jupiter-params", "jazzer-junit", "assertj-core", "archunit")) {
+    listOf(
+      "junit-jupiter-api",
+      "junit-jupiter-params",
+      "jazzer-junit",
+      "assertj-core",
+      "archunit",
+    )) {
     testImplementation(libs.findLibrary(name).get())
   }
   // jazzer-junit asks for an older launcher, which does not match the Jupiter engine
@@ -19,7 +26,8 @@ dependencies {
 // like the Maven profile "fuzzing"
 val fuzzing = providers.environmentVariable("JAZZER_FUZZ").isPresent
 
-// relative to the module directory, where the tests run, so that the cache key holds no checkout path
+// relative to the module directory, where the tests run, so that the cache key holds no checkout
+// path
 val loggingConfiguration = "../.mvn/test-logging.properties"
 
 tasks.withType<Test>().configureEach {
@@ -32,7 +40,8 @@ tasks.withType<Test>().configureEach {
   // runs after the player JAR exists (#725)
   exclude("**/ShadedJar*Test*")
   // Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings.
-  // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with class
+  // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with
+  // class
   // data sharing. A JVM that runs out of memory leaves a heap dump in the build directory.
   jvmArgs(
     "-Xshare:off",

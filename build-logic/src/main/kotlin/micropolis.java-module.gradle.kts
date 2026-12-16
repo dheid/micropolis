@@ -88,7 +88,8 @@ for (classPath in
   }
 }
 
-// the test classes that other modules use, like Maven's test JARs, until test fixtures replace them (#732)
+// the test classes that other modules use, like Maven's test JARs, until test fixtures replace them
+// (#732)
 val testJar =
   tasks.register<Jar>("testJar") {
     archiveClassifier = "tests"

@@ -17,7 +17,8 @@ dependencies {
   api(project(":micropolis-subsystems"))
   api(project(":micropolis-presentation-views"))
   api(project(":micropolis-presentation-playtest"))
-  // the player JAR logs through java.util.logging: the client uses SLF4J, because Android has no System.Logger
+  // the player JAR logs through java.util.logging: the client uses SLF4J, because Android has no
+  // System.Logger
   runtimeOnly(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))
 }

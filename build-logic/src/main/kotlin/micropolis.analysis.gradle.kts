@@ -1,4 +1,5 @@
-// PMD and SpotBugs (#723), with the settings of maven-pmd-plugin and spotbugs-maven-plugin in pom.xml.
+// PMD and SpotBugs (#723), with the settings of maven-pmd-plugin and spotbugs-maven-plugin in
+// pom.xml.
 import com.github.spotbugs.snom.Confidence
 import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
