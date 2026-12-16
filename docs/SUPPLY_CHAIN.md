@@ -30,8 +30,9 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
 - **Vulnerabilities**: No dependency with a known vulnerability (`dependency-review` blocks it, `osv-scanner.yml`
   checks weekly). Handle Dependabot **security** PRs before anything else.
 - **Binary-Artifacts**: Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives,
-  installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). Images and
-  sounds are fine.
+  installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). The only
+  exception is `gradle/wrapper/gradle-wrapper.jar` of the coming Gradle build ([MIGRATION.md](MIGRATION.md)):
+  Scorecard accepts it because `gradle/actions/setup-gradle` validates it in CI. Images and sounds are fine.
 - **Security-Policy**: Keep `SECURITY.md` accurate (contact, supported versions, automated checks).
 - **License**: `LICENSE` stays untouched; new files must be GPL-3.0 compatible.
 - **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Maven, GitHub Actions and the npm packages of `website/`

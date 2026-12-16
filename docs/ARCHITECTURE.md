@@ -66,8 +66,10 @@ Swing, the client holds what any front end shows, stores and asks, without a UI 
 adapter ([#537](https://github.com/dheid/micropolis/issues/537)); it is also the home of all logic that needs no UI
 toolkit, because Android is an intended target platform ([ROADMAP.md](ROADMAP.md#platforms)). Below the engine and the subsystems of the front end,
 the foundation holds the tile data, the geometry and the read and event contracts both use, so that drawing and sound
-need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). The module boundaries
-show that, so that the compiler keeps the core free of the adapters and their libraries:
+need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). Compose
+Multiplatform will replace the Swing adapter, in one module that is the only one with Kotlin
+([MIGRATION.md](MIGRATION.md)); the more of the front end lives in the client, the thinner that module gets. The module
+boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
 |               Module               |                                                                                    Holds                                                                                     |             Depends on              |         Libraries at runtime          |
 |------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
@@ -114,6 +116,10 @@ concatenation are desugared. D8 does not check which platform APIs exist, so the
 `System.Logger` is not, so the client logs through SLF4J instead
 ([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
 and whether `Preferences` has a working backend on Android (it has none by default).
+
+The app will target API 37 with a lower `minSdk` (26 as working value). The Gradle build will check every pull request
+with Android lint and D8 against that `minSdk`, `guava-android` included
+([#733](https://github.com/dheid/micropolis/issues/733)); until then `AndroidApiArchitectureTest` is the only guard.
 
 ## Packages
 
