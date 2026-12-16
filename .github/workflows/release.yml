@@ -144,14 +144,14 @@ jobs:
             echo "::warning::The environment aur has no secret AUR_SSH_PRIVATE_KEY, so the AUR package was not updated"
             exit 0
           fi
-          sed -i -e "s/^pkgver=.*/pkgver=${TAG_NAME#v}/" -e 's/^pkgrel=.*/pkgrel=1/' packaging/aur/micropolis-java/PKGBUILD
+          sed -i -e "s/^pkgver=.*/pkgver=${TAG_NAME#v}/" -e 's/^pkgrel=.*/pkgrel=1/' packaging/aur/micropolisj/PKGBUILD
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - name: Push the package to the AUR
         if: steps.version.outputs.publish == 'true'
         uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
         with:
-          pkgname: micropolis-java
-          pkgbuild: packaging/aur/micropolis-java/PKGBUILD
+          pkgname: micropolisj
+          pkgbuild: packaging/aur/micropolisj/PKGBUILD
           updpkgsums: true
           commit_username: Daniel Heid
           commit_email: mail@daniel-heid.de
