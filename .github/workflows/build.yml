@@ -135,6 +135,39 @@ jobs:
             exit 1
           fi
 
+  gradle:
+    # Preview of the Gradle build that will replace Maven (docs/MIGRATION.md). Not a required check.
+    name: Gradle build (preview)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25
+        if: steps.scope.outputs.code == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: Set up Gradle
+        # Also validates the wrapper JAR, the only committed binary. The basic cache provider is the
+        # open-source one.
+        if: steps.scope.outputs.code == 'true'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: List projects
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: ./gradlew projects help --no-build-cache
+
   coverage-badge:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
     # (no external service, no secret). Only runs after a merge; pull requests never write.

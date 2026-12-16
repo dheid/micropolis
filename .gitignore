@@ -10,3 +10,10 @@ crash-*
 /micropolis-*/*.cty
 # The snap built by snapcraft (snap/snapcraft.yaml) in the repository root
 /*.snap
+
+# Gradle (docs/BUILD.md); anchored, because Java packages are named build too
+/build/
+/build-logic/build/
+/micropolis-*/build/
+.gradle/
+.kotlin/

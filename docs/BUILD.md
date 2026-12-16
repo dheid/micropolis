@@ -107,6 +107,25 @@ window module only, 2 s without any change, and 6 s in a new worktree after anot
 a project's `.mvn/mvnd.properties`; daemon options of the project go into `.mvn/maven.config`, where plain Maven ignores
 them.
 
+## Gradle build in progress
+
+The build is moving to Gradle ([MIGRATION.md](MIGRATION.md)). Maven stays the build of record; the Gradle build only
+configures so far (`./gradlew projects help`, checked by the CI job `Gradle build (preview)`, which is not required).
+
+- `settings.gradle.kts` lists the modules, allows repositories only there and requires JDK 25.
+- `gradle/libs.versions.toml` holds the versions of the POMs; a version changed in one place is changed in the other.
+- `build-logic` holds one convention plugin per topic (`micropolis.java-module`, `testing`, `coverage`, `analysis`,
+  `formatting`, `player-jar`), each in its own file, so that changes to different topics do not collide.
+
+### How to add a module
+
+1. Add it to `include(…)` in `settings.gradle.kts`.
+2. Give it a `build.gradle.kts` that applies the conventions `micropolis.java-module`, `micropolis.testing`,
+   `micropolis.coverage`, `micropolis.analysis` and `micropolis.formatting` (`micropolis.player-jar` only for the
+   module that builds the player JAR) and declares its dependencies: `api` for those of compile scope in the POM,
+   `runtimeOnly` and `testImplementation` for the others, libraries from the version catalog.
+3. Keep build files declarative; build logic belongs in a tested Java class.
+
 ## Settings that look removable but are not
 
 Each is explained next to it in `pom.xml`:

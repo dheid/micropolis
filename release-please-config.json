@@ -63,6 +63,10 @@
           "type": "xml",
           "path": "micropolis-distribution/pom.xml",
           "xpath": "/*[local-name()='project']/*[local-name()='parent']/*[local-name()='version']"
+        },
+        {
+          "type": "generic",
+          "path": "gradle.properties"
         }
       ]
     }
