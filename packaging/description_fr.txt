@@ -1,0 +1,3 @@
+Délimitez des zones, posez des routes et des lignes électriques, équilibrez le budget et gardez vos habitants satisfaits pendant que votre ville devient une métropole. Incendies, inondations, séismes, tornades et un très gros lézard font partie du métier.
+
+Micropolis est un logiciel libre qui poursuit la version Java de la publication sous GPL du célèbre jeu de construction de villes.

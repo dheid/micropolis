@@ -31,7 +31,12 @@ release_date() {
 # jpackage names after the package
 metainfo() {
   local paragraphs
-  paragraphs="$(awk 'BEGIN { RS = ""; } { print "    <p>"; print; print "    </p>" }' packaging/description.txt)"
+  local file lang
+  paragraphs="$(for file in packaging/description.txt packaging/description_*.txt; do
+    lang=
+    [[ $file == */description_* ]] && lang="${file#*description_}" && lang=" xml:lang=\"${lang%.txt}\""
+    awk -v lang="$lang" 'BEGIN { RS = "" } { print "    <p" lang ">"; print; print "    </p>" }' "$file"
+  done)"
   awk -v description="$paragraphs" -v package="$1" -v version="$2" -v date="$(release_date)" '
     $0 == "@DESCRIPTION@" { print description; next }
     { sub("@PACKAGE@", package); sub("@VERSION@", version); sub("@DATE@", date); print }

@@ -1,0 +1,3 @@
+Weise Zonen aus, baue Straßen und Stromleitungen, halte den Haushalt im Gleichgewicht und die Bürger zufrieden, während deine Stadt zur Metropole wächst. Feuer, Flut, Erdbeben, Tornado und eine sehr große Echse gehören dazu.
+
+Micropolis ist freie Software und führt die Java-Version der GPL-Veröffentlichung des klassischen Städtebauspiels weiter.

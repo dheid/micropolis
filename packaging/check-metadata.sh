@@ -9,7 +9,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 dist=target/dist
-homepage=https://github.com/dheid/micropolis
+homepage=https://micropolis.daniel-heid.de
+# the languages of the game besides English
+languages="bn de es fr hi ja pt_BR sv zh_CN"
 component=io.github.dheid.micropolis
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -34,6 +36,23 @@ check_files() {
   desktop_id="$(sed -n 's/.*<launchable type="desktop-id">\(.*\)<\/launchable>.*/\1/p' "$metainfo")"
   [[ -f "$1/opt/$2/lib/$desktop_id" ]] \
     || { echo "No desktop entry named '$desktop_id' in the package" >&2; exit 1; }
+}
+
+# check_translations <root of the extracted package> <package name>: the website, the manual and
+# the texts in every language of the game
+check_translations() {
+  local metainfo desktop language
+  metainfo="$(cat "$1/usr/share/metainfo/$component.metainfo.xml")"
+  desktop="$(cat "$1/opt/$2/lib/$2-Micropolis.desktop")"
+  expect "AppStream homepage" "$metainfo" "<url type=\"homepage\">$homepage</url>"
+  expect "AppStream help" "$metainfo" "<url type=\"help\">$homepage/manual/</url>"
+  expect "desktop keywords" "$desktop" '^Keywords=.+;$'
+  expect "desktop generic name" "$desktop" '^GenericName=.+'
+  for language in $languages; do
+    expect "AppStream summary $language" "$metainfo" "<summary xml:lang=\"$language\">"
+    expect "AppStream description $language" "$metainfo" "<p xml:lang=\"$language\">"
+    expect "desktop comment $language" "$desktop" "^Comment\[$language\]=.+"
+  done
 }
 
 # check_snap <snap file>: what the App Center shows, taken from the AppStream metadata
@@ -61,6 +80,7 @@ dpkg-deb -x "$deb" "$work/deb"
 expect copyright "$(cat "$work/deb/opt/micropolis-java/share/doc/copyright")" \
   '^Copyright: .*Electronic Arts.*Jason Long.*Daniel Heid'
 check_files "$work/deb" micropolis-java
+check_translations "$work/deb" micropolis-java
 expect Conflicts "$(dpkg-deb -f "$deb" Conflicts)" '^micropolis \(>= 1~\)$'
 expect Replaces "$(dpkg-deb -f "$deb" Replaces)" '^micropolis \(>= 1~\)$'
 
@@ -74,5 +94,6 @@ if [[ -f "$rpm_file" ]]; then
   mkdir "$work/rpm"
   rpm2cpio "$(realpath "$rpm_file")" | (cd "$work/rpm" && cpio -idm --quiet)
   check_files "$work/rpm" micropolis
+  check_translations "$work/rpm" micropolis
 fi
 echo "OK: package metadata is complete"

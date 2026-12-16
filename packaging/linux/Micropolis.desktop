@@ -2,7 +2,36 @@
 # StartupWMClass, by which GNOME and other desktops give the game's windows this icon and name.
 [Desktop Entry]
 Name=APPLICATION_NAME
+GenericName=City Simulation
+GenericName[bn]=শহর সিমুলেশন
+GenericName[de]=Städtebau-Simulation
+GenericName[es]=Simulación de ciudades
+GenericName[fr]=Simulation de ville
+GenericName[hi]=शहर सिमुलेशन
+GenericName[ja]=都市シミュレーション
+GenericName[pt_BR]=Simulação de cidades
+GenericName[sv]=Stadssimulering
+GenericName[zh_CN]=城市模拟
 Comment=APPLICATION_DESCRIPTION
+Comment[bn]=ওপেন সোর্স শহর সিমুলেশন
+Comment[de]=Quelloffene Städtebau-Simulation
+Comment[es]=Simulación de ciudades de código abierto
+Comment[fr]=Simulation de ville open source
+Comment[hi]=ओपन सोर्स शहर सिमुलेशन
+Comment[ja]=オープンソースの都市シミュレーション
+Comment[pt_BR]=Simulação de cidades de código aberto
+Comment[sv]=Stadssimulering med öppen källkod
+Comment[zh_CN]=开源城市模拟游戏
+Keywords=city;simulation;builder;strategy;
+Keywords[bn]=শহর;সিমুলেশন;
+Keywords[de]=Stadt;Städtebau;Simulation;Aufbauspiel;Strategie;
+Keywords[es]=ciudad;simulación;construcción;estrategia;
+Keywords[fr]=ville;simulation;construction;stratégie;
+Keywords[hi]=शहर;सिमुलेशन;
+Keywords[ja]=都市;シミュレーション;街づくり;
+Keywords[pt_BR]=cidade;simulação;construção;estratégia;
+Keywords[sv]=stad;simulering;byggspel;strategi;
+Keywords[zh_CN]=城市;模拟;建造;策略;
 Exec=APPLICATION_LAUNCHER
 Icon=APPLICATION_ICON
 Terminal=false
