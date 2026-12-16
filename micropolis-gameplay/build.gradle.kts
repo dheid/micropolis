@@ -14,12 +14,18 @@ dependencies {
 
 sourceSets.main { resources.srcDir("src/main/resources-filtered") }
 
-// Maven filters the same file, so its placeholder stays; the commit hash is filled by #725
+// Maven filters the same file, so its placeholders stay; without a commit the hash stays unfilled
 tasks.processResources {
   val projectVersion = version.toString()
+  val commit = gitCommit().map { it.abbreviation }.orElse("\${git.commit.id.abbrev}")
   inputs.property("version", projectVersion)
+  inputs.property("commit", commit)
   filesMatching("build.properties") {
-    filter { line: String -> line.replace("\${project.version}", projectVersion) }
+    filter { line: String ->
+      line
+        .replace("\${project.version}", projectVersion)
+        .replace("\${git.commit.id.abbrev}", commit.get())
+    }
   }
 }
 

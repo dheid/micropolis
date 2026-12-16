@@ -37,8 +37,10 @@ tasks.withType<Test>().configureEach {
   maxParallelForks = 4
   // Gradle limits test JVMs to 512 MB, Surefire leaves the default of a quarter of the memory
   maxHeapSize = "2g"
-  // runs after the player JAR exists (#725)
-  exclude("**/ShadedJar*Test*")
+  // those run after the player JAR exists, as "jarTest"
+  if (name == "test") {
+    exclude("**/ShadedJar*Test*")
+  }
   // Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings.
   // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with
   // class

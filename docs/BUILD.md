@@ -171,6 +171,9 @@ is a POM property or comes from `git-commit-id-maven-plugin`; none is typed twic
 - `ShadedJarManifestTest` and `ShadedJarLicenseTest` read the built JAR in the `verify` phase (a second Surefire
   execution, because the JAR exists only after `package`) and fail when an entry disappears. `-Dtest=…` runs them only
   after `package`.
+- The Gradle build (`micropolis.player-jar`, [MIGRATION.md](MIGRATION.md)) writes the same entries with the Shadow
+  plugin and reads the commit with JGit, in a worktree too; a source package without repository passes
+  `-PscmRevision=<hash>` and `-PbuildTime=<time>`. Gradle writes no `META-INF/maven/` entries, which is accepted.
 - `git-commit-id` reads the repository of the main checkout in a worktree, so `SCM-Revision` and the `build=` entry of
   `build.properties` can show the commit of the main checkout there.
 

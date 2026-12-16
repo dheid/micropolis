@@ -4,6 +4,7 @@
 archunit = "1.5.1"
 assertj = "3.27.7"
 commons-lang = "3.22.0"
+cyclonedx-gradle = "3.6.1"
 errorprone = "2.53.0"
 errorprone-gradle = "5.2.0"
 flatlaf = "3.8"
@@ -14,12 +15,14 @@ jacoco = "0.8.16"
 jackson = "3.3.0"
 jazzer = "0.30.0"
 jspecify = "1.0.1"
+jgit = "8.0.0.202612020050-r"
 junit = "6.1.3"
 ktfmt = "0.64"
 lombok = "1.18.48"
 nullaway = "0.14.4"
 picocli = "4.7.7"
 pmd = "7.17.0"
+shadow-gradle = "9.6.1"
 slf4j = "2.0.19"
 sortpom = "4.0.0"
 spotbugs = "4.10.5"
@@ -30,12 +33,14 @@ spotless-gradle = "8.12.0"
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang" }
+cyclonedx-gradle = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.ref = "cyclonedx-gradle" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 errorprone-gradle = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-gradle" }
 flatlaf = { module = "com.formdev:flatlaf", version.ref = "flatlaf" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
+jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
@@ -46,5 +51,6 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 spotbugs-gradle = { module = "com.github.spotbugs.snom:spotbugs-gradle-plugin", version.ref = "spotbugs-gradle" }
 spotless-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless-gradle" }
+shadow-gradle = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow-gradle" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-jdk14 = { module = "org.slf4j:slf4j-jdk14", version.ref = "slf4j" }
