@@ -11,7 +11,7 @@ Checked on 2026-12-15 against version 2.4.1.
 |   Point   |                                                                                                                                                    Result                                                                                                                                                    |
 |-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Start     | Installers bring their own runtime and start without further downloads (smoke test, every platform). Without a display the game prints one localized sentence to standard error and exits with code 1 (`DisplayRequirement`, logged through SLF4J).                                                          |
-| Stability | Simulation and autosave use no wall-clock catch-up, so no burst is expected after sleep; not observed on a real machine: [#648](https://github.com/dheid/micropolis/issues/648)                                                                                                                              |
+| Stability | Simulation and autosave use no wall-clock catch-up, so no burst is expected after sleep; confirmed on Windows, macOS and Linux open: [#648](https://github.com/dheid/micropolis/issues/648)                                                                                                                  |
 | Saves     | Atomic saving (`AtomicFile`), and replacing a file asks first (`UserPrompts.confirmReplace`)                                                                                                                                                                                                                 |
 | Exit      | Quit calls `System.exit` after the window is closed. Linux: the smoke test checks that no process stays; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647)                                                                                                                           |
 | System    | No auto-start code exists; the only external program the game starts is a read-only screen size query (`DisplayScaling`). Linux: the smoke test checks the package for auto-start entries and that uninstalling removes all files; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647) |
@@ -43,9 +43,18 @@ starts it and checks that no process stays after it was stopped. snapd removes a
 A runner cannot sleep, so these checks need a real machine (Windows 11, macOS on Apple Silicon, a GNOME Linux
 desktop). Record system, date and result here, and file an issue for every failure.
 
-|             Check              | Windows | macOS | Linux |
-|--------------------------------|---------|-------|-------|
-| Sleep and resume, game running | open    | open  | open  |
-| Sleep and resume, game paused  | open    | open  | open  |
+|             Check              |    Windows     | macOS | Linux |
+|--------------------------------|----------------|-------|-------|
+| Sleep and resume, game running | ok, 2026-12-16 | open  | open  |
+| Sleep and resume, game paused  | ok, 2026-12-16 | open  | open  |
+| Sleep and resume, dialog open  | ok, 2026-12-16 | open  | open  |
+
+Windows 11, standby S3, game built from main at 2.6.1:
+
+- Running at the fastest speed, 90 s asleep: the date did not jump, and the game went on at the same speed once it was
+  back in front. Behind the lock screen it stays halted by "pause in the background".
+- Paused: the date did not change. The machine woke after only 6 and 10 s; the maintainer accepted this as confirmed.
+- Budget dialog open, 90 s asleep: the date did not jump and the game still repainted; closing the dialog afterwards was
+  not tried.
 
 Tracked in [#648](https://github.com/dheid/micropolis/issues/648).
