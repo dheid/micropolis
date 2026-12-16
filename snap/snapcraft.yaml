@@ -1,6 +1,6 @@
 # The snap of the Snap Store and the Ubuntu App Center (README.md, CONTRIBUTING.md section 6). It
 # packs the app image with its bundled Java runtime that `packaging/package.sh snap` stages in
-# target/snap, so the game is not built a second time. Name, summary, description, version, license
+# build/snap, so the game is not built a second time. Name, summary, description, version, license
 # and links come from the AppStream metadata of the Linux packages.
 name: micropolis-java
 base: core24
@@ -39,9 +39,9 @@ apps:
 parts:
   micropolis:
     plugin: dump
-    source: target/snap
+    source: build/snap
     parse-info: [usr/share/metainfo/io.github.dheid.micropolis.metainfo.xml]
-    # the libraries that the Java runtime loads (ldd of target/snap/Micropolis/lib/runtime/lib/*.so,
+    # the libraries that the Java runtime loads (ldd of build/snap/Micropolis/lib/runtime/lib/*.so,
     # fontconfig and the sound output) and the base snap lacks
     stage-packages:
       - libasound2t64

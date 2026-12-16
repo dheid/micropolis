@@ -1,0 +1,26 @@
+name: Set up JDK and Gradle
+description: >-
+  Installs JDK 25 and sets up Gradle with its dependency cache. Run it after checkout. Shared by all
+  workflows so that caching is set up once.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+    - name: Set up Gradle
+      # Also validates the wrapper JAR, the only committed binary. The basic cache provider is the
+      # open-source one; it keeps dependencies and the wrapper distribution between jobs.
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-provider: basic
+        validate-wrappers: true
+    - name: Switch off the build cache
+      # Every job starts from a fresh checkout and a release must never be assembled from cached
+      # outputs. The user's gradle.properties overrides the one of the project.
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.gradle"
+        echo "org.gradle.caching=false" >> "$HOME/.gradle/gradle.properties"

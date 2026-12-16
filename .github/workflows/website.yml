@@ -72,7 +72,7 @@ jobs:
   pictures:
     name: Draw the pictures
     if: github.event_name != 'pull_request'
-    # Own job, so that the site build needs no Java and no Maven: the playtest in the JAR of the latest release draws
+    # Own job, so that the site build needs no Java and no Gradle: the playtest in the JAR of the latest release draws
     # the pictures, which show exactly the game that the download buttons offer.
     runs-on: ubuntu-latest
     timeout-minutes: 15

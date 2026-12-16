@@ -4,8 +4,8 @@
 # relations of the deb package to other packages.
 
 component=io.github.dheid.micropolis
-metadata=target/linux-metadata   # files to add to the packages, as installed below /
-resources=target/jpackage-resources
+metadata=build/linux-metadata   # files to add to the packages, as installed below /
+resources=build/jpackage-resources
 # The deb package has its own name, because Ubuntu's universe ships the C version of the game as
 # "micropolis". The rpm package keeps the name jpackage derives from --name.
 deb_package=micropolis-java
@@ -58,7 +58,7 @@ prepare_linux_metadata() {
 prepare_rpm_spec() {
   local jdk template=jdk/jpackage/internal/resources/template.spec
   jdk="$(dirname "$(dirname "$(readlink -f "$(command -v jpackage)")")")"
-  "$jdk/bin/jimage" extract --dir target/jpackage-template \
+  "$jdk/bin/jimage" extract --dir build/jpackage-template \
     --include "regex:/jdk.jpackage/$template" "$jdk/lib/modules"
   awk -v staged="$PWD/$metadata/usr" -v description="$(cat packaging/description.txt)" '
     /^%description/ { in_description = 1 }
@@ -72,7 +72,7 @@ prepare_rpm_spec() {
     # the directories below /usr belong to the system, not to this package
     index($0, "%dir \"&\"") { print "sed -i -e \"\\|\\\"/usr|d\" %{package_filelist}"; patched++ }
     END { if (patched != 3) { print "Unknown jpackage spec template" > "/dev/stderr"; exit 1 } }
-  ' "target/jpackage-template/jdk.jpackage/$template" > "$resources/micropolis.spec"
+  ' "build/jpackage-template/jdk.jpackage/$template" > "$resources/micropolis.spec"
 }
 
 # create_menu_dirs <maintainer script>: xdg-desktop-menu, which jpackage calls, fails on a system
@@ -86,14 +86,14 @@ create_menu_dirs() {
     }
     { print }
     END { if (!patched) { print "Unknown jpackage maintainer script" > "/dev/stderr"; exit 1 } }
-  ' "$1" > target/deb-script
-  cp target/deb-script "$1" # keeps the permissions of the script
+  ' "$1" > build/deb-script
+  cp build/deb-script "$1" # keeps the permissions of the script
 }
 
 # complete_deb <package file>: adds what prepare_linux_metadata staged, the long description, the
 # menu directories and the replacement of our earlier packages
 complete_deb() {
-  local root=target/deb-root
+  local root=build/deb-root
   rm -rf "$root"
   dpkg-deb -R "$1" "$root"
   cp -r "$metadata/usr" "$root/"
@@ -102,23 +102,23 @@ complete_deb() {
     /^Description:/ { print "Conflicts: " old; print "Replaces: " old }
     { print }
     /^Description:/ { print description }
-  ' "$root/DEBIAN/control" > target/deb-control
-  cp target/deb-control "$root/DEBIAN/control"
+  ' "$root/DEBIAN/control" > build/deb-control
+  cp build/deb-control "$root/DEBIAN/control"
   create_menu_dirs "$root/DEBIAN/postinst"
   create_menu_dirs "$root/DEBIAN/prerm"
   dpkg-deb --root-owner-group -b "$root" "$1" > /dev/null
   rm -rf "$root"
 }
 
-# prepare_snap: stages the app image with its desktop entry, AppStream metadata and icon in target/snap,
+# prepare_snap: stages the app image with its desktop entry, AppStream metadata and icon in build/snap,
 # which snap/snapcraft.yaml packs as it is
 prepare_snap() {
-  local root=target/snap
+  local root=build/snap
   local share="$root/usr/share"
   rm -rf "$root"
   mkdir -p "$share/applications"
   cp -r "$metadata/usr" "$root/"
-  cp -r target/app-image-out/Micropolis "$root/"
+  cp -r build/app-image-out/Micropolis "$root/"
   # The launcher expands ${...}. The home interface hides the hidden folders of the home folder, so the
   # settings and autosaves go to the data of the snap, which snapd copies to each new revision.
   printf '%s\n' "java-options=-Djava.util.prefs.userRoot=\${SNAP_USER_DATA}" \

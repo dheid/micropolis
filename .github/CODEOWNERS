@@ -4,6 +4,9 @@
 # ... except the files Dependabot changes (dependency and action bumps). Those pull requests are
 # merged automatically once CI is green (see .github/workflows/dependabot-auto-merge.yml), so
 # they must not ask for a review. The last matching pattern wins; no owner listed = no review request.
-/pom.xml
+/gradle/
+gradle.lockfile
+/gradlew
+/gradlew.bat
 /.github/workflows/
 /.github/actions/

@@ -30,7 +30,7 @@ are mechanical (moves, renames, formatting, generated) and can be skimmed. -->
 
 <!-- AGENTS.md 5.4 and section 3. Say honestly what was not run. -->
 - Test first: <!-- test name and how it failed before the change, e.g. "expected 120 but was 0" -->
-- Commands: <!-- e.g. `mvnd -B verify -pl micropolis-gameplay -am` – all green, no warnings -->
+- Commands: <!-- e.g. `./gradlew :micropolis-gameplay:check` – all green, no warnings -->
 - Manual check: <!-- OS, how started, what was tried -->
 - Not verified: <!-- what could not be tested, and why -->
 

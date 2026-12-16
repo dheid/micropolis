@@ -5,10 +5,10 @@
 # Usage: packaging/package.sh [installer-type...]
 #   installer-type: msi | exe | dmg | pkg | deb | rpm (default: msi on Windows, dmg on macOS,
 #                   deb on Linux); several types may be given; snap stages the app image in
-#                   target/snap for snapcraft (snap/snapcraft.yaml); appimage builds the AppImage
+#                   build/snap for snapcraft (snap/snapcraft.yaml); appimage builds the AppImage
 #                   with its .zsync file (Linux, needs zsyncmake, downloads appimagetool)
 # Requires JDK 25+ (jpackage on PATH) and the platform's packaging tools (WiX on Windows,
-# fakeroot/dpkg-deb on Linux for deb, rpmbuild for rpm). Results are written to target/dist.
+# fakeroot/dpkg-deb on Linux for deb, rpmbuild for rpm). Results are written to build/dist.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -22,21 +22,22 @@ esac
 types=("$@")
 [[ ${#types[@]} -eq 0 ]] && types=("$default_type")
 
-version="$(./mvnw -q -ntp -N help:evaluate -Dexpression=project.version -DforceStdout)"
+version="$(sed -n 's/^version=//p' gradle.properties)"
 # jpackage needs a plain numeric version (no -SNAPSHOT etc.); macOS must not start with 0
 app_version="$(echo "$version" | sed -E 's/^([0-9]+(\.[0-9]+){0,2}).*/\1/')"
 [[ "$app_version" == 0.* ]] && app_version="1.${app_version#0.}"
 
-if [[ ! -f "target/micropolis-$version.jar" ]]; then
-  ./mvnw -B -ntp -DskipTests -Dpmd.skip=true -Dspotbugs.skip=true clean package
+# the JAR only: no tests and checks, and the sources stay as they are
+if [[ ! -f "build/libs/micropolis-$version.jar" ]]; then
+  ./gradlew :micropolis-distribution:shadowJar -x spotlessApply
 fi
 
 description="Micropolis - open source city simulation based on the classic city-building game"
-input=target/jpackage-input
-dist=target/dist
+input=build/jpackage-input
+dist=build/dist
 rm -rf "$input" "$dist"
 mkdir -p "$input" "$dist"
-cp "target/micropolis-$version.jar" "$input/"
+cp "build/libs/micropolis-$version.jar" "$input/"
 
 common=(
   --name Micropolis
@@ -50,14 +51,14 @@ common=(
   --add-modules java.desktop,java.logging,java.prefs
   --java-options "-Xmx1g"
   --java-options "--enable-native-access=ALL-UNNAMED"
-  --temp target/jpackage-work
+  --temp build/jpackage-work
 )
 
 platform_opts=()
 case "$os" in
   windows) platform_opts=(--win-menu --win-shortcut --win-dir-chooser --win-per-user-install) ;;
   linux)   platform_opts=(--linux-shortcut --linux-menu-group Game --linux-app-category games
-             --resource-dir target/jpackage-resources)
+             --resource-dir build/jpackage-resources)
            source packaging/linux-metadata.sh
            source packaging/appimage.sh
            prepare_linux_metadata "$app_version" ;;
@@ -66,21 +67,21 @@ esac
 
 echo "==> Portable app image ($os)"
 # jpackage requires an empty --temp directory for every invocation
-rm -rf target/jpackage-work
-jpackage "${common[@]}" --type app-image --dest target/app-image-out
+rm -rf build/jpackage-work
+jpackage "${common[@]}" --type app-image --dest build/app-image-out
 case "$os" in
   windows) archive="micropolis-$version-windows-portable.zip" ;;
   macos)   archive="micropolis-$version-macos-portable.zip" ;;
   linux)   archive="micropolis-$version-linux-portable.tar.gz" ;;
 esac
 case "$archive" in
-  *.zip)    (cd target/app-image-out && jar --create --file "../../$dist/$archive" --no-manifest Micropolis* ) ;;
-  *.tar.gz) tar -C target/app-image-out -czf "$dist/$archive" Micropolis ;;
+  *.zip)    (cd build/app-image-out && jar --create --file "../../$dist/$archive" --no-manifest Micropolis* ) ;;
+  *.tar.gz) tar -C build/app-image-out -czf "$dist/$archive" Micropolis ;;
 esac
 
 for type in "${types[@]}"; do
   if [[ "$type" == snap ]]; then
-    echo "==> Snap input (target/snap)"
+    echo "==> Snap input (build/snap)"
     prepare_snap "$description"
     continue
   fi
@@ -90,7 +91,7 @@ for type in "${types[@]}"; do
     continue
   fi
   echo "==> Installer ($type)"
-  rm -rf target/jpackage-work
+  rm -rf build/jpackage-work
   type_opts=()
   case "$type" in
     deb) type_opts=(--linux-deb-maintainer mail@daniel-heid.de --linux-package-name "$deb_package") ;;
@@ -104,6 +105,6 @@ for type in "${types[@]}"; do
   fi
 done
 
-rm -rf target/app-image-out
+rm -rf build/app-image-out
 echo "==> Done:"
 ls -lh "$dist"

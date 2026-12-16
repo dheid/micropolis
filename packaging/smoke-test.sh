@@ -6,13 +6,13 @@
 # On Linux, it installs the deb package from an APT repository built from it, after an earlier
 # version of the package under its old name, and starts the AppImage if there is one.
 #
-# Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads target/dist)
+# Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads build/dist)
 #        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
 # Linux needs xvfb (the script re-executes itself under xvfb-run).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-dist=target/dist
+dist=build/dist
 package=micropolis-java # the deb package (packaging/linux-metadata.sh)
 run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
 
@@ -30,12 +30,12 @@ check_running() {
   [[ -x "$launcher" || -f "$launcher" ]] || { echo "Launcher not found: $launcher" >&2; exit 1; }
   # The output goes to a file: an orphaned game process that still holds the step's stdout pipe
   # would keep the CI step (and the job) hanging after the script has finished.
-  env -u JAVA_HOME "$launcher" > target/smoke-test-app.log 2>&1 &
+  env -u JAVA_HOME "$launcher" > build/smoke-test-app.log 2>&1 &
   local pid=$!
   sleep "$run_seconds"
   if ! kill -0 "$pid" 2>/dev/null; then
     echo "Micropolis exited within ${run_seconds}s of starting" >&2
-    cat target/smoke-test-app.log >&2 || true
+    cat build/smoke-test-app.log >&2 || true
     wait "$pid" || true
     exit 1
   fi
@@ -88,20 +88,20 @@ check_uninstall_removes_everything() {
 # install_placeholder <version>: installs an empty package called micropolis, as our deb packages
 # up to 2.5 (versions from 1 on) and Ubuntu's C version of the game (0.0.x) are called
 install_placeholder() {
-  local root=target/placeholder
+  local root=build/placeholder
   rm -rf "$root"
   mkdir -p "$root/DEBIAN"
   printf '%s\n' 'Package: micropolis' "Version: $1" 'Architecture: all' \
     'Maintainer: Smoke test <smoke-test@localhost>' 'Description: placeholder of the smoke test' \
     > "$root/DEBIAN/control"
-  dpkg-deb --root-owner-group -b "$root" target/placeholder.deb > /dev/null
-  sudo dpkg -i target/placeholder.deb > /dev/null
+  dpkg-deb --root-owner-group -b "$root" build/placeholder.deb > /dev/null
+  sudo dpkg -i build/placeholder.deb > /dev/null
 }
 
 # Builds a signed APT repository from the package with a key made for the test and installs the
 # package from it as README.md tells players to, so the repository is checked before it is published.
 install_from_repository() {
-  local repository="$PWD/target/apt" sources
+  local repository="$PWD/build/apt" sources
   GNUPGHOME="$(mktemp -d)"
   export GNUPGHOME
   gpg --batch --quiet --passphrase '' --quick-gen-key 'Micropolis smoke test' ed25519 sign never
@@ -193,7 +193,7 @@ case "$(uname -s)" in
     ;;
   MINGW*|MSYS*|CYGWIN*)
     msi="$(cygpath -w "$(echo "$dist"/Micropolis-*.msi)")"
-    msi_log="$PWD/target/msi-install.log"
+    msi_log="$PWD/build/msi-install.log"
     # MSYS_NO_PATHCONV keeps Git Bash from rewriting the /i /qn style switches. The timeout turns a
     # hanging installer into a failure that shows the Windows Installer log.
     if ! MSYS_NO_PATHCONV=1 timeout 180 msiexec /i "$msi" /qn /norestart /l*v "$(cygpath -w "$msi_log")"; then

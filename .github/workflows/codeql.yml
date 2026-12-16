@@ -38,7 +38,7 @@ jobs:
           - language: java-kotlin
             build-mode: manual
             relevant: >-
-              \.(java|kt|kts)$|(^|/)pom\.xml$|^\.mvn/|^mvnw(\.cmd)?$|^lombok\.config$|^\.github/(workflows/codeql\.yml$|actions/setup-java-maven/)
+              \.(java|kt|kts)$|^gradle/|^gradlew(\.bat)?$|(^|/)gradle\.(properties|lockfile)$|^build-logic/|^lombok\.config$|^\.github/(workflows/codeql\.yml$|actions/setup-java-gradle/)
           - language: actions
             build-mode: none
             relevant: ^\.github/(workflows|actions)/
@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
-        uses: ./.github/actions/setup-java-maven
+        uses: ./.github/actions/setup-java-gradle
       - name: Initialize CodeQL
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
@@ -76,13 +76,12 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
-      - name: Build with Maven
+      - name: Build with Gradle
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         # CodeQL analyzes what javac compiles here. Only the shipped code: compiling the tests too
         # doubled the traced build, and the tests never had an alert.
-        run: >-
-          ./mvnw -B -ntp compile -Djacoco.skip=true
-          -Dspotless.apply.skip=true
+        # Without daemon, so that the tracer sees javac; the build cache is off (setup action).
+        run: ./gradlew classes --no-daemon
       - name: Perform CodeQL analysis
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

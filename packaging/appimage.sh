@@ -16,9 +16,9 @@ download() {
   echo "$2  $3" | sha256sum --check --quiet - || { rm -f "$3"; return 1; }
 }
 
-# build_appimage <version> <description>: writes the AppImage and its .zsync file to target/dist
+# build_appimage <version> <description>: writes the AppImage and its .zsync file to build/dist
 build_appimage() {
-  local tools=target/appimage-tools root=target/AppDir
+  local tools=build/appimage-tools root=build/AppDir
   local share="$root/usr/share" image="Micropolis-$1-x86_64.AppImage"
   command -v zsyncmake > /dev/null || { echo "zsyncmake is missing (package zsync)" >&2; return 1; }
   mkdir -p "$tools"
@@ -29,7 +29,7 @@ build_appimage() {
   rm -rf "$root"
   mkdir -p "$share/applications" "$root/usr/bin" "$root/usr/lib"
   cp -r "$metadata/usr/share/." "$share/"
-  cp -r target/app-image-out/Micropolis "$root/usr/lib/"
+  cp -r build/app-image-out/Micropolis "$root/usr/lib/"
   ln -s ../lib/Micropolis/bin/Micropolis "$root/usr/bin/Micropolis"
   ln -s usr/bin/Micropolis "$root/AppRun"
   # AppImage tools expect the desktop entry and the metadata to be named after the AppStream id
@@ -42,6 +42,6 @@ build_appimage() {
   ln -s "$component.png" "$root/.DirIcon"
 
   # zsyncmake writes into the working directory, so appimagetool runs where the files belong
-  (cd target/dist && ARCH=x86_64 VERSION="$1" APPIMAGE_EXTRACT_AND_RUN=1 "../../$tools/appimagetool" \
+  (cd build/dist && ARCH=x86_64 VERSION="$1" APPIMAGE_EXTRACT_AND_RUN=1 "../../$tools/appimagetool" \
     --runtime-file "../../$tools/runtime" --updateinformation "$update_information" "../../$root" "$image")
 }
