@@ -70,7 +70,7 @@ The order of work and which issues can run in parallel is in the milestone's des
 - **Maven is the build of record** until the switch (#728–#731) is merged: the commands of AGENTS.md section 3 apply,
   and the Gradle job in CI is only a preview.
 - **Keep both builds in step**: a dependency or plugin version changed in a POM during the parallel phase is changed in
-  `gradle/libs.versions.toml` too, and the other way round; Dependabot still updates only the POMs until #729. The same
+  `gradle/libs.versions.toml` too (and the lock files, [BUILD.md](BUILD.md#gradle-lock-files)), and the other way round; Dependabot still updates only the POMs until #729. The same
   holds for a coverage gate (`jacoco.minimum.line.coverage` in the POM, `coverageGate` in the module's `build.gradle.kts`).
 - **One topic, one file**: each issue of steps 2–4 changes only its own convention plugin in `build-logic`, so that
   they can run in parallel.
@@ -112,7 +112,7 @@ in `pom.xml` and in [BUILD.md](BUILD.md).
   without any error (#725).
 - **Security checks**: GitHub's dependency graph cannot read Gradle build scripts, and the OSV-Scanner may not read
   the version catalog; without #726 both stop seeing the game's dependencies silently.
-- **`--warning-mode=fail`** also fails on deprecations of plugins after a Gradle update, so Dependabot pull requests
+- **`--warning-mode=fail`** (CI only, [BUILD.md](BUILD.md#gradle-lock-files)) also fails on deprecations of plugins after a Gradle update, so Dependabot pull requests
   for the wrapper may need manual work.
 - **Cached results**: `UP-TO-DATE` and `FROM-CACHE` are real results of the same inputs, not skipped work; `--rerun`
   forces a task to run.

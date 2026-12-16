@@ -1,6 +1,6 @@
 name: OSV-Scanner
 
-# Weekly scan of the Maven dependencies for known vulnerabilities, so that advisories published
+# Weekly scan of the Maven (pom.xml) and Gradle (gradle.lockfile) dependencies for known vulnerabilities, so that advisories published
 # after a dependency was added are noticed (dependency-review only checks what a pull request
 # adds). Findings fail the run and appear in the Security tab.
 

@@ -27,8 +27,8 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
   sources), pushes to `main` and the weekly run always analyze. Do not add the ruleset rule "Require code scanning
   results" again: it blocks pull requests whose analysis was skipped. Fix alerts; dismiss only under AGENTS.md 5.3b,
   with a written reason; never delete the workflow to get green.
-- **Vulnerabilities**: No dependency with a known vulnerability (`dependency-review` blocks it, `osv-scanner.yml`
-  checks weekly). Handle Dependabot **security** PRs before anything else.
+- **Vulnerabilities**: No dependency with a known vulnerability (`dependency-review` blocks it, fed for Gradle by `dependency-submission*.yml`; `osv-scanner.yml`
+  checks `pom.xml` and the `gradle.lockfile`s weekly). Handle Dependabot **security** PRs before anything else.
 - **Binary-Artifacts**: Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives,
   installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). The only
   exception is `gradle/wrapper/gradle-wrapper.jar` of the Gradle build ([MIGRATION.md](MIGRATION.md)):

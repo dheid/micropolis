@@ -1,7 +1,10 @@
 pluginManagement { includeBuild("build-logic") }
 
-// replaces the enforcer's requireJavaVersion
-require(JavaVersion.current() >= JavaVersion.VERSION_25) {
+// replaces the enforcer's requireJavaVersion. Writing lock files only resolves dependencies, and
+// Dependabot does that on an older JDK (docs/BUILD.md)
+require(
+  gradle.startParameter.isWriteDependencyLocks || JavaVersion.current() >= JavaVersion.VERSION_25
+) {
   "Micropolis needs JDK 25 or later to build, but Gradle runs on JDK ${JavaVersion.current()}. Set JAVA_HOME to a JDK 25."
 }
 

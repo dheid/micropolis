@@ -166,7 +166,7 @@ jobs:
       - name: Compile and test all modules
         if: steps.scope.outputs.code == 'true'
         shell: bash
-        run: ./gradlew build --no-build-cache
+        run: ./gradlew build --no-build-cache --warning-mode=fail
 
   coverage-badge:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
