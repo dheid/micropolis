@@ -14,3 +14,6 @@ dependencies {
   api(project(":micropolis-presentation-playtest"))
   testImplementation(project(":micropolis-testing"))
 }
+
+// the coverage the painter had inside the front end module (96.7 %, 2026-12-14); never lower
+coverageGate { minimumLineCoverage = "0.967".toBigDecimal() }

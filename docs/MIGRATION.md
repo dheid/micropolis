@@ -70,7 +70,8 @@ The order of work and which issues can run in parallel is in the milestone's des
 - **Maven is the build of record** until the switch (#728–#731) is merged: the commands of AGENTS.md section 3 apply,
   and the Gradle job in CI is only a preview.
 - **Keep both builds in step**: a dependency or plugin version changed in a POM during the parallel phase is changed in
-  `gradle/libs.versions.toml` too, and the other way round; Dependabot still updates only the POMs until #729.
+  `gradle/libs.versions.toml` too, and the other way round; Dependabot still updates only the POMs until #729. The same
+  holds for a coverage gate (`jacoco.minimum.line.coverage` in the POM, `coverageGate` in the module's `build.gradle.kts`).
 - **One topic, one file**: each issue of steps 2–4 changes only its own convention plugin in `build-logic`, so that
   they can run in parallel.
 - **Freeze during the switch**: from #727 until #731 is merged, no other pull request changes build files, and the

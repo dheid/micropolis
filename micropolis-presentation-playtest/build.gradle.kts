@@ -14,3 +14,6 @@ dependencies {
   api(project(":micropolis-gameplay"))
   testImplementation(project(":micropolis-testing"))
 }
+
+// the coverage the playtest had inside the gameplay module (96.89 %, 2026-12-14); never lower
+coverageGate { minimumLineCoverage = "0.968".toBigDecimal() }

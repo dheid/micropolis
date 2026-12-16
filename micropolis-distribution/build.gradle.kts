@@ -5,6 +5,7 @@ plugins {
   id("micropolis.analysis")
   id("micropolis.formatting")
   id("micropolis.player-jar")
+  `jacoco-report-aggregation`
 }
 
 dependencies {
@@ -20,3 +21,12 @@ dependencies {
   runtimeOnly(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))
 }
+
+// the default of pom.xml; the module has no code of its own
+coverageGate { minimumLineCoverage = "0.90".toBigDecimal() }
+
+// coverage of all modules together, from the tests of each module
+// the report that jacoco-report-aggregation creates for the test suite
+tasks.check { dependsOn("testCodeCoverageReport") }
+
+tasks.named<JacocoReport>("testCodeCoverageReport") { reports.csv.required = true }
