@@ -1,5 +1,10 @@
 // Compilation of a module (#719, #720), with the settings of the maven-compiler-plugin in pom.xml.
-plugins { `java-library` }
+import net.ltgt.gradle.errorprone.errorprone
+
+plugins {
+  `java-library`
+  id("net.ltgt.errorprone")
+}
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
@@ -10,7 +15,33 @@ dependencies {
   }
   annotationProcessor(libs.findLibrary("lombok").get())
   testAnnotationProcessor(libs.findLibrary("lombok").get())
+  errorprone(libs.findLibrary("errorprone-core").get())
+  errorprone(libs.findLibrary("nullaway").get())
 }
+
+// the -Xep:<check>:ERROR flags of pom.xml, in the same order
+val errorProneChecks =
+  listOf(
+    "NullAway",
+    "MethodCanBeStatic",
+    "BooleanParameter",
+    "DeduplicateConstants",
+    "CheckedExceptionNotThrown",
+    "DefaultLocale",
+    "FieldCanBeStatic",
+    "IdentifierName",
+    "InconsistentOverloads",
+    "InitializeInline",
+    "MultiVariableDeclaration",
+    "NonFinalStaticField",
+    "PrivateConstructorForUtilityClass",
+    "UngroupedOverloads",
+    "UnnecessarilyFullyQualified",
+    "UnnecessaryFinal",
+    "UnsafeLocaleUsage",
+    "VoidMissingNullable",
+    "WildcardImport",
+  )
 
 tasks.withType<JavaCompile>().configureEach {
   options.release = 21
@@ -20,6 +51,19 @@ tasks.withType<JavaCompile>().configureEach {
   options.compilerArgs.addAll(
     listOf("-Xlint:all,-processing,-serial,-exports,-missing-explicit-ctor", "-Werror")
   )
+  // Lombok uses sun.misc.Unsafe; allowed as in .mvn/jvm.config, so that it does not warn
+  options.isFork = true
+  options.forkOptions.jvmArgs!!.add("--sun-misc-unsafe-memory-access=allow")
+  // the flags of the -Xplugin:ErrorProne argument in pom.xml; the plugin adds -XDcompilePolicy,
+  // --should-stop and, forking the compiler, the JDK flags that .mvn/jvm.config gives Maven
+  options.errorprone {
+    disableWarningsInGeneratedCode = true
+    for (check in errorProneChecks) {
+      error(check)
+    }
+    option("NullAway:OnlyNullMarked", "true")
+    option("NullAway:JSpecifyMode", "true")
+  }
 }
 
 // replaces the enforcer's dependencyConvergence, only for the class paths of the module. Maven lets

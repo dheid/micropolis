@@ -117,6 +117,9 @@ tests yet ([#721](https://github.com/dheid/micropolis/issues/721)).
 - `gradle/libs.versions.toml` holds the versions of the POMs; a version changed in one place is changed in the other.
 - The compiler settings are in `micropolis.java-module`; where a module uses test classes of another, it depends on the
   `testArtifacts` configuration of that module.
+- Error Prone and NullAway run with the `-Xep` flags of `pom.xml`; a flag changed in one place is changed in the other.
+  The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` of
+  `.mvn/jvm.config` itself, which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - `build-logic` holds one convention plugin per topic (`micropolis.java-module`, `testing`, `coverage`, `analysis`,
   `formatting`, `player-jar`), each in its own file, so that changes to different topics do not collide.
 
