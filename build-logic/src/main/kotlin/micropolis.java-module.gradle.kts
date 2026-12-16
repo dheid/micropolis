@@ -82,6 +82,8 @@ for (classPath in
   listOf("compileClasspath", "runtimeClasspath", "testCompileClasspath", "testRuntimeClasspath")) {
   configurations.named(classPath) {
     resolutionStrategy {
+      // gradle.lockfile, which the OSV-Scanner reads; it cannot read the version catalog
+      activateDependencyLocking()
       failOnVersionConflict()
       force(declaredVersions)
     }
@@ -99,3 +101,6 @@ val testJar =
 configurations.consumable("testArtifacts")
 
 artifacts.add("testArtifacts", testJar)
+
+// "allDependencies --write-locks" rewrites every gradle.lockfile; "build" resolves too few
+tasks.register<DependencyReportTask>("allDependencies")

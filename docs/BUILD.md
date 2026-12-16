@@ -151,6 +151,20 @@ Spotless keeps its index of formatted files in `.cache/spotless` instead of `tar
 check every file again. Excluding `.claude/worktrees/**` from every glob saved 13 s per build, and kept
 `spotless:apply` from reformatting other checkouts.
 
+## Gradle lock files
+
+The OSV-Scanner cannot read `gradle/libs.versions.toml`, so every module locks its compile, runtime and test class paths
+in `gradle.lockfile`. A version that differs from the lock fails the build. After changing a dependency, write the locks
+again and commit them:
+
+```bash
+./gradlew allDependencies --write-locks
+```
+
+Dependabot rewrites them itself (from #729 on). It does that on JDK 21 with an init script that uses deprecated API,
+which is why `settings.gradle.kts` asks for JDK 25 only when no locks are written, and why `--warning-mode=fail` is an
+argument of the CI job instead of a property in `gradle.properties`.
+
 ## Player JAR metadata
 
 The shade plugin in `micropolis-distribution/pom.xml` writes what the POM and git know into `META-INF/MANIFEST.MF` of
