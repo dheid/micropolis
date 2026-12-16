@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.7.0](https://github.com/dheid/micropolis/compare/v2.6.1...v2.7.0) (2026-12-16)
+
+
+### Features
+
+* add an AUR package of the game for Arch Linux ([#704](https://github.com/dheid/micropolis/issues/704)) ([160e8cc](https://github.com/dheid/micropolis/commit/160e8cc1f515fcf75ca8e7efa9f112c01551a56f))
+* link website and manual in the about dialog ([#699](https://github.com/dheid/micropolis/issues/699)) ([3ef5376](https://github.com/dheid/micropolis/commit/3ef5376201931955a63a88f7a7fa730f7c7ca43d))
+* publish a snap in the Snap Store for the Ubuntu App Center ([#695](https://github.com/dheid/micropolis/issues/695)) ([f6af85c](https://github.com/dheid/micropolis/commit/f6af85cb91bfac11969c9b18912843e04d9feda4))
+* publish an AppImage with each release ([#705](https://github.com/dheid/micropolis/issues/705)) ([086a956](https://github.com/dheid/micropolis/commit/086a9562a6046ab95d1d610a900a740275769e18))
+* show screenshots in the AppStream metadata ([#714](https://github.com/dheid/micropolis/issues/714)) ([4032cb9](https://github.com/dheid/micropolis/commit/4032cb961c5bd95730dd93c90b13fefe8bb0ebb9))
+
+
+### Bug Fixes
+
+* keep the spaces before links on the website ([#700](https://github.com/dheid/micropolis/issues/700)) ([6d1fe7d](https://github.com/dheid/micropolis/commit/6d1fe7d55163b0e54b557fc30929e5e415a11713))
+
 ## [2.6.1](https://github.com/dheid/micropolis/compare/v2.6.0...v2.6.1) (2026-12-15)
 
 
