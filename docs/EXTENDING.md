@@ -15,7 +15,7 @@ Example: a `TREES` tool that plants one tree per tile like the park tool, but ne
 Take [`ParkTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/ParkTool.java) as the model; the
 other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a building from one center tile).
 
-1. **Test first** in `micropolis-gameplay/src/test/java/micropolisj/gameplay/tool/` (`TestTown.flatCity(seed)`, then
+1. **Test first** in `micropolis-gameplay/src/test/java/micropolisj/gameplay/tool/` (`TownFixture.flatCity(seed)`, then
    apply the tool): a tree appears on dirt and costs the tool's cost; a built-on tile is refused without charge. See
    `ToolInformationTest` for the style. `ToolGoldenMasterTest` runs every constant of `MicropolisTool`, so its
    expectation changes with the new tool; explain that in the PR.
@@ -76,7 +76,7 @@ Example: `AIR_CRASH`.
 4. **Messages**: a constant of `MicropolisMessage` with entries in `CityMessages*.properties`; the menu and prompt
    texts `menu.disasters.<NAME>`, `.key`, `disaster.<NAME>.query` and `.start` in `GuiStrings*.properties`.
 5. **Docs**: the `disaster` command table in [PLAYTESTING.md](PLAYTESTING.md).
-6. **Tests**: strike it on a seeded `TestTown` and assert the map and messages; the code never reads a clock.
+6. **Tests**: strike it on a seeded `TownFixture` and assert the map and messages; the code never reads a clock.
 
 ## Add an overlay
 

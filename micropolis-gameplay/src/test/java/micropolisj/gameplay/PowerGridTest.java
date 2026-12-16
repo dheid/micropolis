@@ -7,14 +7,14 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class PowerGridTest {
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
   private final City city = new City(parts);
   private final PowerGrid grid =
       new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents());
 
   private void line() {
     for (int x = 10; x < 15; x++) {
-      TestTown.buildOk(city, MicropolisTool.WIRE, x, 10);
+      TownFixture.buildOk(city, MicropolisTool.WIRE, x, 10);
     }
     grid.getPlants().add(new CityLocation(10, 10));
   }

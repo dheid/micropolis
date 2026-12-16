@@ -3,7 +3,7 @@ package micropolisj.gameplay.tool;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Which strokes the history keeps, and for how long. */
@@ -14,7 +14,7 @@ class ToolHistoryLimitTest {
   private static final int FUNDS = 10_000;
   private static final int LIMIT = 2;
 
-  private final City city = TestTown.flatCity(1);
+  private final City city = TownFixture.flatCity(1);
   private final ToolHistory history = new ToolHistory(LIMIT);
 
   ToolHistoryLimitTest() {

@@ -7,7 +7,7 @@ import java.util.Set;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityListener;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,10 +21,10 @@ class AdvisorMessagesTest {
 
   @BeforeAll
   static void simulateNeglectedCity() {
-    City city = TestTown.flatCity(11);
+    City city = TownFixture.flatCity(11);
     for (int y = 10; y < 40; y += 4) {
       for (int x = 10; x < 70; x += 4) {
-        TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, x, y);
+        TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, x, y);
       }
     }
     city.getBudget().setCityTax(15);
@@ -51,7 +51,7 @@ class AdvisorMessagesTest {
                 // nothing to do
               }
             });
-    TestTown.tick(city, 6000);
+    TownFixture.tick(city, 6000);
   }
 
   @ParameterizedTest

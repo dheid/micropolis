@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.stream.IntStream;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Dragging roads, rails and wires. */
@@ -21,7 +21,7 @@ class LineStrokeTest {
   }
 
   private static City cityWithRiver() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     for (int x = 20; x < 30; x++) {
       city.getCityMap().setTile(x, 30, RIVER);
     }
@@ -30,14 +30,14 @@ class LineStrokeTest {
 
   @Test
   void draggingARoadSucceeds() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     assertThat(drag(city, MicropolisTool.ROADS, 20, 30, 40, 30)).isEqualTo(ToolResult.SUCCESS);
   }
 
   @Test
   void draggingARoadBuildsALine() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     drag(city, MicropolisTool.ROADS, 20, 30, 40, 30);
 
@@ -47,7 +47,7 @@ class LineStrokeTest {
 
   @Test
   void roadsConnectAtCrossings() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     drag(city, MicropolisTool.ROADS, 20, 30, 40, 30);
 
     drag(city, MicropolisTool.ROADS, 30, 20, 30, 40);
@@ -58,7 +58,7 @@ class LineStrokeTest {
 
   @Test
   void railLinesCanBeDragged() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     drag(city, MicropolisTool.RAIL, 20, 30, 30, 30);
 
@@ -67,7 +67,7 @@ class LineStrokeTest {
 
   @Test
   void wireLinesCanBeDragged() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     drag(city, MicropolisTool.WIRE, 20, 35, 30, 35);
 

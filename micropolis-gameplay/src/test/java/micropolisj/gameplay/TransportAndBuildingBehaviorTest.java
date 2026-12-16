@@ -41,19 +41,19 @@ class TransportAndBuildingBehaviorTest {
 
   @Test
   void aPoweredAirportSendsOutPlanesAndCopters() {
-    City city = TestTown.flatCity(4);
-    TestTown.buildOk(city, MicropolisTool.AIRPORT, 30, 30);
-    TestTown.buildOk(city, MicropolisTool.POWERPLANT, 36, 30);
+    City city = TownFixture.flatCity(4);
+    TownFixture.buildOk(city, MicropolisTool.AIRPORT, 30, 30);
+    TownFixture.buildOk(city, MicropolisTool.POWERPLANT, 36, 30);
 
     assertThat(spritesSeen(city, 6000)).contains(SpriteKind.AIR, SpriteKind.COP);
   }
 
   @Test
   void aPoweredSeaportAttractsShips() {
-    City city = TestTown.flatCity(4);
+    City city = TownFixture.flatCity(4);
     floodTheMapEdges(city);
-    TestTown.buildOk(city, MicropolisTool.SEAPORT, 30, 30);
-    TestTown.buildOk(city, MicropolisTool.POWERPLANT, 34, 30);
+    TownFixture.buildOk(city, MicropolisTool.SEAPORT, 30, 30);
+    TownFixture.buildOk(city, MicropolisTool.POWERPLANT, 34, 30);
 
     assertThat(spritesSeen(city, 6000)).contains(SpriteKind.SHI);
   }
@@ -61,9 +61,9 @@ class TransportAndBuildingBehaviorTest {
   @ParameterizedTest
   @ValueSource(chars = {TileConstants.BRWH, TileConstants.BRWV})
   void anOpenDrawbridgeClosesWithoutShipsNearby(char openBridge) {
-    City city = TestTown.flatCity(4);
+    City city = TownFixture.flatCity(4);
     city.getCityMap().setTile(20, 20, openBridge);
-    TestTown.tick(city, 3000);
+    TownFixture.tick(city, 3000);
 
     assertThat(city.getCityMap().getTile(20, 20)).isNotEqualTo(openBridge);
   }
@@ -71,7 +71,7 @@ class TransportAndBuildingBehaviorTest {
   @Test
   void draggingABuildingToolMovesTheBuilding() {
     ToolStroke stroke =
-        MicropolisTool.POWERPLANT.beginStroke(TestTown.flatCity(4).getToolTarget(), 10, 10);
+        MicropolisTool.POWERPLANT.beginStroke(TownFixture.flatCity(4).getToolTarget(), 10, 10);
     stroke.dragTo(40, 50);
 
     assertThat(stroke.getBounds()).isEqualTo(new CityRect(39, 49, 4, 4));

@@ -6,11 +6,11 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.Sprite;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class MonsterSpriteTest {
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
   private final City city = new City(parts);
 
   @Test

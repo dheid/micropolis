@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class AirportTest {
@@ -15,7 +15,7 @@ class AirportTest {
   private static final int Y = 32;
 
   private static CityParts cityWith(long seed, char centerTile) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     parts.getMap().setTile(X, Y, centerTile);
     return parts;
   }

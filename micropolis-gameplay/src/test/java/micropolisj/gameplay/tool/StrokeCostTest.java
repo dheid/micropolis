@@ -7,7 +7,7 @@ import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -36,7 +36,7 @@ class StrokeCostTest {
   private static final int WATER_TILES = WATER_TO_X - WATER_FROM_X + 1;
 
   private static City richFlatCity() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getBudget().setTotalFunds(RICH_TOWN_FUNDS);
     return city;
   }
@@ -100,7 +100,7 @@ class StrokeCostTest {
 
   @Test
   void unaffordableRoadStrokeIsRejectedAsAWhole() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);
@@ -110,7 +110,7 @@ class StrokeCostTest {
 
   @Test
   void unaffordableRoadStrokeChargesNothing() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     int funds = ROAD_COST * TILES_IN_STROKE - 1;
     city.getBudget().setTotalFunds(funds);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
@@ -123,7 +123,7 @@ class StrokeCostTest {
 
   @Test
   void unaffordableRoadStrokeLeavesTheDraggedTilesUnbuilt() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getBudget().setTotalFunds(ROAD_COST * TILES_IN_STROKE - 1);
     ToolStroke stroke = MicropolisTool.ROADS.beginStroke(city.getToolTarget(), FROM_X, Y);
     stroke.dragTo(TO_X, Y);

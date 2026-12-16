@@ -12,7 +12,7 @@ class StreamStorageTest {
 
   @Test
   void savesTheBytesOfTheCityToAStream() throws IOException {
-    City town = TestTown.town(3);
+    City town = TownFixture.town(3);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
 
     town.getStorage().save(out);
@@ -22,7 +22,7 @@ class StreamStorageTest {
 
   @Test
   void opensWhatItSavedToAStream() throws IOException {
-    City town = TestTown.town(3);
+    City town = TownFixture.town(3);
     byte[] saved = town.getStorage().toBytes();
     City loaded = new City(new Random(1));
 

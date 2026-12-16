@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Test;
 class DisasterTest {
 
   private static City town(long seed) {
-    return TestTown.buildTown(TestTown.flatCity(seed));
+    return TownFixture.buildTown(TownFixture.flatCity(seed));
   }
 
   @Test
   void fireIgnitesATile() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.WOODS);
@@ -27,7 +27,7 @@ class DisasterTest {
 
     city.getDisasters().fire();
 
-    assertThat(TestTown.countTiles(city, FIRE, FIRE + 7)).isPositive();
+    assertThat(TownFixture.countTiles(city, FIRE, FIRE + 7)).isPositive();
   }
 
   @Test
@@ -35,7 +35,7 @@ class DisasterTest {
     City city = town(1);
     city.getDisasters().fire();
 
-    assertThatNoException().isThrownBy(() -> TestTown.tick(city, 6000));
+    assertThatNoException().isThrownBy(() -> TownFixture.tick(city, 6000));
   }
 
   @Test
@@ -56,14 +56,14 @@ class DisasterTest {
     city.getDisasters().earthquake();
 
     assertThat(
-            TestTown.countTiles(city, FIRE, FIRE + 7)
-                + TestTown.countTiles(city, RUBBLE, RUBBLE + 3))
+            TownFixture.countTiles(city, FIRE, FIRE + 7)
+                + TownFixture.countTiles(city, RUBBLE, RUBBLE + 3))
         .isPositive();
   }
 
   @Test
   void floodCreatesWaterNextToWater() {
-    CityParts parts = TestTown.flatParts(3);
+    CityParts parts = TownFixture.flatParts(3);
     City city = new City(parts);
     for (int y = 40; y < 60; y++) {
       for (int x = 40; x < 60; x++) {
@@ -72,21 +72,21 @@ class DisasterTest {
     }
 
     city.getDisasters().flood();
-    TestTown.tick(city, 500);
+    TownFixture.tick(city, 500);
 
     assertThat(parts.getDisasters().getFloodCnt()).isGreaterThanOrEqualTo(0);
   }
 
   @Test
   void meltdownNeedsANuclearPlant() {
-    assertThat(TestTown.flatCity(7).getDisasters().meltdown()).isFalse();
+    assertThat(TownFixture.flatCity(7).getDisasters().meltdown()).isFalse();
   }
 
   @Test
   void meltdownOfANuclearPlantDoesNotFail() {
-    CityParts parts = TestTown.flatParts(7);
+    CityParts parts = TownFixture.flatParts(7);
     City city = new City(parts);
-    TestTown.buildOk(city, MicropolisTool.NUCLEAR, 30, 30);
+    TownFixture.buildOk(city, MicropolisTool.NUCLEAR, 30, 30);
     parts.getCensus().count(CensusCounter.NUCLEAR_PLANT);
     parts.getPowerGrid().getPlants();
 

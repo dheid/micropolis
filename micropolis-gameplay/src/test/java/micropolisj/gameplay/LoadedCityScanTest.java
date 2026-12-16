@@ -17,7 +17,7 @@ class LoadedCityScanTest {
   @Test
   void loadingFindsTheCenterOfTheCity(@TempDir Path dir) throws IOException {
     Path file = dir.resolve("town.cty");
-    AtomicFile.write(file, TestTown.town(7).getStorage()::save);
+    AtomicFile.write(file, TownFixture.town(7).getStorage()::save);
     City loaded = new City(new Random(1));
 
     loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
@@ -29,8 +29,8 @@ class LoadedCityScanTest {
   @Test
   void knowsThePopulationBeforeTheFirstStepEvenIfSavedDuringAScan(@TempDir Path dir)
       throws IOException {
-    City town = TestTown.town(7);
-    TestTown.tick(town, 4000);
+    City town = TownFixture.town(7);
+    TownFixture.tick(town, 4000);
     Path file = dir.resolve("town.cty");
     AtomicFile.write(file, town.getStorage()::save);
     City loaded = new City(new Random(1));

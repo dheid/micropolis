@@ -15,11 +15,11 @@ class LoadedEvaluationTest {
 
   @BeforeEach
   void openSavedCity() throws IOException {
-    City saved = TestTown.town(5);
-    TestTown.tick(saved, 60_000);
+    City saved = TownFixture.town(5);
+    TownFixture.tick(saved, 60_000);
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     saved.getStorage().save(bytes);
-    opened = TestTown.flatCity(5);
+    opened = TownFixture.flatCity(5);
     opened.getStorage().open(new ByteArrayInputStream(bytes.toByteArray()));
   }
 

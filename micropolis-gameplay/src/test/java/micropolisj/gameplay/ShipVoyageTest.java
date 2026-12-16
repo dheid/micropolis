@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class ShipVoyageTest {
 
   private static CityParts cityWithPond() {
-    CityParts parts = TestTown.flatParts(2);
+    CityParts parts = TownFixture.flatParts(2);
     for (int y = 30; y <= 70; y++) {
       for (int x = 40; x <= 80; x++) {
         parts.getMap().setTile(x, y, TileConstants.CHANNEL);
@@ -86,7 +86,7 @@ class ShipVoyageTest {
 
   @Test
   void generateShipDoesNothingWithoutChannel() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
 
     for (int i = 0; i < 20; i++) {
       parts.getSpawner().generateShip();

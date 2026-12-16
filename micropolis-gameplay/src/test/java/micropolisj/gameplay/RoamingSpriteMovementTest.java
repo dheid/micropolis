@@ -40,21 +40,21 @@ class RoamingSpriteMovementTest {
 
   @Test
   void monsterWalksWithoutFailing() {
-    MonsterSprite sprite = new MonsterSprite(TestTown.townParts(5), 50 * 16, 50 * 16);
+    MonsterSprite sprite = new MonsterSprite(TownFixture.townParts(5), 50 * 16, 50 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 1500));
   }
 
   @Test
   void tornadoMovesAndDestroys() {
-    TornadoSprite sprite = new TornadoSprite(TestTown.townParts(6), 30 * 16, 23 * 16);
+    TornadoSprite sprite = new TornadoSprite(TownFixture.townParts(6), 30 * 16, 23 * 16);
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 1500));
   }
 
   @Test
   void explosionBurnsOut() {
-    ExplosionSprite sprite = new ExplosionSprite(TestTown.flatParts(7), 40 * 16, 40 * 16);
+    ExplosionSprite sprite = new ExplosionSprite(TownFixture.flatParts(7), 40 * 16, 40 * 16);
 
     moveMany(sprite, 50);
 
@@ -63,10 +63,10 @@ class RoamingSpriteMovementTest {
 
   @Test
   void spritesAreRemovedFromTheCityWhenDone() {
-    City city = TestTown.flatCity(8);
+    City city = TownFixture.flatCity(8);
     city.getDisasters().monster();
 
-    TestTown.tick(city, 6000);
+    TownFixture.tick(city, 6000);
 
     assertThat(city.getMapSource().sprites().get())
         .allSatisfy(s -> assertThat(s.getFrame()).isNotZero());
@@ -75,7 +75,7 @@ class RoamingSpriteMovementTest {
   @ParameterizedTest
   @MethodSource("factories")
   void everySpriteCanBeCreatedAndMovedOnTheDefaultMap(Function<CityParts, Sprite> factory) {
-    Sprite sprite = factory.apply(TestTown.townParts(9));
+    Sprite sprite = factory.apply(TownFixture.townParts(9));
 
     assertThatNoException().isThrownBy(() -> moveMany(sprite, 100));
   }

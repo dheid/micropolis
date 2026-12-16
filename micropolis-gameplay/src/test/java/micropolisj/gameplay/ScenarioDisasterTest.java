@@ -20,14 +20,14 @@ class ScenarioDisasterTest {
   private final MessageRecorder messages = new MessageRecorder();
 
   private City shakenCity() {
-    City city = TestTown.flatCity(7);
+    City city = TownFixture.flatCity(7);
     city.getCityEvents().subscribe(messages);
     city.getEvaluation().getScenario().setProgress(SHAKEN.start());
     return city;
   }
 
   private static void simulateWeeks(City city, int weeks) {
-    TestTown.tick(city, weeks * FRAMES_PER_WEEK);
+    TownFixture.tick(city, weeks * FRAMES_PER_WEEK);
   }
 
   @Test

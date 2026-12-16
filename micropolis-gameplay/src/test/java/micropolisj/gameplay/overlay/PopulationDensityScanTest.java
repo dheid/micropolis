@@ -4,20 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 class PopulationDensityScanTest {
 
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
 
   private final City city = new City(parts);
   private final PopulationDensityScan scan =
       new PopulationDensityScan(parts.getMap(), parts.getZones());
 
   private void zone() {
-    TestTown.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);
+    TownFixture.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);
     city.getCityMap().setTile(40, 30, (char) 436);
   }
 

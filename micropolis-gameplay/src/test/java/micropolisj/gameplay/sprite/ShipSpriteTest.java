@@ -7,7 +7,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.MessageRecorder;
 import micropolisj.gameplay.Sprite;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the cargo ship. */
@@ -16,7 +16,7 @@ class ShipSpriteTest {
   private static final int EAST = 3;
 
   private static CityParts channelCity(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     for (int y = 0; y < parts.getMap().getHeight(); y++) {
       for (int x = 0; x < parts.getMap().getWidth(); x++) {
         parts.getMap().setTile(x, y, CHANNEL);
@@ -82,7 +82,7 @@ class ShipSpriteTest {
 
   @Test
   void shipOnLandSinksAndIsRemoved() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     ShipSprite ship = new ShipSprite(parts, 50, 50, 0);
 
     ship.move();

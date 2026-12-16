@@ -16,7 +16,7 @@ class ZoneAtMapBorderTest {
   private static final char STADIUM_GAME = 832;
   private static final char STADIUM_GAME_SHUT_DOWN = 711;
 
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
 
   @ParameterizedTest
   @CsvSource({"0,0", "119,0", "0,99", "119,99"})

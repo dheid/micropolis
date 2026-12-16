@@ -6,7 +6,7 @@ import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
 class DisastersTest {
-  private final CityParts parts = TestTown.flatParts(1);
+  private final CityParts parts = TownFixture.flatParts(1);
   private final Disasters disasters = new Disasters(parts);
 
   @Test

@@ -31,10 +31,10 @@ class TerrainDecayAndBridgeTest {
 
   /** A town whose road budget is cut to zero and then collected, so roads are unfunded. */
   private static CityParts townWithUnfundedRoads(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
-    City city = TestTown.buildTown(new City(parts));
+    CityParts parts = TownFixture.flatParts(seed);
+    City city = TownFixture.buildTown(new City(parts));
     city.getBudget().setRoadPercent(0.0);
-    TestTown.tick(city, 3000);
+    TownFixture.tick(city, 3000);
     checkState(city.getBudget().getRoadEffect() < 30, "the roads are still funded");
     return parts;
   }
@@ -82,7 +82,7 @@ class TerrainDecayAndBridgeTest {
 
   @Test
   void floodSpreadsToNeighbouringTilesWhileTheFloodLasts() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     City city = new City(parts);
     city.getCityMap()
         .setTile(60, 50, (char) 5); // first river edge tile, from which makeFlood starts
@@ -92,12 +92,12 @@ class TerrainDecayAndBridgeTest {
 
     process(parts, TerrainKind.FLOOD, 50, 50, 2000);
 
-    assertThat(TestTown.countTiles(city, FLOOD, FLOOD + 2)).isGreaterThan(1);
+    assertThat(TownFixture.countTiles(city, FLOOD, FLOOD + 2)).isGreaterThan(1);
   }
 
   @Test
   void closedBridgeOpensForANearbyShip() {
-    CityParts parts = TestTown.flatParts(5);
+    CityParts parts = TownFixture.flatParts(5);
     City city = new City(parts);
     for (int x = 5; x < 100; x++) {
       city.getCityMap().setTile(x, 0, CHANNEL);
@@ -113,7 +113,7 @@ class TerrainDecayAndBridgeTest {
 
   @Test
   void openBridgeClosesAgainWhenNoShipIsNear() {
-    CityParts parts = TestTown.flatParts(6);
+    CityParts parts = TownFixture.flatParts(6);
     City city = new City(parts);
     city.getCityMap().setTile(50, 50, BRWH);
     city.getCityMap().setTile(50, 49, CHANNEL);

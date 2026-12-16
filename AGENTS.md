@@ -171,10 +171,10 @@ with additional opt-in checks and NullAway inside `javac` (flags in `.mvn/jvm.co
 compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `process-test-classes`; CI
 runs SpotBugs, PMD and `spotless:check` once, in the Linux job `Static analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
-rule active. `spotbugs-baseline.xml` holds only justified suppressions; `pmd-baseline.properties` lists known findings
-as `class=Rule,Rule` – an entry hides every finding of that rule in that class. Never add entries to a baseline;
-remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked` packages (JSpecify,
-`package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
+rule active. `spotbugs-baseline.xml` holds only justified suppressions; never add entries to it,
+remove them when fixing. PMD has no baseline,
+because Gradle's PMD plugin knows none. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked`
+packages (JSpecify, `package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
 Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
 
 **Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
@@ -395,7 +395,7 @@ Rules for test code, which is held to the same standard as production code (F.I.
 repeatable, self-validating, timely):
 
 - JUnit Jupiter + AssertJ only (`assertThat(...)`); no JUnit 4, no Hamcrest, no mocking framework
-  unless justified – prefer hand-written fakes and small test builders (`TestTown`). Architecture rules use ArchUnit's
+  unless justified – prefer hand-written fakes and small test builders (`TownFixture`). Architecture rules use ArchUnit's
   core library, asserted as `assertThat(ProductionClasses.violationsOf(RULE)).isEmpty()`, one rule per test.
 - Tests live in the package of the class they test. Test names describe behavior:
   `collectsTaxesOnlyAtTaxFrequency()`, or use `@DisplayName`.

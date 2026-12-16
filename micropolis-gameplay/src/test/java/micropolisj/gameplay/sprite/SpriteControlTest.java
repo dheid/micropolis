@@ -9,7 +9,7 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,7 +29,7 @@ class SpriteControlTest {
 
   @Test
   void aSecondCallReusesTheMonster() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     city.getDisasters().monster();
     city.getDisasters().monster();
@@ -39,7 +39,7 @@ class SpriteControlTest {
 
   @Test
   void theMonsterStartsInARiverIfThereIsOne() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
@@ -53,7 +53,7 @@ class SpriteControlTest {
 
   @Test
   void aSecondCallSendsTheMonsterBackToThePollution() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     city.getDisasters().monster();
     MonsterSprite monster = monsterOf(parts);
@@ -69,7 +69,7 @@ class SpriteControlTest {
 
   @Test
   void aSecondCallReusesTheTornado() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     city.getDisasters().tornado();
     city.getDisasters().tornado();
@@ -80,7 +80,7 @@ class SpriteControlTest {
   @ParameterizedTest
   @ValueSource(longs = {1, 2, 3, 4, 5, 6, 7, 8})
   void shipsEnterThroughAChannelAtTheMapEdge(long seed) {
-    CityParts parts = TestTown.flatParts(seed);
+    CityParts parts = TownFixture.flatParts(seed);
     City city = new City(parts);
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
@@ -95,16 +95,16 @@ class SpriteControlTest {
   @ParameterizedTest
   @CsvSource({"10, 11", "110, 7"})
   void planesTakeOffTowardsTheRoomierSide(int xpos, int frame) {
-    assertThat(new AirplaneSprite(TestTown.flatParts(1), xpos, 50).getFrame()).isEqualTo(frame);
+    assertThat(new AirplaneSprite(TownFixture.flatParts(1), xpos, 50).getFrame()).isEqualTo(frame);
   }
 
   @Test
   void collidingPlanesExplode() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     parts.getSpawner().generatePlane(50, 50);
     parts.getSpawner().generateCopter(50, 50);
-    TestTown.tick(city, 3);
+    TownFixture.tick(city, 3);
 
     assertThat(kinds(parts)).doesNotContain(SpriteKind.AIR, SpriteKind.COP);
   }
@@ -112,7 +112,7 @@ class SpriteControlTest {
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
   void theCopterHeadsForDisasters(boolean monster) {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);
     if (monster) {
       city.getDisasters().monster();

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Pins the yearly judgement of towns with different taxes over a long time. */
@@ -17,10 +17,10 @@ class CityEvalCharacterizationTest {
   void judgesTownsUnchanged() {
     StringBuilder judgements = new StringBuilder();
     for (int tax : TAX_RATES) {
-      City city = TestTown.town(7);
+      City city = TownFixture.town(7);
       city.getBudget().setCityTax(tax);
       for (int round = 0; round < ROUNDS; round++) {
-        TestTown.tick(city, TICKS_PER_ROUND);
+        TownFixture.tick(city, TICKS_PER_ROUND);
         describe(city, judgements);
       }
     }

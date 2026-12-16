@@ -22,8 +22,8 @@ class ClassicHeaderTest {
   @TempDir private Path dir;
 
   private static byte[] classicCity() {
-    City town = TestTown.town(1);
-    TestTown.tick(town, 100);
+    City town = TownFixture.town(1);
+    TownFixture.tick(town, 100);
     return Arrays.copyOf(town.getStorage().toBytes(), CITY_LENGTH);
   }
 

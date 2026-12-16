@@ -22,7 +22,7 @@ final class PatchedCity {
 
   static City with(Path dir, int offset, byte[] bytes) throws IOException {
     Path file = dir.resolve("patched.cty");
-    AtomicFile.write(file, TestTown.town(1).getStorage()::save);
+    AtomicFile.write(file, TownFixture.town(1).getStorage()::save);
     byte[] data = Files.readAllBytes(file);
     System.arraycopy(bytes, 0, data, offset, bytes.length);
     Files.write(file, data);

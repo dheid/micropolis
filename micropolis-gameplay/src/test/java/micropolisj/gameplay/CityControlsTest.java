@@ -14,11 +14,11 @@ class CityControlsTest {
   @ParameterizedTest
   @ValueSource(ints = {GameLevel.MIN_LEVEL, 1, GameLevel.MAX_LEVEL})
   void cityRunsOnEveryLevelAtFastSpeed(int level) {
-    City city = TestTown.town(7);
+    City city = TownFixture.town(7);
     city.getSettings().setGameLevel(level);
     city.getSettings().setSpeed(Speed.FAST);
 
-    TestTown.tick(city, 2000);
+    TownFixture.tick(city, 2000);
 
     assertThat(city.getSettings().getOptions())
         .extracting(CityOptions::gameLevel, CityOptions::simSpeed)
@@ -27,7 +27,7 @@ class CityControlsTest {
 
   @Test
   void autoBulldozeToggles() {
-    City city = TestTown.town(8);
+    City city = TownFixture.town(8);
     boolean before = city.getSettings().getOptions().autoBulldoze();
 
     city.getSettings().toggleAutoBulldoze();
@@ -37,7 +37,7 @@ class CityControlsTest {
 
   @Test
   void autoBudgetToggles() {
-    City city = TestTown.town(8);
+    City city = TownFixture.town(8);
     boolean before = city.getSettings().getOptions().autoBudget();
 
     city.getSettings().toggleAutoBudget();
@@ -47,7 +47,7 @@ class CityControlsTest {
 
   @Test
   void autoGoToggles() {
-    City city = TestTown.town(8);
+    City city = TownFixture.town(8);
 
     city.getSettings().toggleAutoGo();
 

@@ -4,7 +4,7 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Taking strokes back and applying them again. */
@@ -16,7 +16,7 @@ class ToolHistoryTest {
   private static final int ROAD_COST = 10;
   private static final int LIMIT = 10;
 
-  private final City city = TestTown.flatCity(1);
+  private final City city = TownFixture.flatCity(1);
   private final ToolHistory history = new ToolHistory(LIMIT);
 
   ToolHistoryTest() {

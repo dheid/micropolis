@@ -42,7 +42,7 @@ class SavedScenarioTest {
 
   /** The city file of a city playing Rio de Janeiro, with the given weeks left in its section. */
   private Path written(int eventWeeks, int deadlineWeeks) throws IOException {
-    City city = TestTown.flatCity(3);
+    City city = TownFixture.flatCity(3);
     city.getEvaluation()
         .getScenario()
         .setProgress(
@@ -76,7 +76,7 @@ class SavedScenarioTest {
 
   @Test
   void keepsTheProgressOfAScenarioOverSavingAndLoading() throws IOException {
-    City city = TestTown.flatCity(3);
+    City city = TownFixture.flatCity(3);
     ScenarioProgress halfway =
         new ScenarioProgress(
             Scenario.RIO_DE_JANEIRO,
@@ -90,7 +90,7 @@ class SavedScenarioTest {
 
   @Test
   void leavesACityWithoutAScenarioWithoutOne() throws IOException {
-    assertThat(savedAndLoaded(TestTown.flatCity(3)).getEvaluation().getScenario().getProgress())
+    assertThat(savedAndLoaded(TownFixture.flatCity(3)).getEvaluation().getScenario().getProgress())
         .isEmpty();
   }
 

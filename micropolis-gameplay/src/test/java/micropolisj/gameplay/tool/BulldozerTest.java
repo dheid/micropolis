@@ -5,37 +5,37 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class BulldozerTest {
 
   @Test
   void bulldozerDestroysBuildingWithExplosions() {
-    City city = TestTown.flatCity(1);
-    TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
+    City city = TownFixture.flatCity(1);
+    TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, 30, 30);
 
-    TestTown.buildOk(city, MicropolisTool.BULLDOZER, 30, 30);
+    TownFixture.buildOk(city, MicropolisTool.BULLDOZER, 30, 30);
 
     // a bulldozed zone leaves small explosions that burn out to rubble/dirt
-    assertThat(TestTown.countTiles(city, TileConstants.TINYEXP, TileConstants.TINYEXP + 7))
+    assertThat(TownFixture.countTiles(city, TileConstants.TINYEXP, TileConstants.TINYEXP + 7))
         .isEqualTo(9);
   }
 
   @Test
   void bulldozerOnEmptyLandIsNotShortOfMoney() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
-    ToolResult result = TestTown.build(city, MicropolisTool.BULLDOZER, 30, 30);
+    ToolResult result = TownFixture.build(city, MicropolisTool.BULLDOZER, 30, 30);
 
     assertThat(result).isNotEqualTo(ToolResult.INSUFFICIENT_FUNDS);
   }
 
   @Test
   void bulldozerLeavesEmptyLandAlone() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
-    TestTown.build(city, MicropolisTool.BULLDOZER, 30, 30);
+    TownFixture.build(city, MicropolisTool.BULLDOZER, 30, 30);
 
     assertThat(city.getCityMap().getTile(30, 30)).isEqualTo(DIRT);
   }

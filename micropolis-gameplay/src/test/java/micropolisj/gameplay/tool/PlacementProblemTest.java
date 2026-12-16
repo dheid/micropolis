@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.entry;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -19,7 +19,7 @@ class PlacementProblemTest {
   private static final int Y = 50;
 
   private static City cityWith(int tile) {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     city.getCityMap().setTile(X, Y, (char) tile);
     return city;
   }
@@ -53,8 +53,8 @@ class PlacementProblemTest {
 
   @Test
   void namesABuildingInTheWay() {
-    City city = TestTown.flatCity(1);
-    TestTown.buildOk(city, MicropolisTool.RESIDENTIAL, X, Y);
+    City city = TownFixture.flatCity(1);
+    TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, X, Y);
 
     assertThat(plan(city, MicropolisTool.POWERPLANT, X, Y).getProblem())
         .contains(PlacementProblem.BUILDING);
@@ -62,7 +62,7 @@ class PlacementProblemTest {
 
   @Test
   void blocksNothingOnClearGround() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
 
     assertThat(plan(city, MicropolisTool.AIRPORT, X, Y).getBlocked()).isEmpty();
   }
@@ -82,8 +82,8 @@ class PlacementProblemTest {
       value = MicropolisTool.class,
       names = {"ROADS", "RAIL", "WIRE"})
   void blocksNothingWhereTheLineAlreadyRuns(MicropolisTool tool) {
-    City city = TestTown.flatCity(1);
-    TestTown.buildOk(city, tool, X, Y);
+    City city = TownFixture.flatCity(1);
+    TownFixture.buildOk(city, tool, X, Y);
 
     assertThat(plan(city, tool, X, Y).getBlocked()).isEmpty();
   }

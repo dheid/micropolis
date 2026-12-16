@@ -21,7 +21,7 @@ class ClassicCityFileTest {
 
   private byte[] savedTown() throws IOException {
     Path file = dir.resolve("town.cty");
-    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
+    AtomicFile.write(file, TownFixture.town(5).getStorage()::save);
     return Files.readAllBytes(file);
   }
 
@@ -52,7 +52,7 @@ class ClassicCityFileTest {
     Path file = dir.resolve("old.cty");
     Files.write(file, new byte[100_000]);
 
-    AtomicFile.write(file, TestTown.town(5).getStorage()::save);
+    AtomicFile.write(file, TownFixture.town(5).getStorage()::save);
 
     assertThat(Files.size(file)).isEqualTo(savedTown().length);
   }

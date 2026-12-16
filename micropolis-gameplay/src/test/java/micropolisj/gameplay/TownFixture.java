@@ -8,9 +8,9 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolResult;
 
 /** Builds small, reproducible cities for tests. */
-public final class TestTown {
+public final class TownFixture {
 
-  private TestTown() {}
+  private TownFixture() {}
 
   /** An empty, flat city (all dirt) with plenty of money and a seeded random generator. */
   public static City flatCity(long seed) {

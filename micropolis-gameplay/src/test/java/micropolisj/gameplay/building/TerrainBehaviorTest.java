@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.TestTown;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 /** Characterization tests for the per-tile terrain behaviors (fire, flood, road, ...). */
@@ -33,7 +33,7 @@ class TerrainBehaviorTest {
 
   @Test
   void fireIncrementsFirePopulationOncePerProcessedTile() {
-    CityParts parts = TestTown.flatParts(1);
+    CityParts parts = TownFixture.flatParts(1);
     parts.getMap().setTile(X, Y, FIRE);
 
     process(parts, TerrainKind.FIRE, 3);
@@ -43,7 +43,7 @@ class TerrainBehaviorTest {
 
   @Test
   void fireEventuallyBurnsOutToRubble() {
-    CityParts parts = TestTown.flatParts(2);
+    CityParts parts = TownFixture.flatParts(2);
     parts.getMap().setTile(X, Y, FIRE);
 
     process(parts, TerrainKind.FIRE, MANY_TRIES);
@@ -53,7 +53,7 @@ class TerrainBehaviorTest {
 
   @Test
   void fireSpreadsToCombustibleNeighbours() {
-    CityParts parts = TestTown.flatParts(3);
+    CityParts parts = TownFixture.flatParts(3);
     parts.getMap().setTile(X, Y, FIRE);
     parts.getMap().setTile(X + 1, Y, WOODS);
     parts.getMap().setTile(X - 1, Y, WOODS);
@@ -66,12 +66,12 @@ class TerrainBehaviorTest {
       behavior.processTile(X, Y);
     }
 
-    assertThat(TestTown.countTiles(parts.getMap().getTiles(), FIRE, FIRE + 3)).isGreaterThan(1);
+    assertThat(TownFixture.countTiles(parts.getMap().getTiles(), FIRE, FIRE + 3)).isGreaterThan(1);
   }
 
   @Test
   void floodWithoutRemainingFloodCountDriesUpToDirt() {
-    CityParts parts = TestTown.flatParts(4);
+    CityParts parts = TownFixture.flatParts(4);
     parts.getMap().setTile(X, Y, FLOOD);
 
     process(parts, TerrainKind.FLOOD, MANY_TRIES);
@@ -81,7 +81,7 @@ class TerrainBehaviorTest {
 
   @Test
   void radioactiveTileEventuallyDecaysToDirt() {
-    CityParts parts = TestTown.flatParts(5);
+    CityParts parts = TownFixture.flatParts(5);
     parts.getMap().setTile(X, Y, RADTILE);
 
     process(parts, TerrainKind.RADIOACTIVE, 200_000);
@@ -91,7 +91,7 @@ class TerrainBehaviorTest {
 
   @Test
   void explosionTileBecomesRubble() {
-    CityParts parts = TestTown.flatParts(6);
+    CityParts parts = TownFixture.flatParts(6);
 
     process(parts, TerrainKind.EXPLOSION, 1);
 

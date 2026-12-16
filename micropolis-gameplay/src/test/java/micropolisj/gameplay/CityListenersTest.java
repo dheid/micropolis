@@ -11,7 +11,7 @@ class CityListenersTest {
 
   @Test
   void mapListenerIsToldAboutTileChanges() {
-    City city = TestTown.flatCity(1);
+    City city = TownFixture.flatCity(1);
     CountingMapListener listener = new CountingMapListener();
     city.getMapEvents().subscribe(listener);
 
@@ -22,7 +22,7 @@ class CityListenersTest {
 
   @Test
   void removedMapListenerIsNoLongerNotified() {
-    City city = TestTown.flatCity(2);
+    City city = TownFixture.flatCity(2);
     CountingMapListener listener = new CountingMapListener();
     city.getMapEvents().subscribe(listener);
     city.getMapEvents().unsubscribe(listener);
@@ -34,7 +34,7 @@ class CityListenersTest {
 
   @Test
   void cityListenerIsToldAboutFundsChanges() {
-    City city = TestTown.flatCity(3);
+    City city = TownFixture.flatCity(3);
     CountingCityListener listener = new CountingCityListener();
     city.getCityEvents().subscribe(listener);
 
@@ -45,7 +45,7 @@ class CityListenersTest {
 
   @Test
   void removedCityListenerIsNoLongerNotified() {
-    City city = TestTown.flatCity(4);
+    City city = TownFixture.flatCity(4);
     CountingCityListener listener = new CountingCityListener();
     city.getCityEvents().subscribe(listener);
     city.getCityEvents().unsubscribe(listener);
@@ -57,7 +57,7 @@ class CityListenersTest {
 
   @Test
   void removedEarthquakeListenerIsNoLongerNotified() {
-    City city = TestTown.town(5);
+    City city = TownFixture.town(5);
     AtomicInteger notified = new AtomicInteger();
     EarthquakeListener listener = notified::incrementAndGet;
     city.getMapEvents().addEarthquakeListener(listener);
