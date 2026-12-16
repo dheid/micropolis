@@ -29,7 +29,8 @@ Made by the maintainer on 2026-12-16:
   - Outputs go to `build/`; the player JAR to `build/libs/micropolis-<version>.jar` in the repository root.
   - The Gradle wrapper JAR is the only committed binary, validated in CI ([SUPPLY_CHAIN.md](SUPPLY_CHAIN.md)).
   - The PMD baseline is removed before, because Gradle's PMD plugin has none.
-  - Local build cache on; CI without build cache, with a dependency cache only.
+  - Local build cache on; CI with a dependency cache, and of the build cache only the compiled `build-logic`
+    ([BUILD.md](BUILD.md#gradle-ci-caches)).
   - Gradle downloads no JDK; it runs on the installed JDK 25 and compiles for release 21.
   - No `gradle/verification-metadata.xml`, because Dependabot does not maintain it and its automatic merges would
     break.

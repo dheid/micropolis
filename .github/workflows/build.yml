@@ -39,6 +39,9 @@ jobs:
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          cache-read-only: true
       - name: Build, test and check coverage
         # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
         # SpotBugs run in the job "Static analysis" next to this one, so they do not delay the tests.
@@ -126,6 +129,9 @@ jobs:
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          cache-read-only: true
       - name: Check formatting, compile and analyze
         # In CI the build only checks the formatting instead of applying it, which would hide drift.
         # The compiler (Error Prone, NullAway), PMD and SpotBugs run, no tests.

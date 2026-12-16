@@ -1,8 +1,9 @@
 name: Warm caches
 
-# Pull requests can only read caches written on main. Pushes to main only build on Linux (see
-# build.yml), so this workflow fills the Windows caches whenever dependencies change and
-# twice a week (GitHub evicts caches that were not used for 7 days).
+# Pull requests can only read caches written on main, and this workflow is the only one that writes
+# the Gradle caches for Linux and Windows: build.yml and codeql.yml build only a part and would save
+# an incomplete one. It runs whenever the build changes and twice a week (GitHub evicts caches that
+# were not used for 7 days).
 
 on:
   push:
@@ -11,7 +12,9 @@ on:
       - '**/*.gradle.kts'
       - '**/gradle.lockfile'
       - 'gradle/**'
+      - 'build-logic/src/**'
       - '.github/actions/setup-java-gradle/action.yml'
+      - '.github/workflows/cache-warm.yml'
   schedule:
     - cron: '17 3 * * 1,4'
   workflow_dispatch:
@@ -27,18 +30,32 @@ jobs:
   warm:
     name: Warm (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up JDK 25 and caches
         uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          cache-read-only: false
       - name: Download all build and test dependencies
+        # Linux: everything, so that the analysis and the tests find their tools. Windows: the same
+        # tasks as the pull request build, so exactly the needed artifacts are cached.
         shell: bash
-        # same flags as the pull request build, so exactly the needed artifacts are cached
-        run: ./gradlew build -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
+        run: |
+          if [ "" = Linux ]; then
+            ./gradlew build
+          else
+            ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
+              -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
+          fi
+      - name: Stop the Gradle daemon
+        # It holds lock files in the cache that Windows cannot read, so saving the cache fails.
+        shell: bash
+        run: ./gradlew --stop
