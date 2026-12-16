@@ -21,6 +21,20 @@
   <url type="homepage">https://github.com/dheid/micropolis</url>
   <url type="bugtracker">https://github.com/dheid/micropolis/issues</url>
   <url type="vcs-browser">https://github.com/dheid/micropolis</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A grown city in the classic mode</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/city.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Traffic density on the overview map</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/overlay.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Taxes and funding in the budget</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/budget.png</image>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-fantasy">mild</content_attribute>
   </content_rating>
