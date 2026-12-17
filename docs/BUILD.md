@@ -28,9 +28,15 @@ measure it, what was measured, and the settings that look removable but are not.
   present (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or `sdk.dir` in `local.properties`) and a task of the module is named on the
   command line, so that a build without an SDK works as before and `build` never configures the Android Gradle Plugin,
   whose deprecation warnings `--warning-mode=fail` rejects. It needs the platform `android-37.0` and build tools 37 (install
-  them with `sdkmanager "platforms;android-37.0" "build-tools;37.0.0"`); run
+  them with `sdkmanager "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0"`); run
   `./gradlew :micropolis-android-check:lintRelease :micropolis-android-check:assembleRelease`. The CI job `Android check`
   does the same next to the other jobs. The Android Gradle Plugin 9.5 runs on JDK 25.
+- The same SDK detection (`androidSdkPresent` in `settings.gradle.kts`) gives `micropolis-presentation-compose` an
+  Android target and Android lint (warnings are errors, `NewApi` too, `minSdk` 35). It needs the platform `android-37.1`
+  as well, because the Compose libraries ask for it. A build without SDK does not configure the Android Gradle Plugin;
+  with an SDK even `build` does, and `--warning-mode=fail` may then reject its deprecation warnings. Run
+  `./gradlew :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain`;
+  the CI job `Android check` does too.
 
 ### How to add a module
 

@@ -123,8 +123,12 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
 - **Compose and JPMS**: the Compose libraries may not work on the module path (missing module names, split packages);
   how the window module embeds a `ComposePanel` is found out in [#773](https://github.com/dheid/micropolis/issues/773).
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
-  target only when one is present, like `micropolis-android-check`
-  ([#771](https://github.com/dheid/micropolis/issues/771)).
+  target only when one is present; `settings.gradle.kts` detects the SDK once (extra property `androidSdkPresent`, also
+  used for `micropolis-android-check`) and the convention plugin `micropolis.kotlin-compose` applies the plugins
+  `com.android.kotlin.multiplatform.library` and, because that one has no lint, `com.android.lint`
+  ([#771](https://github.com/dheid/micropolis/issues/771)). The Compose libraries need `compileSdk` 37.1 (a minor
+  version of 37), so the CI job installs that platform as well; its lint runs the checks that the AndroidX AARs bring
+  (runtime, ui, foundation, material3, animation …).
 - **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only below 2.4.30 (CodeQL 2.27.7 on the runner),
   so the pinned Kotlin version in `gradle/libs.versions.toml` stays below that
   ([#772](https://github.com/dheid/micropolis/issues/772)).
