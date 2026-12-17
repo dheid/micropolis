@@ -65,10 +65,15 @@ jobs:
             ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
               -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
           fi
-      - name: Stop the Gradle daemon
-        # It holds lock files in the cache that Windows cannot read, so saving the cache fails.
-        shell: bash
-        run: ./gradlew --stop
+      - name: Stop the Gradle and Kotlin daemons
+        # They hold lock files that Windows cannot read, and the Gradle daemon cleans up the Gradle
+        # home while it stops, which made tar fail on Linux. The Kotlin daemon does not stop by
+        # itself, so whatever still runs after 20 s is ended.
+        shell: pwsh
+        run: |
+          ./gradlew --stop
+          Get-Process java -ErrorAction SilentlyContinue | Wait-Process -Timeout 20 -ErrorAction SilentlyContinue
+          Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Save the Gradle home
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
