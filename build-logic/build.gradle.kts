@@ -30,6 +30,14 @@ dependencies {
     implementation(libs.findLibrary("bouncycastle-bcprov").get()) {
       because("fixes GHSA-9pwp-9qqc-pr26 and GHSA-qp49-qgx5-5m26 of the version AGP asks for")
     }
+    implementation(libs.findLibrary("bouncycastle-bcpkix").get()) {
+      because(
+        "keeps bcpkix at the bcprov version; Dependabot alert for bcpkix below 1.84 (AGP asks for 1.80.2)"
+      )
+    }
+    implementation(libs.findLibrary("commons-lang3").get()) {
+      because("Dependabot alert for commons-lang3 below 3.18.0; AGP asks for 3.16.0")
+    }
     implementation(libs.findLibrary("jose4j").get()) {
       because("fixes GHSA-3677-xxcr-wjqv of the version AGP asks for")
     }
