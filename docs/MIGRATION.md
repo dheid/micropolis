@@ -125,7 +125,8 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
   target only when one is present, like `micropolis-android-check`
   ([#771](https://github.com/dheid/micropolis/issues/771)).
-- **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only up to a certain version
+- **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only below 2.4.30 (CodeQL 2.27.7 on the runner),
+  so the pinned Kotlin version in `gradle/libs.versions.toml` stays below that
   ([#772](https://github.com/dheid/micropolis/issues/772)).
 - **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
 

@@ -78,10 +78,11 @@ jobs:
           queries: security-extended
       - name: Build with Gradle
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
-        # CodeQL analyzes what javac compiles here. Only the shipped code: compiling the tests too
-        # doubled the traced build, and the tests never had an alert.
-        # Without daemon, so that the tracer sees javac; the build cache is off (setup action).
-        run: ./gradlew classes --no-daemon
+        # CodeQL analyzes what javac and kotlinc compile here. Only the shipped code: compiling the tests
+        # too doubled the traced build, and the tests never had an alert. A Kotlin Multiplatform module
+        # has no `classes` task, so its JVM compile task is named explicitly.
+        # Without daemon, so that the tracer sees the compilers; the build cache is off (setup action).
+        run: ./gradlew classes :micropolis-presentation-compose:compileKotlinJvm --no-daemon
       - name: Perform CodeQL analysis
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
