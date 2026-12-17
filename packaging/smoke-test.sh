@@ -68,7 +68,10 @@ click_window() {
     echo "All X windows (also unmapped ones):" >&2
     sudo apt-get install -y -qq x11-utils > /dev/null 2>&1 || true
     xwininfo -root -tree >&2 || true
-    xdotool search --name "^(Welcome to Micropolis|MicropolisJ)$" 2> /dev/null | xargs -r -n1 xwininfo -id 2>&1 | grep -E "xwininfo|Map State|Override" >&2 || true
+    for name in "Welcome to Micropolis" MicropolisJ; do
+      xwininfo -name "$name" 2>&1 | grep -E "xwininfo|Map State|Override" >&2 || true
+      echo "xdotool finds $(xdotool search --name "^$name\$" 2>&1 | wc -l) windows, $(xdotool search --onlyvisible --name "^$name\$" 2>&1 | wc -l) visible" >&2
+    done
     echo "The X connection of the game:" >&2
     sudo cat "/proc/$(pgrep -n -f 'Micropolis' || echo $game_pid)/environ" 2>/dev/null | tr '\0' '\n' | grep -E '^(DISPLAY|XAUTHORITY|SNAP_USER_DATA|SKIKO)' >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2
