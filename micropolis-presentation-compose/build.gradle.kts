@@ -30,6 +30,8 @@ kotlin {
         implementation(project(":micropolis-testing"))
         // the Swing renderer whose pictures the Compose drawing must equal
         implementation(project(":micropolis-subsystems"))
+        // the city whose budget the form shows
+        implementation(project(":micropolis-gameplay"))
         // jazzer-junit is not needed here; the engine and the launcher run the tests
         runtimeOnly(libs.junit.jupiter.engine)
         runtimeOnly(libs.junit.platform.launcher)

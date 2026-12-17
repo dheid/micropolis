@@ -6,7 +6,6 @@ import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewMap;
-import micropolisj.presentation.views.dialog.BudgetPanel;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
@@ -17,10 +16,6 @@ import micropolisj.subsystem.render.MicropolisDrawingArea;
 public final class CityPanels {
 
   private CityPanels() {}
-
-  public static BudgetPanel budgetPanel(City city, Runnable onClose) {
-    return new BudgetPanel(city.getBudget(), city.getBudgetNumbers(), city.getSettings(), onClose);
-  }
 
   public static EvaluationPane evaluationPane(City city) {
     return new EvaluationPane(

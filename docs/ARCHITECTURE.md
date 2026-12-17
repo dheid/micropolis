@@ -253,8 +253,10 @@ notification panel follows in #602). The budget panel is the pattern:
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
   contracts. It knows no UI toolkit and is tested headless with a hand-written fake of the contract.
-- The panel only renders the model and forwards input to it. What belongs to the toolkit stays there: layout, widgets,
-  listener cleanup (`BudgetPanel.dispose`) and the quirks of its widgets (the entries rounding the funding).
+- The budget form is a composable (`BudgetContent` and `BudgetScreen` in `micropolis-presentation-compose`) that only
+  renders the model and forwards input to it; `BalanceTable` is the model of its table. The playtest picture of the
+  budget (`BudgetPicture` in the painter) draws the same model with Swing labels, because Compose does not run on the
+  module path.
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
   notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to

@@ -55,8 +55,7 @@ public final class SwingCityPainter implements CityPainter {
     return switch (request.view()) {
       case MAP -> MapPicture.paint(city.getMapSource(), request);
       case MINIMAP -> PanelPicture.miniMap(city.getMapSource(), request);
-      case BUDGET ->
-          PanelPicture.budget(city.getBudget(), city.getBudgetNumbers(), city.getSettings());
+      case BUDGET -> PanelPicture.budget(city.getBudget(), city.getBudgetNumbers());
       case EVALUATION ->
           PanelPicture.evaluation(city.getEvaluation(), city.getSettings(), city.getCityEvents());
       case GRAPHS -> PanelPicture.graphs(city.getHistory(), city.getCityEvents());
