@@ -13,8 +13,8 @@ public final class ProductionClasses {
   /** The shared test tools, which are a JAR here and therefore not recognized as tests. */
   private static final Pattern TEST_TOOLS = Pattern.compile(".*/micropolis-testing[-/].*");
 
-  /** The fakes a module shares with the tests of other modules, packed by the test-jar goal. */
-  private static final Pattern TEST_JARS = Pattern.compile(".*-tests\\.jar!/.*");
+  /** The fakes a module shares with the tests of other modules, packed as test fixtures. */
+  private static final Pattern TEST_FIXTURES = Pattern.compile(".*-test-fixtures\\.jar!/.*");
 
   /**
    * Imported once per test run. Test classes are left out, because they share the packages of the
@@ -25,7 +25,7 @@ public final class ProductionClasses {
       new ClassFileImporter()
           .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
           .withImportOption(location -> !location.matches(TEST_TOOLS))
-          .withImportOption(location -> !location.matches(TEST_JARS))
+          .withImportOption(location -> !location.matches(TEST_FIXTURES))
           .importPackages(GamePackages.GAME);
 
   private ProductionClasses() {}

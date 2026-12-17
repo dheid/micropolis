@@ -12,10 +12,10 @@ dependencies {
   api(project(":micropolis-subsystems"))
   api(project(":micropolis-presentation-views"))
   testImplementation(project(":micropolis-testing"))
-  testImplementation(project(":micropolis-foundation", "testArtifacts"))
-  testImplementation(project(":micropolis-presentation-client", "testArtifacts"))
-  testImplementation(project(":micropolis-subsystems", "testArtifacts"))
-  testImplementation(project(":micropolis-presentation-views", "testArtifacts"))
+  testImplementation(testFixtures(project(":micropolis-foundation")))
+  testImplementation(testFixtures(project(":micropolis-presentation-client")))
+  testImplementation(testFixtures(project(":micropolis-subsystems")))
+  testImplementation(testFixtures(project(":micropolis-presentation-views")))
 }
 
 // files of other directories that tests read, so that a change to them runs the tests again

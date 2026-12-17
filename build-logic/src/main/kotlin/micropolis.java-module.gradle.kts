@@ -92,17 +92,15 @@ for (classPath in
   }
 }
 
-// the test classes that other modules use, like Maven's test JARs, until test fixtures replace them
-// (#732)
-val testJar =
-  tasks.register<Jar>("testJar") {
-    archiveClassifier = "tests"
-    from(sourceSets.test.map { it.output })
+// the test fakes that other modules use live in the source set testFixtures of the module (#732)
+pluginManager.withPlugin("java-test-fixtures") {
+  dependencies {
+    for (name in listOf("lombok", "jspecify")) {
+      "testFixturesCompileOnly"(libs.findLibrary(name).get())
+    }
+    "testFixturesAnnotationProcessor"(libs.findLibrary("lombok").get())
   }
-
-configurations.consumable("testArtifacts")
-
-artifacts.add("testArtifacts", testJar)
+}
 
 // "allDependencies --write-locks" rewrites every gradle.lockfile; "build" resolves too few
 tasks.register<DependencyReportTask>("allDependencies")
