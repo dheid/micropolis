@@ -130,7 +130,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final SidePanel sidePanel;
   private final ComposePromptDialog promptDialog =
       new ComposePromptDialog(this, STRINGS, this::currentTheme);
-  private final SwingUserPrompts prompts = new SwingUserPrompts(this, promptDialog);
+  private final SwingUserPrompts prompts =
+      new SwingUserPrompts(this, promptDialog, this::currentTheme);
   private final DialogDestructionPrompts destructionPrompts =
       new DialogDestructionPrompts(promptDialog);
   private final SimulationLoop simulation;

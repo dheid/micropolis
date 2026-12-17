@@ -30,7 +30,7 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.game.NewCityChoice",
           "micropolisj.presentation.window.NewCityDialog",
           "micropolisj.presentation.client.newcity.GeneratedMaps",
-          "micropolisj.presentation.views.dialog.SampleCityDialog",
+          "micropolisj.presentation.client.sample.SampleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",
           "micropolisj.presentation.client.persistence.CityReader",
           "micropolisj.presentation.client.persistence.SampleCities",

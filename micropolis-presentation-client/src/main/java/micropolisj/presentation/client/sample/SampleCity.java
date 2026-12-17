@@ -5,9 +5,12 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Random;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityStorage;
 import micropolisj.presentation.client.text.GuiStrings;
 
@@ -53,6 +56,13 @@ public enum SampleCity {
     InputStream in = SampleCity.class.getResourceAsStream("/cities/" + file + ".cty");
     checkState(in != null, "Missing sample city %s", file);
     return in;
+  }
+
+  /** The tiles of this city as it is shipped; the previews only look at it. */
+  public TileView previewTiles() {
+    City city = new City(new Random(0));
+    loadInto(city.getStorage());
+    return city.getMapSource().tiles();
   }
 
   /** Replaces the city of {@code storage} with this sample city. */
