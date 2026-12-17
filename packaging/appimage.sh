@@ -2,6 +2,9 @@
 # Sourced by package.sh: packs the app image and its Linux metadata as an AppImage, which starts on
 # any distribution without installation and which AppImageUpdate updates from the release files.
 
+# shellcheck source=linux-metadata.sh
+source packaging/linux-metadata.sh
+
 # appimagetool would download the newest runtime on its own, so both are pinned by version and checksum
 appimagetool_url=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
 appimagetool_sha256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0

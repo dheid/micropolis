@@ -48,7 +48,7 @@ common=(
   --icon "$icon"
   --input "$input"
   --main-jar "micropolis-$version.jar"
-  --add-modules java.desktop,java.logging,java.prefs
+  --add-modules "java.desktop,java.logging,java.prefs"
   --java-options "-Xmx1g"
   --java-options "--enable-native-access=ALL-UNNAMED"
   --temp build/jpackage-work

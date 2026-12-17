@@ -1,0 +1,3 @@
+# Read by shellcheck (CI job "Shell scripts", docs/BUILD.md): follow the files a script sources.
+external-sources=true
+source-path=SCRIPTDIR

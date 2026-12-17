@@ -167,6 +167,8 @@ It formats every Markdown file too, so do not edit files while a build runs in t
 `chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
 agent worktrees are other checkouts.
 
+**Shell scripts** in `packaging/` are checked by ShellCheck in CI when one changes; run `find packaging -name '*.sh' -print0 | xargs -0 shellcheck` before changing one, fix findings instead of silencing them ([docs/BUILD.md](docs/BUILD.md#shellcheck-for-the-packaging-scripts)).
+
 **Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
 with additional opt-in checks and NullAway inside `javac` (flags in `micropolis.java-module`), SpotBugs (all confidence
 levels, main code, reports in `<module>/build/reports/spotbugs/`) and PMD (all Java categories, `pmd-ruleset.xml`, main
