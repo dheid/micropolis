@@ -18,4 +18,9 @@ class ShadedJarLicenseTest {
   void carriesTheNoticeAboutTheOriginalGame() throws IOException {
     assertThat(ShadedJar.text("META-INF/licenses/micropolis/NOTICE")).contains("Electronic Arts");
   }
+
+  @Test
+  void carriesTheApacheLicenseOfTheComposeLibraries() throws IOException {
+    assertThat(ShadedJar.text("META-INF/LICENSE")).contains("Apache License");
+  }
 }

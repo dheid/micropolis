@@ -10,5 +10,6 @@ import androidx.compose.ui.awt.ComposePanel
 public fun gameTitlePanel(text: String, zoom: Float): ComposePanel {
   val panel = ComposePanel()
   panel.setContent { InterfaceScale(zoom) { GameTitle(text) } }
+  forwardShortcuts(panel)
   return panel
 }
