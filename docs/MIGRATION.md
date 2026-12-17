@@ -35,10 +35,27 @@ Made by the maintainer on 2026-12-16:
   - No `gradle/verification-metadata.xml`, because Dependabot does not maintain it and its automatic merges would
     break.
 
+Made by the maintainer on 2026-12-17:
+
+- **Path: step by step with `ComposePanel`**. Panels and dialogs of the Swing window are replaced one by one by
+  composables shown in a `ComposePanel`; the window itself is replaced last. The game stays playable after every step,
+  and each step is a small issue. Not chosen: a second, complete Compose front end with a start switch.
+- **Milestone 2 builds the tools and a small module**, `micropolis-presentation-compose`, with one composable and its
+  tests, so that every quality gate is proven before milestone 3 changes the interface. The module stays out of the
+  player JAR until milestone 3, because Compose Desktop adds the native Skiko libraries of every system.
+- **Kotlin analysis without detekt for now**: detekt 2.0, the version for current Kotlin, has only alpha releases
+  (2.0.0-alpha.8 on 2026-12-11), and AGENTS.md 5.7 allows only stable libraries. Until it is stable, the Kotlin
+  compiler (warnings as errors) and Android Lint with the Compose checks analyze the Kotlin code; detekt follows in
+  [#777](https://github.com/dheid/micropolis/issues/777).
+- **Types in Kotlin**: explicit API mode, so public declarations name their visibility and type; local `val`s may
+  infer their type (the Kotlin rules below).
+
 ## Milestones
 
 1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): done, see below.
-2. Kotlin foundation (Kotlin in the build, ktfmt, detekt, coverage, Kotlin rules in AGENTS.md): not planned yet.
+2. [Kotlin and Compose foundation](https://github.com/dheid/micropolis/milestone/26): Kotlin and Compose
+   Multiplatform in the build with all quality gates and the module `micropolis-presentation-compose` (#767–#777; the
+   order of work is in the milestone's description).
 3. Compose front end on the desktop, replacing Swing step by step: not planned yet.
 4. Android app: not planned yet.
 
@@ -64,6 +81,23 @@ closed issues #717–#731 and #750.
   2026-12-17) is green with the new level; it is green at `minSdk` 35
   ([ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)).
 
+## Kotlin rules
+
+Kotlin follows the rules of AGENTS.md for Java wherever they apply (naming, design, tests with JUnit Jupiter and
+AssertJ, one assertion per test, no suppressions); these are the differences:
+
+- **Only in `micropolis-presentation-compose`**, and there only what Compose requires (see Decisions). Logic that a
+  composable needs but that needs no UI toolkit goes into Java in `micropolis-presentation-client`, where it is tested
+  and reaches Android without Kotlin.
+- **Explicit API mode** (`explicitApi()`): public declarations state their visibility and type. Local `val`s may infer
+  their type; `var` only where a value really changes.
+- **Warnings are errors** (`allWarningsAsErrors`), as for javac.
+- **Null safety**: no `!!`; the Java modules are `@NullMarked`, and the compiler reads their JSpecify annotations
+  strictly (`-Xjspecify-annotations=strict`), so a Java value that can be `null` is `@Nullable` there.
+- **Formatting**: ktfmt with Google style, as for the build scripts.
+- **Composables**: stateless where possible (state passed in, events passed out); a `Modifier` parameter as the first
+  optional parameter; every visible text from the ResourceBundles of the client, never a literal.
+
 ## Pitfalls
 
 - **Versions**: the Gradle version must suit the newest Android Gradle Plugin for API 37, and both must run on JDK 25
@@ -83,17 +117,27 @@ closed issues #717–#731 and #750.
 - **Guava**: Gradle picks `guava-android` for Android and `guava` (JRE) for the JVM through Guava's module metadata.
 - **Outdated knowledge**: models may know older Gradle, Android Gradle Plugin or Compose APIs. Check the current
   documentation linked in the issues before using a plugin ID or DSL call from memory.
+- **Kotlin Multiplatform and the `java` plugin**: the convention plugins `micropolis.testing` and `micropolis.coverage`
+  apply `java`, which Kotlin Multiplatform rejects; the compose module needs their settings without the plugin
+  ([#770](https://github.com/dheid/micropolis/issues/770), [#774](https://github.com/dheid/micropolis/issues/774)).
+- **Compose and JPMS**: the Compose libraries may not work on the module path (missing module names, split packages);
+  how the window module embeds a `ComposePanel` is found out in [#773](https://github.com/dheid/micropolis/issues/773).
+- **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
+  target only when one is present, like `micropolis-android-check`
+  ([#771](https://github.com/dheid/micropolis/issues/771)).
+- **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only up to a certain version
+  ([#772](https://github.com/dheid/micropolis/issues/772)).
+- **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
 
 ## Later milestones (not planned yet)
 
-Collected while planning milestone 1, to be decided when the milestones are planned:
+Collected while planning milestones 1 and 2, to be decided when the milestones are planned:
 
-- **Compose module**: one module, the only one with Kotlin; an architecture rule allows Kotlin classes
-  (`kotlin.Metadata`) only there. It has an Android target from the start, so that every composable in `commonMain`
-  is compiled for Android in every build; desktop-only APIs (`ComposePanel`, windows, menus, file dialogs) stay in
-  `jvmMain`.
-- **Path**: Compose panels inside the Swing window (`ComposePanel`, step by step, with known focus and scaling friction)
-  or two complete front ends with a start switch – open.
+- **Compose module**: one module, the only one with Kotlin (architecture rule from
+  [#769](https://github.com/dheid/micropolis/issues/769)). Desktop-only APIs (`ComposePanel`, windows, menus, file
+  dialogs) stay in `jvmMain`; everything else in `commonMain`, compiled for Android in CI.
+- **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one large JAR or one per
+  system); the packages built by jpackage need only their own.
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
   [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images of `RenderingTest` will be drawn again, because Skia
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.
