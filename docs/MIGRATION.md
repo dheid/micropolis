@@ -121,8 +121,9 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   apply `java`, which Kotlin Multiplatform rejects; the compose module needs their settings without the plugin. The
   Test tasks are configured by `micropolis.test-tasks`, which applies no plugin and which the compose module uses
   directly ([#770](https://github.com/dheid/micropolis/issues/770)); coverage still follows ([#774](https://github.com/dheid/micropolis/issues/774)).
-- **Compose and JPMS**: the Compose libraries may not work on the module path (missing module names, split packages);
-  how the window module embeds a `ComposePanel` is found out in [#773](https://github.com/dheid/micropolis/issues/773).
+- **Compose and JPMS**: the Compose libraries do not work on the module path; the window module embeds a `ComposePanel`
+  only from the class path ([Later milestones](#later-milestones-not-planned-yet), result of
+  [#773](https://github.com/dheid/micropolis/issues/773)).
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
   target only when one is present, like `micropolis-android-check`
   ([#771](https://github.com/dheid/micropolis/issues/771)).
@@ -138,6 +139,40 @@ Collected while planning milestones 1 and 2, to be decided when the milestones a
 - **Compose module**: one module, the only one with Kotlin (architecture rule from
   [#769](https://github.com/dheid/micropolis/issues/769)). Desktop-only APIs (`ComposePanel`, windows, menus, file
   dialogs) stay in `jvmMain`; everything else in `commonMain`, compiled for Android in CI.
+- **Window module and `ComposePanel`** (result of [#773](https://github.com/dheid/micropolis/issues/773), scratch
+  experiment with Compose Multiplatform 1.13.0, Skiko 0.156.1, JDK 25, nothing committed; the maintainer decides in
+  milestone 3). The `ComposePanel` itself works: a Swing `JFrame` with the panel from
+  `setContent { GameTitle("Micropolis") }` drew the title under Xvfb (`SKIKO_RENDER_API=SOFTWARE`, because Xvfb has no
+  OpenGL: "Cannot create Linux GL context"). Java cannot build the composable lambda for `setContent`, so a Kotlin
+  function in `jvmMain` of the compose module has to create the panel (`createGameTitlePanel(): ComposePanel`). Only
+  option (c) works:
+  - **(a) Module path with automatic modules: fails.** The 46 Compose, AndroidX and Skiko JARs of
+    `compose.desktop.currentOs` except Kotlin, coroutines and a few others, have no
+    `Automatic-Module-Name`, so Java derives names from the file names (`ui.desktop`, `runtime.desktop` …). They split
+    packages: `javac --module-path` stops with `the unnamed module reads package androidx.compose.ui.util from both
+    ui.util.desktop and ui.desktop` and the same for `androidx.compose.ui`, `.ui.text`, `.ui.text.font`, `.ui.platform`,
+    `.ui.graphics`, `.ui.graphics.vector`, `.runtime`, `androidx.lifecycle`, `androidx.lifecycle.viewmodel`; at run time
+    `java --module-path … --add-modules ALL-MODULE-PATH` fails with `ResolutionException: Modules ui.util.desktop and
+    ui.desktop export package androidx.compose.ui`. The compose module itself has the automatic name
+    `micropolis.presentation.compose.jvm`, derived from `micropolis-presentation-compose-jvm-<version>.jar`.
+  - **(b) Own `module-info.java` in the compose module: no help.** Its `requires` can only name those automatic modules,
+    so the split packages stay (same errors as in (a)); only repackaging the Compose JARs would fix it, which is not
+    ours to maintain. This follows from the (a) errors; it was not built separately.
+  - **(c) Window module on the class path: works.** `ComposePanel` and `GameTitle` ran with all Compose JARs and the
+    compose module on the class path (`Main.class.getModule().isNamed()` was `false`). In Gradle this is
+    `modularity.inferModulePath = false` for `micropolis-presentation-window` (not tried in Gradle yet; the run above
+    used plain `java -cp`); the window module then loses the checks of its `module-info.java` (`requires`, hidden
+    internals). The other modules stay JPMS. The window module is the last in the chain, so nothing depends on its
+    descriptor.
+  - **Gradle**, whichever option: the convention plugin `micropolis.java-module` uses `failOnVersionConflict()` and
+    dependency locking, so adding `compose.desktop.currentOs` to the window module needs its own `gradle.lockfile`
+    entries and a resolved conflict list (`org.jetbrains.compose.runtime:runtime` 1.13.0 against 1.9.3,
+    `kotlin-stdlib` between seven versions 1.9.24 – 2.4.21); the `compose` extension is not available in a module with
+    only the Java conventions, so the dependency is written with Maven coordinates
+    (`org.jetbrains.compose.desktop:desktop-jvm-linux-x64`). The same artifact name exists in two groups
+    (`androidx.compose.runtime` and `org.jetbrains.compose.runtime:runtime-saveable-desktop`); copying the JARs into one
+    folder by file name loses one of them (`NoClassDefFoundError: SaveableStateRegistry`), which matters for the player
+    JAR and for jpackage.
 - **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one large JAR or one per
   system); the packages built by jpackage need only their own.
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
