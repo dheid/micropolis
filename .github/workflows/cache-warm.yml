@@ -1,12 +1,20 @@
 name: Warm caches
 
 # Pull requests can only read caches written on main, and this workflow is the only one that writes
-# the Gradle caches for Linux and Windows: build.yml and codeql.yml build only a part and would save
+# the Gradle home for Linux and Windows: build.yml and codeql.yml build only a part and would save
 # an incomplete one. It runs whenever the build changes and twice a week (GitHub evicts caches that
-# were not used for 7 days).
+# were not used for 7 days). Pull requests that change the warm-up run it without saving, because
+# their caches would only take space from those of main.
 
 on:
   pull_request:
+    paths:
+      - '**/*.gradle.kts'
+      - '**/gradle.lockfile'
+      - 'gradle/**'
+      - 'build-logic/src/**'
+      - '.github/actions/setup-java-gradle/action.yml'
+      - '.github/workflows/cache-warm.yml'
   push:
     branches: [main]
     paths:
@@ -41,16 +49,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up JDK 25 and caches
+        id: setup
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          cache-read-only: false
+          fresh-gradle-home: true
       - name: Download all build and test dependencies
         # Linux: everything, so that the analysis and the tests find their tools. Windows: the same
         # tasks as the pull request build, so exactly the needed artifacts are cached.
         shell: bash
         run: |
-          if [ "" = Linux ]; then
+          if [ "$RUNNER_OS" = Linux ]; then
             ./gradlew build
           else
             ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
@@ -60,3 +69,9 @@ jobs:
         # It holds lock files in the cache that Windows cannot read, so saving the cache fails.
         shell: bash
         run: ./gradlew --stop
+      - name: Save the Gradle home
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.gradle-home-paths }}
+          key: ${{ steps.setup.outputs.gradle-home-key }}

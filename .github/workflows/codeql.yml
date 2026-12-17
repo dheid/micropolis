@@ -69,8 +69,6 @@ jobs:
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         uses: ./.github/actions/setup-java-gradle
-        with:
-          cache-read-only: true
       - name: Initialize CodeQL
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
