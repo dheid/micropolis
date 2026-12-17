@@ -1,11 +1,7 @@
 package micropolisj.testing;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.newcity.GeneratedMaps;
-import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
@@ -35,9 +31,5 @@ public final class CityPanels {
   public static MiniMapPanel miniMapPanel(
       City city, MicropolisDrawingArea map, JScrollPane scroll) {
     return new MiniMapPanel(city.getMapSource(), map, scroll);
-  }
-
-  public static Supplier<NewMap> generatedMaps(Supplier<City> cities, Consumer<City> onPlay) {
-    return new GeneratedMaps(cities, onPlay);
   }
 }

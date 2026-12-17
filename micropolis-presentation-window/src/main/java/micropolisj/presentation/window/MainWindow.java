@@ -469,9 +469,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
-    simulation.whilePaused(() ->
-        new NewCityDialog(this, !firstTime, settings, cityFactory, files, preferences)
-            .setVisible(true));
+    simulation.whilePaused(
+        () -> NewCityDialog.show(this, !firstTime, settings, cityFactory, files, preferences));
   }
 
   private void closeWindow() {
