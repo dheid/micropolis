@@ -59,7 +59,7 @@ tasks.withType<JavaCompile>().configureEach {
   options.errorprone {
     // The Windows job of CI turns it off: the Linux build and "Static analysis" check the same
     // code, and it made each compilation on the slower Windows runner take much longer.
-    isEnabled = !providers.gradleProperty("micropolis.skipErrorProne").isPresent
+    enabled = providers.gradleProperty("micropolis.skipErrorProne").map { false }.orElse(true)
     disableWarningsInGeneratedCode = true
     for (check in errorProneChecks) {
       error(check)
