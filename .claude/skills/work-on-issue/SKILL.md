@@ -68,6 +68,9 @@ A `build` prints a lot, so keep only what matters; the pipe hides the exit statu
 ```
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).
+- Before the commit also run what the CI job `Static analysis` runs (cached, so it is quick), because `test --tests`
+  and `jvmTest` skip PMD, SpotBugs and `spotlessCheck`:
+  `./gradlew spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail`.
 - A full `./gradlew build` only for a build file, the build itself or API used by another module.
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.
