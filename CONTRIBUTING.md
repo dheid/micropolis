@@ -171,7 +171,7 @@ in the package of the class under test. Practical help:
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
   with the images in `micropolis-subsystems/src/test/resources/rendering/`. A differing image is written to
-  `micropolis-subsystems/target/rendering/`. Look at it:
+  `micropolis-subsystems/build/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or
