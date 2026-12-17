@@ -158,7 +158,7 @@ awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-c
 **Formatting.** Every local build runs `spotlessApply` before the compiler, so **every build reformats** Java, Kotlin
 build scripts and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift cannot hide.
 Never fight the formatter, do not hand-format around it and do not disable it; commit its output.
-If the formatter touches files you did not intend to change, revert those hunks (or commit them separately as
+It formats every Markdown file too, so do not edit files while a build runs in the background (a build writes over the edit), and run `./gradlew spotlessApply` once after the last Markdown edit. If the formatter touches files you did not intend to change, revert those hunks (or commit them separately as
 `chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
 agent worktrees are other checkouts.
 
