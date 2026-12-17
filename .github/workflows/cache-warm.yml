@@ -1,7 +1,7 @@
 name: Warm caches
 
 # Pull requests can only read caches written on main, and this workflow is the only one that writes
-# the Gradle home for Linux and Windows: build.yml and codeql.yml build only a part and would save
+# the Gradle home for Linux, Windows and macOS: build.yml and codeql.yml build only a part and would save
 # an incomplete one. It runs whenever the build changes and twice a week (GitHub evicts caches that
 # were not used for 7 days). Pull requests that change the warm-up run it without saving, because
 # their caches would only take space from those of main.
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,13 +58,16 @@ jobs:
           fresh-gradle-home: true
       - name: Download all build and test dependencies
         # Linux: everything, so that the analysis and the tests find their tools. Windows: the same
-        # tasks as the pull request build, so exactly the needed artifacts are cached.
+        # tasks as the pull request build, so exactly the needed artifacts are cached; macOS skips the
+        # platform independent checks too, as build.yml does.
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
             ./gradlew build
           else
-            ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
+            extra=""
+            [ "$RUNNER_OS" = macOS ] && extra="-Pmicropolis.skipPlatformIndependentChecks"
+            ./gradlew build $extra -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
               -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
           fi
       - name: Stop the Gradle and Kotlin daemons
