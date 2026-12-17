@@ -92,6 +92,12 @@ jobs:
         if: steps.scope.outputs.analyze == 'true'
         with:
           persist-credentials: false
+      - name: Use a private Gradle home on the own runner
+        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual' && runner.environment == 'self-hosted'
+        # The build workflow may pick the same machine at the same moment, and two Gradle processes in the shared
+        # volume wait for each other's lock until they time out. The private home starts empty and costs the download.
+        shell: bash
+        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV"
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         uses: ./.github/actions/setup-java-gradle
