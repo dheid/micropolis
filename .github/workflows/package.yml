@@ -64,9 +64,10 @@ jobs:
         run: |
           runner='"macos-latest"'
           if [ "$EVENT" = pull_request ] || [ "$EVENT" = workflow_dispatch ]; then
-            if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" \
-              --jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "macOS"))] | length') \
-              && [ "$idle" -gt 0 ]; then
+            # A busy Mac takes the job too: it waits in the queue. Only an offline Mac falls back to GitHub's runner.
+            if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" \
+              --jq '[.runners[] | select(.status == "online" and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "macOS"))] | length') \
+              && [ "$count" -gt 0 ]; then
               runner='["self-hosted","micropolis","macOS"]'
             fi
           fi

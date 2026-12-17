@@ -106,17 +106,20 @@ and static analysis stay in separate jobs.
 
 ## Own runner
 
-The Linux build in `build.yml` runs on the maintainer's desktop machine and the macOS build on the maintainer's
-MacBook (Apple Silicon) while they are online and idle, and on `ubuntu-latest` and `macos-latest` otherwise. GitHub has
-no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner with the labels
-`micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the build.
+The Linux build in `build.yml` runs on the maintainer's desktop machine while it is online and idle, and on
+`ubuntu-latest` otherwise. The macOS build and the macOS package run on the maintainer's MacBook (Apple Silicon) as
+long as it is online, even when it is busy: the job queues on it. Only when the MacBook is offline do they run on
+`macos-latest`. GitHub has no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online runner with
+the labels `micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the job.
 
-The macOS package in `package.yml` uses the same labels (job `pick-runner`). It uses the machine only for pull requests
-and manual runs; release builds always run on `macos-latest`. The Linux pick requires the label `Linux`, so the Mac
-runner (labels `micropolis` and `macOS`) never takes a Linux job.
+The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own
+folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
+Gradle builds. The macOS package in `package.yml` uses the same labels; release builds always run on `macos-latest`.
+The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`) never takes a Linux job.
 
 The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
-LaunchAgent `de.daniel-heid.micropolis-runner`, and each job is a fresh just-in-time registration. Its Gradle home
+LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The
+two slots share the Gradle home and the JDK tool cache; a first JDK install in both slots at once is not tested yet. Its Gradle home
 (`GRADLE_USER_HOME`) and JDK tool cache (`RUNNER_TOOLSDIRECTORY`) are folders on the local disk, set in its `.env`, so
 they survive the jobs. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
 come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
