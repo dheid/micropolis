@@ -9,7 +9,6 @@ import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.scenario.ShippedScenario;
-import micropolisj.presentation.views.dialog.BudgetPanel;
 import micropolisj.presentation.views.dialog.SampleCityPanel;
 import micropolisj.presentation.views.dialog.ScenarioPanel;
 import micropolisj.presentation.views.panel.EvaluationPane;
@@ -22,10 +21,6 @@ import micropolisj.subsystem.render.MicropolisDrawingArea;
 public final class CityPanels {
 
   private CityPanels() {}
-
-  public static BudgetPanel budgetPanel(City city, Runnable onClose) {
-    return new BudgetPanel(city.getBudget(), city.getBudgetNumbers(), city.getSettings(), onClose);
-  }
 
   public static EvaluationPane evaluationPane(City city) {
     return new EvaluationPane(

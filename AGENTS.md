@@ -443,7 +443,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
   the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
   painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
-  its listeners when discarded (`BudgetPanel.dispose`), and `ReleaseProbe` tests paint another city before they probe.
+  its listeners when discarded (`NotificationPane.dispose`), and `ReleaseProbe` tests paint another city before they probe.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the

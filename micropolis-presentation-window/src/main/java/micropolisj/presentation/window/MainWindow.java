@@ -10,6 +10,7 @@ package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
+import static micropolisj.presentation.compose.BudgetDialogKt.budgetDialog;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -51,6 +52,9 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.budget.BalanceTable;
+import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.budget.BudgetOptionsModel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
@@ -80,7 +84,6 @@ import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
-import micropolisj.presentation.views.dialog.BudgetDialog;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
@@ -599,11 +602,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void showBudgetWindow() {
     simulation.whilePaused(() -> {
-      BudgetDialog dialog =
-          new BudgetDialog(
-              this, engine.getBudget(), engine.getBudgetNumbers(), engine.getSettings());
-      dialog.setModal(true);
-      dialog.setVisible(true);
+      budgetDialog(
+              this,
+              new BudgetModel(engine.getBudget(), engine.getBudgetNumbers()),
+              new BudgetOptionsModel(engine.getSettings()),
+              BalanceTable.from(engine.getBudget()),
+              preferences.currentTheme(),
+              zoomFactor())
+          .setVisible(true);
     });
   }
 
