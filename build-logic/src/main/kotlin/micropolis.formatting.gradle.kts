@@ -67,3 +67,12 @@ if (!ci) {
     tasks.withType<JavaCompile>().configureEach { dependsOn("spotlessApply", ":spotlessApply") }
   }
 }
+
+// Kotlin Multiplatform modules do not apply the java plugin, so their compile tasks (found by name,
+// as the Kotlin plugin is not on this script's classpath) format first too; otherwise a Kotlin
+// test run leaves unformatted files that only CI's spotlessCheck finds
+if (!ci) {
+  tasks
+    .matching { it.name.startsWith("compile") && it.name.contains("Kotlin") }
+    .configureEach { dependsOn("spotlessApply", ":spotlessApply") }
+}
