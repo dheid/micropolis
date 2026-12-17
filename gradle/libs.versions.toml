@@ -35,6 +35,9 @@ spotbugs = "4.10.5"
 spotbugs-gradle = "6.5.15"
 spotless-gradle = "8.12.0"
 
+[bundles]
+compose-conflicts = ["compose-conflict-androidx-annotation", "compose-conflict-androidx-collection", "compose-conflict-androidx-lifecycle-common", "compose-conflict-androidx-lifecycle-runtime", "compose-conflict-androidx-lifecycle-runtime-compose", "compose-conflict-androidx-runtime", "compose-conflict-androidx-runtime-annotation", "compose-conflict-androidx-runtime-saveable", "compose-conflict-androidx-savedstate", "compose-conflict-androidx-savedstate-compose", "compose-conflict-compose-runtime", "compose-conflict-compose-runtime-saveable", "compose-conflict-coroutines", "compose-conflict-coroutines-jvm", "compose-conflict-jb-lifecycle-common", "compose-conflict-jb-lifecycle-runtime", "compose-conflict-jb-lifecycle-runtime-compose", "compose-conflict-jbr-api", "compose-conflict-jb-savedstate", "compose-conflict-jb-savedstate-compose", "compose-conflict-jetbrains-annotations", "compose-conflict-kotlin-stdlib"]
+
 [libraries]
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "android-gradle" }
@@ -56,7 +59,34 @@ jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
 compose-gradle = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+compose-desktop-linux-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-x64", version.ref = "compose-multiplatform" }
+compose-desktop-linux-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-arm64", version.ref = "compose-multiplatform" }
+compose-desktop-macos-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-x64", version.ref = "compose-multiplatform" }
+compose-desktop-macos-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-arm64", version.ref = "compose-multiplatform" }
+compose-desktop-windows-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-windows-x64", version.ref = "compose-multiplatform" }
+compose-conflict-androidx-annotation = { module = "androidx.annotation:annotation", version = "1.9.1" }
+compose-conflict-androidx-runtime = { module = "androidx.compose.runtime:runtime", version = "1.13.0" }
+compose-conflict-androidx-savedstate = { module = "androidx.savedstate:savedstate", version = "1.5.0" }
+compose-conflict-androidx-savedstate-compose = { module = "androidx.savedstate:savedstate-compose", version = "1.5.0" }
+compose-conflict-jetbrains-annotations = { module = "org.jetbrains:annotations", version = "23.0.0" }
+compose-conflict-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version = "1.9.0" }
+compose-conflict-kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+compose-conflict-androidx-runtime-annotation = { module = "androidx.compose.runtime:runtime-annotation", version = "1.13.0" }
+compose-conflict-androidx-runtime-saveable = { module = "androidx.compose.runtime:runtime-saveable", version = "1.13.0" }
+compose-conflict-androidx-lifecycle-common = { module = "androidx.lifecycle:lifecycle-common", version = "2.11.0" }
+compose-conflict-androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version = "2.11.0" }
+compose-conflict-androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.11.0" }
+compose-conflict-jb-lifecycle-common = { module = "org.jetbrains.androidx.lifecycle:lifecycle-common", version = "2.9.6" }
+compose-conflict-jb-lifecycle-runtime = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime", version = "2.9.6" }
+compose-conflict-jb-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version = "2.9.6" }
+compose-conflict-jb-savedstate = { module = "org.jetbrains.androidx.savedstate:savedstate", version = "1.3.6" }
+compose-conflict-jb-savedstate-compose = { module = "org.jetbrains.androidx.savedstate:savedstate-compose", version = "1.3.6" }
+compose-conflict-compose-runtime-saveable = { module = "org.jetbrains.compose.runtime:runtime-saveable", version = "1.13.0" }
+compose-conflict-coroutines-jvm = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm", version = "1.9.0" }
+compose-conflict-jbr-api = { module = "org.jetbrains.runtime:jbr-api", version = "1.9.0" }
+compose-conflict-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-conflict-androidx-collection = { module = "androidx.collection:collection", version = "1.6.0" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
 kotlin-compose-gradle = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kotlin-gradle = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

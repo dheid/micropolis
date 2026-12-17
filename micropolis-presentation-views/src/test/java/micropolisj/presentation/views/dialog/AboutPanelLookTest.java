@@ -2,11 +2,7 @@ package micropolisj.presentation.views.dialog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.Font;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
-import javax.swing.UIManager;
-import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.InterfaceLook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,18 +16,10 @@ class AboutPanelLookTest {
   }
 
   @Test
-  void titleIsASecondLevelHeading() {
-    Font font =
-        new AboutPanelFixture()
-            .components()
-            .filter(JLabel.class::isInstance)
-            .map(JLabel.class::cast)
-            .filter(label -> GuiStrings.STRINGS.getString("PRODUCT").equals(label.getText()))
-            .findFirst()
-            .orElseThrow()
-            .getFont();
+  void showsTheTitleThatItWasGiven() {
+    AboutPanelFixture about = new AboutPanelFixture();
 
-    assertThat(font).isEqualTo(UIManager.getFont("h2.font"));
+    assertThat(about.components()).contains(about.getTitle());
   }
 
   @Test

@@ -28,5 +28,7 @@ kotlin {
   }
 }
 
-// the measured line coverage, rounded down to one decimal (AGENTS.md section 12)
-coverageGate { minimumLineCoverage = "1.00".toBigDecimal() }
+// the measured line coverage, rounded down to one decimal (AGENTS.md section 12): 100 % before
+// gameTitlePanel (#806), an adapter that wires a ComposePanel, which needs a display (AGENTS.md
+// 5.4a); the gate rises again with the tested composables that follow
+coverageGate { minimumLineCoverage = "0.50".toBigDecimal() }

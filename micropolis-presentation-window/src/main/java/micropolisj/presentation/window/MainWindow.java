@@ -8,6 +8,8 @@
 
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.compose.GameTitlePanelKt.gameTitlePanel;
+
 import java.awt.BorderLayout;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
@@ -680,7 +682,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void about() {
-        simulation.whilePaused(() -> new AboutDialog(MainWindow.this).setVisible(true));
+        simulation.whilePaused(() ->
+            new AboutDialog(
+                    MainWindow.this, gameTitlePanel(GuiStrings.STRINGS.getString("PRODUCT")))
+                .setVisible(true));
       }
 
       @Override
