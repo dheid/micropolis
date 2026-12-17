@@ -188,7 +188,7 @@ come from the local Gradle home and the JDK from the local tool cache; only the 
   (`--ephemeral` runner). The base image holds Git for Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI,
   the WiX Toolset for `jpackage` and the runner. Each slot has its own second virtual disk `D:` for `GRADLE_USER_HOME`
   and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two VMs cannot share an NTFS disk), so the jobs use only caches on
-  the local disk. The guest clock and its time zone are UTC, otherwise the runner cannot create its session. The scripts
+  the local disk. The guest clock and its time zone are UTC, otherwise the runner cannot create its session. The runner runs in the desktop session of an autologon user, because the smoke test of the package starts the game, which needs a desktop (a process started over SSH has none). The scripts
   (`run-windows-runners.sh`, `setup-slots.sh`) live in `~/vm-runner` on the machine, like the Docker setup of the Linux
   runner. Refresh the base image by booting an overlay, changing it and running `qemu-img commit`. The evaluation
   version of Windows runs out after 180 days, and a build that suddenly runs on `windows-latest` may mean that the VMs
