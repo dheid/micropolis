@@ -58,6 +58,11 @@ class SettingsActionsTest {
   }
 
   @Test
+  void currentThemeIsTheStoredTheme() {
+    assertThat(actions.currentTheme()).isEqualTo(settings.getOptions().theme());
+  }
+
+  @Test
   void applyTellsTheSurfaceEverythingToShow() {
     actions.apply(
         GameOptions.defaults()
