@@ -23,6 +23,9 @@ val playerJar =
     isReproducibleFileOrder = true
 
     exclude("module-info.class", "META-INF/versions/*/module-info.class")
+    // only the Kotlin compiler reads them; the Shadow transformer warned 46 times about their
+    // duplicates
+    exclude("META-INF/*.kotlin_module")
     // duplicates have to reach the transformers; any other one is dropped
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     val merged = listOf("META-INF/LICENSE", "META-INF/LICENSE.txt", "META-INF/NOTICE")
