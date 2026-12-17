@@ -99,6 +99,7 @@ the installed JDK 25 and downloads none (`JAVA_HOME` or `PATH`).
 ./gradlew test --tests CityBudgetTest   # single test class (CityBudgetTest.method for a single test), in every module that has it
 ./gradlew -p micropolis-gameplay build  # one module with all its checks; the modules it needs are built as far as it needs them
 ./gradlew -p micropolis-presentation-window test --tests MainMenuBarTest   # a test of one module
+./gradlew :micropolis-presentation-compose:jvmTest                          # the Kotlin/Compose module's tests (Kotlin sources in jvmTest too)
 ./gradlew -p micropolis-gameplay pmdMain pmdTest spotbugsMain              # static analysis of one module, no tests
 ./gradlew -p micropolis-distribution test --tests '*ArchitectureTest' --tests PackageStructureTest   # all architecture tests
 ./gradlew spotlessApply                 # format everything (Java, Kotlin build scripts, Markdown)
