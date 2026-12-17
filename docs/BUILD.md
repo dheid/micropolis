@@ -150,9 +150,7 @@ run, because only `main` saves the Gradle home.
   2026-12-17): part 1 builds and tests foundation, testing, gameplay, subsystems, client and playtest, part 2 builds
   everything and tests the rest, so a new module lands in part 2. Part 2 compiles every module and its Swing tests
   (views, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
-  and part 2 235 s for Gradle. Both parts take their runner from `pick-runner.yml` like every other Windows job (the
-  Windows VMs while one is online and idle, otherwise `windows-latest`); a job with a fixed `windows-latest` leaves the
-  VMs unused. The job `Build (windows-latest)` only collects both results, so the required check
+  and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
   keeps its name; it costs one more Windows runner per pull request. The job took 295–496 s before the split, 231–371 s
   on the first split and 206–317 s with the playtest in part 1 (three runs each, Maven: 290–299 s).
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
@@ -160,69 +158,35 @@ run, because only `main` saves the Gradle home.
 
 ## Own runner
 
-The Linux build in `build.yml` runs on the maintainer's desktop machine while it is online and idle, and on
-`ubuntu-latest` otherwise. The macOS build and the macOS package run on the maintainer's MacBook (Apple Silicon) as
-long as it is online, even when it is busy: the job queues on it. Only when the MacBook is offline do they run on
-`macos-latest`. The Windows build and the Windows package run on Windows virtual machines on the desktop machine while
-one is online and idle, and on `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable
-workflow `pick-runner.yml`, called by `build.yml` and `package.yml`, asks the API for an online runner with the labels
-`micropolis` and `Linux`, `macOS` or `Windows` and passes the answer to `runs-on` of the job. The job summary of `Pick runner` lists the choice per system and the reason (no token, no runner online or idle), which shows at once why a job ran on GitHub.
+Only the macOS build and the macOS package run on a machine of the maintainer: the MacBook (Apple Silicon), as long as
+it is online, even when it is busy (the job queues on it); only when the MacBook is offline do they run on
+`macos-latest`. Linux and Windows always run on GitHub's runners (`ubuntu-latest`, `windows-latest`); the Docker runners
+on the desktop machine and the Windows virtual machines were removed on 2026-12-17 (maintainer decision). GitHub has no fallback for `self-hosted`, so the reusable workflow `pick-runner.yml`,
+called by `build.yml` and `package.yml`, asks the API for an online runner with the labels `micropolis` and `macOS` and
+passes the answer to `runs-on` of the job. The job summary of `Pick runner` lists the choice and the reason (no token,
+no runner online), which shows at once why a job ran on GitHub.
 
-The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own
-folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
-Gradle builds. The packages in `package.yml` use the same labels, but only for pull requests and manual runs; release
-builds always run on GitHub's runners, so does `publish-winget`, and so does `cache-warm.yml`, which fills the GitHub
-cache for those runners (macOS included, for the days the MacBook is offline). The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
-never takes a Linux job.
-The Java analysis of `codeql.yml` uses the same pick (idle Linux runner only): the build of the CodeQL analysis runs on the
-desktop machine, the short analysis of the workflows never does, and macOS or Windows never do either. CodeQL gets its
-own Gradle home in `RUNNER_TEMP`, because the build may pick the same machine at the same moment and two Gradle
-processes in one volume time out on each other's lock; it downloads the dependencies each time.
-
-The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
-LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The
-two slots share the Gradle home and the JDK tool cache; a first JDK install in both slots at once is not tested yet. Its Gradle home
-(`GRADLE_USER_HOME`) and JDK tool cache (`RUNNER_TOOLSDIRECTORY`) are folders on the local disk, set in its `.env`, so
-they survive the jobs. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
-come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
+The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own folder), so two macOS jobs run at the same
+time; the Mac has 8 GB of memory, so more slots would start to swap during Gradle builds. The packages in `package.yml`
+use the same labels, but only for pull requests and manual runs; release builds always run on GitHub's runners, so does
+`publish-winget`, and so does `cache-warm.yml`, which fills the GitHub cache for those runners (macOS included, for the
+days the MacBook is offline).
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
-  a missing or expired token) the job picks `ubuntu-latest`, so foreign code never reaches the machine.
-- The runner is a Docker container that handles one job and is then replaced (`--ephemeral`), started by a user service
-  on the machine; it sees none of the maintainer's files. Containers do not run inside it, so a job that needs Docker
-  stays on GitHub's runners.
-- Two named Docker volumes outlive the containers: `micropolis-gradle-home` (`~/.gradle` with dependencies and the
-  wrapper distribution) and `micropolis-toolcache` (`RUNNER_TOOLSDIRECTORY`, where `setup-java` keeps the JDK). The
-  composite action `setup-java-gradle` therefore skips the restore for `runner.environment == 'self-hosted'`, so the
-  job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
-  volumes are created by `docker run -v` and defined with the `Dockerfile` and `run-runner.sh` in `~/micropolis-runner`
-  on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of
-  this repository share the volume, so only trusted code may use the runner (the fork rule above); `docker volume rm
-  micropolis-gradle-home` resets it if a build behaves inexplicably.
+  a missing or expired token) the job picks `macos-latest`, so foreign code never reaches the machine.
 - The MacBook has no Docker: its runner is the plain runner program in `~/micropolis-runner-macos` on the machine,
-  started by the LaunchAgent `de.daniel-heid.micropolis-runner`. `run-runner.sh` loops: it asks the GitHub CLI (`gh`,
-  signed in as the maintainer) for a just-in-time registration, runs one job with `caffeinate -is` (the Mac stays awake
-  on mains power, so a runner GitHub lists as online really is) and deletes `_work`. Without network the loop waits, the
-  runner is offline and `pick-runner` takes `macos-latest`. `runner/.env` points `GRADLE_USER_HOME` and
-  `RUNNER_TOOLSDIRECTORY` to `gradle-home` and `toolcache` beside it, so the dependencies, the wrapper and the JDK stay
-  on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two folders resets
-  them. `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it:
-  release and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
-- The Windows runners are virtual machines (KVM/QEMU, Windows Server Evaluation with Desktop Experience), one runner
-  each, because Windows does not run in a Docker container on Linux. They have the labels `micropolis` and `Windows`
-  (set by the runner). There is one VM per slot (two by default), so two Windows jobs run at the same time. Every job
-  starts its VM from a fresh overlay of one read-only base image, so nothing a job leaves behind survives it
-  (`--ephemeral` runner). The base image holds Git for Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI,
-  the WiX Toolset for `jpackage` and the runner. Each slot has its own second virtual disk `D:` for `GRADLE_USER_HOME`
-  and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two VMs cannot share an NTFS disk), so the jobs use only caches on
-  the local disk. The guest clock and its time zone are UTC, otherwise the runner cannot create its session. The runner runs in the desktop session of an autologon user, because the smoke test of the package starts the game, which needs a desktop (a process started over SSH has none). The scripts
-  (`run-windows-runners.sh`, `setup-slots.sh`) live in `~/vm-runner` on the machine, like the Docker setup of the Linux
-  runner. Refresh the base image by booting an overlay, changing it and running `qemu-img commit`. The evaluation
-  version of Windows runs out after 180 days, and a build that suddenly runs on `windows-latest` may mean that the VMs
-  are off or expired.
-- Only `build` uses the Linux runner: one runner serves one job at a time, so a second job on it (such as `analysis`)
-  would wait for the first and make the pipeline slower.
+  started by the LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`). Each job is a fresh just-in-time
+  registration. `run-runner.sh` loops: it asks the GitHub CLI (`gh`, signed in as the maintainer) for the registration,
+  runs one job with `caffeinate -is` (the Mac stays awake on mains power, so a runner GitHub lists as online really is)
+  and deletes `_work`. Without network the loop waits, the runner is offline and `pick-runner` takes `macos-latest`.
+- `runner/.env` points `GRADLE_USER_HOME` and `RUNNER_TOOLSDIRECTORY` to `gradle-home` and `toolcache` beside it, which
+  the two slots share (a first JDK install in both slots at once is not tested yet), so the dependencies, the wrapper
+  and the JDK stay on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two
+  folders resets them. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
+  come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
+  `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it: release
+  and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
 
 ## Settings that look removable but are not
 

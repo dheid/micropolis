@@ -22,18 +22,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pick-runner:
-    # The maintainer's Linux machine for the Java analysis while it is online and idle, otherwise GitHub's runner
-    # (docs/BUILD.md, "Own runner"). No `if` here, because the required check waits for it.
-    permissions: {}
-    uses: ./.github/workflows/pick-runner.yml
-    secrets:
-      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   analyze:
     name: Analyze (${{ matrix.language }})
-    needs: pick-runner
-    # Only the build of the Java analysis may use the own machine; the workflow analysis is short and stays on GitHub.
-    runs-on: ${{ matrix.language == 'java-kotlin' && fromJSON(needs.pick-runner.outputs.linux) || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       actions: read
@@ -75,12 +66,6 @@ jobs:
         if: steps.scope.outputs.analyze == 'true'
         with:
           persist-credentials: false
-      - name: Use a private Gradle home on the own runner
-        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual' && runner.environment == 'self-hosted'
-        # The build workflow may pick the same machine at the same moment, and two Gradle processes in the shared
-        # volume wait for each other's lock until they time out. The private home starts empty and costs the download.
-        shell: bash
-        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV"
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         uses: ./.github/actions/setup-java-gradle
