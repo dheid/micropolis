@@ -111,9 +111,15 @@ MacBook (Apple Silicon) while they are online and idle, and on `ubuntu-latest` a
 no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner with the labels
 `micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the build.
 
-The macOS package in `package.yml` works the same way with the label `micropolis-macos` (job `pick-runner`). It uses the
-machine only for pull requests and manual runs; release builds always run on `macos-latest`. The Mac runner must have
-only the label `micropolis-macos`: a runner with `micropolis` would also take the Linux build.
+The macOS package in `package.yml` uses the same labels (job `pick-runner`). It uses the machine only for pull requests
+and manual runs; release builds always run on `macos-latest`. The Linux pick requires the label `Linux`, so the Mac
+runner (labels `micropolis` and `macOS`) never takes a Linux job.
+
+The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
+LaunchAgent `de.daniel-heid.micropolis-runner`, and each job is a fresh just-in-time registration. Its Gradle home
+(`GRADLE_USER_HOME`) and JDK tool cache (`RUNNER_TOOLSDIRECTORY`) are folders on the local disk, set in its `.env`, so
+they survive the jobs. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
+come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,

@@ -65,9 +65,9 @@ jobs:
           runner='"macos-latest"'
           if [ "$EVENT" = pull_request ] || [ "$EVENT" = workflow_dispatch ]; then
             if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" \
-              --jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis-macos"))] | length') \
+              --jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "macOS"))] | length') \
               && [ "$idle" -gt 0 ]; then
-              runner='["self-hosted","micropolis-macos"]'
+              runner='["self-hosted","micropolis","macOS"]'
             fi
           fi
           echo "macos-runs-on=$runner" >> "$GITHUB_OUTPUT"
