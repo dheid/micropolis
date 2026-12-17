@@ -18,7 +18,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import java.awt.Desktop;
 import java.time.InstantSource;
 import java.util.Set;
-import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -87,15 +86,6 @@ class FrontEndArchitectureTest {
           .should()
           .callMethodWhere(readsTheSystemClock())
           .because("time is passed in as an InstantSource, so that tests can set it");
-
-  /** Dialogs are recognizable by name, so that their thin wiring code is easy to find. */
-  private static final ArchRule DIALOGS_ARE_NAMED_AS_SUCH =
-      classes()
-          .that()
-          .areAssignableTo(JDialog.class)
-          .should()
-          .haveSimpleNameEndingWith("Dialog")
-          .because("window classes only wire; their logic lives in testable panels and classes");
 
   /** Windows are recognizable by name, so that their thin wiring code is easy to find. */
   private static final ArchRule WINDOWS_ARE_NAMED_AS_SUCH =
@@ -174,13 +164,6 @@ class FrontEndArchitectureTest {
   void onlyTheMainWindowReadsTheSystemClock() {
     assertThat(violationsOf(ONLY_THE_MAIN_WINDOW_READS_THE_SYSTEM_CLOCK))
         .as(ONLY_THE_MAIN_WINDOW_READS_THE_SYSTEM_CLOCK.getDescription())
-        .isEmpty();
-  }
-
-  @Test
-  void dialogsAreNamedAsSuch() {
-    assertThat(violationsOf(DIALOGS_ARE_NAMED_AS_SUCH))
-        .as(DIALOGS_ARE_NAMED_AS_SUCH.getDescription())
         .isEmpty();
   }
 

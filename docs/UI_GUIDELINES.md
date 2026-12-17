@@ -392,7 +392,7 @@ city as equally wide buttons and, at the bottom, *Manual ↗* and *Settings…* 
 finds help and can set language, size and theme before the first city. Opened from the game, *Cancel* sits below them
 at the bottom right, set apart by a wider gap (maintainer decision). There is no *Quit* button: at the first start, Esc
 and closing the window found the city on the shown map, because quitting there would lose the choice by accident.
-Where the dialog is larger than the screen, it scrolls (`ScreenFittingPane`).
+The dialog is a composable (`NewCityContent`, hosted by `showNewCityDialog`); its logic is `NewCityChooser`. A map is generated off the UI thread.
 
 ### Writing
 
