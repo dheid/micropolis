@@ -53,7 +53,8 @@ final class NewCityDialog extends JDialog {
         new NewCityChoice(
             settings,
             files,
-            new SwingUserPrompts(this),
+            new SwingUserPrompts(
+                this, new ComposePromptDialog(this, GuiStrings.STRINGS, preferences::currentTheme)),
             () -> ScenarioDialog.choose(this),
             this::dispose);
     panel =
