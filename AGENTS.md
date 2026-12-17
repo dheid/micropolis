@@ -907,4 +907,9 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
   findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module – run it after each larger step
   instead of waiting for `build`.
+- 2026-12-17 – A Compose API may differ between `commonMain` and the desktop JAR (`Slider`/`SliderState` changed
+  between versions, deprecations break the build with `-Werror`) – write a ten-line composable and compile it before the
+  real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
+- 2026-12-17 – PMD findings of new Java types (`ShortMethodName` for `of`) show only in `pmdMain`, not in `test --tests` –
+  run `.claude/scripts/quick-check.sh <module>` right after adding a type, before the full `build`.
 

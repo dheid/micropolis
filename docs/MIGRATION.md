@@ -125,7 +125,8 @@ For every issue of milestone 3 that replaces a Swing part with a composable:
   Deleting well-tested classes can lower the coverage of the module left behind; close that gap with tests for the
   largest uncovered classes there (AGENTS.md section 12), never by lowering a gate.
 - **Show it**: the pull request shows a screenshot before and after (`/play-check`; Skiko needs
-  `SKIKO_RENDER_API=SOFTWARE` under Xvfb).
+  `SKIKO_RENDER_API=SOFTWARE` under Xvfb). A composable with a rendering test (`BudgetContentRenderingTest`) leaves its
+  pictures in `micropolis-presentation-compose/build/reports/compose-shots/`, which needs no display.
 - **Free the blocked issues**: an issue lists under "Unblocks" the issues labeled `blocked` that wait for its part.
   When its pull request is merged, remove `blocked` from them, so that they can be planned again.
 
