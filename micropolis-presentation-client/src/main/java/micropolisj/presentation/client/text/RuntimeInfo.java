@@ -1,4 +1,4 @@
-package micropolisj.subsystem.platform;
+package micropolisj.presentation.client.text;
 
 /** The Java runtime and operating system the game runs on. */
 public record RuntimeInfo(String javaVersion, String javaVendor, String operatingSystem) {
