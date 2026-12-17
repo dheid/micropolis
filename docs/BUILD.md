@@ -116,6 +116,8 @@ and static analysis stay in separate jobs.
   `dependency-submission.yml` wrote on every push to `main` (`cache-provider: basic`). That workflow runs with
   `cache-disabled` now, so only `cache-warm.yml` writes caches. Check with `gh cache list -R dheid/micropolis` and
   `gh api repos/dheid/micropolis/actions/cache/usage`.
+  `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
+  remains.
 - What a job still downloads with full caches: the Gradle home, checkout and the actions. The JDK comes from the
   runner image (`Resolved Java 25 from tool-cache`), and `sdkmanager` in the Android check took 9 s (2026-12-17), too
   little to pay for a cache of its own.
