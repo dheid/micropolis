@@ -3,6 +3,18 @@ description: >-
   Installs JDK 25 and sets up Gradle with its dependency cache. Run it after checkout. Shared by all
   workflows so that caching is set up once.
 
+inputs:
+  build-logic-cache:
+    description: >-
+      Reuses the compiled build-logic from the build cache. Every task of the game still runs anew.
+      Never set it in a workflow that builds release files.
+    default: 'false'
+  cache-read-only:
+    description: >-
+      Restores the Gradle cache without saving it. The workflows that run on main next to
+      cache-warm.yml set it, so that only cache-warm.yml writes the complete cache.
+    default: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
 runs:
   using: composite
   steps:
@@ -16,11 +28,19 @@ runs:
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         cache-provider: basic
+        cache-read-only: ${{ inputs.cache-read-only }}
         validate-wrappers: true
-    - name: Switch off the build cache
-      # Every job starts from a fresh checkout and a release must never be assembled from cached
-      # outputs. The user's gradle.properties overrides the one of the project.
+    - name: Restrict the build cache
+      # A release must never be assembled from cached outputs, so the build cache is off unless the
+      # workflow asks for the one of build-logic (build.gradle.kts keeps all other tasks out of it).
+      # The user's gradle.properties overrides the one of the project.
       shell: bash
+      env:
+        BUILD_LOGIC_CACHE: ${{ inputs.build-logic-cache }}
       run: |
         mkdir -p "$HOME/.gradle"
-        echo "org.gradle.caching=false" >> "$HOME/.gradle/gradle.properties"
+        if [ "$BUILD_LOGIC_CACHE" = true ]; then
+          echo "micropolis.cacheOnlyBuildLogic=true" >> "$HOME/.gradle/gradle.properties"
+        else
+          echo "org.gradle.caching=false" >> "$HOME/.gradle/gradle.properties"
+        fi

@@ -185,6 +185,20 @@ request pipeline about 1.5 to 2.5 minutes slower.** The switch ([#728](https://g
 therefore keeps tests and static analysis in separate jobs, as Maven does, and measures them; Gradle on Windows has not
 run yet.
 
+## Gradle CI caches
+
+`.github/actions/setup-java-gradle` keeps the Gradle home (dependencies, wrapper) between jobs.
+
+- `cache-warm.yml` is the only writer on `main`, for Linux and Windows. All jobs share one key per system, so the
+  first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with even
+  less. A change to the build changes the key, and such a pull request runs cold.
+- It stops the daemon before the cache is saved. On Windows the daemon holds lock files that `tar` cannot read, and
+  until 2026-12-16 no Windows cache was ever saved this way.
+- The build cache is off, except for `build-logic` in `build.yml` and `cache-warm.yml` (input `build-logic-cache`): its
+  compilation took about 30 s per Linux job and 2 min per Windows job without any cache. The property
+  `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
+  Release and package workflows do not set the input.
+
 ## Settings that look removable but are not
 
 Each is explained next to it in `pom.xml`:

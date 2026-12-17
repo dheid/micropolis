@@ -70,7 +70,7 @@ Workflow hygiene:
   (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
 - Keep pipelines cheap: set up JDK and caches only through the composite action `.github/actions/setup-java-maven`,
   whose `restore-keys` fallback keeps a `pom.xml` change from downloading everything again (Maven Central rate-limits
-  with HTTP 429); `cache-warm.yml` fills the Windows caches that pull requests read. Cancel superseded runs
+  with HTTP 429); `cache-warm.yml` fills the caches that pull requests read. Cancel superseded runs
   (`concurrency`), set `timeout-minutes`, run coverage/formatting once (Linux) and skip tests in release builds that
   already passed in the PR.
 - Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
