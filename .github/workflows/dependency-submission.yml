@@ -29,7 +29,9 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
+          # The cache of this action (setup-java-*-gradle, 560 MiB per push to main) filled the 10 GB cache
+          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches").
+          cache-disabled: true
 
   generate:
     if: github.event_name == 'pull_request'
@@ -47,5 +49,7 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
+          # The cache of this action (setup-java-*-gradle, 560 MiB per push to main) filled the 10 GB cache
+          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches").
+          cache-disabled: true
           dependency-graph: generate-and-upload
