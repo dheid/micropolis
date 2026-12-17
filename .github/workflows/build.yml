@@ -1,6 +1,7 @@
 name: Java CI
 
-# Pull requests run on Linux and Windows (macOS runners are hardly available for now). Pushes to main (the same tree that was
+# Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
+# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main (the same tree that was
 # already tested in the pull request, because branches must be up to date) only run on Linux.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   pick-runner:
-    # Uses the maintainer's own machine for the Linux build while it is online and idle, otherwise GitHub's runner. No
+    # Uses the maintainer's own machines for the Linux and macOS builds while they are online and idle, otherwise GitHub's runners. No
     # `if` here, because required checks wait for it. Pull requests from forks get no secret, so the query fails and
     # they fall back to GitHub's runner, which keeps foreign code off the machine (docs/BUILD.md, "Own runner").
     name: Pick runner
@@ -29,25 +30,30 @@ jobs:
     permissions: {}
     outputs:
       runs-on: ${{ steps.pick.outputs.runs-on }}
+      runs-on-macos: ${{ steps.pick.outputs.runs-on-macos }}
     steps:
-      - name: Choose the runner for the Linux build
+      - name: Choose the runners for the Linux and macOS builds
         id: pick
         env:
           GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          runner='"ubuntu-latest"'
-          if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" \
-            --jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis"))] | length') \
-            && [ "$idle" -gt 0 ]; then
-            runner='["self-hosted","micropolis"]'
-          fi
-          echo "runs-on=$runner" >> "$GITHUB_OUTPUT"
+          pick() {
+            runner="\"$2\""
+            if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" --jq \
+              "[.runners[] | select(.status == \"online\" and .busy == false and any(.labels[]; .name == \"micropolis\") and any(.labels[]; .name == \"$1\"))] | length") \
+              && [ "$idle" -gt 0 ]; then
+              runner="[\"self-hosted\",\"micropolis\",\"$1\"]"
+            fi
+            echo "$3=$runner" >> "$GITHUB_OUTPUT"
+          }
+          pick Linux ubuntu-latest runs-on
+          pick macOS macos-latest runs-on-macos
   build:
     name: Build (${{ matrix.os }})
     needs: pick-runner
-    # Only the Linux build may run on the maintainer's machine; matrix.os stays in the name of the required checks.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.runs-on) || matrix.os }}
+    # Only the Linux and macOS builds may run on the maintainer's machines; matrix.os stays in the name of the checks.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.runs-on) || matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.runs-on-macos) || matrix.os }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -55,7 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
