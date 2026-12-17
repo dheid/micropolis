@@ -62,7 +62,11 @@ click_window() {
   done
   if [[ -z "$window" ]]; then
     echo "No window named $1 appeared within 30s; the visible windows are:" >&2
-    xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
+    local id
+    for id in $(xdotool search --name "" 2> /dev/null) $(xdotool search --class "" 2> /dev/null); do
+      echo "window $id: name=$(xdotool getwindowname "$id" 2>&1) $(xdotool getwindowgeometry "$id" 2>&1 | tr "\n" " ")" >&2
+    done
+    xwininfo -root -tree >&2 2> /dev/null || true
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2
