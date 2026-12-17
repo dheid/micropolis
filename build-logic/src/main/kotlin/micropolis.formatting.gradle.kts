@@ -36,10 +36,13 @@ fun files(pattern: String) =
 
 spotless {
   isEnforceCheck = ci
-  java {
-    target(files("**/*.java"))
-    googleJavaFormat(version("google-java-format"))
-    removeUnusedImports()
+  // Kotlin Multiplatform modules do not apply the java plugin, which the Java format needs
+  pluginManager.withPlugin("java") {
+    java {
+      target(files("**/*.java"))
+      googleJavaFormat(version("google-java-format"))
+      removeUnusedImports()
+    }
   }
   flexmark {
     target(files("**/*.md"))
@@ -48,6 +51,13 @@ spotless {
   kotlinGradle {
     target(files("**/*.gradle.kts"))
     ktfmt(version("ktfmt")).googleStyle()
+  }
+  // the root project has no Kotlin of its own; build-logic's sources are not formatted here
+  if (project != rootProject) {
+    kotlin {
+      target(files("**/*.kt"))
+      ktfmt(version("ktfmt")).googleStyle()
+    }
   }
 }
 
