@@ -43,8 +43,6 @@ class FrontEndArchitectureTest {
           "dialog boxes",
           assignableTo(JOptionPane.class).or(assignableTo(JFileChooser.class)),
           "micropolisj.presentation.window.SwingUserPrompts",
-          "micropolisj.presentation.views.prompt.ConfirmationPrompt",
-          "micropolisj.presentation.views.prompt.ButtonDialog",
           "micropolisj.presentation.views.prompt.CityChooser");
 
   /** Tests run without a sound card; logic plays sounds through {@code SoundOutput}. */

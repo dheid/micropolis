@@ -9,26 +9,29 @@ import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.prompt.ErrorChoice;
+import micropolisj.presentation.client.prompt.PromptAnswers;
+import micropolisj.presentation.client.prompt.PromptDialog;
+import micropolisj.presentation.client.prompt.PromptSpec;
+import micropolisj.presentation.client.prompt.PromptSpecs;
 import micropolisj.presentation.client.prompt.SaveChoice;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.SampleCityDialog;
 import micropolisj.presentation.views.prompt.CityChooser;
-import micropolisj.presentation.views.prompt.ConfirmationPrompt;
-import micropolisj.presentation.views.prompt.ErrorPrompt;
-import micropolisj.presentation.views.prompt.SavePrompt;
 
 /** Asks the player with dialogs on top of a window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class SwingUserPrompts implements UserPrompts {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
+  private static final PromptSpecs SPECS = new PromptSpecs(STRINGS);
 
   private final Component parent;
+  private final PromptDialog dialog;
 
   @Override
   public SaveChoice askSaveChanges() {
-    return new SavePrompt(STRINGS).ask(parent);
+    return PromptAnswers.saveChoice(dialog.ask(SPECS.saveChanges()));
   }
 
   @Override
@@ -56,12 +59,12 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public boolean confirmReplace(File existing) {
-    return ConfirmationPrompt.replaceCity(STRINGS, existing.getName()).confirm(parent);
+    return PromptAnswers.isConfirmed(dialog.ask(SPECS.replaceCity(existing.getName())));
   }
 
   @Override
   public void showError(String message) {
-    ErrorPrompt.plain(STRINGS, message).ask(parent);
+    dialog.ask(SPECS.plainError(message));
   }
 
   @Override
@@ -71,11 +74,12 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public ErrorChoice showUnexpectedError(String message, String details) {
-    return ErrorPrompt.unexpected(STRINGS, message, details).ask(parent);
+    PromptSpec spec = SPECS.unexpectedError(message, details);
+    return PromptAnswers.errorChoice(spec, dialog.ask(spec));
   }
 
   @Override
   public boolean confirmShutdown() {
-    return ConfirmationPrompt.shutdown(STRINGS).confirm(parent);
+    return PromptAnswers.isConfirmed(dialog.ask(SPECS.shutdown()));
   }
 }

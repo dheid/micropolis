@@ -41,6 +41,7 @@ import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityListener;
@@ -64,6 +65,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
+import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
@@ -127,8 +129,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final NotificationPane notificationPane;
   private final FoldingPane graphsFold;
   private final SidePanel sidePanel;
-  private final SwingUserPrompts prompts = new SwingUserPrompts(this);
-  private final SwingDestructionPrompts destructionPrompts = new SwingDestructionPrompts(this);
+  private final ComposePromptDialog promptDialog =
+      new ComposePromptDialog(this, STRINGS, this::currentTheme);
+  private final SwingUserPrompts prompts = new SwingUserPrompts(this, promptDialog);
+  private final DialogDestructionPrompts destructionPrompts =
+      new DialogDestructionPrompts(promptDialog);
   private final SimulationLoop simulation;
   private final CitySounds sounds;
   private final IdlePause idle;
@@ -337,6 +342,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
+  }
+
+  private InterfaceTheme currentTheme() {
+    return preferences.currentTheme();
   }
 
   private DragPanner panner() {
