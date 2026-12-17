@@ -12,10 +12,14 @@ class TileSwatchRenderingTest {
   @Test
   fun drawsTheStoredSwatch() {
     val scene = ImageComposeScene(width = 32, height = 32) { TileSwatch() }
-    val png = scene.render().encodeToData(EncodedImageFormat.PNG)!!.bytes
-    scene.close()
+    val png =
+      try {
+        checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
+      } finally {
+        scene.close()
+      }
 
-    val image = ImageIO.read(ByteArrayInputStream(png))
+    val image = ImageIO.read(ByteArrayInputStream(png.bytes))
 
     assertThat(GoldenImage("compose-swatch").mismatch(image)).isEmpty()
   }
