@@ -16,3 +16,6 @@ crash-*
 /micropolis-*/build/
 .gradle/
 .kotlin/
+
+# written by allDependencies --write-locks, not used (docs/BUILD.md)
+settings-gradle.lockfile
