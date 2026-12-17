@@ -135,8 +135,8 @@ public final class GraphsPane extends JPanel implements CityListener {
     String icon1name = STRINGS.getString("graph_button." + graph.name());
     String icon2name = STRINGS.getString("graph_button." + graph.name() + ".selected");
 
-    Icon icon1 = new ImageIcon(getClass().getResource("/" + icon1name));
-    Icon icon2 = new ImageIcon(getClass().getResource("/" + icon2name));
+    Icon icon1 = new ImageIcon(getClass().getResource(icon1name));
+    Icon icon2 = new ImageIcon(getClass().getResource(icon2name));
 
     JToggleButton btn = new JToggleButton();
     btn.setIcon(icon1);

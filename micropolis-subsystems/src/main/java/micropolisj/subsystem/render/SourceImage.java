@@ -13,7 +13,7 @@ class SourceImage {
 
   /** The graphic of this name among the resources. */
   static SourceImage load(String fileName) {
-    URL png = SourceImage.class.getResource("/graphics/" + fileName + ".png");
+    URL png = SourceImage.class.getResource("/game-images/tiles/" + fileName + ".png");
     return new SourceImage(new ImageIcon(png).getImage());
   }
 }

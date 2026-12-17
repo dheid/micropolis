@@ -226,7 +226,8 @@ micropolisj
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
 micropolis-foundation/src/main/resources
-└── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, demand, legends); the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
@@ -235,10 +236,9 @@ micropolis-presentation-client/src/main/resources
 ├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected)
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-subsystems/src/main/resources
-├── graphics/             tiles, sprites, zone images (sprites and the game icon in the root)
+├── (the game icon `micropolism*.png` in the root)
 ├── micropolisj/subsystem/platform/   the colors of the themes
 └── strings/              SwingStrings (hi, bn): the texts of Swing itself
-micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)
 ```
 

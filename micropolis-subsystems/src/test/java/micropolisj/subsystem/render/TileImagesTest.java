@@ -67,7 +67,7 @@ class TileImagesTest {
   }
 
   private static BufferedImage layer(String graphic, int x, int y) throws IOException {
-    return ImageIO.read(TileImagesTest.class.getResource("/graphics/" + graphic + ".png"))
+    return ImageIO.read(TileImagesTest.class.getResource("/game-images/tiles/" + graphic + ".png"))
         .getSubimage(x, y, 16, 16);
   }
 

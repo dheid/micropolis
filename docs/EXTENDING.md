@@ -31,7 +31,7 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
 5. **The strings** (`micropolis-presentation-client/src/main/resources/strings/GuiStrings*.properties`, all ten locales,
    AGENTS.md section 4, item 5): `tool.TREES.name`, `.tip`, `.border` and `.bgcolor` (cursor colors, read by
    `ToolCursorPalette`), and `.icon`, `.selected_icon` and `.flat_icon` for the tool bar button. A missing icon falls
-   back to `/graphics/tools/trees.png`, which must exist then. Icons follow
+   back to `/game-images/icons/trees.png`, which must exist then. Icons follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md).
 6. **The sound** (optional): a line in `ToolSoundFiles` (`micropolis-presentation-client`) and the file
    `sounds/tool-<name>.wav`; a tool without an entry is silent.
