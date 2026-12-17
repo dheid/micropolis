@@ -1,7 +1,7 @@
 name: Pick runner
 
-# Called by build.yml and package.yml. Uses the maintainer's own machines for the Linux, macOS and Windows jobs while
-# they are online (and idle, except for the Mac), otherwise GitHub's runners. GitHub has no fallback for `self-hosted`,
+# Called by build.yml and package.yml. Uses the maintainer's MacBook for the macOS jobs while it is online,
+# otherwise GitHub's runners. GitHub has no fallback for `self-hosted`,
 # so the caller asks first. Pull requests from forks get no secret, so the query fails and they fall back to GitHub's
 # runners, which keeps foreign code off the machines (docs/BUILD.md, "Own runner").
 
@@ -11,15 +11,9 @@ on:
       RUNNER_STATUS_TOKEN:
         required: false
     outputs:
-      linux:
-        description: JSON for runs-on of Linux jobs
-        value: ${{ jobs.pick.outputs.linux }}
       macos:
         description: JSON for runs-on of macOS jobs
         value: ${{ jobs.pick.outputs.macos }}
-      windows:
-        description: JSON for runs-on of Windows jobs
-        value: ${{ jobs.pick.outputs.windows }}
 
 permissions: {}
 
@@ -31,9 +25,7 @@ jobs:
     timeout-minutes: 2
     permissions: {}
     outputs:
-      linux: ${{ steps.pick.outputs.linux }}
       macos: ${{ steps.pick.outputs.macos }}
-      windows: ${{ steps.pick.outputs.windows }}
     steps:
       - name: Choose the runners
         id: pick
@@ -43,8 +35,7 @@ jobs:
         run: |
           pick() {
             # The fourth argument "queue" takes a busy runner too: the job waits for it. Only an offline runner
-            # falls back to GitHub's runner. The Linux runner is a single container and takes one job at a time, the
-            # Windows runners are virtual machines that are replaced after each job, so a busy one is not taken.
+            # falls back to GitHub's runner.
             runner="\"$2\""
             idle_filter=" and .busy == false"
             if [ "$4" = queue ]; then idle_filter=""; fi
@@ -61,6 +52,4 @@ jobs:
             else reason="no matching runner online${idle_filter:+ and idle}"; fi
             echo "- $3: $runner ($reason)" >> "$GITHUB_STEP_SUMMARY"
           }
-          pick Linux ubuntu-latest linux
           pick macOS macos-latest macos queue
-          pick Windows windows-latest windows

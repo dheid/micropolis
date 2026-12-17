@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   pick-runner:
-    # The maintainer's own machines for the Linux, macOS and Windows builds while they are online (the Linux and
-    # Windows ones idle too), otherwise GitHub's runners (docs/BUILD.md, "Own runner").
+    # The maintainer's MacBook for the macOS build while it is online, otherwise GitHub's runner (docs/BUILD.md,
+    # "Own runner").
     permissions: {}
     uses: ./.github/workflows/pick-runner.yml
     secrets:
@@ -33,7 +33,7 @@ jobs:
     name: Build (${{ matrix.os }})
     needs: pick-runner
     # matrix.os stays in the name of the required checks, whichever runner the job gets.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.linux) || matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || fromJSON(needs.pick-runner.outputs.windows) }}
+    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -129,10 +129,8 @@ jobs:
     # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
     # included. Not a required check: "Build (windows-latest)" below reports for both.
     name: Windows build (part ${{ matrix.part }})
-    needs: pick-runner
     if: github.event_name == 'pull_request'
-    # The own Windows VMs while they are idle, otherwise GitHub's runner (docs/BUILD.md, "Own runner").
-    runs-on: ${{ fromJSON(needs.pick-runner.outputs.windows) }}
+    runs-on: windows-latest
     timeout-minutes: 20
     permissions:
       contents: read
