@@ -1,4 +1,4 @@
-// Compilation of a module (#719, #720), with the settings of the maven-compiler-plugin in pom.xml.
+// Compilation of a module (#719, #720).
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
@@ -19,7 +19,7 @@ dependencies {
   errorprone(libs.findLibrary("nullaway").get())
 }
 
-// the -Xep:<check>:ERROR flags of pom.xml, in the same order
+// the -Xep:<check>:ERROR flags, in the same order
 val errorProneChecks =
   listOf(
     "NullAway",
@@ -51,11 +51,11 @@ tasks.withType<JavaCompile>().configureEach {
   options.compilerArgs.addAll(
     listOf("-Xlint:all,-processing,-serial,-exports,-missing-explicit-ctor", "-Werror")
   )
-  // Lombok uses sun.misc.Unsafe; allowed as in .mvn/jvm.config, so that it does not warn
+  // Lombok uses sun.misc.Unsafe; allowed so that the compiler does not warn
   options.isFork = true
   options.forkOptions.jvmArgs!!.add("--sun-misc-unsafe-memory-access=allow")
-  // the flags of the -Xplugin:ErrorProne argument in pom.xml; the plugin adds -XDcompilePolicy,
-  // --should-stop and, forking the compiler, the JDK flags that .mvn/jvm.config gives Maven
+  // the flags of the -Xplugin:ErrorProne argument; the plugin adds -XDcompilePolicy,
+  // --should-stop and, forking the compiler, the JDK flags of the build
   options.errorprone {
     disableWarningsInGeneratedCode = true
     for (check in errorProneChecks) {

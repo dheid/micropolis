@@ -4,7 +4,6 @@ target/
 .cifuzz-corpus/
 crash-*
 .claude/worktrees/
-/.cache/
 # Cities saved by a manual game or playtest in the repository root or a module folder
 /*.cty
 /micropolis-*/*.cty

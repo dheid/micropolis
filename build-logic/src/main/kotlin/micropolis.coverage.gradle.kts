@@ -1,4 +1,4 @@
-// Coverage gate of a module (#722), with the settings of the jacoco-maven-plugin in pom.xml.
+// Coverage gate of a module (#722).
 plugins {
   java
   jacoco

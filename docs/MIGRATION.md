@@ -47,10 +47,9 @@ before milestone 3: every piece of logic that moves into `micropolis-presentatio
 ## Milestone 1: Gradle build (done)
 
 The build runs on Gradle since [#751](https://github.com/dheid/micropolis/pull/751); how it works and why is in
-[BUILD.md](BUILD.md), the commands are in AGENTS.md section 3. Left to do is
-[#731](https://github.com/dheid/micropolis/issues/731), which deletes the files of the Maven build (`pom.xml`, `.mvn/`,
-`mvnw`); until then they are dead weight, and a change to a dependency or a coverage gate goes only into the Gradle
-build files. The step-by-step history is in the closed issues #717–#729 and #750.
+[BUILD.md](BUILD.md), the commands are in AGENTS.md section 3. The files of the Maven build (`pom.xml`, `.mvn/`,
+`mvnw`) were removed in [#731](https://github.com/dheid/micropolis/issues/731). The step-by-step history is in the
+closed issues #717–#731 and #750.
 
 ## Rules
 
