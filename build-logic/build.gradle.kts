@@ -23,11 +23,15 @@ dependencies {
   }
 }
 
-// the Android Gradle Plugin brings bcprov 1.80.2 (GHSA-9pwp-9qqc-pr26, GHSA-qp49-qgx5-5m26)
+// the Android Gradle Plugin brings vulnerable versions of two libraries, which dependency review
+// rejects
 dependencies {
   constraints {
     implementation(libs.findLibrary("bouncycastle-bcprov").get()) {
       because("fixes GHSA-9pwp-9qqc-pr26 and GHSA-qp49-qgx5-5m26 of the version AGP asks for")
+    }
+    implementation(libs.findLibrary("jose4j").get()) {
+      because("fixes GHSA-3677-xxcr-wjqv of the version AGP asks for")
     }
   }
 }

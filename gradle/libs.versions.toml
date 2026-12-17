@@ -3,6 +3,7 @@
 android-gradle = "9.5.3"
 archunit = "1.5.1"
 bouncycastle = "1.85"
+jose4j = "0.9.7"
 desugar-jdk-libs = "2.1.5"
 assertj = "3.27.7"
 commons-lang = "3.22.0"
@@ -48,6 +49,7 @@ guava = { module = "com.google.guava:guava", version.ref = "guava" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
+jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
 compose-gradle = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
