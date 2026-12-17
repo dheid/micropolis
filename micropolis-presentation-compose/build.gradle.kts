@@ -18,7 +18,6 @@ kotlin {
         implementation(libs.junit.jupiter.api)
         implementation(libs.assertj.core)
         implementation(libs.compose.ui.test)
-        implementation(compose.desktop.currentOs)
         // jazzer-junit is not needed here; the engine and the launcher run the tests
         runtimeOnly(libs.junit.jupiter.engine)
         runtimeOnly(libs.junit.platform.launcher)
