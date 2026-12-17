@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

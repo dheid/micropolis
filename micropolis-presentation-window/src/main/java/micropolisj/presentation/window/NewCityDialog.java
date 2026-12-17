@@ -8,6 +8,9 @@
 
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
+import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
+
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.Window;
@@ -25,9 +28,7 @@ import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.NewCityPanel;
-import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.dialog.ScreenFittingPane;
-import micropolisj.presentation.views.setting.SettingsDialog;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
 /** Window around the {@link NewCityPanel}: start a new city or load a saved one. */
@@ -55,7 +56,7 @@ final class NewCityDialog extends JDialog {
             files,
             new SwingUserPrompts(
                 this, new ComposePromptDialog(this, GuiStrings.STRINGS, preferences::currentTheme)),
-            () -> ScenarioDialog.choose(this),
+            () -> ScenarioDialog.choose(this, preferences::currentTheme),
             this::dispose);
     panel =
         new NewCityPanel(
@@ -96,7 +97,8 @@ final class NewCityDialog extends JDialog {
 
   /** Opens the settings above this window and shows the difficulty chosen there. */
   private void changeSettings(SettingsActions preferences, UserSettings settings) {
-    new SettingsDialog(this, preferences.currentOptions(), preferences::apply).setVisible(true);
+    settingsDialog(this, preferences.currentOptions(), zoomFactor(), preferences::apply)
+        .setVisible(true);
     panel.showDifficulty(settings.getOptions().difficulty());
   }
 

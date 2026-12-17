@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import micropolisj.presentation.client.budget.BalanceTable
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.compose.guiText
 
 private const val ROADS = 0
 private const val POLICE = 1

@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 import androidx.compose.ui.awt.ComposePanel
 import java.awt.Dimension
@@ -8,9 +8,11 @@ import java.awt.event.WindowEvent
 import java.util.Locale
 import javax.swing.JDialog
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.presentation.client.budget.BalanceTable
-import micropolisj.presentation.client.budget.BudgetModel
-import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.client.budget.BudgetForm
+import micropolisj.presentation.compose.InterfaceScale
+import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.formatGuiText
+import micropolisj.presentation.compose.forwardShortcuts
 
 private const val DIALOG_WIDTH = 680
 private const val DIALOG_HEIGHT = 520
@@ -21,9 +23,7 @@ private const val DIALOG_HEIGHT = 520
  */
 public fun budgetDialog(
   owner: Window,
-  model: BudgetModel,
-  options: BudgetOptionsModel,
-  balance: BalanceTable,
+  form: BudgetForm,
   theme: InterfaceTheme,
   zoom: Float,
 ): JDialog {
@@ -33,7 +33,9 @@ public fun budgetDialog(
   val panel = ComposePanel()
   panel.setContent {
     InterfaceScale(zoom) {
-      MicropolisTheme(theme) { BudgetScreen(model, options, balance, onClose = dialog::dispose) }
+      MicropolisTheme(theme) {
+        BudgetScreen(form.model, form.options, form.balance, onClose = dialog::dispose)
+      }
     }
   }
   forwardShortcuts(panel)
@@ -45,7 +47,7 @@ public fun budgetDialog(
   dialog.addWindowListener(
     object : WindowAdapter() {
       override fun windowClosing(event: WindowEvent) {
-        model.cancel()
+        form.model.cancel()
         dialog.dispose()
       }
     }

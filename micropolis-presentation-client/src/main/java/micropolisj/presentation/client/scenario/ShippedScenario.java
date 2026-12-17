@@ -5,6 +5,9 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Random;
+import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityStorage;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -37,6 +40,13 @@ public final class ShippedScenario {
         ShippedScenario.class.getResourceAsStream("/scenarios/" + scenario.getKey() + ".cty");
     checkState(in != null, "Missing scenario city %s", scenario.getKey());
     return in;
+  }
+
+  /** The tiles of the city of the scenario as it starts; the previews only look at it. */
+  public static TileView previewTiles(Scenario scenario) {
+    City city = new City(new Random(0));
+    startIn(city.getStorage(), scenario);
+    return city.getMapSource().tiles();
   }
 
   /**

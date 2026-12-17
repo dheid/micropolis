@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 /** The texts of the budget form, all localized by the caller. */
 public class BudgetTexts(

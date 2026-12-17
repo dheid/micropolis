@@ -1,8 +1,9 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 import androidx.compose.ui.ImageComposeScene
 import java.io.File
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.MicropolisTheme
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat

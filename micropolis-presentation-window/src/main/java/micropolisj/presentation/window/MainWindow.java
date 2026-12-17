@@ -10,7 +10,8 @@ package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
-import static micropolisj.presentation.compose.BudgetDialogKt.budgetDialog;
+import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
+import static micropolisj.presentation.compose.budget.BudgetDialogKt.budgetDialog;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -52,9 +53,7 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
-import micropolisj.presentation.client.budget.BalanceTable;
-import micropolisj.presentation.client.budget.BudgetModel;
-import micropolisj.presentation.client.budget.BudgetOptionsModel;
+import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
@@ -84,7 +83,6 @@ import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
-import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
@@ -102,7 +100,6 @@ import micropolisj.presentation.views.panel.SpeedControls;
 import micropolisj.presentation.views.panel.StatusBar;
 import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
-import micropolisj.presentation.views.setting.SettingsDialog;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -264,7 +261,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(this),
+            () -> ScenarioDialog.choose(this, this::currentTheme),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messagesPane::append));
     AutosaveRestore restore =
@@ -604,9 +601,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     simulation.whilePaused(() -> {
       budgetDialog(
               this,
-              new BudgetModel(engine.getBudget(), engine.getBudgetNumbers()),
-              new BudgetOptionsModel(engine.getSettings()),
-              BalanceTable.from(engine.getBudget()),
+              BudgetForm.from(engine.getBudget(), engine.getBudgetNumbers(), engine.getSettings()),
               preferences.currentTheme(),
               zoomFactor())
           .setVisible(true);
@@ -692,7 +687,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void settings() {
         simulation.whilePaused(() ->
-            new SettingsDialog(MainWindow.this, preferences.currentOptions(), preferences::apply)
+            settingsDialog(
+                    MainWindow.this, preferences.currentOptions(), zoomFactor(), preferences::apply)
                 .setVisible(true));
       }
 

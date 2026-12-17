@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.budget
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +26,7 @@ import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
 import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.testing.ReleaseProbe
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

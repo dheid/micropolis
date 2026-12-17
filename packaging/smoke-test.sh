@@ -68,7 +68,7 @@ click_window() {
     echo "Thread dump of the game (pid $game_pid):" >&2
     sudo kill -QUIT "$game_pid" 2> /dev/null || true
     sleep 3
-    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\"" >&2 || true
+    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\".*profile=\"snap\." | sort -u | head -20 >&2 || true
     cat build/smoke-test-app.log >&2 || true
     exit 1
   fi
@@ -90,7 +90,7 @@ check_compose_title() {
   sleep 5
   if ! find "$1" -name "libskiko-*" 2>/dev/null | grep -q .; then
     echo "Skiko did not unpack its library into $1; the About dialog did not draw its Compose title" >&2
-    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\"" >&2 || true
+    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\".*profile=\"snap\." | sort -u | head -20 >&2 || true
     cat build/smoke-test-app.log >&2 || true
     exit 1
   fi
@@ -126,11 +126,25 @@ check_no_autostart() {
   echo "OK: the package registers no auto-start entry"
 }
 
-# check_no_apparmor_denial <snap> <time>: fails if AppArmor denied the snap something since the time, as it
-# does when the game writes to a folder the home interface hides (docs/STORE_QUALITY.md)
+# The denials the game's profile may show without harm. Each one is a probe of the JVM or the JDK that falls back
+# when it is denied; none is an access the game needs, so none justifies another plug (docs/STORE_QUALITY.md).
+JVM_PROBES=(
+  'name="/sys/fs/cgroup/cgroup.controllers"'                     # the JVM asks the container support for its limits
+  'name="/sys/kernel/mm/hugepages/"'                             # the JVM looks for huge page sizes
+  'name="/sys/kernel/mm/transparent_hugepage/shmem_enabled"'     # the same, for shared memory
+  'name="/proc/[0-9]+/coredump_filter"'                          # the JVM widens the core dump of its own process
+  'class="net".*family="inet6?" sock_type="stream".*denied="create"' # the JDK probes for IPv4 and IPv6 sockets without connecting
+)
+
+# check_no_apparmor_denial <snap> <time>: fails if AppArmor denied the profile of the snap something besides
+# JVM_PROBES since the time, as it does when the game writes to a folder the home interface hides
+# (docs/STORE_QUALITY.md). Other profiles (the `who` of the CI runner, for example) are not the game's business.
 check_no_apparmor_denial() {
-  local denials
-  denials="$(sudo journalctl --no-pager --since "$2" 2> /dev/null | grep "apparmor=\"DENIED\".*snap.$1" || true)"
+  local denials probes
+  probes="$(printf '%s|' "${JVM_PROBES[@]}")"
+  denials="$(sudo journalctl --no-pager --since "$2" 2> /dev/null \
+    | grep "apparmor=\"DENIED\".*profile=\"snap\.$1\.[^\"]*\"" | grep -v -E "${probes%|}" \
+    | sed -E 's/^.*(operation="[^"]*").*(profile="[^"]*").*(name="[^"]*"|family="[^"]*").*$/\1 \2 \3/' | sort -u || true)"
   if [[ -n "$denials" ]]; then
     echo "AppArmor denied the snap $1 something:" >&2
     echo "$denials" >&2
