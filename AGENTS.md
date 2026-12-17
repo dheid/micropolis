@@ -897,4 +897,11 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (47.2 %), so every extra
   line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
   and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
+- 2026-12-17 – A new untested adapter (a `JDialog` host) lowers the coverage of `micropolis-presentation-window` below
+  its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
+  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
+  callers with a fake; `SwingModulesArchitectureTest` moves any class without a platform API to the client.
+- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
+  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module – run it after each larger step
+  instead of waiting for `build`.
 
