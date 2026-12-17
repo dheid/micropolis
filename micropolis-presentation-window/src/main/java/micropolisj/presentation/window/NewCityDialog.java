@@ -28,7 +28,6 @@ import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.dialog.NewCityPanel;
-import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.dialog.ScreenFittingPane;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
@@ -57,7 +56,7 @@ final class NewCityDialog extends JDialog {
             files,
             new SwingUserPrompts(
                 this, new ComposePromptDialog(this, GuiStrings.STRINGS, preferences::currentTheme)),
-            () -> ScenarioDialog.choose(this),
+            () -> ScenarioDialog.choose(this, preferences::currentTheme),
             this::dispose);
     panel =
         new NewCityPanel(

@@ -4,14 +4,11 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewMap;
 import micropolisj.presentation.client.sample.SampleCity;
-import micropolisj.presentation.client.scenario.ShippedScenario;
 import micropolisj.presentation.views.dialog.BudgetPanel;
 import micropolisj.presentation.views.dialog.SampleCityPanel;
-import micropolisj.presentation.views.dialog.ScenarioPanel;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
@@ -49,18 +46,6 @@ public final class CityPanels {
 
   public static Supplier<NewMap> generatedMaps(Supplier<City> cities, Consumer<City> onPlay) {
     return new GeneratedMaps(cities, onPlay);
-  }
-
-  public static ScenarioPanel scenarioPanel(
-      Supplier<City> cities, Consumer<Scenario> onStart, Runnable onCancel) {
-    return new ScenarioPanel(
-        scenario -> {
-          City city = cities.get();
-          ShippedScenario.startIn(city.getStorage(), scenario);
-          return city.getMapSource();
-        },
-        onStart,
-        onCancel);
   }
 
   public static SampleCityPanel sampleCityPanel(
