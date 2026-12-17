@@ -125,7 +125,7 @@ jobs:
 
   windows-part:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
-    # (docs/BUILD.md, "The Windows build"). Part 1 tests the core and the client, part 2 everything else, new modules
+    # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
     # included. Not a required check: "Build (windows-latest)" below reports for both.
     name: Windows build (part ${{ matrix.part }})
     if: github.event_name == 'pull_request'
@@ -142,10 +142,12 @@ jobs:
             tasks: >-
               :micropolis-foundation:build :micropolis-testing:build :micropolis-gameplay:build
               :micropolis-subsystems:build :micropolis-presentation-client:build
+              :micropolis-presentation-playtest:build
           - part: 2
             tasks: >-
               build -x :micropolis-foundation:test -x :micropolis-testing:test -x :micropolis-gameplay:test
               -x :micropolis-subsystems:test -x :micropolis-presentation-client:test
+              -x :micropolis-presentation-playtest:test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

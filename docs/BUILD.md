@@ -128,11 +128,12 @@ run, because only `main` saves the Gradle home.
   Error Prone halved the compilation locally, and the 14 architecture test classes took 191 of 1016 s of test time.
   The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
 - Its tests run in two parts on two runners at the same time (job `windows-part` in `build.yml`, maintainer decision,
-  2026-12-17): part 1 builds and tests foundation, testing, gameplay, subsystems and client, part 2 builds everything
-  and tests the rest, so a new module lands in part 2. Part 2 compiles every module, so it gets fewer tests: about
-  465 s against 360 s of class time (sum of the test classes, locally, without the architecture tests); with the client
-  in part 2 it took 225–365 s against 190–224 s for part 1. The job `Build (windows-latest)` only collects both results, so the
-  required check keeps its name; it costs one more Windows runner per pull request.
+  2026-12-17): part 1 builds and tests foundation, testing, gameplay, subsystems, client and playtest, part 2 builds
+  everything and tests the rest, so a new module lands in part 2. Part 2 compiles every module and its Swing tests
+  (views, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
+  and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
+  keeps its name; it costs one more Windows runner per pull request. The job took 231–371 s on the first split
+  against 295–496 s before.
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
   already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
