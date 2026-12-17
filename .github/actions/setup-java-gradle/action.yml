@@ -1,7 +1,7 @@
 name: Set up JDK and Gradle
 description: >-
-  Installs JDK 25 and sets up Gradle with its dependency cache. Run it after checkout. Shared by all
-  workflows so that caching is set up once.
+  Installs JDK 25, sets up Gradle and restores the Gradle home (dependencies, wrapper, compiled
+  build-logic). Run it after checkout. Shared by all workflows so that caching is set up once.
 
 inputs:
   build-logic-cache:
@@ -9,11 +9,19 @@ inputs:
       Reuses the compiled build-logic from the build cache. Every task of the game still runs anew.
       Never set it in a workflow that builds release files.
     default: 'false'
-  cache-read-only:
+  fresh-gradle-home:
     description: >-
-      Restores the Gradle cache without saving it. The workflows that run on main next to
-      cache-warm.yml set it, so that only cache-warm.yml writes the complete cache.
-    default: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+      Starts with an empty Gradle home instead of restoring one. Only cache-warm.yml sets it, so
+      that the Gradle home it saves holds just what the build needs and does not grow.
+    default: 'false'
+
+outputs:
+  gradle-home-paths:
+    description: The paths of the Gradle home that cache-warm.yml saves, one per line.
+    value: ${{ steps.home.outputs.paths }}
+  gradle-home-key:
+    description: The cache key of the Gradle home for the current build files.
+    value: ${{ steps.home.outputs.key }}
 
 runs:
   using: composite
@@ -23,30 +31,59 @@ runs:
         java-version: '25'
         distribution: 'temurin'
     - name: Set up Gradle
-      # Also validates the wrapper JAR, the only committed binary. The basic cache provider is the
-      # open-source one; it keeps dependencies and the wrapper distribution between jobs.
+      # Also validates the wrapper JAR, the only committed binary. The Gradle home is cached by the
+      # steps below, because the cache of this action only restores an exact key.
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
-        cache-provider: basic
-        cache-read-only: ${{ inputs.cache-read-only }}
-        # The own runner keeps ~/.gradle and the JDK in Docker volumes (docs/BUILD.md, "Own runner"), so it needs no
-        # download of the GitHub cache.
-        cache-disabled: ${{ runner.environment == 'self-hosted' }}
+        cache-provider: external
         validate-wrappers: true
+    - name: Locate the Gradle home
+      id: home
+      # setup-gradle moves it to the faster drive D: on Windows.
+      shell: bash
+      env:
+        BUILD_FILES_HASH: >-
+          ${{ hashFiles('**/*.gradle.kts', '**/gradle.lockfile', 'gradle/libs.versions.toml',
+          'gradle/wrapper/gradle-wrapper.properties', 'build-logic/src/**') }}
+        RUNNER_SYSTEM: ${{ runner.os }}
+      run: |
+        home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+        home="${home//\\//}"
+        {
+          echo "home=$home"
+          echo "paths<<EOF"
+          echo "$home/caches"
+          echo "$home/wrapper"
+          echo "EOF"
+          echo "key=gradle-home-$RUNNER_SYSTEM-$BUILD_FILES_HASH"
+          echo "prefix=gradle-home-$RUNNER_SYSTEM-"
+        } >> "$GITHUB_OUTPUT"
+    - name: Restore the Gradle home
+      # Falls back to the newest Gradle home of main when the build files changed, so that such a
+      # pull request only downloads what is new instead of starting cold. Only cache-warm.yml saves.
+      # The own runner keeps the Gradle home and the JDK in Docker volumes (docs/BUILD.md, "Own
+      # runner"), so it needs no download of the GitHub cache.
+      if: inputs.fresh-gradle-home != 'true' && runner.environment != 'self-hosted'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.home.outputs.paths }}
+        key: ${{ steps.home.outputs.key }}
+        restore-keys: ${{ steps.home.outputs.prefix }}
     - name: Restrict the build cache
       # A release must never be assembled from cached outputs, so the build cache is off unless the
       # workflow asks for the one of build-logic (build.gradle.kts keeps all other tasks out of it).
-      # The user's gradle.properties overrides the one of the project.
+      # The gradle.properties of the Gradle home overrides the one of the project.
       shell: bash
       env:
         BUILD_LOGIC_CACHE: ${{ inputs.build-logic-cache }}
+        GRADLE_HOME_DIR: ${{ steps.home.outputs.home }}
       run: |
-        mkdir -p "$HOME/.gradle"
+        mkdir -p "$GRADLE_HOME_DIR"
         # The file outlives the job on the own runner, so the line is replaced instead of appended again.
-        touch "$HOME/.gradle/gradle.properties"
-        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$HOME/.gradle/gradle.properties"
+        touch "$GRADLE_HOME_DIR/gradle.properties"
+        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
         if [ "$BUILD_LOGIC_CACHE" = true ]; then
-          echo "micropolis.cacheOnlyBuildLogic=true" >> "$HOME/.gradle/gradle.properties"
+          echo "micropolis.cacheOnlyBuildLogic=true" >> "$GRADLE_HOME_DIR/gradle.properties"
         else
-          echo "org.gradle.caching=false" >> "$HOME/.gradle/gradle.properties"
+          echo "org.gradle.caching=false" >> "$GRADLE_HOME_DIR/gradle.properties"
         fi
