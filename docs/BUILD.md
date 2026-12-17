@@ -105,26 +105,40 @@ and static analysis stay in separate jobs.
 
 ## Own runner
 
-The Linux build in `build.yml` runs on the maintainer's machine while it is online and idle, and on `ubuntu-latest`
-otherwise. GitHub has no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner
-with the label `micropolis` and passes the answer to `runs-on` of the build.
+The Linux build in `build.yml` and every Windows job (the Windows build in `build.yml`, `Package (windows-latest)` in
+`package.yml` and `publish-winget` in `release.yml`) run on the maintainer's machine while a runner is online and idle,
+and on `ubuntu-latest` or `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable workflow
+`pick-runner.yml` asks the API for an online, idle runner with the label `micropolis` (Linux) or `micropolis-windows`
+(Windows) and passes the answer to `runs-on` of the jobs. `cache-warm.yml` stays on `windows-latest`, because it fills
+the GitHub cache that only the fallback runners read.
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
-  a missing or expired token) the job picks `ubuntu-latest`, so foreign code never reaches the machine.
+  a missing or expired token) the picker answers with GitHub's runners, so foreign code never reaches the machine.
 - The runner is a Docker container that handles one job and is then replaced (`--ephemeral`), started by a user service
   on the machine; it sees none of the maintainer's files. Containers do not run inside it, so a job that needs Docker
   stays on GitHub's runners.
 - Two named Docker volumes outlive the containers: `micropolis-gradle-home` (`~/.gradle` with dependencies and the
   wrapper distribution) and `micropolis-toolcache` (`RUNNER_TOOLSDIRECTORY`, where `setup-java` keeps the JDK). The
-  composite action `setup-java-gradle` therefore sets `cache-disabled` for `runner.environment == 'self-hosted'`, so the
-  job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
+  composite action `setup-java-gradle` therefore skips the restore of the GitHub cache for `runner.environment ==
+  'self-hosted'`, so the job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
   volumes are created by `docker run -v` and defined with the `Dockerfile` and `run-runner.sh` in `~/micropolis-runner`
   on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of
   this repository share the volume, so only trusted code may use the runner (the fork rule above); `docker volume rm
   micropolis-gradle-home` resets it if a build behaves inexplicably.
-- Only `build` uses it: one runner serves one job at a time, so a second job on it (such as `analysis`) would wait for
-  the first and make the pipeline slower. Windows jobs cannot use it.
+- Only `build` uses the Linux runner: one runner serves one job at a time, so a second job on it (such as `analysis`)
+  would wait for the first and make the pipeline slower.
+- The Windows runners are virtual machines (KVM/QEMU, Windows Server Evaluation with Desktop Experience), one runner
+  each, because Windows does not run in a Docker container on Linux. There is one VM per slot (two by default), so two
+  Windows jobs run at the same time. Every job starts its VM from a fresh overlay of one read-only base image, so nothing
+  a job leaves behind survives it (`--ephemeral` runner, label `micropolis-windows`). The base image holds Git for
+  Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI, the WiX Toolset for `jpackage` and the runner. Each
+  slot has its own second virtual disk `D:` for `GRADLE_USER_HOME` and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two
+  VMs cannot share an NTFS disk), so the jobs use only caches on the local disk. The guest clock and its time zone are
+  UTC, otherwise the runner cannot create its session. The scripts (`run-windows-runners.sh`, `setup-slots.sh`) live in
+  `~/vm-runner` on the machine, like the Docker setup of the Linux runner. Refresh the base image by booting an overlay,
+  changing it and running `qemu-img commit`. The evaluation version of Windows runs out after 180 days, and a build that
+  suddenly runs on `windows-latest` may mean that the VMs are off or expired.
 
 ## Settings that look removable but are not
 

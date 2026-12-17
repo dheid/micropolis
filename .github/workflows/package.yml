@@ -21,6 +21,8 @@ on:
     secrets:
       SIGNPATH_API_TOKEN:
         required: false
+      RUNNER_STATUS_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       tag_name:
@@ -41,9 +43,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pick-runner:
+    # Windows packages are built on the maintainer's machine while a runner is online and idle (docs/BUILD.md, "Own
+    # runner"); Linux and macOS stay on GitHub's runners.
+    permissions: {}
+    uses: ./.github/workflows/pick-runner.yml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   package:
     name: Package (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    needs: pick-runner
+    runs-on: ${{ matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows) || matrix.os }}
     timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false

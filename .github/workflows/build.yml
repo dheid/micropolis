@@ -20,34 +20,17 @@ concurrency:
 
 jobs:
   pick-runner:
-    # Uses the maintainer's own machine for the Linux build while it is online and idle, otherwise GitHub's runner. No
-    # `if` here, because required checks wait for it. Pull requests from forks get no secret, so the query fails and
-    # they fall back to GitHub's runner, which keeps foreign code off the machine (docs/BUILD.md, "Own runner").
-    name: Pick runner
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # The maintainer's own machine for the Linux build and the Windows build while it is online and idle, otherwise
+    # GitHub's runners (docs/BUILD.md, "Own runner").
     permissions: {}
-    outputs:
-      runs-on: ${{ steps.pick.outputs.runs-on }}
-    steps:
-      - name: Choose the runner for the Linux build
-        id: pick
-        env:
-          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          runner='"ubuntu-latest"'
-          if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" \
-            --jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis"))] | length') \
-            && [ "$idle" -gt 0 ]; then
-            runner='["self-hosted","micropolis"]'
-          fi
-          echo "runs-on=$runner" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/pick-runner.yml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   build:
     name: Build (${{ matrix.os }})
     needs: pick-runner
-    # Only the Linux build may run on the maintainer's machine; matrix.os stays in the name of the required checks.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.runs-on) || matrix.os }}
+    # matrix.os stays in the name of the required checks, whichever runner the job gets.
+    runs-on: ${{ matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows) || fromJSON(needs.pick-runner.outputs.linux) }}
     timeout-minutes: 20
     permissions:
       contents: read
