@@ -10,6 +10,7 @@ package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
+import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -99,7 +100,6 @@ import micropolisj.presentation.views.panel.SpeedControls;
 import micropolisj.presentation.views.panel.StatusBar;
 import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
-import micropolisj.presentation.views.setting.SettingsDialog;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -686,7 +686,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void settings() {
         simulation.whilePaused(() ->
-            new SettingsDialog(MainWindow.this, preferences.currentOptions(), preferences::apply)
+            settingsDialog(
+                    MainWindow.this, preferences.currentOptions(), zoomFactor(), preferences::apply)
                 .setVisible(true));
       }
 
