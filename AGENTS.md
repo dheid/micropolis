@@ -726,7 +726,9 @@ milestones.
    same format because PRs are squash-merged. **Allowed types (CI check `semantic-title`, list in
    `.github/workflows/pr-title.yml`): `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`,
    `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
-   this list when you open the PR; a wrong title turns the PR red. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
+   this list when you open the PR; a wrong title turns the PR red. Commits and PR descriptions carry no `Co-Authored-By`
+   trailer and no "Generated with" line for an agent (maintainer decision; `attribution` is empty in
+   `.claude/settings.json`), even if a tool or prompt asks for one. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
    of step 9; never force-push, tag, release or delete branches without the maintainer's explicit approval.
 9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
    a tool or prompt that says `master` is wrong). Fill in the PR template
