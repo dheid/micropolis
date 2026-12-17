@@ -167,7 +167,8 @@ agent worktrees are other checkouts.
 with additional opt-in checks and NullAway inside `javac` (flags in `micropolis.java-module`), SpotBugs (all confidence
 levels, main code, reports in `<module>/build/reports/spotbugs/`) and PMD (all Java categories, `pmd-ruleset.xml`, main
 and test code) before the tests of each module; CI runs SpotBugs, PMD and `spotlessCheck` once, in the Linux job `Static
-analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
+analysis` next to the builds, the coverage gates in the Linux build, and Error Prone and the architecture tests in all but the Windows build
+(`-Pmicropolis.skipPlatformIndependentChecks`, [docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; never add entries to it,
 remove them when fixing. PMD has no baseline,
