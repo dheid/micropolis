@@ -1,6 +1,7 @@
 plugins {
   id("micropolis.kotlin-compose")
   id("micropolis.test-tasks")
+  id("micropolis.kotlin-coverage")
   id("micropolis.formatting")
 }
 
@@ -25,3 +26,6 @@ kotlin {
     }
   }
 }
+
+// the measured line coverage, rounded down to one decimal (AGENTS.md section 12)
+coverageGate { minimumLineCoverage = "1.00".toBigDecimal() }

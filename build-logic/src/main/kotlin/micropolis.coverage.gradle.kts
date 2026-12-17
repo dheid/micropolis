@@ -38,8 +38,3 @@ val verification =
   }
 
 tasks.check { dependsOn(report, verification) }
-
-/** The coverage gate of a module. */
-interface CoverageGate {
-  val minimumLineCoverage: Property<BigDecimal>
-}

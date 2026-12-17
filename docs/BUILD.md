@@ -12,7 +12,7 @@ measure it, what was measured, and the settings that look removable but are not.
 - `build-logic` holds one convention plugin per topic, each in its own file, so that changes to different topics do not
   collide: `micropolis.java-module` (compiler, Error Prone, NullAway, dependency rules), `micropolis.testing`,
   `micropolis.coverage`, `micropolis.analysis` (PMD, SpotBugs), `micropolis.formatting` (Spotless) and
-  `micropolis.player-jar` (shadow JAR, its tests, the SBOM) and `micropolis.kotlin-compose` (Kotlin and Compose for
+  `micropolis.player-jar` (shadow JAR, its tests, the SBOM) and `micropolis.kotlin-coverage` (the coverage gate of the compose module on `jvmTest`) and `micropolis.kotlin-compose` (Kotlin and Compose for
   `micropolis-presentation-compose`: explicit API, warnings as errors, locks, no Java conventions). Build files stay declarative; real build logic belongs in a
   tested Java class.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
@@ -213,6 +213,9 @@ come from the local Gradle home and the JDK from the local tool cache; only the 
 
 Each is explained next to it in `build-logic`:
 
+- `executionData(...)` of the JaCoCo tasks in `micropolis.kotlin-coverage` gets the `.exec` file, not the task: a
+  `JacocoReport` given the task `jvmTest` reads its test result directory and fails with "Unable to read execution
+  data file".
 - `-Xshare:off` in the test JVM arguments (`micropolis.test-tasks`): Jazzer appends to the bootstrap class path, and with
   class data sharing the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
 - `jazzer.hooks` is `false` unless `JAZZER_FUZZ` is set, because Jazzer's hooks only help while fuzzing: replaying the
