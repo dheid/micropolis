@@ -1,4 +1,13 @@
-pluginManagement { includeBuild("build-logic") }
+pluginManagement {
+  includeBuild("build-logic")
+  repositories {
+    gradlePluginPortal()
+    // only the Android Gradle Plugin comes from here
+    google {
+      content { includeGroupByRegex("com[.]android.*|com[.]google[.]android.*|androidx.*") }
+    }
+  }
+}
 
 // replaces the enforcer's requireJavaVersion. Writing lock files only resolves dependencies, and
 // Dependabot does that on an older JDK (docs/BUILD.md)
@@ -10,7 +19,17 @@ require(
 
 dependencyResolutionManagement {
   repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
-  repositories { mavenCentral() }
+  repositories {
+    mavenCentral()
+    // the libraries of the Android Gradle Plugin and of lint
+    google {
+      content {
+        includeGroupByRegex(
+          "com[.]android.*|com[.]google[.]android.*|androidx.*|com[.]google[.]testing[.]platform"
+        )
+      }
+    }
+  }
 }
 
 rootProject.name = "micropolis"
@@ -27,3 +46,17 @@ include(
   "micropolis-presentation-painter",
   "micropolis-distribution",
 )
+
+// The Android check needs an Android SDK, a platform of its own and the Android Gradle Plugin,
+// which
+// prints Gradle deprecation warnings that --warning-mode=fail rejects. So it is included only when
+// an
+// SDK is present and a task of the module is asked for by name (docs/BUILD.md).
+val androidSdkPresent =
+  !System.getenv("ANDROID_HOME").isNullOrBlank() ||
+    !System.getenv("ANDROID_SDK_ROOT").isNullOrBlank() ||
+    file("local.properties").let { it.isFile && it.readText().contains("sdk.dir") }
+
+if (androidSdkPresent && gradle.startParameter.taskNames.any { "micropolis-android-check" in it }) {
+  include("micropolis-android-check")
+}
