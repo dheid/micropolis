@@ -111,7 +111,7 @@ For every issue of milestone 3 that replaces a Swing part with a composable:
   desktop-only API (`ComposePanel`, windows, menus, file dialogs, `java.awt`), which goes to `jvmMain`. The Swing host
   that shows a composable in a `ComposePanel` (a `JDialog`, a place in `MainWindow`) lives in
   `micropolis-presentation-window`, the only module on the class path ([#773](https://github.com/dheid/micropolis/issues/773));
-  a Kotlin function in `jvmMain` creates the panel (`gameTitlePanel`, which wraps the content in `MicropolisTheme`: the Material 3 colors of the chosen theme, built from `InterfaceColors`), because Java cannot build the composable lambda. The
+  a Kotlin function in `jvmMain` creates the panel (`aboutPanel`, which wraps the content in `MicropolisTheme`: the Material 3 colors of the chosen theme, built from `InterfaceColors`), because Java cannot build the composable lambda. The
   views take the component as a parameter, so that they never depend on the compose module (#806).
 - **Showing model state**: `rememberModelState` (`ModelState.kt`) reads a value of a Java model and keeps it current while
   the composable is in the composition; it subscribes to the model's listener interface and unsubscribes when the
