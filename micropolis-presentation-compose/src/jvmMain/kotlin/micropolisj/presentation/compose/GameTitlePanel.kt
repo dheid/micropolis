@@ -9,5 +9,6 @@ import androidx.compose.ui.awt.ComposePanel
 public fun gameTitlePanel(text: String): ComposePanel {
   val panel = ComposePanel()
   panel.setContent { GameTitle(text) }
+  forwardShortcuts(panel)
   return panel
 }
