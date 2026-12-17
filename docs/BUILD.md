@@ -12,7 +12,8 @@ measure it, what was measured, and the settings that look removable but are not.
 - `build-logic` holds one convention plugin per topic, each in its own file, so that changes to different topics do not
   collide: `micropolis.java-module` (compiler, Error Prone, NullAway, dependency rules), `micropolis.testing`,
   `micropolis.coverage`, `micropolis.analysis` (PMD, SpotBugs), `micropolis.formatting` (Spotless) and
-  `micropolis.player-jar` (shadow JAR, its tests, the SBOM). Build files stay declarative; real build logic belongs in a
+  `micropolis.player-jar` (shadow JAR, its tests, the SBOM) and `micropolis.kotlin-compose` (Kotlin and Compose for
+  `micropolis-presentation-compose`: explicit API, warnings as errors, locks, no Java conventions). Build files stay declarative; real build logic belongs in a
   tested Java class.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
