@@ -146,6 +146,10 @@ Gradle builds. The packages in `package.yml` use the same labels, but only for p
 builds always run on GitHub's runners, so does `publish-winget`, and so does `cache-warm.yml`, which fills the GitHub
 cache for those runners. The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
 never takes a Linux job.
+The Java analysis of `codeql.yml` uses the same pick (idle Linux runner only): the build of the CodeQL analysis runs on the
+desktop machine, the short analysis of the workflows never does, and macOS or Windows never do either. CodeQL gets its
+own Gradle home in `RUNNER_TEMP`, because the build may pick the same machine at the same moment and two Gradle
+processes in one volume time out on each other's lock; it downloads the dependencies each time.
 
 The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
 LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The
