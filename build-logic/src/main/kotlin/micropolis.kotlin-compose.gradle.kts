@@ -1,7 +1,6 @@
 // Kotlin and Compose Multiplatform for a module (#767). It does not apply the Java conventions:
-// they
-// apply the java plugin, which Kotlin Multiplatform rejects. Tests, coverage and formatting follow
-// in later issues.
+// they apply the java plugin, which Kotlin Multiplatform rejects. Tests, coverage and formatting
+// come from micropolis.test-tasks, micropolis.kotlin-coverage and micropolis.formatting.
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.Lint
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
@@ -33,8 +32,7 @@ kotlin {
 
 // The Android target needs an Android SDK and the Android Gradle Plugin, whose deprecation
 // warnings --warning-mode=fail rejects, so a build without SDK does not apply it.
-// settings.gradle.kts
-// detects the SDK (docs/BUILD.md).
+// settings.gradle.kts detects the SDK (docs/BUILD.md).
 if (gradle.extra["androidSdkPresent"] == true) {
   apply(plugin = "com.android.kotlin.multiplatform.library")
   // the KMP library plugin has no lint of its own; the standalone plugin lints the Kotlin
@@ -80,8 +78,7 @@ if (gradle.extra["androidSdkPresent"] == true) {
 }
 
 // gradle.lockfile, which the OSV-Scanner reads (docs/BUILD.md). No failOnVersionConflict: the
-// Compose
-// libraries bring many AndroidX versions
+// Compose libraries bring many AndroidX versions
 dependencyLocking { lockAllConfigurations() }
 
 // "allDependencies --write-locks" rewrites every gradle.lockfile
