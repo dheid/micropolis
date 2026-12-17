@@ -47,12 +47,22 @@ check_running() {
   echo "OK: $launcher kept running for ${run_seconds}s"
 }
 
-# click_window <window name pattern>: gives the window the focus, which X has not without a window manager
-# (Xvfb), by clicking into it; nothing happens if there is no such window
+# click_window <window name pattern>: waits up to 30 s for the window, then gives it the focus, which X has
+# not without a window manager (Xvfb), by clicking into it; fails with a list of the windows if there is none
 click_window() {
-  local window
-  window="$(xdotool search --onlyvisible --name "$1" | head -1)"
-  [[ -z "$window" ]] || xdotool mousemove --window "$window" 300 200 click 1
+  local window=""
+  for _ in $(seq 1 30); do
+    window="$(xdotool search --onlyvisible --name "$1" 2> /dev/null | head -1 || true)"
+    [[ -z "$window" ]] || break
+    sleep 1
+  done
+  if [[ -z "$window" ]]; then
+    echo "No window named $1 appeared within 30s; the visible windows are:" >&2
+    xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
+    cat build/smoke-test-app.log >&2 || true
+    exit 1
+  fi
+  xdotool mousemove --window "$window" 300 200 click 1
   sleep 1
 }
 
@@ -70,6 +80,7 @@ check_compose_title() {
   sleep 5
   if ! find "$1" -name "libskiko-*" 2>/dev/null | grep -q .; then
     echo "Skiko did not unpack its library into $1; the About dialog did not draw its Compose title" >&2
+    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\"" >&2 || true
     cat build/smoke-test-app.log >&2 || true
     exit 1
   fi
