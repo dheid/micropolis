@@ -105,9 +105,10 @@ and static analysis stay in separate jobs.
 
 ## Own runner
 
-The Linux build in `build.yml` runs on the maintainer's machine while it is online and idle, and on `ubuntu-latest`
-otherwise. GitHub has no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner
-with the label `micropolis` and passes the answer to `runs-on` of the build.
+The Linux build in `build.yml` runs on the maintainer's desktop machine and the macOS build on the maintainer's
+MacBook (Apple Silicon) while they are online and idle, and on `ubuntu-latest` and `macos-latest` otherwise. GitHub has
+no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner with the labels
+`micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the build.
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
@@ -123,6 +124,15 @@ with the label `micropolis` and passes the answer to `runs-on` of the build.
   on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of
   this repository share the volume, so only trusted code may use the runner (the fork rule above); `docker volume rm
   micropolis-gradle-home` resets it if a build behaves inexplicably.
+- The MacBook has no Docker: its runner is the plain runner program in `~/micropolis-runner-macos` on the machine,
+  started by the LaunchAgent `de.daniel-heid.micropolis-runner`. `run-runner.sh` loops: it asks the GitHub CLI (`gh`,
+  signed in as the maintainer) for a just-in-time registration, runs one job with `caffeinate -is` (the Mac stays awake
+  on mains power, so a runner GitHub lists as online really is) and deletes `_work`. Without network the loop waits, the
+  runner is offline and `pick-runner` takes `macos-latest`. `runner/.env` points `GRADLE_USER_HOME` and
+  `RUNNER_TOOLSDIRECTORY` to `gradle-home` and `toolcache` beside it, so the dependencies, the wrapper and the JDK stay
+  on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two folders resets
+  them. `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it:
+  release and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
 - Only `build` uses it: one runner serves one job at a time, so a second job on it (such as `analysis`) would wait for
   the first and make the pipeline slower. Windows jobs cannot use it.
 
