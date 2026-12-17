@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.setting;
 
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 
 /** The changes the player makes to the preferences of the game. */
@@ -35,6 +36,11 @@ public final class SettingsActions {
   /** The options in effect now; a loaded city brings its own difficulty. */
   public GameOptions currentOptions() {
     return settings.getOptions().withDifficultyAndZoom(surface.difficulty(), surface.zoom());
+  }
+
+  /** The theme in effect now. */
+  public InterfaceTheme currentTheme() {
+    return settings.getOptions().theme();
   }
 
   public void apply(GameOptions options) {
