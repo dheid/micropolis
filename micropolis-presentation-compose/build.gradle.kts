@@ -16,8 +16,8 @@ kotlin {
     }
     jvmMain {
       dependencies {
-        // the GuiStrings bundles the texts come from; the composables need them at run time only
-        runtimeOnly(project(":micropolis-presentation-client"))
+        // the GuiStrings bundles the texts come from, and the logic the composables only show
+        implementation(project(":micropolis-presentation-client"))
         // the themes and the interface colors the scheme is built from
         implementation(project(":micropolis-foundation"))
       }
@@ -28,6 +28,8 @@ kotlin {
         implementation(libs.assertj.core)
         implementation(libs.compose.ui.test)
         implementation(project(":micropolis-testing"))
+        // the Swing renderer whose pictures the Compose drawing must equal
+        implementation(project(":micropolis-subsystems"))
         // jazzer-junit is not needed here; the engine and the launcher run the tests
         runtimeOnly(libs.junit.jupiter.engine)
         runtimeOnly(libs.junit.platform.launcher)
@@ -37,6 +39,6 @@ kotlin {
 }
 
 // the measured line coverage, rounded down to one decimal (AGENTS.md section 12): 100 % before
-// gameTitlePanel (#806), an adapter that wires a ComposePanel, which needs a display (AGENTS.md
-// 5.4a); the gate rises again with the tested composables that follow
+// gameTitlePanel (#806) and aboutPanel/aboutDialog (#817), adapters that wire a ComposePanel, which
+// needs a display (AGENTS.md 5.4a); the gate rises again with the tested composables that follow
 coverageGate { minimumLineCoverage = "0.50".toBigDecimal() }

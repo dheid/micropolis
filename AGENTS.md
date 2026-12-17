@@ -894,6 +894,9 @@ once they turn into a general rule; delete them once fixed.
   exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
   lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
   -A3 'Lint found'` instead of rebuilding.
+- 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
+  `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
+  class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
 - 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (47.2 %), so every extra
   line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
   and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.

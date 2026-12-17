@@ -75,6 +75,11 @@ Check what the arguments asked for and what the change could have broken nearby:
 wrapped too narrow, sizes after resizing the window or a divider, focus and keyboard. Copy the screenshots worth
 keeping into the scratchpad and send the important ones to the user with `SendUserFile`.
 
+## Shortcut: a dialog from the menu bar
+
+Without the Swing MCP server, `.claude/skills/play-check/menu-shot.sh <jar> <menu x> "Up Return" <out.png>` starts the
+jar in Xvfb, opens the menu at that x position (Help is at 423) and takes the screenshot (the Help menu holds only About).
+
 ## 6. Finish
 
 `stop_app` with the session id. If the user wants to try the game themself, start it on their screen in the
