@@ -120,7 +120,7 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
 - **Kotlin Multiplatform and the `java` plugin**: the convention plugins `micropolis.testing` and `micropolis.coverage`
   apply `java`, which Kotlin Multiplatform rejects; the compose module needs their settings without the plugin. The
   Test tasks are configured by `micropolis.test-tasks`, which applies no plugin and which the compose module uses
-  directly ([#770](https://github.com/dheid/micropolis/issues/770)); coverage still follows ([#774](https://github.com/dheid/micropolis/issues/774)).
+  directly ([#770](https://github.com/dheid/micropolis/issues/770)); coverage is configured by `micropolis.kotlin-coverage`, which reads the task `jvmTest` and uses the same `coverageGate` ([#774](https://github.com/dheid/micropolis/issues/774)).
 - **Compose and JPMS**: the Compose libraries do not work on the module path; the window module embeds a `ComposePanel`
   only from the class path ([Later milestones](#later-milestones-not-planned-yet), result of
   [#773](https://github.com/dheid/micropolis/issues/773)).
