@@ -871,6 +871,9 @@ once they turn into a general rule; delete them once fixed.
   folders, and a shell under another AppArmor label than `unconfined` (the Claude desktop app's) may not signal the
   snap's processes – so `packaging/smoke-test.sh <file.snap>` reports a process left running in such a session, while
   CI passes; the jpackage launcher expands `${VAR}` in its `.cfg`, which `prepare_snap` uses for `SNAP_USER_DATA`.
+- 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
+  never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
+  (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.
 - 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
   configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
   --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
