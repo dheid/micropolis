@@ -424,7 +424,7 @@ repeatable, self-validating, timely):
 **Write code that is easy to test automatically, and restructure existing code when it is not**, because behavior that
 only a person at a screen can check gets broken unnoticed ([#159](https://github.com/dheid/micropolis/issues/159)).
 
-- **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.testing`) sets
+- **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.test-tasks`) sets
   `java.awt.headless=true`. A test that needs a display is the exception and the PR says why no headless test can do it.
 - **Logic out of windows**: `JFrame`/`JDialog` cannot be created headless, so window and dialog classes only construct
   and wire (`MainWindow` and `SwingUserPrompts` are the untested adapters). Decisions, state and calculations go into

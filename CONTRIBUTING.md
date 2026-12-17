@@ -182,7 +182,7 @@ in the package of the class under test. Practical help:
 - **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/build/java_pid*.hprof`; in CI it
   is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
-  with a small heap: lower `maxHeapSize` in `build-logic/src/main/kotlin/micropolis.testing.gradle.kts` for the run. Other JVM crashes leave an `hs_err_pid*.log`
+  with a small heap: lower `maxHeapSize` in `build-logic/src/main/kotlin/micropolis.test-tasks.gradle.kts` for the run. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
 - The build fails below the coverage threshold `coverageGate` of each module (set in the
   `build.gradle.kts` of each module). Added lots of tests? Raise the numbers.
