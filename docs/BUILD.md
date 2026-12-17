@@ -92,17 +92,40 @@ and static analysis stay in separate jobs.
 
 ## Gradle CI caches
 
-`.github/actions/setup-java-gradle` keeps the Gradle home (dependencies, wrapper) between jobs.
+`.github/actions/setup-java-gradle` restores the Gradle home (dependencies, wrapper, compiled `build-logic`) with
+`actions/cache`; `setup-gradle` runs with `cache-provider: external`.
 
-- `cache-warm.yml` is the only writer on `main`, for Linux and Windows. All jobs share one key per system, so the
-  first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with even
-  less. A change to the build changes the key, and such a pull request runs cold.
-- It stops the daemon before the cache is saved. On Windows the daemon holds lock files that `tar` cannot read, and
-  until 2026-12-16 no Windows cache was ever saved this way.
+- The key is the system and the hash of the build files (`*.gradle.kts`, lock files, version catalog, wrapper,
+  `build-logic/src`). When it misses, `restore-keys` falls back to the newest Gradle home of `main`, so a pull request
+  that changes the build downloads only what is new. The `basic` provider of `setup-gradle` restores only an exact key,
+  so until 2026-12-17 every such pull request ran cold: 320–545 s for the Windows job instead of about 280–330 s
+  ([#764](https://github.com/dheid/micropolis/issues/764)).
+- `cache-warm.yml` is the only writer, on `main`, for Linux and Windows. It starts from an empty Gradle home, so the
+  saved one holds only what the build needs and does not grow with every fallback. All jobs share one key per system,
+  so the first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with
+  even less. Pull requests that change the warm-up run it without saving, because their caches would only take space
+  from those of `main`.
+- It stops the Gradle and Kotlin daemons before saving: on Windows they hold lock files that `tar` cannot read, and on
+  Linux the Gradle daemon cleans the Gradle home up while it stops, so `tar` failed with "file changed as we read it".
 - The build cache is off, except for `build-logic` in `build.yml` and `cache-warm.yml` (input `build-logic-cache`): its
-  compilation took about 30 s per Linux job and 2 min per Windows job without any cache. The property
+  compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
-  Release and package workflows do not set the input.
+  Release and package workflows do not set the input. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
+  moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests
+  of two modules included.
+
+### The Windows build
+
+The Windows job is the critical path of a pull request: the runner has 4 slow cores, and its times vary by a factor of
+1.5 between runs of the same commit (282–472 s), so compare several runs. Its tests take about two thirds of the job.
+
+- The checks that read the compiled code or the sources give the same result on every system, so the Windows build
+  leaves them to the Linux jobs: PMD, SpotBugs and the coverage gates by task exclusion, Error Prone and the ArchUnit
+  tests (`*ArchitectureTest`, `PackageStructureTest`) by the property `micropolis.skipPlatformIndependentChecks`.
+  Error Prone halved the compilation locally, and the 14 architecture test classes took 191 of 1016 s of test time.
+  The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
+- Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
+  already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
 ## Own runner
 
@@ -119,7 +142,7 @@ no fallback for `self-hosted`, so the job `pick-runner` asks the API for an onli
   stays on GitHub's runners.
 - Two named Docker volumes outlive the containers: `micropolis-gradle-home` (`~/.gradle` with dependencies and the
   wrapper distribution) and `micropolis-toolcache` (`RUNNER_TOOLSDIRECTORY`, where `setup-java` keeps the JDK). The
-  composite action `setup-java-gradle` therefore sets `cache-disabled` for `runner.environment == 'self-hosted'`, so the
+  composite action `setup-java-gradle` therefore skips the restore for `runner.environment == 'self-hosted'`, so the
   job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
   volumes are created by `docker run -v` and defined with the `Dockerfile` and `run-runner.sh` in `~/micropolis-runner`
   on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of

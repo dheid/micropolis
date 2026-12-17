@@ -89,14 +89,14 @@ jobs:
             exit 1
           fi
       - name: Build and test
-        # PMD, SpotBugs and Error Prone analyze the same code on every system, so they only run on
-        # Linux (docs/BUILD.md, "Gradle CI caches").
+        # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
+        # so they only run on Linux (docs/BUILD.md, "Gradle CI caches").
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
         run: >-
           ./gradlew build --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
           -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
-          -Pmicropolis.skipErrorProne
+          -Pmicropolis.skipPlatformIndependentChecks
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
