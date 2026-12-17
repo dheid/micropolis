@@ -1,0 +1,32 @@
+name: ShellCheck
+
+# Lints the packaging scripts. A paths filter is fine here, because this check is not required: the
+# workflow does not run at all unless a shell script of packaging/ (or this setup) changes.
+
+on:
+  pull_request:
+    paths:
+      - 'packaging/**/*.sh'
+      - '.shellcheckrc'
+      - '.github/workflows/shellcheck.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run ShellCheck
+        # ShellCheck is preinstalled on GitHub's Ubuntu runners; any finding, warnings included, fails the job
+        # (the default severity is style, the exit code is non-zero for every finding).
+        run: find packaging -name '*.sh' -print0 | xargs -0 shellcheck

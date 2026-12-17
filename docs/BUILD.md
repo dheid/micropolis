@@ -263,3 +263,16 @@ value is a Gradle property or comes from the repository; none is typed twice:
 - `ShadedJarManifestTest` and `ShadedJarLicenseTest` read the built JAR in the task `jarTest`, which runs after the
   JAR exists, and fail when an entry disappears; `test` leaves them out.
 
+## ShellCheck for the packaging scripts
+
+`.github/workflows/shellcheck.yml` runs ShellCheck over every `*.sh` file below `packaging/`, but only for pull
+requests that change such a file, `.shellcheckrc` or the workflow itself (a `paths` filter is fine, because the check is
+not required, unlike the ones in [SUPPLY_CHAIN.md](SUPPLY_CHAIN.md)). Any finding, warnings included, fails the job.
+`.shellcheckrc` makes ShellCheck follow sourced files (`external-sources`, `source-path=SCRIPTDIR`), so a script that
+uses variables of the script it is sourced from names it with `# shellcheck source=<file>` and a `source` line
+instead of a suppression (AGENTS.md, 5.3b). Run it locally before changing a script:
+
+```bash
+find packaging -name '*.sh' -print0 | xargs -0 shellcheck
+```
+
