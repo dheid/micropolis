@@ -12,7 +12,8 @@ measure it, what was measured, and the settings that look removable but are not.
 - `build-logic` holds one convention plugin per topic, each in its own file, so that changes to different topics do not
   collide: `micropolis.java-module` (compiler, Error Prone, NullAway, dependency rules), `micropolis.testing`,
   `micropolis.coverage`, `micropolis.analysis` (PMD, SpotBugs), `micropolis.formatting` (Spotless) and
-  `micropolis.player-jar` (shadow JAR, its tests, the SBOM). Build files stay declarative; real build logic belongs in a
+  `micropolis.player-jar` (shadow JAR, its tests, the SBOM) and `micropolis.kotlin-compose` (Kotlin and Compose for
+  `micropolis-presentation-compose`: explicit API, warnings as errors, locks, no Java conventions). Build files stay declarative; real build logic belongs in a
   tested Java class.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
@@ -91,54 +92,105 @@ and static analysis stay in separate jobs.
 
 ## Gradle CI caches
 
-`.github/actions/setup-java-gradle` keeps the Gradle home (dependencies, wrapper) between jobs.
+`.github/actions/setup-java-gradle` restores the Gradle home (dependencies, wrapper, compiled `build-logic`) with
+`actions/cache`; `setup-gradle` runs with `cache-provider: external`.
 
-- `cache-warm.yml` is the only writer on `main`, for Linux and Windows. All jobs share one key per system, so the
-  first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with even
-  less. A change to the build changes the key, and such a pull request runs cold.
-- It stops the daemon before the cache is saved. On Windows the daemon holds lock files that `tar` cannot read, and
-  until 2026-12-16 no Windows cache was ever saved this way.
+- The key is the system and the hash of the build files (`*.gradle.kts`, lock files, version catalog, wrapper,
+  `build-logic/src`). When it misses, `restore-keys` falls back to the newest Gradle home of `main`, so a pull request
+  that changes the build downloads only what is new. The `basic` provider of `setup-gradle` restores only an exact key,
+  so until 2026-12-17 every such pull request ran cold: 320–545 s for the Windows job instead of about 280–330 s
+  ([#764](https://github.com/dheid/micropolis/issues/764)).
+- `cache-warm.yml` is the only writer, on `main`, for Linux and Windows. It starts from an empty Gradle home, so the
+  saved one holds only what the build needs and does not grow with every fallback. All jobs share one key per system,
+  so the first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with
+  even less. Pull requests that change the warm-up run it without saving, because their caches would only take space
+  from those of `main`.
+- It stops the Gradle and Kotlin daemons before saving: on Windows they hold lock files that `tar` cannot read, and on
+  Linux the Gradle daemon cleans the Gradle home up while it stops, so `tar` failed with "file changed as we read it".
 - The build cache is off, except for `build-logic` in `build.yml` and `cache-warm.yml` (input `build-logic-cache`): its
-  compilation took about 30 s per Linux job and 2 min per Windows job without any cache. The property
+  compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
-  Release and package workflows do not set the input.
+  Release and package workflows do not set the input. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
+  moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests
+  of two modules included.
+
+### The Windows build
+
+The Windows job is the critical path of a pull request: the runner has 4 slow cores, and the speed of the machine
+varies by a factor of up to 2 between runs of the same commit, in every phase alike (three runs of one commit on
+2026-12-17: configuration and `build-logic` 37–71 s, compilation 67–108 s, tests 130–273 s, job 295–496 s), so compare
+several runs and the phases instead of single job times. A pull request that changes `build-logic` compiles it in every
+run, because only `main` saves the Gradle home.
+
+- The checks that read the compiled code or the sources give the same result on every system, so the Windows build
+  leaves them to the Linux jobs: PMD, SpotBugs and the coverage gates by task exclusion, Error Prone and the ArchUnit
+  tests (`*ArchitectureTest`, `PackageStructureTest`) by the property `micropolis.skipPlatformIndependentChecks`.
+  Error Prone halved the compilation locally, and the 14 architecture test classes took 191 of 1016 s of test time.
+  The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
+- Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
+  already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
 ## Own runner
 
-The Linux build in `build.yml` and every Windows job (the Windows build in `build.yml`, `Package (windows-latest)` in
-`package.yml` and `publish-winget` in `release.yml`) run on the maintainer's machine while a runner is online and idle,
-and on `ubuntu-latest` or `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable workflow
-`pick-runner.yml` asks the API for an online, idle runner with the label `micropolis` (Linux) or `micropolis-windows`
-(Windows) and passes the answer to `runs-on` of the jobs. `cache-warm.yml` stays on `windows-latest`, because it fills
-the GitHub cache that only the fallback runners read.
+The Linux build in `build.yml` runs on the maintainer's desktop machine while it is online and idle, and on
+`ubuntu-latest` otherwise. The macOS build and the macOS package run on the maintainer's MacBook (Apple Silicon) as
+long as it is online, even when it is busy: the job queues on it. Only when the MacBook is offline do they run on
+`macos-latest`. The Windows build and the Windows package run on Windows virtual machines on the desktop machine while
+one is online and idle, and on `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable
+workflow `pick-runner.yml`, called by `build.yml` and `package.yml`, asks the API for an online runner with the labels
+`micropolis` and `Linux`, `macOS` or `Windows` and passes the answer to `runs-on` of the job.
+
+The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own
+folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
+Gradle builds. The packages in `package.yml` use the same labels, but only for pull requests and manual runs; release
+builds always run on GitHub's runners, so does `publish-winget`, and so does `cache-warm.yml`, which fills the GitHub
+cache for those runners. The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
+never takes a Linux job.
+
+The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
+LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The
+two slots share the Gradle home and the JDK tool cache; a first JDK install in both slots at once is not tested yet. Its Gradle home
+(`GRADLE_USER_HOME`) and JDK tool cache (`RUNNER_TOOLSDIRECTORY`) are folders on the local disk, set in its `.env`, so
+they survive the jobs. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
+come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
-  a missing or expired token) the picker answers with GitHub's runners, so foreign code never reaches the machine.
+  a missing or expired token) the job picks `ubuntu-latest`, so foreign code never reaches the machine.
 - The runner is a Docker container that handles one job and is then replaced (`--ephemeral`), started by a user service
   on the machine; it sees none of the maintainer's files. Containers do not run inside it, so a job that needs Docker
   stays on GitHub's runners.
 - Two named Docker volumes outlive the containers: `micropolis-gradle-home` (`~/.gradle` with dependencies and the
   wrapper distribution) and `micropolis-toolcache` (`RUNNER_TOOLSDIRECTORY`, where `setup-java` keeps the JDK). The
-  composite action `setup-java-gradle` therefore skips the restore of the GitHub cache for `runner.environment ==
-  'self-hosted'`, so the job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
+  composite action `setup-java-gradle` therefore skips the restore for `runner.environment == 'self-hosted'`, so the
+  job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
   volumes are created by `docker run -v` and defined with the `Dockerfile` and `run-runner.sh` in `~/micropolis-runner`
   on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of
   this repository share the volume, so only trusted code may use the runner (the fork rule above); `docker volume rm
   micropolis-gradle-home` resets it if a build behaves inexplicably.
+- The MacBook has no Docker: its runner is the plain runner program in `~/micropolis-runner-macos` on the machine,
+  started by the LaunchAgent `de.daniel-heid.micropolis-runner`. `run-runner.sh` loops: it asks the GitHub CLI (`gh`,
+  signed in as the maintainer) for a just-in-time registration, runs one job with `caffeinate -is` (the Mac stays awake
+  on mains power, so a runner GitHub lists as online really is) and deletes `_work`. Without network the loop waits, the
+  runner is offline and `pick-runner` takes `macos-latest`. `runner/.env` points `GRADLE_USER_HOME` and
+  `RUNNER_TOOLSDIRECTORY` to `gradle-home` and `toolcache` beside it, so the dependencies, the wrapper and the JDK stay
+  on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two folders resets
+  them. `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it:
+  release and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
+- The Windows runners are virtual machines (KVM/QEMU, Windows Server Evaluation with Desktop Experience), one runner
+  each, because Windows does not run in a Docker container on Linux. They have the labels `micropolis` and `Windows`
+  (set by the runner). There is one VM per slot (two by default), so two Windows jobs run at the same time. Every job
+  starts its VM from a fresh overlay of one read-only base image, so nothing a job leaves behind survives it
+  (`--ephemeral` runner). The base image holds Git for Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI,
+  the WiX Toolset for `jpackage` and the runner. Each slot has its own second virtual disk `D:` for `GRADLE_USER_HOME`
+  and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two VMs cannot share an NTFS disk), so the jobs use only caches on
+  the local disk. The guest clock and its time zone are UTC, otherwise the runner cannot create its session. The scripts
+  (`run-windows-runners.sh`, `setup-slots.sh`) live in `~/vm-runner` on the machine, like the Docker setup of the Linux
+  runner. Refresh the base image by booting an overlay, changing it and running `qemu-img commit`. The evaluation
+  version of Windows runs out after 180 days, and a build that suddenly runs on `windows-latest` may mean that the VMs
+  are off or expired.
 - Only `build` uses the Linux runner: one runner serves one job at a time, so a second job on it (such as `analysis`)
   would wait for the first and make the pipeline slower.
-- The Windows runners are virtual machines (KVM/QEMU, Windows Server Evaluation with Desktop Experience), one runner
-  each, because Windows does not run in a Docker container on Linux. There is one VM per slot (two by default), so two
-  Windows jobs run at the same time. Every job starts its VM from a fresh overlay of one read-only base image, so nothing
-  a job leaves behind survives it (`--ephemeral` runner, label `micropolis-windows`). The base image holds Git for
-  Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI, the WiX Toolset for `jpackage` and the runner. Each
-  slot has its own second virtual disk `D:` for `GRADLE_USER_HOME` and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two
-  VMs cannot share an NTFS disk), so the jobs use only caches on the local disk. The guest clock and its time zone are
-  UTC, otherwise the runner cannot create its session. The scripts (`run-windows-runners.sh`, `setup-slots.sh`) live in
-  `~/vm-runner` on the machine, like the Docker setup of the Linux runner. Refresh the base image by booting an overlay,
-  changing it and running `qemu-img commit`. The evaluation version of Windows runs out after 180 days, and a build that
-  suddenly runs on `windows-latest` may mean that the VMs are off or expired.
 
 ## Settings that look removable but are not
 

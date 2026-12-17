@@ -64,6 +64,9 @@ public final class GamePackages {
   /** The headless playtest session: a second front end that reads commands as text. */
   public static final String PLAYTEST = "micropolisj.presentation.playtest..";
 
+  /** The Compose module, a part of the presentation without Swing. */
+  public static final String COMPOSE = "micropolisj.presentation.compose..";
+
   /** Draws the pictures of the playtest with the front end; the only one that knows both. */
   public static final String PAINTER = "micropolisj.presentation.painter..";
 

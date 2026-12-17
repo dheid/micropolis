@@ -75,6 +75,7 @@ jobs:
           Get-Process java -ErrorAction SilentlyContinue | Wait-Process -Timeout 20 -ErrorAction SilentlyContinue
           Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: Save the Gradle home
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.setup.outputs.gradle-home-paths }}

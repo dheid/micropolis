@@ -21,6 +21,10 @@ dependencies {
   // System.Logger
   runtimeOnly(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))
+  // the architecture tests read the JVM classes of the Compose module, which the player JAR does
+  // not contain; ArchUnit reads bytecode only, so the many conflicting versions of the Compose
+  // libraries stay out of the locked class path
+  testImplementation(project(":micropolis-presentation-compose")) { isTransitive = false }
 }
 
 // the module has no code of its own

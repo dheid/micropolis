@@ -1,10 +1,9 @@
 name: Pick runner
 
-# Called by build.yml, package.yml and release.yml. Uses the maintainer's own machine for the Linux build and for every
-# Windows job while a runner with the label `micropolis` (Linux) or `micropolis-windows` (Windows virtual machines) is
-# online and idle, otherwise GitHub's runner. GitHub has no fallback for `self-hosted`, so the caller asks first.
-# Pull requests from forks get no secret, so the query fails and they fall back to GitHub's runners, which keeps
-# foreign code off the machine (docs/BUILD.md, "Own runner").
+# Called by build.yml and package.yml. Uses the maintainer's own machines for the Linux, macOS and Windows jobs while
+# they are online (and idle, except for the Mac), otherwise GitHub's runners. GitHub has no fallback for `self-hosted`,
+# so the caller asks first. Pull requests from forks get no secret, so the query fails and they fall back to GitHub's
+# runners, which keeps foreign code off the machines (docs/BUILD.md, "Own runner").
 
 on:
   workflow_call:
@@ -15,6 +14,9 @@ on:
       linux:
         description: JSON for runs-on of Linux jobs
         value: ${{ jobs.pick.outputs.linux }}
+      macos:
+        description: JSON for runs-on of macOS jobs
+        value: ${{ jobs.pick.outputs.macos }}
       windows:
         description: JSON for runs-on of Windows jobs
         value: ${{ jobs.pick.outputs.windows }}
@@ -30,6 +32,7 @@ jobs:
     permissions: {}
     outputs:
       linux: ${{ steps.pick.outputs.linux }}
+      macos: ${{ steps.pick.outputs.macos }}
       windows: ${{ steps.pick.outputs.windows }}
     steps:
       - name: Choose the runners
@@ -38,14 +41,21 @@ jobs:
           GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          linux='"ubuntu-latest"'
-          windows='"windows-latest"'
-          if [ -n "$GH_TOKEN" ] && idle=$(gh api "repos/$REPO/actions/runners" --paginate \
-            --jq '.runners[] | select(.status == "online" and .busy == false) | .labels[].name'); then
-            if grep -qx 'micropolis' <<< "$idle"; then linux='["self-hosted","micropolis"]'; fi
-            if grep -qx 'micropolis-windows' <<< "$idle"; then windows='["self-hosted","micropolis-windows"]'; fi
-          fi
-          {
-            echo "linux=$linux"
-            echo "windows=$windows"
-          } >> "$GITHUB_OUTPUT"
+          pick() {
+            # The fourth argument "queue" takes a busy runner too: the job waits for it. Only an offline runner
+            # falls back to GitHub's runner. The Linux runner is a single container and takes one job at a time, the
+            # Windows runners are virtual machines that are replaced after each job, so a busy one is not taken.
+            runner="\"$2\""
+            idle_filter=" and .busy == false"
+            if [ "$4" = queue ]; then idle_filter=""; fi
+            if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" --paginate --jq \
+              "[.runners[] | select(.status == \"online\"$idle_filter and any(.labels[]; .name == \"micropolis\") and any(.labels[]; .name == \"$1\"))] | length" \
+              | awk '{ sum += $1 } END { print sum + 0 }') \
+              && [ "$count" -gt 0 ]; then
+              runner="[\"self-hosted\",\"micropolis\",\"$1\"]"
+            fi
+            echo "$3=$runner" >> "$GITHUB_OUTPUT"
+          }
+          pick Linux ubuntu-latest linux
+          pick macOS macos-latest macos queue
+          pick Windows windows-latest windows

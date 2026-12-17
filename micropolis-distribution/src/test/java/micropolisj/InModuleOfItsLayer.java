@@ -16,9 +16,14 @@ import java.util.regex.Pattern;
  */
 final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
 
-  /** The module in the location of a class, either its class directory or its JAR. */
+  /**
+   * The module in the location of a class, either its class directory or its JAR; the Kotlin
+   * Multiplatform module adds {@code -jvm} for its JVM target.
+   */
   private static final Pattern MODULE =
-      Pattern.compile("/micropolis-([a-z-]+?)(?:/build/classes/java/main/|-\\d[^/]*\\.jar!/)");
+      Pattern.compile(
+          "/micropolis-([a-z-]+?)(?:-jvm)?"
+              + "(?:/build/classes/(?:java|kotlin/jvm)/main/|-\\d[^/]*\\.jar!/)");
 
   private static final String LAUNCHER_MODULE = "presentation-window";
 

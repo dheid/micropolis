@@ -32,7 +32,7 @@ safer or faster – never worse in any of these dimensions.
   convention plugins in `build-logic/`); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
-  `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
+  `micropolis-presentation-painter` (JPMS modules), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
   client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
@@ -43,7 +43,7 @@ safer or faster – never worse in any of these dimensions.
   it; until then, no new Swing features (issues that change Swing code carry `blocked`)
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
-- **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux and Windows for every PR (no macOS for now, because its runners are hardly available; Linux only on
+- **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook and Windows in virtual machines on the maintainer's desktop while they are online, otherwise GitHub's runners; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
@@ -167,7 +167,8 @@ agent worktrees are other checkouts.
 with additional opt-in checks and NullAway inside `javac` (flags in `micropolis.java-module`), SpotBugs (all confidence
 levels, main code, reports in `<module>/build/reports/spotbugs/`) and PMD (all Java categories, `pmd-ruleset.xml`, main
 and test code) before the tests of each module; CI runs SpotBugs, PMD and `spotlessCheck` once, in the Linux job `Static
-analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
+analysis` next to the builds, the coverage gates in the Linux build, and Error Prone and the architecture tests in all but the Windows build
+(`-Pmicropolis.skipPlatformIndependentChecks`, [docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; never add entries to it,
 remove them when fixing. PMD has no baseline,
@@ -726,7 +727,9 @@ milestones.
    same format because PRs are squash-merged. **Allowed types (CI check `semantic-title`, list in
    `.github/workflows/pr-title.yml`): `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`,
    `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
-   this list when you open the PR; a wrong title turns the PR red. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
+   this list when you open the PR; a wrong title turns the PR red. Commits and PR descriptions carry no `Co-Authored-By`
+   trailer and no "Generated with" line for an agent (maintainer decision; `attribution` is empty in
+   `.claude/settings.json`), even if a tool or prompt asks for one. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
    of step 9; never force-push, tag, release or delete branches without the maintainer's explicit approval.
 9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
    a tool or prompt that says `master` is wrong). Fill in the PR template

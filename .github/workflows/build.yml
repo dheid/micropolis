@@ -1,6 +1,7 @@
 name: Java CI
 
-# Pull requests run on Linux and Windows (macOS runners are hardly available for now). Pushes to main (the same tree that was
+# Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
+# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main (the same tree that was
 # already tested in the pull request, because branches must be up to date) only run on Linux.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
@@ -20,8 +21,8 @@ concurrency:
 
 jobs:
   pick-runner:
-    # The maintainer's own machine for the Linux build and the Windows build while it is online and idle, otherwise
-    # GitHub's runners (docs/BUILD.md, "Own runner").
+    # The maintainer's own machines for the Linux, macOS and Windows builds while they are online (the Linux and
+    # Windows ones idle too), otherwise GitHub's runners (docs/BUILD.md, "Own runner").
     permissions: {}
     uses: ./.github/workflows/pick-runner.yml
     secrets:
@@ -30,7 +31,7 @@ jobs:
     name: Build (${{ matrix.os }})
     needs: pick-runner
     # matrix.os stays in the name of the required checks, whichever runner the job gets.
-    runs-on: ${{ matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows) || fromJSON(needs.pick-runner.outputs.linux) }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.linux) || matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || fromJSON(needs.pick-runner.outputs.windows) }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -38,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,12 +67,14 @@ jobs:
             exit 1
           fi
       - name: Build and test
-        # PMD and SpotBugs analyze the same code on every system, so they only run in "Static analysis".
+        # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
+        # so they only run on Linux (docs/BUILD.md, "Gradle CI caches").
         if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
         run: >-
           ./gradlew build --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
           -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
+          -Pmicropolis.skipPlatformIndependentChecks
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash

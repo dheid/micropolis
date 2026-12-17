@@ -57,6 +57,13 @@ tasks.withType<JavaCompile>().configureEach {
   // the flags of the -Xplugin:ErrorProne argument; the plugin adds -XDcompilePolicy,
   // --should-stop and, forking the compiler, the JDK flags of the build
   options.errorprone {
+    // The Windows job of CI turns it off: the Linux build and "Static analysis" check the same
+    // code, and it made each compilation on the slower Windows runner take much longer.
+    enabled =
+      providers
+        .gradleProperty("micropolis.skipPlatformIndependentChecks")
+        .map { false }
+        .orElse(true)
     disableWarningsInGeneratedCode = true
     for (check in errorProneChecks) {
       error(check)

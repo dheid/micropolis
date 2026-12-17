@@ -25,6 +25,11 @@ dependencies {
 // JAZZER_FUZZ=1 fuzzes instead of replaying the seeds (AGENTS.md 5.4)
 val fuzzing = providers.environmentVariable("JAZZER_FUZZ").isPresent
 
+// The Windows job of CI sets it: ArchUnit reads the compiled classes, which are the same on every
+// system, so the Linux build checks the architecture for all (docs/BUILD.md, "Gradle CI caches").
+val skipPlatformIndependentChecks =
+  providers.gradleProperty("micropolis.skipPlatformIndependentChecks").isPresent
+
 // relative to the module directory, where the tests run, so that the cache key holds no checkout
 // path
 val loggingConfiguration = "../gradle/test-logging.properties"
@@ -36,6 +41,12 @@ tasks.withType<Test>().configureEach {
   maxParallelForks = 4
   // Gradle limits test JVMs to 512 MB, Surefire leaves the default of a quarter of the memory
   maxHeapSize = "2g"
+  if (skipPlatformIndependentChecks) {
+    filter {
+      excludeTestsMatching("*ArchitectureTest")
+      excludeTestsMatching("*.PackageStructureTest")
+    }
+  }
   // those run after the player JAR exists, as "jarTest"
   if (name == "test") {
     exclude("**/ShadedJar*Test*")

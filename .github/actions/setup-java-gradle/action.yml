@@ -81,7 +81,9 @@ runs:
         mkdir -p "$GRADLE_HOME_DIR"
         # The file outlives the job on the own runner, so the line is replaced instead of appended again.
         touch "$GRADLE_HOME_DIR/gradle.properties"
-        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
+        # A backup suffix after -i, because the sed of macOS (BSD) requires one.
+        sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
+        rm -f "$GRADLE_HOME_DIR/gradle.properties.bak"
         if [ "$BUILD_LOGIC_CACHE" = true ]; then
           echo "micropolis.cacheOnlyBuildLogic=true" >> "$GRADLE_HOME_DIR/gradle.properties"
         else

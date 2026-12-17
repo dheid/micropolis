@@ -44,8 +44,10 @@ concurrency:
 
 jobs:
   pick-runner:
-    # Windows packages are built on the maintainer's machine while a runner is online and idle (docs/BUILD.md, "Own
-    # runner"); Linux and macOS stay on GitHub's runners.
+    # The macOS and Windows packages run on the maintainer's machines while they are online (the Windows virtual machines
+    # idle too), otherwise on GitHub's runners. Only pull requests and manual runs may use them: release builds stay on
+    # GitHub's runners, so that no release file is built on a personal machine (AGENTS.md 8.1). Pull requests from forks
+    # get no secret and fall back the same way (docs/BUILD.md, "Own runner").
     permissions: {}
     uses: ./.github/workflows/pick-runner.yml
     secrets:
@@ -53,7 +55,9 @@ jobs:
   package:
     name: Package (${{ matrix.os }})
     needs: pick-runner
-    runs-on: ${{ matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows) || matrix.os }}
+    # Only the macOS and Windows packages may run on the maintainer's machines; matrix.os stays in the name of the
+    # required checks.
+    runs-on: ${{ contains(fromJSON('["pull_request","workflow_dispatch"]'), github.event_name) && (matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows)) || matrix.os }}
     timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false

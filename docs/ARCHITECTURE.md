@@ -81,6 +81,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                                                                                 | subsystems, client, gameplay        | Guava, FlatLaf                        |
 | `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                                                                        | views, subsystems, client, gameplay | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                                                                               | views, subsystems, playtest         | Guava                                 |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end, still empty (GameTitle); not in the player JAR ([MIGRATION.md](MIGRATION.md))                                                    | –                                   | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                   | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                   | ArchUnit (a test dependency)          |
 
@@ -280,7 +281,9 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   lacks (`java.util.prefs`, `System.Logger`, the toolkits of `GamePackages.PRESENTATION_TOOLKITS`)
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
-  launcher down
+  launcher down; the Compose module builds on the client only and is used by the launcher and the Swing front end
+- `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
+  `micropolisj.presentation.compose`
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
