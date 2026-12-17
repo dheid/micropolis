@@ -874,7 +874,6 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
   never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
   (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.
-  ||||||| 3d2160d8
 - 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
   configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
   --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
