@@ -44,6 +44,7 @@ include(
   "micropolis-presentation-views",
   "micropolis-presentation-window",
   "micropolis-presentation-painter",
+  "micropolis-presentation-compose",
   "micropolis-distribution",
 )
 

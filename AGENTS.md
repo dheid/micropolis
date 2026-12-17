@@ -32,7 +32,7 @@ safer or faster – never worse in any of these dimensions.
   convention plugins in `build-logic/`); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
-  `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
+  `micropolis-presentation-painter` (JPMS modules), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
   client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
