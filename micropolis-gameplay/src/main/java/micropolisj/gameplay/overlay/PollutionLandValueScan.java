@@ -54,8 +54,7 @@ final class PollutionLandValueScan {
   private int worstX;
   private int worstY;
 
-  public PollutionLandValueScan(
-      CityMap map, PopulationDensityScan population, RandomGenerator random) {
+  PollutionLandValueScan(CityMap map, PopulationDensityScan population, RandomGenerator random) {
     this.map = map;
     this.population = population;
     this.random = random;

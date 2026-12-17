@@ -72,17 +72,18 @@ public final class AirplaneSprite extends Sprite {
   private int steer() {
     int z = getFrame();
 
-    if (getClock().getAcycle() % 5 == 0) {
-      if (z >= FIRST_TAKE_OFF_FRAME) { // plane is still taking off
-        z--;
-        if (z < FIRST_TAKE_OFF_FRAME) {
-          z = CLIMBING_FRAME;
-        }
-      } else { // go to destination
-        z = turnTo(z, getDir(getX(), getY(), destX, destY));
-      }
-      setFrame(z);
+    if (getClock().getAcycle() % 5 != 0) {
+      return z;
     }
+    if (z >= FIRST_TAKE_OFF_FRAME) { // plane is still taking off
+      z--;
+      if (z < FIRST_TAKE_OFF_FRAME) {
+        z = CLIMBING_FRAME;
+      }
+    } else { // go to destination
+      z = turnTo(z, getDir(getX(), getY(), destX, destY));
+    }
+    setFrame(z);
     return z;
   }
 
