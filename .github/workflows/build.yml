@@ -129,8 +129,10 @@ jobs:
     # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
     # included. Not a required check: "Build (windows-latest)" below reports for both.
     name: Windows build (part ${{ matrix.part }})
+    needs: pick-runner
     if: github.event_name == 'pull_request'
-    runs-on: windows-latest
+    # The own Windows VMs while they are idle, otherwise GitHub's runner (docs/BUILD.md, "Own runner").
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.windows) }}
     timeout-minutes: 20
     permissions:
       contents: read
