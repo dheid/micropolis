@@ -66,7 +66,9 @@ click_window() {
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
     echo "All X windows (also unmapped ones):" >&2
+    sudo apt-get install -y -qq x11-utils > /dev/null 2>&1 || true
     xwininfo -root -tree >&2 || true
+    xdotool search --name "" 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
     echo "The X connection of the game:" >&2
     sudo cat "/proc/$(pgrep -n -f 'Micropolis' || echo $game_pid)/environ" 2>/dev/null | tr '\0' '\n' | grep -E '^(DISPLAY|XAUTHORITY|SNAP_USER_DATA|SKIKO)' >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2
