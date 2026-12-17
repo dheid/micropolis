@@ -8,6 +8,7 @@
 #
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads build/dist)
 #        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
+#        packaging/smoke-test.sh --staged-snap   (Linux: starts build/snap of `package.sh snap` in a private /tmp)
 # Linux needs xvfb and xdotool (the script re-executes itself under xvfb-run, without access control on the
 # display, because the snap has its own /tmp and cannot read the authority file xvfb-run writes there).
 set -euo pipefail
@@ -220,6 +221,23 @@ check_snap() {
   sudo snap remove --purge "$snap"
 }
 
+# check_staged_snap: starts the app image that `package.sh snap` staged in build/snap the way snapd does, without
+# building or installing the snap: with SNAP_USER_DATA, which the launcher expands, and in a private /tmp that
+# shows only the X socket (bubblewrap), because the snap cannot read what the host keeps there. It is no
+# replacement for the CI job, which has the real AppArmor, but it shows in seconds what the job shows in minutes.
+check_staged_snap() {
+  command -v bwrap > /dev/null || { echo "bubblewrap (bwrap) is missing; it gives the game a private /tmp" >&2; exit 1; }
+  local launcher=build/snap/Micropolis/bin/Micropolis data wrapper=build/staged-snap-launcher.sh
+  [[ -x "$launcher" ]] || { echo "Run packaging/package.sh snap first: $launcher is missing" >&2; exit 1; }
+  data="$(mktemp -d -p build)" && data="$(realpath "$data")" # not below /tmp, which the game sees empty
+  printf '#!/usr/bin/env bash\nexec bwrap --die-with-parent --unshare-pid --bind / / --dev-bind /dev /dev --tmpfs /tmp --bind /tmp/.X11-unix /tmp/.X11-unix --setenv SNAP_USER_DATA "%s" "%s"\n' \
+    "$data" "$(realpath "$launcher")" > "$wrapper"
+  chmod +x "$wrapper"
+  check_running "$wrapper" "$data/.skiko"
+  check_nothing_left_running "$(realpath build/snap)"
+  rm -rf "$data"
+}
+
 case "$(uname -s)" in
   Linux*)
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
@@ -228,6 +246,10 @@ case "$(uname -s)" in
     fi
     # Xvfb has no OpenGL, so Skiko draws with the CPU
     export SKIKO_RENDER_API=SOFTWARE
+    if [[ "${1:-}" == --staged-snap ]]; then
+      check_staged_snap
+      exit
+    fi
     if [[ $# -gt 0 ]]; then
       packaging/check-metadata.sh "$1"
       check_snap "$1"
