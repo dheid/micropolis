@@ -1,7 +1,7 @@
 // Compiles foundation, gameplay and client for Android and lints them against the minimum
 // version (#733). Never shipped: it has no code of its own and only reads the sources of the
 // three modules, so that the later Android app can use them unchanged.
-plugins { alias(libs.plugins.android.application) }
+plugins { id("com.android.application") }
 
 val checkedModules =
   listOf("micropolis-foundation", "micropolis-gameplay", "micropolis-presentation-client")

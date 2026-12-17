@@ -2,6 +2,7 @@
 [versions]
 android-gradle = "9.5.3"
 archunit = "1.5.1"
+bouncycastle = "1.85"
 desugar-jdk-libs = "2.1.5"
 assertj = "3.27.7"
 commons-lang = "3.22.0"
@@ -37,6 +38,7 @@ desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "android-gradle" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang" }
 cyclonedx-gradle = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.ref = "cyclonedx-gradle" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
@@ -65,6 +67,3 @@ spotless-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", ver
 shadow-gradle = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow-gradle" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-jdk14 = { module = "org.slf4j:slf4j-jdk14", version.ref = "slf4j" }
-
-[plugins]
-android-application = { id = "com.android.application", version.ref = "android-gradle" }
