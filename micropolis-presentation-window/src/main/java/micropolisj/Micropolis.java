@@ -23,7 +23,8 @@ import micropolisj.subsystem.platform.DisplayScaling;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingTexts;
 
-final class Micropolis {
+/** Entry point of the game: shows the main window with a new city. */
+public final class Micropolis {
   /**
    * Where the settings of players are stored. It is the node of the package the settings class
    * lived in until 2.3.0; a fixed path keeps existing settings when the class moves.

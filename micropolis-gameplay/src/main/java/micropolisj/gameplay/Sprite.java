@@ -223,25 +223,26 @@ public abstract class Sprite implements SpriteView {
 
     int t = map.getTile(xpos, ypos);
 
-    if (t >= TREEBASE) {
-      if (isBridge(t)) {
-        map.setTile(xpos, ypos, RIVER);
-        return;
+    if (t < TREEBASE) {
+      return;
+    }
+    if (isBridge(t)) {
+      map.setTile(xpos, ypos, RIVER);
+      return;
+    }
+    if (!isCombustible(t)) {
+      return; // cannot destroy it
+    }
+    if (isZoneCenter(t)) {
+      zones.kill(xpos, ypos, t);
+      if (t > RZB) {
+        spawner.explode(xpos, ypos);
       }
-      if (!isCombustible(t)) {
-        return; // cannot destroy it
-      }
-      if (isZoneCenter(t)) {
-        zones.kill(xpos, ypos, t);
-        if (t > RZB) {
-          spawner.explode(xpos, ypos);
-        }
-      }
-      if (checkWet(t)) {
-        map.setTile(xpos, ypos, RIVER);
-      } else {
-        map.setTile(xpos, ypos, TINYEXP);
-      }
+    }
+    if (checkWet(t)) {
+      map.setTile(xpos, ypos, RIVER);
+    } else {
+      map.setTile(xpos, ypos, TINYEXP);
     }
   }
 }

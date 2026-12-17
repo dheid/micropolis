@@ -56,25 +56,7 @@ public final class BudgetCalculation {
     int yumDuckets = basis.funds() + b.getTaxIncome();
     assert yumDuckets >= 0;
 
-    if (yumDuckets >= b.getRoadFunded()) {
-      yumDuckets -= b.getRoadFunded();
-      if (yumDuckets >= b.getFireFunded()) {
-        yumDuckets -= b.getFireFunded();
-        if (yumDuckets < b.getPoliceFunded()) {
-          assert b.getPoliceRequest() != 0;
-
-          b.setPoliceFunded(yumDuckets);
-          b.setPolicePercent((double) b.getPoliceFunded() / b.getPoliceRequest());
-        }
-      } else {
-        assert b.getFireRequest() != 0;
-
-        b.setFireFunded(yumDuckets);
-        b.setFirePercent((double) b.getFireFunded() / b.getFireRequest());
-        b.setPoliceFunded(0);
-        b.setPolicePercent(0.0);
-      }
-    } else {
+    if (yumDuckets < b.getRoadFunded()) {
       assert b.getRoadRequest() != 0;
 
       b.setRoadFunded(yumDuckets);
@@ -83,6 +65,26 @@ public final class BudgetCalculation {
       b.setFirePercent(0.0);
       b.setPoliceFunded(0);
       b.setPolicePercent(0.0);
+      return b;
+    }
+    yumDuckets -= b.getRoadFunded();
+
+    if (yumDuckets < b.getFireFunded()) {
+      assert b.getFireRequest() != 0;
+
+      b.setFireFunded(yumDuckets);
+      b.setFirePercent((double) b.getFireFunded() / b.getFireRequest());
+      b.setPoliceFunded(0);
+      b.setPolicePercent(0.0);
+      return b;
+    }
+    yumDuckets -= b.getFireFunded();
+
+    if (yumDuckets < b.getPoliceFunded()) {
+      assert b.getPoliceRequest() != 0;
+
+      b.setPoliceFunded(yumDuckets);
+      b.setPolicePercent((double) b.getPoliceFunded() / b.getPoliceRequest());
     }
 
     return b;
