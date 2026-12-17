@@ -78,7 +78,7 @@ Workflow hygiene:
   (as `build.yml` does for documentation-only pull requests). The one exception is a required job that only collects
   the results of the jobs it `needs`, such as `Build (windows-latest)`: without `!cancelled()` it would be skipped, and
   so pass, when one of them fails, so its `if` may hold `!cancelled()` and the event it runs for, and it fails unless
-  all of them succeeded.
+  all of them succeeded (maintainer decision, 2026-12-17).
 - Secrets only as repository secrets or, for a job that deploys, as secrets of an environment that only `main` may deploy
   to (`apt-repository`); never echoed, never available to pull requests from forks.
 - release-please: the version lives in `gradle.properties`, between the `x-release-please-start-version` and

@@ -53,9 +53,8 @@ Made by the maintainer on 2026-12-17:
 ## Milestones
 
 1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): done, see below.
-2. [Kotlin and Compose foundation](https://github.com/dheid/micropolis/milestone/26): Kotlin and Compose
-   Multiplatform in the build with all quality gates and the module `micropolis-presentation-compose` (#767–#777; the
-   order of work is in the milestone's description).
+2. [Kotlin and Compose foundation](https://github.com/dheid/micropolis/milestone/26): done except detekt
+   ([#777](https://github.com/dheid/micropolis/issues/777), waiting for a stable detekt 2.0), see below.
 3. Compose front end on the desktop, replacing Swing step by step: not planned yet.
 4. Android app: not planned yet.
 
@@ -68,6 +67,14 @@ The build runs on Gradle since [#751](https://github.com/dheid/micropolis/pull/7
 [BUILD.md](BUILD.md), the commands are in AGENTS.md section 3. The files of the Maven build (`pom.xml`, `.mvn/`,
 `mvnw`) were removed in [#731](https://github.com/dheid/micropolis/issues/731). The step-by-step history is in the
 closed issues #717–#731 and #750.
+
+## Milestone 2: Kotlin and Compose foundation (done)
+
+Since 2026-12-17 the module `micropolis-presentation-compose` holds Kotlin and Compose Multiplatform with the same kind
+of gates as the Java modules: compiler warnings as errors, ktfmt, architecture rules, tests of composables with JUnit
+Jupiter on Linux and Windows, golden images, a coverage gate, the Android target with lint in the job `Android check`,
+and CodeQL. It is not in the player JAR yet. The convention plugins are described in [BUILD.md](BUILD.md), the
+commands in AGENTS.md section 3, the history in the closed issues #767–#776.
 
 ## Rules
 
@@ -133,7 +140,10 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   (runtime, ui, foundation, material3, animation …).
 - **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only below 2.4.30 (CodeQL 2.27.7 on the runner),
   so the pinned Kotlin version in `gradle/libs.versions.toml` stays below that
-  ([#772](https://github.com/dheid/micropolis/issues/772)).
+  ([#772](https://github.com/dheid/micropolis/issues/772)); `.github/dependabot.yml` ignores Kotlin 2.4.30 and later
+  until CodeQL supports it. Whether CodeQL extracted the Kotlin code shows in its database: the file list in `src.zip`
+  of `gh api repos/dheid/micropolis/code-scanning/codeql/databases/java -H 'Accept: application/zip'` contains
+  `GameTitle.kt` (checked 2026-12-17).
 - **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
 
 ## Later milestones (not planned yet)

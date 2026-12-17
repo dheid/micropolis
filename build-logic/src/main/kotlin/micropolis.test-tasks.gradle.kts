@@ -1,7 +1,6 @@
 // Configuration of the Test tasks (JUnit Platform, forks, heap, JVM arguments, headless, logging)
-// for
-// every module with tests (#721, #770). It applies no plugin, because the Java modules get the java
-// plugin from micropolis.testing and the Kotlin Multiplatform module rejects it.
+// for every module with tests (#721, #770). It applies no plugin, because the Java modules get the
+// java plugin from micropolis.testing and the Kotlin Multiplatform module rejects it.
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 // JAZZER_FUZZ=1 fuzzes instead of replaying the seeds (AGENTS.md 5.4)
@@ -35,8 +34,7 @@ tasks.withType<Test>().configureEach {
   }
   // Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings.
   // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with
-  // class
-  // data sharing. A JVM that runs out of memory leaves a heap dump in the build directory.
+  // class data sharing. A JVM that runs out of memory leaves a heap dump in the build directory.
   jvmArgs(
     "-Xshare:off",
     "-XX:+EnableDynamicAgentLoading",
