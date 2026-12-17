@@ -9,7 +9,7 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
-import static micropolisj.presentation.compose.GameTitlePanelKt.gameTitlePanel;
+import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -78,7 +78,6 @@ import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
-import micropolisj.presentation.views.dialog.AboutDialog;
 import micropolisj.presentation.views.dialog.BudgetDialog;
 import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.input.ContentShortcuts;
@@ -102,6 +101,7 @@ import micropolisj.presentation.views.setting.SettingsDialog;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
+import micropolisj.subsystem.platform.DesktopBrowser;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingScheduler;
 import micropolisj.subsystem.render.AutoGoto;
@@ -337,10 +337,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
-  }
-
-  private JComponent aboutTitle() {
-    return gameTitlePanel(STRINGS.getString("PRODUCT"), preferences.currentTheme(), zoomFactor());
   }
 
   private DragPanner panner() {
@@ -687,8 +683,13 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void about() {
-        simulation.whilePaused(
-            () -> new AboutDialog(MainWindow.this, aboutTitle()).setVisible(true));
+        simulation.whilePaused(() ->
+            aboutDialog(
+                    MainWindow.this,
+                    preferences.currentTheme(),
+                    zoomFactor(),
+                    new DesktopBrowser()::open)
+                .setVisible(true));
       }
 
       @Override
