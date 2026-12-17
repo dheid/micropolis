@@ -55,6 +55,18 @@ class InterfaceLookTest {
   }
 
   @Test
+  void feedsTheLightFocusColorFromTheSharedColors() {
+    assertThat(UIManager.getColor("Component.focusColor")).isEqualTo(new Color(0x00695c));
+  }
+
+  @Test
+  void feedsTheHighContrastFocusColorFromTheSharedColors() {
+    InterfaceLook.apply(InterfaceTheme.HIGH_CONTRAST);
+
+    assertThat(UIManager.getColor("Component.focusColor")).isEqualTo(new Color(0xffd600));
+  }
+
+  @Test
   void keepsTheTextSizeWhenTheThemeChanges() {
     InterfaceLook.apply(InterfaceTheme.HIGH_CONTRAST);
 
