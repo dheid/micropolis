@@ -18,6 +18,8 @@ kotlin {
       dependencies {
         // the GuiStrings bundles the texts come from; the composables need them at run time only
         runtimeOnly(project(":micropolis-presentation-client"))
+        // the themes and the interface colors the scheme is built from
+        implementation(project(":micropolis-foundation"))
       }
     }
     jvmTest {

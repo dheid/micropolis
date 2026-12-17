@@ -686,7 +686,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             new AboutDialog(
                     MainWindow.this,
                     gameTitlePanel(
-                        GuiStrings.STRINGS.getString("PRODUCT"), InterfaceLook.zoomFactor()))
+                        GuiStrings.STRINGS.getString("PRODUCT"),
+                        preferences.currentTheme(),
+                        InterfaceLook.zoomFactor()))
                 .setVisible(true));
       }
 
