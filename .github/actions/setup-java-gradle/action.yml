@@ -26,15 +26,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Exclude the build from the Defender scan
-      # Windows runners scan every file that is written, and a build writes many (docs/BUILD.md,
-      # "Gradle CI caches"). The runner is thrown away after the job.
-      if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, 'D:\a\.gradle', $env:RUNNER_TEMP, $env:RUNNER_TOOL_CACHE
-        Add-MpPreference -ExclusionProcess 'java.exe'
-        Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled, OnAccessProtectionEnabled, AMRunningMode | Format-List
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: '25'
@@ -88,9 +79,12 @@ runs:
         GRADLE_HOME_DIR: ${{ steps.home.outputs.home }}
       run: |
         mkdir -p "$GRADLE_HOME_DIR"
-        # The file outlives the job on the own runner, so the line is replaced instead of appended again.
-        touch "$GRADLE_HOME_DIR/gradle.properties"
-        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
+        # The file outlives the job on the own runner, so the line is replaced instead of appended again
+        # (without sed -i, which differs between GNU and the BSD sed of macOS).
+        properties="$GRADLE_HOME_DIR/gradle.properties"
+        touch "$properties"
+        grep -vE '^(micropolis\.cacheOnlyBuildLogic|org\.gradle\.caching)=' "$properties" > "$properties.new" || true
+        mv "$properties.new" "$properties"
         if [ "$BUILD_LOGIC_CACHE" = true ]; then
           echo "micropolis.cacheOnlyBuildLogic=true" >> "$GRADLE_HOME_DIR/gradle.properties"
         else
