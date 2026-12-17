@@ -112,6 +112,9 @@ For every issue of milestone 3 that replaces a Swing part with a composable:
   that shows a composable in a `ComposePanel` (a `JDialog`, a place in `MainWindow`) lives in
   `micropolis-presentation-window`, the only module on the class path ([#773](https://github.com/dheid/micropolis/issues/773));
   a Kotlin function in `jvmMain` creates the panel, because Java cannot build the composable lambda.
+- **Showing model state**: `rememberModelState` (`ModelState.kt`) reads a value of a Java model and keeps it current while
+  the composable is in the composition; it subscribes to the model's listener interface and unsubscribes when the
+  composable leaves or the model is replaced, so a discarded city is released (`ModelStateTest`, `ReleaseProbe`).
 - **Tests**: a Compose UI test (`runComposeUiTest`, semantics) per behavior, a golden image (without text) for what the
   composable draws itself, a `ReleaseProbe` test for everything that listens to a Java model, and the coverage gate of
   the compose module (100 %). The Swing host is an untested adapter like `MainWindow`.
