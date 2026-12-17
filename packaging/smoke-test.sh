@@ -184,7 +184,8 @@ case "$(uname -s)" in
     mount_point="$(mktemp -d)"
     # the DMG embeds the license (package.sh --license-file) and asks to agree on stdin
     echo Y | hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"
-    cp -R "$mount_point/Micropolis.app" /Applications/
+    # -f replaces the files of an earlier install: the copies in the DMG are read-only, so a plain cp fails on a second run
+    cp -Rf "$mount_point/Micropolis.app" /Applications/
     plist=/Applications/Micropolis.app/Contents/Info.plist
     plutil -extract NSHumanReadableCopyright raw "$plist" | grep -q "Electronic Arts.*Daniel Heid" \
       || { echo "Package metadata: copyright is missing in $plist" >&2; exit 1; }
