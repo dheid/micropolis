@@ -186,6 +186,14 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   of `gh api repos/dheid/micropolis/code-scanning/codeql/databases/java -H 'Accept: application/zip'` contains
   `GameTitle.kt` (checked 2026-12-17).
 - **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
+- **Shortcuts and focus around a `ComposePanel`** ([#816](https://github.com/dheid/micropolis/issues/816)): the focus
+  owner inside a `ComposePanel` is a canvas of the Skia layer, not a `JComponent`, so Swing's menu accelerators and the
+  input maps of the root pane do not see its keys. `forwardShortcuts` (`jvmMain`) registers a key event post-processor
+  while the panel is displayable and passes unconsumed Ctrl, Alt, Meta and F1–F12 key presses to
+  `SwingUtilities.processKeyBindings`; every panel factory calls it, so panels need no code of their own. Plain keys stay
+  with the composable. `ToolKeys` is a `KeyEventDispatcher` of the focus manager and needs no help. The real keyboard
+  path (a menu accelerator and Tab and Shift+Tab with the focus in a panel) cannot run headless, and a robot cannot
+  type on this machine's sandboxed Wayland session, so check it by hand with the About dialog.
 
 ## Notes for milestones 3 and 4
 

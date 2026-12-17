@@ -11,5 +11,6 @@ import micropolisj.foundation.setting.InterfaceTheme
 public fun gameTitlePanel(text: String, theme: InterfaceTheme): ComposePanel {
   val panel = ComposePanel()
   panel.setContent { MicropolisTheme(theme) { GameTitle(text) } }
+  forwardShortcuts(panel)
   return panel
 }
