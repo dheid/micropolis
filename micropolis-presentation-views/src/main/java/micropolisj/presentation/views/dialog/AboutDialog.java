@@ -15,7 +15,8 @@ import micropolisj.subsystem.platform.RuntimeInfo;
 public final class AboutDialog extends JDialog {
   private static final long serialVersionUID = 1L;
 
-  public AboutDialog(Window owner) {
+  /** Shows {@code title}, the component that draws the name of the game. */
+  public AboutDialog(Window owner, JComponent title) {
     super(owner);
     setTitle(GuiStrings.STRINGS.getString("main.about_caption"));
     setModal(true);
@@ -25,6 +26,7 @@ public final class AboutDialog extends JDialog {
         new AboutPanel(
             BuildInfo.current(),
             RuntimeInfo.current(),
+            title,
             new DesktopBrowser(),
             text -> getToolkit().getSystemClipboard().setContents(new StringSelection(text), null),
             this::dispose);

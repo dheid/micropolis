@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.swing.AbstractButton;
+import javax.swing.JLabel;
 import javax.swing.text.JTextComponent;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -23,11 +24,13 @@ final class AboutPanelFixture {
   private final List<String> copied = new ArrayList<>();
   @Setter private boolean browserWorks = true;
   private boolean closed;
+  private final JLabel title = new JLabel("Title from outside");
 
   private final AboutPanel panel =
       new AboutPanel(
           new BuildInfo("2.2.0", "69b9309"),
           new RuntimeInfo("25.0.1", "Vendor", "Linux 6.1 (amd64)"),
+          title,
           address -> {
             opened.add(address);
             return browserWorks;

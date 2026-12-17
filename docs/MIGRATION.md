@@ -111,13 +111,14 @@ For every issue of milestone 3 that replaces a Swing part with a composable:
   desktop-only API (`ComposePanel`, windows, menus, file dialogs, `java.awt`), which goes to `jvmMain`. The Swing host
   that shows a composable in a `ComposePanel` (a `JDialog`, a place in `MainWindow`) lives in
   `micropolis-presentation-window`, the only module on the class path ([#773](https://github.com/dheid/micropolis/issues/773));
-  a Kotlin function in `jvmMain` creates the panel, because Java cannot build the composable lambda.
+  a Kotlin function in `jvmMain` creates the panel (`gameTitlePanel`), because Java cannot build the composable lambda. The
+  views take the component as a parameter, so that they never depend on the compose module (#806).
 - **Showing model state**: `rememberModelState` (`ModelState.kt`) reads a value of a Java model and keeps it current while
   the composable is in the composition; it subscribes to the model's listener interface and unsubscribes when the
   composable leaves or the model is replaced, so a discarded city is released (`ModelStateTest`, `ReleaseProbe`).
 - **Tests**: a Compose UI test (`runComposeUiTest`, semantics) per behavior, a golden image (without text) for what the
   composable draws itself, a `ReleaseProbe` test for everything that listens to a Java model, and the coverage gate of
-  the compose module (100 %). The Swing host is an untested adapter like `MainWindow`.
+  the compose module (`build.gradle.kts`). The Swing host is an untested adapter like `MainWindow`.
 - **Accessibility**: every control has a name for screen readers (`contentDescription` or text semantics), is reachable
   and usable by keyboard in a sensible focus order, and nothing is told by color alone (AGENTS.md 6.4).
 - **No dead code**: delete the replaced Swing classes, their tests and resources only they use in the same pull request.

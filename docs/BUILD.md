@@ -222,7 +222,23 @@ again and commit them:
 
 This command succeeds even if a class path cannot be resolved and then keeps its old lock, so search its output for
 `FAILED`. A build that reports a lock constraint after that usually has a version conflict: add the library to
-`declaredVersions` in `micropolis.java-module.gradle.kts`, so that the declared version wins over transitive ones.
+`declaredVersions` in `micropolis.java-module.gradle.kts`, so that the declared version wins over transitive ones. For the Compose libraries of the window module the catalog
+bundle `compose-conflicts` does that (#806). A runtime that does not resolve is not reported by `allDependencies`;
+list the conflicts of all class paths with `./gradlew -p <module> test --tests NoSuchTest 2>&1 | grep "Conflict found"`,
+fix them, delete the lock file and write it again.
+
+A dependency that depends on the system (the Compose Desktop runtime: Linux, macOS, Windows, x64 and arm64) is declared
+for **every** system, because one lock file has to hold on all CI systems; a build that picks the runtime of the
+current system fails on the others with "Did not resolve … which is part of the dependency lock state".
+
+### Reading the log of a CI job
+
+`gh run view --log-failed` waits until the whole run has ended. The log of a single job is available earlier:
+
+```bash
+gh api --allow-escape-sequences repos/dheid/micropolis/actions/jobs/<job id>/logs \
+  | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | grep -E 'FAILED|What went wrong|Rule violated' -A3
+```
 
 Dependabot rewrites them itself. It does that on JDK 21 with an init script that uses deprecated API,
 which is why `settings.gradle.kts` asks for JDK 25 only when no locks are written, and why `--warning-mode=fail` is an

@@ -6,7 +6,21 @@ plugins {
   id("micropolis.formatting")
 }
 
+// The Compose libraries are not modules (their JARs split packages), so this module is on the class
+// path, with no module-info.java (#806, docs/MIGRATION.md "Window module and ComposePanel"). The
+// other modules stay JPMS modules.
+java { modularity.inferModulePath = false }
+
 dependencies {
+  implementation(project(":micropolis-presentation-compose"))
+  // the runtime of every system: one gradle.lockfile must hold on all CI systems, and the player
+  // JAR carries the natives of all of them (#807); the compose extension needs the Compose plugin,
+  // which a Java module does not apply
+  implementation(libs.compose.desktop.linux.x64)
+  implementation(libs.compose.desktop.linux.arm64)
+  implementation(libs.compose.desktop.macos.x64)
+  implementation(libs.compose.desktop.macos.arm64)
+  implementation(libs.compose.desktop.windows.x64)
   api(project(":micropolis-presentation-client"))
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-subsystems"))

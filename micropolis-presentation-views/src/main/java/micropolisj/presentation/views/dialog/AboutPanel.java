@@ -8,7 +8,6 @@ import static micropolisj.presentation.views.dialog.AboutWidgets.row;
 import static micropolisj.presentation.views.dialog.AboutWidgets.stack;
 import static micropolisj.presentation.views.dialog.AboutWidgets.text;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.net.URI;
@@ -31,7 +30,10 @@ import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.RuntimeInfo;
 import micropolisj.subsystem.platform.Spacing;
 
-/** The content of the About dialog: version, links, credits and licenses. */
+/**
+ * The content of the About dialog: version, links, credits and licenses. The title comes from the
+ * caller, because the window module draws it with Compose.
+ */
 final class AboutPanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
@@ -52,6 +54,7 @@ final class AboutPanel extends JPanel {
   AboutPanel(
       BuildInfo build,
       RuntimeInfo runtime,
+      JComponent title,
       Browser browser,
       Consumer<String> clipboard,
       Runnable onClose) {
@@ -66,15 +69,12 @@ final class AboutPanel extends JPanel {
     JPanel footer = new JPanel(new FlowLayout(FlowLayout.TRAILING, 0, 0));
     footer.add(closeButton);
 
-    add(header(build, runtime), BorderLayout.PAGE_START);
+    add(header(build, runtime, title), BorderLayout.PAGE_START);
     add(tabs(), BorderLayout.CENTER);
     add(footer, BorderLayout.PAGE_END);
   }
 
-  private JComponent header(BuildInfo build, RuntimeInfo runtime) {
-    JLabel title = new JLabel(STRINGS.getString("PRODUCT"));
-    title.putClientProperty(FlatClientProperties.STYLE_CLASS, "h2");
-
+  private JComponent header(BuildInfo build, RuntimeInfo runtime, JComponent title) {
     JTextArea version =
         text(
             format("about.version", shown(build.version()), shown(build.build()))

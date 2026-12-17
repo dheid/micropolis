@@ -102,7 +102,9 @@ uses is moved there; a fake for one module stays in its tests. A resource lives 
 that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
 also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
 
-The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
+The window module has no `module-info.java`: it is on the class path, because the Compose libraries split packages
+([MIGRATION.md](MIGRATION.md), #806); the Compose versions that disagree are pinned in the `compose-conflicts` bundle of
+`gradle/libs.versions.toml`, which `micropolis.java-module` forces. The other `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
 packages with the code under test. Players get one JAR with all modules (Shadow plugin in distribution), written to
 `build/libs/` in the repository root.

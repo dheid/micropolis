@@ -25,12 +25,15 @@ class FrontEndLayersArchitectureTest {
   private static final String VIEWS_LAYER = "Views";
   private static final String WINDOW_LAYER = "Window";
 
-  /** The launcher, the client and the simulation lie outside the front end. */
+  /** The Compose front end, which the window module hosts on the class path (#806). */
+  private static final String COMPOSE = "micropolisj.presentation.compose..";
+
+  /** The launcher, the client, the Compose front end and the simulation lie outside the layers. */
   private static final ArchRule FRONT_END_IS_LAYERED =
       layeredArchitecture()
           .consideringOnlyDependenciesInLayers()
           .ensureAllClassesAreContainedInArchitectureIgnoring(
-              LAUNCHER, CLIENT, SIMULATION, FOUNDATION)
+              LAUNCHER, CLIENT, COMPOSE, SIMULATION, FOUNDATION)
           .layer(SUBSYSTEMS_LAYER)
           .definedBy(SUBSYSTEMS)
           .layer(VIEWS_LAYER)

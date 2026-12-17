@@ -85,7 +85,12 @@ val declaredVersions =
     "org.junit.jupiter:junit-jupiter-params:$junit",
     "org.junit.platform:junit-platform-commons:$junit",
     "org.junit.platform:junit-platform-launcher:$junit",
-  )
+  ) +
+    // the versions that the Compose libraries of the window module disagree on (#806): a
+    // constraint does not satisfy failOnVersionConflict, so the highest of each is forced
+    libs.findBundle("compose-conflicts").get().get().map {
+      "${it.module}:${it.versionConstraint.requiredVersion}"
+    }
 
 for (classPath in
   listOf("compileClasspath", "runtimeClasspath", "testCompileClasspath", "testRuntimeClasspath")) {
