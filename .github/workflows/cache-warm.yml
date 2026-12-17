@@ -40,6 +40,8 @@ jobs:
     name: Warm (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    permissions:
+      actions: write # delete the older Gradle homes of main after saving the new one
     strategy:
       fail-fast: false
       matrix:
@@ -80,3 +82,23 @@ jobs:
         with:
           path: ${{ steps.setup.outputs.gradle-home-paths }}
           key: ${{ steps.setup.outputs.gradle-home-key }}
+      - name: Delete older Gradle homes of main
+        # A Gradle home is 0.7-0.9 GB and every change of a build file saves a new one, so four of them per
+        # system filled the 10 GB cache quota with stale copies (docs/BUILD.md, "Gradle CI caches"). Pull
+        # requests fall back to the newest one anyway.
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEEP_KEY: ${{ steps.setup.outputs.gradle-home-key }}
+          KEY_PREFIX: gradle-home-${{ runner.os }}-
+        run: |
+          caches="$(gh cache list --ref refs/heads/main --key "$KEY_PREFIX" --limit 100 --json id,key)"
+          # Never delete the old ones when the new one was not saved.
+          if [ "$(jq --arg key "$KEEP_KEY" '[.[] | select(.key == $key)] | length' <<< "$caches")" = 0 ]; then
+            echo "The Gradle home $KEEP_KEY is not in the cache, so nothing is deleted."
+            exit 0
+          fi
+          jq -r --arg key "$KEEP_KEY" '.[] | select(.key != $key) | .id' <<< "$caches" |
+            while read -r id; do gh cache delete "$id"; done
