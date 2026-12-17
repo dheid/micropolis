@@ -82,7 +82,7 @@ closed issues #717–#731 and #750.
 Since 2026-12-17 the module `micropolis-presentation-compose` holds Kotlin and Compose Multiplatform with the same kind
 of gates as the Java modules: compiler warnings as errors, ktfmt, architecture rules, tests of composables with JUnit
 Jupiter on Linux and Windows, golden images, a coverage gate, the Android target with lint in the job `Android check`,
-and CodeQL. It is not in the player JAR yet. The convention plugins are described in [BUILD.md](BUILD.md), the
+and CodeQL. The player JAR carries it with the Skiko libraries of all six systems (`ShadedJarComposeTest`). The convention plugins are described in [BUILD.md](BUILD.md), the
 commands in AGENTS.md section 3, the history in the closed issues #767–#776.
 
 ## Rules
@@ -230,7 +230,7 @@ milestone 4:
     folder by file name loses one of them (`NoClassDefFoundError: SaveableStateRegistry`), which matters for the player
     JAR and for jpackage.
 - **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one JAR for all, decided
-  2026-12-17); the packages built by jpackage need only their own.
+  2026-12-17); the packages built by jpackage need only their own. `ShadedJarComposeTest` proves the six libraries and both `runtime-saveable` artifacts; the JAR grew from about 10 MB to 84.6 MB (#807).
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
   [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images of `RenderingTest` will be drawn again, because Skia
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.
