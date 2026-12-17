@@ -10,11 +10,14 @@ measure it, what was measured, and the settings that look removable but are not.
 - `gradle/libs.versions.toml` holds the versions of all libraries and plugins; every module locks its class paths in a
   `gradle.lockfile` ([lock files](#gradle-lock-files)).
 - `build-logic` holds one convention plugin per topic, each in its own file, so that changes to different topics do not
-  collide: `micropolis.java-module` (compiler, Error Prone, NullAway, dependency rules), `micropolis.testing`,
-  `micropolis.coverage`, `micropolis.analysis` (PMD, SpotBugs), `micropolis.formatting` (Spotless) and
-  `micropolis.player-jar` (shadow JAR, its tests, the SBOM) and `micropolis.kotlin-coverage` (the coverage gate of the compose module on `jvmTest`) and `micropolis.kotlin-compose` (Kotlin and Compose for
-  `micropolis-presentation-compose`: explicit API, warnings as errors, locks, no Java conventions). Build files stay declarative; real build logic belongs in a
-  tested Java class.
+  collide. For the Java modules: `micropolis.java-module` (compiler, Error Prone, NullAway, dependency rules),
+  `micropolis.testing` (test dependencies), `micropolis.coverage`, `micropolis.analysis` (PMD, SpotBugs) and
+  `micropolis.player-jar` (shadow JAR, its tests, the SBOM). For `micropolis-presentation-compose`:
+  `micropolis.kotlin-compose` (Kotlin Multiplatform, Compose, explicit API, warnings as errors, locks, the Android
+  target and lint when an SDK is present) and `micropolis.kotlin-coverage` (the coverage gate on `jvmTest`). For both:
+  `micropolis.test-tasks` (the `Test` tasks) and `micropolis.formatting` (Spotless). The Kotlin plugins apply none of
+  the Java ones, because those apply the `java` plugin, which Kotlin Multiplatform rejects. Build files stay
+  declarative; real build logic belongs in a tested Java class.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,

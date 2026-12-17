@@ -11,6 +11,12 @@ updates:
           gradle-all:
               patterns:
                   - "*"
+      ignore:
+          # CodeQL's Kotlin extractor supports Kotlin only below 2.4.30 (docs/MIGRATION.md, "Pitfalls");
+          # a newer Kotlin would turn the grouped update red. Raise the bound when CodeQL supports it.
+          - dependency-name: "org.jetbrains.kotlin*"
+            versions:
+                - ">= 2.4.30"
 
     - package-ecosystem: "github-actions"
       directories:
