@@ -1,5 +1,4 @@
-// Tests of a module (#721), run as Surefire runs them: the settings of maven-surefire-plugin in
-// pom.xml.
+// Tests of a module (#721).
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins { java }
@@ -28,7 +27,7 @@ val fuzzing = providers.environmentVariable("JAZZER_FUZZ").isPresent
 
 // relative to the module directory, where the tests run, so that the cache key holds no checkout
 // path
-val loggingConfiguration = "../.mvn/test-logging.properties"
+val loggingConfiguration = "../gradle/test-logging.properties"
 
 tasks.withType<Test>().configureEach {
   useJUnitPlatform()

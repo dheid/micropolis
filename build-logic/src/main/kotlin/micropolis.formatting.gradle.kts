@@ -1,4 +1,4 @@
-// Spotless (#724), with the settings of the spotless-maven-plugin in pom.xml; POMs stay with Maven.
+// Spotless (#724).
 plugins { id("com.diffplug.spotless") }
 
 val libs = the<VersionCatalogsExtension>().named("libs")

@@ -1,4 +1,3 @@
-# The versions of pom.xml and the module POMs; keep both in step (docs/MIGRATION.md).
 
 [versions]
 archunit = "1.5.1"

@@ -1,5 +1,4 @@
-// The player JAR, its tests and the SBOM (#725), with the settings of the maven-shade-plugin in
-// micropolis-distribution/pom.xml.
+// The player JAR, its tests and the SBOM (#725).
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.cyclonedx.gradle.CyclonedxDirectTask
 import org.cyclonedx.model.Component
@@ -36,7 +35,7 @@ val playerJar =
     merged.forEach { append(it) }
     // the own license and notice, apart from the appended ones of the libraries
     from(listOf("../LICENSE", "../NOTICE")) { into("META-INF/licenses/micropolis") }
-    // "provided" in pom.xml: annotations, which the game does not need at run time
+    // "provided" scope: annotations, which the game does not need at run time
     dependencies { exclude(dependency("org.jspecify:jspecify:.*")) }
 
     val name = property("projectName")

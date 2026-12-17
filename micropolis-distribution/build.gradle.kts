@@ -23,7 +23,7 @@ dependencies {
   testImplementation(project(":micropolis-testing"))
 }
 
-// the default of pom.xml; the module has no code of its own
+// the module has no code of its own
 coverageGate { minimumLineCoverage = "0.90".toBigDecimal() }
 
 // coverage of all modules together, from the tests of each module
@@ -32,5 +32,5 @@ tasks.check { dependsOn("testCodeCoverageReport") }
 
 tasks.named<JacocoReport>("testCodeCoverageReport") { reports.csv.required = true }
 
-// no code of its own, only module-info: pom.xml leaves spotbugs.skip true here
+// no code of its own, only module-info
 tasks.named("spotbugsMain") { enabled = false }
