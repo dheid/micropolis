@@ -1,4 +1,7 @@
-plugins { id("micropolis.kotlin-compose") }
+plugins {
+  id("micropolis.kotlin-compose")
+  id("micropolis.formatting")
+}
 
 kotlin {
   sourceSets {
