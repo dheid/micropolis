@@ -82,9 +82,7 @@ jobs:
         # too doubled the traced build, and the tests never had an alert. A Kotlin Multiplatform module
         # has no `classes` task, so its JVM compile task is named explicitly.
         # Without daemon, so that the tracer sees the compilers; the build cache is off (setup action).
-        # Kotlin compiles in-process: the Kotlin daemon failed under the CodeQL tracer, and its fallback
-        # failed too (run 50098624078, Analyze (java-kotlin)).
-        run: ./gradlew classes :micropolis-presentation-compose:compileKotlinJvm --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+        run: ./gradlew classes :micropolis-presentation-compose:compileKotlinJvm --no-daemon
       - name: Perform CodeQL analysis
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
