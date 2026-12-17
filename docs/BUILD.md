@@ -132,8 +132,8 @@ run, because only `main` saves the Gradle home.
   everything and tests the rest, so a new module lands in part 2. Part 2 compiles every module and its Swing tests
   (views, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
   and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
-  keeps its name; it costs one more Windows runner per pull request. The job took 231–371 s on the first split
-  against 295–496 s before.
+  keeps its name; it costs one more Windows runner per pull request. The job took 295–496 s before the split, 231–371 s
+  on the first split and 206–317 s with the playtest in part 1 (three runs each, Maven: 290–299 s).
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
   already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
