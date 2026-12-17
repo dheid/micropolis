@@ -47,6 +47,13 @@ public final class InterfaceLook {
     UIScale.setZoomFactor(factor);
   }
 
+  /**
+   * The factor set by {@link #zoom}, for parts that are not drawn by Swing, such as composables.
+   */
+  public static float zoomFactor() {
+    return UIScale.getZoomFactor();
+  }
+
   /** Switches the animations of the look and feel off, or back on. */
   public static void reduceMotion(boolean reduced) {
     // FlatLaf asks this property before every animation

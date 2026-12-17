@@ -8,7 +8,9 @@
 
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.GameTitlePanelKt.gameTitlePanel;
+import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
 import java.awt.GraphicsConfiguration;
@@ -71,7 +73,6 @@ import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowBounds;
-import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -336,6 +337,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     drawingArea.addMouseListener(mouse);
     drawingArea.addMouseMotionListener(mouse);
     drawingArea.addMouseWheelListener(mouse);
+  }
+
+  private JComponent aboutTitle() {
+    return gameTitlePanel(STRINGS.getString("PRODUCT"), preferences.currentTheme(), zoomFactor());
   }
 
   private DragPanner panner() {
@@ -682,18 +687,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
       @Override
       public void about() {
-        simulation.whilePaused(() ->
-            new AboutDialog(
-                    MainWindow.this,
-                    gameTitlePanel(
-                        GuiStrings.STRINGS.getString("PRODUCT"), preferences.currentTheme()))
-                .setVisible(true));
+        simulation.whilePaused(
+            () -> new AboutDialog(MainWindow.this, aboutTitle()).setVisible(true));
       }
 
       @Override
       public void secrets() {
-        simulation.whilePaused(() ->
-            prompts.showInformation(GuiStrings.STRINGS.getString("secrets.title"), secrets.list()));
+        simulation.whilePaused(
+            () -> prompts.showInformation(STRINGS.getString("secrets.title"), secrets.list()));
       }
 
       @Override
