@@ -2,7 +2,8 @@ name: Java CI
 
 # Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
 # takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main (the same tree that was
-# already tested in the pull request, because branches must be up to date) only run on Linux.
+# already tested in the pull request, because branches must be up to date) only run on Linux. The Windows build runs
+# in two parts at the same time, and "Build (windows-latest)" reports for both.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
 # foundation, gameplay and client with Android lint and D8.
@@ -39,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,7 +70,7 @@ jobs:
       - name: Build and test
         # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
         # so they only run on Linux (docs/BUILD.md, "Gradle CI caches").
-        if: steps.scope.outputs.code == 'true' && matrix.os != 'ubuntu-latest'
+        if: steps.scope.outputs.code == 'true' && matrix.os == 'macos-latest'
         shell: bash
         run: >-
           ./gradlew build --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
@@ -121,6 +122,90 @@ jobs:
           path: "*/build/*.hprof"
           if-no-files-found: ignore
           retention-days: 1
+
+  windows-part:
+    # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
+    # (docs/BUILD.md, "The Windows build"). Part 1 tests the core and the client, part 2 everything else, new modules
+    # included. Not a required check: "Build (windows-latest)" below reports for both.
+    name: Windows build (part ${{ matrix.part }})
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            tasks: >-
+              :micropolis-foundation:build :micropolis-testing:build :micropolis-gameplay:build
+              :micropolis-subsystems:build :micropolis-presentation-client:build
+          - part: 2
+            tasks: >-
+              build -x :micropolis-foundation:test -x :micropolis-testing:test -x :micropolis-gameplay:test
+              -x :micropolis-subsystems:test -x :micropolis-presentation-client:test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25 and caches
+        if: steps.scope.outputs.code == 'true'
+        uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+      - name: Build and test
+        # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
+        # so they only run on Linux (docs/BUILD.md, "Gradle CI caches").
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        env:
+          TASKS: ${{ matrix.tasks }}
+        # TASKS is split into words on purpose.
+        run: >-
+          ./gradlew $TASKS --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
+          -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
+          -Pmicropolis.skipPlatformIndependentChecks
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-windows-part-${{ matrix.part }}
+          path: |
+            */build/reports/tests
+            */build/test-results
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Upload heap dumps
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: heap-dumps-windows-part-${{ matrix.part }}
+          path: "*/build/*.hprof"
+          if-no-files-found: ignore
+          retention-days: 1
+
+  windows:
+    # The required check of the Windows build. It needs both parts and runs even when one failed, because a
+    # skipped required check counts as passed: so its `if` only leaves out cancelled runs and pushes to main,
+    # which have no Windows build (docs/SUPPLY_CHAIN.md).
+    name: Build (windows-latest)
+    needs: windows-part
+    if: github.event_name == 'pull_request' && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check both parts
+        env:
+          RESULT: ${{ needs.windows-part.result }}
+        run: |
+          echo "Windows build parts: $RESULT"
+          [ "$RESULT" = success ]
 
   analysis:
     # Runs next to the builds instead of inside them, because SpotBugs and PMD took about a minute of

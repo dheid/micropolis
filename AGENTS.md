@@ -684,7 +684,8 @@ hygiene and how to check the score. The rules broken most easily:
   `pull_request_target` or `workflow_run` workflows.
 - Everything reaches `main` through a pull request; agents never approve or merge their own pull requests, and each
   change is reviewed by a human other than its author.
-- No `paths` filter or job-level `if` on a required check; skip work with step conditions.
+- No `paths` filter or job-level `if` on a required check; skip work with step conditions (exception: a job that only
+  collects the results of the jobs it needs, [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md)).
 - No committed binaries, except the Gradle wrapper JAR that CI validates; releases are built only by the release
   workflow.
 - The pull-request pipeline must not get slower; report run times before and after.
