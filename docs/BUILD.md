@@ -116,8 +116,11 @@ and static analysis stay in separate jobs.
 
 ### The Windows build
 
-The Windows job is the critical path of a pull request: the runner has 4 slow cores, and its times vary by a factor of
-1.5 between runs of the same commit (282–472 s), so compare several runs. Its tests take about two thirds of the job.
+The Windows job is the critical path of a pull request: the runner has 4 slow cores, and the speed of the machine
+varies by a factor of up to 2 between runs of the same commit, in every phase alike (three runs of one commit on
+2026-12-17: configuration and `build-logic` 37–71 s, compilation 67–108 s, tests 130–273 s, job 295–496 s), so compare
+several runs and the phases instead of single job times. A pull request that changes `build-logic` compiles it in every
+run, because only `main` saves the Gradle home.
 
 - The checks that read the compiled code or the sources give the same result on every system, so the Windows build
   leaves them to the Linux jobs: PMD, SpotBugs and the coverage gates by task exclusion, Error Prone and the ArchUnit
