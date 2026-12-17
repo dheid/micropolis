@@ -42,6 +42,9 @@ because builds do not clean it.
 - A larger interface, as on a HiDPI screen: add `-Dsun.java2d.uiScale=1.5` (bugs in widths and wrapping often only
   show there).
 - On macOS and Windows leave out `xvfb-run`; the window then opens on the real screen.
+- No `xvfb-run` (it vanished from the maintainer machine once): `Xvnc :77 -geometry 1200x800 -depth 24 &` (TightVNC,
+  without `-SecurityTypes`), start the game with `DISPLAY=:77`, take the picture with `DISPLAY=:77 import -window root
+  <file>.png`; `java.awt.Robot` screen capture is refused there.
 
 ## 3. Open a city
 
