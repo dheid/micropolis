@@ -148,6 +148,13 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
 
 ## Pitfalls
 
+- **Static lambda fields**: the Compose compiler keeps a `@Composable` lambda without captures in a static field
+  (`ComposableSingletons$<File>Kt`), which `ArchitectureTest.staticFieldsAreConstants` rejects. Read the text first
+  (`val save = guiText("settings.save")`) and use it in the lambda, so that it captures. The rule only runs in
+  `:micropolis-distribution:test`, so run it after a new composable.
+- **Checking a composable change**: one call builds everything the change touches, for example `./gradlew
+  :micropolis-presentation-compose:build :micropolis-presentation-window:build :micropolis-distribution:build`;
+  `-p <module>` before each task name only prints the Gradle help.
 - **Versions**: the Gradle version must suit the newest Android Gradle Plugin for API 37, and both must run on JDK 25
   (#733).
 - **Logging in the player JAR**: without `mergeServiceFiles()` SLF4J loses its backend and the game logs nothing,
