@@ -155,7 +155,7 @@ since API 35, which is why `minSdk` is 35: older devices would need `java.util.R
 micropolisj
 ├── Micropolis            entry point, starts Swing on the EDT (micropolis-presentation-window)
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
-│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
+│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once for Swing and Compose, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
