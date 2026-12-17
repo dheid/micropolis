@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Never installed: the module only lets Android lint and D8 check the sources of the other modules. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

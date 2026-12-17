@@ -3,7 +3,8 @@ name: Java CI
 # Pull requests run on Linux and Windows (macOS runners are hardly available for now). Pushes to main (the same tree that was
 # already tested in the pull request, because branches must be up to date) only run on Linux.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
-# Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds.
+# Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
+# foundation, gameplay and client with Android lint and D8.
 
 on:
   push:
@@ -155,6 +156,57 @@ jobs:
           path: |
             */build/reports/pmd
             */build/reports/spotbugs
+          if-no-files-found: ignore
+          retention-days: 3
+
+  android:
+    # Runs next to the builds, so that the pull request pipeline does not get slower (#733). The module
+    # is not part of "build"; lint and D8 run here by name. Not a required check until the findings in
+    # docs/ARCHITECTURE.md are resolved.
+    name: Android check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25 and caches
+        if: steps.scope.outputs.code == 'true'
+        uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          cache-read-only: true
+      - name: Install the Android platform
+        # The runner image has an SDK (ANDROID_HOME), but not necessarily the platform 37 and its build tools.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+      - name: D8 against minSdk 26
+        # assembleRelease runs D8 over the three modules.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: ./gradlew :micropolis-android-check:assembleRelease
+      - name: Lint against minSdk 26
+        # Fails on an API that Android lacks at minSdk. continue-on-error only while the 61 known findings
+        # wait for the maintainer's decision (docs/ARCHITECTURE.md); remove it when they are resolved.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        continue-on-error: true
+        run: ./gradlew :micropolis-android-check:lintRelease
+      - name: Upload lint report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-lint-report
+          path: micropolis-android-check/build/reports/lint-results-release.*
           if-no-files-found: ignore
           retention-days: 3
 

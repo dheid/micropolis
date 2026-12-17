@@ -22,6 +22,14 @@ measure it, what was measured, and the settings that look removable but are not.
 - Spotless formats before every compile locally and only checks in CI (environment variable `CI`). Excluding
   `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build.
 - The build cache is on locally (`org.gradle.caching`); the configuration cache too.
+- The module `micropolis-android-check` (Android Gradle Plugin from the catalog, lint and D8 of the sources of foundation,
+  gameplay and client, [ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)) is included only when an Android SDK is
+  present (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or `sdk.dir` in `local.properties`) and a task of the module is named on the
+  command line, so that a build without an SDK works as before and `build` never configures the Android Gradle Plugin,
+  whose deprecation warnings `--warning-mode=fail` rejects. It needs the platform `android-37.0` and build tools 37 (install
+  them with `sdkmanager "platforms;android-37.0" "build-tools;37.0.0"`); run
+  `./gradlew :micropolis-android-check:lintRelease :micropolis-android-check:assembleRelease`. The CI job `Android check`
+  does the same next to the other jobs. The Android Gradle Plugin 9.5 runs on JDK 25.
 
 ### How to add a module
 

@@ -1,6 +1,8 @@
 
 [versions]
+android-gradle = "9.5.3"
 archunit = "1.5.1"
+desugar-jdk-libs = "2.1.5"
 assertj = "3.27.7"
 commons-lang = "3.22.0"
 cyclonedx-gradle = "3.6.1"
@@ -29,6 +31,7 @@ spotbugs-gradle = "6.5.15"
 spotless-gradle = "8.12.0"
 
 [libraries]
+desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang" }
@@ -53,3 +56,6 @@ spotless-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", ver
 shadow-gradle = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow-gradle" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-jdk14 = { module = "org.slf4j:slf4j-jdk14", version.ref = "slf4j" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "android-gradle" }
