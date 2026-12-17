@@ -161,8 +161,8 @@ jobs:
 
   android:
     # Runs next to the builds, so that the pull request pipeline does not get slower (#733). The module
-    # is not part of "build"; lint and D8 run here by name. Not a required check until the findings in
-    # docs/ARCHITECTURE.md are resolved.
+    # is not part of "build"; lint and D8 run here by name. Whether it becomes a required check is
+    # the maintainer's decision.
     name: Android check
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -189,17 +189,15 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
-      - name: D8 against minSdk 26
+      - name: D8 against minSdk 35
         # assembleRelease runs D8 over the three modules.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         run: ./gradlew :micropolis-android-check:assembleRelease
-      - name: Lint against minSdk 26
-        # Fails on an API that Android lacks at minSdk. continue-on-error only while the 61 known findings
-        # wait for the maintainer's decision (docs/ARCHITECTURE.md); remove it when they are resolved.
+      - name: Lint against minSdk 35
+        # Fails on an API that Android lacks at minSdk.
         if: steps.scope.outputs.code == 'true'
         shell: bash
-        continue-on-error: true
         run: ./gradlew :micropolis-android-check:lintRelease
       - name: Upload lint report
         if: failure()

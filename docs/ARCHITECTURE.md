@@ -118,10 +118,10 @@ concatenation are desugared. D8 does not check which platform APIs exist, so the
 ([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
 and whether `Preferences` has a working backend on Android (it has none by default).
 
-The app will target API 37 with a lower `minSdk` (26 as working value). The module `micropolis-android-check`
+The app will target API 37 with `minSdk` 35 (maintainer decision, 2026-12-17). The module `micropolis-android-check`
 ([#733](https://github.com/dheid/micropolis/issues/733), never shipped) checks every pull request against that: it
 compiles the sources of foundation, gameplay and client (without `module-info.java`; copied by `copyCheckedJava`) with
-the Android Gradle Plugin 9.5 on JDK 25, `compileSdk` and lint `targetSdk` 37, `minSdk` 26, and Lombok. It is an
+the Android Gradle Plugin 9.5 on JDK 25, `compileSdk` and lint `targetSdk` 37, `minSdk` 35, and Lombok. It is an
 application module without code, because only an application runs D8 in `assembleRelease`; Gradle resolves
 `guava-android` there through Guava's module metadata. `lintRelease` makes `NewApi` an error and `assembleRelease` runs
 D8 (with core library desugaring, which removes `Stream.toList`). `AndroidApiArchitectureTest` stays as the fast deny
@@ -131,8 +131,8 @@ list. Run it by name, it is not part of `build` (docs/BUILD.md):
 ./gradlew :micropolis-android-check:lintRelease :micropolis-android-check:assembleRelease
 ```
 
-The check found **61 uses of APIs that Android lacks at `minSdk` 26** (2026-12-17), so the CI step "Lint against minSdk
-26" does not fail the job yet. They wait for the maintainer's decision to raise `minSdk` or replace the API:
+At `minSdk` 26 the check found 61 uses of APIs that Android lacks there (2026-12-17); the maintainer raised `minSdk` to
+35 instead of replacing them, and lint is green. For reference, the findings at 26 were:
 
 |               API (Android level)                | Uses |                                  Where                                  |
 |--------------------------------------------------|-----:|-------------------------------------------------------------------------|
@@ -144,8 +144,7 @@ The check found **61 uses of APIs that Android lacks at `minSdk` 26** (2026-12-1
 | `InputStream#readAllBytes` (33)                  |    1 | `LicenseText`                                                           |
 
 The engine declares its random source as `java.util.random.RandomGenerator` (24 files), whose methods Android has only
-since API 35; `java.util.Random` has the same methods since API 1, so declaring the injected type as `Random` is the likely
-fix (without changing the numbers drawn), while `minSdk` 35 would cover all findings at the cost of older devices.
+since API 35, which is why `minSdk` is 35: older devices would need `java.util.Random` as the declared type instead.
 
 ## Packages
 

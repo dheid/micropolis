@@ -21,9 +21,9 @@ Made by the maintainer on 2026-12-16:
 - **The whole build moved to Gradle**, not only the front end, because the Compose compiler and the Android Gradle
   Plugin have no supported Maven path and two build tools would double the CI rules. The earlier measurement in
   [BUILD.md](BUILD.md) ("Gradle would save only 10–20 s") was about speed alone.
-- **Android**: `compileSdk` and `targetSdk` 37 (Android 17) are required; `minSdk` is lower, with 26 as the working
-  value, until the Android check ([#733](https://github.com/dheid/micropolis/issues/733)) shows what it costs (61
-  findings at 26 so far, see [ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)).
+- **Android**: `compileSdk` and `targetSdk` 37 (Android 17) are required; `minSdk` is 35 (maintainer decision
+  2026-12-17): the Android check ([#733](https://github.com/dheid/micropolis/issues/733)) found 61 uses of newer APIs at
+  26, see [ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8).
 - **Gradle details**:
   - Local builds format with Spotless as today; CI only checks the formatting.
   - Outputs go to `build/`; the player JAR to `build/libs/micropolis-<version>.jar` in the repository root.
@@ -63,7 +63,7 @@ closed issues #717–#731 and #750.
 - **Android compatibility**: foundation, gameplay and client use no JDK API that Android lacks
   (`AndroidApiArchitectureTest`), and the bytecode stays at release 21; raise it only when the Android check
   ([#733](https://github.com/dheid/micropolis/issues/733), module `micropolis-android-check`, running in CI since
-  2026-12-17) is green with the new level; it currently reports 61 findings for `minSdk` 26, which wait for a decision
+  2026-12-17) is green with the new level; it is green at `minSdk` 35
   ([ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)).
 
 ## Pitfalls

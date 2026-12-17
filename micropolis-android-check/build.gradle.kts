@@ -31,7 +31,7 @@ android {
   compileSdk = 37
   defaultConfig {
     applicationId = "de.daniel_heid.micropolis.androidcheck"
-    minSdk = 26
+    minSdk = 35
     targetSdk = 37
     versionCode = 1
     versionName = "check"
