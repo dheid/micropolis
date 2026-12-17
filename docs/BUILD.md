@@ -207,7 +207,7 @@ come from the local Gradle home and the JDK from the local tool cache; only the 
 
 Each is explained next to it in `build-logic`:
 
-- `-Xshare:off` in the test JVM arguments (`micropolis.testing`): Jazzer appends to the bootstrap class path, and with
+- `-Xshare:off` in the test JVM arguments (`micropolis.test-tasks`): Jazzer appends to the bootstrap class path, and with
   class data sharing the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
 - `jazzer.hooks` is `false` unless `JAZZER_FUZZ` is set, because Jazzer's hooks only help while fuzzing: replaying the
   seeds they made the fuzz tests about four times slower and logged hundreds of lines. The sanitizers therefore only
