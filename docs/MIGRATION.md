@@ -49,17 +49,26 @@ Made by the maintainer on 2026-12-17:
   [#777](https://github.com/dheid/micropolis/issues/777).
 - **Types in Kotlin**: explicit API mode, so public declarations name their visibility and type; local `val`s may
   infer their type (the Kotlin rules below).
+- **Milestone 3 is one milestone**, from the first `ComposePanel` to the removal of Swing and FlatLaf, not split into
+  the panels and the window.
+- **One player JAR for all systems**: it carries Compose with the native Skiko libraries of Linux, Windows and macOS on
+  x64 and arm64 (about 65–70 MB instead of 10 MB), so that `java -jar` works everywhere; each package built by jpackage
+  and the snap carry only those of their own system.
+- **Blocked issues are freed part by part**: a part is first ported one to one; when its issue is merged, the issues
+  that wait for that part lose the label `blocked` ([porting rules](#porting-rules)).
 
 ## Milestones
 
 1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): done, see below.
 2. [Kotlin and Compose foundation](https://github.com/dheid/micropolis/milestone/26): done except detekt
    ([#777](https://github.com/dheid/micropolis/issues/777), waiting for a stable detekt 2.0), see below.
-3. Compose front end on the desktop, replacing Swing step by step: not planned yet.
+3. [Compose front end](https://github.com/dheid/micropolis/milestone/27): Swing replaced step by step by composables in a
+   `ComposePanel`, the window last, then Swing and FlatLaf removed (#806–#844; the order of work is in the milestone's
+   description).
 4. Android app: not planned yet.
 
-The [Android preparation](https://github.com/dheid/micropolis/milestone/8) continues meanwhile and should be done
-before milestone 3: every piece of logic that moves into `micropolis-presentation-client` makes a composable thinner.
+The [Android preparation](https://github.com/dheid/micropolis/milestone/8) is done (2026-12-17): every piece of logic
+that moved into `micropolis-presentation-client` makes a composable thinner.
 
 ## Milestone 1: Gradle build (done)
 
@@ -80,13 +89,41 @@ commands in AGENTS.md section 3, the history in the closed issues #767–#776.
 
 - **One topic, one file**: a convention plugin in `build-logic` holds one topic of the build (compiler, tests, coverage,
   analysis, formatting, player JAR), so that changes to different topics do not collide.
-- **No new Swing features**: issues that would change Swing or AWT code carry the label `blocked` until milestone 3 is
-  planned (since 2026-12-15). Logic that needs no UI toolkit still goes into `micropolis-presentation-client`.
+- **No new Swing features**: issues that would change Swing or AWT code carry the label `blocked` (since 2026-12-15)
+  until milestone 3 has ported the part they touch ([porting rules](#porting-rules)). Logic that needs no UI toolkit still goes into `micropolis-presentation-client`.
 - **Android compatibility**: foundation, gameplay and client use no JDK API that Android lacks
   (`AndroidApiArchitectureTest`), and the bytecode stays at release 21; raise it only when the Android check
   ([#733](https://github.com/dheid/micropolis/issues/733), module `micropolis-android-check`, running in CI since
   2026-12-17) is green with the new level; it is green at `minSdk` 35
   ([ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)).
+
+## Porting rules
+
+For every issue of milestone 3 that replaces a Swing part with a composable:
+
+- **Port one to one**: the same content, order, texts (the same ResourceBundle keys), behavior and keyboard access as
+  the Swing part, with Material 3 controls in the colors of the chosen theme. The game graphics of the classic mode stay
+  pixel for pixel. No new features: the issues they belong to are freed afterwards (below).
+- **Logic stays Java**: decisions, state and calculations belong in `micropolis-presentation-client`. Where the Swing
+  class holds logic, move it there first, with tests, in its own commit (AGENTS.md 5.4a); the composable only shows
+  state and passes on input.
+- **Where the code goes**: composables in `commonMain` of `micropolis-presentation-compose`, unless they need a
+  desktop-only API (`ComposePanel`, windows, menus, file dialogs, `java.awt`), which goes to `jvmMain`. The Swing host
+  that shows a composable in a `ComposePanel` (a `JDialog`, a place in `MainWindow`) lives in
+  `micropolis-presentation-window`, the only module on the class path ([#773](https://github.com/dheid/micropolis/issues/773));
+  a Kotlin function in `jvmMain` creates the panel, because Java cannot build the composable lambda.
+- **Tests**: a Compose UI test (`runComposeUiTest`, semantics) per behavior, a golden image (without text) for what the
+  composable draws itself, a `ReleaseProbe` test for everything that listens to a Java model, and the coverage gate of
+  the compose module (100 %). The Swing host is an untested adapter like `MainWindow`.
+- **Accessibility**: every control has a name for screen readers (`contentDescription` or text semantics), is reachable
+  and usable by keyboard in a sensible focus order, and nothing is told by color alone (AGENTS.md 6.4).
+- **No dead code**: delete the replaced Swing classes, their tests and resources only they use in the same pull request.
+  Deleting well-tested classes can lower the coverage of the module left behind; close that gap with tests for the
+  largest uncovered classes there (AGENTS.md section 12), never by lowering a gate.
+- **Show it**: the pull request shows a screenshot before and after (`/play-check`; Skiko needs
+  `SKIKO_RENDER_API=SOFTWARE` under Xvfb).
+- **Free the blocked issues**: an issue lists under "Unblocks" the issues labeled `blocked` that wait for its part.
+  When its pull request is merged, remove `blocked` from them, so that they can be planned again.
 
 ## Kotlin rules
 
@@ -129,7 +166,7 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   Test tasks are configured by `micropolis.test-tasks`, which applies no plugin and which the compose module uses
   directly ([#770](https://github.com/dheid/micropolis/issues/770)); coverage is configured by `micropolis.kotlin-coverage`, which reads the task `jvmTest` and uses the same `coverageGate` ([#774](https://github.com/dheid/micropolis/issues/774)).
 - **Compose and JPMS**: the Compose libraries do not work on the module path; the window module embeds a `ComposePanel`
-  only from the class path ([Later milestones](#later-milestones-not-planned-yet), result of
+  only from the class path ([Notes for milestones 3 and 4](#notes-for-milestones-3-and-4), result of
   [#773](https://github.com/dheid/micropolis/issues/773)).
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
   target only when one is present; `settings.gradle.kts` detects the SDK once (extra property `androidSdkPresent`, also
@@ -146,9 +183,10 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   `GameTitle.kt` (checked 2026-12-17).
 - **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
 
-## Later milestones (not planned yet)
+## Notes for milestones 3 and 4
 
-Collected while planning milestones 1 and 2, to be decided when the milestones are planned:
+Collected while planning milestones 1 and 2. The issues of milestone 3 build on them; the Android items wait for
+milestone 4:
 
 - **Compose module**: one module, the only one with Kotlin (architecture rule from
   [#769](https://github.com/dheid/micropolis/issues/769)). Desktop-only APIs (`ComposePanel`, windows, menus, file
@@ -187,8 +225,8 @@ Collected while planning milestones 1 and 2, to be decided when the milestones a
     (`androidx.compose.runtime` and `org.jetbrains.compose.runtime:runtime-saveable-desktop`); copying the JARs into one
     folder by file name loses one of them (`NoClassDefFoundError: SaveableStateRegistry`), which matters for the player
     JAR and for jpackage.
-- **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one large JAR or one per
-  system); the packages built by jpackage need only their own.
+- **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one JAR for all, decided
+  2026-12-17); the packages built by jpackage need only their own.
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
   [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images of `RenderingTest` will be drawn again, because Skia
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.
@@ -198,7 +236,5 @@ Collected while planning milestones 1 and 2, to be decided when the milestones a
 - **Android adapters** of existing interfaces: settings (`PreferenceStore`, Android has no `java.util.prefs` backend),
   sound (`SoundOutput`, no `javax.sound`), files through the Storage Access Framework, an SLF4J backend; no native
   libraries of our own.
-- **Issues labeled `blocked`**: sort them out together when milestone 3 is planned, and decide which Swing-only features
-  are dropped.
 - **Distribution** of the app: [#586](https://github.com/dheid/micropolis/issues/586).
 
