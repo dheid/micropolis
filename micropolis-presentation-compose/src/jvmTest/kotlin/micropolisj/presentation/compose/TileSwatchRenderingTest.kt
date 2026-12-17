@@ -1,12 +1,12 @@
 package micropolisj.presentation.compose
 
 import androidx.compose.ui.ImageComposeScene
+import java.io.ByteArrayInputStream
+import javax.imageio.ImageIO
 import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
-import java.io.ByteArrayInputStream
-import javax.imageio.ImageIO
 
 class TileSwatchRenderingTest {
   @Test
