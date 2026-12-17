@@ -16,6 +16,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 dist=build/dist
 package=micropolis-java # the deb package (packaging/linux-metadata.sh)
+game_pid="" # the process check_running started, for the thread dump of a game without window
 run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
 
 # Stops the game. On Windows, killing the bash job does not end the real Micropolis.exe process.
@@ -37,6 +38,7 @@ check_running() {
   [[ -z "$skiko_data" ]] || rm -rf "$skiko_data"
   env -u JAVA_HOME "$launcher" > build/smoke-test-app.log 2>&1 &
   local pid=$!
+  game_pid=$pid
   sleep "$run_seconds"
   if ! kill -0 "$pid" 2>/dev/null; then
     echo "Micropolis exited within ${run_seconds}s of starting" >&2
@@ -62,7 +64,10 @@ click_window() {
     echo "No window named $1 appeared within 30s; the visible windows are:" >&2
     xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
-    pgrep -af "java|Micropolis" >&2 || true
+    pgrep -af "Micropolis" >&2 || true
+    echo "Thread dump of the game (pid $game_pid):" >&2
+    sudo kill -QUIT "$game_pid" 2> /dev/null || true
+    sleep 3
     sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\"" >&2 || true
     cat build/smoke-test-app.log >&2 || true
     exit 1
