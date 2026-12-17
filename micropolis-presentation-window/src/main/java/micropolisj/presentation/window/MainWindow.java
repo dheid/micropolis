@@ -81,7 +81,6 @@ import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.views.dialog.BudgetDialog;
-import micropolisj.presentation.views.dialog.ScenarioDialog;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
@@ -261,7 +260,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(this),
+            () -> ScenarioDialog.choose(this, this::currentTheme),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messagesPane::append));
     AutosaveRestore restore =
