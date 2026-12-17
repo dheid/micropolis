@@ -55,6 +55,11 @@ jobs:
               runner="[\"self-hosted\",\"micropolis\",\"$1\"]"
             fi
             echo "$3=$runner" >> "$GITHUB_OUTPUT"
+            # The job summary shows the choice and why, so nobody has to search the log.
+            if [ -z "$GH_TOKEN" ]; then reason="no token (fork)"
+            elif [ "${count:-0}" -gt 0 ]; then reason="$count matching runner(s)"
+            else reason="no matching runner online${idle_filter:+ and idle}"; fi
+            echo "- $3: $runner ($reason)" >> "$GITHUB_STEP_SUMMARY"
           }
           pick Linux ubuntu-latest linux
           pick macOS macos-latest macos queue

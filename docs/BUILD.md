@@ -166,7 +166,7 @@ long as it is online, even when it is busy: the job queues on it. Only when the 
 `macos-latest`. The Windows build and the Windows package run on Windows virtual machines on the desktop machine while
 one is online and idle, and on `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable
 workflow `pick-runner.yml`, called by `build.yml` and `package.yml`, asks the API for an online runner with the labels
-`micropolis` and `Linux`, `macOS` or `Windows` and passes the answer to `runs-on` of the job.
+`micropolis` and `Linux`, `macOS` or `Windows` and passes the answer to `runs-on` of the job. The job summary of `Pick runner` lists the choice per system and the reason (no token, no runner online or idle), which shows at once why a job ran on GitHub.
 
 The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own
 folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
