@@ -238,7 +238,7 @@ milestone 4:
     folder by file name loses one of them (`NoClassDefFoundError: SaveableStateRegistry`), which matters for the player
     JAR and for jpackage.
 - **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one JAR for all, decided
-  2026-12-17); the packages built by jpackage need only their own. `ShadedJarComposeTest` proves the six libraries and both `runtime-saveable` artifacts; the JAR grew from about 10 MB to 84.6 MB (#807).
+  2026-12-17); the packages built by jpackage need only their own (`keep_own_skiko` in `packaging/package.sh` drops the others from the copy of the JAR: deb 104.6 → 71.0 MB, portable archive 113.1 → 79.4 MB, #808; Skiko unpacks its library to `~/.skiko`, in the snap to `${SNAP_USER_DATA}/.skiko` through `skiko.data.path`, because the home interface hides hidden folders). `ShadedJarComposeTest` proves the six libraries and both `runtime-saveable` artifacts; the JAR grew from about 10 MB to 84.6 MB (#807).
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
   [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images of `RenderingTest` will be drawn again, because Skia
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.

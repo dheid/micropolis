@@ -86,9 +86,9 @@ jobs:
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}
-      - name: Install xvfb and apt-ftparchive for the smoke test
+      - name: Install xvfb, xdotool and apt-ftparchive for the smoke test
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y -qq --no-install-recommends xvfb apt-utils
+        run: sudo apt-get install -y -qq --no-install-recommends xvfb xdotool apt-utils
       - name: Smoke test (install, start, keep running)
         timeout-minutes: 5 # normally ~1 minute; fail fast instead of hanging
         shell: bash
@@ -153,8 +153,8 @@ jobs:
       - name: Build the snap
         id: build
         uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1.3.0
-      - name: Install xvfb for the smoke test
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb
+      - name: Install xvfb and xdotool for the smoke test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xdotool
       - name: Store review and smoke test (metadata, install, start, keep running)
         timeout-minutes: 10
         env:
