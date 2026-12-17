@@ -29,6 +29,9 @@ runs:
       with:
         cache-provider: basic
         cache-read-only: ${{ inputs.cache-read-only }}
+        # The own runner keeps ~/.gradle and the JDK in Docker volumes (docs/BUILD.md, "Own runner"), so it needs no
+        # download of the GitHub cache.
+        cache-disabled: ${{ runner.environment == 'self-hosted' }}
         validate-wrappers: true
     - name: Restrict the build cache
       # A release must never be assembled from cached outputs, so the build cache is off unless the
@@ -39,6 +42,9 @@ runs:
         BUILD_LOGIC_CACHE: ${{ inputs.build-logic-cache }}
       run: |
         mkdir -p "$HOME/.gradle"
+        # The file outlives the job on the own runner, so the line is replaced instead of appended again.
+        touch "$HOME/.gradle/gradle.properties"
+        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$HOME/.gradle/gradle.properties"
         if [ "$BUILD_LOGIC_CACHE" = true ]; then
           echo "micropolis.cacheOnlyBuildLogic=true" >> "$HOME/.gradle/gradle.properties"
         else
