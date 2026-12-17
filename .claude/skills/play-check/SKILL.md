@@ -18,10 +18,10 @@ not checked.
 ## 1. Build the jar
 
 The jar must contain the change, so build it after the last edit (the checks of the change already did, if they ran
-`package` or `verify` of `micropolis-distribution`):
+`build` or `shadowJar` of the whole game):
 
 ```bash
-mvnd -B package -pl micropolis-distribution -am -DskipTests -Dpmd.skip -Dspotbugs.skip
+./gradlew shadowJar
 ```
 
 ## 2. Launch
@@ -35,7 +35,7 @@ xvfb-run -a -s "-screen 0 1600x1000x24" java -Duser.language=en -Duser.country=U
   -jar <newest jar>
 ```
 
-The newest jar is `ls -t <worktree>/target/micropolis-*.jar | head -1`; `target/` keeps the jars of older versions,
+The newest jar is `ls -t <worktree>/build/libs/micropolis-*.jar | head -1`; `build/libs/` keeps the jars of older versions,
 because builds do not clean it.
 
 - Another language: `-Duser.language=de -Duser.country=DE`; menu paths and button texts then change with it.
@@ -78,7 +78,7 @@ keeping into the scratchpad and send the important ones to the user with `SendUs
 background:
 
 ```bash
-java -jar "$(ls -t target/micropolis-*.jar | head -1)"
+java -jar "$(ls -t build/libs/micropolis-*.jar | head -1)"
 ```
 
 Report what was checked, with screenshots, and what could not be (other systems, a real screen reader, sound).

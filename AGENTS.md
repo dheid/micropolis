@@ -25,33 +25,34 @@ safer or faster – never worse in any of these dimensions.
 
 ## 2. Project facts
 
-- **Language / runtime**: Java 21 bytecode (`maven.compiler.release` 21, so Android's D8 and its APIs stay in reach;
-  the build itself runs on JDK 25), OpenJDK/Temurin
-- **Build**: Maven (`pom.xml`): Maven Daemon `mvnd` locally, Maven Wrapper `./mvnw` only in CI (section 3); modules
+- **Language / runtime**: Java 21 bytecode (`release` 21 in the convention plugin `micropolis.java-module`, so
+  Android's D8 and its APIs stay in reach; the build itself runs on JDK 25, which Gradle does not download),
+  OpenJDK/Temurin
+- **Build**: Gradle with the wrapper `./gradlew` (`settings.gradle.kts`, version catalog `gradle/libs.versions.toml`,
+  convention plugins in `build-logic/`); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
   `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
-  `micropolis-testing` (shared test tools); enforcer requires
-  Maven ≥ 3.9, Java ≥ 25, pinned plugin versions, dependency convergence. The build moves to Gradle (milestone
-  [Gradle build](https://github.com/dheid/micropolis/milestone/25)); Maven stays the build of record until that switch
-  is merged. Read [docs/MIGRATION.md](docs/MIGRATION.md) before changing a build file
+  `micropolis-testing` (shared test tools); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
+  and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
+  [docs/MIGRATION.md](docs/MIGRATION.md) for the Kotlin and Compose milestones that follow
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
   the look of the classic mode stay the same; native libraries under the condition in 5.7. Compose Multiplatform will
   replace Swing (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only where Compose requires
   it; until then, no new Swing features (issues that change Swing code carry `blocked`)
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
-- **Formatting**: Spotless: Google Java Format, unused imports removed, `sortPom`, flexmark for `*.md`
-- **CI**: `.github/workflows/build.yml`: `./mvnw -B verify` on Linux and Windows for every PR (no macOS for now, because its runners are hardly available; Linux only on
+- **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
+- **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux and Windows for every PR (no macOS for now, because its runners are hardly available; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
-- **Website**: `website/` (Astro, Node.js 22+, outside the Maven modules): the homepage at `https://micropolis.daniel-heid.de`,
-  built without Maven and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
+- **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
+  built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
   [website/DESIGN.md](website/DESIGN.md)
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
 ### Architecture
 
-Ten Maven modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+Ten Gradle modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
 subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
 `micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
 files), `micropolis-presentation-playtest` (the headless playtest adapter), the Swing front end in three layers –
@@ -87,113 +88,109 @@ package, new adapter) in the same change; never weaken one to get a build green.
 
 ## 3. Commands
 
-Run from the repository root. **Every local build uses the Maven Daemon `mvnd`** (1.x), for agents and humans alike,
-because its warm JVM makes builds much faster (maintainer decision). If `mvnd` is missing (`command -v mvnd`), install
-it (CONTRIBUTING.md, section 2) instead of building another way. Only the CI and release workflows (and
-`packaging/package.sh`, which they run) use the Maven Wrapper `./mvnw`, so that CI does not depend on an installed
-Maven.
+Run from the repository root with the Gradle wrapper `./gradlew`, for agents and humans alike; CI uses the same
+command. No Gradle installation is needed, and the daemon the wrapper starts stays warm between builds. Gradle runs on
+the installed JDK 25 and downloads none (`JAVA_HOME` or `PATH`).
 
 ```bash
-mvnd -B verify                          # all checks (what CI runs): package plus PMD, SpotBugs and the coverage gates
-mvnd -B package                         # format (spotless:apply), compile, PMD, SpotBugs, test, jar – no coverage gate
-mvnd -B test -Dtest=CityBudgetTest      # single test class (add #method for a single test)
-mvnd -B verify -pl micropolis-gameplay -am                    # one module with all its checks (engine: 40 s, all: 80 s)
-mvnd -B test -pl micropolis-presentation-window -am -Dtest=MainMenuBarTest  # a test of one module, without building the others' tests
-mvnd -B process-test-classes -pl micropolis-gameplay -am    # static analysis of one module, no tests (20 s)
-mvnd -B test -pl micropolis-distribution -am -Dtest='*ArchitectureTest,PackageStructureTest'  # all architecture tests
-mvnd -B spotless:apply                  # format everything (Java, pom.xml, Markdown)
-java -jar target/micropolis-*.jar       # run the game (after package)
-java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
+./gradlew build                         # all checks (what CI runs): format, compile, PMD, SpotBugs, test, coverage gates, player JAR
+./gradlew shadowJar                     # the player JAR build/libs/micropolis-<version>.jar and what it needs, without the checks
+./gradlew test --tests CityBudgetTest   # single test class (CityBudgetTest.method for a single test), in every module that has it
+./gradlew -p micropolis-gameplay build  # one module with all its checks; the modules it needs are built as far as it needs them
+./gradlew -p micropolis-presentation-window test --tests MainMenuBarTest   # a test of one module
+./gradlew -p micropolis-gameplay pmdMain pmdTest spotbugsMain              # static analysis of one module, no tests
+./gradlew -p micropolis-distribution test --tests '*ArchitectureTest' --tests PackageStructureTest   # all architecture tests
+./gradlew spotlessApply                 # format everything (Java, Kotlin build scripts, Markdown)
+java -jar build/libs/micropolis-*.jar   # run the game (after shadowJar or build)
+java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
 
-**No `clean` before a build** (maintainer decision), because it only costs time: the compiler recompiles a module
-whose sources changed and removes the classes of deleted sources itself. Add `clean` only after deleting or moving
-resources or other files that are not Java sources, because those stay in `target/` otherwise, or when a build behaves
-inexplicably.
+**No `clean` before a build** (maintainer decision), because it only costs time: Gradle recompiles what changed and
+removes the outputs of deleted sources itself. Add `clean` only when a build behaves inexplicably.
 
-**Module builds** speed up work in progress: `-pl` names the module, `-am` adds the modules it needs. Never leave out
-`-am`, because Maven then takes the other modules from `~/.m2/repository`, which may be outdated or come from another
-checkout. The architecture tests that cover all modules run in distribution, so a change to packages, dependencies
-or `module-info.java` of another module needs the distribution module too.
+**Module builds** speed up work in progress: `-p <module>` runs the tasks of that module, and Gradle builds the modules
+it depends on automatically, so there is no `-am` and no stale artifact from a local repository. The architecture tests
+that cover all modules run in distribution, so a change to packages, dependencies or `module-info.java` of another
+module needs the distribution module too.
 
-**Build cache** (Apache Maven Build Cache Extension, `.mvn/extensions.xml`): a module whose sources, effective POM,
-check files in the repository root and reactor dependencies did not change since a successful build is restored from
-`~/.m2/build-cache` instead of being compiled, analyzed and tested again, so `-am` costs almost nothing for unchanged
-modules. A build with `-Dtest` or skipped checks never stands in for a full one
-(`.mvn/maven-build-cache-config.xml`). The key holds no checkout path, so all worktrees share the entries and a new one
-restores the modules it does not change; keep absolute paths out of plugin settings, or out of the key. Force a
-rebuild with `-Dmaven.build.cache.skipCache=true` when an input the cache does not see changed (list in
-[docs/BUILD.md](docs/BUILD.md#build-cache)); CI switches the cache off.
+**Daemon and build cache**: `org.gradle.caching` is on, so a task whose inputs (sources, dependencies, build files,
+settings) did not change is not run again. Read the task lines of the output: `UP-TO-DATE` means the outputs in
+`build/` are still valid, `FROM-CACHE` means they were restored from `~/.gradle/caches/build-cache-1`, which all
+worktrees share (the keys hold no checkout path; keep absolute paths out of task inputs). **Both are real results**, not
+skipped work: a cached test run is the result of the same tests on the same code, and a cached PMD run found what it
+found. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
+`--rerun-tasks`; `--no-build-cache` ignores the cache. A change to something Gradle does not see as an input (a system
+library, a file read at run time) needs one of these. CI starts without a build cache for the game, so it always runs
+everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
+sessions, because one daemon serves all checkouts, so use it only when no other build runs.
 
-**Choosing the checks** (maintainer decision): while working, use the targeted commands above (`-Dtest`,
-`process-test-classes`, `verify -pl <module> -am`); a full `verify` of all modules after every small
-step wastes minutes. The usual order: red and green with `-Dtest=… -pl <module> -am`, static analysis with
-`process-test-classes -pl <module> -am` after each larger step, and `verify -pl <changed modules> -am` once before the
-commit and again after each fix, which the build cache keeps short. No command is mandatory; combine Maven phases,
-goals, `-pl` and `-Dtest` as the task needs.
+**Choosing the checks** (maintainer decision): while working, use the targeted commands above (`test --tests`,
+`pmdMain pmdTest spotbugsMain`, `-p <module> build`); a full `build` of all modules after every small step wastes
+minutes. The usual order: red and green with `-p <module> test --tests …`, static analysis with
+`-p <module> pmdMain pmdTest spotbugsMain` after each larger step, and `-p <changed module> build` once before the
+commit and again after each fix, which the build cache keeps short. No command is mandatory; combine tasks, `-p` and
+`--tests` as the task needs.
 What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
 with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
 (architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
 coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
-often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `verify`
-of the changed modules with `-am` covers their gates, before a pull request too. PMD and SpotBugs run before the tests
-(property `analysis.phase`), so a finding fails such a build early and no separate analysis run is needed in front of
-it; only `-Dtest` switches them off (profile `targeted-test`), because a test is often red on purpose. `verify` of all
-modules is only for changes to `pom.xml`, the build itself or what another module uses (exported API,
+often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `build`
+of the changed modules covers their gates, before a pull request too. Only `build` and `check` run PMD, SpotBugs and
+the coverage gates; `test` runs just the tests, so a test is often red on purpose without them. `./gradlew build` of all
+modules is only for changes to a build file, the build itself or what another module uses (exported API,
 `module-info.java`), because CI runs it for every pull request anyway (maintainer decision).
 
-Coverage report (after `verify`): `micropolis-distribution/target/site/jacoco-aggregate/index.html`, per module in
-`<module>/target/site/jacoco/`. The gates (`jacoco.minimum.line.coverage`) count the tests of the module itself over
-all its packages: 98.9 % for the foundation (`micropolis-foundation/pom.xml`), 97.5 % for the engine
-(`micropolis-gameplay/pom.xml`), 96.9 % for the client
-(`micropolis-presentation-client/pom.xml`), 96.8 % for the playtest
-(`micropolis-presentation-playtest/pom.xml`), 86.4 % for the front end subsystems (`micropolis-subsystems/pom.xml`), 89.4 % for the
-views (`micropolis-presentation-views/pom.xml`), 47.2 % for the window, which holds the untested adapters (5.4a,
-`micropolis-presentation-window/pom.xml`), 96.7 % for the painter
-(`micropolis-presentation-painter/pom.xml`).
+Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
+per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
+`build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
+foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 86.4 % for the front end subsystems,
+89.4 % for the views, 47.2 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 90 %
+for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
-the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
+the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
 
 ```bash
-gh run download -R dheid/micropolis -n module-coverage -D target/main-coverage \
+gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
   "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
-awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main-coverage/micropolis-gameplay/target/site/jacoco/jacoco.csv
+awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
 ```
 
-**Formatting.** Spotless is bound to `process-sources` with goal `apply`, so **every build reformats** Java, `pom.xml`
-and Markdown files. Never fight the formatter, do not hand-format around it and do not disable it; commit its output.
+**Formatting.** Every local build runs `spotlessApply` before the compiler, so **every build reformats** Java, Kotlin
+build scripts and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift cannot hide.
+Never fight the formatter, do not hand-format around it and do not disable it; commit its output.
 If the formatter touches files you did not intend to change, revert those hunks (or commit them separately as
 `chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
 agent worktrees are other checkouts.
 
 **Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
-with additional opt-in checks and NullAway inside `javac` (flags in `.mvn/jvm.config` and the
-compiler plugin), SpotBugs (all confidence levels) and PMD (all Java categories, `pmd-ruleset.xml`) in `process-test-classes`; CI
-runs SpotBugs, PMD and `spotless:check` once, in the Linux job `Static analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
+with additional opt-in checks and NullAway inside `javac` (flags in `micropolis.java-module`), SpotBugs (all confidence
+levels, main code, reports in `<module>/build/reports/spotbugs/`) and PMD (all Java categories, `pmd-ruleset.xml`, main
+and test code) before the tests of each module; CI runs SpotBugs, PMD and `spotlessCheck` once, in the Linux job `Static
+analysis` next to the builds, and the coverage gates in the Linux build. Exclude a rule only when it contradicts
 this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
 rule active. `spotbugs-baseline.xml` holds only justified suppressions; never add entries to it,
 remove them when fixing. PMD has no baseline,
 because Gradle's PMD plugin knows none. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked`
 packages (JSpecify, `package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
-Every module with classes sets `spotbugs.skip` to `false`, because the root switches SpotBugs off for itself.
+The module `micropolis-distribution` has no code of its own, so its `spotbugsMain` is disabled.
 
-**Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`failOnWarning`),
-Maven plugin and JVM warnings in the Linux CI job, which searches its log (Maven 3 has no option for that). Fix the
-cause; silence a warning only if a library causes it and it cannot be fixed, with a comment (5.3b). Every plugin needs
-an explicit version (`requirePluginVersions`); add new plugins to `pluginManagement` with a pinned version.
+**Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`-Werror`), Gradle
+warnings through `--warning-mode=fail` (deprecations of plugins, for example) and JVM warnings in the Linux CI job,
+which searches its log. Run `./gradlew build --warning-mode=fail` before a commit that changes a build file. Fix the
+cause; silence a warning only if a library causes it and it cannot be fixed, with a comment (5.3b). Every plugin and
+dependency version lives in `gradle/libs.versions.toml`; after changing a dependency write the locks again
+(`./gradlew allDependencies --write-locks`, [docs/BUILD.md](docs/BUILD.md#gradle-lock-files)).
 
-**Speed.** Builds run in parallel (`.mvn/maven.config`: one thread per core), so new plugins must be thread-safe.
-Surefire runs the test classes of a module in four JVMs at once (`-DforkCount=1` for one), so a test must not rely on
-files or other state that a test class in another JVM changes. Measure a build before tuning it, because guesses were
-wrong before; how to measure and what was measured is in [docs/BUILD.md](docs/BUILD.md).
+**Speed.** Builds run in parallel (`org.gradle.parallel` in `gradle.properties`), so new tasks must be safe to run next
+to others and declare their inputs and outputs, or the build cache serves stale results. Each module's tests run in four
+JVMs at once (`maxParallelForks`), so a test must not rely on files or other state that a test class in another JVM
+changes. Measure a build before tuning it, because guesses were wrong before; how to measure and what was measured is
+in [docs/BUILD.md](docs/BUILD.md).
 
-**Maven Daemon.** `mvnd` bundles its own Maven version, while CI uses the wrapper's; if CI fails where `mvnd` passed,
-reproduce it with `./mvnw -B verify` before changing anything. `mvnd --stop` also kills the builds of other sessions,
-so use it only when no other build runs. `.mvn/maven.config` switches the daemon's model cache off
-(`-Dmvnd.noModelCache=true`), because one daemon serves all checkouts and its cache handed worktree builds the parent
-POM of another checkout.
+**Gradle versions.** CI uses the wrapper's Gradle, as you do, so a build that passes locally should pass in CI; if it
+does not, run the CI command (`./gradlew build --warning-mode=fail`, with `CI=true`) before changing anything.
 
-Settings in `pom.xml` with an explaining comment are needed even where they look removable; read the comment (and
+Settings in the build files with an explaining comment are needed even where they look removable; read the comment (and
 [docs/BUILD.md](docs/BUILD.md)) before removing one.
 
 The game needs a display, the tests do not: cover engine and GUI logic with headless tests (5.4a) and start the jar
@@ -227,7 +224,7 @@ A change is done only when **all** of the following hold:
 8. The diff is minimal and focused: one logical change per commit, no drive-by renames, no dead
    code, no commented-out code, no stray debug output. The Boy Scout Rule (5.5) is the
    only exception to "no drive-by changes": small cleanups in code you touch, in their own commit.
-9. Changes to `.github/`, `pom.xml` plugins, `packaging/` or release configuration follow the
+9. Changes to `.github/`, build plugins, `packaging/` or release configuration follow the
    supply-chain rules in 8.1 – the OpenSSF Scorecard score must not drop.
 10. All text you produce is in English (5.1a).
 11. State and implementation details are encapsulated, every package is cohesive, coupling between classes is as low
@@ -330,7 +327,7 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 
 ### 5.3a Code rules the build enforces
 
-A violation breaks `verify`, so that reviews do not have to catch it. The PMD rules are XPath rules at the
+A violation breaks `build`, so that reviews do not have to catch it. The PMD rules are XPath rules at the
 end of `pmd-ruleset.xml`; they cover production and test code. Check a new or changed rule against a deliberate
 violation.
 
@@ -422,7 +419,7 @@ repeatable, self-validating, timely):
 **Write code that is easy to test automatically, and restructure existing code when it is not**, because behavior that
 only a person at a screen can check gets broken unnoticed ([#159](https://github.com/dheid/micropolis/issues/159)).
 
-- **Headless by default**: every test runs without display, audio device, user input or network; Surefire sets
+- **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.testing`) sets
   `java.awt.headless=true`. A test that needs a display is the exception and the PR says why no headless test can do it.
 - **Logic out of windows**: `JFrame`/`JDialog` cannot be created headless, so window and dialog classes only construct
   and wire (`MainWindow` and `SwingUserPrompts` are the untested adapters). Decisions, state and calculations go into
@@ -672,7 +669,7 @@ treated as **untrusted input**.
 ### 8.1 Supply chain and the OpenSSF Scorecard
 
 Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis);
-**a change must never lower the score.** Before touching `.github/`, Maven plugins, `packaging/` or release
+**a change must never lower the score.** Before touching `.github/`, Gradle plugins, `packaging/` or release
 configuration, read [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md): the rule for every Scorecard check, the workflow
 hygiene and how to check the score. The rules broken most easily:
 
@@ -706,16 +703,15 @@ milestones.
 3. **Test first** (5.4): write the failing test, run it and see it fail for the right reason, then implement the
    minimum, then refactor.
 4. **Implement** following sections 5–8.
-5. **Verify** with the targeted Maven commands that cover the change (section 3, "Choosing the checks"); for GUI changes also
+5. **Verify** with the targeted Gradle commands that cover the change (section 3, "Choosing the checks"); for GUI changes also
    start the game and exercise the affected feature. Report honestly what was and was not verified.
 6. **Review your own diff** as a strict reviewer: correctness, edge cases (map borders, zero
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
-   and small fixes included, because `package` skips the coverage gates and single tests skip PMD and SpotBugs too, so
-   CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `mvnd -B spotless:apply`
+   and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `./gradlew spotlessApply`
    (maintainer decision), because no other check reads them; CI skips the build for such pull requests too. A merge
-   of `main` into a branch needs no checks either if the branch itself changes only files the Maven build does not
+   of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
    read (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
@@ -827,22 +823,15 @@ once they turn into a general rule; delete them once fixed.
   the counts as they are – zone populations of a loaded city can be partial (`HistoryRecorder.restorePopulation`).
 - 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
   shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
-  take a new gate from the last `LINE` counter in `<module>/target/site/jacoco/jacoco.xml`.
+  take a new gate from the last `LINE` counter in `<module>/build/reports/jacoco/test/jacocoTestReport.xml`.
 - 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
   part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
   the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
-  `micropolis-distribution/target/site/jacoco-aggregate/jacoco.csv` against `main`.
+  `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.csv` against `main`.
 - 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
   any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
   largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'
-  <module>/target/site/jacoco/jacoco.csv | sort -rn | head`), never by lowering the gate.
-- 2026-12-15 – A `verify` after a failed build can report 0 % coverage, because the build cache restored
-  `jacoco:prepare-agent` without its agent ([docs/BUILD.md](docs/BUILD.md#build-cache)) – rebuild with
-  `-Dmaven.build.cache.skipCache=true` before looking for missing tests; and `process-test-classes -pl
-  micropolis-distribution -am` failed to resolve `micropolis-foundation` from the reactor, so use `verify` for the
-  distribution module (the command of section 3 for one module was only checked with the engine). After a red
-  `-Dtest` run, the next `test -pl micropolis-presentation-client -am -Dtest=…` failed the same way; skipping the cache
-  once fixed it.
+  <module>/build/reports/jacoco/test/jacocoTestReport.csv | sort -rn | head`), never by lowering the gate.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.

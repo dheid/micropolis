@@ -2,7 +2,7 @@
 // section Pictures), so that they always match the code of the release and no image is committed.
 //
 // Usage: node scripts/generate-pictures.mjs [path/to/micropolis.jar | --placeholders]
-// Without an argument it takes the newest target/micropolis-*.jar of the repository; the workflow gives the JAR of
+// Without an argument it takes the newest build/libs/micropolis-*.jar of the repository; the workflow gives the JAR of
 // the latest release, so that the pictures show the game that the site offers.
 // --placeholders writes plain grey pictures of the same names and sizes without Java, so that the check of a pull
 // request can build the site and its links without a game.
@@ -31,11 +31,11 @@ function findJar() {
   if (jarArgument) {
     return path.resolve(jarArgument);
   }
-  const jars = readdirSync(path.join(repository, 'target')).filter((name) => /^micropolis-[\d.]+\.jar$/.test(name));
+  const jars = readdirSync(path.join(repository, 'build', 'libs')).filter((name) => /^micropolis-[\d.]+\.jar$/.test(name));
   if (jars.length === 0) {
-    throw new Error('No target/micropolis-<version>.jar: build the game first (mvnd -B package -DskipTests)');
+    throw new Error('No build/libs/micropolis-<version>.jar: build the game first (./gradlew shadowJar)');
   }
-  return path.join(repository, 'target', jars.sort().at(-1));
+  return path.join(repository, 'build', 'libs', jars.sort().at(-1));
 }
 
 /** One picture: the city to load, the steps to play on, optional commands and the screenshot. */

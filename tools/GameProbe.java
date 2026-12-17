@@ -19,7 +19,7 @@ import javax.swing.UIManager;
  * the start of the JVM) and, given a file prefix, the window sizes and pictures {@code
  * <prefix>-dialog.png} and {@code <prefix>-main.png}. Needs a display; see docs/PERFORMANCE.md.
  *
- * <pre>java -cp target/micropolis-VERSION.jar tools/GameProbe.java [prefix]</pre>
+ * <pre>java -cp build/libs/micropolis-VERSION.jar tools/GameProbe.java [prefix]</pre>
  */
 public class GameProbe {
   private static final int POLL_MILLIS = 5;

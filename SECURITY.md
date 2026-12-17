@@ -49,7 +49,7 @@ additionally bundle a Java runtime (the JDK release used by the release build), 
 - **CodeQL** code scanning (Java and GitHub Actions) on pushes and weekly, and on pull requests that change the
   analyzed sources or their build
 - **Dependency review** blocks pull requests that add dependencies with known vulnerabilities
-- **OSV-Scanner** weekly scan of the Maven dependencies for known vulnerabilities
+- **OSV-Scanner** weekly scan of the Gradle dependencies (the `gradle.lockfile`s) for known vulnerabilities
 - **Dependabot** security and version updates, **secret scanning** with push protection
 - **OpenSSF Scorecard** weekly supply-chain assessment
 

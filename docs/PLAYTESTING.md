@@ -5,7 +5,7 @@ words and replay what happened. It uses the same code paths as the game (`ToolSt
 
 ```bash
 printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":480}' \
-  | java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest
+  | java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest
 ```
 
 An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md).
@@ -48,7 +48,7 @@ and `--max-steps` and `--max-commands` override the limits. The commands of `--s
 them, so close the input to play only the script:
 
 ```bash
-java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest --scenario first-town --report report < /dev/null
+java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest --scenario first-town --report report < /dev/null
 ```
 
 |      Name       |                       Goal                        |
@@ -114,7 +114,7 @@ is the command `query` instead. Whole structures are built by dragging: `WIRE`, 
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
 `load` and `save` resolve a relative `file` against the working directory. Save the cities of a manual session under
-`target/` (for example `{"command":"save","file":"target/town.cty"}`), so that they stay out of the sources, where one
+`build/` (for example `{"command":"save","file":"build/town.cty"}`), so that they stay out of the sources, where one
 was committed by mistake before (#386).
 
 A map answers with `rows` of characters and a `legend` that explains them.
@@ -131,7 +131,7 @@ session does next is what it would have done without the question.
 ```bash
 printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":300}' \
   '{"command":"forecast","tool":"POLICE","x":63,"y":53,"steps":300}' \
-  | java -cp target/micropolis-*.jar micropolisj.presentation.playtest.Playtest
+  | java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest
 ```
 
 The forecast is exact, because the simulation is deterministic (AGENTS.md 6.1): the copies are made by playing the
