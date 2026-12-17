@@ -284,6 +284,9 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Never use `var` (local variables, loops, lambda parameters, try-with-resources), tests included; always write the
   concrete type, so the type is readable without an IDE, for example in a diff (maintainer requirement). PMD
   (`UseExplicitTypes`) fails the build on it, except for lambda parameters, which reviews have to catch.
+- Kotlin only in `micropolis-presentation-compose` and only where Compose requires it, with explicit API mode (public
+  declarations state their type, local `val`s may infer it); the other Kotlin rules are in
+  [docs/MIGRATION.md](docs/MIGRATION.md#kotlin-rules).
 - `Optional` only as a return type, never as a field or parameter; never return or pass `null` where an empty
   collection, a null object or `Optional` expresses the situation.
 - Streams and lambdas are welcome in UI, I/O and setup code – **not** in per-tile or per-frame
