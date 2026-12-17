@@ -8,7 +8,8 @@
 #
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads build/dist)
 #        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
-# Linux needs xvfb and xdotool (the script re-executes itself under xvfb-run).
+# Linux needs xvfb and xdotool (the script re-executes itself under xvfb-run, without access control on the
+# display, because the snap has its own /tmp and cannot read the authority file xvfb-run writes there).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -59,6 +60,9 @@ click_window() {
   if [[ -z "$window" ]]; then
     echo "No window named $1 appeared within 30s; the visible windows are:" >&2
     xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
+    echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
+    pgrep -af "java|Micropolis" >&2 || true
+    sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\"" >&2 || true
     cat build/smoke-test-app.log >&2 || true
     exit 1
   fi
@@ -220,7 +224,7 @@ case "$(uname -s)" in
   Linux*)
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
       command -v xdotool > /dev/null || { echo "xdotool is missing; it presses the keys that open About" >&2; exit 1; }
-      MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
+      MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a -s "-screen 0 1280x1024x24 -ac" "$0" "$@"
     fi
     # Xvfb has no OpenGL, so Skiko draws with the CPU
     export SKIKO_RENDER_API=SOFTWARE
