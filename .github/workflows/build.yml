@@ -6,7 +6,8 @@ name: Java CI
 # in two parts at the same time, and "Build (windows-latest)" reports for both.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
-# foundation, gameplay and client with Android lint and D8.
+# foundation, gameplay and client with Android lint and D8, and
+# the compose module with Android lint.
 
 on:
   push:
@@ -279,12 +280,13 @@ jobs:
         with:
           build-logic-cache: true
       - name: Install the Android platform
-        # The runner image has an SDK (ANDROID_HOME), but not necessarily the platform 37 and its build tools.
+        # The runner image has an SDK (ANDROID_HOME), but not necessarily the platforms 37.0 and 37.1 (the Compose
+        # libraries need 37.1) and the build tools.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
       - name: D8 against minSdk 35
         # assembleRelease runs D8 over the three modules.
         if: steps.scope.outputs.code == 'true'
@@ -295,12 +297,24 @@ jobs:
         if: steps.scope.outputs.code == 'true'
         shell: bash
         run: ./gradlew :micropolis-android-check:lintRelease
+      - name: Compile the compose module for Android
+        # The Android target of micropolis-presentation-compose (#771); it is applied because the SDK is present.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: ./gradlew :micropolis-presentation-compose:compileAndroidMain
+      - name: Lint the compose module against minSdk 35
+        # Android lint with the Compose checks of the AndroidX libraries, warnings as errors.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: ./gradlew :micropolis-presentation-compose:lintAndroidMain
       - name: Upload lint report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-lint-report
-          path: micropolis-android-check/build/reports/lint-results-release.*
+          path: |
+            micropolis-android-check/build/reports/lint-results-release.*
+            micropolis-presentation-compose/build/reports/lint-results-androidMain.*
           if-no-files-found: ignore
           retention-days: 3
 

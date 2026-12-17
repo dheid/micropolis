@@ -48,16 +48,18 @@ include(
   "micropolis-distribution",
 )
 
-// The Android check needs an Android SDK, a platform of its own and the Android Gradle Plugin,
-// which
-// prints Gradle deprecation warnings that --warning-mode=fail rejects. So it is included only when
-// an
-// SDK is present and a task of the module is asked for by name (docs/BUILD.md).
+// The Android Gradle Plugin needs an Android SDK, and it prints Gradle deprecation warnings that
+// --warning-mode=fail rejects. So the Android parts are applied only when an SDK is present
+// (docs/BUILD.md). This is the one detection; projects read it as the extra property
+// "androidSdkPresent" (the convention plugin micropolis.kotlin-compose).
 val androidSdkPresent =
   !System.getenv("ANDROID_HOME").isNullOrBlank() ||
     !System.getenv("ANDROID_SDK_ROOT").isNullOrBlank() ||
     file("local.properties").let { it.isFile && it.readText().contains("sdk.dir") }
 
+gradle.extra["androidSdkPresent"] = androidSdkPresent
+
+// The module micropolis-android-check also needs a task of it asked for by name.
 if (androidSdkPresent && gradle.startParameter.taskNames.any { "micropolis-android-check" in it }) {
   include("micropolis-android-check")
 }
