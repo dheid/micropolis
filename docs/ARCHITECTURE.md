@@ -281,7 +281,9 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   lacks (`java.util.prefs`, `System.Logger`, the toolkits of `GamePackages.PRESENTATION_TOOLKITS`)
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
-  launcher down
+  launcher down; the Compose module builds on the client only and is used by the launcher and the Swing front end
+- `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
+  `micropolisj.presentation.compose`
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
