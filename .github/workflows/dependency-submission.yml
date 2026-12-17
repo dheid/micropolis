@@ -23,14 +23,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '25'
-          distribution: 'temurin'
+      - name: Set up JDK 25 and caches
+        # Restores the Gradle home that cache-warm.yml saved, so that the Kotlin plugins and other
+        # dependencies come from the cache instead of Maven Central (HTTP 429 failed this job on
+        # 2026-12-17). Only cache-warm.yml saves.
+        uses: ./.github/actions/setup-java-gradle
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # The cache of this action (setup-java-*-gradle, 560 MiB per push to main) filled the 10 GB cache
-          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches").
+          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches"); the
+          # Gradle home comes from the step above.
           cache-disabled: true
 
   generate:
@@ -43,13 +45,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '25'
-          distribution: 'temurin'
+      - name: Set up JDK 25 and caches
+        # Restores the Gradle home that cache-warm.yml saved, so that the Kotlin plugins and other
+        # dependencies come from the cache instead of Maven Central (HTTP 429 failed this job on
+        # 2026-12-17). Only cache-warm.yml saves.
+        uses: ./.github/actions/setup-java-gradle
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # The cache of this action (setup-java-*-gradle, 560 MiB per push to main) filled the 10 GB cache
-          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches").
+          # quota and evicted the Gradle homes of cache-warm.yml (docs/BUILD.md, "Gradle CI caches"); the
+          # Gradle home comes from the step above.
           cache-disabled: true
           dependency-graph: generate-and-upload

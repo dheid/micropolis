@@ -117,7 +117,8 @@ and static analysis stay in separate jobs.
 - The repository has a 10 GB cache quota, and GitHub evicts the oldest caches when it is full. On 2026-12-17 it was full
   (9.9 GB): four Gradle homes per system of 0.7–0.9 GB each, plus 3.4 GB of `setup-java-Linux-x64-gradle-*` caches that
   `dependency-submission.yml` wrote on every push to `main` (`cache-provider: basic`). That workflow runs with
-  `cache-disabled` now, so only `cache-warm.yml` writes caches. Check with `gh cache list -R dheid/micropolis` and
+  `cache-disabled` now, so only `cache-warm.yml` writes caches; it restores the Gradle home of `cache-warm.yml` through
+  `setup-java-gradle` instead, so the Kotlin plugins no longer come from Maven Central on every run (HTTP 429). Check with `gh cache list -R dheid/micropolis` and
   `gh api repos/dheid/micropolis/actions/cache/usage`.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
   remains.
@@ -126,7 +127,7 @@ and static analysis stay in separate jobs.
   little to pay for a cache of its own.
 - It stops the Gradle and Kotlin daemons before saving: on Windows they hold lock files that `tar` cannot read, and on
   Linux the Gradle daemon cleans the Gradle home up while it stops, so `tar` failed with "file changed as we read it".
-- The build cache is off, except for `build-logic` in `build.yml` and `cache-warm.yml` (input `build-logic-cache`): its
+- The build cache is off, except for `build-logic` in `build.yml`, `cache-warm.yml` and the CodeQL job `java-kotlin` (input `build-logic-cache`): its
   compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
   Release and package workflows do not set the input. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
