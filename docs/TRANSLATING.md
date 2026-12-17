@@ -29,7 +29,7 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    Fonts come from the system, the game ships none, so check that your script is drawn and not shown as empty boxes.
    Java's file chooser and message boxes are not translated into every language; for one it lacks, add
    `SwingStrings_<code>.properties` to `micropolis-subsystems/src/main/resources/strings` with the keys listed in `SwingTexts`.
-5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsPanel`.
+5. Add your code to `BundleCompletenessTest` and to the language list in `SettingsChoices`.
 6. Open a pull request titled `feat: add Italian translation`.
    Every offered language has to be complete; the build fails on a missing or empty text
    and on a mnemonic (`*.key`) used twice in one menu or dialog.
