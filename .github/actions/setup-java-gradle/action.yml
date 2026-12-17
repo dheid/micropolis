@@ -26,6 +26,14 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Exclude the build from the Defender scan
+      # Windows runners scan every file that is written, and a build writes many (docs/BUILD.md,
+      # "Gradle CI caches"). The runner is thrown away after the job.
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, 'D:\a\.gradle', $env:RUNNER_TEMP, $env:RUNNER_TOOL_CACHE
+        Add-MpPreference -ExclusionProcess 'java.exe'
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: '25'
