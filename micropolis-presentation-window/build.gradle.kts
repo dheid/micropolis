@@ -11,22 +11,16 @@ plugins {
 // other modules stay JPMS modules.
 java { modularity.inferModulePath = false }
 
-// the Compose Desktop runtime of the current system (the compose extension needs the Compose
-// plugin, which a Java module does not apply)
-val osName = System.getProperty("os.name").lowercase()
-val osArch = System.getProperty("os.arch").lowercase()
-val composeDesktop =
-  when {
-    osName.contains("mac") && osArch.contains("aarch64") -> libs.compose.desktop.macos.arm64
-    osName.contains("mac") -> libs.compose.desktop.macos.x64
-    osName.contains("win") -> libs.compose.desktop.windows.x64
-    osArch.contains("aarch64") || osArch.contains("arm64") -> libs.compose.desktop.linux.arm64
-    else -> libs.compose.desktop.linux.x64
-  }
-
 dependencies {
   implementation(project(":micropolis-presentation-compose"))
-  implementation(composeDesktop)
+  // the runtime of every system: one gradle.lockfile must hold on all CI systems, and the player
+  // JAR carries the natives of all of them (#807); the compose extension needs the Compose plugin,
+  // which a Java module does not apply
+  implementation(libs.compose.desktop.linux.x64)
+  implementation(libs.compose.desktop.linux.arm64)
+  implementation(libs.compose.desktop.macos.x64)
+  implementation(libs.compose.desktop.macos.arm64)
+  implementation(libs.compose.desktop.windows.x64)
   api(project(":micropolis-presentation-client"))
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-subsystems"))
