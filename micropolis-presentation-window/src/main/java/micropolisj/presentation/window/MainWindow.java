@@ -11,7 +11,7 @@ package micropolisj.presentation.window;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
-import static micropolisj.presentation.compose.budget.BudgetDialogKt.budgetDialog;
+import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -131,7 +131,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final SidePanel sidePanel;
   private final ComposePromptDialog promptDialog =
       new ComposePromptDialog(this, STRINGS, this::currentTheme);
-  private final SwingUserPrompts prompts = new SwingUserPrompts(this, promptDialog);
+  private final SwingUserPrompts prompts =
+      new SwingUserPrompts(this, promptDialog, this::currentTheme);
   private final DialogDestructionPrompts destructionPrompts =
       new DialogDestructionPrompts(promptDialog);
   private final SimulationLoop simulation;
@@ -599,12 +600,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void showBudgetWindow() {
     simulation.whilePaused(() -> {
-      budgetDialog(
-              this,
-              BudgetForm.from(engine.getBudget(), engine.getBudgetNumbers(), engine.getSettings()),
-              preferences.currentTheme(),
-              zoomFactor())
-          .setVisible(true);
+      showBudgetDialog(
+          this,
+          BudgetForm.from(engine.getBudget(), engine.getBudgetNumbers(), engine.getSettings()),
+          preferences.currentTheme(),
+          zoomFactor());
     });
   }
 

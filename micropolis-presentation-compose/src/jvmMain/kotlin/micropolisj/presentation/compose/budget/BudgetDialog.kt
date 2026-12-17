@@ -18,15 +18,15 @@ private const val DIALOG_WIDTH = 680
 private const val DIALOG_HEIGHT = 520
 
 /**
- * The modal budget dialog of [owner] in the colors of [theme] at the interface size [zoom]. Closing
- * the window leaves like Escape: the changes of the rates are taken back.
+ * Shows the modal budget dialog of [owner] in the colors of [theme] at the interface size [zoom].
+ * Closing the window leaves like Escape: the changes of the rates are taken back.
  */
-public fun budgetDialog(
+public fun showBudgetDialog(
   owner: Window,
   form: BudgetForm,
   theme: InterfaceTheme,
   zoom: Float,
-): JDialog {
+) {
   val dialog = JDialog(owner)
   dialog.title = formatGuiText(Locale.getDefault(), "budgetdlg.title", emptyArray())
   dialog.isModal = true
@@ -52,5 +52,5 @@ public fun budgetDialog(
       }
     }
   )
-  return dialog
+  dialog.isVisible = true
 }

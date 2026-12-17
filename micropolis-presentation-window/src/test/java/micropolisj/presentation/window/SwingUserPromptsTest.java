@@ -6,6 +6,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
+import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.ErrorChoice;
 import micropolisj.presentation.client.prompt.PromptSpec;
 import micropolisj.presentation.client.prompt.SaveChoice;
@@ -21,7 +22,8 @@ class SwingUserPromptsTest {
         spec -> {
           asked.add(spec);
           return button;
-        });
+        },
+        () -> InterfaceTheme.LIGHT);
   }
 
   @Test

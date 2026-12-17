@@ -5,9 +5,11 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Supplier;
 import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.ErrorChoice;
 import micropolisj.presentation.client.prompt.PromptAnswers;
 import micropolisj.presentation.client.prompt.PromptDialog;
@@ -17,7 +19,6 @@ import micropolisj.presentation.client.prompt.SaveChoice;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.views.dialog.SampleCityDialog;
 import micropolisj.presentation.views.prompt.CityChooser;
 
 /** Asks the player with dialogs on top of a window. */
@@ -28,6 +29,7 @@ final class SwingUserPrompts implements UserPrompts {
 
   private final Component parent;
   private final PromptDialog dialog;
+  private final Supplier<InterfaceTheme> theme;
 
   @Override
   public SaveChoice askSaveChanges() {
@@ -46,7 +48,7 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public Optional<SampleCity> chooseSampleCity() {
-    return SampleCityDialog.choose(parent);
+    return SampleCityDialog.choose(parent, theme);
   }
 
   @Override
