@@ -117,7 +117,8 @@ and static analysis stay in separate jobs.
 - The repository has a 10 GB cache quota, and GitHub evicts the oldest caches when it is full. On 2026-12-17 it was full
   (9.9 GB): four Gradle homes per system of 0.7–0.9 GB each, plus 3.4 GB of `setup-java-Linux-x64-gradle-*` caches that
   `dependency-submission.yml` wrote on every push to `main` (`cache-provider: basic`). That workflow runs with
-  `cache-disabled` now, so only `cache-warm.yml` writes caches. Check with `gh cache list -R dheid/micropolis` and
+  `cache-disabled` now, so only `cache-warm.yml` writes caches; it restores the Gradle home of `cache-warm.yml` through
+  `setup-java-gradle` instead, so the Kotlin plugins no longer come from Maven Central on every run (HTTP 429). Check with `gh cache list -R dheid/micropolis` and
   `gh api repos/dheid/micropolis/actions/cache/usage`.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
   remains.
