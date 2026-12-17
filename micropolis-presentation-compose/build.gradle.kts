@@ -14,6 +14,12 @@ kotlin {
         implementation(libs.compose.material3)
       }
     }
+    jvmMain {
+      dependencies {
+        // the GuiStrings bundles the texts come from; the composables need them at run time only
+        runtimeOnly(project(":micropolis-presentation-client"))
+      }
+    }
     jvmTest {
       dependencies {
         implementation(libs.junit.jupiter.api)
