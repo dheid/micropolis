@@ -16,8 +16,9 @@ measure it, what was measured, and the settings that look removable but are not.
   tested Java class.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
-- Where a module uses test classes of another, it depends on the `testArtifacts` configuration of that module
-  (`testJar`), until test fixtures replace it ([#732](https://github.com/dheid/micropolis/issues/732)).
+- Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,
+  subsystems, views); consumers write `testImplementation(testFixtures(project(":…")))`. PMD and Spotless cover the
+  source set, JaCoCo counts only the production classes, and the convention plugin gives it Lombok.
 - Spotless formats before every compile locally and only checks in CI (environment variable `CI`). Excluding
   `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build.
 - The build cache is on locally (`org.gradle.caching`); the configuration cache too.

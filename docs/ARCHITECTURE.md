@@ -92,11 +92,12 @@ the only module that sees all others, it builds the player JAR and the coverage 
 modules it names, so it names each) and holds the architecture tests of the whole game. The engine and the subsystems
 pass the foundation on (`requires transitive`), so the table lists it only where nothing else brings it.
 `micropolis-testing` depends on no other module, because that would be a cycle between projects; fixtures that need the city stay
-in the test sources of the module that uses them. Fakes that the tests of another module need are packed into a test JAR
-(task `testJar`, configuration `testArtifacts`), which that module uses in test scope and `ProductionClasses` leaves out: those of
-the foundation (`FakeScheduler`), the client (`FakePrompts`, `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), of the front end subsystems
-(`FakeDisplay`, `CityMaps`, `GoldenImage`, `ReferenceCity`, the look for every test run in
-`InterfaceLookSession`) and of the views (`CityPanels`, `CityReplacement`). A resource lives in the module of the class
+in the test sources of the module that uses them. Fakes that the tests of another module need live in the source set `testFixtures` of their module (Gradle plugin
+`java-test-fixtures`, same packages as the tests), which the other module uses as `testImplementation(testFixtures(project(...)))`;
+the production class path never holds them: the foundation (`FakeScheduler`), the client (`FakePrompts`,
+`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), the front end subsystems (`CityMaps`, `HeadlessRendering`,
+`Snapshot`, and `InterfaceLookSession`, which installs the look for every test run) and the views (`CityPanels`, `InMemorySettings`, `FakeDestructionPrompts`). Only what another module really
+uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
 that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
 also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
 
