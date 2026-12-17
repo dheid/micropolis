@@ -52,67 +52,60 @@ You need:
 |---------|-----------------|--------------------------------------------------------------------------|
 | JDK     | **25 or newer** | e.g. [Temurin](https://adoptium.net/). The build refuses older versions. |
 | Git     | any recent      |                                                                          |
-| mvnd    | **1.x**         | The [Maven Daemon](https://maven.apache.org/tools/mvnd.html), see below. |
-| IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: just open `pom.xml`.                  |
+| IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: open the folder as a Gradle project.  |
 | Display | –               | Only to *play*. Build and tests run headless.                            |
 
-Install `mvnd` with [SDKMAN!](https://sdkman.io) (`sdk install mvnd`), Homebrew (`brew install mvndaemon`),
-Chocolatey (`choco install mvndaemon`) or from its [releases](https://github.com/apache/maven-mvnd/releases), and set
-`JAVA_HOME` to the JDK 25, because `mvnd` starts its daemon with it. The project needs no further setup: the daemon
-reads `.mvn/jvm.config`.
+Nothing else needs installing: the Gradle wrapper `./gradlew` downloads Gradle itself, and Gradle uses the JDK on your
+`PATH` or in `JAVA_HOME` (it downloads none, so make that the JDK 25). The first build downloads the dependencies.
 
 ```bash
 git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
-mvnd verify                            # format, build, test, all checks (a few minutes the first time)
-java -jar target/micropolis-*.jar      # play what you built
+./gradlew build                        # format, build, test, all checks (a few minutes the first time)
+java -jar build/libs/micropolis-*.jar  # play what you built
 ```
 
 Useful commands:
 
-|                         Command                         |                                                                                                                        What it does                                                                                                                        |
-|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `mvnd verify`                                           | The full check of all modules – what CI runs; for changes to `pom.xml`, the build or what another module uses                                                                                                                                              |
-| `mvnd verify -pl micropolis-gameplay -am`               | One module and the modules it needs (always with `-am`)                                                                                                                                                                                                    |
-| `mvnd process-test-classes -pl micropolis-gameplay -am` | PMD and SpotBugs of one module in seconds, without tests                                                                                                                                                                                                   |
-| `mvnd test -Dtest=ToolsTest`                            | One test class (`#method` for a single test)                                                                                                                                                                                                               |
-| `mvnd spotless:check`                                   | Is everything formatted? (`spotless:apply` fixes it)                                                                                                                                                                                                       |
-| `packaging/package.sh`                                  | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                                                                                                                                                                    |
-| `packaging/package.sh appimage`                         | Build the AppImage and its `.zsync` file (Linux, needs `zsyncmake`; downloads the pinned `appimagetool`)                                                                                                                                                   |
-| `packaging/check-metadata.sh`                           | Check publisher, license, homepage, translations and AppStream data of the Linux packages (needs `appstreamcli`)                                                                                                                                           |
-| `packaging/smoke-test.sh`                               | Install that installer, check the game starts and, on Linux, that it installs from an APT repository and replaces the old package, nothing stays running, no auto-start entry exists and uninstalling is clean (CI runs it; Linux needs `xvfb` and `sudo`) |
-| `packaging/apt-repository.sh`                           | Build a signed APT repository from deb packages (needs `apt-ftparchive` and `gpg`; the website workflow publishes it)                                                                                                                                      |
-| `packaging/package.sh snap`, then `snapcraft pack`      | Build the snap of `snap/snapcraft.yaml` from the app image (needs snapcraft and LXD; CI uses `snapcore/action-build`); `packaging/smoke-test.sh <file.snap>` checks, installs and starts it                                                                |
+|                             Command                             |                                                                                                                        What it does                                                                                                                        |
+|-----------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `./gradlew build`                                               | The full check of all modules – what CI runs; for changes to a build file, the build or what another module uses                                                                                                                                           |
+| `./gradlew -p micropolis-gameplay build`                        | One module with all its checks; the modules it needs are built automatically                                                                                                                                                                               |
+| `./gradlew -p micropolis-gameplay pmdMain pmdTest spotbugsMain` | PMD and SpotBugs of one module in seconds, without tests                                                                                                                                                                                                   |
+| `./gradlew test --tests ToolsTest`                              | One test class (`ToolsTest.method` for a single test)                                                                                                                                                                                                      |
+| `./gradlew spotlessCheck`                                       | Is everything formatted? (`spotlessApply` fixes it)                                                                                                                                                                                                        |
+| `packaging/package.sh`                                          | Build the native installer for your OS (needs `jpackage`, i.e. the JDK)                                                                                                                                                                                    |
+| `packaging/package.sh appimage`                                 | Build the AppImage and its `.zsync` file (Linux, needs `zsyncmake`; downloads the pinned `appimagetool`)                                                                                                                                                   |
+| `packaging/check-metadata.sh`                                   | Check publisher, license, homepage, translations and AppStream data of the Linux packages (needs `appstreamcli`)                                                                                                                                           |
+| `packaging/smoke-test.sh`                                       | Install that installer, check the game starts and, on Linux, that it installs from an APT repository and replaces the old package, nothing stays running, no auto-start entry exists and uninstalling is clean (CI runs it; Linux needs `xvfb` and `sudo`) |
+| `packaging/apt-repository.sh`                                   | Build a signed APT repository from deb packages (needs `apt-ftparchive` and `gpg`; the website workflow publishes it)                                                                                                                                      |
+| `packaging/package.sh snap`, then `snapcraft pack`              | Build the snap of `snap/snapcraft.yaml` from the app image (needs snapcraft and LXD; CI uses `snapcore/action-build`); `packaging/smoke-test.sh <file.snap>` checks, installs and starts it                                                                |
 
 Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.md#3-commands)):
 
-- **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also `pom.xml` and Markdown).
+- **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also the Kotlin build scripts and Markdown; CI only checks).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
 - **No command is mandatory**, but before a commit everything your change can affect must be built, tested and
   checked – pick the commands that cover it ([AGENTS.md section 3](AGENTS.md#3-commands), "Choosing the checks").
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
-  every build before the tests (not with `-Dtest`), compiler warnings everywhere. Fix new findings; suppressing one is
+  every `build` before the tests (a plain `test` skips them), compiler warnings everywhere. Fix new findings; suppressing one is
   a last resort ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.
-- Builds need no `clean`; it is only needed after deleting or moving resources
-  ([AGENTS.md section 3](AGENTS.md#3-commands)).
-- Builds run in parallel, one thread per CPU core (`-T1` switches that off), and the tests of a module in four JVMs
-  (`-DforkCount=1` runs them one after another). Spotless remembers formatted files in `.cache/spotless`; delete that
-  folder if you ever doubt it.
-- Builds use the Maven Daemon `mvnd`, which keeps a warm JVM between builds, so a single test runs in about a second
-  instead of three. Only CI uses the Maven Wrapper `./mvnw`. `mvnd` brings its own Maven version; if CI fails where
-  your local build passed, try `./mvnw verify`. `mvnd --stop` ends the daemons, and with them any build that is
-  still running.
+- Builds need no `clean` ([AGENTS.md section 3](AGENTS.md#3-commands)).
+- Builds run in parallel, and the tests of a module in four JVMs. Gradle keeps a warm daemon between builds, so a
+  single test runs in about a second, and its build cache skips every task whose inputs did not change: `UP-TO-DATE`
+  and `FROM-CACHE` are real results, and `--rerun` forces a task ([AGENTS.md section 3](AGENTS.md#3-commands)).
+  `./gradlew --stop` ends the daemons, and with them any build that is still running.
 - The code uses [Lombok](https://projectlombok.org): an IDE needs Lombok support with annotation processing enabled
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
-- Coverage report after `verify`: `micropolis-distribution/target/site/jacoco-aggregate/index.html`; each module has its own
-  gate and report in `<module>/target/site/jacoco/`.
+- Coverage report after `build`: `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`; each
+  module has its own gate and report in `<module>/build/reports/jacoco/test/`.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
   `micropolis-presentation-playtest` (the headless playtest session),
   `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window` (the layers of the Swing front end),
   `micropolis-presentation-painter` (the pictures of the playtest), `micropolis-distribution` (the player JAR and the
   checks of the whole game) and `micropolis-testing` (shared test tools); see
-  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `target/` in the repository root.
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `build/libs/` in the repository root.
 
 ## 3. Work on it
 
@@ -184,15 +177,15 @@ in the package of the class under test. Practical help:
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or
   package is added to its rule; a rule is never weakened to make a build pass.
 - `LoadFuzzTest` fuzzes the city loader with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer). The normal
-  build only replays its seed cities; `JAZZER_FUZZ=1 mvnd test -Dtest=LoadFuzzTest` fuzzes for five minutes. If it
+  build only replays its seed cities; `JAZZER_FUZZ=1 ./gradlew -p micropolis-gameplay test --tests LoadFuzzTest --rerun` fuzzes for five minutes. If it
   finds a crash, turn the `crash-*` file into a small test in `LoadSanitizingTest` before you fix it.
-- **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/target/java_pid*.hprof`; in CI it
+- **Out of memory?** A test JVM that throws `OutOfMemoryError` writes a heap dump `<module>/build/java_pid*.hprof`; in CI it
   is attached to the failed run as `heap-dumps-<os>` for one day. Open it in
   [Eclipse Memory Analyzer](https://eclipse.dev/mat/) and start with the *Leak Suspects* report. Reproduce it faster
-  with a small heap: `mvnd test -Dtest=SomeTest -DargLine=-Xmx256m`. Other JVM crashes leave an `hs_err_pid*.log`
+  with a small heap: lower `maxHeapSize` in `build-logic/src/main/kotlin/micropolis.testing.gradle.kts` for the run. Other JVM crashes leave an `hs_err_pid*.log`
   in the project directory instead.
-- The build fails below the coverage threshold `jacoco.minimum.line.coverage` of each module (set in the
-  `pom.xml` of each module). Added lots of tests? Raise the numbers.
+- The build fails below the coverage threshold `coverageGate` of each module (set in the
+  `build.gradle.kts` of each module). Added lots of tests? Raise the numbers.
 
 ## 4. Open a pull request
 
@@ -214,7 +207,7 @@ in the package of the class under test. Practical help:
 |               Check               |                                                                                                                                                                                      Meaning                                                                                                                                                                                      |
 |-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Build (ubuntu / windows)`        | Build and tests on Linux and Windows (no macOS for now, its runners are hardly available); the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) and PRs that change only the website (`website/`, `website.yml`; its own workflow checks them) skip the work but still report the check. After merging, `main` is only built on Linux. |
-| `Static analysis`                 | Formatting (`spotless:check`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                                                                                                                   |
+| `Static analysis`                 | Formatting (`spotlessCheck`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                                                                                                                    |
 | `semantic-title`                  | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                                                                                                            |
 | `Analyze (java-kotlin / actions)` | Static security analysis of Java code and workflows                                                                                                                                                                                                                                                                                                                               |
 | `dependency-review`               | New dependencies have no known vulnerabilities                                                                                                                                                                                                                                                                                                                                    |
@@ -239,7 +232,7 @@ in the package of the class under test. Practical help:
 Releases are automated with [release-please](https://github.com/googleapis/release-please); nobody edits versions by hand.
 
 1. Merged PRs with `fix:` / `feat:` titles land on `main`. The **Release** workflow keeps a pull request
-   *"chore(main): release x.y.z"* up to date. It contains the new version in `pom.xml` and the generated `CHANGELOG.md`.
+   *"chore(main): release x.y.z"* up to date. It contains the new version in `gradle.properties` and the generated `CHANGELOG.md`.
 2. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
    CycloneDX SBOM are attached, contributors other than the maintainer and bots are thanked in the
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
@@ -247,7 +240,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
    Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget.
 3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
-   links to `releases/latest`. Nothing is published to Maven Central (yet). The website deployment after the release
+   links to `releases/latest`. Nothing is published to a Maven repository (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
    [dheid/homebrew-micropolis](https://github.com/dheid/homebrew-micropolis) takes the release up by itself within a
    day: its *Autobump* workflow finds it, updates the formula, builds and tests it on Linux and macOS (Apple Silicon) and
@@ -345,7 +338,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 
 ## 7. Dependencies and security
 
-- **Dependabot** opens grouped update PRs weekly (Maven, GitHub Actions and the npm packages of the website). Minor and patch updates are merged automatically once CI is
+- **Dependabot** opens grouped update PRs weekly (Gradle, GitHub Actions and the npm packages of the website). Minor and patch updates are merged automatically once CI is
   green; major updates need a human.
 - **Workflows and supply chain:** the project tracks the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis) (goal 10/10, milestone [OpenSSF Scorecard 10/10](https://github.com/dheid/micropolis/milestones)). Rules for touching `.github/`, packaging or releases (least-privilege permissions, actions pinned by commit SHA, no PR code in privileged workflows) are in [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md).
 - **Runtime dependencies are welcome** where a mature library replaces own code. A new dependency needs a
@@ -374,9 +367,9 @@ By contributing you agree that your work is licensed under the [GPL v3](LICENSE)
 
 ### The website
 
-The homepage at https://micropolis.daniel-heid.de is an [Astro](https://astro.build) project in `website/`, outside the Maven modules. It needs
+The homepage at https://micropolis.daniel-heid.de is an [Astro](https://astro.build) project in `website/`, outside the Gradle modules. It needs
 Node.js 22 or newer and a game JAR with the playtest, because the playtest draws the pictures (docs/PLAYTESTING.md); the
-workflow draws them in its own job with the JAR of the latest release, so the site is built without Maven and without Java. The page
+workflow draws them in its own job with the JAR of the latest release, so the site is built without Gradle and without Java. The page
 texts of *Install and play*, *Accessibility*, *Code signing policy* and *Credits and license* are the sections of
 `README.md`, so change them there. The player manual is the set of pages in `website/src/manual/` (one folder per language, [how to translate it](docs/TRANSLATING.md#the-manual)); it is delivered
 only on the website, never with the game, and every number in it is checked against the engine (sources and decisions in
@@ -386,7 +379,7 @@ the GitHub API during the build.
 ```bash
 cd website
 npm ci
-npm run pictures        # draws src/generated/pictures and public/preview.png; with the JAR in target/, or give a JAR as argument:
+npm run pictures        # draws src/generated/pictures and public/preview.png; with the JAR in build/libs/, or give a JAR as argument:
                         #   npm run pictures -- ../release/micropolis-<version>.jar
                         # or write grey placeholders without a game: npm run pictures -- --placeholders
 npm run build           # writes dist/

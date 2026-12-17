@@ -98,7 +98,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 **Platforms**
 
-- [ ] Gradle build instead of Maven, the first step toward Compose and Android (milestone
+- [x] Gradle build instead of Maven, the first step toward Compose and Android (milestone
   [Gradle build](https://github.com/dheid/micropolis/milestone/25), plan in [MIGRATION.md](MIGRATION.md)).
 - [ ] Compose Multiplatform front end instead of Swing, desktop first; Kotlin only where Compose requires it; iOS
   deferred ([MIGRATION.md](MIGRATION.md)).

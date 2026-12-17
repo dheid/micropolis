@@ -1,6 +1,6 @@
 # Supply chain and the OpenSSF Scorecard
 
-The binding rules for every change to `.github/`, the Maven plugins, `packaging/` or the release configuration;
+The binding rules for every change to `.github/`, the Gradle plugins, `packaging/` or the release configuration;
 [AGENTS.md](../AGENTS.md) section 8.1 points here and lists the ones broken most easily.
 
 Goal: **10/10** in the [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/dheid/micropolis)
@@ -28,14 +28,14 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
   results" again: it blocks pull requests whose analysis was skipped. Fix alerts; dismiss only under AGENTS.md 5.3b,
   with a written reason; never delete the workflow to get green.
 - **Vulnerabilities**: No dependency with a known vulnerability (`dependency-review` blocks it, fed for Gradle by `dependency-submission*.yml`; `osv-scanner.yml`
-  checks `pom.xml` and the `gradle.lockfile`s weekly). Handle Dependabot **security** PRs before anything else.
+  checks the `gradle.lockfile`s weekly). Handle Dependabot **security** PRs before anything else.
 - **Binary-Artifacts**: Never commit compiled or opaque binaries (`.jar`, `.class`, `.exe`, `.dll`, `.so`, archives,
-  installers). The Maven wrapper stays script-only (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`). The only
-  exception is `gradle/wrapper/gradle-wrapper.jar` of the Gradle build ([MIGRATION.md](MIGRATION.md)):
+  installers). The only
+  exception is `gradle/wrapper/gradle-wrapper.jar` ([BUILD.md](BUILD.md)):
   Scorecard accepts it because `gradle/actions/setup-gradle` validates it in CI. Images and sounds are fine.
 - **Security-Policy**: Keep `SECURITY.md` accurate (contact, supported versions, automated checks).
 - **License**: `LICENSE` stays untouched; new files must be GPL-3.0 compatible.
-- **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Maven, GitHub Actions and the npm packages of `website/`
+- **Dependency-Update-Tool**: Keep `.github/dependabot.yml` covering Gradle (the root and `build-logic/`), GitHub Actions and the npm packages of `website/`
   (commit `website/package-lock.json`, install with `npm ci`).
 - **CI-Tests**: Every pull request that changes code is built and tested on Linux and Windows (no macOS for now, its runners are hardly available); never merge with CI red.
 - **Branch-Protection**: Everything reaches `main` through a pull request. Never push to `main`, never bypass or
@@ -68,9 +68,9 @@ Workflow hygiene:
   jobs in parallel, avoid duplicate work across jobs and OSes, keep tests fast and free of sleeps, build
   only what a job needs, and fail early. Check the run time of the affected workflows before and after
   (`gh run list --workflow <file> --json databaseId,createdAt,updatedAt`) and report it in the PR.
-- Keep pipelines cheap: set up JDK and caches only through the composite action `.github/actions/setup-java-maven`,
-  whose `restore-keys` fallback keeps a `pom.xml` change from downloading everything again (Maven Central rate-limits
-  with HTTP 429); `cache-warm.yml` fills the caches that pull requests read. Cancel superseded runs
+- Keep pipelines cheap: set up JDK and caches only through the composite action `.github/actions/setup-java-gradle`,
+  whose dependency cache keeps a build change from downloading everything again (Maven Central rate-limits with
+  HTTP 429); `cache-warm.yml` fills the caches that pull requests read. Cancel superseded runs
   (`concurrency`), set `timeout-minutes`, run coverage/formatting once (Linux) and skip tests in release builds that
   already passed in the PR.
 - Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
@@ -78,9 +78,9 @@ Workflow hygiene:
   documentation-only pull requests).
 - Secrets only as repository secrets or, for a job that deploys, as secrets of an environment that only `main` may deploy
   to (`apt-repository`); never echoed, never available to pull requests from forks.
-- release-please: the XML updater for `pom.xml` must use `local-name()` in its xpath (`release-please-config.json`),
-  because the POM has a default namespace – v2.1.0 once shipped with 2.0.0 artifacts. After touching the config, check
-  that the release PR changes `pom.xml`.
+- release-please: the version lives in `gradle.properties`, between the `x-release-please-start-version` and
+  `-end` comments, and the `generic` updater in `release-please-config.json` finds it there. After touching the
+  config or those comments, check that the release PR changes `gradle.properties`.
 - Releases stay drafts until the `sign` job of `package.yml` has attached the signatures and publishes them, because
   immutable releases accept no later uploads – attach new release files before that job.
 

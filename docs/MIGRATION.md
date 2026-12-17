@@ -1,6 +1,6 @@
 # Migration to Gradle and Compose Multiplatform
 
-Micropolis moves its build from Maven to Gradle and its front end from Swing to Compose Multiplatform, so that the
+Micropolis moved its build from Maven to Gradle and moves its front end from Swing to Compose Multiplatform, so that the
 same interface can later run as an Android app. This file holds the decisions, the plan and the rules for the time of
 the migration. Read it before you change a build file, the front end or anything for Android. When a milestone is
 done, its section shrinks to what stays true afterwards.
@@ -18,17 +18,16 @@ Made by the maintainer on 2026-12-16:
   Java: foundation, gameplay, client, playtest, all logic of the front end (in `micropolis-presentation-client`),
   sound, files and settings. Gradle build scripts and convention plugins are Kotlin DSL; they stay declarative, and
   real build logic becomes a tested Java class.
-- **The whole build moves to Gradle**, not only the front end, because the Compose compiler and the Android Gradle
+- **The whole build moved to Gradle**, not only the front end, because the Compose compiler and the Android Gradle
   Plugin have no supported Maven path and two build tools would double the CI rules. The earlier measurement in
   [BUILD.md](BUILD.md) ("Gradle would save only 10–20 s") was about speed alone.
 - **Android**: `compileSdk` and `targetSdk` 37 (Android 17) are required; `minSdk` is lower, with 26 as the working
   value, until the Android check ([#733](https://github.com/dheid/micropolis/issues/733)) shows what it costs.
 - **Gradle details**:
-  - Gradle grows next to Maven, checked by a CI job that is not required, and takes over after a parity check.
   - Local builds format with Spotless as today; CI only checks the formatting.
   - Outputs go to `build/`; the player JAR to `build/libs/micropolis-<version>.jar` in the repository root.
   - The Gradle wrapper JAR is the only committed binary, validated in CI ([SUPPLY_CHAIN.md](SUPPLY_CHAIN.md)).
-  - The PMD baseline is removed before, because Gradle's PMD plugin has none.
+  - PMD has no baseline, because Gradle's PMD plugin has none.
   - Local build cache on; CI with a dependency cache, and of the build cache only the compiled `build-logic`
     ([BUILD.md](BUILD.md#gradle-ci-caches)).
   - Gradle downloads no JDK; it runs on the installed JDK 25 and compiles for release 21.
@@ -37,7 +36,7 @@ Made by the maintainer on 2026-12-16:
 
 ## Milestones
 
-1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): planned, see below.
+1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): done, see below.
 2. Kotlin foundation (Kotlin in the build, ktfmt, detekt, coverage, Kotlin rules in AGENTS.md): not planned yet.
 3. Compose front end on the desktop, replacing Swing step by step: not planned yet.
 4. Android app: not planned yet.
@@ -45,81 +44,41 @@ Made by the maintainer on 2026-12-16:
 The [Android preparation](https://github.com/dheid/micropolis/milestone/8) continues meanwhile and should be done
 before milestone 3: every piece of logic that moves into `micropolis-presentation-client` makes a composable thinner.
 
-## Milestone 1: Gradle build
+## Milestone 1: Gradle build (done)
 
-The order of work and which issues can run in parallel is in the milestone's description.
+The build runs on Gradle since [#751](https://github.com/dheid/micropolis/pull/751); how it works and why is in
+[BUILD.md](BUILD.md), the commands are in AGENTS.md section 3. Left to do is
+[#731](https://github.com/dheid/micropolis/issues/731), which deletes the files of the Maven build (`pom.xml`, `.mvn/`,
+`mvnw`); until then they are dead weight, and a change to a dependency or a coverage gate goes only into the Gradle
+build files. The step-by-step history is in the closed issues #717–#729 and #750.
 
-|                            Issue                            |                                           What                                            |
-|-------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| [#717](https://github.com/dheid/micropolis/issues/717)      | remove the PMD baseline (still with Maven)                                                |
-| [#718](https://github.com/dheid/micropolis/issues/718)      | wrapper, settings, version catalog, one empty convention plugin per topic, preview CI job |
-| [#719](https://github.com/dheid/micropolis/issues/719)      | compile all modules                                                                       |
-| [#720](https://github.com/dheid/micropolis/issues/720)      | Error Prone and NullAway                                                                  |
-| [#721](https://github.com/dheid/micropolis/issues/721)      | tests as Surefire runs them                                                               |
-| [#722](https://github.com/dheid/micropolis/issues/722)      | coverage gates and aggregate report                                                       |
-| [#723](https://github.com/dheid/micropolis/issues/723)      | PMD and SpotBugs                                                                          |
-| [#724](https://github.com/dheid/micropolis/issues/724)      | Spotless                                                                                  |
-| [#725](https://github.com/dheid/micropolis/issues/725)      | player JAR, its tests and the SBOM                                                        |
-| [#726](https://github.com/dheid/micropolis/issues/726)      | dependency review and OSV-Scanner for Gradle                                              |
-| [#727](https://github.com/dheid/micropolis/issues/727)      | parity check against Maven and time measurement                                           |
-| [#728](https://github.com/dheid/micropolis/issues/728)–#731 | the switch in one pull request: CI, packaging and releases, documentation, removing Maven |
-| [#732](https://github.com/dheid/micropolis/issues/732)      | test fixtures instead of shared test output                                               |
-| [#733](https://github.com/dheid/micropolis/issues/733)      | Android check with lint and D8 in every pull request                                      |
+## Rules
 
-## Rules during the migration
-
-- **Maven is the build of record** until the switch (#728–#731) is merged: the commands of AGENTS.md section 3 apply,
-  and the Gradle job in CI is only a preview.
-- **Keep both builds in step**: a dependency or plugin version changed in a POM during the parallel phase is changed in
-  `gradle/libs.versions.toml` too (and the lock files, [BUILD.md](BUILD.md#gradle-lock-files)), and the other way round; Dependabot still updates only the POMs until #729. The same
-  holds for a coverage gate (`jacoco.minimum.line.coverage` in the POM, `coverageGate` in the module's `build.gradle.kts`).
-- **One topic, one file**: each issue of steps 2–4 changes only its own convention plugin in `build-logic`, so that
-  they can run in parallel.
-- **Freeze during the switch**: from #727 until #731 is merged, no other pull request changes build files, and the
-  release pull request of release-please is not merged.
-- **Older issues name Maven commands** (`mvnd -B spotless:apply`, `mvnd -B verify -pl …`): after the switch, use the
-  Gradle command of AGENTS.md section 3 that does the same.
+- **One topic, one file**: a convention plugin in `build-logic` holds one topic of the build (compiler, tests, coverage,
+  analysis, formatting, player JAR), so that changes to different topics do not collide.
+- **Older issues name Maven commands** (`mvnd -B spotless:apply`, `mvnd -B verify -pl …`): use the Gradle command of
+  AGENTS.md section 3 that does the same.
 - **No new Swing features**: issues that would change Swing or AWT code carry the label `blocked` until milestone 3 is
   planned (since 2026-12-15). Logic that needs no UI toolkit still goes into `micropolis-presentation-client`.
 - **Android compatibility**: foundation, gameplay and client use no JDK API that Android lacks
-  (`AndroidApiArchitectureTest`), and the bytecode stays at release 21; raise it only when the Android check (#733) is
-  green with the new level.
-
-## Carry over from Maven
-
-Settings that are easy to lose; each issue ports its share, and #727 checks the result. The reasons are next to them
-in `pom.xml` and in [BUILD.md](BUILD.md).
-
-- Compiler: release 21, the `-Xlint` list, warnings as errors, Lombok, JSpecify, the Error Prone and NullAway flags,
-  the `--add-exports` of `.mvn/jvm.config` (#719, #720).
-- Enforcer: JDK 25 or later, dependency convergence (#718, #719).
-- Tests: the JVM options of Surefire's `argLine` (`-Xshare:off` among them), the system properties
-  (`java.awt.headless`, logging configuration, `jazzer.hooks`, `slf4j.internal.verbosity`), four forks, the pinned
-  `junit-platform-launcher`, no failure when a `--tests` filter matches nothing in a module (#719, #721).
-- Shared test classes of foundation, client, subsystems and views; `Automatic-Module-Name` of `micropolis-testing`
-  (#719, later #732).
-- Resources: the placeholders of `build.properties`, the root `LICENSE` in the client (#719, #725).
-- Analysis before the tests; PMD on main and test code, SpotBugs on main code only (#723).
-- Coverage gate per module, CSV reports for the CI artifact `module-coverage`, the aggregate report (#722).
-- Spotless excludes, `.claude/worktrees/**` above all (#724).
-- Player JAR: exclusions, appended licenses, the own `LICENSE` and `NOTICE`, every manifest entry, `Build-Time` as the
-  commit time, the commit hash without the `git` binary, the JAR tests after the JAR, the SBOM file name (#725).
+  (`AndroidApiArchitectureTest`), and the bytecode stays at release 21; raise it only when the Android check
+  ([#733](https://github.com/dheid/micropolis/issues/733)) is green with the new level.
 
 ## Pitfalls
 
 - **Versions**: the Gradle version must suit the newest Android Gradle Plugin for API 37, and both must run on JDK 25
-  (#718, #733).
+  (#733).
 - **Logging in the player JAR**: without `mergeServiceFiles()` SLF4J loses its backend and the game logs nothing,
-  without any error (#725).
+  without any error.
 - **Security checks**: GitHub's dependency graph cannot read Gradle build scripts, and the OSV-Scanner may not read
-  the version catalog; without #726 both stop seeing the game's dependencies silently.
+  the version catalog; the dependency submission workflows and the `gradle.lockfile`s keep both seeing the game's
+  dependencies ([BUILD.md](BUILD.md#gradle-lock-files)).
 - **`--warning-mode=fail`** (CI only, [BUILD.md](BUILD.md#gradle-lock-files)) also fails on deprecations of plugins after a Gradle update, so Dependabot pull requests
   for the wrapper may need manual work.
 - **Cached results**: `UP-TO-DATE` and `FROM-CACHE` are real results of the same inputs, not skipped work; `--rerun`
   forces a task to run.
-- **Resource filtering**: `expand()` cannot replace Maven placeholders with dots such as `${project.version}`; use plain
-  replacement while Maven still reads the same file.
-- **Required checks**: branch protection requires CI jobs by name; the switch keeps every job name.
+- **Required checks**: branch protection requires CI jobs by name; renaming a job in `build.yml` needs the ruleset
+  changed too.
 - **AUR**: Arch's `gradle` package has another version than the wrapper; the PKGBUILD uses the wrapper.
 - **Guava**: Gradle picks `guava-android` for Android and `guava` (JRE) for the JVM through Guava's module metadata.
 - **Outdated knowledge**: models may know older Gradle, Android Gradle Plugin or Compose APIs. Check the current

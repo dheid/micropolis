@@ -12,6 +12,6 @@ export default defineConfig({
   // on the next line and glue the words together; true compresses without losing a visible space.
   compressHTML: true,
   integrations: [sitemap()],
-  // The manual shows the icons of the game, which live in the Maven modules next to the site.
+  // The manual shows the icons of the game, which live in the Gradle modules next to the site.
   vite: { server: { fs: { allow: ['..'] } } },
 });

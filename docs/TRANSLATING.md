@@ -24,7 +24,7 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
    wording: text must stay readable in the game. Files are UTF-8, so umlauts and accents can be typed directly.
    There are four bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
    `CityStrings` (budget, evaluation) and `StatusMessages`.
-4. Try it: `mvnd package` ([setup](../CONTRIBUTING.md#2-set-up-your-machine)), then `java -Duser.language=it -jar target/micropolis-*.jar` (or choose the language in
+4. Try it: `./gradlew shadowJar` ([setup](../CONTRIBUTING.md#2-set-up-your-machine)), then `java -Duser.language=it -jar build/libs/micropolis-*.jar` (or choose the language in
    the settings, which wins over `-Duser.language`).
    Fonts come from the system, the game ships none, so check that your script is drawn and not shown as empty boxes.
    Java's file chooser and message boxes are not translated into every language; for one it lacks, add

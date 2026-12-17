@@ -19,7 +19,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   to GitHub instead of copying.
 - **Downloads** come from the latest release, read from the GitHub API during the build (`src/lib/release.mjs`); the
   build fails if a file is missing, so no button is dead. `release.yml` starts the site workflow after publishing.
-- **Pictures** are drawn during the build, without Maven, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
+- **Pictures** are drawn during the build, without Gradle, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
   the sample cities, scenarios and the panels of the game), so they always match the release and none is committed.
   Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
 - **Manual**: a hub and five chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page

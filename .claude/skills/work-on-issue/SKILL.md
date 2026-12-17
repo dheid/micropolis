@@ -1,5 +1,5 @@
 Implement a GitHub issue of dheid/micropolis from reading it to an open pull request, following the project workflow
-(fresh branch, test-driven, targeted mvnd checks, PR template). Use when asked to work on, implement, fix or close an
+(fresh branch, test-driven, targeted Gradle checks, PR template). Use when asked to work on, implement, fix or close an
 issue of this repository; the argument is the issue number.
 
 <!-- No YAML front matter: Spotless' Markdown formatter (flexmark) breaks it, so Claude Code takes the name from the
@@ -46,7 +46,7 @@ For each behavior: write the test, run it alone and see it fail **on its asserti
 passes, then refactor with the tests green.
 
 ```bash
-mvnd -B test -pl micropolis-gameplay -am -Dtest=<TestClass>#<method>   # or -pl micropolis-presentation-window
+./gradlew -p micropolis-gameplay test --tests <TestClass>.<method>   # or -p micropolis-presentation-window
 ```
 
 One assertion per test, fixed seeds, explicit `Locale`, no `var`, honest APIs (no `@VisibleForTesting`, no reflection).
@@ -54,21 +54,21 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 
 ## 4. Check everything the change affects (section 3)
 
-`verify` runs PMD and SpotBugs before the tests:
+`build` runs the compiler checks, PMD and SpotBugs before the tests, then the coverage gates; Gradle builds the modules the
+module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
 
 ```bash
-mvnd -B verify -pl <modules> -am
+./gradlew -p <module> build   # once per changed module
 ```
 
-A `verify` prints thousands of lines, so keep only what matters; the pipe hides the exit status, so read the `BUILD`
-line:
+A `build` prints a lot, so keep only what matters; the pipe hides the exit status, so read the `BUILD` line:
 
 ```bash
-{ <command above>; } 2>&1 | grep -E 'ERROR|WARNING|BUILD|Tests run: [0-9]{3,}' | tail -30
+{ <command above>; } 2>&1 | grep -E 'FAILED|warning|BUILD|Rule violated' | tail -30
 ```
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).
-- A full `mvnd -B verify` only for `pom.xml`, the build or API used by another module.
+- A full `./gradlew build` only for a build file, the build itself or API used by another module.
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.
 - Zero failures, zero warnings. Fix findings; never suppress or baseline them (5.3b).

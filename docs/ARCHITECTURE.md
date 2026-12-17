@@ -6,7 +6,7 @@ rule, or when unsure where a class belongs.
 
 ## Layers
 
-The game has four layers ([#541](https://github.com/dheid/micropolis/issues/541)). Package and Maven module of every
+The game has four layers ([#541](https://github.com/dheid/micropolis/issues/541)). Package and Gradle module of every
 class name its layer, and `LayersArchitectureTest` fails on a class in a wrong package or module and on a dependency
 against the layers. The launcher `micropolisj.Micropolis` belongs to the presentation; `micropolis-testing` and
 `micropolis-distribution` are outside the layers.
@@ -41,7 +41,7 @@ layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTes
 ### Inner layers of the presentation
 
 The presentation has two front ends that do not know each other, the Swing front end and the playtest. The Swing front
-end is one adapter in layers, each a Maven module of its own, so that the compiler keeps a lower layer from using a
+end is one adapter in layers, each a Gradle module of its own, so that the compiler keeps a lower layer from using a
 higher one: window, views and below them the subsystem layer, a layer of the game of its own. Drawing and sound serve
 every view without knowing one, and a view can be shown (by the painter of the playtest, for example) without the window.
 
@@ -91,9 +91,9 @@ panels of the front end, which `micropolis-presentation-views` and `micropolis-s
 the only module that sees all others, it builds the player JAR and the coverage report of all modules (which counts only
 modules it names, so it names each) and holds the architecture tests of the whole game. The engine and the subsystems
 pass the foundation on (`requires transitive`), so the table lists it only where nothing else brings it.
-`micropolis-testing` depends on no other module, because that would be a Maven cycle; fixtures that need the city stay
+`micropolis-testing` depends on no other module, because that would be a cycle between projects; fixtures that need the city stay
 in the test sources of the module that uses them. Fakes that the tests of another module need are packed into a test JAR
-(`maven-jar-plugin` goal `test-jar`), which that module uses in test scope and `ProductionClasses` leaves out: those of
+(task `testJar`, configuration `testArtifacts`), which that module uses in test scope and `ProductionClasses` leaves out: those of
 the foundation (`FakeScheduler`), the client (`FakePrompts`, `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), of the front end subsystems
 (`FakeDisplay`, `CityMaps`, `GoldenImage`, `ReferenceCity`, the look for every test run in
 `InterfaceLookSession`) and of the views (`CityPanels`, `CityReplacement`). A resource lives in the module of the class
@@ -102,8 +102,8 @@ also needs an entry in `release-please-config.json`, which sets the parent versi
 
 The `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
-packages with the code under test. Players get one JAR with all modules (`maven-shade-plugin` in distribution), written to
-`target/` in the repository root.
+packages with the code under test. Players get one JAR with all modules (Shadow plugin in distribution), written to
+`build/libs/` in the repository root.
 
 ### Android check with D8
 
@@ -213,7 +213,7 @@ micropolis-subsystems/src/main/resources
 ├── micropolisj/subsystem/platform/   the colors of the themes
 └── strings/              SwingStrings (hi, bn): the texts of Swing itself
 micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
-micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by Maven (`BuildInfo`)
+micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)
 ```
 
 ### Panel models
