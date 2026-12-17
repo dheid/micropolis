@@ -44,39 +44,20 @@ concurrency:
 
 jobs:
   pick-runner:
-    # The macOS package runs on the maintainer's Mac while it is online and idle, otherwise on GitHub's macOS runner.
-    # Only pull requests and manual runs may use it: release builds stay on GitHub's runners, so that no release file
-    # is built on a personal machine (AGENTS.md 8.1). Pull requests from forks get no secret and fall back the same way
-    # (docs/BUILD.md, "Own runner"). No `if` here, because required checks wait for it.
-    name: Pick runner
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # The macOS and Windows packages run on the maintainer's machines while they are online (the Windows virtual machines
+    # idle too), otherwise on GitHub's runners. Only pull requests and manual runs may use them: release builds stay on
+    # GitHub's runners, so that no release file is built on a personal machine (AGENTS.md 8.1). Pull requests from forks
+    # get no secret and fall back the same way (docs/BUILD.md, "Own runner").
     permissions: {}
-    outputs:
-      macos-runs-on: ${{ steps.pick.outputs.macos-runs-on }}
-    steps:
-      - name: Choose the runner for the macOS package
-        id: pick
-        env:
-          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
-          REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          runner='"macos-latest"'
-          if [ "$EVENT" = pull_request ] || [ "$EVENT" = workflow_dispatch ]; then
-            # A busy Mac takes the job too: it waits in the queue. Only an offline Mac falls back to GitHub's runner.
-            if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" \
-              --jq '[.runners[] | select(.status == "online" and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "macOS"))] | length') \
-              && [ "$count" -gt 0 ]; then
-              runner='["self-hosted","micropolis","macOS"]'
-            fi
-          fi
-          echo "macos-runs-on=$runner" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/pick-runner.yml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   package:
     name: Package (${{ matrix.os }})
     needs: pick-runner
-    # Only the macOS package may run on the maintainer's machine; matrix.os stays in the name of the required checks.
-    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos-runs-on) || matrix.os }}
+    # Only the macOS and Windows packages may run on the maintainer's machines; matrix.os stays in the name of the
+    # required checks.
+    runs-on: ${{ contains(fromJSON('["pull_request","workflow_dispatch"]'), github.event_name) && (matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os == 'windows-latest' && fromJSON(needs.pick-runner.outputs.windows)) || matrix.os }}
     timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false

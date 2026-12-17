@@ -21,43 +21,17 @@ concurrency:
 
 jobs:
   pick-runner:
-    # Uses the maintainer's own machines for the Linux and macOS builds while they are online and idle, otherwise GitHub's runners. No
-    # `if` here, because required checks wait for it. Pull requests from forks get no secret, so the query fails and
-    # they fall back to GitHub's runner, which keeps foreign code off the machine (docs/BUILD.md, "Own runner").
-    name: Pick runner
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # The maintainer's own machines for the Linux, macOS and Windows builds while they are online (the Linux and
+    # Windows ones idle too), otherwise GitHub's runners (docs/BUILD.md, "Own runner").
     permissions: {}
-    outputs:
-      runs-on: ${{ steps.pick.outputs.runs-on }}
-      runs-on-macos: ${{ steps.pick.outputs.runs-on-macos }}
-    steps:
-      - name: Choose the runners for the Linux and macOS builds
-        id: pick
-        env:
-          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          pick() {
-            # The fourth argument "queue" takes a busy runner too: the job waits for it. Only an offline runner
-            # falls back to GitHub's runner. The Linux runner is a single container and takes one job at a time.
-            runner="\"$2\""
-            idle_filter=" and .busy == false"
-            if [ "$4" = queue ]; then idle_filter=""; fi
-            if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" --jq \
-              "[.runners[] | select(.status == \"online\"$idle_filter and any(.labels[]; .name == \"micropolis\") and any(.labels[]; .name == \"$1\"))] | length") \
-              && [ "$count" -gt 0 ]; then
-              runner="[\"self-hosted\",\"micropolis\",\"$1\"]"
-            fi
-            echo "$3=$runner" >> "$GITHUB_OUTPUT"
-          }
-          pick Linux ubuntu-latest runs-on
-          pick macOS macos-latest runs-on-macos queue
+    uses: ./.github/workflows/pick-runner.yml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   build:
     name: Build (${{ matrix.os }})
     needs: pick-runner
-    # Only the Linux and macOS builds may run on the maintainer's machines; matrix.os stays in the name of the checks.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.runs-on) || matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.runs-on-macos) || matrix.os }}
+    # matrix.os stays in the name of the required checks, whichever runner the job gets.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON(needs.pick-runner.outputs.linux) || matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || fromJSON(needs.pick-runner.outputs.windows) }}
     timeout-minutes: 20
     permissions:
       contents: read
