@@ -66,8 +66,8 @@ tasks.withType<JavaCompile>().configureEach {
   }
 }
 
-// replaces the enforcer's dependencyConvergence, only for the class paths of the module. Maven lets
-// the directly declared version win over the transitive ones; forcing it does the same here.
+// fails on version conflicts, only for the class paths of the module; the directly declared version
+// wins over the transitive ones, which forcing it does here.
 val junit = libs.findVersion("junit").get().requiredVersion
 val declaredVersions =
   listOf(

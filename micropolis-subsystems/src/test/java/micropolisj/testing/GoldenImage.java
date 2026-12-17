@@ -13,13 +13,13 @@ import org.jspecify.annotations.NullMarked;
 
 /**
  * An expected rendering, stored as {@code /rendering/<name>.png} in the test resources. A rendering
- * that differs in any pixel is written to {@code target/rendering} for inspection; if the change is
+ * that differs in any pixel is written to {@code build/rendering} for inspection; if the change is
  * wanted, copy that file over the expected one.
  */
 @NullMarked
 @RequiredArgsConstructor
 public final class GoldenImage {
-  private static final Path ACTUAL_DIRECTORY = Path.of("target", "rendering");
+  private static final Path ACTUAL_DIRECTORY = Path.of("build", "rendering");
   private final String name;
 
   /** Describes how the rendering differs from the expected image, empty if it does not. */

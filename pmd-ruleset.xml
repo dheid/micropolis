@@ -34,11 +34,11 @@
   <!-- public types get Javadoc; which methods are non-trivial is left to reviews -->
   <rule ref="category/java/documentation.xml/CommentRequired">
     <properties>
-      <property name="fieldCommentRequirement" value="Ignored"/>
-      <property name="publicMethodCommentRequirement" value="Ignored"/>
-      <property name="protectedMethodCommentRequirement" value="Ignored"/>
-      <property name="enumCommentRequirement" value="Ignored"/>
-      <property name="accessorCommentRequirement" value="Ignored"/>
+      <property name="fieldCommentRequirement" value="ignored"/>
+      <property name="publicMethodCommentRequirement" value="ignored"/>
+      <property name="protectedMethodCommentRequirement" value="ignored"/>
+      <property name="enumCommentRequirement" value="ignored"/>
+      <property name="accessorCommentRequirement" value="ignored"/>
       <property name="violationSuppressXPath" value="./self::node()[@Visibility != 'public']"/>
     </properties>
   </rule>

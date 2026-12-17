@@ -187,8 +187,8 @@ jobs:
 
   android:
     # Runs next to the builds, so that the pull request pipeline does not get slower (#733). The module
-    # is not part of "build"; lint and D8 run here by name. Whether it becomes a required check is
-    # the maintainer's decision.
+    # is not part of "build"; lint and D8 run here by name. A required check (maintainer decision,
+    # 2026-12-17), so the job has no `if` and skips its work with step conditions.
     name: Android check
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The layers of the front end (docs/ARCHITECTURE.md), checked in every build: subsystems, views and
- * window use only the layers below them. Their Maven modules enforce the same order when compiling;
- * this rule also fails on a class of the front end that is in none of the layers.
+ * window use only the layers below them. Their Gradle modules enforce the same order when
+ * compiling; this rule also fails on a class of the front end that is in none of the layers.
  */
 class FrontEndLayersArchitectureTest {
 

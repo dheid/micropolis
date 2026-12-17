@@ -56,8 +56,6 @@ closed issues #717–#731 and #750.
 
 - **One topic, one file**: a convention plugin in `build-logic` holds one topic of the build (compiler, tests, coverage,
   analysis, formatting, player JAR), so that changes to different topics do not collide.
-- **Older issues name Maven commands** (`mvnd -B spotless:apply`, `mvnd -B verify -pl …`): use the Gradle command of
-  AGENTS.md section 3 that does the same.
 - **No new Swing features**: issues that would change Swing or AWT code carry the label `blocked` until milestone 3 is
   planned (since 2026-12-15). Logic that needs no UI toolkit still goes into `micropolis-presentation-client`.
 - **Android compatibility**: foundation, gameplay and client use no JDK API that Android lacks

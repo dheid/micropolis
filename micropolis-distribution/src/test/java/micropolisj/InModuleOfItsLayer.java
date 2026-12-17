@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A class lives in the Maven module of its layer: the module {@code micropolis-<layer>-<part>}
+ * A class lives in the Gradle module of its layer: the module {@code micropolis-<layer>-<part>}
  * holds the package {@code micropolisj.<layer>.<part>} and its subpackages. The launcher in {@code
  * micropolisj} itself belongs to the window.
  */
@@ -18,12 +18,12 @@ final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
 
   /** The module in the location of a class, either its class directory or its JAR. */
   private static final Pattern MODULE =
-      Pattern.compile("/micropolis-([a-z-]+?)(?:/target/classes/|-\\d[^/]*\\.jar!/)");
+      Pattern.compile("/micropolis-([a-z-]+?)(?:/build/classes/java/main/|-\\d[^/]*\\.jar!/)");
 
   private static final String LAUNCHER_MODULE = "presentation-window";
 
   InModuleOfItsLayer() {
-    super("live in the Maven module of their layer");
+    super("live in the Gradle module of their layer");
   }
 
   @Override

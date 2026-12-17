@@ -33,7 +33,8 @@ safer or faster – never worse in any of these dimensions.
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
   `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
   `micropolis-presentation-painter` (JPMS modules), `micropolis-distribution` (player JAR and whole-game checks) and
-  `micropolis-testing` (shared test tools); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
+  `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
+  client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
   [docs/MIGRATION.md](docs/MIGRATION.md) for the Kotlin and Compose milestones that follow
 - **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
@@ -406,7 +407,7 @@ repeatable, self-validating, timely):
 - **Golden masters** pin the simulation: `EngineGoldenMasterTest` and `DeterministicSimulationTest` run seeded cities
   and compare the result with a stored expectation; `RenderingTest` compares drawn pictures pixel by pixel with
   `micropolis-subsystems/src/test/resources/rendering/` and writes differing ones to
-  `micropolis-subsystems/target/rendering/`. A pure
+  `micropolis-subsystems/build/rendering/`. A pure
   refactoring must not change them; a deliberate change updates the expectation and explains it in the PR.
 - Round-trip tests for load/save (`save → load → equal state`) and tests with malformed and
   truncated files; parsers of external data get a Jazzer `@FuzzTest` (`LoadFuzzTest`; the normal build replays its

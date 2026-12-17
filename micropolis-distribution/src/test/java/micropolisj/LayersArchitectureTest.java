@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The layers of the whole game, checked in the distribution module, because only there all modules
  * are on the class path: foundation, gameplay, subsystem and presentation, each named by its
- * package and its Maven module. The layers inside the simulation are checked by {@code
+ * package and its Gradle module. The layers inside the simulation are checked by {@code
  * micropolisj.gameplay.SimulationLayersArchitectureTest}, those inside the front end by {@code
  * micropolisj.presentation.window.FrontEndLayersArchitectureTest}.
  */

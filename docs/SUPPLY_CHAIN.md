@@ -41,7 +41,7 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
 - **Branch-Protection**: Everything reaches `main` through a pull request. Never push to `main`, never bypass or
   weaken the ruleset (pull request with resolved threads, required checks, linear history, no
   force pushes or deletion). If a required check is renamed, update the ruleset in the same change and tell the
-  maintainer (it requires `Build (<os>-latest)`, `Static analysis`, `semantic-title` and `Analyze (…)`).
+  maintainer (it requires `Build (<os>-latest)`, `Static analysis`, `Android check`, `semantic-title` and `Analyze (…)`).
   Approvals (at least one, stale ones dismissed, last push and code owner required) follow once a second reviewer
   exists (#85), because they block a single maintainer. Scorecard needs the secret `SCORECARD_TOKEN` (fine-grained
   token, read-only *Administration*) to see the whole ruleset.
