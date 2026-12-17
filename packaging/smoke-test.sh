@@ -8,7 +8,7 @@
 #
 # Usage: packaging/smoke-test.sh   (after packaging/package.sh; reads build/dist)
 #        packaging/smoke-test.sh <file.snap>   (Linux: checks the snap instead)
-# Linux needs xvfb (the script re-executes itself under xvfb-run).
+# Linux needs xvfb and xdotool (the script re-executes itself under xvfb-run).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -24,12 +24,15 @@ stop_game() {
   esac
 }
 
-# Starts the launcher in the background, waits, and fails if it died early.
+# Starts the launcher in the background, waits, and fails if it died early. With a Skiko data folder
+# (Linux), it also opens the About dialog, which draws its title with Compose, and fails unless Skiko
+# unpacked its native library into that folder, the only place the package may write it.
 check_running() {
-  local launcher=$1
+  local launcher=$1 skiko_data=${2:-}
   [[ -x "$launcher" || -f "$launcher" ]] || { echo "Launcher not found: $launcher" >&2; exit 1; }
   # The output goes to a file: an orphaned game process that still holds the step's stdout pipe
   # would keep the CI step (and the job) hanging after the script has finished.
+  [[ -z "$skiko_data" ]] || rm -rf "$skiko_data"
   env -u JAVA_HOME "$launcher" > build/smoke-test-app.log 2>&1 &
   local pid=$!
   sleep "$run_seconds"
@@ -39,8 +42,42 @@ check_running() {
     wait "$pid" || true
     exit 1
   fi
+  [[ -z "$skiko_data" ]] || check_compose_title "$skiko_data"
   stop_game "$pid" "$launcher"
   echo "OK: $launcher kept running for ${run_seconds}s"
+}
+
+# click_window <window name pattern>: gives the window the focus, which X has not without a window manager
+# (Xvfb), by clicking into it; nothing happens if there is no such window
+click_window() {
+  local window
+  window="$(xdotool search --onlyvisible --name "$1" | head -1)"
+  [[ -z "$window" ]] || xdotool mousemove --window "$window" 300 200 click 1
+  sleep 1
+}
+
+# check_compose_title <Skiko data folder>: closes the welcome dialog, opens Help > About with its mnemonics
+# and fails if Skiko did not unpack its library into the folder or the game reported an error while it
+# drew the Compose title
+check_compose_title() {
+  click_window "^Welcome to Micropolis$"
+  xdotool key Return
+  sleep 1
+  click_window "^MicropolisJ$"
+  xdotool key alt+h
+  sleep 1
+  xdotool key a
+  sleep 5
+  if ! find "$1" -name "libskiko-*" 2>/dev/null | grep -q .; then
+    echo "Skiko did not unpack its library into $1; the About dialog did not draw its Compose title" >&2
+    cat build/smoke-test-app.log >&2 || true
+    exit 1
+  fi
+  if grep -E "UnsatisfiedLinkError|Exception|Error:" build/smoke-test-app.log; then
+    echo "The game reported an error while it drew the Compose title" >&2
+    exit 1
+  fi
+  echo "OK: the About dialog drew its Compose title, Skiko wrote only to $1"
 }
 
 # Fails if a process started from the installation directory is still alive after the game was
@@ -66,6 +103,19 @@ check_no_autostart() {
     exit 1
   fi
   echo "OK: the package registers no auto-start entry"
+}
+
+# check_no_apparmor_denial <snap> <time>: fails if AppArmor denied the snap something since the time, as it
+# does when the game writes to a folder the home interface hides (docs/STORE_QUALITY.md)
+check_no_apparmor_denial() {
+  local denials
+  denials="$(sudo journalctl --no-pager --since "$2" 2> /dev/null | grep "apparmor=\"DENIED\".*snap.$1" || true)"
+  if [[ -n "$denials" ]]; then
+    echo "AppArmor denied the snap $1 something:" >&2
+    echo "$denials" >&2
+    exit 1
+  fi
+  echo "OK: no AppArmor denial for $1"
 }
 
 # Removes the package and fails if its files stay behind.
@@ -136,7 +186,7 @@ check_appimage() {
   [[ -f "$image.zsync" ]] || { echo "Missing $image.zsync" >&2; exit 1; }
   "$image" --appimage-updateinformation | grep -q "^gh-releases-zsync|dheid|micropolis|latest|" \
     || { echo "The AppImage carries no update information" >&2; exit 1; }
-  APPIMAGE_EXTRACT_AND_RUN=1 check_running "$image"
+  APPIMAGE_EXTRACT_AND_RUN=1 check_running "$image" "$HOME/.skiko"
   # stopping the runtime, which only waits for the game it extracted, leaves the game running
   pkill -f '^[^ ]*/appimage_extracted_' || true
   check_nothing_left_running '^[^ ]*/appimage_extracted_'
@@ -147,7 +197,10 @@ check_appimage() {
 check_snap() {
   local snap=micropolis-java # snap/snapcraft.yaml
   sudo snap install --dangerous "$1"
-  check_running "/snap/bin/$snap"
+  local since
+  since="$(date "+%Y-%m-%d %H:%M:%S")"
+  check_running "/snap/bin/$snap" "$HOME/snap/$snap/current/.skiko"
+  check_no_apparmor_denial "$snap" "$since"
   check_nothing_left_running "/snap/$snap/"
   sudo snap remove --purge "$snap"
 }
@@ -155,8 +208,11 @@ check_snap() {
 case "$(uname -s)" in
   Linux*)
     if [[ -z "${MICROPOLIS_SMOKE_XVFB:-}" ]]; then
+      command -v xdotool > /dev/null || { echo "xdotool is missing; it presses the keys that open About" >&2; exit 1; }
       MICROPOLIS_SMOKE_XVFB=1 exec xvfb-run -a "$0" "$@"
     fi
+    # Xvfb has no OpenGL, so Skiko draws with the CPU
+    export SKIKO_RENDER_API=SOFTWARE
     if [[ $# -gt 0 ]]; then
       packaging/check-metadata.sh "$1"
       check_snap "$1"
@@ -170,7 +226,7 @@ case "$(uname -s)" in
     install_placeholder 0.0.20071228-3
     sudo dpkg -r micropolis > /dev/null
     echo "OK: the package micropolis of Ubuntu can be installed next to $package"
-    check_running "/opt/$package/bin/Micropolis"
+    check_running "/opt/$package/bin/Micropolis" "$HOME/.skiko"
     check_nothing_left_running "/opt/$package"
     check_no_autostart
     check_uninstall_removes_everything

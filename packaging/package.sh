@@ -32,12 +32,39 @@ if [[ ! -f "build/libs/micropolis-$version.jar" ]]; then
   ./gradlew :micropolis-distribution:shadowJar -x spotlessApply
 fi
 
+# keep_own_skiko <jar> <os> <arch>: Compose Desktop ships the native Skiko libraries of all six systems
+# (about 95 MB), so the copy of the player JAR in the package keeps only the library of the system it is built
+# for (and icudtl.dat, which all share); the JAR is re-packed with the jar tool, which every JDK has
+keep_own_skiko() {
+  local jar=$1 os=$2 arch=$3 work=build/jpackage-jar
+  local own
+  case "$os" in
+    linux) own="libskiko-linux-$arch.so" ;;
+    macos) own="libskiko-macos-$arch.dylib" ;;
+    windows) own="skiko-windows-$arch.dll" ;;
+  esac
+  rm -rf "$work"
+  mkdir -p "$work"
+  (cd "$work" && jar --extract --file "../../$jar")
+  find "$work" -maxdepth 1 \( -name 'libskiko-*' -o -name 'skiko-windows-*' \) \
+    ! -name "$own" ! -name "$own.sha256" -delete
+  [[ -f "$work/$own" ]] || { echo "The player JAR has no $own" >&2; return 1; }
+  jar --create --file "$jar" --manifest "$work/META-INF/MANIFEST.MF" -C "$work" .
+  rm -rf "$work"
+}
+
 description="Micropolis - open source city simulation based on the classic city-building game"
 input=build/jpackage-input
 dist=build/dist
 rm -rf "$input" "$dist"
 mkdir -p "$input" "$dist"
 cp "build/libs/micropolis-$version.jar" "$input/"
+case "$(uname -m)" in
+  x86_64|amd64) arch=x64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) echo "Unsupported processor: $(uname -m)" >&2; exit 1 ;;
+esac
+keep_own_skiko "$input/micropolis-$version.jar" "$os" "$arch"
 
 common=(
   --name Micropolis
