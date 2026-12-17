@@ -745,7 +745,8 @@ milestones.
    fetch `main` and start a new branch from `origin/main`. Let the check stop the push
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
    merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
-   (`.claude/settings.json`) refuses such a push.
+   (`.claude/settings.json`) refuses such a push, and `.claude/hooks/check-format-before-push.sh` refuses one while
+   `spotlessCheck` fails, because CI would turn red on it.
 10. **Update this file** if you learned something future agents need (section 11).
 
 In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>` and `/open-pr` (`.claude/skills/`) walk through these
