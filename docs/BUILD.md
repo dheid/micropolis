@@ -109,7 +109,7 @@ and static analysis stay in separate jobs.
   that changes the build downloads only what is new. The `basic` provider of `setup-gradle` restores only an exact key,
   so until 2026-12-17 every such pull request ran cold: 320–545 s for the Windows job instead of about 280–330 s
   ([#764](https://github.com/dheid/micropolis/issues/764)).
-- `cache-warm.yml` is the only writer, on `main`, for Linux and Windows. It starts from an empty Gradle home, so the
+- `cache-warm.yml` is the only writer, on `main`, for Linux, Windows and macOS. It starts from an empty Gradle home, so the
   saved one holds only what the build needs and does not grow with every fallback. All jobs share one key per system,
   so the first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with
   even less. Pull requests that change the warm-up run it without saving, because their caches would only take space
@@ -172,7 +172,7 @@ The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.s
 folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
 Gradle builds. The packages in `package.yml` use the same labels, but only for pull requests and manual runs; release
 builds always run on GitHub's runners, so does `publish-winget`, and so does `cache-warm.yml`, which fills the GitHub
-cache for those runners. The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
+cache for those runners (macOS included, for the days the MacBook is offline). The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
 never takes a Linux job.
 The Java analysis of `codeql.yml` uses the same pick (idle Linux runner only): the build of the CodeQL analysis runs on the
 desktop machine, the short analysis of the workflows never does, and macOS or Windows never do either. CodeQL gets its
