@@ -135,17 +135,21 @@ run, because only `main` saves the Gradle home.
 The Linux build in `build.yml` runs on the maintainer's desktop machine while it is online and idle, and on
 `ubuntu-latest` otherwise. The macOS build and the macOS package run on the maintainer's MacBook (Apple Silicon) as
 long as it is online, even when it is busy: the job queues on it. Only when the MacBook is offline do they run on
-`macos-latest`. GitHub has no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online runner with
-the labels `micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the job.
+`macos-latest`. The Windows build and the Windows package run on Windows virtual machines on the desktop machine while
+one is online and idle, and on `windows-latest` otherwise. GitHub has no fallback for `self-hosted`, so the reusable
+workflow `pick-runner.yml`, called by `build.yml` and `package.yml`, asks the API for an online runner with the labels
+`micropolis` and `Linux`, `macOS` or `Windows` and passes the answer to `runs-on` of the job.
 
 The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own
 folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
-Gradle builds. The macOS package in `package.yml` uses the same labels; release builds always run on `macos-latest`.
-The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`) never takes a Linux job.
-The Java analysis of `codeql.yml` uses the same pick (own job `pick-runner`, idle Linux runner only, no queueing): the
-build of the CodeQL analysis runs on the desktop machine, the short analysis of the workflows and macOS or Windows
-never do. CodeQL gets its own Gradle home in `RUNNER_TEMP`, because the build may pick the same machine at the same moment and two
-Gradle processes in one volume time out on each other's lock; it downloads the dependencies each time.
+Gradle builds. The packages in `package.yml` use the same labels, but only for pull requests and manual runs; release
+builds always run on GitHub's runners, so does `publish-winget`, and so does `cache-warm.yml`, which fills the GitHub
+cache for those runners. The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`)
+never takes a Linux job.
+The Java analysis of `codeql.yml` uses the same pick (idle Linux runner only): the build of the CodeQL analysis runs on the
+desktop machine, the short analysis of the workflows never does, and macOS or Windows never do either. CodeQL gets its
+own Gradle home in `RUNNER_TEMP`, because the build may pick the same machine at the same moment and two Gradle
+processes in one volume time out on each other's lock; it downloads the dependencies each time.
 
 The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
 LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The
@@ -177,8 +181,20 @@ come from the local Gradle home and the JDK from the local tool cache; only the 
   on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two folders resets
   them. `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it:
   release and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
-- Only `build` uses it: one runner serves one job at a time, so a second job on it (such as `analysis`) would wait for
-  the first and make the pipeline slower. Windows jobs cannot use it.
+- The Windows runners are virtual machines (KVM/QEMU, Windows Server Evaluation with Desktop Experience), one runner
+  each, because Windows does not run in a Docker container on Linux. They have the labels `micropolis` and `Windows`
+  (set by the runner). There is one VM per slot (two by default), so two Windows jobs run at the same time. Every job
+  starts its VM from a fresh overlay of one read-only base image, so nothing a job leaves behind survives it
+  (`--ephemeral` runner). The base image holds Git for Windows (the `bash` of the steps), PowerShell 7, the GitHub CLI,
+  the WiX Toolset for `jpackage` and the runner. Each slot has its own second virtual disk `D:` for `GRADLE_USER_HOME`
+  and `RUNNER_TOOLSDIRECTORY`, which outlives the VM (two VMs cannot share an NTFS disk), so the jobs use only caches on
+  the local disk. The guest clock and its time zone are UTC, otherwise the runner cannot create its session. The scripts
+  (`run-windows-runners.sh`, `setup-slots.sh`) live in `~/vm-runner` on the machine, like the Docker setup of the Linux
+  runner. Refresh the base image by booting an overlay, changing it and running `qemu-img commit`. The evaluation
+  version of Windows runs out after 180 days, and a build that suddenly runs on `windows-latest` may mean that the VMs
+  are off or expired.
+- Only `build` uses the Linux runner: one runner serves one job at a time, so a second job on it (such as `analysis`)
+  would wait for the first and make the pipeline slower.
 
 ## Settings that look removable but are not
 
