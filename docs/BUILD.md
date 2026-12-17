@@ -142,6 +142,9 @@ The Linux runner takes one job at a time. The MacBook runs two slots (`run-all.s
 folder), so two macOS jobs run at the same time; the Mac has 8 GB of memory, so more slots would start to swap during
 Gradle builds. The macOS package in `package.yml` uses the same labels; release builds always run on `macos-latest`.
 The Linux pick requires the label `Linux`, so the Mac runner (labels `micropolis` and `macOS`) never takes a Linux job.
+The Java analysis of `codeql.yml` uses the same pick (own job `pick-runner`, idle Linux runner only, no queueing): the
+build of the CodeQL analysis runs on the desktop machine, the short analysis of the workflows and macOS or Windows
+never do.
 
 The macOS runner is not a Docker container: it is a native runner in `~/micropolis-runner-macos`, started by the
 LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`), and each job is a fresh just-in-time registration. The

@@ -22,9 +22,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pick-runner:
+    # Takes the Java analysis to the maintainer's Linux machine while it is online and idle, otherwise GitHub's runner;
+    # never macOS or Windows. Same query and fork rule as in build.yml (docs/BUILD.md, "Own runner"). No `if` here,
+    # because the required check waits for it.
+    name: Pick runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      runs-on: ${{ steps.pick.outputs.runs-on }}
+    steps:
+      - name: Choose the runner for the Java analysis
+        id: pick
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          runner='"ubuntu-latest"'
+          if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" --jq \
+            '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "Linux"))] | length') \
+            && [ "$count" -gt 0 ]; then
+            runner='["self-hosted","micropolis","Linux"]'
+          fi
+          echo "runs-on=$runner" >> "$GITHUB_OUTPUT"
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ubuntu-latest
+    needs: pick-runner
+    # Only the build of the Java analysis may use the own machine; the workflow analysis is short and stays on GitHub.
+    runs-on: ${{ matrix.language == 'java-kotlin' && fromJSON(needs.pick-runner.outputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: 30
     permissions:
       actions: read
