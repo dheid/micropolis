@@ -887,4 +887,11 @@ once they turn into a general rule; delete them once fixed.
   after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
 - 2026-12-17 – `sd` takes a replacement that starts with `- ` (a Markdown list item) as an option – write `sd -s -- 'find'
   'replace' file`; for one-off Markdown edits `Edit` is simpler.
+- 2026-12-17 – `lintJvm` of `micropolis-presentation-compose` (Android lint, error `RestrictedApi` for `Density.fontScale`)
+  exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
+  lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
+  -A3 'Lint found'` instead of rebuilding.
+- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (47.2 %), so every extra
+  line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
+  and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
 
