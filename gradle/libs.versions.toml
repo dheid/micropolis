@@ -14,6 +14,7 @@ flatlaf = "3.8"
 flexmark = "0.64.8"
 google-java-format = "2.0.0"
 guava = "33.8.0-jre"
+httpclient = "4.5.14"
 jacoco = "0.8.16"
 jackson = "3.3.0"
 jazzer = "0.30.0"
@@ -47,6 +48,7 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 errorprone-gradle = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-gradle" }
 flatlaf = { module = "com.formdev:flatlaf", version.ref = "flatlaf" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "httpclient" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }

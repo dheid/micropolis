@@ -40,6 +40,25 @@ if (gradle.extra["androidSdkPresent"] == true) {
   // the KMP library plugin has no lint of its own; the standalone plugin lints the Kotlin
   // Multiplatform module, the Compose checks of the AndroidX libraries included
   apply(plugin = "com.android.lint")
+  // lint's own tool class path brings vulnerable libraries, which dependency review rejects (the
+  // same as for the plugin class path of build-logic/build.gradle.kts)
+  val catalog = the<VersionCatalogsExtension>().named("libs")
+  dependencies {
+    constraints {
+      for (name in
+        listOf(
+          "bouncycastle-bcprov",
+          "bouncycastle-bcpkix",
+          "commons-lang3",
+          "guava",
+          "httpclient",
+        )) {
+        add("androidLintTool", catalog.findLibrary(name).get()) {
+          because("fixes the known vulnerabilities of the version that lint asks for")
+        }
+      }
+    }
+  }
   // the same rules for the lint of the Android target and for the one of the plugin above
   val lintRules: Lint.() -> Unit = {
     targetSdk = 37
