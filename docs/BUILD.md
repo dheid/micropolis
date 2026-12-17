@@ -111,6 +111,10 @@ MacBook (Apple Silicon) while they are online and idle, and on `ubuntu-latest` a
 no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner with the labels
 `micropolis` and `Linux` or `macOS` and passes the answer to `runs-on` of the build.
 
+The macOS package in `package.yml` works the same way with the label `micropolis-macos` (job `pick-runner`). It uses the
+machine only for pull requests and manual runs; release builds always run on `macos-latest`. The Mac runner must have
+only the label `micropolis-macos`: a runner with `micropolis` would also take the Linux build.
+
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
   a missing or expired token) the job picks `ubuntu-latest`, so foreign code never reaches the machine.
