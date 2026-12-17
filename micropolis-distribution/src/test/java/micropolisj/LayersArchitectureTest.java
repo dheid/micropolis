@@ -3,6 +3,7 @@ package micropolisj;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static micropolisj.testing.GamePackages.CLIENT;
+import static micropolisj.testing.GamePackages.COMPOSE;
 import static micropolisj.testing.GamePackages.FOUNDATION;
 import static micropolisj.testing.GamePackages.LAUNCHER;
 import static micropolisj.testing.GamePackages.PAINTER;
@@ -36,6 +37,7 @@ class LayersArchitectureTest {
   private static final String CLIENT_LAYER = "Client";
   private static final String PLAYTEST_LAYER = "Playtest";
   private static final String PAINTER_LAYER = "Painter";
+  private static final String COMPOSE_LAYER = "Compose";
 
   private static final ArchRule EVERY_PACKAGE_NAMES_ITS_LAYER =
       classes()
@@ -94,8 +96,12 @@ class LayersArchitectureTest {
           .definedBy(PLAYTEST)
           .layer(PAINTER_LAYER)
           .definedBy(PAINTER)
+          .layer(COMPOSE_LAYER)
+          .definedBy(COMPOSE)
           .whereLayer(PAINTER_LAYER)
           .mayNotBeAccessedByAnyLayer()
+          .whereLayer(COMPOSE_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER)
           .whereLayer(PLAYTEST_LAYER)
           .mayOnlyBeAccessedByLayers(PAINTER_LAYER)
           .whereLayer(LAUNCHER_LAYER)
@@ -105,7 +111,7 @@ class LayersArchitectureTest {
           .whereLayer(SUBSYSTEM_LAYER)
           .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER)
           .whereLayer(CLIENT_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER)
+          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER, COMPOSE_LAYER)
           .because("a front end must be replaceable without touching what it builds on");
 
   @Test
