@@ -21,6 +21,8 @@ on:
     secrets:
       SIGNPATH_API_TOKEN:
         required: false
+      RUNNER_STATUS_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       tag_name:
@@ -41,9 +43,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pick-runner:
+    # The macOS package runs on the maintainer's Mac while it is online and idle, otherwise on GitHub's macOS runner.
+    # Only pull requests and manual runs may use it: release builds stay on GitHub's runners, so that no release file
+    # is built on a personal machine (AGENTS.md 8.1). Pull requests from forks get no secret and fall back the same way
+    # (docs/BUILD.md, "Own runner"). No `if` here, because required checks wait for it.
+    name: Pick runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      macos-runs-on: ${{ steps.pick.outputs.macos-runs-on }}
+    steps:
+      - name: Choose the runner for the macOS package
+        id: pick
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          runner='"macos-latest"'
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = workflow_dispatch ]; then
+            # A busy Mac takes the job too: it waits in the queue. Only an offline Mac falls back to GitHub's runner.
+            if [ -n "$GH_TOKEN" ] && count=$(gh api "repos/$REPO/actions/runners" \
+              --jq '[.runners[] | select(.status == "online" and any(.labels[]; .name == "micropolis") and any(.labels[]; .name == "macOS"))] | length') \
+              && [ "$count" -gt 0 ]; then
+              runner='["self-hosted","micropolis","macOS"]'
+            fi
+          fi
+          echo "macos-runs-on=$runner" >> "$GITHUB_OUTPUT"
   package:
     name: Package (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    needs: pick-runner
+    # Only the macOS package may run on the maintainer's machine; matrix.os stays in the name of the required checks.
+    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos-runs-on) || matrix.os }}
     timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false
