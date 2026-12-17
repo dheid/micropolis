@@ -102,7 +102,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   [Gradle build](https://github.com/dheid/micropolis/milestone/25), plan in [MIGRATION.md](MIGRATION.md)).
 - [ ] Compose Multiplatform front end instead of Swing, desktop first; Kotlin only where Compose requires it; iOS
   deferred ([MIGRATION.md](MIGRATION.md)).
-- [ ] Android app as a long-term target (`targetSdk` 37, Android 17; `minSdk` lower, 26 as working value). The preparation is planned in the milestone
+- [ ] Android app as a long-term target (`targetSdk` 37, Android 17; `minSdk` 35). The preparation is planned in the milestone
   [Android preparation](https://github.com/dheid/micropolis/milestone/8), whose description gives the order of work;
   done so far: Java 21 bytecode (#587) and the rule for input without hover, right click or shortcuts (#584). Shared logic lives
   in `micropolis-presentation-client`, which must stay free of any UI toolkit ([ARCHITECTURE.md](ARCHITECTURE.md#modules)).
