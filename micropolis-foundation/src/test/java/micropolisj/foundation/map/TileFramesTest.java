@@ -1,0 +1,52 @@
+package micropolisj.foundation.map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+class TileFramesTest {
+  private static final int SMOKING_CHIMNEY = 916;
+  private static final int TILE_WITHOUT_IMAGE = 111;
+
+  private final TileFrames frames = TileFrames.load();
+
+  @Test
+  void drawsPowerPlantSmokeOnTopOfTheBuilding() {
+    assertThat(frames.layersOf(SMOKING_CHIMNEY))
+        .containsExactly(new TileFrame("coal", 32, 0), new TileFrame("coal_smoke_frames", 32, 0));
+  }
+
+  @Test
+  void drawsTilesWithoutImageAsDirt() {
+    assertThat(frames.layersOf(TILE_WITHOUT_IMAGE)).isEqualTo(frames.layersOf(TileConstants.DIRT));
+  }
+
+  @Test
+  void ignoresTheFlagBitsOfACell() {
+    assertThat(frames.layersOf(SMOKING_CHIMNEY | TileConstants.PWRBIT))
+        .isEqualTo(frames.layersOf(SMOKING_CHIMNEY));
+  }
+
+  @Test
+  void wrapsATileNumberBeyondTheKnownTiles() {
+    assertThat(frames.tileNumber(frames.getTileCount() + 5)).isEqualTo(5);
+  }
+
+  @Test
+  void knowsEveryTileOfTheRecipe() {
+    assertThat(frames.getTileCount()).isEqualTo(TileRecipe.load().size());
+  }
+
+  @Test
+  void drawsEveryTileFromAtLeastOneLayer() {
+    List<Integer> withoutLayers =
+        IntStream.range(0, frames.getTileCount())
+            .filter(tile -> frames.layersOf(tile).isEmpty())
+            .boxed()
+            .toList();
+
+    assertThat(withoutLayers).isEmpty();
+  }
+}

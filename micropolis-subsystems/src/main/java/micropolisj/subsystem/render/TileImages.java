@@ -9,9 +9,6 @@
 package micropolisj.subsystem.render;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
-import static micropolisj.foundation.map.TileSpec.generateTileNames;
 
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
@@ -21,16 +18,14 @@ import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import javax.swing.ImageIcon;
 import lombok.Getter;
-import micropolisj.foundation.map.TileRecipe;
-import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.TileFrame;
+import micropolisj.foundation.map.TileFrames;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.foundation.view.SpriteKind;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +38,7 @@ public final class TileImages {
   @Getter private final int tileWidth;
   @Getter private final int tileHeight;
   private final InterpolationMode interpolationMode;
+  private final TileFrames frames = TileFrames.load();
   private final BufferedImage[] images;
   private final @Nullable BufferedImage[] previewImages;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
@@ -71,18 +67,8 @@ public final class TileImages {
         key, k -> new TileImages(k.size(), k.interpolationMode()));
   }
 
-  /** Returns the layers of a tile in drawing order, the bottom layer first. */
-  private static List<FrameSpec> parseLayers(TileSpec spec) {
-    List<FrameSpec> layers = new ArrayList<>();
-
-    for (String layer : spec.getImages()) {
-      layers.add(FrameSpec.parse(layer));
-    }
-    return layers;
-  }
-
   public BufferedImage getTileImage(int cell) {
-    return images[tileNumber(cell)];
+    return images[frames.tileNumber(cell)];
   }
 
   /**
@@ -90,7 +76,7 @@ public final class TileImages {
    * built there shows through. Each ghost is made once.
    */
   BufferedImage getPreviewImage(int cell) {
-    int tile = tileNumber(cell);
+    int tile = frames.tileNumber(cell);
     BufferedImage preview = previewImages[tile];
     if (preview == null) {
       preview = GhostImage.from(images[tile]);
@@ -99,37 +85,23 @@ public final class TileImages {
     return preview;
   }
 
-  private int tileNumber(int cell) {
-    return (cell & LOMASK) % images.length;
-  }
-
   private BufferedImage[] loadTileImages() {
-    Properties recipe = TileRecipe.load();
-    String[] tileNames = generateTileNames(recipe);
-    List<FrameSpec> dirt = parseLayers(tileSpec(DIRT, tileNames, recipe));
-    BufferedImage[] images = new BufferedImage[tileNames.length];
-    for (int tileNumber = 0; tileNumber < tileNames.length; tileNumber++) {
-      List<FrameSpec> layers = parseLayers(tileSpec(tileNumber, tileNames, recipe));
-      // some tiles are defined without an image; the simulation can still create them
-      images[tileNumber] = drawLayers(layers.isEmpty() ? dirt : layers);
+    BufferedImage[] images = new BufferedImage[frames.getTileCount()];
+    for (int tileNumber = 0; tileNumber < images.length; tileNumber++) {
+      images[tileNumber] = drawLayers(frames.layersOf(tileNumber));
     }
     return images;
   }
 
-  private static TileSpec tileSpec(int tileNumber, String[] tileNames, Properties recipe) {
-    String tileName = tileNames[tileNumber];
-    return TileSpec.parse(tileNumber, tileName, checkNotNull(recipe.getProperty(tileName)), recipe);
-  }
-
-  private BufferedImage drawLayers(List<FrameSpec> layers) {
+  private BufferedImage drawLayers(List<TileFrame> layers) {
     // ARGB keeps the alpha channel of the source tiles; an opaque image renders
     // transparent pixels black on some platforms (e.g. Windows Direct3D pipeline)
     BufferedImage bi = new BufferedImage(tileWidth, tileHeight, BufferedImage.TYPE_INT_ARGB);
     Graphics2D gr = bi.createGraphics();
     InterpolationHints.apply(interpolationMode, gr, STD_SIZE, tileWidth);
-    for (FrameSpec layer : layers) {
+    for (TileFrame layer : layers) {
       gr.drawImage(
-          layer.image().getImage(),
+          SourceImage.load(layer.image()).getImage(),
           0,
           0,
           tileWidth,
