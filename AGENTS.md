@@ -883,4 +883,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – The composables read `GuiStrings` through the base name `strings.GuiStrings`, hard-coded in
   `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
   lookup; a public constant there would be a separate refactoring with its own tests.
+- 2026-12-17 – PMD `TooManyMethods` counts test classes too and shows only in `build`/`pmdTest`, not in `test --tests` –
+  after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
+- 2026-12-17 – `sd` takes a replacement that starts with `- ` (a Markdown list item) as an option – write `sd -s -- 'find'
+  'replace' file`; for one-off Markdown edits `Edit` is simpler.
 
