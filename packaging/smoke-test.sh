@@ -65,6 +65,10 @@ click_window() {
     xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
+    echo "All X windows (also unmapped ones):" >&2
+    xwininfo -root -tree >&2 || true
+    echo "The X connection of the game:" >&2
+    sudo cat "/proc/$(pgrep -n -f 'Micropolis' || echo $game_pid)/environ" 2>/dev/null | tr '\0' '\n' | grep -E '^(DISPLAY|XAUTHORITY|SNAP_USER_DATA|SKIKO)' >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2
     sudo kill -QUIT "$game_pid" 2> /dev/null || true
     sleep 3
