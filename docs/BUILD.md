@@ -94,6 +94,21 @@ and static analysis stay in separate jobs.
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
   Release and package workflows do not set the input.
 
+## Own runner
+
+The Linux build in `build.yml` runs on the maintainer's machine while it is online and idle, and on `ubuntu-latest`
+otherwise. GitHub has no fallback for `self-hosted`, so the job `pick-runner` asks the API for an online, idle runner
+with the label `micropolis` and passes the answer to `runs-on` of the build.
+
+- The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
+  Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
+  a missing or expired token) the job picks `ubuntu-latest`, so foreign code never reaches the machine.
+- The runner is a Docker container that handles one job and is then replaced (`--ephemeral`), started by a user service
+  on the machine; it sees none of the maintainer's files. Containers do not run inside it, so a job that needs Docker
+  stays on GitHub's runners.
+- Only `build` uses it: one runner serves one job at a time, so a second job on it (such as `analysis`) would wait for
+  the first and make the pipeline slower. Windows jobs cannot use it.
+
 ## Settings that look removable but are not
 
 Each is explained next to it in `build-logic`:
