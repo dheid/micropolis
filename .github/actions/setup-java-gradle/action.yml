@@ -61,7 +61,9 @@ runs:
     - name: Restore the Gradle home
       # Falls back to the newest Gradle home of main when the build files changed, so that such a
       # pull request only downloads what is new instead of starting cold. Only cache-warm.yml saves.
-      if: inputs.fresh-gradle-home != 'true'
+      # The own runner keeps the Gradle home and the JDK in Docker volumes (docs/BUILD.md, "Own
+      # runner"), so it needs no download of the GitHub cache.
+      if: inputs.fresh-gradle-home != 'true' && runner.environment != 'self-hosted'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.home.outputs.paths }}
@@ -77,6 +79,9 @@ runs:
         GRADLE_HOME_DIR: ${{ steps.home.outputs.home }}
       run: |
         mkdir -p "$GRADLE_HOME_DIR"
+        # The file outlives the job on the own runner, so the line is replaced instead of appended again.
+        touch "$GRADLE_HOME_DIR/gradle.properties"
+        sed -i '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
         if [ "$BUILD_LOGIC_CACHE" = true ]; then
           echo "micropolis.cacheOnlyBuildLogic=true" >> "$GRADLE_HOME_DIR/gradle.properties"
         else

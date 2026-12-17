@@ -22,7 +22,7 @@ dependencies {
   }
 }
 
-// like the Maven profile "fuzzing"
+// JAZZER_FUZZ=1 fuzzes instead of replaying the seeds (AGENTS.md 5.4)
 val fuzzing = providers.environmentVariable("JAZZER_FUZZ").isPresent
 
 // relative to the module directory, where the tests run, so that the cache key holds no checkout

@@ -171,7 +171,7 @@ in the package of the class under test. Practical help:
   Not deliberate? You found a bug. 🕵️
 - `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
   with the images in `micropolis-subsystems/src/test/resources/rendering/`. A differing image is written to
-  `micropolis-subsystems/target/rendering/`. Look at it:
+  `micropolis-subsystems/build/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or
@@ -208,6 +208,7 @@ in the package of the class under test. Practical help:
 |-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Build (ubuntu / windows)`        | Build and tests on Linux and Windows (no macOS for now, its runners are hardly available); the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) and PRs that change only the website (`website/`, `website.yml`; its own workflow checks them) skip the work but still report the check. After merging, `main` is only built on Linux. |
 | `Static analysis`                 | Formatting (`spotlessCheck`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                                                                                                                    |
+| `Android check`                   | Lint and D8 of foundation, gameplay and client against Android (`minSdk` 35, API 37), next to the builds                                                                                                                                                                                                                                                                          |
 | `semantic-title`                  | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                                                                                                            |
 | `Analyze (java-kotlin / actions)` | Static security analysis of Java code and workflows                                                                                                                                                                                                                                                                                                                               |
 | `dependency-review`               | New dependencies have no known vulnerabilities                                                                                                                                                                                                                                                                                                                                    |
@@ -225,7 +226,7 @@ in the package of the class under test. Practical help:
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
   resolve each thread once it is addressed – unresolved threads block merging.
 - Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes,
-  required checks green (`Build` on Linux and Windows, `Static analysis`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
+  required checks green (`Build` on Linux and Windows, `Static analysis`, `Android check`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
 
 ## 6. Releases (maintainers)
 
@@ -334,7 +335,7 @@ shows a warning. Dependabot does not see komac, so raise `KOMAC_VERSION` and `KO
 for example when winget asks for a newer manifest version. The token expires; renew it in time.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
-*"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)` and `Static analysis` jobs above.
+*"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)`, `Static analysis` and `Android check` jobs above.
 
 ## 7. Dependencies and security
 

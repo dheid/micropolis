@@ -8,7 +8,7 @@ fun version(name: String) = libs.findVersion(name).get().requiredVersion
 // CI only checks the formatting, every local build applies it (AGENTS.md section 3)
 val ci = providers.environmentVariable("CI").isPresent
 
-// like Maven, every module formats its own files and the root only what lies outside of them. The
+// every module formats its own files and the root only what lies outside of them. The
 // excluded directories are not even read; "build" is anchored, because Java packages are named so.
 val excluded = buildList {
   add("build/**")

@@ -26,12 +26,12 @@ spotbugs {
   excludeFilter = rootProject.file("spotbugs-baseline.xml")
 }
 
-// only the main code, as Maven
+// only the main code (AGENTS.md section 3)
 tasks.named("spotbugsTest") { enabled = false }
 
 tasks.withType<SpotBugsTask>().configureEach { reports.create("html") { required = true } }
 
-// as Maven's analysis.phase: a finding fails the build before the tests of the module run; no
+// a finding fails the build before the tests of the module run; no
 // dependency, so that "test" alone analyzes nothing
 tasks.withType<Test>().configureEach {
   mustRunAfter(tasks.withType<Pmd>(), tasks.withType<SpotBugsTask>())

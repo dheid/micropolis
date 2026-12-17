@@ -14,7 +14,8 @@ dependencies {
 
 sourceSets.main { resources.srcDir("src/main/resources-filtered") }
 
-// Maven filters the same file, so its placeholders stay; without a commit the hash stays unfilled
+// the placeholders have dotted names, which expand() cannot fill; without a commit the hash stays
+// unfilled
 tasks.processResources {
   val projectVersion = version.toString()
   val commit = gitCommit().map { it.abbreviation }.orElse("\${git.commit.id.abbrev}")

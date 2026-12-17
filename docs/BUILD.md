@@ -115,6 +115,14 @@ with the label `micropolis` and passes the answer to `runs-on` of the build.
 - The runner is a Docker container that handles one job and is then replaced (`--ephemeral`), started by a user service
   on the machine; it sees none of the maintainer's files. Containers do not run inside it, so a job that needs Docker
   stays on GitHub's runners.
+- Two named Docker volumes outlive the containers: `micropolis-gradle-home` (`~/.gradle` with dependencies and the
+  wrapper distribution) and `micropolis-toolcache` (`RUNNER_TOOLSDIRECTORY`, where `setup-java` keeps the JDK). The
+  composite action `setup-java-gradle` therefore sets `cache-disabled` for `runner.environment == 'self-hosted'`, so the
+  job downloads neither the GitHub cache nor the JDK. The build cache stays restricted as on GitHub's runners. The
+  volumes are created by `docker run -v` and defined with the `Dockerfile` and `run-runner.sh` in `~/micropolis-runner`
+  on the machine; the action rewrites its two lines in `gradle.properties` instead of appending them. Pull requests of
+  this repository share the volume, so only trusted code may use the runner (the fork rule above); `docker volume rm
+  micropolis-gradle-home` resets it if a build behaves inexplicably.
 - Only `build` uses it: one runner serves one job at a time, so a second job on it (such as `analysis`) would wait for
   the first and make the pipeline slower. Windows jobs cannot use it.
 
