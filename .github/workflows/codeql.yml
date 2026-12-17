@@ -69,6 +69,10 @@ jobs:
       - name: Set up JDK 25 and caches
         if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
         uses: ./.github/actions/setup-java-gradle
+        with:
+          # Only the compiled build-logic comes from the build cache: javac and kotlinc of the game must
+          # run for the tracer, so no other task is cached.
+          build-logic-cache: 'true'
       - name: Initialize CodeQL
         if: steps.scope.outputs.analyze == 'true'
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -81,7 +85,7 @@ jobs:
         # CodeQL analyzes what javac and kotlinc compile here. Only the shipped code: compiling the tests
         # too doubled the traced build, and the tests never had an alert. A Kotlin Multiplatform module
         # has no `classes` task, so its JVM compile task is named explicitly.
-        # Without daemon, so that the tracer sees the compilers; the build cache is off (setup action).
+        # Without daemon, so that the tracer sees the compilers; only build-logic is cached (setup action).
         run: ./gradlew classes :micropolis-presentation-compose:compileKotlinJvm --no-daemon
       - name: Perform CodeQL analysis
         if: steps.scope.outputs.analyze == 'true'

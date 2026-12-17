@@ -126,7 +126,7 @@ and static analysis stay in separate jobs.
   little to pay for a cache of its own.
 - It stops the Gradle and Kotlin daemons before saving: on Windows they hold lock files that `tar` cannot read, and on
   Linux the Gradle daemon cleans the Gradle home up while it stops, so `tar` failed with "file changed as we read it".
-- The build cache is off, except for `build-logic` in `build.yml` and `cache-warm.yml` (input `build-logic-cache`): its
+- The build cache is off, except for `build-logic` in `build.yml`, `cache-warm.yml` and the CodeQL job `java-kotlin` (input `build-logic-cache`): its
   compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
   Release and package workflows do not set the input. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
