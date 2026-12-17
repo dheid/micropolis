@@ -157,7 +157,7 @@ micropolisj
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
-│   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
+│   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once for Swing and Compose, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
@@ -228,7 +228,8 @@ micropolisj
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
 micropolis-foundation/src/main/resources
-└── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
+└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, demand, legends); the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
@@ -237,10 +238,9 @@ micropolis-presentation-client/src/main/resources
 ├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected)
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-subsystems/src/main/resources
-├── graphics/             tiles, sprites, zone images (sprites and the game icon in the root)
+├── (the game icon `micropolism*.png` in the root)
 ├── micropolisj/subsystem/platform/   the colors of the themes
 └── strings/              SwingStrings (hi, bn): the texts of Swing itself
-micropolis-presentation-views/src/main/resources   the icons of tools, graphs, demand and legends (in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)
 ```
 

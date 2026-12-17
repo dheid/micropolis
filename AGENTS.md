@@ -43,7 +43,7 @@ safer or faster – never worse in any of these dimensions.
   it; until then, no new Swing features (issues that change Swing code carry `blocked`)
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
-- **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook and Windows in virtual machines on the maintainer's desktop while they are online, otherwise GitHub's runners; Linux only on
+- **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook while it is online, otherwise GitHub's runner; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
@@ -871,4 +871,16 @@ once they turn into a general rule; delete them once fixed.
   folders, and a shell under another AppArmor label than `unconfined` (the Claude desktop app's) may not signal the
   snap's processes – so `packaging/smoke-test.sh <file.snap>` reports a process left running in such a session, while
   CI passes; the jpackage launcher expands `${VAR}` in its `.cfg`, which `prepare_snap` uses for `SNAP_USER_DATA`.
+- 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
+  never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
+  (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.
+- 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
+  configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
+  --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
+- 2026-12-17 – The compose module's coverage gate is 100 %, and a default lambda of `compositionLocalOf` counts as an
+  uncovered line unless a test composes without a provider – test that default (`GuiTextCompositionTest`) rather than
+  lowering the gate.
+- 2026-12-17 – The composables read `GuiStrings` through the base name `strings.GuiStrings`, hard-coded in
+  `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
+  lookup; a public constant there would be a separate refactoring with its own tests.
 

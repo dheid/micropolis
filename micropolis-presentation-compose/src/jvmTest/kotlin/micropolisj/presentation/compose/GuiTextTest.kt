@@ -1,0 +1,31 @@
+package micropolisj.presentation.compose
+
+import java.util.Locale
+import java.util.MissingResourceException
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
+
+class GuiTextTest {
+  @Test
+  fun returnsTheEnglishText() {
+    assertThat(formatGuiText(Locale.ENGLISH, "per_year", arrayOf("42"))).isEqualTo("42/Year")
+  }
+
+  @Test
+  fun returnsTheGermanText() {
+    assertThat(formatGuiText(Locale.GERMAN, "per_year", arrayOf("42"))).isEqualTo("42/Jahr")
+  }
+
+  @Test
+  fun formatsTheArgumentIntoTheText() {
+    assertThat(formatGuiText(Locale.ENGLISH, "main.replace_query", arrayOf("Park")))
+      .isEqualTo("Park already exists. Replace it?")
+  }
+
+  @Test
+  fun failsLoudlyForAKeyThatDoesNotExist() {
+    assertThatThrownBy { formatGuiText(Locale.ENGLISH, "no.such.key", arrayOf()) }
+      .isInstanceOf(MissingResourceException::class.java)
+  }
+}

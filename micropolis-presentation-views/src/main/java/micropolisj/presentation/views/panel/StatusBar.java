@@ -22,7 +22,7 @@ public final class StatusBar extends JPanel {
   /** Room between the parts of the bar. */
   private static final int GAP = 8;
 
-  private static final String BUDGET_ICON = "/grmony.png";
+  private static final String BUDGET_ICON = "/game-images/icons/grmony.png";
 
   /** Opens the budget with a click on the funds. */
   private final transient Consumer<Runnable> fundsOpening;

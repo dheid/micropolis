@@ -43,7 +43,7 @@ public class DemandIndicator extends JComponent implements CityListener {
   private @Nullable CityEventSource events;
 
   private static BufferedImage loadImage() {
-    URL iconUrl = DemandIndicator.class.getResource("/demandg.png");
+    URL iconUrl = DemandIndicator.class.getResource("/game-images/icons/demandg.png");
     Image refImage = new ImageIcon(iconUrl).getImage();
 
     BufferedImage bi =

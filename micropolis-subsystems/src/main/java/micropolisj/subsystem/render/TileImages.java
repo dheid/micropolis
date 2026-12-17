@@ -167,7 +167,7 @@ public final class TileImages {
   }
 
   private @Nullable Image loadSpriteImage(SpriteKind kind, int frameNo) {
-    String resourceName = "/obj" + kind.getObjectId() + "-" + frameNo;
+    String resourceName = "/game-images/sprites/obj" + kind.getObjectId() + "-" + frameNo;
 
     // first, try to load specific size image
     URL iconUrl =

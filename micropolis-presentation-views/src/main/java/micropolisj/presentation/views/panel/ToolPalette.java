@@ -86,7 +86,9 @@ public final class ToolPalette extends JToolBar implements ToolSelection {
   private JToggleButton button(MicropolisTool tool) {
     String key = "tool." + tool.name();
     String icon =
-        text(key + ".icon", "/graphics/tools/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png");
+        text(
+            key + ".icon",
+            "/game-images/icons/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png");
     JToggleButton button = new JToggleButton();
     button.setIcon(icon(text(key + ".flat_icon", icon)));
     button.setSelectedIcon(icon(text(key + ".selected_icon", icon)));
