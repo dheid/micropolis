@@ -23,6 +23,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
@@ -64,15 +66,18 @@ public fun DialogButtons(
     content()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       if (cancel != null) {
-        OutlinedButton(onClick = cancel.onClick) { Text(cancel.label) }
+        OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }
         Spacer(Modifier.width(MicropolisTheme.spacing.apart))
       }
       Spacer(Modifier.weight(1f))
       secondary.forEach { action ->
-        OutlinedButton(onClick = action.onClick) { Text(action.label) }
+        OutlinedButton(action.onClick, Modifier.focusRing()) { Text(action.label) }
         Spacer(Modifier.width(MicropolisTheme.spacing.s))
       }
-      Button(onClick = primary.onClick, Modifier.focusRequester(focus)) { Text(primary.label) }
+      // the button is filled with the color of the ring, which therefore stands apart from it
+      Button(primary.onClick, Modifier.focusRing().insideFocusRing().focusRequester(focus)) {
+        Text(primary.label)
+      }
     }
   }
 }

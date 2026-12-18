@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ICON_SIZE = 48.dp
@@ -89,7 +90,8 @@ private fun AboutHeader(
           onClick = {
             onCopy(report)
             copied = true
-          }
+          },
+          modifier = Modifier.focusRing(),
         ) {
           Text(texts.copy)
         }
@@ -107,7 +109,12 @@ private fun AboutTabs(texts: AboutTexts, onOpen: (String) -> Boolean, modifier: 
   Column(modifier) {
     PrimaryTabRow(selectedTabIndex = selected) {
       titles.forEachIndexed { index, title ->
-        Tab(selected = selected == index, onClick = { selected = index }, text = { Text(title) })
+        Tab(
+          selected = selected == index,
+          onClick = { selected = index },
+          modifier = Modifier.focusRing(),
+          text = { Text(title) },
+        )
       }
     }
     Column(
@@ -138,7 +145,7 @@ private fun InfoTab(texts: AboutTexts, onOpen: (String) -> Boolean) {
       texts.links.forEach { link ->
         OutlinedButton(
           onClick = { failed = if (onOpen(link.address)) null else link.address },
-          modifier = Modifier.semantics { contentDescription = link.description },
+          modifier = Modifier.focusRing().semantics { contentDescription = link.description },
         ) {
           Text(link.label + LINK_ARROW)
         }

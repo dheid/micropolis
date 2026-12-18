@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val OPEN_WIDTH = 220.dp
@@ -153,11 +154,12 @@ private fun FoundColumn(
     ) {
       texts.levels.forEachIndexed { level, name ->
         Row(
-          Modifier.selectable(
-            view.level == level,
-            role = Role.RadioButton,
-            onClick = { handlers.onSelectLevel(level) },
-          ),
+          Modifier.focusRing()
+            .selectable(
+              view.level == level,
+              role = Role.RadioButton,
+              onClick = { handlers.onSelectLevel(level) },
+            ),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           RadioButton(view.level == level, onClick = null)
@@ -170,7 +172,11 @@ private fun FoundColumn(
 
 @Composable
 private fun ArrowButton(symbol: String, name: String, enabled: Boolean, onClick: () -> Unit) {
-  OutlinedButton(onClick, Modifier.semantics { contentDescription = name }, enabled = enabled) {
+  OutlinedButton(
+    onClick,
+    Modifier.focusRing().semantics { contentDescription = name },
+    enabled = enabled,
+  ) {
     Text(symbol)
   }
 }
@@ -210,5 +216,5 @@ private fun OpenColumn(
 
 @Composable
 private fun OpenButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  OutlinedButton(onClick, modifier.fillMaxWidth()) { Text(text) }
+  OutlinedButton(onClick, modifier.fillMaxWidth().focusRing()) { Text(text) }
 }

@@ -16,16 +16,16 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 private val GAP = 1.dp
 
 /**
- * A ring of the accent color around a control while it has the focus, for those that are not a
- * Material button or show the focus too faintly. It goes before the modifier that makes the control
- * focusable.
+ * A ring of the accent color around a control while it or a part of it has the focus, for those
+ * that are not a Material button or show the focus too faintly. It goes before the modifier that
+ * makes the control focusable.
  */
 public fun Modifier.focusRing(): Modifier = composed {
   var focused by remember { mutableStateOf(false) }
   val ring =
     if (focused) Modifier.border(MicropolisTheme.sizes.focusRing, MaterialTheme.colorScheme.primary)
     else Modifier
-  onFocusChanged { focused = it.isFocused }.then(ring)
+  onFocusChanged { focused = it.hasFocus }.then(ring)
 }
 
 /**

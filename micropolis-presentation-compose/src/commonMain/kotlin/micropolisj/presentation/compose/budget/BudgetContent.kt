@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val NAME_WIDTH = 140.dp
@@ -157,7 +158,7 @@ private fun RowScope.PercentSlider(
     state = state,
     onValueChange = { onChange(it.roundToInt()) },
     modifier =
-      Modifier.weight(1f).semantics {
+      Modifier.weight(1f).focusRing().semantics {
         contentDescription = name
         stateDescription = "$value%"
       },
@@ -225,7 +226,9 @@ private fun CheckOption(
   modifier: Modifier,
 ) {
   Row(
-    modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+    modifier
+      .focusRing()
+      .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked, null)
