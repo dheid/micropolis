@@ -71,6 +71,21 @@ without findings, which CI would report only after a minute or more; with a warm
 serves all worktrees of the clone and leaves other local hooks and `core.hooksPath` alone; `git push --no-verify`
 skips it once.
 
+### Working offline
+
+While online, and again after pulling `main`, run:
+
+```bash
+tools/prepare-offline.sh
+```
+
+It builds (which downloads Gradle, the dependencies and the analysis tools), installs the website packages and, with a
+signed-in GitHub CLI, saves the open issues to `build/offline/issues.json` and the coverage of `main` to
+`build/main-coverage`. Afterwards `./gradlew` and the game work without network and need no `--offline`. The website
+reads the latest release from GitHub, so build it with the made-up one:
+`MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build`. The Android check is not covered; it needs an
+Android SDK.
+
 Useful commands:
 
 |                             Command                             |                                                                                                                                                                                                                      What it does                                                                                                                                                                                                                       |
