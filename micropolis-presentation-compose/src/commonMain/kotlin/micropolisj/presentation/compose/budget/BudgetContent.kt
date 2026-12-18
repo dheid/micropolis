@@ -9,28 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
@@ -44,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import micropolisj.presentation.compose.dialog.DialogAction
+import micropolisj.presentation.compose.dialog.DialogButtons
 
 private val GAP = 8.dp
 private val SMALL_GAP = 4.dp
@@ -78,21 +69,11 @@ public fun BudgetContent(
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val focus = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focus.requestFocus() }
-  Column(
-    modifier
-      .onPreviewKeyEvent { event ->
-        val escape = event.type == KeyEventType.KeyUp && event.key == Key.Escape
-        if (escape) onCancel()
-        escape
-      }
-      .onKeyEvent { event ->
-        val enter = event.type == KeyEventType.KeyUp && event.key == Key.Enter
-        if (enter) onApply()
-        enter
-      }
-      .padding(GAP),
+  DialogButtons(
+    primary = DialogAction(texts.apply, onApply),
+    modifier = modifier.padding(GAP),
+    cancel = DialogAction(texts.cancel, onCancel),
+    secondary = listOf(DialogAction(texts.reset, onReset)),
     verticalArrangement = Arrangement.spacedBy(GAP),
   ) {
     TaxRow(texts, taxRate, taxRevenue, onTaxRate)
@@ -102,10 +83,6 @@ public fun BudgetContent(
     BalanceTableContent(balance)
     HorizontalDivider()
     Options(texts, autoBudget, onAutoBudget, paused, onPaused)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP, Alignment.End)) {
-      OutlinedButton(onClick = onReset) { Text(texts.reset) }
-      Button(onClick = onApply, modifier = Modifier.focusRequester(focus)) { Text(texts.apply) }
-    }
   }
 }
 

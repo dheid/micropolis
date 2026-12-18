@@ -10,6 +10,7 @@ public class BudgetTexts(
   public val allocationHeader: String,
   public val reset: String,
   public val apply: String,
+  public val cancel: String,
   public val autoBudget: String,
   public val pauseGame: String,
 )

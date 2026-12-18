@@ -6,27 +6,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -41,6 +34,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.DialogAction
+import micropolisj.presentation.compose.dialog.DialogButtons
 
 private val PADDING = 16.dp
 private val RELATED = 8.dp
@@ -66,8 +61,8 @@ public data class ScenarioTexts(
 /**
  * The scenario dialog: the [items] in a list the arrow keys move through, the map of the chosen one
  * (drawn by [preview], which gets its index) with its facts, goal and briefing. Enter or a double
- * click reports the chosen index to [onStart], Escape and Cancel call [onCancel]. The list has the
- * focus and the first scenario is chosen when the dialog opens.
+ * click reports the chosen index to [onStart], Escape and Cancel call [onCancel]. The first
+ * scenario is chosen when the dialog opens.
  */
 @Composable
 public fun ScenarioContent(
@@ -78,27 +73,25 @@ public fun ScenarioContent(
   preview: @Composable (Int) -> Unit,
 ) {
   var chosen by remember { mutableIntStateOf(0) }
-  val focus = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focus.requestFocus() }
-  Column(
-    Modifier.padding(PADDING).onPreviewKeyEvent { event ->
-      if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-      when (event.key) {
-        Key.Escape -> onCancel()
-        Key.Enter,
-        Key.NumPadEnter -> onStart(chosen)
-        Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)
-        Key.DirectionUp -> chosen = (chosen - 1).coerceAtLeast(0)
-        else -> return@onPreviewKeyEvent false
-      }
-      true
-    },
+  DialogButtons(
+    primary = DialogAction(texts.start) { onStart(chosen) },
+    cancel = DialogAction(texts.cancel, onCancel),
+    modifier =
+      Modifier.padding(PADDING).onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        when (event.key) {
+          Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)
+          Key.DirectionUp -> chosen = (chosen - 1).coerceAtLeast(0)
+          else -> return@onPreviewKeyEvent false
+        }
+        true
+      },
     verticalArrangement = Arrangement.spacedBy(RELATED),
   ) {
     // the briefing takes only the room the buttons leave, or a long one pushes them out
     Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(PADDING)) {
       Column(
-        Modifier.width(LIST_WIDTH).focusRequester(focus).focusable().selectableGroup().semantics {
+        Modifier.width(LIST_WIDTH).focusable().selectableGroup().semantics {
           contentDescription = texts.list
         }
       ) {
@@ -126,12 +119,6 @@ public fun ScenarioContent(
         }
       }
       Details(items[chosen], texts.preview) { preview(chosen) }
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Spacer(Modifier.weight(1f))
-      Button(onClick = { onStart(chosen) }) { Text(texts.start) }
-      Spacer(Modifier.width(RELATED))
-      OutlinedButton(onClick = onCancel) { Text(texts.cancel) }
     }
   }
 }

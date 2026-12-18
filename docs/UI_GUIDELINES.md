@@ -352,8 +352,8 @@ HIG sections on [layout](https://developer.apple.com/design/human-interface-guid
 dialog.
 
 **One primary action.** Every dialog that asks for a decision has exactly one primary action: the step most players
-take next (*Play*, *Save*). Make it the default button: Enter triggers it (a key handler on the content of the
-dialog, as in `BudgetContent`), and make it the most prominent control, filled with the accent color of the central palette (see
+take next (*Play*, *Save*). Make it the default button: it has the focus and Enter triggers it, which `DialogButtons`
+(package `compose.dialog`) does for every dialog, button order and Escape included, and make it the most prominent control, filled with the accent color of the central palette (see
 [Appearance](#appearance)); its label keeps a contrast of at least 4.5:1 to that fill. All other buttons stay plain
 and look alike. Navigation inside the dialog (previous or next item) is never styled like a dialog action. A
 destructive primary action gets no default button (see [Dialogs](#dialogs)).

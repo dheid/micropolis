@@ -26,6 +26,7 @@ internal val TEXTS =
     allocationHeader = "Paid",
     reset = "Reset",
     apply = "Apply",
+    cancel = "Cancel",
     autoBudget = "Auto Budget",
     pauseGame = "Pause Game",
   )
@@ -168,6 +169,15 @@ class BudgetContentTest {
     show()
 
     onNodeWithText("Apply").performKeyInput { pressKey(Key.Escape) }
+
+    assertThat(events).containsExactly("cancel")
+  }
+
+  @Test
+  fun cancelReportsTheClick() = runComposeUiTest {
+    show()
+
+    onNodeWithText("Cancel").performClick()
 
     assertThat(events).containsExactly("cancel")
   }

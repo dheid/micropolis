@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,25 +21,18 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.DialogAction
+import micropolisj.presentation.compose.dialog.DialogButtons
 
 private val PADDING = 16.dp
 private val RELATED = 8.dp
@@ -100,9 +92,9 @@ public data class NewCityHandlers(
 
 /**
  * The "new city" dialog: founding a city on the map drawn by [preview] with a difficulty on the
- * left, continuing or opening one on the right. The default button, which Enter presses and which
- * has the focus when the dialog opens, continues the last city if there is one and founds
- * otherwise. Escape calls [NewCityHandlers.onDismiss].
+ * left, continuing or opening one on the right, the actions in the row below. The default button
+ * continues the last city if there is one and founds otherwise. Escape calls
+ * [NewCityHandlers.onDismiss].
  */
 @Composable
 public fun NewCityContent(
@@ -111,30 +103,25 @@ public fun NewCityContent(
   handlers: NewCityHandlers,
   preview: @Composable () -> Unit,
 ) {
-  val focus = remember { FocusRequester() }
+  val found = DialogAction(texts.play, handlers.onFound)
+  val continued = DialogAction(texts.continueTitle, handlers.onContinue)
   val continueOffered = view.continueName != null
-  val defaultAction = if (continueOffered) handlers.onContinue else handlers.onFound
-  LaunchedEffect(continueOffered) { focus.requestFocus() }
-  Row(
-    Modifier.padding(PADDING)
-      .height(IntrinsicSize.Min)
-      .onPreviewKeyEvent { event ->
-        val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-        if (escape) handlers.onDismiss()
-        escape
-      }
-      .onKeyEvent { event ->
-        val enter =
-          event.type == KeyEventType.KeyDown &&
-            (event.key == Key.Enter || event.key == Key.NumPadEnter)
-        if (enter) defaultAction()
-        enter
-      },
-    horizontalArrangement = Arrangement.spacedBy(PADDING),
+  DialogButtons(
+    primary = if (continueOffered) continued else found,
+    modifier = Modifier.padding(PADDING),
+    cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
+    secondary = listOfNotNull(found.takeIf { continueOffered }),
+    onEscape = handlers.onDismiss,
+    verticalArrangement = Arrangement.spacedBy(PADDING),
   ) {
-    FoundColumn(view, texts, handlers, preview, focus.takeUnless { continueOffered })
-    VerticalDivider(Modifier.fillMaxHeight())
-    OpenColumn(view, texts, handlers, focus.takeIf { continueOffered })
+    Row(
+      Modifier.height(IntrinsicSize.Min),
+      horizontalArrangement = Arrangement.spacedBy(PADDING),
+    ) {
+      FoundColumn(view, texts, handlers, preview)
+      VerticalDivider(Modifier.fillMaxHeight())
+      OpenColumn(view, texts, handlers)
+    }
   }
 }
 
@@ -149,7 +136,6 @@ private fun FoundColumn(
   texts: NewCityTexts,
   handlers: NewCityHandlers,
   preview: @Composable () -> Unit,
-  defaultFocus: FocusRequester?,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(RELATED)) {
     Heading(texts.newCity)
@@ -181,8 +167,6 @@ private fun FoundColumn(
         }
       }
     }
-    Spacer(Modifier.height(RELATED))
-    DefaultAwareButton(texts.play, view.continueName == null, handlers.onFound, defaultFocus)
   }
 }
 
@@ -194,37 +178,16 @@ private fun ArrowButton(symbol: String, name: String, enabled: Boolean, onClick:
 }
 
 @Composable
-private fun DefaultAwareButton(
-  text: String,
-  isDefault: Boolean,
-  onClick: () -> Unit,
-  focus: FocusRequester?,
-  modifier: Modifier = Modifier,
-) {
-  val withFocus = if (focus == null) modifier else modifier.focusRequester(focus)
-  if (isDefault) Button(onClick, withFocus) { Text(text) }
-  else OutlinedButton(onClick, withFocus) { Text(text) }
-}
-
-@Composable
 private fun OpenColumn(
   view: NewCityView,
   texts: NewCityTexts,
   handlers: NewCityHandlers,
-  defaultFocus: FocusRequester?,
 ) {
   var noBrowser by remember { mutableStateOf(false) }
   Column(Modifier.width(OPEN_WIDTH), verticalArrangement = Arrangement.spacedBy(RELATED)) {
     if (view.continueName != null) {
       Heading(texts.continueTitle)
       Text(view.continueName.orEmpty())
-      DefaultAwareButton(
-        texts.continueTitle,
-        true,
-        handlers.onContinue,
-        defaultFocus,
-        Modifier.fillMaxWidth(),
-      )
       HorizontalDivider()
     }
     Heading(texts.openCity)
@@ -240,10 +203,6 @@ private fun OpenColumn(
     OpenButton(texts.settings, handlers.onSettings)
     if (noBrowser) {
       SelectionContainer { Text("${texts.noBrowser}\n${view.manualAddress}") }
-    }
-    if (view.showCancel) {
-      Spacer(Modifier.height(PADDING))
-      OpenButton(texts.cancel, handlers.onCancel)
     }
   }
 }

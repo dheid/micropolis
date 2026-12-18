@@ -1,0 +1,81 @@
+package micropolisj.presentation.compose.dialog
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+
+private val SET_APART = 32.dp
+private val RELATED = 8.dp
+
+/**
+ * The body of a dialog: its [content] above the button row of the dialog rules. [cancel], the
+ * action that cancels, leaves or destroys, stands at the far left and apart; the [secondary]
+ * actions stand next to the [primary] one at the far right. The primary button is the default one:
+ * it has the focus and Enter presses it, unless the focused control uses Enter itself. Escape runs
+ * [onEscape], which presses [cancel], or [primary] in a dialog without it.
+ */
+@Composable
+public fun DialogButtons(
+  primary: DialogAction,
+  modifier: Modifier = Modifier,
+  cancel: DialogAction? = null,
+  secondary: List<DialogAction> = emptyList(),
+  onEscape: () -> Unit = cancel?.onClick ?: primary.onClick,
+  verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+  content: @Composable ColumnScope.() -> Unit,
+) {
+  val focus = remember { FocusRequester() }
+  // the primary action can change while the dialog is open, so it is focused again
+  LaunchedEffect(primary.label) { focus.requestFocus() }
+  Column(
+    modifier
+      .onPreviewKeyEvent { event ->
+        val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+        if (escape) onEscape()
+        escape
+      }
+      .onKeyEvent { event ->
+        val enter =
+          event.type == KeyEventType.KeyUp &&
+            (event.key == Key.Enter || event.key == Key.NumPadEnter)
+        if (enter) primary.onClick()
+        enter
+      },
+    verticalArrangement,
+  ) {
+    content()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      if (cancel != null) {
+        OutlinedButton(onClick = cancel.onClick) { Text(cancel.label) }
+        Spacer(Modifier.width(SET_APART))
+      }
+      Spacer(Modifier.weight(1f))
+      secondary.forEach { action ->
+        OutlinedButton(onClick = action.onClick) { Text(action.label) }
+        Spacer(Modifier.width(RELATED))
+      }
+      Button(onClick = primary.onClick, Modifier.focusRequester(focus)) { Text(primary.label) }
+    }
+  }
+}
