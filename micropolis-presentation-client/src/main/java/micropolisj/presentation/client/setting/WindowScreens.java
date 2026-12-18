@@ -6,15 +6,13 @@
 // it under the terms of the GNU GPLv3, with additional terms.
 // See the README file, included in this distribution, for details.
 
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.awt.Rectangle;
 import java.util.Collection;
-import micropolisj.presentation.client.setting.WindowBounds;
 
-/** Checks stored window bounds against the screens of the desktop, which only the views know. */
+/** Checks window bounds against the usable areas of the screens of the desktop. */
 public final class WindowScreens {
 
   /** A restored window must show at least this much of its width on some screen to be reachable. */
@@ -32,18 +30,18 @@ public final class WindowScreens {
    * arithmetic is used because corrupt coordinates near {@code Integer.MAX_VALUE} would overflow
    * plain {@code int} edge computation.
    */
-  public static boolean isVisibleOnAny(WindowBounds bounds, Collection<Rectangle> screens) {
+  public static boolean isVisibleOnAny(WindowBounds bounds, Collection<ScreenArea> screens) {
     checkNotNull(bounds, "bounds");
     checkNotNull(screens, "screens");
     long left = bounds.x();
     long top = bounds.y();
     long right = left + bounds.width();
     long bottom = top + bounds.height();
-    for (Rectangle screen : screens) {
+    for (ScreenArea screen : screens) {
       long visibleWidth =
-          Math.min(right, (long) screen.x + screen.width) - Math.max(left, screen.x);
+          Math.min(right, (long) screen.x() + screen.width()) - Math.max(left, screen.x());
       long visibleHeight =
-          Math.min(bottom, (long) screen.y + screen.height) - Math.max(top, screen.y);
+          Math.min(bottom, (long) screen.y() + screen.height()) - Math.max(top, screen.y());
       if (visibleWidth >= MIN_VISIBLE_WIDTH && visibleHeight >= MIN_VISIBLE_HEIGHT) {
         return true;
       }
@@ -55,10 +53,10 @@ public final class WindowScreens {
    * Returns true when the given bounds cover the whole usable area of one of the screens, i.e. look
    * like a maximized window.
    */
-  public static boolean coversAny(Rectangle bounds, Collection<Rectangle> screens) {
+  public static boolean coversAny(ScreenArea bounds, Collection<ScreenArea> screens) {
     checkNotNull(bounds, "bounds");
     checkNotNull(screens, "screens");
-    for (Rectangle screen : screens) {
+    for (ScreenArea screen : screens) {
       if (bounds.contains(screen)) {
         return true;
       }

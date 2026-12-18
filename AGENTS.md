@@ -147,7 +147,7 @@ Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/t
 per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
 `build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
 foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 86.4 % for the front end subsystems,
-89.4 % for the views, 37.3 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its ComposePanel adapter needs a display), 90 %
+89.4 % for the views, 37.3 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
 for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
@@ -970,4 +970,8 @@ once they turn into a general rule; delete them once fixed.
   (`fillMaxSize`) makes Compose throw "Unable to actualize size of Compose content" – the game crashed at start while
   every headless test passed; give such a panel a `preferredSize` (`CityMapPanel`), test it on the event thread
   (`CityMapPanelTest`), and start the game (`/play-check`) before a port of a part of the window is merged.
+- 2026-12-18 – In the `ComposeWindow` a `KeyEventPostProcessor` never sees plain keys such as Minus, because a
+  `KeyEventDispatcher` or Compose consumes their press first – the window passes unused keys to Swing in
+  `setContent(onKeyEvent = …)` (`GameWindow.passToSwing`); xdotool under `xvfb-run` cannot press number pad keys, so
+  check zooming with the plain Minus key (`.claude/skills/play-check/pref-shot.sh`).
 

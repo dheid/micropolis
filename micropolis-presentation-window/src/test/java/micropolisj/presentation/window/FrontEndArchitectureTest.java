@@ -5,7 +5,6 @@ import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static micropolisj.testing.GamePackages.FRONT_END;
 import static micropolisj.testing.ProductionClasses.violationsOf;
@@ -19,7 +18,6 @@ import java.awt.Desktop;
 import java.time.InstantSource;
 import java.util.Set;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import org.junit.jupiter.api.Test;
@@ -86,15 +84,6 @@ class FrontEndArchitectureTest {
           .should()
           .callMethodWhere(readsTheSystemClock())
           .because("time is passed in as an InstantSource, so that tests can set it");
-
-  /** Windows are recognizable by name, so that their thin wiring code is easy to find. */
-  private static final ArchRule WINDOWS_ARE_NAMED_AS_SUCH =
-      classes()
-          .that()
-          .areAssignableTo(JFrame.class)
-          .should()
-          .haveSimpleNameEndingWith("Window")
-          .because("window classes only wire; their logic lives in testable panels and classes");
 
   private static ArchRule onlyAdaptersUse(
       String environment, DescribedPredicate<? super JavaClass> api, String... adapters) {
@@ -164,13 +153,6 @@ class FrontEndArchitectureTest {
   void onlyTheMainWindowReadsTheSystemClock() {
     assertThat(violationsOf(ONLY_THE_MAIN_WINDOW_READS_THE_SYSTEM_CLOCK))
         .as(ONLY_THE_MAIN_WINDOW_READS_THE_SYSTEM_CLOCK.getDescription())
-        .isEmpty();
-  }
-
-  @Test
-  void windowsAreNamedAsSuch() {
-    assertThat(violationsOf(WINDOWS_ARE_NAMED_AS_SUCH))
-        .as(WINDOWS_ARE_NAMED_AS_SUCH.getDescription())
         .isEmpty();
   }
 }

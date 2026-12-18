@@ -1,12 +1,10 @@
 package micropolisj.presentation.compose.sidepanel
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.awt.ComposePanel
-import java.awt.Dimension
 import java.util.function.IntSupplier
-import kotlin.math.roundToInt
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.gameplay.view.CityEventSource
@@ -19,12 +17,14 @@ import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.forwardShortcuts
+
+/** The width the side panel would like at an interface size of 100 %: that of the mini map. */
+internal const val SIDE_PANEL_WIDTH: Int = MiniMapLayout.WIDTH
 
 /**
- * The panel right of the map in one Swing [panel]: the mini map of [miniMap], the messages of
- * [messages], the evaluation given to [setCity], and the notification of [board]. Its width is that
- * of the mini map at the interface size [zoom]; the window lays it out beside the map.
+ * The panel right of the map: the mini map of [miniMap], the messages of [messages], the evaluation
+ * given to [setCity], and the notification of [board], at the interface size [zoom]; the window
+ * lays it out beside the map, [SIDE_PANEL_WIDTH] wide.
  */
 public class SidePanel(
   private val miniMap: MiniMapModel,
@@ -38,19 +38,14 @@ public class SidePanel(
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
-  /** The panel that the window lays out. */
-  public val panel: ComposePanel = ComposePanel()
-
-  init {
-    panel.setContent {
-      InterfaceScale(currentZoom) {
-        MicropolisTheme(currentTheme) {
-          SidePanelScreen(state, miniMap, messages, shown, board) { currentTheme }
-        }
+  /** The panel, as the window lays it out. */
+  @Composable
+  internal fun Content() {
+    InterfaceScale(currentZoom) {
+      MicropolisTheme(currentTheme) {
+        SidePanelScreen(state, miniMap, messages, shown, board) { currentTheme }
       }
     }
-    forwardShortcuts(panel)
-    setAppearance(currentTheme, zoom)
   }
 
   /** Shows the evaluation of another city; the table stops listening to the previous one. */
@@ -67,8 +62,6 @@ public class SidePanel(
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
-    panel.preferredSize = Dimension((MiniMapLayout.WIDTH * zoom).roundToInt(), 0)
-    panel.revalidate()
   }
 }
 

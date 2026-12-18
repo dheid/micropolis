@@ -151,9 +151,9 @@ only text, controls and `Spacing`:
 - The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel`, one
   `ComposePanel` with its own folding and divider, `SidePanelState`), so that the map keeps most of the window. Whatever
   shows in it fits that width in every language: tables keep a label and a value column, and longer texts wrap.
-- Parts beside the map fold away on a divider of their own (`FoldingPane`, a `JSplitPane` on which FlatLaf shows
-  only the arrow that folds), instead of a close button, so that the player gets the room back and finds the part
-  where it was. The tools keep their width (`FoldingPane.fixedLeftOf`), because their icons are drawn for it; dragging
+- Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
+  the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
+  where it was. The tools keep their width (`FoldingPart.fixedSize`), because their icons are drawn for it; dragging
   their divider past half their width folds them.
 - Composables follow the FlatLaf part through `InterfaceScale`, which multiplies `LocalDensity`; `ComposePanel` already
   applies the display scale, so it is not applied twice.

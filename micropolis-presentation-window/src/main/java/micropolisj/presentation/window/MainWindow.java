@@ -12,11 +12,10 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
-import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
-import static micropolisj.presentation.compose.tools.ToolPalettePanelKt.palette;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
-import java.awt.BorderLayout;
+import androidx.compose.ui.awt.ComposeWindow;
+import java.awt.Frame;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
@@ -26,8 +25,6 @@ import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeListener;
 import java.time.InstantSource;
 import java.util.Arrays;
@@ -35,12 +32,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
-import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -80,9 +76,11 @@ import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.RecentCities;
+import micropolisj.presentation.client.setting.ScreenArea;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowBounds;
+import micropolisj.presentation.client.setting.WindowPlacement;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
@@ -94,11 +92,13 @@ import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
+import micropolisj.presentation.compose.status.StatusBar;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
+import micropolisj.presentation.compose.window.GameWindow;
+import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.presentation.views.input.ToolKeys;
-import micropolisj.presentation.views.panel.FoldingPane;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -107,29 +107,37 @@ import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
 
-/** The main window: builds the parts of the user interface and connects them. */
-// The Compose front end will replace this Swing class (docs/MIGRATION.md).
+/**
+ * The main window: builds the parts of the user interface, lays them out in the Compose window
+ * ({@link GameWindow}) and connects them.
+ */
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports", "PMD.TooManyMethods"})
-public final class MainWindow extends JFrame implements CityListener, EarthquakeListener {
+public final class MainWindow implements CityListener, EarthquakeListener {
 
   private static final String ACTIVE_WINDOW = "activeWindow";
 
+  /** The size the window returns to from maximized on the first start, before it is resized. */
+  private static final int FIRST_WIDTH = 1280;
+
+  private static final int FIRST_HEIGHT = 800;
+
   private final UserSettings settings;
   private final Supplier<City> cityFactory;
+  private final GameWindow gameWindow;
+  private final ComposeWindow frame;
   private final CityMapPanel map;
   private final DemandGaugePanel demandGauge;
   private final MessageLog messages = new MessageLog();
   private final StatusBarModel status = new StatusBarModel();
   private final NotificationBoard notificationBoard;
-  private final FoldingPane graphsFold;
   private final GraphPanel graphs;
   private final SidePanel sidePanel;
-  private final ComposePromptDialog promptDialog =
-      new ComposePromptDialog(this, STRINGS, this::currentTheme);
-  private final SwingUserPrompts prompts =
-      new SwingUserPrompts(this, promptDialog, this::currentTheme);
-  private final DialogDestructionPrompts destructionPrompts =
-      new DialogDestructionPrompts(promptDialog);
+  private final ComposePromptDialog promptDialog;
+  private final SwingUserPrompts prompts;
+  private final DialogDestructionPrompts destructionPrompts;
+  private final WindowHooks hooks = new WindowHooks();
+  private final ToolPalettePanel palette;
+  private final StatusBar statusBar;
   private final SimulationLoop simulation;
   private final CitySounds sounds;
   private final IdlePause idle;
@@ -158,6 +166,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   public MainWindow(UserSettings settings, Supplier<City> cities, IntConsumer exit) {
     this.settings = settings;
     this.cityFactory = cities;
+    gameWindow = new GameWindow(settings.getOptions().theme(), zoomFactor());
+    frame = gameWindow.getWindow();
+    promptDialog = new ComposePromptDialog(frame, STRINGS, this::currentTheme);
+    prompts = new SwingUserPrompts(frame, promptDialog, this::currentTheme);
+    destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
     SuspendableScheduler timers = new SuspendableScheduler(new SwingScheduler(errors::guard));
@@ -189,8 +202,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             notificationBoard,
             messages,
             status);
-    // the graphs below the map, as wide as it, folded until the player asks for them
-    graphsFold = FoldingPane.foldedBelow(map.getPanel(), graphs.getPanel(), "main.graphs");
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -260,7 +271,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(this, this::currentTheme),
+            () -> ScenarioDialog.choose(frame, this::currentTheme),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
     AutosaveRestore restore =
@@ -280,23 +291,22 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     menuBar.showRecentCities(settings.getRecentCities());
-    setJMenuBar(menuBar);
+    frame.setJMenuBar(menuBar);
 
-    buildLayout(
-        () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
-        speed -> errors.guard(() -> chooseSpeed(speed)));
-    pack();
-    setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+    palette = new ToolPalettePanel(this::useTool, currentTheme(), zoomFactor());
+    statusBar =
+        new StatusBar(
+            status,
+            () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
+            speed -> errors.guard(() -> chooseSpeed(speed)),
+            currentTheme(),
+            zoomFactor());
+    buildLayout();
+    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
     restoreWindowBounds();
     bindKeys(errors);
-
-    controls.connect(panner()::isHeld, errors::guard);
-    addWindowListener(closingListener());
-    addWindowStateListener(e -> trackBounds());
-    addWindowStateListener(e -> idle.setMinimized((e.getNewState() & ICONIFIED) != 0));
-    trackForeground();
-    addComponentListener(boundsTracker());
+    listenToWindow(errors);
 
     // start things up
     played.start();
@@ -306,18 +316,25 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     files.markSaved();
   }
 
+  private void listenToWindow(ErrorReporter errors) {
+    frame.addWindowListener(hooks);
+    controls.connect(panner()::isHeld, errors::guard);
+    hooks.onClosing(this::closeWindow);
+    // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
+    hooks.onClosed(this::persistWindowBounds);
+    hooks.onClosed(simulation::stop);
+    frame.addWindowStateListener(e -> trackBounds());
+    frame.addWindowStateListener(e -> idle.setMinimized((e.getNewState() & Frame.ICONIFIED) != 0));
+    trackForeground();
+    frame.addComponentListener(boundsTracker());
+  }
+
   /** Follows the active window of the application, so that our own dialogs are no background. */
   private void trackForeground() {
     PropertyChangeListener foreground = e -> idle.setInForeground(e.getNewValue() != null);
     KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     focus.addPropertyChangeListener(ACTIVE_WINDOW, foreground);
-    addWindowListener(
-        new WindowAdapter() {
-          @Override
-          public void windowClosed(WindowEvent e) {
-            focus.removePropertyChangeListener(ACTIVE_WINDOW, foreground);
-          }
-        });
+    hooks.onClosed(() -> focus.removePropertyChangeListener(ACTIVE_WINDOW, foreground));
   }
 
   /** Used by controls that are built before the actions, and clicked only afterwards. */
@@ -338,31 +355,15 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     SpaceKey space = new SpaceKey(map.getState()::isPointerInside);
     KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     keyboard.addKeyEventDispatcher(space);
-    addWindowListener(
-        new WindowAdapter() {
-          @Override
-          public void windowDeactivated(WindowEvent e) {
-            space.reset();
-          }
-
-          @Override
-          public void windowClosed(WindowEvent e) {
-            keyboard.removeKeyEventDispatcher(space);
-          }
-        });
+    hooks.onDeactivated(space::reset);
+    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(space));
     return space;
   }
 
   private void watchTypedKeys() {
     KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     keyboard.addKeyEventDispatcher(secretFinder);
-    addWindowListener(
-        new WindowAdapter() {
-          @Override
-          public void windowClosed(WindowEvent e) {
-            keyboard.removeKeyEventDispatcher(secretFinder);
-          }
-        });
+    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(secretFinder));
   }
 
   private void announceSecret(String announcement) {
@@ -376,40 +377,27 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
   }
 
-  private void buildLayout(Runnable openBudget, Consumer<Speed> chooseSpeed) {
-    setIconImages(AppIcon.windowImages());
-    // the tools keep their width, the side panel takes as much as the player gives it
-    ToolPalettePanel bar = palette(this::useTool, this::currentTheme, InterfaceLook::zoomFactor);
-    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(bar, graphsFold, "main.tools_caption");
-    add(FoldingPane.rightOf(mapWithTools, sidePanel.getPanel(), "side.panel"), BorderLayout.CENTER);
-    listenForToolKeys(bar);
+  private void buildLayout() {
+    frame.setIconImages(AppIcon.windowImages());
+    gameWindow.layOut(new GameWindowParts(demandGauge, statusBar, palette, map, graphs, sidePanel));
+    listenForToolKeys(palette);
     PlayerViewReport.start(map.getState().getView(), playerView);
-    add(
-        statusBarPanel(
-            demandGauge.getPanel(),
-            status,
-            this::currentTheme,
-            InterfaceLook::zoomFactor,
-            openBudget,
-            chooseSpeed),
-        BorderLayout.PAGE_START);
   }
 
   private void bindKeys(ErrorReporter errors) {
     watchTypedKeys();
-    if (getContentPane() instanceof JComponent content) {
-      ContentShortcuts.bind(
-          content,
-          zoom::step,
-          () -> {
-            sounds.stopAll();
-            if (!tools.cancelStroke()) {
-              notificationBoard.dismiss();
-            }
-          },
-          () -> actions.chooseSpeed(Speed.PAUSED));
-      ContentShortcuts.bindSpeeds(content, speed -> errors.guard(() -> actions.chooseSpeed(speed)));
-    }
+    JComponent content = frame.getRootPane();
+    ContentShortcuts.bind(
+        content,
+        zoom::step,
+        () -> {
+          sounds.stopAll();
+          if (!tools.cancelStroke()) {
+            notificationBoard.dismiss();
+          }
+        },
+        () -> actions.chooseSpeed(Speed.PAUSED));
+    ContentShortcuts.bindSpeeds(content, speed -> errors.guard(() -> actions.chooseSpeed(speed)));
   }
 
   private void useTool(@Nullable MicropolisTool tool) {
@@ -421,38 +409,30 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void listenForToolKeys(ToolSelection palette) {
-    ToolKeys keys = new ToolKeys(palette, e -> equals(SwingUtilities.getRoot(e.getComponent())));
+    ToolKeys keys =
+        new ToolKeys(palette, e -> frame.equals(SwingUtilities.getRoot(e.getComponent())));
     KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     keyboard.addKeyEventDispatcher(keys);
-    addWindowListener(
-        new WindowAdapter() {
-          @Override
-          public void windowDeactivated(WindowEvent e) {
-            keys.release();
-          }
-
-          @Override
-          public void windowClosed(WindowEvent e) {
-            keyboard.removeKeyEventDispatcher(keys);
-          }
-        });
+    hooks.onDeactivated(keys::release);
+    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(keys));
   }
 
-  /** Continues the last city, or asks the player what to play. */
+  /** Shows the window and continues the last city, or asks the player what to play. */
   public void start() {
+    frame.setVisible(true);
     new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
     simulation.whilePaused(
-        () -> NewCityDialog.show(this, !firstTime, settings, cityFactory, files, preferences));
+        () -> NewCityDialog.show(frame, !firstTime, settings, cityFactory, files, preferences));
   }
 
   private void closeWindow() {
     if (files.mayDiscard()) {
       persistWindowBounds();
-      dispose();
+      frame.dispose();
     }
   }
 
@@ -464,31 +444,45 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private void restoreWindowBounds() {
     Optional<WindowBounds> saved = placement.restorable();
     saved.ifPresentOrElse(
-        bounds -> setBounds(bounds.x(), bounds.y(), bounds.width(), bounds.height()),
-        () -> setLocationRelativeTo(null));
+        bounds -> frame.setBounds(bounds.x(), bounds.y(), bounds.width(), bounds.height()),
+        () -> {
+          // the content fills whatever it gets, so the window cannot be packed around it
+          ScreenArea screen = usableBounds(frame.getGraphicsConfiguration());
+          frame.setSize(
+              Math.min(FIRST_WIDTH, screen.width()), Math.min(FIRST_HEIGHT, screen.height()));
+          frame.setLocationRelativeTo(null);
+        });
 
     // Remember the normal bounds before maximizing so that restoring the window later
     // returns to this size instead of the full-screen size.
-    placement.setNormalBounds(getBounds());
+    placement.setNormalBounds(bounds());
     if (saved.map(WindowBounds::maximized).orElse(true)) {
-      setExtendedState(MAXIMIZED_BOTH);
+      frame.setExtendedState(Frame.MAXIMIZED_BOTH);
     }
   }
 
   private void persistWindowBounds() {
-    placement.persist(getBounds(), isMaximized());
+    placement.persist(bounds(), isMaximized());
   }
 
   private void trackBounds() {
-    placement.track(getBounds(), isMaximized());
+    placement.track(bounds(), isMaximized());
+  }
+
+  private ScreenArea bounds() {
+    return area(frame.getBounds());
+  }
+
+  private static ScreenArea area(Rectangle bounds) {
+    return new ScreenArea(bounds.x, bounds.y, bounds.width, bounds.height);
   }
 
   private boolean isMaximized() {
-    return (getExtendedState() & MAXIMIZED_BOTH) == MAXIMIZED_BOTH;
+    return (frame.getExtendedState() & Frame.MAXIMIZED_BOTH) == Frame.MAXIMIZED_BOTH;
   }
 
   /** Usable area of every screen (without taskbar/dock insets), for validating restored bounds. */
-  private static List<Rectangle> screenBounds() {
+  private static List<ScreenArea> screenBounds() {
     if (GraphicsEnvironment.isHeadless()) {
       return List.of();
     }
@@ -498,14 +492,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         .toList();
   }
 
-  static Rectangle usableBounds(GraphicsConfiguration config) {
-    Rectangle bounds = new Rectangle(config.getBounds());
+  private static ScreenArea usableBounds(GraphicsConfiguration config) {
+    Rectangle bounds = config.getBounds();
     Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
-    bounds.x += insets.left;
-    bounds.y += insets.top;
-    bounds.width -= insets.left + insets.right;
-    bounds.height -= insets.top + insets.bottom;
-    return bounds;
+    return new ScreenArea(
+        bounds.x + insets.left,
+        bounds.y + insets.top,
+        bounds.width - insets.left - insets.right,
+        bounds.height - insets.top - insets.bottom);
   }
 
   private boolean isOnScreen(CityLocation location) {
@@ -559,14 +553,23 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         map.getState().getInterpolationMode(),
         settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
-    Appearance.apply(preferences.currentTheme(), zoomFactor(), demandGauge, sidePanel, graphs, map);
+    Appearance.apply(
+        preferences.currentTheme(),
+        zoomFactor(),
+        gameWindow,
+        statusBar,
+        demandGauge,
+        palette,
+        sidePanel,
+        graphs,
+        map);
     idle.update();
   }
 
   private void showBudgetWindow() {
     simulation.whilePaused(() -> {
       showBudgetDialog(
-          this,
+          frame,
           BudgetForm.from(
               getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
           preferences.currentTheme(),
@@ -582,7 +585,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   }
 
   private void showName(Optional<String> cityName) {
-    setTitle(CityFileNames.caption(cityName));
+    frame.setTitle(CityFileNames.caption(cityName));
     status.showName(cityName);
   }
 
@@ -634,19 +637,14 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void settings() {
         simulation.whilePaused(() ->
-            settingsDialog(
-                    MainWindow.this, preferences.currentOptions(), zoomFactor(), preferences::apply)
+            settingsDialog(frame, preferences.currentOptions(), zoomFactor(), preferences::apply)
                 .setVisible(true));
       }
 
       @Override
       public void about() {
         simulation.whilePaused(() ->
-            aboutDialog(
-                    MainWindow.this,
-                    preferences.currentTheme(),
-                    zoomFactor(),
-                    new DesktopBrowser()::open)
+            aboutDialog(frame, preferences.currentTheme(), zoomFactor(), new DesktopBrowser()::open)
                 .setVisible(true));
       }
 
@@ -673,22 +671,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
       @Override
       public void componentMoved(ComponentEvent e) {
         trackBounds();
-      }
-    };
-  }
-
-  private WindowAdapter closingListener() {
-    return new WindowAdapter() {
-      @Override
-      public void windowClosing(WindowEvent e) {
-        closeWindow();
-      }
-
-      @Override
-      public void windowClosed(WindowEvent e) {
-        // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
-        persistWindowBounds();
-        simulation.stop();
       }
     };
   }

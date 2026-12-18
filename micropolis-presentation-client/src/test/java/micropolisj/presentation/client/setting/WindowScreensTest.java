@@ -1,15 +1,13 @@
-package micropolisj.presentation.views.setting;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.Rectangle;
 import java.util.List;
-import micropolisj.presentation.client.setting.WindowBounds;
 import org.junit.jupiter.api.Test;
 
 /** Whether window bounds are usable on the screens. */
 class WindowBoundsTest {
-  private static final Rectangle SCREEN = new Rectangle(0, 0, 1920, 1080);
+  private static final ScreenArea SCREEN = new ScreenArea(0, 0, 1920, 1080);
 
   @Test
   void boundsFullyOnScreenAreVisible() {
@@ -48,7 +46,7 @@ class WindowBoundsTest {
 
   @Test
   void boundsOnSecondScreenAreVisible() {
-    Rectangle secondScreen = new Rectangle(1920, 0, 1920, 1080);
+    ScreenArea secondScreen = new ScreenArea(1920, 0, 1920, 1080);
     WindowBounds bounds = new WindowBounds(2000, 50, 1200, 800, /* maximized= */ false);
 
     assertThat(WindowScreens.isVisibleOnAny(bounds, List.of(SCREEN, secondScreen))).isTrue();
@@ -56,17 +54,17 @@ class WindowBoundsTest {
 
   @Test
   void boundsCoveringTheWholeScreenLookMaximized() {
-    assertThat(WindowScreens.coversAny(new Rectangle(0, 0, 1920, 1080), List.of(SCREEN))).isTrue();
+    assertThat(WindowScreens.coversAny(new ScreenArea(0, 0, 1920, 1080), List.of(SCREEN))).isTrue();
   }
 
   @Test
   void boundsSmallerThanTheScreenDoNotLookMaximized() {
-    assertThat(WindowScreens.coversAny(new Rectangle(100, 50, 1200, 800), List.of(SCREEN)))
+    assertThat(WindowScreens.coversAny(new ScreenArea(100, 50, 1200, 800), List.of(SCREEN)))
         .isFalse();
   }
 
   @Test
   void boundsDoNotLookMaximizedWithoutAnyScreen() {
-    assertThat(WindowScreens.coversAny(new Rectangle(0, 0, 1920, 1080), List.of())).isFalse();
+    assertThat(WindowScreens.coversAny(new ScreenArea(0, 0, 1920, 1080), List.of())).isFalse();
   }
 }
