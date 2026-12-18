@@ -29,7 +29,7 @@ public final class StatusBar extends JPanel {
 
   private final JButton budget = budgetButton();
 
-  public StatusBar(DemandButton demand, StatusPanel status, SpeedControls speed) {
+  public StatusBar(JComponent demand, StatusPanel status, SpeedControls speed) {
     super(new GridBagLayout());
     fundsOpening = status::openBudgetWith;
     setBorder(Spacing.border(2, GAP, 2, GAP));

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import java.awt.Dimension;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JButton;
+import javax.swing.JPanel;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.Snapshot;
 import micropolisj.subsystem.platform.Spacing;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** The bar above the map. */
 class StatusBarTest {
 
-  private final DemandButton demand = new DemandButton(new DemandIndicator());
+  private final JPanel demand = new JPanel();
   private final SpeedControls speed = new SpeedControls(chosen -> {});
   private final StatusBar bar = new StatusBar(demand, new StatusPanel(), speed);
 
@@ -64,7 +65,7 @@ class StatusBarTest {
   }
 
   @Test
-  void putsTheDemandIndicatorAtTheLeftEnd() {
+  void putsTheDemandGaugeAtTheLeftEnd() {
     layOut(1280);
 
     assertThat(demand.getX()).isCloseTo(0, within(Spacing.length(12)));

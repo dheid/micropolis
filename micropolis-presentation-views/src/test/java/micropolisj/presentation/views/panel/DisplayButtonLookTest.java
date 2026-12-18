@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 class DisplayButtonLookTest {
   private final StatusPanel status = new StatusPanel();
   private final AbstractButton funds = fundsOf(status);
-  private final AbstractButton demand = new DemandButton(new DemandIndicator());
 
   private static AbstractButton fundsOf(StatusPanel panel) {
     return Arrays.stream(panel.getComponents())
@@ -30,18 +29,18 @@ class DisplayButtonLookTest {
   }
 
   @Test
-  void bothDisplaysAreReachedWithTheKeyboard() {
-    assertThat(List.of(funds, demand)).allMatch(Component::isFocusable);
+  void theFundsAreReachedWithTheKeyboard() {
+    assertThat(List.of(funds)).allMatch(Component::isFocusable);
   }
 
   @Test
   void aClickDoesNotTakeTheFocusFromTheMap() {
-    assertThat(List.of(funds, demand)).noneMatch(JComponent::isRequestFocusEnabled);
+    assertThat(List.of(funds)).noneMatch(JComponent::isRequestFocusEnabled);
   }
 
   @Test
   void theCursorShowsThatTheDisplaysCanBeClicked() {
-    assertThat(List.of(funds, demand))
+    assertThat(List.of(funds))
         .allMatch(display -> display.getCursor().getType() == Cursor.HAND_CURSOR);
   }
 
@@ -62,26 +61,10 @@ class DisplayButtonLookTest {
                 STRINGS.getString("main.funds_accessible"), GameFormats.funds(1234)));
   }
 
-  @Test
-  void theScreenReaderHearsTheActionOfTheDemand() {
-    assertThat(demand.getAccessibleContext().getAccessibleName())
-        .isEqualTo(STRINGS.getString("main.demand_accessible"));
-  }
-
-  @Test
-  void theDemandGaugeKeepsItsSize() {
-    DemandIndicator gauge = new DemandIndicator();
-    DemandButton button = new DemandButton(gauge);
-    button.setSize(button.getPreferredSize());
-    button.doLayout();
-
-    assertThat(gauge.getSize()).isEqualTo(gauge.getPreferredSize());
-  }
-
   // the margin of a button would move the displays from where they were
   @Test
   void keepsNoRoomAroundTheDisplays() {
-    assertThat(List.of(funds, demand))
+    assertThat(List.of(funds))
         .extracting(AbstractButton::getMargin)
         .containsOnly(new Insets(0, 0, 0, 0));
   }

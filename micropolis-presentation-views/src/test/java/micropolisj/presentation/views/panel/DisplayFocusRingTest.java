@@ -28,12 +28,4 @@ class DisplayFocusRingTest {
     assertThat(painted(funds, /* focused= */ true))
         .isNotEqualTo(painted(funds, /* focused= */ false));
   }
-
-  @Test
-  void theFocusedDemandGaugeLooksDifferent() {
-    AbstractButton demand = new DemandButton(new DemandIndicator());
-
-    assertThat(painted(demand, /* focused= */ true))
-        .isNotEqualTo(painted(demand, /* focused= */ false));
-  }
 }

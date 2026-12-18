@@ -1,8 +1,10 @@
 package micropolisj.presentation.window;
 
+import java.util.function.BiConsumer;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.views.panel.DemandIndicator;
+import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
@@ -16,7 +18,7 @@ record CityViews(
     MicropolisDrawingArea map,
     MiniMapPanel miniMap,
     EvaluationPane evaluation,
-    DemandIndicator demand,
+    BiConsumer<DemandView, CityEventSource> demand,
     GraphsPane graphs,
     NotificationPane notification,
     MessagesPane messages,
@@ -31,7 +33,7 @@ record CityViews(
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),
         city.getCityEvents());
-    demand.setCity(city.getDemand(), city.getCityEvents());
+    demand.accept(city.getDemand(), city.getCityEvents());
     graphs.setCity(city.getHistory(), city.getCityEvents());
     notification.showCity(shown);
     messages.clear();

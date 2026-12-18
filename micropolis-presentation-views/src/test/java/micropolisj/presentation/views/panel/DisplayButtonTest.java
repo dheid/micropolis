@@ -17,7 +17,6 @@ class DisplayButtonTest {
 
   private final StatusPanel status = new StatusPanel();
   private final AbstractButton funds = fundsOf(status);
-  private final AbstractButton demand = new DemandButton(new DemandIndicator());
 
   private static AbstractButton fundsOf(StatusPanel panel) {
     return Arrays.stream(panel.getComponents())
@@ -56,15 +55,5 @@ class DisplayButtonTest {
     pressEnter(funds);
 
     assertThat(opened).containsExactly(BUDGET);
-  }
-
-  @Test
-  void enterPressesTheDemandGauge() {
-    List<String> opened = new ArrayList<>();
-    demand.addActionListener(event -> opened.add("evaluation"));
-
-    pressEnter(demand);
-
-    assertThat(opened).containsExactly("evaluation");
   }
 }
