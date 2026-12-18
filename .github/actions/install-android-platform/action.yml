@@ -1,0 +1,15 @@
+name: Install the Android platform
+description: >-
+  Installs the Android platforms and build tools that micropolis-android-check and the Android
+  target of micropolis-presentation-compose need. The runner image has an SDK (ANDROID_HOME), but not
+  necessarily the platforms 37.0 and 37.1 (the Compose libraries need 37.1) and the build tools.
+  Shared by build.yml and cache-warm.yml, so that both build against the same packages.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the Android platform
+      shell: bash
+      run: |
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
