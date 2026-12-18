@@ -42,26 +42,31 @@ because builds do not clean it.
 - A larger interface, as on a HiDPI screen: add `-Dsun.java2d.uiScale=1.5` (bugs in widths and wrapping often only
   show there).
 - On macOS and Windows leave out `xvfb-run`; the window then opens on the real screen.
+- No window in `list_windows` (and no screenshot target): the game crashed at start; read `get_app_output`
+  for the stack trace (a `ComposePanel` without preferred size failed in `pack()` once, #906).
 - No `xvfb-run` (it vanished from the maintainer machine once): `Xvnc :77 -geometry 1200x800 -depth 24 &` (TightVNC,
   without `-SecurityTypes`), start the game with `DISPLAY=:77`, take the picture with `DISPLAY=:77 import -window root
   <file>.png`; `java.awt.Robot` screen capture is refused there.
 
 ## 3. Open a city
 
-1. `find_component` with query `Sample Cities` by `TEXT`, then `click` it; the welcome dialog stays open behind the
-   list of cities.
-2. `handle_dialog` with button `Open` and `windowIndex` 2.
-3. `select_window` 0, `move_window` to 0, 0 and `resize_window` to the size to check (1280 × 800 is the smallest the
+1. The welcome dialog and the list of sample cities are Compose, which `find_component` by `TEXT` and
+   `handle_dialog` do not see: `select_window` 1, take a screenshot of it, then `find_component` with query
+   `ComposePanel` by `CLASS` and `click` the panel of the dialog (its bounds match the dialog) at the `x`/`y` of the
+   button in the screenshot ("Sample Cities…" and then "Open", or "Found City on This Map" for a generated map).
+2. `select_window` 0, `move_window` to 0, 0 and `resize_window` to the size to check (1280 × 800 is the smallest the
    interface is designed for, 1600 × 1000 fits the virtual screen).
 
 ## 4. Act
 
 - Menus: `select_menu_item` with a path such as `Overlays > Population Density` or `Disasters > Monster`. An item that
-  asks first answers `pending` with the dialog; answer it with `handle_dialog` (for the monster: `Release Monster`).
-- Components: `find_component` by `TEXT`, `TOOLTIP` or `CLASS` (`SplitPaneDivider` finds the dividers, `JViewport` the
-  map and the scrolled panels; the bounds tell them apart), then `click`.
+  asks first answers `pending` with the dialog; it is a Compose prompt, so click its `ComposePanel` at the button
+  (screenshot of `select_window` 1 first) instead of `handle_dialog`.
+- Components: `find_component` by `TEXT`, `TOOLTIP` or `CLASS` (`SplitPaneDivider` finds the dividers), then `click`.
+  The map, the tool palette, the side panel and the status bar are `ComposePanel`s (query `ComposePanel` by `CLASS`,
+  the bounds tell them apart): `click`, `drag` and `mouse_wheel` on them with `x`/`y` relative to the panel.
 - Dividers: `drag` from the divider (`fromX` 2) to a point in another component (`toUid`, for example the map's
-  viewport); `toX`/`toY` are relative to the target and must lie inside it.
+  `ComposePanel`); `toX`/`toY` are relative to the target and must lie inside it.
 - Keys: `press_key`, for example `F8` for the dividers or `ESCAPE` for the notification.
 - After closing a modal dialog (budget, settings, a prompt), call `select_window` 0 before you look at the simulation:
   `xvfb-run` has no window manager, which would activate the main window again, and the clicks of the tools do not
@@ -88,7 +93,9 @@ jar in Xvfb, opens the menu at that x position (Help is at 423) and takes the sc
 
 ## 6. Finish
 
-`stop_app` with the session id. If the user wants to try the game themself, start it on their screen in the
+First copy the output of the game, because `stop_app` deletes it: `cp <outputFile of launch_app> <scratchpad>/`,
+then `grep -E "Exception|Error" | grep -v "Linux GL context"` on the copy (`LineUnavailableException` is the missing
+sound device of Xvfb). Then `stop_app` with the session id. If the user wants to try the game themself, start it on their screen in the
 background:
 
 ```bash
