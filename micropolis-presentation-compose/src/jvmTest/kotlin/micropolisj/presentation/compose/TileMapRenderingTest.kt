@@ -8,8 +8,7 @@ import java.util.Random
 import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.map.TileView
-import micropolisj.foundation.setting.InterpolationMode
-import micropolisj.subsystem.render.TileImages
+import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
@@ -38,8 +37,8 @@ private class SeededTiles : TileView {
 
 class TileMapRenderingTest {
   @Test
-  fun drawsTheSameTilesAsTheSwingRenderer() {
-    val differing = differingPixels(composeMap(SeededTiles()), swingMap(SeededTiles()))
+  fun drawsTheSameTilesAsTheClassicRenderer() {
+    val differing = GoldenImage("seeded-tiles").mismatch(composeMap(SeededTiles()))
 
     assertThat(differing).isEmpty()
   }
@@ -87,26 +86,4 @@ class TileMapRenderingTest {
       }
     return ImageIO.read(ByteArrayInputStream(png.bytes))
   }
-
-  private fun swingMap(tiles: TileView): BufferedImage {
-    val images = TileImages.getInstance(TILE, InterpolationMode.NEAREST_NEIGHBOR)
-    val map = BufferedImage(SIZE * TILE, SIZE * TILE, BufferedImage.TYPE_INT_ARGB)
-    val graphics = map.createGraphics()
-    for (y in 0 until SIZE) {
-      for (x in 0 until SIZE) {
-        graphics.drawImage(images.getTileImage(tiles.getTile(x, y).code), x * TILE, y * TILE, null)
-      }
-    }
-    graphics.dispose()
-    return map
-  }
-
-  private fun differingPixels(actual: BufferedImage, expected: BufferedImage): List<String> =
-    (0 until expected.height).flatMap { y ->
-      (0 until expected.width)
-        .filter { x -> actual.getRGB(x, y) != expected.getRGB(x, y) }
-        .map { x ->
-          "$x,$y: ${actual.getRGB(x, y).toUInt().toString(16)} instead of ${expected.getRGB(x, y).toUInt().toString(16)}"
-        }
-    }
 }

@@ -1,5 +1,4 @@
 plugins {
-  `java-test-fixtures`
   id("micropolis.java-module")
   id("micropolis.testing")
   id("micropolis.coverage")

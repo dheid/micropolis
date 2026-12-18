@@ -14,14 +14,14 @@ import org.junit.jupiter.api.Test
 private const val WIDTH = 39
 private const val HEIGHT = 47
 
-/** The gauge must look as the Swing indicator did; the pictures were drawn by it. */
+/** The gauge must look as the classic indicator did; the pictures were drawn by it. */
 class DemandPictureRenderingTest {
-  @Test fun drawsLowDemandAsTheSwingIndicatorDid() = check("low", FixedDemand(-800, -400, -1600))
+  @Test fun drawsLowDemandAsTheClassicIndicatorDid() = check("low", FixedDemand(-800, -400, -1600))
 
   @Test
-  fun drawsBalancedDemandAsTheSwingIndicatorDid() = check("balanced", FixedDemand(300, -300, 0))
+  fun drawsBalancedDemandAsTheClassicIndicatorDid() = check("balanced", FixedDemand(300, -300, 0))
 
-  @Test fun drawsHighDemandAsTheSwingIndicatorDid() = check("high", FixedDemand(1500, 900, 1200))
+  @Test fun drawsHighDemandAsTheClassicIndicatorDid() = check("high", FixedDemand(1500, 900, 1200))
 
   private fun check(name: String, demand: FixedDemand) {
     val expected =

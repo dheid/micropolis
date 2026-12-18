@@ -28,8 +28,6 @@ kotlin {
         implementation(libs.assertj.core)
         implementation(libs.compose.ui.test)
         implementation(project(":micropolis-testing"))
-        // the Java2D renderer of the classic look, whose pictures the Compose drawing must equal
-        implementation(project.dependencies.testFixtures(project(":micropolis-subsystems")))
         // the city whose budget the form shows
         implementation(project(":micropolis-gameplay"))
         // jazzer-junit is not needed here; the engine and the launcher run the tests
