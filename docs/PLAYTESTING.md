@@ -162,11 +162,11 @@ is. All members may be left out:
 The file is named after seed, simulation time (week), finding, view and the number of the picture, such as
 `seed42-week125-F1-map-3.png`. With a report folder, every new finding also gets a picture by itself, taken while the
 city still shows the defect and named in the member `picture`. The same input gives the same picture on a machine, and nothing is scaled by its settings. Panels are written in
-Java's `Dialog` font (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so they can differ between machines and need
-an installed font: on a Linux machine without fonts Java draws no text. Maps need none of that. Panels
+the default font of Skia (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so they can differ between machines and
+need an installed font. Maps need none of that. Panels
 show the state of the city, not of a window of the game, and are in English unless `locale` asks otherwise.
 
-The painter (module `micropolis-presentation-painter`) draws with the front end and is found as a service (`CityPainter`), so
+The painter (module `micropolis-presentation-painter`) draws with the composables of the game (`ImageComposeScene`, no display needed) and is found as a service (`CityPainter`), so
 pictures need the game JAR.
 
 ## Answers and exit codes

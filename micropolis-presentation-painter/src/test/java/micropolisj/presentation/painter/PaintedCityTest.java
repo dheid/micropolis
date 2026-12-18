@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 /** What painting leaves of the city. */
 class PaintedCityTest {
 
-  private final CityPainter painter = new SwingCityPainter();
+  private final CityPainter painter = new ComposeCityPainter();
 
   private static City city() {
     City city = new City(new Random(42));
@@ -49,7 +49,6 @@ class PaintedCityTest {
     return new ReleaseProbe(city);
   }
 
-  // Swing's look and feel holds on to what it painted last, so another city is painted first
   @ParameterizedTest
   @EnumSource(PictureView.class)
   void letsGoOfThePaintedCityForTheNextOne(PictureView view) throws IOException {

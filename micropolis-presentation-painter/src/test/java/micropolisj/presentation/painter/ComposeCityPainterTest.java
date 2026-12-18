@@ -2,7 +2,6 @@ package micropolisj.presentation.painter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -12,9 +11,6 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.ServiceLoader;
 import javax.imageio.ImageIO;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.plaf.metal.MetalLookAndFeel;
 import micropolisj.foundation.map.MapState;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -29,9 +25,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-class SwingCityPainterTest {
+class ComposeCityPainterTest {
 
-  private final CityPainter painter = new SwingCityPainter();
+  private final CityPainter painter = new ComposeCityPainter();
 
   private static City city() {
     City city = new City(new Random(42));
@@ -86,19 +82,9 @@ class SwingCityPainterTest {
     assertThat(painter.paint(city, request)).isEqualTo(painter.paint(city, request));
   }
 
-  // the playtest runs without the launcher of the game
-  @Test
-  void paintsWithTheLookOfTheGame() throws IOException, UnsupportedLookAndFeelException {
-    UIManager.setLookAndFeel(new MetalLookAndFeel());
-
-    painter.paint(city(), request(PictureView.BUDGET, null));
-
-    assertThat(UIManager.getLookAndFeel()).isInstanceOf(FlatLightLaf.class);
-  }
-
   @Test
   void isFoundByThePlaytest() {
     assertThat(ServiceLoader.load(CityPainter.class).findFirst())
-        .containsInstanceOf(SwingCityPainter.class);
+        .containsInstanceOf(ComposeCityPainter.class);
   }
 }

@@ -1,0 +1,100 @@
+package micropolisj.presentation.painter;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.Locale;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.City;
+import micropolisj.presentation.client.budget.BalanceTable;
+import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.budget.BudgetOptionsModel;
+import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.notification.MessageLog;
+import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.compose.picture.MapSection;
+import micropolisj.presentation.compose.picture.PlaytestPictures;
+import micropolisj.presentation.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.PictureRequest;
+import micropolisj.presentation.playtest.picture.Tile;
+import micropolisj.presentation.playtest.picture.TileArea;
+
+/**
+ * Paints pictures with the composables of the game, without a window or a display. The same city
+ * gives the same picture on a machine; texts are in the default font of Skia, which the system
+ * provides.
+ */
+public final class ComposeCityPainter implements CityPainter {
+
+  @Override
+  public byte[] paint(City city, PictureRequest request) {
+    Locale locale = request.locale();
+    // the models format numbers and dates with the default locale
+    Locale before = Locale.getDefault();
+    Locale.setDefault(locale);
+    try {
+      return draw(city, request, locale);
+    } finally {
+      Locale.setDefault(before);
+    }
+  }
+
+  private static byte[] draw(City city, PictureRequest request, Locale locale) {
+    return switch (request.view()) {
+      case MAP -> map(city, request);
+      case MINIMAP -> PlaytestPictures.miniMap(city.getMapSource(), request.overlay());
+      case BUDGET -> budget(city, locale);
+      case EVALUATION -> evaluation(city, locale);
+      case GRAPHS -> graphs(city, locale);
+      case ZONE -> zone(city, request, locale);
+      case MESSAGES -> messages(request, locale);
+    };
+  }
+
+  private static byte[] map(City city, PictureRequest request) {
+    TileArea area = request.area();
+    Tile mark = request.mark();
+    return PlaytestPictures.map(
+        city.getMapSource(),
+        new MapSection(area.x(), area.y(), area.width(), area.height(), request.tileSize()),
+        mark == null ? null : new CityLocation(mark.x(), mark.y()));
+  }
+
+  private static byte[] budget(City city, Locale locale) {
+    BudgetModel model = new BudgetModel(city.getBudget(), city.getBudgetNumbers());
+    return PlaytestPictures.budget(
+        model,
+        new BudgetOptionsModel(city.getSettings()),
+        BalanceTable.from(city.getBudget()),
+        locale);
+  }
+
+  private static byte[] evaluation(City city, Locale locale) {
+    EvaluationModel model =
+        new EvaluationModel(
+            city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel());
+    return PlaytestPictures.evaluation(model, city.getCityEvents(), locale);
+  }
+
+  private static byte[] graphs(City city, Locale locale) {
+    GraphBoard board = new GraphBoard(city.getHistory(), city.getCityEvents());
+    try {
+      return PlaytestPictures.graphs(board, locale);
+    } finally {
+      board.close();
+    }
+  }
+
+  private static byte[] zone(City city, PictureRequest request, Locale locale) {
+    Tile tile = checkNotNull(request.mark(), "no tile to explain");
+    NotificationBoard board = new NotificationBoard(city.getMapSource());
+    board.showZoneStatus(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
+    return PlaytestPictures.zone(board, locale);
+  }
+
+  private static byte[] messages(PictureRequest request, Locale locale) {
+    MessageLog log = new MessageLog();
+    request.messages().forEach(log::appendCityMessage);
+    return PlaytestPictures.messages(log, locale);
+  }
+}

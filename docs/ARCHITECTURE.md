@@ -50,8 +50,9 @@ every view without knowing one, and a view can be shown (by the painter of the p
 | Launcher | `micropolisj.Micropolis` | –                                |
 | Painter  | `presentation.painter`   | –                                |
 | Window   | `presentation.window`    | launcher                         |
-| Views    | `presentation.views`     | window, painter                  |
+| Views    | `presentation.views`     | window                           |
 | Client   | `presentation.client`    | launcher, window, views, painter |
+| Compose  | `presentation.compose`   | launcher, window, painter        |
 | Playtest | `presentation.playtest`  | painter                          |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
@@ -80,15 +81,15 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: look and platform, drawing the map, sound output                                                         | foundation                          | Guava, FlatLaf                        |
 | `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                                                                                 | subsystems, client, gameplay        | Guava, FlatLaf                        |
 | `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                                                                        | views, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                                                                               | views, subsystems, playtest         | Guava                                 |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                         | compose, client, playtest           | Guava                                 |
 | `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables that replace the Swing parts; not in the player JAR ([MIGRATION.md](MIGRATION.md))                               | –                                   | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                   | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                   | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
-`micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the views and
-panels of the front end, which `micropolis-presentation-views` and `micropolis-subsystems` export for it
-(`ArchitectureTest` keeps every other package out of them). `micropolis-distribution` is no layer and holds no code: as
+`micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the composables of
+`micropolis-presentation-compose` (`PlaytestPictures`, drawn with `ImageComposeScene`), so unlike the other JPMS modules it
+is on the class path, like the window module. The layer rule lets it use the compose layer (#841). `micropolis-distribution` is no layer and holds no code: as
 the only module that sees all others, it builds the player JAR and the coverage report of all modules (which counts only
 modules it names, so it names each) and holds the architecture tests of the whole game. The engine and the subsystems
 pass the foundation on (`requires transitive`), so the table lists it only where nothing else brings it.
@@ -255,8 +256,7 @@ notification panel follows in #602). The budget panel is the pattern:
   contracts. It knows no UI toolkit and is tested headless with a hand-written fake of the contract.
 - The budget form is a composable (`BudgetContent` and `BudgetScreen` in `micropolis-presentation-compose`) that only
   renders the model and forwards input to it; `BalanceTable` is the model of its table. The playtest picture of the
-  budget (`BudgetPicture` in the painter) draws the same model with Swing labels, because Compose does not run on the
-  module path.
+  budget is this composable too, drawn without a window by the painter (`PlaytestPictures`).
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
   notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to
