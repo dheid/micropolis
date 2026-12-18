@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,7 +49,8 @@ private val FOOTER_PADDING = 12.dp
  * the far left and apart; the [secondary] actions stand next to the [primary] one at the far right.
  * The primary button is the default one: it has the focus and Enter presses it, unless the focused
  * control uses Enter itself. Escape runs [onEscape], which presses [cancel], or [primary] in a
- * dialog without it.
+ * dialog without it. [footerStart] holds options that hold for the whole dialog, such as check
+ * boxes; they take the start of the footer, and [cancel] then stands with the other buttons.
  */
 @Composable
 public fun DialogButtons(
@@ -57,6 +60,7 @@ public fun DialogButtons(
   secondary: List<DialogAction> = emptyList(),
   onEscape: () -> Unit = cancel?.onClick ?: primary.onClick,
   verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+  footerStart: (@Composable RowScope.() -> Unit)? = null,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val focus = remember { FocusRequester() }
@@ -70,7 +74,7 @@ public fun DialogButtons(
         content = content,
       )
     },
-    footer = { Footer(primary, cancel, secondary, focus) },
+    footer = { Footer(primary, cancel, secondary, focus, footerStart) },
     modifier =
       modifier
         .onPreviewKeyEvent { event ->
@@ -94,6 +98,7 @@ private fun Footer(
   cancel: DialogAction?,
   secondary: List<DialogAction>,
   focus: FocusRequester,
+  start: (@Composable RowScope.() -> Unit)?,
 ) {
   Column {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -103,12 +108,25 @@ private fun Footer(
         .padding(horizontal = MicropolisTheme.spacing.l, vertical = FOOTER_PADDING),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      if (cancel != null) {
-        OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }
+      if (start != null) {
+        // the options wrap below each other where the buttons leave them too little room
+        FlowRow(
+          Modifier.weight(1f),
+          horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+          verticalArrangement = Arrangement.Center,
+        ) {
+          start()
+        }
         Spacer(Modifier.width(MicropolisTheme.spacing.apart))
+      } else {
+        if (cancel != null) {
+          OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }
+          Spacer(Modifier.width(MicropolisTheme.spacing.apart))
+        }
+        Spacer(Modifier.weight(1f))
       }
-      Spacer(Modifier.weight(1f))
-      secondary.forEach { action ->
+      val right = if (start != null && cancel != null) secondary + cancel else secondary
+      right.forEach { action ->
         OutlinedButton(action.onClick, Modifier.focusRing()) { Text(action.label) }
         Spacer(Modifier.width(MicropolisTheme.spacing.s))
       }
