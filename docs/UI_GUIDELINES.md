@@ -87,13 +87,18 @@ visual styles, icons and fonts are not copied (AGENTS.md section 8). These rules
   input is needed; frequent commands on top, groups set apart by separators.
 - **Dialogs**: buttons name the action instead of Yes/No/OK; primary action at the far right, secondary actions to
   its left, Cancel/Quit or a destructive alternative at the far left, set apart; Esc cancels; Enter never confirms
-  something destructive; no dialog only to inform and no stacked dialogs.
+  something destructive; no dialog only to inform and no stacked dialogs. A new dialog opens through `DialogHost`
+  (`ask`) and returns its answer as a `CompletionStage`, so that nothing waits on the UI thread and the simulation
+  pauses meanwhile (AGENTS.md 6.3).
+- **Starting the game**: a change to a window, a dialog at the start or the start itself is started under Xvfb
+  (`/play-check`) before it is pushed, because the headless tests do not run the application, and Compose's
+  `application { }` exits at once when its first composition shows no window.
 - **Visual hierarchy**: exactly one primary action per dialog, set as default button (Enter) and filled with the
   palette's accent color; all other buttons plain and alike, so the next step is obvious at a glance.
 - **Layout**: the same window margin on all sides (16 px), 8 px between related controls, 16 px between groups, from
   shared constants; window sized from its content, no large empty areas; controls sit next to what they act on
   (preview navigation under the preview), and every group of options has a label naming the setting.
-- **Labels**: a label is linked to its field (`setLabelFor`, mnemonic), and combo boxes show the current value.
+- **Labels**: a label is linked to its field (merged semantics, so that a screen reader reads both, and a mnemonic), and combo boxes show the current value.
 - **Controls**: check boxes name the state they switch, without double negation; radio buttons always form a group
   for exactly one of several options, phrased in parallel, with a sensible preselection; radio buttons (2–5 options)
   left-aligned under their label, or a segmented control; compact arrow
@@ -341,23 +346,23 @@ HIG sections on [layout](https://developer.apple.com/design/human-interface-guid
 dialog.
 
 **One primary action.** Every dialog that asks for a decision has exactly one primary action: the step most players
-take next (*Play*, *Save*). Make it the default button (`getRootPane().setDefaultButton(…)`), so that Enter triggers
-it, and make it the most prominent control, filled with the accent color of the central palette (see
+take next (*Play*, *Save*). Make it the default button: Enter triggers it (a key handler on the content of the
+dialog, as in `BudgetContent`), and make it the most prominent control, filled with the accent color of the central palette (see
 [Appearance](#appearance)); its label keeps a contrast of at least 4.5:1 to that fill. All other buttons stay plain
 and look alike. Navigation inside the dialog (previous or next item) is never styled like a dialog action. A
 destructive primary action gets no default button (see [Dialogs](#dialogs)).
 
 **Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
 units) at 100 % scaling, scaled with the UI. Inside, 8 px between related controls, 16 px between groups and 24 px
-above the button row. Keep these values as named constants in one place of the front end instead of literals
-in each panel, so that all dialogs share the same rhythm. Size the window from its content (`pack()`); the dominant
+above the button row. Keep these values as named `dp` constants in one place instead of literals in each composable, so that
+all dialogs share the same rhythm. Choose the size of the dialog (`DialogSize`) to fit its content; the dominant
 element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
 large empty area beside them.
 
 **Grouping (proximity).** Controls that belong together stand close together and apart from the rest:
 
 - A group of options gets a label above it that names the setting (*Difficulty*), so the meaning is clear before
-  the options are read. Prefer a heading label and spacing to an etched `TitledBorder` box, which adds visual noise.
+  the options are read. Prefer a heading label and spacing to a titled box around the group, which adds visual noise.
 - Controls that act on one element sit at that element: navigation for a preview goes directly below it, centered,
   or at its sides.
 - The button row at the bottom contains only the dialog's own actions, in the order given under [Dialogs](#dialogs).
@@ -366,7 +371,8 @@ large empty area beside them.
 
 - Radio buttons for two to five mutually exclusive options: always with a group label, stacked and left-aligned
   under it, top-aligned with the content next to them – never floating vertically centered in free space.
-- A segmented control (a row of adjacent `JToggleButton`s in one `ButtonGroup`, with the group label) suits two to
+- A segmented control (a row of adjacent buttons of which one is selected, such as Material 3's
+  `SingleChoiceSegmentedButtonRow`, with the group label) suits two to
   five short options next to the content they change, and takes less room than radio buttons. Every segment stays
   reachable by keyboard and has a mnemonic or arrow-key navigation.
 - Compact arrow buttons (‹ and ›) instead of wide text buttons for stepping through items next to a preview; as
@@ -376,7 +382,7 @@ large empty area beside them.
   and below at 100 % scaling; buttons in one row share the same height.
 
 **Image wells.** A preview (map, graph, picture) sits in a calm frame: a 1 px hairline border in a neutral color,
-slightly rounded corners (about 4 px) and at most a faint shadow, drawn by one shared `Border` of ours. No lowered
+slightly rounded corners (about 4 px) and at most a faint shadow, drawn by one shared modifier of ours. No lowered
 bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
 inside keeps its classic look and is never smoothed.
 

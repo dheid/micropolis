@@ -62,10 +62,8 @@ Made by the maintainer on 2026-12-17:
 1. [Gradle build](https://github.com/dheid/micropolis/milestone/25): done, see below.
 2. [Kotlin and Compose foundation](https://github.com/dheid/micropolis/milestone/26): done except detekt
    ([#777](https://github.com/dheid/micropolis/issues/777), waiting for a stable detekt 2.0), see below.
-3. [Compose front end](https://github.com/dheid/micropolis/milestone/27): Swing replaced step by step by composables in a
-   `ComposePanel`, the window last, then Swing and FlatLaf removed (#806–#844; the order of work is in the milestone's
-   description).
-4. Android app: not planned yet.
+3. [Compose front end](https://github.com/dheid/micropolis/milestone/27): done except its follow-ups, see below.
+4. Android app: no milestone yet; what it needs from the current modules is [below](#milestone-4-android-app).
 
 The [Android preparation](https://github.com/dheid/micropolis/milestone/8) is done (2026-12-17): every piece of logic
 that moved into `micropolis-presentation-client` makes a composable thinner.
@@ -85,12 +83,55 @@ Jupiter on Linux and Windows, golden images, a coverage gate, the Android target
 and CodeQL. The player JAR carries it with the Skiko libraries of all six systems (`ShadedJarComposeTest`). The convention plugins are described in [BUILD.md](BUILD.md), the
 commands in AGENTS.md section 3, the history in the closed issues #767–#776.
 
+## Milestone 3: Compose front end (done)
+
+Swing was replaced part by part by composables in a `ComposePanel`, the window last, and then removed with FlatLaf
+([#842](https://github.com/dheid/micropolis/issues/842), release 3.0.0): the game is a Compose `application { }`
+(`GameApplication`), its dialogs are state of `DialogHost`, and every question to the player is asynchronous. What
+stays true is in [ARCHITECTURE.md](ARCHITECTURE.md) (modules, the remaining desktop APIs, `ComposeArchitectureTest`),
+[UI_GUIDELINES.md](UI_GUIDELINES.md) and AGENTS.md sections 5.4a and 6.3; the steps are in the closed issues #806–#842
+and in the pitfalls below. Open follow-ups: screenshots of the documentation
+([#843](https://github.com/dheid/micropolis/issues/843)), the accessibility and desktop convention check
+([#844](https://github.com/dheid/micropolis/issues/844)), the manual check of shortcuts, focus and window events
+([#859](https://github.com/dheid/micropolis/issues/859)), the scroll bars of the map
+([#907](https://github.com/dheid/micropolis/issues/907)), the mini map legend for screen readers
+([#909](https://github.com/dheid/micropolis/issues/909)) and test scenes drawn from another thread
+([#932](https://github.com/dheid/micropolis/issues/932)).
+
+## Milestone 4: Android app
+
+Not scheduled yet. The plan is what the app needs from the modules as they are today (checked 2026-12-18):
+
+- **Ready**: foundation, gameplay and client are free of desktop APIs, compile for Android with D8 and are linted
+  against it in the job `Android check` (`micropolis-android-check`, `AndroidApiArchitectureTest`). The composables in
+  `commonMain` of `micropolis-presentation-compose` compile for the Android target in the same job.
+- **Composables to move or split**: most composables of the game live in `jvmMain` (the map, mini map, graphs,
+  evaluation, messages, side panel, settings, `MicropolisTheme`, `GuiText`). Those that use no desktop API move to
+  `commonMain`; desktop-only stays in `jvmMain` and needs an Android counterpart: the application and its windows
+  (`GameApplication`, the `DialogWindow`s of `DialogHost`), the file dialog (`CityFileDialog`), the screens
+  (`Screens.kt`), the AWT key codes of the shortcuts (`KeyNames`), the wheel of the map (`MapPointerInput` reads AWT's
+  `MouseWheelEvent`), the clipboard (`AboutDialog`) and the `EventThreadScheduler`, which runs on the AWT event thread
+  ([desktop APIs](ARCHITECTURE.md#desktop-apis-of-the-front-end)).
+- **Adapters of existing interfaces**: sound (`SoundOutput` of the foundation; `ClipSoundOutput` uses `javax.sound`),
+  stored settings (`PreferenceStore` of the client; `JavaPreferenceStore` uses `java.util.prefs`), the browser
+  (`Browser`), the scheduler (`Scheduler`) and an SLF4J backend; no native libraries of our own.
+- **Files**: `UserPrompts` returns the chosen city as a `java.io.File`, but Android's Storage Access Framework gives
+  content URIs, so the choosers or `CityFiles` need a stream-based variant.
+- **Lifecycle**: window events reach the client through the toolkit-free `WindowReactions` (`shown`, `closeRequested`,
+  `activeChanged`, `foregroundChanged`, `minimizedChanged`), which an `Activity` can call from its lifecycle.
+- **Dialogs**: the questions to the player are already asynchronous (`UserPrompts` returns `CompletionStage`s), which
+  fits Android dialogs that never block.
+- **Android 17**: adaptive layout without fixed orientation or aspect ratio, edge-to-edge with insets, predictive back,
+  input without hover or right click (#584), TalkBack semantics.
+- **Distribution** of the app: [#586](https://github.com/dheid/micropolis/issues/586).
+
 ## Rules
 
 - **One topic, one file**: a convention plugin in `build-logic` holds one topic of the build (compiler, tests, coverage,
   analysis, formatting, player JAR), so that changes to different topics do not collide.
-- **No new Swing features**: issues that would change Swing or AWT code carry the label `blocked` (since 2026-12-15)
-  until milestone 3 has ported the part they touch ([porting rules](#porting-rules)). Logic that needs no UI toolkit still goes into `micropolis-presentation-client`.
+- **No Swing**: from 2026-12-15 until #842 issues that would change Swing code carried the label `blocked` until
+  milestone 3 had ported their part; since #842 no class may use Swing (`ComposeArchitectureTest`). Logic that needs no
+  UI toolkit goes into `micropolis-presentation-client`.
 - **Android compatibility**: foundation, gameplay and client use no JDK API that Android lacks
   (`AndroidApiArchitectureTest`), and the bytecode stays at release 21; raise it only when the Android check
   ([#733](https://github.com/dheid/micropolis/issues/733), module `micropolis-android-check`, running in CI since
@@ -99,7 +140,8 @@ commands in AGENTS.md section 3, the history in the closed issues #767–#776.
 
 ## Porting rules
 
-For every issue of milestone 3 that replaces a Swing part with a composable:
+Written for the issues of milestone 3, which replaced each Swing part with a composable; all but "Port one to one" and
+"Free the blocked issues" hold for every new or changed composable:
 
 - **Port one to one**: the same content, order, texts (the same ResourceBundle keys), behavior and keyboard access as
   the Swing part, with Material 3 controls in the colors of the chosen theme. The game graphics of the classic mode stay
@@ -219,7 +261,8 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   state of `DialogHost`, whose `ask` returns a `CompletionStage`. Every question to the player is asynchronous (`UserPrompts`,
   `PromptDialog`, `ScenarioChooser`, `DestructionPrompts`), and the simulation pauses until the answer arrives
   (`SimulationPause.pausedUntil`; `askPaused` is gone). Window events go through `WindowEvents` and `WindowReactions`
-  of the client, the Space key that drags the map is `MapDragKey`, and the window bounds are `WindowPlacement`. No class
+  of the client, the menu bar is a composable inside the window (`GameMenuBar`, on macOS too, instead of the system
+  menu bar), the Space key that drags the map is `MapDragKey`, and the window bounds are `WindowPlacement`. No class
   uses `javax.swing`, `com.formdev` or `androidx.compose.ui.awt` (`ComposeArchitectureTest`). `micropolis-subsystems` was
   merged into `micropolis-presentation-window`; the Java2D `RenderingTest` is replaced by Compose rendering tests with
   `GoldenImage`, and the interface zoom is `InterfaceScale` instead of FlatLaf. Gates: window 31.8 %, compose 50 %.
@@ -230,8 +273,8 @@ Collected while planning milestones 1 and 2. The issues of milestone 3 build on 
 milestone 4:
 
 - **Compose module**: one module, the only one with Kotlin (architecture rule from
-  [#769](https://github.com/dheid/micropolis/issues/769)). Desktop-only APIs (`ComposePanel`, windows, menus, file
-  dialogs) stay in `jvmMain`; everything else in `commonMain`, compiled for Android in CI.
+  [#769](https://github.com/dheid/micropolis/issues/769)). Desktop-only APIs (windows, file dialogs, `java.awt`) stay
+  in `jvmMain`; everything else in `commonMain`, compiled for Android in CI.
 - **Window module and `ComposePanel`** (result of [#773](https://github.com/dheid/micropolis/issues/773), scratch
   experiment with Compose Multiplatform 1.13.0, Skiko 0.156.1, JDK 25, nothing committed; the maintainer decides in
   milestone 3). The `ComposePanel` itself works: a Swing `JFrame` with the panel from
@@ -272,10 +315,5 @@ milestone 4:
   [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images were drawn again with Skia (#842), because it
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.
 - **Look**: Material 3 with the colors of the classic theme; the game graphics of the classic mode stay as they are.
-- **Android 17**: adaptive layout without fixed orientation or aspect ratio, edge-to-edge with insets, predictive back,
-  input without hover or right click (#584), TalkBack semantics.
-- **Android adapters** of existing interfaces: settings (`PreferenceStore`, Android has no `java.util.prefs` backend),
-  sound (`SoundOutput`, no `javax.sound`), files through the Storage Access Framework, an SLF4J backend; no native
-  libraries of our own.
-- **Distribution** of the app: [#586](https://github.com/dheid/micropolis/issues/586).
+- **Android**: moved to [Milestone 4](#milestone-4-android-app).
 

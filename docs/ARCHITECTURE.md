@@ -75,13 +75,13 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 
 |               Module               |                                                                                     Holds                                                                                     |              Depends on               |         Libraries at runtime          |
 |------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the `Scheduler` contract  | –                                     | Guava                                 |
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract                            | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
 | `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | gameplay                              | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                          | compose, client, playtest             | Guava                                 |
-| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); not in the player JAR ([MIGRATION.md](MIGRATION.md)) | –                                     | Compose                               |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); inside the player JAR ([MIGRATION.md](MIGRATION.md)) | –                                     | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                            | all modules above                     | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                               | –                                     | ArchUnit (a test dependency)          |
 
@@ -107,6 +107,19 @@ The window module has no `module-info.java`: it is on the class path, because th
 reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
 packages with the code under test. Players get one JAR with all modules (Shadow plugin in distribution), written to
 `build/libs/` in the repository root.
+
+### Desktop APIs of the front end
+
+Compose draws every window and dialog, so no class uses Swing or the AWT hosts of Compose (`ComposeArchitectureTest`).
+A few `java.desktop` APIs remain, because Compose Desktop offers nothing of its own for them or builds on them:
+`javax.sound` for the sound output (`ClipSoundOutput`), the native file dialog (`FileDialog` in `CityFileDialog`), the
+Dock icon and the browser (`Taskbar` in `AppIcon`, `Desktop` in `DesktopBrowser`), the screens and their insets
+(`Screens.kt`), the clipboard (`AboutDialog`), the AWT event thread on which Compose runs (`EventQueue` in
+`GameApplication`, `EventThreadScheduler`, `CityFileDialog`), the AWT key and wheel events behind Compose's
+(`KeyNames`, `MapPointerInput`), the resize cursor of the dividers (`FoldingSplit`) and the headless check at the start
+(`Micropolis`). They stay in `jvmMain` of the compose module or in the window module, never in `commonMain`, the client
+or below. A new use needs a reason in the pull request, because each one is a part that an Android app has to replace
+([MIGRATION.md](MIGRATION.md#milestone-4-android-app)).
 
 ### Android check with D8
 
@@ -251,7 +264,7 @@ notification panel follows in #602). The budget panel is the pattern:
   budget is this composable too, drawn without a window by the painter (`PlaytestPictures`).
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
-  notice and returns a `Notice` (title, detail, kind, place); `NotificationPane` only renders it and maps `NoticeKind` to
+  notice and returns a `Notice` (title, detail, kind, place); the composables (`NotificationScreen`, `NotificationContent`) only render it and map `NoticeKind` to
   colors ([#602](https://github.com/dheid/micropolis/issues/602)).
 
 ## The simulation of the original
