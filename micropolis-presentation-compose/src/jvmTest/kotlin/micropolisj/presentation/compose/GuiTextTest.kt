@@ -24,6 +24,18 @@ class GuiTextTest {
   }
 
   @Test
+  fun keepsTheApostropheOfATextWithoutArguments() {
+    assertThat(formatGuiText(Locale.FRENCH, "settings.smooth_scaling", arrayOf()))
+      .isEqualTo("Mise à l'échelle lissée")
+  }
+
+  @Test
+  fun unescapesTheDoubledApostropheOfAPattern() {
+    assertThat(formatGuiText(Locale.FRENCH, "main.error_open_city", arrayOf("a.cty")))
+      .startsWith("Impossible d'ouvrir a.cty.")
+  }
+
+  @Test
   fun failsLoudlyForAKeyThatDoesNotExist() {
     assertThatThrownBy { formatGuiText(Locale.ENGLISH, "no.such.key", arrayOf()) }
       .isInstanceOf(MissingResourceException::class.java)
