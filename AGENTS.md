@@ -913,4 +913,9 @@ once they turn into a general rule; delete them once fixed.
   real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
 - 2026-12-17 – PMD findings of new Java types (`ShortMethodName` for `of`) show only in `pmdMain`, not in `test --tests` –
   run `.claude/scripts/quick-check.sh <module>` right after adding a type, before the full `build`.
+- 2026-12-18 – `sd` replaces **every** match, so adding an import after another one (`sd 'import a.B;' 'import a.X;\nimport a.B;'`)
+  duplicates it wherever the text recurs – use `Edit` for a single place, or look at the result with `sd --preview`.
+- 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
+  without the Swing MCP server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
+  which is harmless. A Compose dialog (welcome, settings) is invisible to the Swing MCP `find_component`; press its keys instead.
 

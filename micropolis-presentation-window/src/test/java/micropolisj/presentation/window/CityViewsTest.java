@@ -2,18 +2,16 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.panel.MessagesPane;
-import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -36,7 +34,7 @@ class CityViewsTest {
             CityPanels.graphsPane(city),
             CityPanels.notificationPane(city),
             new MessagesPane(),
-            new StatusPanel());
+            new StatusBarModel());
     views.show(city);
     return views;
   }
@@ -81,10 +79,8 @@ class CityViewsTest {
 
     CityViews views = viewsOf(city);
 
-    assertThat(Arrays.stream(views.status().getComponents()))
-        .filteredOn(JLabel.class::isInstance)
-        .extracting(label -> ((JLabel) label).getText())
-        .contains(GameFormats.date(city.getSimulation().time().getCityTime()));
+    assertThat(views.status().getDate())
+        .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

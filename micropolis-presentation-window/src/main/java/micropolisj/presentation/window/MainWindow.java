@@ -12,6 +12,7 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
+import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
@@ -78,6 +80,7 @@ import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowBounds;
+import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -95,9 +98,6 @@ import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.presentation.views.panel.SidePanel;
-import micropolisj.presentation.views.panel.SpeedControls;
-import micropolisj.presentation.views.panel.StatusBar;
-import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
@@ -122,7 +122,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final JScrollPane drawingAreaScroll;
   private final DemandGaugePanel demandGauge;
   private final MessagesPane messagesPane = new MessagesPane();
-  private final StatusPanel status = new StatusPanel();
+  private final StatusBarModel status = new StatusBarModel();
   private final MiniMapPanel miniMap;
   private final NotificationPane notificationPane;
   private final FoldingPane graphsFold;
@@ -143,7 +143,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final ZoomController zoom;
   private final PlayerViewState playerView = new PlayerViewState();
   private final GameActions actions;
-  private final SpeedControls speedControls;
   private final ScenarioVerdict verdicts;
   private final SettingsActions preferences;
   private final CityFiles files;
@@ -205,14 +204,13 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> getPlayed().getSimulation(),
             () -> getPlayed().getSettings(),
             loopListener(changes));
-    speedControls = new SpeedControls(speed -> errors.guard(() -> chooseSpeed(speed)));
     idle =
         new IdlePause(
             timers,
             drawingArea::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
             () -> engine.getSettings().getOptions().simSpeed(),
-            speedControls::show);
+            status::showSpeed);
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found);
     sounds =
@@ -283,7 +281,9 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     menuBar.showRecentCities(settings.getRecentCities());
     setJMenuBar(menuBar);
 
-    buildLayout(() -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)));
+    buildLayout(
+        () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
+        speed -> errors.guard(() -> chooseSpeed(speed)));
     pack();
     setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
@@ -394,7 +394,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
   }
 
-  private void buildLayout(Runnable openBudget) {
+  private void buildLayout(Runnable openBudget, Consumer<Speed> chooseSpeed) {
     setIconImages(AppIcon.windowImages());
     ToolPalette palette = new ToolPalette(this::useTool);
     // the tools keep their width, the side panel takes as much as the player gives it
@@ -402,9 +402,15 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(palette);
     new ViewTracker(drawingArea, drawingAreaScroll, playerView).start();
-    StatusBar bar = new StatusBar(demandGauge.getPanel(), status, speedControls);
-    bar.openBudgetWith(openBudget);
-    add(bar, BorderLayout.PAGE_START);
+    add(
+        statusBarPanel(
+            demandGauge.getPanel(),
+            status,
+            this::currentTheme,
+            InterfaceLook::zoomFactor,
+            openBudget,
+            chooseSpeed),
+        BorderLayout.PAGE_START);
   }
 
   private void bindKeys(ErrorReporter errors) {
