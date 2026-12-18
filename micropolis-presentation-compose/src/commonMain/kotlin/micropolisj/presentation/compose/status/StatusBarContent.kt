@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
@@ -130,9 +132,16 @@ public fun StatusBarContent(
 }
 
 @Composable
-private fun Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
+private fun RowScope.Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
   if (texts.cityName.isNotEmpty()) {
-    Text(texts.cityName, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    // the window title has the name too, so it gives way before a value is cut
+    Text(
+      texts.cityName,
+      Modifier.weight(1f, fill = false),
+      fontWeight = FontWeight.SemiBold,
+      overflow = TextOverflow.Ellipsis,
+      maxLines = 1,
+    )
     GroupDivider()
   }
   Labeled(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }

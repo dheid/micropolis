@@ -28,7 +28,11 @@ private val LANGUAGES = listOf("en", "bn", "de", "es", "fr", "hi", "ja", "pt-BR"
 @OptIn(ExperimentalTestApi::class)
 class StatusBarWidthTest {
   // the width of the population with its label, the last of the values, and of the fastest speed
-  private fun widths(language: String, barWidth: Int): Pair<Float, Float> {
+  private fun widths(
+    language: String,
+    barWidth: Int,
+    cityName: String = "New City",
+  ): Pair<Float, Float> {
     var widths = 0f to 0f
     runComposeUiTest {
       setContent {
@@ -37,7 +41,7 @@ class StatusBarWidthTest {
             Box(Modifier.requiredWidth(barWidth.dp)) {
               StatusBarContent(
                 StatusTexts(
-                  "New City",
+                  cityName,
                   guiText("main.date_label"),
                   "Sep 1900",
                   guiText("main.funds_label"),
@@ -70,6 +74,13 @@ class StatusBarWidthTest {
   fun everyLanguageLeavesRoomForAllValues() {
     assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH).first })
       .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
+  }
+
+  // as wider fonts do, a long name leaves less room than the bar has
+  @Test
+  fun aLongNameGivesWayToTheValues() {
+    assertThat(widths("de", STATUS_BAR_WIDTH, "Llanfairpwllgwyngyll upon Micropolis").first)
+      .isEqualTo(widths("de", AMPLE_WIDTH).first)
   }
 
   @Test
