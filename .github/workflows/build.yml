@@ -1,9 +1,9 @@
 name: Java CI
 
 # Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
-# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main only run on Linux, in one
-# job that runs every task anew and saves the outputs, which the Linux jobs of pull requests restore, so that they
-# only run what their change affects (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
+# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main run on Linux and Windows, one job
+# each that runs every task anew and saves the outputs, which the Linux and Windows jobs of pull requests restore, so
+# that they only run what their change affects (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
@@ -238,9 +238,9 @@ jobs:
   windows-part:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
     # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
-    # included. Not a required check: "Build (windows-latest)" below reports for both.
+    # included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
+    # "all" that builds everything anew and saves the outputs, which the parts of pull requests restore (game cache).
     name: Windows build (part ${{ matrix.part }})
-    if: github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
@@ -249,17 +249,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - part: 1
-            tasks: >-
-              :micropolis-foundation:build :micropolis-testing:build :micropolis-gameplay:build
-              :micropolis-subsystems:build :micropolis-presentation-client:build
-              :micropolis-presentation-playtest:build
-          - part: 2
-            tasks: >-
-              build -x :micropolis-foundation:test -x :micropolis-testing:test -x :micropolis-gameplay:test
-              -x :micropolis-subsystems:test -x :micropolis-presentation-client:test
-              -x :micropolis-presentation-playtest:test
+        part: ${{ fromJSON(github.event_name == 'pull_request' && '["1","2"]' || '["all"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -272,18 +262,29 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
+          game-cache: ${{ github.event_name == 'pull_request' && 'read' || 'write' }}
+          game-cache-name: windows
       - name: Build and test
         # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
-        # so they only run on Linux (docs/BUILD.md, "Gradle CI caches").
+        # so they only run on Linux (docs/BUILD.md, "Gradle CI caches"). The flags must stay the same for
+        # every part, so that the parts of pull requests find what main saved.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         env:
-          TASKS: ${{ matrix.tasks }}
-        # TASKS is split into words on purpose.
-        run: >-
-          ./gradlew $TASKS --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
-          -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
-          -Pmicropolis.skipPlatformIndependentChecks
+          PART: ${{ matrix.part }}
+          PART_1_MODULES: >-
+            micropolis-foundation micropolis-testing micropolis-gameplay micropolis-subsystems
+            micropolis-presentation-client micropolis-presentation-playtest
+        run: |
+          tasks=()
+          case "$PART" in
+            1) for module in $PART_1_MODULES; do tasks+=(":$module:build"); done ;;
+            2) tasks=(build); for module in $PART_1_MODULES; do tasks+=(-x ":$module:test"); done ;;
+            *) tasks=(build) ;;
+          esac
+          ./gradlew "${tasks[@]}" --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
+            -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport \
+            -Pmicropolis.skipPlatformIndependentChecks
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -306,7 +307,7 @@ jobs:
   windows:
     # The required check of the Windows build. It needs both parts and runs even when one failed, because a
     # skipped required check counts as passed: so its `if` only leaves out cancelled runs and pushes to main,
-    # which have no Windows build (docs/SUPPLY_CHAIN.md).
+    # whose single Windows part only fills the game cache (docs/SUPPLY_CHAIN.md).
     name: Build (windows-latest)
     needs: windows-part
     if: github.event_name == 'pull_request' && !cancelled()
@@ -498,11 +499,11 @@ jobs:
           git push -q origin badges
 
   prune-game-caches:
-    # Each Linux job of main saves its outputs under the commit (setup-java-gradle, input game-cache); pull requests
+    # Each Linux and Windows job of main saves its outputs under the commit (setup-java-gradle, input game-cache); pull requests
     # only restore the newest, so the older ones would just fill the 10 GB cache quota of the repository.
     name: Prune game caches
     if: github.event_name == 'push' && !cancelled()
-    needs: [build, analysis, android]
+    needs: [build, windows-part, analysis, android]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

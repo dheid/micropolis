@@ -140,7 +140,10 @@ and static analysis stay in separate jobs.
   so only a green build of `main` decides what is reused. Before, every pull request ran every task, about 6 minutes
   for the Linux build. A change to something Gradle does not see as an input (fonts or other files of the runner image)
   shows up in the next build of `main`, which runs everything. The job `Prune game caches` deletes the entries of older
-  commits once the same job of the new commit has saved one. Windows and macOS keep running everything. The Linux
+  commits once the same job of the new commit has saved one. Windows does the same (since 2026-12-18): a push to `main`
+  runs one Windows part `all`, which builds everything anew and saves the entry `windows`, and both Windows parts of a
+  pull request restore it; that costs one Windows run per merge, which nothing waits for. The parts must keep the same
+  flags as that run, or the task keys differ and nothing is reused. macOS keeps running everything. The Linux
   build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
