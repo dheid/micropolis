@@ -1,7 +1,10 @@
 package micropolisj.presentation.compose
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import java.net.URI
@@ -11,10 +14,10 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.text.AboutText
 import micropolisj.presentation.client.text.LicenseText
 import micropolisj.presentation.compose.dialog.DialogHost
-import micropolisj.presentation.compose.dialog.DialogSize
 
 private const val APP_ICON = "/micropolism-128.png"
-private val DIALOG_SIZE = DialogSize(600, 580)
+// wide enough for the links of the first tab in two rows
+private val DIALOG_WIDTH = 600.dp
 
 /**
  * Shows the About dialog of [host] in the colors of [theme] at the interface size [zoom], closed by
@@ -28,7 +31,7 @@ public fun showAboutDialog(
   browser: Predicate<URI>,
 ): CompletionStage<Unit> {
   val about = AboutText.current()
-  return host.askThemed("main.about_caption", DIALOG_SIZE, theme, zoom, Unit) { answer ->
+  return host.askThemed("main.about_caption", theme, zoom, Unit) { answer ->
     AboutContent(
       texts = aboutTexts(about),
       report = about.report(),
@@ -37,6 +40,7 @@ public fun showAboutDialog(
         Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null)
       },
       onClose = { answer(Unit) },
+      modifier = Modifier.width(DIALOG_WIDTH),
       icon = remember { loadGameImage(APP_ICON) },
     )
   }

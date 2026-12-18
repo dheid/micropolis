@@ -5,17 +5,13 @@ import androidx.compose.runtime.mutableStateListOf
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 
-/** The size of the content of a dialog in dp, before the interface size scales it. */
-public data class DialogSize(val width: Int, val height: Int)
-
 /**
- * An open dialog: its title, its size, what it shows and what its close button does. [answer]
- * closes it with an answer, which [answered] hands on.
+ * An open dialog: its title, what it shows and what its close button does; its window takes the
+ * size of what it shows ([Dialogs]). [answer] closes it with an answer, which [answered] hands on.
  */
 public class OpenDialog<T>
 internal constructor(
   public val title: String,
-  public val size: DialogSize,
   private val host: DialogHost,
   private val closing: OpenDialog<T>.() -> Unit,
   private val show: @Composable (answer: (T) -> Unit) -> Unit,
@@ -53,27 +49,25 @@ public class DialogHost {
   internal val open = mutableStateListOf<OpenDialog<*>>()
 
   /**
-   * Opens a dialog titled [title] of the size [size] that shows [content], which gets the function
-   * that answers it. Its close button answers [closed].
+   * Opens a dialog titled [title] that shows [content], which gets the function that answers it.
+   * Its close button answers [closed].
    */
   public fun <T> ask(
     title: String,
-    size: DialogSize,
     closed: T,
     content: @Composable (answer: (T) -> Unit) -> Unit,
-  ): CompletionStage<T> = open(title, size, { answer(closed) }, content).answered
+  ): CompletionStage<T> = open(title, { answer(closed) }, content).answered
 
   /**
-   * Opens a dialog titled [title] of the size [size] that shows [content]; its close button runs
-   * [closing], which may answer it. The dialog is returned, so that others can answer it too.
+   * Opens a dialog titled [title] that shows [content]; its close button runs [closing], which may
+   * answer it. The dialog is returned, so that others can answer it too.
    */
   public fun <T> open(
     title: String,
-    size: DialogSize,
     closing: OpenDialog<T>.() -> Unit,
     content: @Composable (answer: (T) -> Unit) -> Unit,
   ): OpenDialog<T> {
-    val dialog = OpenDialog(title, size, this, closing, content)
+    val dialog = OpenDialog(title, this, closing, content)
     open.add(dialog)
     return dialog
   }

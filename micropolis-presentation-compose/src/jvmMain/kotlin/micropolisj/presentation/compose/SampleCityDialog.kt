@@ -6,9 +6,6 @@ import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.sample.SampleCity
 import micropolisj.presentation.compose.dialog.DialogHost
-import micropolisj.presentation.compose.dialog.DialogSize
-
-private val DIALOG_SIZE = DialogSize(620, 560)
 
 /**
  * Lets the player pick a sample city in a dialog of [host] ([SampleCityContent] in the colors of
@@ -20,7 +17,7 @@ public fun chooseSampleCity(
   theme: InterfaceTheme,
   zoom: Float,
 ): CompletionStage<SampleCity?> =
-  host.ask<SampleCity?>(dialogTitle("samples.caption"), DIALOG_SIZE, null) { answer ->
+  host.ask<SampleCity?>(dialogTitle("samples.caption"), null) { answer ->
     Themed(theme, zoom) { SampleCityChooser(answer) }
   }
 

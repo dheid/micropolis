@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,18 +29,25 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
+// the footer of the mockups is 14 dp high above and below its buttons; the filled one is inset by
+// its focus ring, so 12 dp keep both kinds of button close to that
+private val FOOTER_PADDING = 12.dp
+
 /**
  * The body of a dialog: its [content], set in by the margin of a dialog and arranged by
  * [verticalArrangement], above the footer bar with the buttons of the dialog rules, which a divider
- * sets apart and which keeps the color of the panels. [cancel], the action that cancels, leaves or
- * destroys, stands at the far left and apart; the [secondary] actions stand next to the [primary]
- * one at the far right. The primary button is the default one: it has the focus and Enter presses
- * it, unless the focused control uses Enter itself. Escape runs [onEscape], which presses [cancel],
- * or [primary] in a dialog without it.
+ * sets apart and which keeps the color of the panels. The content scrolls where the window is too
+ * small for it, so it takes no weights along the vertical axis, and a part of it that scrolls
+ * itself needs a maximum height. [cancel], the action that cancels, leaves or destroys, stands at
+ * the far left and apart; the [secondary] actions stand next to the [primary] one at the far right.
+ * The primary button is the default one: it has the focus and Enter presses it, unless the focused
+ * control uses Enter itself. Escape runs [onEscape], which presses [cancel], or [primary] in a
+ * dialog without it.
  */
 @Composable
 public fun DialogButtons(
@@ -53,32 +62,45 @@ public fun DialogButtons(
   val focus = remember { FocusRequester() }
   // the primary action can change while the dialog is open, so it is focused again
   LaunchedEffect(primary.label) { focus.requestFocus() }
-  Column(
-    modifier
-      .onPreviewKeyEvent { event ->
-        val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-        if (escape) onEscape()
-        escape
-      }
-      .onKeyEvent { event ->
-        val enter =
-          event.type == KeyEventType.KeyUp &&
-            (event.key == Key.Enter || event.key == Key.NumPadEnter)
-        if (enter) primary.onClick()
-        enter
-      }
-  ) {
-    // the content takes what the buttons leave, so that they stay in view
-    Column(
-      Modifier.weight(1f, fill = false).padding(MicropolisTheme.spacing.l),
-      verticalArrangement,
-      content = content,
-    )
+  DialogBody(
+    content = {
+      Column(
+        Modifier.verticalScroll(rememberScrollState()).padding(MicropolisTheme.spacing.l),
+        verticalArrangement,
+        content = content,
+      )
+    },
+    footer = { Footer(primary, cancel, secondary, focus) },
+    modifier =
+      modifier
+        .onPreviewKeyEvent { event ->
+          val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+          if (escape) onEscape()
+          escape
+        }
+        .onKeyEvent { event ->
+          val enter =
+            event.type == KeyEventType.KeyUp &&
+              (event.key == Key.Enter || event.key == Key.NumPadEnter)
+          if (enter) primary.onClick()
+          enter
+        },
+  )
+}
+
+@Composable
+private fun Footer(
+  primary: DialogAction,
+  cancel: DialogAction?,
+  secondary: List<DialogAction>,
+  focus: FocusRequester,
+) {
+  Column {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(
       Modifier.fillMaxWidth()
         .background(MaterialTheme.colorScheme.surface)
-        .padding(horizontal = MicropolisTheme.spacing.l, vertical = MicropolisTheme.spacing.m),
+        .padding(horizontal = MicropolisTheme.spacing.l, vertical = FOOTER_PADDING),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       if (cancel != null) {

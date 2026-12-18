@@ -4,10 +4,6 @@ import java.util.concurrent.CompletionStage
 import java.util.function.Consumer
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.compose.dialog.DialogHost
-import micropolisj.presentation.compose.dialog.DialogSize
-
-// the height of the form in French at the largest interface size, which has the most lines
-private const val DIALOG_HEIGHT = 440
 
 /**
  * Shows the settings dialog of [host] in the colors of the theme of [current] at the interface size
@@ -21,8 +17,7 @@ public fun showSettingsDialog(
   zoom: Float,
   onSave: Consumer<GameOptions>,
 ): CompletionStage<Unit> {
-  val size = DialogSize(SETTINGS_WIDTH.value.toInt(), DIALOG_HEIGHT)
-  return host.askThemed("settings.title", size, current.theme(), zoom, Unit) { answer ->
+  return host.askThemed("settings.title", current.theme(), zoom, Unit) { answer ->
     SettingsContent(current, onSave = { onSave.accept(it) }, onCancel = { answer(Unit) })
   }
 }

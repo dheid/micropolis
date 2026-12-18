@@ -1,8 +1,12 @@
 package micropolisj.presentation.compose.dialog
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import java.io.File
 import java.util.Locale
 import java.util.Random
@@ -37,22 +41,32 @@ private const val SEED = 7L
 // enough years for the columns of the balance table
 private const val YEARS_OF_HISTORY = 2
 private const val MAX_STEPS = 100_000
+private const val SCREEN_WIDTH = 1920
+private const val SCREEN_HEIGHT = 1080
+private val SCREEN = DpSize(SCREEN_WIDTH.dp, SCREEN_HEIGHT.dp)
 
 /**
- * Draws every dialog off screen, opened by the function the game opens it with and therefore at its
- * size (without the title bar of the system), and keeps the pictures as `dialog-*.png` in
+ * Draws every dialog off screen, opened by the function the game opens it with and at the size its
+ * window takes (without the title bar of the system), and keeps the pictures as `dialog-*.png` in
  * `build/reports/compose-shots/`, so that dialogs can be looked at without a display.
  */
 class DialogShotsTest {
   private val host = DialogHost()
 
   /** Draws the dialog opened last and returns the number of colors in its picture. */
+  @OptIn(ExperimentalComposeUiApi::class)
   private fun shoot(name: String): Int {
     val dialog = host.dialogs().last()
-    val scene =
-      ImageComposeScene(dialog.size.width, dialog.size.height, Density(1f)) {
-        CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { dialog.Content() }
+    val content: @Composable () -> Unit = {
+      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
+        DialogFrame(SCREEN, onPreferredSize = {}) { dialog.Content() }
       }
+    }
+    // the window takes the size of its content, as Dialogs packs it
+    val probe = ImageComposeScene(SCREEN_WIDTH, SCREEN_HEIGHT, Density(1f), content = content)
+    val size = probe.calculateContentSize()
+    probe.close()
+    val scene = ImageComposeScene(size.width, size.height, Density(1f), content = content)
     try {
       scene.render()
       val image = scene.render()

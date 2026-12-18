@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class DialogHostTest {
   private val host = DialogHost()
 
-  private fun ask() = host.ask("title", DialogSize(100, 50), closed = 0) { _ -> }
+  private fun ask() = host.ask("title", closed = 0) { _ -> }
 
   @Test
   fun `an asked question is open`() {
@@ -40,7 +40,7 @@ class DialogHostTest {
 
   @Test
   fun `an opened dialog can be answered by others`() {
-    val dialog = host.open("title", DialogSize(1, 1), closing = {}) { _: (Int) -> Unit -> }
+    val dialog = host.open("title", closing = {}) { _: (Int) -> Unit -> }
 
     dialog.answer(2)
 
@@ -49,7 +49,7 @@ class DialogHostTest {
 
   @Test
   fun `only the first answer counts`() {
-    val dialog = host.open("title", DialogSize(1, 1), closing = {}) { _: (Int) -> Unit -> }
+    val dialog = host.open("title", closing = {}) { _: (Int) -> Unit -> }
     dialog.answer(2)
 
     dialog.answer(3)
@@ -60,7 +60,7 @@ class DialogHostTest {
   @Test
   fun `the closing of a dialog can do something else than answer`() {
     var asked = false
-    host.open("title", DialogSize(1, 1), closing = { asked = true }) { _: (Int) -> Unit -> }
+    host.open("title", closing = { asked = true }) { _: (Int) -> Unit -> }
 
     host.open.single().closeRequested()
 

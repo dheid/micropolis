@@ -21,7 +21,7 @@ class NewCityContentSizeTest {
     val view = NewCityView(0, true, false, "My City", "https://example.org/manual", true)
     setContent {
       Themed(InterfaceTheme.LIGHT, 1f) {
-        Box(Modifier.size(NEW_CITY_DIALOG_SIZE.width.dp, NEW_CITY_DIALOG_SIZE.height.dp)) {
+        Box(Modifier.size(820.dp, 600.dp)) {
           NewCityContent(
             view,
             TEXTS,

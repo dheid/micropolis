@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +32,8 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ICON_SIZE = 48.dp
+// of one height for every tab, so that the dialog keeps its size when another one is chosen
+private val TABS_HEIGHT = 320.dp
 private const val LINK_ARROW = " ↗"
 
 /**
@@ -51,11 +53,11 @@ public fun AboutContent(
 ) {
   DialogButtons(
     primary = DialogAction(texts.close, onClose),
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     AboutHeader(texts, report, icon, onCopy)
-    AboutTabs(texts, onOpen, Modifier.weight(1f))
+    AboutTabs(texts, onOpen, Modifier.height(TABS_HEIGHT))
   }
 }
 

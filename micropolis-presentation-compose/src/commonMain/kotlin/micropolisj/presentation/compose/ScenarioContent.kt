@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,6 +42,7 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
 private val TEXT_WIDTH = 320.dp
+private val DETAILS_HEIGHT = 480.dp
 
 /** What the dialog shows of one scenario: [title] in the list, the rest beside the map. */
 public data class ScenarioItem(
@@ -88,8 +90,7 @@ public fun ScenarioContent(
       },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    // the briefing takes only the room the buttons leave, or a long one pushes them out
-    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       Column(
         Modifier.width(LIST_WIDTH).focusRing().focusable().selectableGroup().semantics {
           contentDescription = texts.list
@@ -126,7 +127,8 @@ public fun ScenarioContent(
 @Composable
 private fun Details(item: ScenarioItem, previewName: String, preview: @Composable () -> Unit) {
   Column(
-    Modifier.width(TEXT_WIDTH).verticalScroll(rememberScrollState()),
+    // of one height for every scenario, so that the dialog keeps its size while one is chosen
+    Modifier.width(TEXT_WIDTH).height(DETAILS_HEIGHT).verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     Box(Modifier.semantics { contentDescription = previewName }) { preview() }

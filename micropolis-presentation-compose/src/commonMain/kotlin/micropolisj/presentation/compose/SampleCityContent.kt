@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,6 +42,8 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
 private val TEXT_WIDTH = 320.dp
+// a long list scrolls inside this height instead of making the dialog taller
+private val LIST_HEIGHT = 400.dp
 
 /** What the dialog shows of one sample city: [title] in the list, [description] beside the map. */
 public data class SampleCityItem(val title: String, val description: String)
@@ -83,10 +86,10 @@ public fun SampleCityContent(
       },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    // the list takes only the room the buttons leave, or a long one pushes them out of the dialog
-    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       Column(
         Modifier.width(LIST_WIDTH)
+          .heightIn(max = LIST_HEIGHT)
           .verticalScroll(rememberScrollState())
           .focusRing()
           .focusable()
