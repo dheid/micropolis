@@ -19,10 +19,11 @@ import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
 
 /**
- * The width of the tool palette at an interface size of 100 %: three buttons of 34 pixels and the
- * name of the longest tool.
+ * The width of the tool palette at an interface size of 100 %: the road and the rail button of 56
+ * pixels with their gap and the ring of the chosen tool, and the card of the chosen tool beside
+ * them.
  */
-internal const val PALETTE_WIDTH: Int = 140
+internal const val PALETTE_WIDTH: Int = 156
 
 /**
  * The tool palette of the main window, which is the tool selection of the game as well; [onSelect]
