@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -107,7 +106,6 @@ public fun NewCityContent(
   val continueOffered = view.continueName != null
   DialogButtons(
     primary = if (continueOffered) continued else found,
-    modifier = Modifier.padding(MicropolisTheme.spacing.m),
     cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
     secondary = listOfNotNull(found.takeIf { continueOffered }),
     onEscape = handlers.onDismiss,

@@ -1,13 +1,17 @@
 package micropolisj.presentation.compose.dialog
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,11 +32,13 @@ import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
- * The body of a dialog: its [content] above the button row of the dialog rules. [cancel], the
- * action that cancels, leaves or destroys, stands at the far left and apart; the [secondary]
- * actions stand next to the [primary] one at the far right. The primary button is the default one:
- * it has the focus and Enter presses it, unless the focused control uses Enter itself. Escape runs
- * [onEscape], which presses [cancel], or [primary] in a dialog without it.
+ * The body of a dialog: its [content], set in by the margin of a dialog and arranged by
+ * [verticalArrangement], above the footer bar with the buttons of the dialog rules, which a divider
+ * sets apart and which keeps the color of the panels. [cancel], the action that cancels, leaves or
+ * destroys, stands at the far left and apart; the [secondary] actions stand next to the [primary]
+ * one at the far right. The primary button is the default one: it has the focus and Enter presses
+ * it, unless the focused control uses Enter itself. Escape runs [onEscape], which presses [cancel],
+ * or [primary] in a dialog without it.
  */
 @Composable
 public fun DialogButtons(
@@ -60,11 +66,21 @@ public fun DialogButtons(
             (event.key == Key.Enter || event.key == Key.NumPadEnter)
         if (enter) primary.onClick()
         enter
-      },
-    verticalArrangement,
+      }
   ) {
-    content()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // the content takes what the buttons leave, so that they stay in view
+    Column(
+      Modifier.weight(1f, fill = false).padding(MicropolisTheme.spacing.l),
+      verticalArrangement,
+      content = content,
+    )
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+      Modifier.fillMaxWidth()
+        .background(MaterialTheme.colorScheme.surface)
+        .padding(horizontal = MicropolisTheme.spacing.l, vertical = MicropolisTheme.spacing.m),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       if (cancel != null) {
         OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }
         Spacer(Modifier.width(MicropolisTheme.spacing.apart))

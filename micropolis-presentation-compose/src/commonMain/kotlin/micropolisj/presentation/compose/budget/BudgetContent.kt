@@ -69,7 +69,7 @@ public fun BudgetContent(
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
-    modifier = modifier.padding(MicropolisTheme.spacing.s),
+    modifier = modifier,
     cancel = DialogAction(texts.cancel, onCancel),
     secondary = listOf(DialogAction(texts.reset, onReset)),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),

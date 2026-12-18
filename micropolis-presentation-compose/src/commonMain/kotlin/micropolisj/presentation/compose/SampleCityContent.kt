@@ -72,7 +72,7 @@ public fun SampleCityContent(
     primary = DialogAction(texts.open) { onOpen(chosen) },
     cancel = DialogAction(texts.cancel, onCancel),
     modifier =
-      Modifier.padding(MicropolisTheme.spacing.m).onPreviewKeyEvent { event ->
+      Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
           Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -73,9 +72,7 @@ public fun SettingsContent(
           onSave(shown)
           onCancel()
         },
-      modifier =
-        Modifier.width(SETTINGS_WIDTH)
-          .padding(MicropolisTheme.spacing.m, MicropolisTheme.spacing.s),
+      modifier = Modifier.width(SETTINGS_WIDTH),
       cancel = DialogAction(cancel, onCancel),
       secondary = listOf(DialogAction(reset) { change { reset() } }),
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),

@@ -51,15 +51,7 @@ public fun AboutContent(
 ) {
   DialogButtons(
     primary = DialogAction(texts.close, onClose),
-    modifier =
-      modifier
-        .fillMaxSize()
-        .padding(
-          start = MicropolisTheme.spacing.m,
-          top = MicropolisTheme.spacing.m,
-          end = MicropolisTheme.spacing.m,
-          bottom = MicropolisTheme.spacing.s,
-        ),
+    modifier = modifier.fillMaxSize(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     AboutHeader(texts, report, icon, onCopy)

@@ -32,7 +32,7 @@ class AboutContentTest {
       },
       onCopy = { copied.add(it) },
       onClose = { closed = true },
-      modifier = Modifier.width(480.dp).height(360.dp),
+      modifier = Modifier.width(480.dp).height(480.dp),
     )
   }
 

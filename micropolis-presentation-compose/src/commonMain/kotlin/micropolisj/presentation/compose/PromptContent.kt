@@ -3,7 +3,6 @@ package micropolisj.presentation.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +46,6 @@ public fun PromptContent(
   val actions = buttons.mapIndexed { index, label -> DialogAction(label) { onAnswer(index) } }
   DialogButtons(
     primary = actions[defaultButton],
-    modifier = Modifier.padding(MicropolisTheme.spacing.m),
     cancel = actions.first().takeIf { defaultButton > 0 },
     secondary = actions.filterIndexed { index, _ -> index > 0 && index != defaultButton },
     onEscape = { onAnswer(cancelButton) },
