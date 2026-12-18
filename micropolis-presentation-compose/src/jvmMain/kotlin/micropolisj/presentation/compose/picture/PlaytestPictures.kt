@@ -1,0 +1,181 @@
+package micropolisj.presentation.compose.picture
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import java.util.Locale
+import micropolisj.foundation.map.CityLocation
+import micropolisj.foundation.map.MapState
+import micropolisj.foundation.map.TileFrames
+import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.foundation.timing.ScheduledTask
+import micropolisj.foundation.timing.Scheduler
+import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.view.CityEventSource
+import micropolisj.presentation.client.budget.BalanceTable
+import micropolisj.presentation.client.budget.BudgetModel
+import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.client.evaluation.EvaluationModel
+import micropolisj.presentation.client.graph.GraphBoard
+import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.notification.MessageLog
+import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.budget.BudgetScreen
+import micropolisj.presentation.compose.evaluation.EvaluationScreen
+import micropolisj.presentation.compose.graph.GraphChart
+import micropolisj.presentation.compose.graph.GraphColors
+import micropolisj.presentation.compose.map.GhostTiles
+import micropolisj.presentation.compose.map.MapLayer
+import micropolisj.presentation.compose.map.MapPictures
+import micropolisj.presentation.compose.map.MapScene
+import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.SpriteImages
+import micropolisj.presentation.compose.map.drawMap
+import micropolisj.presentation.compose.messages.MessageText
+import micropolisj.presentation.compose.minimap.MiniMapPicture
+import micropolisj.presentation.compose.notification.NotificationScreen
+
+private const val MARK_WIDTH = 2f
+private val MARK = Color.Magenta
+private val THEME = InterfaceTheme.LIGHT
+private const val MINI_MAP_TILE = 3
+private const val BUDGET_WIDTH = 520
+private const val EVALUATION_WIDTH = 280
+private const val GRAPHS_WIDTH = 480
+private const val GRAPHS_HEIGHT = 300
+private const val ZONE_WIDTH = 400
+private const val ZONE_HEIGHT = 230
+private const val MESSAGES_WIDTH = 400
+private const val MESSAGES_HEIGHT = 32
+
+/**
+ * A rectangle of [width] by [height] tiles from the tile at [x] and [y], each [tileSize] pixels.
+ */
+public data class MapSection(
+  val x: Int,
+  val y: Int,
+  val width: Int,
+  val height: Int,
+  val tileSize: Int,
+)
+
+/**
+ * The pictures of the headless playtest, drawn with the composables of the game into a PNG file and
+ * without a window. The same city gives the same picture on a machine; texts are drawn in the
+ * default font of Skia, which the system provides.
+ */
+public object PlaytestPictures {
+
+  /** The tiles of [section] with the sprites of [city], the tile [mark] framed if there is one. */
+  @JvmStatic
+  public fun map(city: MapSource, section: MapSection, mark: CityLocation?): ByteArray {
+    val tile = section.tileSize
+    return renderPng(section.width * tile, section.height * tile) {
+      // the pictures are made inside the scene, because Compose registers its graphics with the
+      // first scene of the JVM and an image made before it fails
+      val scene = remember { sceneOf(city, section) }
+      val pictures = remember { MapPictures(SpriteImages(), GhostTiles(frames(), TileSheets())) }
+      Canvas(Modifier.fillMaxSize()) {
+        drawMap(scene, pictures, 1f)
+        mark?.let { frame(it, section) }
+      }
+    }
+  }
+
+  /** The whole [city] in the map [state], three pixels for each tile. */
+  @JvmStatic
+  public fun miniMap(city: MapSource, state: MapState): ByteArray =
+    renderPng(city.tiles().width * MINI_MAP_TILE, city.tiles().height * MINI_MAP_TILE) {
+      MiniMapPicture(city, state, frame = null, modifier = Modifier.fillMaxSize())
+    }
+
+  /** The budget form of [model], with its [options] and the [balance] of the last years. */
+  @JvmStatic
+  public fun budget(
+    model: BudgetModel,
+    options: BudgetOptionsModel,
+    balance: BalanceTable,
+    locale: Locale,
+  ): ByteArray =
+    renderPanel(BUDGET_WIDTH, 0, locale) {
+      BudgetScreen(model, options, balance, onClose = {})
+    }
+
+  /** The public opinion and the statistics of [model], which follows [events]. */
+  @JvmStatic
+  public fun evaluation(
+    model: EvaluationModel,
+    events: CityEventSource,
+    locale: Locale,
+  ): ByteArray = renderPanel(EVALUATION_WIDTH, 0, locale) { EvaluationScreen(model, events) }
+
+  /** The plot of the graphs of [board]. */
+  @JvmStatic
+  public fun graphs(board: GraphBoard, locale: Locale): ByteArray =
+    renderFixedPanel(GRAPHS_WIDTH, GRAPHS_HEIGHT, locale) {
+      GraphChart(board.view(), GraphColors.forTheme(THEME), Modifier.fillMaxSize())
+    }
+
+  /** The notification that [board] shows, with the excerpt of the map around its place. */
+  @JvmStatic
+  public fun zone(board: NotificationBoard, locale: Locale): ByteArray =
+    renderFixedPanel(ZONE_WIDTH, ZONE_HEIGHT, locale) { NotificationScreen(board) { THEME } }
+
+  /** The lines of [log], at least a line high. */
+  @JvmStatic
+  public fun messages(log: MessageLog, locale: Locale): ByteArray =
+    // a plain column: the lazy list of the screen keeps layout state that belongs to one thread
+    renderPanel(MESSAGES_WIDTH, MESSAGES_HEIGHT, locale) {
+      Column { log.lines().forEach { MessageText(it) } }
+    }
+}
+
+private fun frames(): TileFrames = TileFrames.load()
+
+private fun sceneOf(city: MapSource, section: MapSection): MapScene {
+  val tile = section.tileSize
+  return MapScene(
+    layer = MapLayer(city, stillMotion(), frames(), TileSheets()),
+    sprites = city.sprites().get(),
+    originX = section.x * tile,
+    originY = section.y * tile,
+    tileSize = tile,
+    rowOffset = { 0 },
+    cursor = null,
+    preview = null,
+    filter = if (tile == SHEET_TILE) FilterQuality.None else FilterQuality.Low,
+  )
+}
+
+// no zone blinks in a picture
+private fun stillMotion(): MapMotion {
+  val timer = Scheduler { _, _ -> ScheduledTask {} }
+  val motion = MapMotion(timer) {}
+  motion.setReducedMotion(true)
+  return motion
+}
+
+// the frame of the Swing picture: two pixels, one inside the tile edge
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.frame(
+  mark: CityLocation,
+  section: MapSection,
+) {
+  val tile = section.tileSize
+  translate(-(section.x * tile).toFloat(), -(section.y * tile).toFloat()) {
+    drawRect(
+      MARK,
+      Offset(mark.x * tile + 1f, mark.y * tile + 1f),
+      Size(tile - 1f, tile - 1f),
+      style = Stroke(MARK_WIDTH),
+    )
+  }
+}

@@ -59,7 +59,7 @@ subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation
 files), `micropolis-presentation-playtest` (the headless playtest adapter), the Swing front end in three layers –
 `micropolis-subsystems` (look and platform, drawing the map, sound output), `micropolis-presentation-views` (panels,
 dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
-–, `micropolis-presentation-painter` (draws the playtest pictures with the front end), `micropolis-distribution` (above all
+–, `micropolis-presentation-painter` (draws the playtest pictures with the composables, class path), `micropolis-distribution` (above all
 layers: builds the player JAR, the coverage report of all modules and checks the whole game) and `micropolis-testing`
 (shared test tools). The game has four layers, which the package and the module of every class name: foundation,
 gameplay, subsystem (`micropolisj.subsystem`, `micropolis-subsystems`) and presentation. Gameplay and subsystem use

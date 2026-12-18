@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /** The language of the texts in pictures of panels. */
 class LocalizedPictureTest {
 
-  private final CityPainter painter = new SwingCityPainter();
+  private final CityPainter painter = new ComposeCityPainter();
 
   private static City city() {
     City city = new City(new Random(42));

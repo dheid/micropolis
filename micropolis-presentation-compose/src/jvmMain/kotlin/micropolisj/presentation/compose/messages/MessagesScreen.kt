@@ -65,7 +65,7 @@ public fun MessagesScreen(log: MessageLog, theme: () -> InterfaceTheme) {
 }
 
 @Composable
-private fun MessageText(line: MessageLine) {
+internal fun MessageText(line: MessageLine) {
   val text =
     if (line.count() > 1) {
       guiText("messages.repeated", line.text(), line.count())

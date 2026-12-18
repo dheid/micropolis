@@ -36,7 +36,7 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.persistence.CityReader",
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
-          "micropolisj.presentation.painter.SwingCityPainter",
+          "micropolisj.presentation.painter.ComposeCityPainter",
           "micropolisj.presentation.playtest.Pictures",
           "micropolisj.presentation.playtest.PlayedCity",
           "micropolisj.presentation.playtest.SessionCommands",
