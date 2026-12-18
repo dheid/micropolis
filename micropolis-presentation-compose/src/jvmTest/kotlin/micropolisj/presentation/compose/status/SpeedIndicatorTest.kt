@@ -30,7 +30,7 @@ private val TEXTS =
     "Funds:",
     "$1",
     "Funds $1",
-    "Last year",
+    "Last Year",
     "+$1",
     "+$1",
     "P:",

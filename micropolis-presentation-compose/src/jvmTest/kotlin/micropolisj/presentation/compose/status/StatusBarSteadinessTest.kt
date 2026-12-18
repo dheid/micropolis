@@ -32,7 +32,7 @@ private val SHORT =
     fundsLabel = "Funds",
     funds = "$1",
     fundsDescription = "Funds",
-    cashFlowLabel = "Last year",
+    cashFlowLabel = "Last Year",
     cashFlow = "$0/Year",
     cashFlowDescription = "Change",
     populationLabel = "Population",
@@ -46,7 +46,7 @@ private val LONG =
   SHORT.copy(
     date = "Sep 8888",
     funds = "$-2,147,483,648",
-    cashFlowLabel = "Last year",
+    cashFlowLabel = "Last Year",
     cashFlow = "▼ −$2,147,483,647/Year",
     population = "888,888,888",
   )

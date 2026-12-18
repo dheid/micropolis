@@ -21,7 +21,7 @@ private val TEXTS =
     fundsLabel = "Funds",
     funds = "$20,000",
     fundsDescription = "Funds $20,000",
-    cashFlowLabel = "Last year",
+    cashFlowLabel = "Last Year",
     cashFlow = "▲ +$100",
     cashFlowDescription = "Gain of the Funds in the Last Year: +$100",
     populationLabel = "Population",
@@ -54,7 +54,7 @@ class StatusBarCaptionsTest {
     show()
 
     onNodeWithContentDescription("Gain of the Funds in the Last Year: +$100")
-      .assertTextEquals("Last year", "▲ +$100")
+      .assertTextEquals("Last Year", "▲ +$100")
   }
 
   @Test
