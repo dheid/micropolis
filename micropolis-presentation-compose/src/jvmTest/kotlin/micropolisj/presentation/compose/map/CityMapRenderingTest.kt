@@ -1,10 +1,12 @@
 package micropolisj.presentation.compose.map
 
+import java.awt.image.BufferedImage
 import micropolisj.foundation.map.CityLocation
 import micropolisj.presentation.client.map.CursorArea
 import micropolisj.presentation.client.map.ToolCursorColors
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.testing.GoldenImage
+import micropolisj.testing.OtherThread
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -42,6 +44,17 @@ class CityMapRenderingTest {
 
     assertThat(drawn.getRGB(6 * TILE + TILE / 2 - 1, 11 * TILE + TILE / 2 - 1)).isEqualTo(WHITE)
   }
+
+  @Test
+  fun drawsTheSameOnAnotherThread() {
+    val layer = layerOf(city)
+    val here = pixels(drawn(layer, WIDTH, HEIGHT))
+
+    assertThat(OtherThread.call { pixels(drawn(layer, WIDTH, HEIGHT)) }).isEqualTo(here)
+  }
+
+  private fun pixels(image: BufferedImage): IntArray =
+    image.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH)
 
   @Test
   fun drawsAChangedTileAgain() {

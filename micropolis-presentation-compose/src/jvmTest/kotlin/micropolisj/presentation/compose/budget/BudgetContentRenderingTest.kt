@@ -4,6 +4,7 @@ import androidx.compose.ui.ImageComposeScene
 import java.io.File
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.testing.OtherThread
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
@@ -47,6 +48,15 @@ class BudgetContentRenderingTest {
     scene.close()
     return bitmap
   }
+
+  @Test
+  fun drawsTheSameOnAnotherThread() {
+    val here = pixels(render(InterfaceTheme.LIGHT))
+
+    assertThat(OtherThread.call { pixels(render(InterfaceTheme.LIGHT)) }).isEqualTo(here)
+  }
+
+  private fun pixels(bitmap: Bitmap): ByteArray = checkNotNull(bitmap.readPixels())
 
   @Test
   fun drawsTheFormOverTheWholeArea() {

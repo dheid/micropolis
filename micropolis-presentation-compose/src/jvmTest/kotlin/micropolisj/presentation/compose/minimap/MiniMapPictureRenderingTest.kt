@@ -10,6 +10,7 @@ import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.testing.GoldenImage
+import micropolisj.testing.OtherThread
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
@@ -40,6 +41,17 @@ class MiniMapPictureRenderingTest {
   @Test fun drawsPollution() = check("pollute_overlay", MapState.POLLUTE_OVERLAY)
 
   @Test fun drawsGrowth() = check("growthrate_overlay", MapState.GROWTHRATE_OVERLAY)
+
+  @Test
+  fun drawsTheSameOnAnotherThread() {
+    val city = goldenMap()
+    val here = pixels(render(city, MapState.ALL))
+
+    assertThat(OtherThread.call { pixels(render(city, MapState.ALL)) }).isEqualTo(here)
+  }
+
+  private fun pixels(image: BufferedImage): IntArray =
+    image.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH)
 
   private fun check(name: String, state: MapState) {
     val drawn = render(goldenMap(), state)
