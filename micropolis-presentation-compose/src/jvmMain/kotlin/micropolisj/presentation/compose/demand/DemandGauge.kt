@@ -46,9 +46,9 @@ import micropolisj.presentation.client.demand.DemandBars
 import micropolisj.presentation.client.demand.DemandZone
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val OPAQUE = 0xFF000000.toInt()
-private val FOCUS_WIDTH = 2.dp
 
 /** The colors of the bars and their outline, as the Swing look defines them. */
 public class DemandColors(
@@ -126,7 +126,9 @@ internal fun DemandGauge(
   ) {
     var focused by remember { mutableStateOf(false) }
     val ring =
-      if (focused) Modifier.border(FOCUS_WIDTH, MaterialTheme.colorScheme.primary) else Modifier
+      if (focused)
+        Modifier.border(MicropolisTheme.sizes.focusRing, MaterialTheme.colorScheme.primary)
+      else Modifier
     val name = guiText("main.demand_accessible")
     DemandPicture(
       reading.bars,
