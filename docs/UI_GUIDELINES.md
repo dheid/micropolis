@@ -159,7 +159,9 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 - Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
   the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPart.fixedSize`), because their icons are drawn for it; dragging
-  their divider past half their width folds them.
+  their divider past half their width folds them. The arrow is a 24 dp target, wider than its divider, that reaches
+  into the part and not into the map, and into the main content when the part is folded away; dragging it resizes the
+  part, too.
 - Composables apply the second part through `InterfaceScale`, which multiplies `LocalDensity`; the window already has
   the display scale, so it is not applied twice.
 - "Automatic" leaves `interfaceZoom` at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
