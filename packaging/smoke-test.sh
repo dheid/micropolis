@@ -63,6 +63,12 @@ click_window() {
   if [[ -z "$window" ]]; then
     echo "No window named $1 appeared within 30s; the visible windows are:" >&2
     xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
+    sudo apt-get install -y -qq x11-utils > /dev/null 2>&1 || true
+    xwininfo -root -tree >&2 || true
+    for name in "Welcome to Micropolis" MicropolisJ; do
+      xwininfo -name "$name" 2>&1 | grep -E "xwininfo|Map State" >&2 || true
+      echo "xdotool finds $(xdotool search --name "^$name\$" 2>&1 | wc -l || true), visible $(xdotool search --onlyvisible --name "^$name\$" 2>&1 | wc -l || true)" >&2
+    done
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2
