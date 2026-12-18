@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
-import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.foundation.view.SpriteKind;
 import org.junit.jupiter.api.Test;
 
 class TileImagesTest {
@@ -54,12 +54,11 @@ class TileImagesTest {
   }
 
   @Test
-  void drawsEachPlannedTileImageOnlyOnce() {
-    TileImages tileImages = nativeTiles();
-
-    BufferedImage planned = tileImages.getPreviewImage(TileConstants.ROADS);
-
-    assertThat(tileImages.getPreviewImage(TileConstants.ROADS)).isSameAs(planned);
+  void hasNoPictureForAMissingSpriteFrame() {
+    assertThat(
+            TileImages.getInstance(8, InterpolationMode.BILINEAR)
+                .getSpriteImage(SpriteKind.TRA, MissingSprite.FRAME_WITHOUT_PICTURE))
+        .isNull();
   }
 
   private static TileImages nativeTiles() {

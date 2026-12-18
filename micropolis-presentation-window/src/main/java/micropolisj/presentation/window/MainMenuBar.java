@@ -19,6 +19,7 @@ import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.RecentCities;
@@ -54,7 +55,7 @@ final class MainMenuBar extends JMenuBar {
       CityFiles files,
       AutosaveRestore autosaves,
       RecentCities recent,
-      ZoomController zoom,
+      MapZoom zoom,
       MenuWindows windows,
       ToolOutcome strokes,
       MenuItems items) {
@@ -166,7 +167,7 @@ final class MainMenuBar extends JMenuBar {
     add(menu);
   }
 
-  private void addOptionsMenu(ZoomController zoom, MenuWindows windows) {
+  private void addOptionsMenu(MapZoom zoom, MenuWindows windows) {
     JMenu menu = MenuItems.menu("menu.options");
     JMenu levels = MenuItems.menu("menu.difficulty");
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {

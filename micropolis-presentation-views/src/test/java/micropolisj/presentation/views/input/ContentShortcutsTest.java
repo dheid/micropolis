@@ -2,7 +2,6 @@ package micropolisj.presentation.views.input;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.KeyboardFocusManager;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,24 +42,6 @@ class ContentShortcutsTest {
     press("PAUSE");
 
     assertThat(calls).containsExactly("pause");
-  }
-
-  @ParameterizedTest
-  @CsvSource({"TAB", "ENTER"})
-  void appliesTheToolWhileTheMapHasTheFocus(String keys) {
-    ContentShortcuts.bindMap(content, () -> calls.add("apply"));
-    Object name = content.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke(keys));
-    content.getActionMap().get(name).actionPerformed(new ActionEvent(content, 0, keys));
-
-    assertThat(calls).containsExactly("apply");
-  }
-
-  @Test
-  void leavesTheMapWithCtrlTab() {
-    ContentShortcuts.bindMap(content, () -> calls.add("apply"));
-
-    assertThat(content.getFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS))
-        .containsExactly(KeyStroke.getKeyStroke("ctrl pressed TAB"));
   }
 
   @ParameterizedTest

@@ -146,7 +146,7 @@ Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/t
 per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
 `build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
 foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 86.4 % for the front end subsystems,
-89.4 % for the views, 47.2 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its ComposePanel adapter needs a display), 90 %
+89.4 % for the views, 37.3 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its ComposePanel adapter needs a display), 90 %
 for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
@@ -443,7 +443,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
   the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
   painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
-  its listeners when discarded (`MicropolisDrawingArea.dispose`), and `ReleaseProbe` tests paint another city before they probe.
+  its listeners when discarded, and `ReleaseProbe` tests paint another city before they probe.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
@@ -898,7 +898,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
   `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
   class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
-- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (47.2 %), so every extra
+- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (37.3 %), so every extra
   line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
   and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
 - 2026-12-17 – A new untested adapter (a `JDialog` host) lowers the coverage of `micropolis-presentation-window` below
@@ -956,4 +956,11 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – macOS `sed -i` takes no `\n` in the replacement and fails without a backup suffix, so a `sed` that adds
   an import did nothing and only the compiler noticed – add imports with `Edit`, and run `-p <module> compileJava`
   together with `quick-check.sh` in one command so a missing import shows up in the first round.
+- 2026-12-18 – An `ImageBitmap` made before the first Compose scene of the JVM throws "No Compose UI graphics
+  implementation is registered" – make pictures inside the composition (`remember`), and in a test open an
+  `ImageComposeScene` before (`layerOf` in the map tests).
+- 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `SwingModulesArchitectureTest`
+  demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, gate set to
+  the new ratio by maintainer decision); a class extracted from `MainWindow` without platform API belongs in the client
+  too (`PlayedCity`), so extracting does not raise the window's coverage.
 

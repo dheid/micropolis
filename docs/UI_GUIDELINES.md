@@ -178,7 +178,7 @@ buttons that are only an icon keep the focus ring of the theme. "Turn Off Shakin
 animations (`InterfaceLook.reduceMotion`). FlatLaf's smooth scrolling stays on, the map included, because it does not
 animate anything: it only follows precise wheels and touchpads. On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
-except where the system reports them as the wheel with Control. `DragPanner` drags the map with the middle button, or
+except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
 with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
 map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
 `ToolKeys`; they are additional shortcuts only, every tool stays selectable without holding a key. Tab and Enter apply
@@ -186,7 +186,7 @@ the tool while the map has the focus (a click gives it too), so Ctrl+Tab and Shi
 drag key of the mouse and applies nothing, because it would mean two things over the map.
 
 `MapCursor` is the tile the keyboard builds on: the arrow keys move it (with Shift by a screenful), the view follows it
-and `MicropolisDrawingArea` frames it with the tool cursor, also for the query tool and without a tool. It mirrors the
+and the map frames it with the tool cursor, also for the query tool and without a tool. It mirrors the
 mouse through `CursorTools`, which `ToolController` implements: the apply key presses, the arrows drag and the apply key
 releases again, so a line needs no key held; Esc cancels the stroke. The cursor appears in the middle of the view when
 the map takes the focus, and follows the pointer while the mouse is used, so that both ways of playing agree. The mini

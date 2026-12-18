@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.swing.JScrollPane;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
@@ -16,9 +15,7 @@ import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.panel.MapScrollViewport;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
+import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.testing.CityPanels;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
@@ -29,9 +26,8 @@ import org.junit.jupiter.api.Test;
 class CityViewsTest {
 
   private static CityViews viewsOf(City city) {
-    MicropolisDrawingArea map = CityMaps.drawingArea(city);
-    MiniMapModel miniMap =
-        new MiniMapModel(city.getMapSource(), new MapScrollViewport(map, new JScrollPane(map)));
+    CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
+    MiniMapModel miniMap = MiniMaps.forMap(city.getMapSource(), map);
     NotificationBoard board = CityPanels.notificationBoard(city);
     CityViews views =
         new CityViews(

@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * stroke begins at one tile, is drawn on to others and is applied as a whole.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
-public final class ToolController implements CursorTools {
+public final class ToolController implements PointerTools {
 
   /** The cursor covers this one tile where no tool says how wide it is. */
   private static final int SINGLE_TILE = 1;
@@ -69,12 +69,14 @@ public final class ToolController implements CursorTools {
   }
 
   /** Answers what stands on that tile, whatever tool is selected. */
+  @Override
   public void query(CityLocation at) {
     queried = new CityLocation(at.getX(), at.getY());
     outcome.query(at);
   }
 
   /** Answers it for the tile the pointer has moved on to, if that is another one. */
+  @Override
   public void queryNext(CityLocation at) {
     if (!Objects.equals(at, queried)) {
       query(at);

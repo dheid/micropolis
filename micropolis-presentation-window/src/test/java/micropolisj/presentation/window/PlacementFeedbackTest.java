@@ -2,39 +2,22 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.Graphics2D;
-import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.map.PointerButton;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /** The player sees where a tool cannot build and is told why it did not. */
 class PlacementFeedbackTest {
-  private static final int TILE = 16;
-  private static final int WHITE = 0xffffffff;
-
   private final ToolFixture fixture = new ToolFixture();
 
   private void clickOn(MicropolisTool tool, char tile) {
     fixture.flatLand();
     fixture.getCity().getCityMap().setTile(10, 10, tile);
     fixture.getTools().setTool(tool);
-    fixture.click(MouseEvent.BUTTON1);
-  }
-
-  private int centerOfTile(int x, int y) {
-    int width = (x + 2) * TILE;
-    int height = (y + 2) * TILE;
-    BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-    fixture.getMap().setSize(fixture.getMap().getPreferredSize());
-    Graphics2D graphics = image.createGraphics();
-    graphics.setClip(0, 0, width, height);
-    fixture.getMap().paint(graphics);
-    graphics.dispose();
-    return image.getRGB(x * TILE + TILE / 2 - 1, y * TILE + TILE / 2 - 1);
+    fixture.click(PointerButton.PRIMARY);
   }
 
   @ParameterizedTest(name = "{0} over water")
@@ -86,7 +69,7 @@ class PlacementFeedbackTest {
 
     fixture.getTools().showAt(10, 10);
 
-    assertThat(centerOfTile(10, 10)).isEqualTo(WHITE);
+    assertThat(fixture.crossesOut(10, 10)).isTrue();
   }
 
   @Test
@@ -96,7 +79,7 @@ class PlacementFeedbackTest {
 
     fixture.getTools().showAt(10, 10);
 
-    assertThat(centerOfTile(10, 10)).isNotEqualTo(WHITE);
+    assertThat(fixture.crossesOut(10, 10)).isFalse();
   }
 
   @Test
@@ -108,6 +91,6 @@ class PlacementFeedbackTest {
     fixture.getTools().beginAt(10, 10);
     fixture.getTools().drawTo(12, 10);
 
-    assertThat(centerOfTile(12, 10)).isEqualTo(WHITE);
+    assertThat(fixture.crossesOut(12, 10)).isTrue();
   }
 }
