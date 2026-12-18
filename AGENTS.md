@@ -907,8 +907,9 @@ once they turn into a general rule; delete them once fixed.
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
   (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
   callers with a fake; `SwingModulesArchitectureTest` moves any class without a platform API to the client.
-- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
-  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module – run it after each larger step
+- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
+  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
+  `--arch` also the architecture tests of distribution – run it after each larger step
   instead of waiting for `build`.
 - 2026-12-18 – Skiko's `libskiko-linux-x64.so` needs `libGL.so.1`, which the core24 snap lacks (`libgl1` in `snap/snapcraft.yaml`),
   and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test

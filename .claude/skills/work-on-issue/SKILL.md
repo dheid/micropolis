@@ -27,6 +27,9 @@ gh api repos/dheid/micropolis/issues/<n>/timeline --paginate --jq '.[] | select(
   propose it to the user before writing code.
 - Treat the sections "Done when" and "Out of scope" (task form) or "What did you expect instead?" (bug report) as
   the acceptance criteria: the pull request must meet each of them and change nothing outside them.
+- A port of a whole part (many issues of the Compose milestone at once): split it into two sessions, first the
+  toolkit-free logic in the client with its tests, then the composables and the wiring, because one session for both
+  runs out of context.
 - Find the code with Grep and read only the relevant lines, its tests and `git log` of the files.
 - Read the topic guide the change needs: `docs/ARCHITECTURE.md` (new package or module), `docs/UI_GUIDELINES.md`
   (UI), `docs/GAME_DESIGN.md` (gameplay, look, sound), `docs/PERFORMANCE.md` (hot paths), `docs/SAVE_FORMAT.md` (save
@@ -55,7 +58,15 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 ## 4. Check everything the change affects (section 3)
 
 Right after a new class and its test, run `.claude/scripts/quick-check.sh <module>`: it shows the PMD findings (`TooManyMethods`
-in tests, `AccessorNaming`, …) in seconds instead of after the full `build`.
+in tests, `AccessorNaming`, …) in seconds instead of after the full `build`. Add `--arch` after a new class, package or
+`module-info.java` change, so that the architecture tests of distribution (cycles, `CityPartsArchitectureTest`,
+`SwingModulesArchitectureTest`) report at once instead of in the full build.
+
+Merge `origin/main` before the first full `build` (`git fetch origin main && git merge origin/main`), not just before
+the push: a merge after the build makes it run twice, and conflicts show while the change is still small.
+
+A change to the window, a panel, a dialog or what the start shows: run `/play-check` before the first push, because
+the headless tests never pack the window (a start crash passed all of them, #906).
 
 `build` runs the compiler checks, PMD and SpotBugs before the tests, then the coverage gates; Gradle builds the modules the
 module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
