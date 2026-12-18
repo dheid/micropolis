@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +50,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.zIndex
 import java.awt.Cursor
 import kotlin.math.roundToInt
 import micropolisj.presentation.client.layout.FoldingPart
@@ -56,6 +60,9 @@ import micropolisj.presentation.compose.guiText
 
 /** The thickness of the divider between a folding part and the main one at 100 %. */
 internal const val DIVIDER_THICKNESS: Int = 10
+
+/** The smallest target of a control at 100 %. */
+private val MINIMUM_TARGET = 24.dp
 
 /** How far an arrow key moves a divider, in dp. */
 private const val KEY_STEP = 16
@@ -171,18 +178,19 @@ private fun Divider(look: DividerLook, shown: Dp, onDrag: (Int) -> Unit, onToggl
     else if (look.side.horizontal)
       Modifier.pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR)))
     else Modifier.pointerHoverIcon(PointerIcon(Cursor(Cursor.S_RESIZE_CURSOR)))
+  // above its neighbors, which the target of the arrow reaches into
+  // on the bar and on the target of the arrow, because the bar gets no events beyond its bounds
+  val drag =
+    cursor.draggable(
+      state,
+      if (look.side.horizontal) Orientation.Horizontal else Orientation.Vertical,
+      onDragStarted = { dragged = shown.value },
+    )
   Box(
-    bar
-      .background(MaterialTheme.colorScheme.surfaceVariant)
-      .then(cursor)
-      .draggable(
-        state,
-        if (look.side.horizontal) Orientation.Horizontal else Orientation.Vertical,
-        onDragStarted = { dragged = shown.value },
-      ),
+    bar.zIndex(1f).background(MaterialTheme.colorScheme.surfaceVariant).then(drag),
     contentAlignment = Alignment.Center,
   ) {
-    FoldArrow(look, { resizeWithKeys(it, look, shown, onDrag) }, onToggle)
+    FoldArrow(look, shown > 0.dp, drag, { resizeWithKeys(it, look, shown, onDrag) }, onToggle)
   }
 }
 
@@ -209,11 +217,18 @@ private fun resizeWithKeys(
   return used
 }
 
-/** The button on a divider that folds its part away or back, with an arrow pointing the way. */
+/**
+ * The button on a divider that folds its part away or back, with an arrow pointing the way. Its
+ * target is wider than the divider and reaches into the part while it shows ([partShows]), so that
+ * the map stays free, and into the main content when the part is gone and the divider lies at the
+ * edge of the window.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FoldArrow(
   look: DividerLook,
+  partShows: Boolean,
+  drag: Modifier,
   onResize: (KeyEvent) -> Boolean,
   onToggle: () -> Unit,
 ) {
@@ -222,36 +237,63 @@ private fun FoldArrow(
   // the arrow points where the divider goes: towards the part to fold it, away to unfold it
   val towardsPart = look.unfolded
   val pointsForward = towardsPart != look.side.growsForward
+  val target = max(MINIMUM_TARGET, look.thickness)
+  // a part that lies before its divider grows forward
+  val reach = (target - look.thickness) / 2 * if (look.side.growsForward == partShows) -1 else 1
+  val x = if (look.side.horizontal) reach else 0.dp
+  val y = if (look.side.horizontal) 0.dp else reach
   TooltipBox(
     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
     tooltip = { PlainTooltip { Text(tip) } },
     state = rememberTooltipState(),
+    modifier = Modifier.offset(x, y).requiredSize(target),
   ) {
-    Canvas(
-      Modifier.size(look.thickness)
+    Box(
+      Modifier.size(target)
+        .then(drag)
         .focusRing()
         .onKeyEvent(onResize)
         .semantics { contentDescription = look.name }
-        .clickable(role = Role.Button, onClick = onToggle)
+        .clickable(role = Role.Button, onClick = onToggle),
+      contentAlignment = Alignment.Center,
     ) {
-      val arrow = Path()
-      val w = size.width
-      val h = size.height
-      val corners =
-        when {
-          look.side.horizontal && pointsForward ->
-            listOf(Offset(w * 0.3f, h * 0.2f), Offset(w * 0.8f, h / 2), Offset(w * 0.3f, h * 0.8f))
-          look.side.horizontal ->
-            listOf(Offset(w * 0.7f, h * 0.2f), Offset(w * 0.2f, h / 2), Offset(w * 0.7f, h * 0.8f))
-          pointsForward ->
-            listOf(Offset(w * 0.2f, h * 0.3f), Offset(w / 2, h * 0.8f), Offset(w * 0.8f, h * 0.3f))
-          else ->
-            listOf(Offset(w * 0.2f, h * 0.7f), Offset(w / 2, h * 0.2f), Offset(w * 0.8f, h * 0.7f))
-        }
-      arrow.moveTo(corners[0].x, corners[0].y)
-      corners.drop(1).forEach { arrow.lineTo(it.x, it.y) }
-      arrow.close()
-      drawPath(arrow, color)
+      // the arrow stays on the divider, though its target does not
+      Canvas(Modifier.offset(-x, -y).size(look.thickness)) {
+        val arrow = Path()
+        val w = size.width
+        val h = size.height
+        val corners =
+          when {
+            look.side.horizontal && pointsForward ->
+              listOf(
+                Offset(w * 0.3f, h * 0.2f),
+                Offset(w * 0.8f, h / 2),
+                Offset(w * 0.3f, h * 0.8f),
+              )
+            look.side.horizontal ->
+              listOf(
+                Offset(w * 0.7f, h * 0.2f),
+                Offset(w * 0.2f, h / 2),
+                Offset(w * 0.7f, h * 0.8f),
+              )
+            pointsForward ->
+              listOf(
+                Offset(w * 0.2f, h * 0.3f),
+                Offset(w / 2, h * 0.8f),
+                Offset(w * 0.8f, h * 0.3f),
+              )
+            else ->
+              listOf(
+                Offset(w * 0.2f, h * 0.7f),
+                Offset(w / 2, h * 0.2f),
+                Offset(w * 0.8f, h * 0.7f),
+              )
+          }
+        arrow.moveTo(corners[0].x, corners[0].y)
+        corners.drop(1).forEach { arrow.lineTo(it.x, it.y) }
+        arrow.close()
+        drawPath(arrow, color)
+      }
     }
   }
 }

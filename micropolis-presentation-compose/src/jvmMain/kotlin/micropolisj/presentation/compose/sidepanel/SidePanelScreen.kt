@@ -59,6 +59,9 @@ import micropolisj.presentation.compose.rememberModelState
 /** How far the arrow keys move the divider below the messages, in dp. */
 private const val KEY_STEP = 16
 private val DIVIDER_HEIGHT = 8.dp
+
+/** How high the target of the divider is, the drawn bar in its middle. */
+private val DIVIDER_TARGET = 24.dp
 private val BAR_HEIGHT = 24.dp
 private val HEADING_PADDING = 6.dp
 
@@ -207,7 +210,7 @@ private fun Divider(state: SidePanelState, available: Int) {
     if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
   Box(
     Modifier.fillMaxWidth()
-      .height(DIVIDER_HEIGHT)
+      .height(DIVIDER_TARGET)
       .testTag("divider.side")
       .semantics { contentDescription = description }
       .onFocusChanged { focused = it.isFocused }
@@ -218,6 +221,7 @@ private fun Divider(state: SidePanelState, available: Int) {
           state.moveDivider(with(density) { delta.toDp().value.roundToInt() }, available)
         }
       }
+      .padding(vertical = (DIVIDER_TARGET - DIVIDER_HEIGHT) / 2)
       .background(color)
   )
 }

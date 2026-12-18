@@ -4,8 +4,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.Random
 import micropolisj.foundation.setting.InterfaceTheme
@@ -44,6 +46,13 @@ class SidePanelAccessibilityTest {
     show()
 
     onNodeWithTag("divider.side").assertContentDescriptionEquals("Height of the Messages")
+  }
+
+  @Test
+  fun theDividerIsATargetOfTheMinimumSize() = runComposeUiTest {
+    show()
+
+    onNodeWithTag("divider.side").assertHeightIsAtLeast(24.dp)
   }
 
   @Test
