@@ -295,7 +295,10 @@ and do not commit screenshots to this repository (AGENTS.md section 8).
 
 Micropolis looks and behaves the same on every operating system. From the vendors' style guides we take one common
 set of conventions for menus, keys, dialogs, layout and wording, and no platform variants. The principles of their
-visual design (hierarchy, spacing, grouping) are used; their artwork, icons and fonts are not copied.
+visual design (hierarchy, spacing, grouping) are used; their artwork, icons and fonts are not copied. The one
+platform variant is the menu bar ([#941](https://github.com/dheid/micropolis/issues/941)), because every Mac program
+puts its menus at the top of the screen: there it is the menu bar of macOS, with About, Settings and Quit in the
+application menu, the Command key where the table below says Ctrl, and no mnemonics.
 
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) (HIG),
   including [games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games)
@@ -331,6 +334,8 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 - A label ends in an ellipsis (…) only if the command needs more input before it acts: *Save City As…*, *Settings…*
   and *Budget…* (their dialogs wait for a decision), but not *About* or *Graph* (GNOME).
 - A toggle shows its state with a check mark or changes its label.
+- The menu bar in the window (Windows, Linux) is flat and in the text color, and underlines the mnemonic letters
+  (`menu.*.key`) while Alt is held, as desktop programs do.
 
 ### Dialogs
 

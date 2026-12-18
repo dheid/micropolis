@@ -271,6 +271,15 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   uses `javax.swing`, `com.formdev` or `androidx.compose.ui.awt` (`ComposeArchitectureTest`). `micropolis-subsystems` was
   merged into `micropolis-presentation-window`; the Java2D `RenderingTest` is replaced by Compose rendering tests with
   `GoldenImage`, and the interface zoom is `InterfaceScale` instead of FlatLaf. Gates: window 31.8 %, compose 50 %.
+- **The menu bar of the system** ([#941](https://github.com/dheid/micropolis/issues/941)): on macOS the menus are
+  Compose's `MenuBar` (`NativeMenuBar`), which reaches the menu bar at the top of the screen only with the system
+  property `apple.laf.useScreenMenuBar`, set by `GameApplication.run` before the first window. About, Settings and Quit
+  leave the menus of the game (`MenuRole`, `ApplicationMenu.gameMenus`) for the application menu, whose items call the
+  handlers of `java.awt.Desktop`; without a quit handler macOS would end the program without asking about unsaved
+  changes. The native items take the Command key for Ctrl (`nativeShortcut`); shortcuts without Ctrl stay with the
+  window, so that they do not run twice. Elsewhere `GameMenuBar` draws a flat bar that underlines the mnemonics while
+  Alt is held (`MenuBarState.track`). The native bar needs a window, so it is checked by hand on macOS; the flat bar is
+  drawn by `MenuBarShotTest` into `build/reports/compose-shots/`.
 
 ## Notes for milestones 3 and 4
 

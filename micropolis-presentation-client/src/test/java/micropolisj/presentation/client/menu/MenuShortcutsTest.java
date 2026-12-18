@@ -11,7 +11,14 @@ class MenuShortcutsTest {
 
   private static MenuCommand command(Shortcut shortcut, boolean enabled) {
     return new MenuCommand(
-        "Save", null, shortcut, CommandKind.PLAIN, /* selected= */ false, enabled, () -> {});
+        "Save",
+        null,
+        shortcut,
+        CommandKind.PLAIN,
+        MenuRole.ORDINARY,
+        /* selected= */ false,
+        enabled,
+        () -> {});
   }
 
   private static List<MenuGroup> menusWith(MenuCommand command) {

@@ -13,6 +13,7 @@ import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.menu.CommandKind
 import micropolisj.presentation.client.menu.MenuCommand
 import micropolisj.presentation.client.menu.MenuGroup
+import micropolisj.presentation.client.menu.MenuRole
 import micropolisj.presentation.client.menu.MenuSeparator
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -28,6 +29,7 @@ class GameMenuBarTest {
       null,
       Shortcut.parse(shortcut),
       CommandKind.PLAIN,
+      MenuRole.ORDINARY,
       /* selected= */ false,
       /* enabled= */ true,
     ) {

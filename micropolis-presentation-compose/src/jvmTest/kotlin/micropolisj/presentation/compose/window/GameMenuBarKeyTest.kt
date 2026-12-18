@@ -10,6 +10,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.presentation.client.menu.CommandKind
 import micropolisj.presentation.client.menu.MenuCommand
 import micropolisj.presentation.client.menu.MenuGroup
+import micropolisj.presentation.client.menu.MenuRole
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -17,7 +18,15 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class GameMenuBarKeyTest {
   private fun command(label: String) =
-    MenuCommand(label, null, null, CommandKind.PLAIN, /* selected= */ false, /* enabled= */ true) {}
+    MenuCommand(
+      label,
+      null,
+      null,
+      CommandKind.PLAIN,
+      MenuRole.ORDINARY,
+      /* selected= */ false,
+      /* enabled= */ true,
+    ) {}
 
   @Test
   fun `escape closes a menu after the arrow keys moved in it`() = runComposeUiTest {
