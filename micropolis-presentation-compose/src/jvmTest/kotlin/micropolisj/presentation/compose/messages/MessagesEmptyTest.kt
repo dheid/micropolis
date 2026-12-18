@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.junit.jupiter.api.Test
@@ -18,7 +17,7 @@ class MessagesEmptyTest {
   private fun androidx.compose.ui.test.ComposeUiTest.show() {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        MessagesScreen(log) { InterfaceTheme.LIGHT }
+        MessagesScreen(log)
       }
     }
   }

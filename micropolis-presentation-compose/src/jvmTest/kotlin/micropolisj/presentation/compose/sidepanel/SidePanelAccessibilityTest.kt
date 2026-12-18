@@ -3,8 +3,9 @@ package micropolisj.presentation.compose.sidepanel
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -42,17 +43,17 @@ class SidePanelAccessibilityTest {
   }
 
   @Test
-  fun namesTheDividerByWhatItResizes() = runComposeUiTest {
+  fun thePanelScrollsAsAWhole() = runComposeUiTest {
     show()
 
-    onNodeWithTag("divider.side").assertContentDescriptionEquals("Height of the Messages")
+    onNodeWithTag("side.scroll").assert(hasScrollAction())
   }
 
   @Test
-  fun theDividerIsATargetOfTheMinimumSize() = runComposeUiTest {
+  fun aFoldBarIsATargetOfTheMinimumSize() = runComposeUiTest {
     show()
 
-    onNodeWithTag("divider.side").assertHeightIsAtLeast(24.dp)
+    onNodeWithTag("fold.side.evaluation").assertHeightIsAtLeast(24.dp)
   }
 
   @Test

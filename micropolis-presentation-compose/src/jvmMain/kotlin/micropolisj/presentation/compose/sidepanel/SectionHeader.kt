@@ -1,13 +1,10 @@
 package micropolisj.presentation.compose.sidepanel
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +31,6 @@ internal fun SectionHeader(key: String, folded: Boolean, onClick: () -> Unit) {
   val state = guiText(if (folded) "side.folded" else "side.open")
   Row(
     Modifier.fillMaxWidth()
-      .background(MaterialTheme.colorScheme.surfaceVariant)
       .heightIn(min = MicropolisTheme.sizes.target)
       .testTag("fold.$key")
       .focusRing()
@@ -45,17 +41,11 @@ internal fun SectionHeader(key: String, folded: Boolean, onClick: () -> Unit) {
         // the desktop hands no state description to screen readers
         contentDescription = "$name, $state"
       }
-      .clickable(onClick = onClick)
-      .padding(horizontal = MicropolisTheme.spacing.s),
+      .clickable(onClick = onClick),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Text(if (folded) "▸" else "▾", color = color)
-    Text(name, color = color, style = MicropolisTheme.type.section)
+    Text(if (folded) "▸" else "▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(name, style = MicropolisTheme.type.section)
   }
-  HorizontalDivider(
-    thickness = MicropolisTheme.sizes.divider,
-    color = MaterialTheme.colorScheme.outlineVariant,
-  )
 }

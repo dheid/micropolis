@@ -9,7 +9,6 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
-import micropolisj.presentation.client.minimap.MiniMapLayout
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
@@ -18,8 +17,11 @@ import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 
-/** The width the side panel would like at an interface size of 100 %: that of the mini map. */
-internal const val SIDE_PANEL_WIDTH: Int = MiniMapLayout.WIDTH
+/**
+ * The width the side panel would like at an interface size of 100 %, in which the whole panel fits
+ * a window of 1920 x 1080 pixels without scrolling.
+ */
+internal const val SIDE_PANEL_WIDTH: Int = 340
 
 /**
  * The panel right of the map: the mini map of [miniMap], the messages of [messages], the evaluation
