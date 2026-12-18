@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -30,11 +33,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,9 +58,12 @@ import micropolisj.presentation.client.graph.PlotArea
 import micropolisj.presentation.client.graph.TimePeriod
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
+import micropolisj.presentation.compose.selection.SelectionBar
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val LEFT_MARGIN_DP = 4f
@@ -108,17 +117,46 @@ private fun GraphTools(board: GraphBoard, view: GraphView) {
 
 @Composable
 private fun PeriodButton(period: TimePeriod, key: String, board: GraphBoard, view: GraphView) {
+  val selected = view.period() == period
+  val scheme = MaterialTheme.colorScheme
   FilterChip(
-    selected = view.period() == period,
+    selected = selected,
     onClick = { board.setPeriod(period) },
     label = { Text(guiText(key)) },
-    modifier = Modifier.fillMaxWidth(),
+    leadingIcon = if (selected) ({ CheckMark() }) else null,
+    colors =
+      FilterChipDefaults.filterChipColors(
+        selectedContainerColor = scheme.primary,
+        selectedLabelColor = scheme.onPrimary,
+        selectedLeadingIconColor = scheme.onPrimary,
+      ),
+    // the ring stands off the fill, and the chip stays as high as a control with it
+    modifier =
+      Modifier.focusRing()
+        .insideFocusRing()
+        .fillMaxWidth()
+        .height(MicropolisTheme.sizes.control - (MicropolisTheme.sizes.focusRing + 1.dp) * 2),
   )
 }
 
 @Composable
+private fun CheckMark() {
+  val color = LocalContentColor.current
+  Canvas(Modifier.size(MicropolisTheme.sizes.smallIcon)) {
+    val mark =
+      Path().apply {
+        moveTo(size.width * 0.15f, size.height * 0.55f)
+        lineTo(size.width * 0.4f, size.height * 0.8f)
+        lineTo(size.width * 0.85f, size.height * 0.25f)
+      }
+    drawPath(mark, color, style = Stroke(2.dp.toPx()))
+  }
+}
+
+@Composable
 private fun DataColumn(items: List<GraphData>, board: GraphBoard, view: GraphView) {
-  Column(Modifier.width(TOOLS_WIDTH / 2)) {
+  // a bar belongs to the button above it, so it stands off the one below
+  Column(Modifier.width(TOOLS_WIDTH / 2), verticalArrangement = Arrangement.spacedBy(1.dp)) {
     for (data in items) {
       DataButton(data, view.selected().contains(data)) { board.toggle(data) }
     }
@@ -126,8 +164,8 @@ private fun DataColumn(items: List<GraphData>, board: GraphBoard, view: GraphVie
 }
 
 /**
- * The button of one curve: its picture, highlighted while the curve is shown, named by the label of
- * the curve for screen readers, which also hear whether it is on.
+ * The button of one curve: its picture, highlighted and with a bar under it while the curve is
+ * shown, named by the label of the curve for screen readers, which also hear whether it is on.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,22 +179,30 @@ private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
   var focused by remember { mutableStateOf(false) }
   // the tip also shows for the player who uses the keyboard
   LaunchedEffect(focused) { if (focused) tooltip.show() else tooltip.dismiss() }
-  TooltipBox(
-    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-    tooltip = { PlainTooltip { Text(name) } },
-    state = tooltip,
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
   ) {
-    Image(
-      bitmap = if (on) lit else plain,
-      contentDescription = null,
-      filterQuality = FilterQuality.None,
-      modifier =
-        Modifier.focusRing()
-          .onFocusChanged { focused = it.isFocused }
-          .size(MicropolisTheme.sizes.control)
-          .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
-          .semantics { contentDescription = name },
-    )
+    TooltipBox(
+      positionProvider =
+        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+      tooltip = { PlainTooltip { Text(name) } },
+      state = tooltip,
+    ) {
+      Image(
+        bitmap = if (on) lit else plain,
+        contentDescription = null,
+        filterQuality = FilterQuality.None,
+        modifier =
+          Modifier.focusRing()
+            .onFocusChanged { focused = it.isFocused }
+            .size(MicropolisTheme.sizes.control)
+            .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
+            .semantics { contentDescription = name },
+      )
+    }
+    // the two pictures of a button differ too little in their frames alone
+    SelectionBar(on, MicropolisTheme.sizes.icon)
   }
 }
 
