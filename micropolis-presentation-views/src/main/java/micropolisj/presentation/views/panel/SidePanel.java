@@ -12,11 +12,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.subsystem.platform.Spacing;
 
 /**
  * The panel right of the map: the mini map on top, below it the messages and the evaluation, and
- * the notice of an event at the bottom. The mini map and the evaluation fold away.
+ * the notification of an event at the bottom, which the caller draws. The mini map and the
+ * evaluation fold away.
  */
 public final class SidePanel extends JPanel {
   private static final long serialVersionUID = 1L;
@@ -28,6 +30,12 @@ public final class SidePanel extends JPanel {
 
   /** Room for about five messages, which the evaluation leaves when it unfolds. */
   private static final int MESSAGES_HEIGHT = 120;
+
+  /**
+   * Room for the heading, the map around the place and a few lines of text; the notification
+   * scrolls if it needs more.
+   */
+  private static final int NOTIFICATION_HEIGHT = 360;
 
   /** Room for the heading and a few lines of the evaluation beside a notification. */
   private static final int EVALUATION_ROOM = 80;
@@ -47,7 +55,8 @@ public final class SidePanel extends JPanel {
       MiniMapPanel miniMap,
       MessagesPane messages,
       EvaluationPane evaluation,
-      NotificationPane notification) {
+      JComponent notification,
+      NotificationBoard board) {
     super(new BorderLayout());
     miniMap.preferWidth(WIDTH);
     // scroll, so that nothing is cut off with a large interface
@@ -67,11 +76,11 @@ public final class SidePanel extends JPanel {
           return miniMap.getView().getPreferredSize().width + frame.left + frame.right;
         };
     add(FoldingPane.above(miniMap, evaluationFold, "side.mini_map"), BorderLayout.CENTER);
-    notification.setVisibilityListener(() -> showNotificationOrMessages(notification));
+    notification.setPreferredSize(Spacing.size(WIDTH, NOTIFICATION_HEIGHT));
+    board.subscribe(() -> showNotificationOrMessages(notification, board.isShown()));
   }
 
-  private void showNotificationOrMessages(NotificationPane notification) {
-    boolean shown = notification.isVisible();
+  private void showNotificationOrMessages(JComponent notification, boolean shown) {
     boolean wasShown = !messageList.isVisible();
     messageList.setVisible(!shown);
     messageArea.add(shown ? notification : messageList, BorderLayout.CENTER);

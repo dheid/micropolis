@@ -32,7 +32,14 @@ class NotificationModelTest {
   void fillsTheNoticeWithTheDetailOfTheMessage() {
     Notice notice = NotificationModel.ofMessage(MicropolisMessage.HIGH_CRIME, PLACE);
 
-    assertThat(notice.detail()).startsWith("<p>");
+    assertThat(notice.detail()).doesNotContain("<");
+  }
+
+  @Test
+  void turnsALineBreakOfTheDetailIntoANewline() {
+    Notice notice = NotificationModel.ofMessage(MicropolisMessage.MONSTER_REPORT, PLACE);
+
+    assertThat(notice.detail()).contains("goes.\nAll you");
   }
 
   @Test

@@ -17,12 +17,12 @@ import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.gameplay.view.ZoneQuery;
 import micropolisj.presentation.client.budget.BalanceTable;
 import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
-import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
@@ -59,11 +59,9 @@ final class PanelPicture {
 
   static BufferedImage zone(MapSource map, ZoneQuery zones, PictureRequest request) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
-    NotificationPane panel = new NotificationPane(map);
-    panel.showZoneStatus(tile.x(), tile.y(), zones.statusAt(tile.x(), tile.y()));
-    BufferedImage image = Canvas.paint(panel, ZONE_SIZE);
-    panel.dispose();
-    return image;
+    NotificationBoard board = new NotificationBoard(map);
+    board.showZoneStatus(tile.x(), tile.y(), zones.statusAt(tile.x(), tile.y()));
+    return Canvas.paint(ZonePicture.create(checkNotNull(board.getView())), ZONE_SIZE);
   }
 
   static BufferedImage miniMap(MapSource source, PictureRequest request) {

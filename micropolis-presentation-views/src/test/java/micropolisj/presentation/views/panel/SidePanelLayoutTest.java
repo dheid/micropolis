@@ -9,6 +9,7 @@ import java.util.Random;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
@@ -33,7 +34,8 @@ class SidePanelLayoutTest {
           CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
           messages,
           evaluation,
-          CityPanels.notificationPane(city));
+          new JPanel(),
+          CityPanels.notificationBoard(city));
 
   @BeforeEach
   void layOut() {

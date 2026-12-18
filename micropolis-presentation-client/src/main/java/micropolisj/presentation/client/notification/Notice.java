@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
  * What the notification pane shows.
  *
  * @param title the heading
- * @param detail the text below it, with markup of its own, empty where the front end shows
- *     something else (the table of a queried zone)
+ * @param detail the text below it, as plain text, empty where the front end shows something else
+ *     (the table of a queried zone)
  * @param kind the sort of the notice
  * @param location the place to show on the map, or null for a notice without a place
  */

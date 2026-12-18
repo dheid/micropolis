@@ -2,10 +2,10 @@ package micropolisj.testing;
 
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
@@ -24,8 +24,8 @@ public final class CityPanels {
     return new GraphsPane(city.getHistory(), city.getCityEvents());
   }
 
-  public static NotificationPane notificationPane(City city) {
-    return new NotificationPane(city.getMapSource());
+  public static NotificationBoard notificationBoard(City city) {
+    return new NotificationBoard(city.getMapSource());
   }
 
   public static MiniMapPanel miniMapPanel(
