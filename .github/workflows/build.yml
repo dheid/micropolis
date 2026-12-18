@@ -1,9 +1,10 @@
 name: Java CI
 
 # Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
-# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main (the same tree that was
-# already tested in the pull request, because branches must be up to date) only run on Linux. The Windows build runs
-# in two parts at the same time, and "Build (windows-latest)" reports for both.
+# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main only run on Linux, in one
+# job that runs every task anew and saves the outputs, which the Linux jobs of pull requests restore, so that they
+# only run what their change affects (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
+# run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
 # foundation, gameplay and client with Android lint and D8, and
@@ -41,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,15 +55,20 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
+          # main runs every task anew and leaves its outputs to the Linux build of pull requests
+          game-cache: ${{ matrix.os == 'ubuntu-latest' && 'write' || 'off' }}
+          game-cache-name: build
       - name: Build, test and check coverage
         # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
-        # SpotBugs run in the job "Static analysis" next to this one, so they do not delay the tests.
+        # SpotBugs run in the job "Static analysis" next to this one, so they do not delay the tests, and the
+        # Android lint of the compose module in the job "Android check".
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         # javac fails on its own warnings and --warning-mode on those of Gradle; this also fails on
         # those of the JVM.
         run: |
-          ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
+          ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
+            -x :micropolis-presentation-compose:lint --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
@@ -123,6 +129,111 @@ jobs:
           path: "*/build/*.hprof"
           if-no-files-found: ignore
           retention-days: 1
+
+  linux-part:
+    # Pull requests build Linux in two parts at the same time, cut as the Windows build, and restore the outputs
+    # that the Linux build of main saved, so that only what the change affects runs again (docs/BUILD.md,
+    # "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
+    name: Linux build (part ${{ matrix.part }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25 and caches
+        if: steps.scope.outputs.code == 'true'
+        uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          game-cache: read
+          game-cache-name: build
+      - name: Build, test and check coverage
+        # Part 1 builds and tests the headless modules, part 2 builds everything and tests the rest. The aggregated
+        # coverage report needs the tests of both parts, so only main writes it.
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+          PART_1_MODULES: >-
+            micropolis-foundation micropolis-testing micropolis-gameplay micropolis-subsystems
+            micropolis-presentation-client micropolis-presentation-playtest
+        run: |
+          tasks=()
+          for module in $PART_1_MODULES; do
+            if [ "$PART" = 1 ]; then
+              tasks+=(":$module:build")
+            else
+              tasks+=(-x ":$module:test" -x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
+            fi
+          done
+          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport -x :micropolis-presentation-compose:lint)
+          ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
+            | tee "$RUNNER_TEMP/build.log"
+          if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
+            echo "::error::The build printed warnings, see the lines above."
+            exit 1
+          fi
+      - name: Add coverage summary
+        if: always() && steps.scope.outputs.code == 'true'
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          shopt -s nullglob
+          reports=(*/build/reports/jacoco/test/jacocoTestReport.csv)
+          if [ ${#reports[@]} -gt 0 ]; then
+            echo "### Line coverage of the modules tested in part $PART" >> "$GITHUB_STEP_SUMMARY"
+            for report in "${reports[@]}"; do
+              awk -F, -v module="${report%%/*}" 'NR>1 {m+=$8; c+=$9} END {if (m+c) printf "- %s: %.1f %%\n", module, 100*c/(m+c)}' \
+                "$report" >> "$GITHUB_STEP_SUMMARY"
+            done
+          fi
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-linux-part-${{ matrix.part }}
+          path: |
+            */build/reports/tests
+            */build/test-results
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Upload heap dumps
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: heap-dumps-linux-part-${{ matrix.part }}
+          path: "*/build/*.hprof"
+          if-no-files-found: ignore
+          retention-days: 1
+
+  linux:
+    # Keeps the name of the required check, which the Linux build of main reports as well.
+    name: Build (ubuntu-latest)
+    needs: linux-part
+    if: github.event_name == 'pull_request' && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check both parts
+        env:
+          RESULT: ${{ needs.linux-part.result }}
+        run: |
+          echo "Linux build parts: $RESULT"
+          [ "$RESULT" = success ]
 
   windows-part:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
@@ -231,6 +342,8 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
+          game-cache: ${{ github.event_name == 'push' && 'write' || 'read' }}
+          game-cache-name: analysis
       - name: Check formatting, compile and analyze
         # In CI the build only checks the formatting instead of applying it, which would hide drift.
         # The compiler (Error Prone, NullAway), PMD and SpotBugs run, no tests.
@@ -279,6 +392,8 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
+          game-cache: ${{ github.event_name == 'push' && 'write' || 'read' }}
+          game-cache-name: android
       - name: Install the Android platform
         # The runner image has an SDK (ANDROID_HOME), but not necessarily the platforms 37.0 and 37.1 (the Compose
         # libraries need 37.1) and the build tools.
@@ -287,26 +402,20 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
-      - name: D8 against minSdk 35
-        # assembleRelease runs D8 over the three modules.
+      - name: D8, compile and lint against minSdk 35
+        # One Gradle run configures the build once instead of four times; --continue still reports every finding.
+        # - assembleRelease runs D8 over foundation, gameplay and client, and lintRelease fails on an API that
+        #   Android lacks at minSdk.
+        # - compileAndroidMain builds the Android target of micropolis-presentation-compose (#771); it is applied
+        #   because the SDK is present. lintAndroidMain is Android lint with the Compose checks of the AndroidX
+        #   libraries, and lint the one of the JVM code, both with warnings as errors. The builds leave lint to
+        #   this job, because it reads the code the same way on every system.
         if: steps.scope.outputs.code == 'true'
         shell: bash
-        run: ./gradlew :micropolis-android-check:assembleRelease
-      - name: Lint against minSdk 35
-        # Fails on an API that Android lacks at minSdk.
-        if: steps.scope.outputs.code == 'true'
-        shell: bash
-        run: ./gradlew :micropolis-android-check:lintRelease
-      - name: Compile the compose module for Android
-        # The Android target of micropolis-presentation-compose (#771); it is applied because the SDK is present.
-        if: steps.scope.outputs.code == 'true'
-        shell: bash
-        run: ./gradlew :micropolis-presentation-compose:compileAndroidMain
-      - name: Lint the compose module against minSdk 35
-        # Android lint with the Compose checks of the AndroidX libraries, warnings as errors.
-        if: steps.scope.outputs.code == 'true'
-        shell: bash
-        run: ./gradlew :micropolis-presentation-compose:lintAndroidMain
+        run: >-
+          ./gradlew --continue :micropolis-android-check:assembleRelease :micropolis-android-check:lintRelease
+          :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain
+          :micropolis-presentation-compose:lint
       - name: Upload lint report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -315,6 +424,7 @@ jobs:
           path: |
             micropolis-android-check/build/reports/lint-results-release.*
             micropolis-presentation-compose/build/reports/lint-results-androidMain.*
+            micropolis-presentation-compose/build/reports/lint-results.*
           if-no-files-found: ignore
           retention-days: 3
 
@@ -355,3 +465,29 @@ jobs:
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
             commit -q -m "chore: update coverage badge"
           git push -q origin badges
+
+  prune-game-caches:
+    # Each Linux job of main saves its outputs under the commit (setup-java-gradle, input game-cache); pull requests
+    # only restore the newest, so the older ones would just fill the 10 GB cache quota of the repository.
+    name: Prune game caches
+    if: github.event_name == 'push' && !cancelled()
+    needs: [build, analysis, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # delete the caches of older commits of main
+    steps:
+      - name: Delete the game caches of older commits
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          caches="$(gh cache list --ref refs/heads/main --key gradle-game-cache- --limit 100 --json id,key)"
+          # A job that failed saved nothing, so its older entry stays until a newer one exists.
+          jq -r --arg sha "$SHA" '
+            [.[] | .job = (.key | sub("-[0-9a-f]{40}$"; ""))] as $all
+            | ($all | map(select(.key | endswith("-" + $sha)) | .job)) as $saved
+            | $all[] | select((.key | endswith("-" + $sha) | not) and (.job as $job | $saved | index($job))) | .id
+          ' <<< "$caches" | while read -r id; do gh cache delete "$id"; done
