@@ -12,6 +12,7 @@ import micropolisj.gameplay.City;
 import micropolisj.presentation.client.minimap.ViewFrame;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class MapScrollViewportTest {
@@ -20,6 +21,12 @@ class MapScrollViewportTest {
   private final MicropolisDrawingArea map = CityMaps.drawingArea(new City(new Random(1)));
   private final JScrollPane scroll = scrollPaneOf(map);
   private final MapScrollViewport viewport = new MapScrollViewport(map, scroll);
+
+  // layout events of the setup are delivered on the event thread later and would count as scrolls
+  @BeforeEach
+  void settle() throws InvocationTargetException, InterruptedException {
+    SwingUtilities.invokeAndWait(() -> {});
+  }
 
   private static JScrollPane scrollPaneOf(MicropolisDrawingArea map) {
     JScrollPane pane = new JScrollPane(map);
@@ -92,11 +99,7 @@ class MapScrollViewportTest {
   }
 
   @Test
-  void stopsReportingWhenTheListenerLeaves()
-      throws InvocationTargetException, InterruptedException {
-    // layout events of the setup are delivered on the event thread later and would race the
-    // listener
-    SwingUtilities.invokeAndWait(() -> {});
+  void stopsReportingWhenTheListenerLeaves() {
     AtomicInteger changes = new AtomicInteger();
     viewport.subscribe(changes::incrementAndGet).run();
 
