@@ -51,6 +51,7 @@ final class MenuCommands {
         null,
         null,
         CommandKind.PLAIN,
+        MenuRole.ORDINARY,
         /* selected= */ false,
         /* enabled= */ true,
         () -> errors.guard(() -> errors.reportFailureOf(question.get())));
@@ -63,6 +64,7 @@ final class MenuCommands {
         null,
         null,
         CommandKind.PLAIN,
+        MenuRole.ORDINARY,
         /* selected= */ false,
         /* enabled= */ false,
         () -> {});
@@ -75,6 +77,7 @@ final class MenuCommands {
         mnemonic(key),
         shortcut(key),
         kind,
+        MenuRole.ofKey(key),
         selected,
         enabled,
         () -> errors.guard(action));
