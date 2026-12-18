@@ -15,6 +15,7 @@ import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetD
 import static micropolisj.presentation.compose.messages.MessagesScreenKt.messagesPanel;
 import static micropolisj.presentation.compose.notification.NotificationPanelKt.notificationPanel;
 import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
+import static micropolisj.presentation.compose.tools.ToolPalettePanelKt.toolPalettePanel;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -88,6 +89,7 @@ import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
+import micropolisj.presentation.client.tool.ToolPaletteModel;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
@@ -100,7 +102,6 @@ import micropolisj.presentation.views.panel.FoldingPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.SidePanel;
-import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -405,9 +406,10 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void buildLayout(Runnable openBudget, Consumer<Speed> chooseSpeed) {
     setIconImages(AppIcon.windowImages());
-    ToolPalette palette = new ToolPalette(this::useTool);
     // the tools keep their width, the side panel takes as much as the player gives it
-    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(palette, graphsFold, "main.tools_caption");
+    ToolPaletteModel palette = new ToolPaletteModel(this::useTool);
+    JComponent tools = toolPalettePanel(palette, this::currentTheme, InterfaceLook::zoomFactor);
+    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(tools, graphsFold, "main.tools_caption");
     add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(palette);
     new ViewTracker(drawingArea, drawingAreaScroll, playerView).start();

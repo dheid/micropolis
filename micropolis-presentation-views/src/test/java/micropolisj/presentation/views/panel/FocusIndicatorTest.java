@@ -23,15 +23,6 @@ class FocusIndicatorTest {
   }
 
   @Test
-  void aFocusedToolButtonLooksDifferent() {
-    JToggleButton tool =
-        parts(new ToolPalette(selected -> {}), JToggleButton.class).findFirst().orElseThrow();
-
-    assertThat(painted(tool, /* focused= */ true))
-        .isNotEqualTo(painted(tool, /* focused= */ false));
-  }
-
-  @Test
   void aFocusedGraphButtonLooksDifferent() {
     JToggleButton data =
         parts(CityPanels.graphsPane(new City(new Random(3))), JToggleButton.class)
