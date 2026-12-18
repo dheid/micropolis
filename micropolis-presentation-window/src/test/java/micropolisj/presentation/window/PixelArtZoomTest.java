@@ -16,7 +16,6 @@ import javax.swing.JMenuBar;
 import javax.swing.JScrollPane;
 import micropolisj.foundation.map.MapState;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.Snapshot;
@@ -54,28 +53,6 @@ class PixelArtZoomTest {
     component.paint(graphics);
     graphics.dispose();
     return image;
-  }
-
-  @Test
-  void enlargesTheDemandIndicator() {
-    assertThat(new DemandIndicator().getPreferredSize()).isEqualTo(new Dimension(78, 94));
-  }
-
-  @Test
-  void drawsTheDemandIndicatorEnlargedWithSharpPixels() {
-    BufferedImage large = paint(new DemandIndicator());
-    InterfaceLook.zoom(1);
-    BufferedImage small = paint(new DemandIndicator());
-
-    BufferedImage doubled = new BufferedImage(78, 94, BufferedImage.TYPE_INT_ARGB);
-    for (int y = 0; y < 94; y++) {
-      for (int x = 0; x < 78; x++) {
-        doubled.setRGB(x, y, small.getRGB(x / 2, y / 2));
-      }
-    }
-
-    assertThat(large.getRGB(0, 0, 78, 94, null, 0, 78))
-        .isEqualTo(doubled.getRGB(0, 0, 78, 94, null, 0, 78));
   }
 
   @Test

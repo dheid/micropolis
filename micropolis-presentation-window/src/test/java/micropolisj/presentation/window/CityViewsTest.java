@@ -12,7 +12,6 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
@@ -32,7 +31,7 @@ class CityViewsTest {
             map,
             CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
             CityPanels.evaluationPane(city),
-            new DemandIndicator(),
+            (demand, events) -> {},
             CityPanels.graphsPane(city),
             CityPanels.notificationBoard(city),
             new MessagesPane(),
