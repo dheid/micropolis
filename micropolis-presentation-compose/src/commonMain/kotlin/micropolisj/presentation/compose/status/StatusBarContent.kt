@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,14 +26,14 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,8 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
-import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
@@ -50,6 +51,13 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
 private val BUTTON_WIDTH = 38.dp
+private val TRACK_PADDING = 3.dp
+private val SEGMENT_GAP = 2.dp
+private val TRACK_SHAPE = RoundedCornerShape(8.dp)
+private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
+
+// how much of the text color tints the track of the speeds, so that it sets off from the bar
+private const val TRACK_TINT = 0.07f
 
 // the picture of a speed at 100 %, in the units of the Swing icon it replaces
 private const val ICON_WIDTH = 22f
@@ -60,15 +68,18 @@ private const val CHEVRON_STROKE = 1.5f
 private const val BAR_WIDTH = 4f
 private val PAUSE_BAR_STARTS = listOf(6f, 13f)
 
-/** The texts of the status bar: values, their labels and the descriptions screen readers say. */
+/** The texts of the status bar: values, their captions and the descriptions screen readers say. */
 public data class StatusTexts(
   /** The name of the city, empty for none. */
   val cityName: String,
+  /** The category of the city and the game level, shown below the name. */
+  val cityRank: String,
   val dateLabel: String,
   val date: String,
   val fundsLabel: String,
   val funds: String,
   val fundsDescription: String,
+  val cashFlowLabel: String,
   val cashFlow: String,
   val cashFlowDescription: String,
   val populationLabel: String,
@@ -89,45 +100,39 @@ public class SpeedChoice(
   public val onChoose: () -> Unit,
 )
 
+/** The track behind the speeds in [scheme]: the chrome, tinted a little with the text color. */
+internal fun speedTrack(scheme: ColorScheme): Color =
+  scheme.onSurface.copy(alpha = TRACK_TINT).compositeOver(scheme.surfaceContainer)
+
 /**
- * The row above the map in groups parted by dividers: name, date, funds with their change,
- * population, then the budget icon and the [speeds] as a group of radio buttons. A click on the
- * funds or on the [budgetIcon] calls [onOpenBudget]; [modifier] is for the caller. The demand
- * display on the left is not part of it.
+ * The bar above the map on the window chrome: name with category and level, then date, funds, their
+ * change in the last year and population, each a caption over its value, then the [demand], and at
+ * the end the [speeds] as one segmented control. A click on the funds calls [onOpenBudget];
+ * [modifier] is for the caller.
  */
 @Composable
 public fun StatusBarContent(
   texts: StatusTexts,
   speeds: List<SpeedChoice>,
-  budgetIcon: ImageBitmap,
   modifier: Modifier = Modifier,
+  demand: @Composable () -> Unit = {},
   onOpenBudget: () -> Unit,
 ) {
   Row(
-    modifier.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.s),
+    modifier
+      .fillMaxWidth()
+      .fillMaxHeight()
+      .background(MaterialTheme.colorScheme.surfaceContainer)
+      .padding(horizontal = MicropolisTheme.spacing.m),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    // measured after the buttons, so that a bar that is too narrow cuts values and not buttons
+    // measured after the speeds, so that a bar that is too narrow cuts values and not buttons
     Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
       Values(texts, onOpenBudget)
+      GroupDivider()
+      demand()
     }
-    GroupDivider()
-    BarControl(texts.openBudget, texts.openBudget, outline = null, onOpenBudget) {
-      PixelImage(
-        budgetIcon,
-        // the art stays sharp: one pixel of it covers as many screen pixels as the interface is
-        // scaled
-        LocalDensity.current.density.roundToInt().coerceAtLeast(1),
-      )
-    }
-    Row(
-      Modifier.padding(start = MicropolisTheme.spacing.xs).selectableGroup().semantics {
-        contentDescription = texts.speedLabel
-      },
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
-    ) {
-      speeds.forEach { SpeedButton(it) }
-    }
+    Speeds(texts.speedLabel, speeds)
   }
 }
 
@@ -135,66 +140,97 @@ public fun StatusBarContent(
 private fun RowScope.Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
   if (texts.cityName.isNotEmpty()) {
     // the window title has the name too, so it gives way before a value is cut
-    Text(
-      texts.cityName,
-      Modifier.weight(1f, fill = false),
-      fontWeight = FontWeight.SemiBold,
-      overflow = TextOverflow.Ellipsis,
-      maxLines = 1,
-    )
+    Column(Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) {}) {
+      Text(
+        texts.cityName,
+        fontWeight = FontWeight.Bold,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
+      Text(
+        texts.cityRank,
+        style = MicropolisTheme.type.caption,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
+    }
     GroupDivider()
   }
-  Labeled(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
-  GroupDivider()
+  Captioned(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
+  Gap()
   Funds(texts, onOpenBudget)
-  GroupDivider()
-  Labeled(texts.populationLabel) {
+  Gap()
+  Captioned(
+    texts.cashFlowLabel,
+    Modifier.semantics { contentDescription = texts.cashFlowDescription },
+  ) {
+    SlotText(texts.cashFlow, texts.slots.cashFlows, TextAlign.End)
+  }
+  Gap()
+  Captioned(texts.populationLabel) {
     SlotText(texts.population, texts.slots.populations, TextAlign.End)
   }
 }
 
 @Composable
 private fun Funds(texts: StatusTexts, onOpenBudget: () -> Unit) {
-  Labeled(texts.fundsLabel) {
-    BarControl(
-      texts.openBudget,
-      texts.fundsDescription,
-      BorderStroke(MicropolisTheme.sizes.divider, MaterialTheme.colorScheme.outline),
-      onOpenBudget,
-    ) {
-      SlotText(texts.funds, texts.slots.funds, TextAlign.End)
-      // only a picture of "this opens something", which the role of the button already says
-      Text("▸", Modifier.clearAndSetSemantics {})
-    }
+  val scheme = MaterialTheme.colorScheme
+  BarControl(
+    texts.openBudget,
+    texts.fundsDescription,
+    BorderStroke(MicropolisTheme.sizes.divider, scheme.outlineVariant),
+    onOpenBudget,
+  ) {
+    Captioned(texts.fundsLabel) { SlotText(texts.funds, texts.slots.funds, TextAlign.End) }
+    // only a picture of "this opens something", which the role of the button already says
+    Text(
+      "›",
+      Modifier.clearAndSetSemantics {},
+      color = scheme.primary,
+      fontWeight = FontWeight.Bold,
+    )
   }
-  SlotText(
-    texts.cashFlow,
-    texts.slots.cashFlows,
-    TextAlign.End,
-    Modifier.padding(start = MicropolisTheme.spacing.s).semantics {
-      contentDescription = texts.cashFlowDescription
-    },
-  )
+}
+
+@Composable
+private fun Gap() {
+  Box(Modifier.size(MicropolisTheme.spacing.l, MicropolisTheme.spacing.xs))
 }
 
 @Composable
 private fun GroupDivider() {
   VerticalDivider(
-    Modifier.padding(horizontal = MicropolisTheme.spacing.s).height(MicropolisTheme.sizes.target),
+    Modifier.padding(horizontal = MicropolisTheme.spacing.m).height(MicropolisTheme.sizes.control),
     thickness = MicropolisTheme.sizes.divider,
     color = MaterialTheme.colorScheme.outlineVariant,
   )
 }
 
 @Composable
-private fun Labeled(label: String, value: @Composable () -> Unit) {
-  // one node, so that a screen reader reads the value with its name
-  Row(
-    Modifier.semantics(mergeDescendants = true) {},
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(label, Modifier.padding(end = MicropolisTheme.spacing.xs), maxLines = 1)
+private fun Captioned(
+  caption: String,
+  modifier: Modifier = Modifier,
+  value: @Composable () -> Unit,
+) {
+  // one node, so that a screen reader reads the value with its caption
+  Column(modifier.semantics(mergeDescendants = true) {}) {
+    Text(caption, style = MicropolisTheme.type.caption, maxLines = 1)
     value()
+  }
+}
+
+@Composable
+private fun Speeds(label: String, speeds: List<SpeedChoice>) {
+  Row(
+    Modifier.padding(start = MicropolisTheme.spacing.m)
+      .clip(TRACK_SHAPE)
+      .background(speedTrack(MaterialTheme.colorScheme))
+      .padding(TRACK_PADDING)
+      .selectableGroup()
+      .semantics { contentDescription = label },
+    horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
+  ) {
+    speeds.forEach { SpeedButton(it) }
   }
 }
 
@@ -216,7 +252,7 @@ private fun SpeedButton(speed: SpeedChoice) {
           .semantics { contentDescription = speed.name }
           .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose)
           .insideFocusRing()
-          .background(fill),
+          .background(fill, SEGMENT_SHAPE),
         contentAlignment = Alignment.Center,
       ) {
         Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }

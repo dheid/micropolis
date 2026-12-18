@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -27,14 +26,16 @@ private val SLOTS =
 private val SHORT =
   StatusTexts(
     cityName = "Bruce",
-    dateLabel = "Date:",
+    cityRank = "Metropolis · Easy",
+    dateLabel = "Date",
     date = "Jan 1900",
-    fundsLabel = "Funds:",
+    fundsLabel = "Funds",
     funds = "$1",
     fundsDescription = "Funds",
+    cashFlowLabel = "Last year",
     cashFlow = "$0/Year",
     cashFlowDescription = "Change",
-    populationLabel = "Population:",
+    populationLabel = "Population",
     population = "1",
     openBudget = "Open the Budget",
     speedLabel = "Speed",
@@ -45,6 +46,7 @@ private val LONG =
   SHORT.copy(
     date = "Sep 8888",
     funds = "$-2,147,483,648",
+    cashFlowLabel = "Last year",
     cashFlow = "▼ −$2,147,483,647/Year",
     population = "888,888,888",
   )
@@ -59,7 +61,6 @@ class StatusBarSteadinessTest {
         StatusBarContent(
           texts.value,
           listOf(SpeedChoice("Fast", 2, false) {}),
-          ImageBitmap(30, 30),
         ) {}
       }
     }
@@ -84,10 +85,5 @@ class StatusBarSteadinessTest {
   @Test
   fun keepsTheSpeedsInPlaceWhileTheValuesGrow() = runComposeUiTest {
     assertThat(leftsBeforeAndAfter("Fast").distinct()).hasSize(1)
-  }
-
-  @Test
-  fun keepsTheBudgetIconInPlaceWhileTheValuesGrow() = runComposeUiTest {
-    assertThat(leftsBeforeAndAfter("Open the Budget").distinct()).hasSize(1)
   }
 }

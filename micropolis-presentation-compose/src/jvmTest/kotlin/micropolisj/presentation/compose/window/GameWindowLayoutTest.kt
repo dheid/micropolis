@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -23,9 +22,7 @@ import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private val DEMAND_WIDTH = 42.dp
-private val DEMAND_HEIGHT = 44.dp
-private val PARTS = listOf("menu", "demand", "status", "tools", "map", "graphs", "side")
+private val PARTS = listOf("menu", "status", "tools", "map", "graphs", "side")
 
 @OptIn(ExperimentalTestApi::class)
 class GameWindowLayoutTest {
@@ -36,9 +33,6 @@ class GameWindowLayoutTest {
         GameWindowLayout(
           WindowSlots(
             menuBar = { Box(Modifier.fillMaxWidth().height(32.dp).testTag("menu")) },
-            demand = {
-              Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT).testTag("demand"))
-            },
             status = { Part("status") },
             tools = { Part("tools") },
             map = { Part("map") },
