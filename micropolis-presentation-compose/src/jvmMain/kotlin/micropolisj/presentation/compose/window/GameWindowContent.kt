@@ -20,15 +20,15 @@ import micropolisj.presentation.compose.status.STATUS_BAR_HEIGHT
 import micropolisj.presentation.compose.tools.PALETTE_WIDTH
 
 /**
- * The content of the main window in the colors of [theme] at the interface size [zoom]: the menu
- * bar ([menuBar]) at the top, the status bar below it, below it the map between the tools and the
- * side panel, with the graphs below it. The tools, the graphs and the side panel fold away on their
- * dividers.
+ * The content of the main window in the colors of [theme] at the interface size [zoom]: the
+ * [menuBar] at the top, where the system has none of its own, the status bar below it, below it the
+ * map between the tools and the side panel, with the graphs below it. The tools, the graphs and the
+ * side panel fold away on their dividers.
  */
 @Composable
 internal fun GameWindowContent(
   parts: GameWindowParts,
-  menuBar: MenuBarState,
+  menuBar: @Composable () -> Unit,
   theme: InterfaceTheme,
   zoom: Float,
 ) {
@@ -38,7 +38,7 @@ internal fun GameWindowContent(
   val divider = (DIVIDER_THICKNESS * zoom).dp
   MicropolisTheme(theme) {
     Column(Modifier.fillMaxSize()) {
-      InterfaceScale(zoom) { GameMenuBar(parts.menu, menuBar) }
+      InterfaceScale(zoom) { menuBar() }
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         parts.demand.Content()
         Box(

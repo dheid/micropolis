@@ -111,7 +111,8 @@ Micropolis is played with mouse and keyboard; as in the original, the funds open
 evaluation. It works offline and collects no data. Curious mayors may stumble over
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
-The map takes most of the window. The menu bar sits at the top of the window, on macOS too; one row below it shows the demand, the name of the city, the date, the funds with
+The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
+menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the demand, the name of the city, the date, the funds with
 their change in the last year, the population, a money icon for the budget and the speed; the tools are on the left.
 On the right, the mini map sits above the messages and, set off by a line, the evaluation; a notification about a
 place in the city takes the place of the messages until it is closed. The graphs of the history of the city wait

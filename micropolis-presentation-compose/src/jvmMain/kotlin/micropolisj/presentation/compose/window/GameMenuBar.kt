@@ -1,9 +1,14 @@
 package micropolisj.presentation.compose.window
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -11,13 +16,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -28,6 +36,11 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.menu.CommandKind
 import micropolisj.presentation.client.menu.MainMenu
@@ -36,33 +49,59 @@ import micropolisj.presentation.client.menu.MenuEntry
 import micropolisj.presentation.client.menu.MenuGroup
 import micropolisj.presentation.client.menu.MenuSeparator
 import micropolisj.presentation.client.menu.MenuShortcuts
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.keyName
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.shortcutText
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-/** Which menu of the bar is open, so that the keys can open one. */
+/**
+ * Which menu of the bar is open, so that the keys can open one, and whether the mnemonic letters
+ * are shown.
+ */
 internal class MenuBarState {
   /** The position of the open menu in the bar, or `null` while all are closed. */
   var opened: Int? by mutableStateOf(null)
+
+  /** Whether the mnemonic letters of the menus are underlined, as while Alt is held. */
+  var mnemonicsShown: Boolean by mutableStateOf(false)
+    private set
+
+  /**
+   * Shows the mnemonics while Alt is held, as desktop menu bars do; Alt with Ctrl is AltGr on
+   * Windows, which types characters instead.
+   */
+  fun track(event: KeyEvent) {
+    mnemonicsShown = event.isAltPressed && !event.isCtrlPressed
+  }
+
+  /** Hides the mnemonics, when the window loses the keys and so never sees Alt released. */
+  fun hideMnemonics() {
+    mnemonicsShown = false
+  }
 }
 
 /**
- * The menu bar at the top of the window, drawn with the menus of Material 3 and again whenever
- * [menu] changes; [state] says which menu is open.
+ * The menu bar at the top of the window, drawn flat in the text color with the menus of Material 3
+ * and again whenever [menu] changes; [state] says which menu is open.
  */
 @Composable
 internal fun GameMenuBar(menu: MainMenu, state: MenuBarState) {
-  val groups by
-    rememberModelState(
-      menu,
-      read = { it.menus() },
-      attach = { model, changed ->
-        val stop = model.subscribe(changed)
-        stop::run
-      },
-    )
+  val groups by rememberMenus(menu)
   MenuBarContent(groups, state)
 }
+
+/** The menus of [menu] as they are now, again whenever they change. */
+@Composable
+internal fun rememberMenus(menu: MainMenu): State<List<MenuGroup>> =
+  rememberModelState(
+    menu,
+    read = { it.menus() },
+    attach = { model, changed ->
+      val stop = model.subscribe(changed)
+      stop::run
+    },
+  )
 
 /** The bar of the [menus], each opening below its title. */
 @Composable
@@ -70,7 +109,9 @@ internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
   Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
     menus.forEachIndexed { index, group ->
       Box {
-        TextButton(onClick = { state.opened = index }) { Text(group.label) }
+        MenuTitle(group, open = state.opened == index, state.mnemonicsShown) {
+          state.opened = index
+        }
         DropdownMenu(
           expanded = state.opened == index,
           onDismissRequest = { state.opened = null },
@@ -79,6 +120,49 @@ internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
           Entries(group.entries) { state.opened = null }
         }
       }
+    }
+  }
+}
+
+/**
+ * The title of a menu in the bar: in the text color, filled while the pointer is over it and while
+ * its menu is open, with a ring while it has the keyboard focus, and its mnemonic underlined while
+ * [mnemonics] are shown.
+ */
+@Composable
+private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpen: () -> Unit) {
+  val interactions = remember { MutableInteractionSource() }
+  val hovered by interactions.collectIsHoveredAsState()
+  val colors = MaterialTheme.colorScheme
+  val fill =
+    when {
+      open -> colors.secondaryContainer
+      hovered -> colors.onSurface.copy(alpha = HOVER_ALPHA).compositeOver(colors.surface)
+      else -> Color.Transparent
+    }
+  Box(
+    Modifier.height(MicropolisTheme.sizes.control)
+      .background(fill)
+      .focusRing()
+      .clickable(interactions, indication = null, role = Role.Button, onClick = onOpen)
+      .padding(horizontal = MicropolisTheme.spacing.s),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text(
+      mnemonicLabel(group.label, group.mnemonic.takeIf { mnemonics }),
+      color = if (open) colors.onSecondaryContainer else colors.onSurface,
+      style = MicropolisTheme.type.label,
+    )
+  }
+}
+
+/** The [label] with the first [mnemonic] letter in it underlined, of any case. */
+private fun mnemonicLabel(label: String, mnemonic: Char?): AnnotatedString {
+  val at = mnemonic?.let { label.indexOf(it, ignoreCase = true) } ?: -1
+  return buildAnnotatedString {
+    append(label)
+    if (at >= 0) {
+      addStyle(SpanStyle(textDecoration = TextDecoration.Underline), at, at + 1)
     }
   }
 }
@@ -174,6 +258,9 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
     trailingIcon = shortcut?.let { text -> { Text(text) } },
   )
 }
+
+// the opacity of the hover layer of Material 3, because surfaceVariant is the surface itself here
+private const val HOVER_ALPHA = 0.08f
 
 /** Marks an item that opens a submenu, as menus of the desktop do. */
 private const val SUBMENU_MARK = "▸"

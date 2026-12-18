@@ -48,6 +48,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   private var events: WindowEvents? = null
   private var scope: ApplicationScope? = null
   private val menuBar = MenuBarState()
+  private val systemMenuBar = isMacOs()
   private val focusedWindows = mutableStateMapOf<Any, Boolean>()
   private val state = WindowState()
 
@@ -116,13 +117,24 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       state = state,
       title = title.value,
       icon = remember { BitmapPainter(loadGameImage(APP_ICON)) },
-      onPreviewKeyEvent = { shown.drag.handle(it) },
+      onPreviewKeyEvent = {
+        menuBar.track(it)
+        shown.drag.handle(it)
+      },
       onKeyEvent = { shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus()) },
     ) {
       Focus(this@GameApplication)
       ActiveWindow(listener)
       LaunchedEffect(Unit) { listener.shown() }
-      GameWindowContent(shown, menuBar, currentTheme.value, currentZoom.value)
+      if (systemMenuBar) {
+        NativeMenuBar(shown.menu)
+      }
+      GameWindowContent(
+        shown,
+        { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
+        currentTheme.value,
+        currentZoom.value,
+      )
     }
     Dialogs(dialogs, currentZoom.value, remember { firstScreen() }) { Focus(it) }
     WindowChanges(listener)
@@ -131,7 +143,10 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   @Composable
   private fun ActiveWindow(listener: WindowEvents) {
     val active = LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(active) { listener.activeChanged(active) }
+    LaunchedEffect(active) {
+      if (!active) menuBar.hideMnemonics()
+      listener.activeChanged(active)
+    }
   }
 
   @Composable
@@ -165,6 +180,10 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
      */
     @JvmStatic
     public fun run(theme: InterfaceTheme, zoom: Float, start: Consumer<GameApplication>) {
+      if (isMacOs()) {
+        // before the first window, so that its menus go to the menu bar at the top of the screen
+        System.setProperty("apple.laf.useScreenMenuBar", "true")
+      }
       val game = GameApplication(theme, zoom)
       // before the application composes, which ends at once without a window
       EventQueue.invokeAndWait { start.accept(game) }
@@ -175,6 +194,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
     }
   }
 }
+
+/** Whether the game runs on macOS, which shows the menus of a program at the top of the screen. */
+private fun isMacOs(): Boolean = System.getProperty("os.name").startsWith("Mac")
 
 /** The size of the first screen, which no dialog may exceed. */
 private fun firstScreen(): DpSize =
