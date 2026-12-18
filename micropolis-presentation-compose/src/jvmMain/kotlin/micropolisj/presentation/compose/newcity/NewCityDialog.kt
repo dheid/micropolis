@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.awt.ComposePanel
+import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.Window
 import java.awt.event.WindowAdapter
@@ -64,7 +65,7 @@ public fun showNewCityDialog(
   owner: Window,
   theme: InterfaceTheme,
   zoom: Float,
-  create: Function<JDialog, NewCityParts>,
+  create: Function<Dialog, NewCityParts>,
 ) {
   val dialog = JDialog(owner)
   dialog.title = formatGuiText(Locale.getDefault(), "welcome.caption", emptyArray())

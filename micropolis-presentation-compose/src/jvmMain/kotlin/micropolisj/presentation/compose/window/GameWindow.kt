@@ -9,6 +9,7 @@ import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.window.FrameWindowScope
 import javax.swing.SwingUtilities
+import javax.swing.WindowConstants
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.keys.GameKeys
 import micropolisj.presentation.compose.Appearance
@@ -23,8 +24,12 @@ public class GameWindow(theme: InterfaceTheme, zoom: Float) : Appearance {
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
-  /** The window, which the game places, names, shows and closes, and which owns the dialogs. */
-  public val window: ComposeWindow = ComposeWindow()
+  /**
+   * The window, which the game places, names, shows and closes, and which owns the dialogs; its
+   * close button asks the game, which may keep it open to save the city.
+   */
+  public val window: ComposeWindow =
+    ComposeWindow().apply { defaultCloseOperation = WindowConstants.DO_NOTHING_ON_CLOSE }
 
   private val scope =
     object : FrameWindowScope {

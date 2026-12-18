@@ -3,6 +3,7 @@ package micropolisj.presentation.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.awt.ComposePanel
+import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.Toolkit
 import java.awt.Window
@@ -30,7 +31,7 @@ public fun aboutDialog(
   theme: InterfaceTheme,
   zoom: Float,
   browser: Predicate<URI>,
-): JDialog {
+): Dialog {
   val dialog = JDialog(owner)
   dialog.title = formatGuiText(Locale.getDefault(), "main.about_caption", emptyArray())
   dialog.isModal = true

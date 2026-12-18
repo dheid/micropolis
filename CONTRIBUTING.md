@@ -125,7 +125,7 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
   `micropolis-presentation-playtest` (the headless playtest session),
-  `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window` (the layers of the Swing front end),
+  `micropolis-subsystems` and `micropolis-presentation-window` (the layers of the desktop front end),
   `micropolis-presentation-painter` (the pictures of the playtest), `micropolis-distribution` (the player JAR and the
   checks of the whole game) and `micropolis-testing` (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `build/libs/` in the repository root.

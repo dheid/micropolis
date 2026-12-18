@@ -12,9 +12,9 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
-import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import androidx.compose.ui.awt.ComposeWindow;
+import java.awt.EventQueue;
 import java.awt.Frame;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
@@ -34,8 +34,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import javax.swing.SwingUtilities;
-import javax.swing.WindowConstants;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -98,14 +96,12 @@ import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
 import micropolisj.presentation.compose.status.StatusBar;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
+import micropolisj.presentation.compose.window.EventThreadScheduler;
 import micropolisj.presentation.compose.window.GameWindow;
 import micropolisj.presentation.compose.window.GameWindowParts;
-import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.DesktopBrowser;
-import micropolisj.subsystem.platform.InterfaceLook;
-import micropolisj.subsystem.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -123,6 +119,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private static final int FIRST_HEIGHT = 800;
 
   private final UserSettings settings;
+  private final float interfaceZoom;
   private final Supplier<City> cityFactory;
   private final GameWindow gameWindow;
   private final ComposeWindow frame;
@@ -162,34 +159,37 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final PlayedCity played;
 
   /**
+   * @param interfaceZoom how much text and controls are enlarged on top of what Java2D scales
    * @param cities creates the empty cities that are played, generated or loaded into
    * @param exit ends the program with the given status
    */
-  public MainWindow(UserSettings settings, Supplier<City> cities, IntConsumer exit) {
+  public MainWindow(
+      UserSettings settings, float interfaceZoom, Supplier<City> cities, IntConsumer exit) {
     this.settings = settings;
+    this.interfaceZoom = interfaceZoom;
     this.cityFactory = cities;
-    gameWindow = new GameWindow(settings.getOptions().theme(), zoomFactor());
+    gameWindow = new GameWindow(settings.getOptions().theme(), interfaceZoom);
     frame = gameWindow.getWindow();
-    promptDialog = new ComposePromptDialog(frame, STRINGS, this::currentTheme);
-    prompts = new ComposeUserPrompts(frame, promptDialog, this::currentTheme);
+    promptDialog = new ComposePromptDialog(frame, STRINGS, this::currentTheme, interfaceZoom);
+    prompts = new ComposeUserPrompts(frame, promptDialog, this::currentTheme, interfaceZoom);
     destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
-    SuspendableScheduler timers = new SuspendableScheduler(new SwingScheduler(errors::guard));
+    SuspendableScheduler timers = new SuspendableScheduler(new EventThreadScheduler(errors::guard));
     map =
         new CityMapPanel(
             first.getMapSource(),
             settings.getOptions().zoom(),
             timers,
             settings.getOptions().theme(),
-            zoomFactor());
-    graphs = CityViews.graphs(first, settings.getOptions().theme(), zoomFactor());
-    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
+            interfaceZoom);
+    graphs = CityViews.graphs(first, settings.getOptions().theme(), interfaceZoom);
+    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
     notificationBoard = new NotificationBoard(first.getMapSource());
     MiniMapModel miniMap = MiniMaps.forMap(first.getMapSource(), map.getState());
     sidePanel =
         new SidePanel(
-            miniMap, messages, notificationBoard, settings.getOptions().theme(), zoomFactor());
+            miniMap, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
     sidePanel.setCity(
         first.getEvaluation(),
         () -> first.getSettings().getOptions().gameLevel(),
@@ -243,7 +243,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new MapControls(
             map.getState(), tools, settings, () -> getPlayed().getSettings().getOptions().autoGo());
     controls.showOptions();
-    InterfaceLook.reduceMotion(settings.getOptions().reducedMotion());
     cursor = controls.getCursor();
     zoom = controls.getZoom();
     actions =
@@ -257,7 +256,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             destructionPrompts);
     verdicts =
         new ScenarioVerdict(
-            actions::setSpeed, () -> SwingUtilities.invokeLater(() -> doNewCity(false)));
+            actions::setSpeed, () -> EventQueue.invokeLater(() -> doNewCity(false)));
     preferences =
         new SettingsActions(
             settings,
@@ -273,7 +272,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(frame, this::currentTheme),
+            () -> ScenarioDialog.choose(frame, this::currentTheme, interfaceZoom),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
     AutosaveRestore restore =
@@ -296,16 +295,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     menuState.showRecentCities(settings.getRecentCities());
 
-    palette = new ToolPalettePanel(this::useTool, currentTheme(), zoomFactor());
+    palette = new ToolPalettePanel(this::useTool, currentTheme(), interfaceZoom);
     statusBar =
         new StatusBar(
             status,
             () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
             speed -> errors.guard(() -> chooseSpeed(speed)),
             currentTheme(),
-            zoomFactor());
+            interfaceZoom);
     buildLayout(errors);
-    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
     restoreWindowBounds();
     listenToWindow(errors);
@@ -415,8 +413,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
-    simulation.whilePaused(
-        () -> NewCityDialog.show(frame, !firstTime, settings, cityFactory, files, preferences));
+    simulation.whilePaused(() ->
+        NewCityDialog.show(
+            frame, !firstTime, settings, cityFactory, files, preferences, interfaceZoom));
   }
 
   private void closeWindow() {
@@ -546,7 +545,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),
-        zoomFactor(),
+        interfaceZoom,
         gameWindow,
         statusBar,
         demandGauge,
@@ -564,7 +563,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
           BudgetForm.from(
               getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
           preferences.currentTheme(),
-          zoomFactor());
+          interfaceZoom);
     });
   }
 
@@ -628,14 +627,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       @Override
       public void settings() {
         simulation.whilePaused(() ->
-            settingsDialog(frame, preferences.currentOptions(), zoomFactor(), preferences::apply)
+            settingsDialog(frame, preferences.currentOptions(), interfaceZoom, preferences::apply)
                 .setVisible(true));
       }
 
       @Override
       public void about() {
         simulation.whilePaused(() ->
-            aboutDialog(frame, preferences.currentTheme(), zoomFactor(), new DesktopBrowser()::open)
+            aboutDialog(
+                    frame, preferences.currentTheme(), interfaceZoom, new DesktopBrowser()::open)
                 .setVisible(true));
       }
 

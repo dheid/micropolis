@@ -50,7 +50,6 @@ public final class SettingsActions {
     surface.showZoom(options.zoom());
     surface.showInterpolation(options.interpolation());
     surface.showReducedMotion(options.reducedMotion());
-    surface.showTheme(options.theme());
     optionsChanged.run();
   }
 }

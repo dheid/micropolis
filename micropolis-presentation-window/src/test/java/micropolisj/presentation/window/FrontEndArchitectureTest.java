@@ -15,18 +15,16 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.lang.ArchRule;
 import java.awt.Desktop;
+import java.awt.FileDialog;
 import java.time.InstantSource;
 import java.util.Set;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
-import javax.swing.Timer;
 import org.junit.jupiter.api.Test;
 
 /**
  * Architecture rules of the front end, checked in every build. The environment (prompts, sound,
- * preferences, desktop, clock, timers) is reached only through small adapters behind interfaces, so
- * that all other front end logic runs in headless tests with fakes (AGENTS.md section 5.4a). To add
- * an adapter, name it in the matching rule.
+ * preferences, desktop, clock) is reached only through small adapters behind interfaces, so that
+ * all other front end logic runs in headless tests with fakes (AGENTS.md section 5.4a). To add an
+ * adapter, name it in the matching rule.
  */
 class FrontEndArchitectureTest {
 
@@ -34,10 +32,12 @@ class FrontEndArchitectureTest {
   private static final Set<String> SYSTEM_CLOCK_METHODS =
       Set.of("now", "system", "systemUTC", "systemDefaultZone", "currentTimeMillis", "nanoTime");
 
-  /** Swing dialog boxes are gone; the player is asked through {@code UserPrompts}. */
+  /**
+   * The file dialogs of the system need a display; the player chooses files through {@code
+   * UserPrompts}, whose adapter asks the composables of the Compose module.
+   */
   private static final ArchRule ONLY_PROMPT_ADAPTERS_OPEN_DIALOG_BOXES =
-      onlyAdaptersUse(
-          "dialog boxes", assignableTo(JOptionPane.class).or(assignableTo(JFileChooser.class)));
+      onlyAdaptersUse("file dialogs", assignableTo(FileDialog.class));
 
   /** Tests run without a sound card; logic plays sounds through {@code SoundOutput}. */
   private static final ArchRule ONLY_THE_SOUND_ADAPTER_PLAYS_SOUND =
@@ -51,7 +51,7 @@ class FrontEndArchitectureTest {
       onlyAdaptersUse(
           "the preferences of the system",
           resideInAPackage("java.util.prefs.."),
-          "micropolisj.presentation.views.setting.JavaPreferenceStore",
+          "micropolisj.presentation.window.JavaPreferenceStore",
           "micropolisj.Micropolis");
 
   /** Tests must not open a browser; logic opens links through {@code Browser}. */
@@ -60,13 +60,6 @@ class FrontEndArchitectureTest {
           "the desktop",
           equivalentTo(Desktop.class),
           "micropolisj.subsystem.platform.DesktopBrowser");
-
-  /** Swing timers need the event thread; logic schedules work through {@code Scheduler}. */
-  private static final ArchRule ONLY_THE_SCHEDULER_ADAPTER_STARTS_TIMERS =
-      onlyAdaptersUse(
-          "Swing timers",
-          equivalentTo(Timer.class),
-          "micropolisj.subsystem.platform.SwingScheduler");
 
   /**
    * Logic that reads the clock itself cannot be tested without waiting; {@link MainWindow} wires
@@ -136,13 +129,6 @@ class FrontEndArchitectureTest {
   void onlyTheBrowserAdapterUsesTheDesktop() {
     assertThat(violationsOf(ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP))
         .as(ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP.getDescription())
-        .isEmpty();
-  }
-
-  @Test
-  void onlyTheSchedulerAdapterStartsTimers() {
-    assertThat(violationsOf(ONLY_THE_SCHEDULER_ADAPTER_STARTS_TIMERS))
-        .as(ONLY_THE_SCHEDULER_ADAPTER_STARTS_TIMERS.getDescription())
         .isEmpty();
   }
 

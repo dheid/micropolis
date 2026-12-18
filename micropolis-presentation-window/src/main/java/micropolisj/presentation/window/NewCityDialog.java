@@ -10,12 +10,11 @@ package micropolisj.presentation.window;
 
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
-import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
+import java.awt.Dialog;
 import java.awt.Window;
 import java.net.URI;
 import java.util.function.Supplier;
-import javax.swing.JDialog;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.NewCityChoice;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
@@ -45,30 +44,34 @@ final class NewCityDialog {
       UserSettings settings,
       Supplier<City> cities,
       CityFiles files,
-      SettingsActions preferences) {
+      SettingsActions preferences,
+      float zoom) {
     showNewCityDialog(
         owner,
         preferences.currentTheme(),
-        zoomFactor(),
-        dialog -> parts(dialog, showCancelOption, settings, cities, files, preferences));
+        zoom,
+        dialog -> parts(dialog, showCancelOption, settings, cities, files, preferences, zoom));
   }
 
   private static NewCityParts parts(
-      JDialog dialog,
+      Dialog dialog,
       boolean showCancelOption,
       UserSettings settings,
       Supplier<City> cities,
       CityFiles files,
-      SettingsActions preferences) {
+      SettingsActions preferences,
+      float zoom) {
     NewCityChoice choice =
         new NewCityChoice(
             settings,
             files,
             new ComposeUserPrompts(
                 dialog,
-                new ComposePromptDialog(dialog, GuiStrings.STRINGS, preferences::currentTheme),
-                preferences::currentTheme),
-            () -> ScenarioDialog.choose(dialog, preferences::currentTheme),
+                new ComposePromptDialog(
+                    dialog, GuiStrings.STRINGS, preferences::currentTheme, zoom),
+                preferences::currentTheme,
+                zoom),
+            () -> ScenarioDialog.choose(dialog, preferences::currentTheme, zoom),
             dialog::dispose);
     NewCityChooser chooser =
         new NewCityChooser(
@@ -87,8 +90,7 @@ final class NewCityDialog {
             choice::loadSample,
             choice::startScenario,
             () ->
-                settingsDialog(
-                        dialog, preferences.currentOptions(), zoomFactor(), preferences::apply)
+                settingsDialog(dialog, preferences.currentOptions(), zoom, preferences::apply)
                     .setVisible(true),
             dialog::dispose),
         continueName,

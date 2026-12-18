@@ -40,20 +40,20 @@ layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTes
 
 ### Inner layers of the presentation
 
-The presentation has two front ends that do not know each other, the Swing front end and the playtest. The Swing front
-end is one adapter in layers, each a Gradle module of its own, so that the compiler keeps a lower layer from using a
-higher one: window, views and below them the subsystem layer, a layer of the game of its own. Drawing and sound serve
-every view without knowing one, and a view can be shown (by the painter of the playtest, for example) without the window.
+The presentation has two front ends that do not know each other, the desktop front end and the playtest. The desktop
+front end is one adapter in layers, each a Gradle module of its own, so that the compiler keeps a lower layer from using
+a higher one: the window, which hosts the composables of the Compose module, and below it the subsystem layer, a layer of
+the game of its own. Platform services and sound serve the window without knowing it, and a composable can be shown (by
+the painter of the playtest, for example) without the window.
 
-|  Layer   |         Packages         |             Used by              |
-|----------|--------------------------|----------------------------------|
-| Launcher | `micropolisj.Micropolis` | –                                |
-| Painter  | `presentation.painter`   | –                                |
-| Window   | `presentation.window`    | launcher                         |
-| Views    | `presentation.views`     | window                           |
-| Client   | `presentation.client`    | launcher, window, views, painter |
-| Compose  | `presentation.compose`   | launcher, window, painter        |
-| Playtest | `presentation.playtest`  | painter                          |
+|  Layer   |         Packages         |          Used by          |
+|----------|--------------------------|---------------------------|
+| Launcher | `micropolisj.Micropolis` | –                         |
+| Painter  | `presentation.painter`   | –                         |
+| Window   | `presentation.window`    | launcher                  |
+| Client   | `presentation.client`    | launcher, window, painter |
+| Compose  | `presentation.compose`   | launcher, window, painter |
+| Playtest | `presentation.playtest`  | painter                   |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
@@ -72,19 +72,18 @@ Multiplatform will replace the Swing adapter, in one module that is the only one
 ([MIGRATION.md](MIGRATION.md)); the more of the front end lives in the client, the thinner that module gets. The module
 boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-|               Module               |                                                                                    Holds                                                                                     |             Depends on              |         Libraries at runtime          |
-|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the `Scheduler` contract | –                                   | Guava                                 |
-| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                          | foundation                          | Guava                                 |
-| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                              | gameplay                            | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                          | gameplay                            | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: look and platform, drawing the map, sound output                                                         | foundation                          | Guava, FlatLaf                        |
-| `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                                                                                 | subsystems, client, gameplay        | Guava, FlatLaf                        |
-| `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                                                                        | views, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                         | compose, client, playtest           | Guava                                 |
-| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables that replace the Swing parts; not in the player JAR ([MIGRATION.md](MIGRATION.md))                               | –                                   | Compose                               |
-| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                   | –                                     |
-| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                   | ArchUnit (a test dependency)          |
+|               Module               |                                                                                    Holds                                                                                     |              Depends on               |         Libraries at runtime          |
+|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the `Scheduler` contract | –                                     | Guava                                 |
+| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                          | foundation                            | Guava                                 |
+| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                              | gameplay                              | Guava                                 |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                          | gameplay                              | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: platform services, sound output                                                                          | foundation                            | Guava                                 |
+| `micropolis-presentation-window`   | adapter, front end window: hosts the composables, its controllers, the launcher                                                                                              | compose, subsystems, client, gameplay | –                                     |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                         | compose, client, playtest             | Guava                                 |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables that replace the Swing parts; not in the player JAR ([MIGRATION.md](MIGRATION.md))                               | –                                     | Compose                               |
+| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                     | –                                     |
+| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                     | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the composables of
@@ -97,7 +96,7 @@ pass the foundation on (`requires transitive`), so the table lists it only where
 in the test sources of the module that uses them. Fakes that the tests of another module need live in the source set `testFixtures` of their module (Gradle plugin
 `java-test-fixtures`, same packages as the tests), which the other module uses as `testImplementation(testFixtures(project(...)))`;
 the production class path never holds them: the foundation (`FakeScheduler`), the client (`FakePrompts`,
-`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), the front end subsystems (`Snapshot`, and `InterfaceLookSession`, which installs the look for every test run) and the views (`CityPanels`, `InMemorySettings`, `FakeDestructionPrompts`). Only what another module really
+`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), and the front end subsystems (`MapPainter` and `TileImages`, the Java2D drawing of the classic map whose pictures the Compose drawing must equal). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
 that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
 also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
@@ -184,10 +183,9 @@ micropolisj
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
-├── subsystem             micropolis-subsystems: the services of the Swing front end below its views
-│   ├── render            MapPainter (stills of the map for the playtest pictures), tile and sprite images
+├── subsystem             micropolis-subsystems: the services of the desktop front end below its window
 │   ├── audio             ClipSoundOutput
-│   └── platform          look, Browser, DisplayScaling, icon
+│   └── platform          Browser, DisplayScaling, icon
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
@@ -210,12 +208,9 @@ micropolisj
     │   ├── menu          MainMenu, MenuState, MenuCommand, MenuGroup (the menu bar as data: items, mnemonics, shortcuts, state)
     │   ├── secret        Secret, Secrets, SecretFinder (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
-    ├── views             micropolis-presentation-views
-    │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
-    │   ├── setting       JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
-    │   └── input         SpaceKey (the pointer and the Space key; the other keys are in client `keys`)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose `GameWindow`, the controllers next to it
-    │                     hold the logic (MapControls …)
+    │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore) and
+    │                     SpaceKey (the pointer and the Space key; the other keys are in client `keys`)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
@@ -285,21 +280,22 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   lacks (`java.util.prefs`, `System.Logger`, the toolkits of `GamePackages.PRESENTATION_TOOLKITS`)
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
-  launcher down; the Compose module builds on the client only and is used by the launcher and the Swing front end
+  launcher down; the Compose module builds on the client only and is used by the launcher and the desktop front end
 - `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
-  `micropolisj.presentation.compose`
+  `micropolisj.presentation.compose`, and only that package uses Swing, as the host of its dialogs and panels; FlatLaf is
+  gone (#842)
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
-- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client, subsystems or views; the city model in
+- `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or subsystems; the city model in
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
-- `SwingModulesArchitectureTest` (window): every class of views and window uses a platform API (AWT, Swing, sound,
-  image I/O, accessibility, `java.util.prefs`, FlatLaf) directly or through another class of these modules; toolkit-free
-  logic belongs in the client
-- `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the Swing front end
+- `WindowModuleArchitectureTest` (window): every class of the window uses a platform API (AWT, sound, image I/O,
+  accessibility, `java.util.prefs`, Compose) directly or through another class of the module; toolkit-free logic belongs
+  in the client
+- `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the desktop front end
 
 The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class

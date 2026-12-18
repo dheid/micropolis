@@ -9,7 +9,6 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.map.CityMapState;
-import micropolisj.presentation.views.setting.InMemorySettings;
 import org.junit.jupiter.api.Test;
 
 class MapControlsTest {

@@ -24,12 +24,9 @@ dependencies {
   api(project(":micropolis-presentation-client"))
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-subsystems"))
-  api(project(":micropolis-presentation-views"))
   testImplementation(project(":micropolis-testing"))
   testImplementation(testFixtures(project(":micropolis-foundation")))
   testImplementation(testFixtures(project(":micropolis-presentation-client")))
-  testImplementation(testFixtures(project(":micropolis-subsystems")))
-  testImplementation(testFixtures(project(":micropolis-presentation-views")))
 }
 
 // files of other directories that tests read, so that a change to them runs the tests again
@@ -37,7 +34,6 @@ tasks.test {
   inputs
     .files(
       "../packaging/linux/Micropolis.desktop",
-      "../micropolis-subsystems/src/main/resources/strings",
       "../micropolis-presentation-client/src/main/resources/strings",
     )
     .withPathSensitivity(PathSensitivity.RELATIVE)
@@ -52,5 +48,5 @@ tasks.test {
 // SettingsActions moved to the client (#599); 53.5 % after SimulationLoop and IdlePause moved to
 // the client (#597); 56.8 % after ToolController moved to the client (#598); 59.79 % after
 // CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the
-// views and subsystems have their own, higher gates
+// subsystems have their own, higher gate
 coverageGate { minimumLineCoverage = "0.177".toBigDecimal() }

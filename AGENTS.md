@@ -31,16 +31,16 @@ safer or faster – never worse in any of these dimensions.
 - **Build**: Gradle with the wrapper `./gradlew` (`settings.gradle.kts`, version catalog `gradle/libs.versions.toml`,
   convention plugins in `build-logic/`); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
-  `micropolis-subsystems`, `micropolis-presentation-views`, `micropolis-presentation-window` and
+  `micropolis-subsystems`, `micropolis-presentation-window` and
   `micropolis-presentation-painter` (JPMS modules), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
   client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
   [docs/MIGRATION.md](docs/MIGRATION.md) for the Kotlin and Compose milestones that follow
-- **UI toolkit**: Currently Swing with FlatLaf (`InterfaceLook` installs it for the game, the tests and the playtest); any other toolkit, framework or library may be used as long as game mechanics and
-  the look of the classic mode stay the same; native libraries under the condition in 5.7. Compose Multiplatform will
-  replace Swing (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only where Compose requires
-  it; until then, no new Swing features (issues that change Swing code carry `blocked`)
+- **UI toolkit**: Compose Multiplatform (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only
+  where Compose requires it; Swing and FlatLaf are gone (#842), only the Compose module touches Swing as the host of its
+  dialogs and panels (`ComposeArchitectureTest`). Any other toolkit, framework or library may be used as long as game
+  mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
 - **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook while it is online, otherwise GitHub's runner; Linux only on
@@ -53,13 +53,12 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Ten Gradle modules: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+Nine Gradle modules besides the Compose module: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
 subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
 `micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
-files), `micropolis-presentation-playtest` (the headless playtest adapter), the Swing front end in three layers –
-`micropolis-subsystems` (look and platform, drawing the map, sound output), `micropolis-presentation-views` (panels,
-dialogs, prompts, settings, input mappings) and `micropolis-presentation-window` (main window, controllers, launcher)
-–, `micropolis-presentation-painter` (draws the playtest pictures with the composables, class path), `micropolis-distribution` (above all
+files), `micropolis-presentation-playtest` (the headless playtest adapter), the desktop front end in two layers –
+`micropolis-subsystems` (platform services, sound output) and `micropolis-presentation-window` (main window hosting the
+composables, controllers, launcher) –, `micropolis-presentation-painter` (draws the playtest pictures with the composables, class path), `micropolis-distribution` (above all
 layers: builds the player JAR, the coverage report of all modules and checks the whole game) and `micropolis-testing`
 (shared test tools). The game has four layers, which the package and the module of every class name: foundation,
 gameplay, subsystem (`micropolisj.subsystem`, `micropolis-subsystems`) and presentation. Gameplay and subsystem use
@@ -74,8 +73,8 @@ anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` or
 (`SimulationArchitectureTest`). The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.presentation.client` (`ClientArchitectureTest`), the home of all logic that needs no UI toolkit, because Android is an intended target platform ([ROADMAP.md](docs/ROADMAP.md#platforms)): front-end logic that needs no drawing belongs there, so that another
-toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-views` and
-`micropolis-presentation-window` keep what draws or takes input with Swing, AWT or `javax.sound`.
+toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-window` and the Compose module keep what
+draws or takes input with Compose, AWT or `javax.sound`.
 
 **Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
 structural rules of this file in every build, so that a violation breaks the build instead of waiting for a review.
@@ -146,8 +145,8 @@ modules is only for changes to a build file, the build itself or what another mo
 Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
 per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
 `build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
-foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 86.4 % for the front end subsystems,
-89.4 % for the views, 17.7 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
+foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 69.6 % for the front end subsystems (its
+adapters to the sound card, browser and taskbar need the real system), 17.7 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
 for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
@@ -591,8 +590,8 @@ For every interface that programs or models talk to (maintainer requirement):
   `SwingUtilities.invokeLater` if they can originate off the EDT.
 - Pause the simulation timer around modal dialogs and file operations (`SimulationLoop.whilePaused`).
 - Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly. Fixed distances and
-  sizes of controls go through `Spacing` (ArchUnit rejects plain `Insets` and empty borders); the interface size is
-  split between Java2D and FlatLaf ([interface size](docs/UI_GUIDELINES.md#interface-size)).
+  sizes of controls are given in `dp` and scaled by `InterfaceScale`; the interface size is split between Java2D and
+  that zoom ([interface size](docs/UI_GUIDELINES.md#interface-size)).
 - Feedback within 100 ms for every input; confirm destructive actions (bulldozing landmarks,
   new city without saving, quitting with unsaved changes).
 - Messages to the player are short, actionable and localized (`MessageFormat` for parameters,
@@ -906,7 +905,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – A new untested adapter (a `JDialog` host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
   (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `SwingModulesArchitectureTest` moves any class without a platform API to the client.
+  callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
   findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
   `--arch` also the architecture tests of distribution – run it after each larger step
@@ -962,7 +961,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – An `ImageBitmap` made before the first Compose scene of the JVM throws "No Compose UI graphics
   implementation is registered" – make pictures inside the composition (`remember`), and in a test open an
   `ImageComposeScene` before (`layerOf` in the map tests).
-- 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `SwingModulesArchitectureTest`
+- 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `WindowModuleArchitectureTest`
   demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, #839: 37.3 % to 17.7 %, gates set to
   the new ratio by maintainer decision of the milestone); a class extracted from `MainWindow` without platform API belongs in the client
   too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.

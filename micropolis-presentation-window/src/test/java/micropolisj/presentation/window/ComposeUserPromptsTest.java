@@ -3,10 +3,10 @@ package micropolisj.presentation.window;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import java.awt.Container;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JPanel;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.ErrorChoice;
 import micropolisj.presentation.client.prompt.PromptSpec;
@@ -19,12 +19,13 @@ class ComposeUserPromptsTest {
 
   private ComposeUserPrompts answering(int button) {
     return new ComposeUserPrompts(
-        new JPanel(),
+        new Container(),
         spec -> {
           asked.add(spec);
           return button;
         },
-        () -> InterfaceTheme.LIGHT);
+        () -> InterfaceTheme.LIGHT,
+        1);
   }
 
   @Test

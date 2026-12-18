@@ -16,7 +16,7 @@ class ClipSoundOutputTest {
 
   @Test
   void reportsAFileThatIsNoSoundInsteadOfFailing() {
-    URL notASound = ClipSoundOutputTest.class.getResource("/strings/SwingStrings_hi.properties");
+    URL notASound = ClipSoundOutputTest.class.getResource("/micropolism-16.png");
 
     assertThatCode(() -> output.play(notASound)).doesNotThrowAnyException();
   }

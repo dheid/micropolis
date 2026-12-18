@@ -16,7 +16,6 @@ import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.compose.map.CityMapState;
-import micropolisj.testing.CityPanels;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
@@ -28,7 +27,7 @@ class CityViewsTest {
   private static CityViews viewsOf(City city) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     MiniMapModel miniMap = MiniMaps.forMap(city.getMapSource(), map);
-    NotificationBoard board = CityPanels.notificationBoard(city);
+    NotificationBoard board = new NotificationBoard(city.getMapSource());
     CityViews views =
         new CityViews(
             map,

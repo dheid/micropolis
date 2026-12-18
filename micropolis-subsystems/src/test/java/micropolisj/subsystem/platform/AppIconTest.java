@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.awt.Image;
-import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
-import javax.swing.ImageIcon;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,21 +32,6 @@ class AppIconTest {
   @Test
   void ignoresSystemsWithoutATaskbar() {
     assertThatCode(AppIcon::installTaskbarIcon).doesNotThrowAnyException();
-  }
-
-  @Test
-  void showsDialogsA64PixelIcon() {
-    assertThat(AppIcon.dialogIcon().getIconWidth()).isEqualTo(64);
-  }
-
-  @Test
-  @DisplayName("dialogs have sharper variants for HiDPI screens")
-  void offersDialogsHiDpiVariants() {
-    ImageIcon icon = AppIcon.dialogIcon();
-
-    assertThat(((BaseMultiResolutionImage) icon.getImage()).getResolutionVariants())
-        .extracting(image -> image.getWidth(null))
-        .containsExactly(64, 128, 256);
   }
 
   @ParameterizedTest

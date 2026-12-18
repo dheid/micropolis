@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.setting;
 
-import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 
 /** What a front end shows of the settings and how it takes over a change. */
@@ -19,6 +18,4 @@ public interface SettingsSurface {
   void showInterpolation(InterpolationMode mode);
 
   void showReducedMotion(boolean reduced);
-
-  void showTheme(InterfaceTheme theme);
 }

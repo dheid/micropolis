@@ -30,6 +30,7 @@ final class ComposeUserPrompts implements UserPrompts {
   private final Component parent;
   private final PromptDialog dialog;
   private final Supplier<InterfaceTheme> theme;
+  private final float zoom;
 
   @Override
   public SaveChoice askSaveChanges() {
@@ -50,7 +51,7 @@ final class ComposeUserPrompts implements UserPrompts {
 
   @Override
   public Optional<SampleCity> chooseSampleCity() {
-    return SampleCityDialog.choose(parent, theme);
+    return SampleCityDialog.choose(parent, theme, zoom);
   }
 
   @Override

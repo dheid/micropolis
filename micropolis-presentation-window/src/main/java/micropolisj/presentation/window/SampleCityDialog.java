@@ -1,7 +1,6 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.compose.SampleCityDialogKt.chooseSampleCity;
-import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.Component;
 import java.util.Optional;
@@ -17,8 +16,11 @@ final class SampleCityDialog {
 
   private SampleCityDialog() {}
 
-  /** Lets the player pick a sample city on top of {@code parent}; empty if they leave. */
-  static Optional<SampleCity> choose(Component parent, Supplier<InterfaceTheme> theme) {
-    return Optional.ofNullable(chooseSampleCity(parent, theme.get(), zoomFactor()));
+  /**
+   * Lets the player pick a sample city on top of {@code parent}, at the interface size {@code
+   * zoom}; empty if they leave.
+   */
+  static Optional<SampleCity> choose(Component parent, Supplier<InterfaceTheme> theme, float zoom) {
+    return Optional.ofNullable(chooseSampleCity(parent, theme.get(), zoom));
   }
 }

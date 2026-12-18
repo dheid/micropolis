@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose
 
 import androidx.compose.ui.awt.ComposePanel
+import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.Window
 import java.util.Locale
@@ -22,7 +23,7 @@ public fun settingsDialog(
   current: GameOptions,
   zoom: Float,
   onSave: Consumer<GameOptions>,
-): JDialog {
+): Dialog {
   val dialog = JDialog(owner)
   dialog.title = formatGuiText(Locale.getDefault(), "settings.title", emptyArray())
   dialog.isModal = true

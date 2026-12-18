@@ -14,12 +14,9 @@ import org.junit.jupiter.api.Test;
 /** Colors belong to the theme, so that a translation cannot change them. */
 class ThemeColorsTest {
   private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{6}\\b|rgba?\\(");
-  // the texts of the game are in the client module, the translations of Swing itself in the
-  // subsystems
+  // the texts of the game are in the client module
   private static final List<Path> BUNDLE_DIRECTORIES =
-      List.of(
-          Path.of("../micropolis-subsystems/src/main/resources/strings"),
-          Path.of("../micropolis-presentation-client/src/main/resources/strings"));
+      List.of(Path.of("../micropolis-presentation-client/src/main/resources/strings"));
   // the colors of the tool cursor belong to the map, which the themes leave alone
   private static final Pattern TOOL_CURSOR =
       Pattern.compile("^tool\\.[^=]+\\.(bgcolor|border)\\b.*");

@@ -11,7 +11,6 @@ import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SIMULATION_INTERNALS;
 import static micropolisj.testing.GamePackages.SIMULATION_SLICES;
 import static micropolisj.testing.GamePackages.SUBSYSTEM_SLICES;
-import static micropolisj.testing.GamePackages.VIEW_SLICES;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -54,14 +53,6 @@ class PackageStructureTest {
   private static final ArchRule SUBSYSTEMS_ARE_FREE_OF_CYCLES =
       slices()
           .matching(SUBSYSTEM_SLICES)
-          .should()
-          .beFreeOfCycles()
-          .because("a part of the front end must remain replaceable and testable on its own");
-
-  /** Views depend on each other in one direction only. */
-  private static final ArchRule VIEWS_ARE_FREE_OF_CYCLES =
-      slices()
-          .matching(VIEW_SLICES)
           .should()
           .beFreeOfCycles()
           .because("a part of the front end must remain replaceable and testable on its own");
@@ -135,7 +126,7 @@ class PackageStructureTest {
   private static final ArchRule DRAWING_CHANGES_NOTHING =
       noClasses()
           .that()
-          .resideInAnyPackage("micropolisj.subsystem.render..", PAINTER)
+          .resideInAPackage(PAINTER)
           .should()
           .callMethodWhere(
               DescribedPredicate.describe(
@@ -173,13 +164,6 @@ class PackageStructureTest {
   void subsystemsAreFreeOfCycles() {
     assertThat(violationsOf(SUBSYSTEMS_ARE_FREE_OF_CYCLES))
         .as(SUBSYSTEMS_ARE_FREE_OF_CYCLES.getDescription())
-        .isEmpty();
-  }
-
-  @Test
-  void viewsAreFreeOfCycles() {
-    assertThat(violationsOf(VIEWS_ARE_FREE_OF_CYCLES))
-        .as(VIEWS_ARE_FREE_OF_CYCLES.getDescription())
         .isEmpty();
   }
 

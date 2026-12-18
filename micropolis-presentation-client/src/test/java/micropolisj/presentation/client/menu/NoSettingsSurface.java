@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.menu;
 
-import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.setting.SettingsSurface;
 
@@ -34,11 +33,6 @@ final class NoSettingsSurface implements SettingsSurface {
 
   @Override
   public void showReducedMotion(boolean reduced) {
-    // nothing is shown
-  }
-
-  @Override
-  public void showTheme(InterfaceTheme theme) {
     // nothing is shown
   }
 }
