@@ -82,8 +82,9 @@ internal class MenuBarState {
 }
 
 /**
- * The menu bar at the top of the window, drawn flat in the text color with the menus of Material 3
- * and again whenever [menu] changes; [state] says which menu is open.
+ * The menu bar at the top of the window, drawn flat on the window chrome in the text color, the
+ * open title in the accent, with the menus of Material 3 and again whenever [menu] changes; [state]
+ * says which menu is open.
  */
 @Composable
 internal fun GameMenuBar(menu: MainMenu, state: MenuBarState) {
@@ -106,7 +107,7 @@ internal fun rememberMenus(menu: MainMenu): State<List<MenuGroup>> =
 /** The bar of the [menus], each opening below its title. */
 @Composable
 internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
-  Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+  Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
     menus.forEachIndexed { index, group ->
       Box {
         MenuTitle(group, open = state.opened == index, state.mnemonicsShown) {
@@ -136,8 +137,8 @@ private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpe
   val colors = MaterialTheme.colorScheme
   val fill =
     when {
-      open -> colors.secondaryContainer
-      hovered -> colors.onSurface.copy(alpha = HOVER_ALPHA).compositeOver(colors.surface)
+      open -> colors.primary
+      hovered -> colors.onSurface.copy(alpha = HOVER_ALPHA).compositeOver(colors.surfaceContainer)
       else -> Color.Transparent
     }
   Box(
@@ -150,7 +151,7 @@ private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpe
   ) {
     Text(
       mnemonicLabel(group.label, group.mnemonic.takeIf { mnemonics }),
-      color = if (open) colors.onSecondaryContainer else colors.onSurface,
+      color = if (open) colors.onPrimary else colors.onSurface,
       style = MicropolisTheme.type.label,
     )
   }
