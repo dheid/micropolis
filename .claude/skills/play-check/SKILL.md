@@ -14,7 +14,23 @@ check shows what they cannot: the real look, fonts, interface sizes and the layo
 ([section 10, step 5](../../../AGENTS.md#10-agent-workflow)). The game is a Compose application without a Swing
 component (#842), so the Swing MCP server (`mcp__Swing_MCP__*`) cannot see it: drive it with `xdotool` (mouse and keys by
 screen coordinate) and take the pictures with `import -window root` (ImageMagick), under `xvfb-run` or `Xvfb` on Linux.
-Without these tools, start the game for the user instead (step 6) and say what was not checked.
+Without these tools, look at dialogs as described below; for anything else start the game for the user instead (step 6) and
+say what was not checked.
+
+## Dialogs without a display (the way on macOS)
+
+The dialogs (prompts, sample city, scenario, settings, budget, About, new city) need no game, display, Xvfb or xdotool to
+be looked at, so use this on macOS, where those tools are missing:
+
+```bash
+./gradlew :micropolis-presentation-compose:jvmTest --tests '*DialogShotsTest' --rerun
+```
+
+It writes `micropolis-presentation-compose/build/reports/compose-shots/dialog-*.png` (`DialogShotsTest`): each dialog as
+its host function opens it, so at its real size at 100 %, in the light theme, without the title bar of the system.
+`--rerun` is needed, because a test result from the build cache writes no pictures. For another theme, language or
+interface size change the values in the test for the time of the check; a new dialog gets a test method there. Read the
+PNGs; a transparent area is one that the content of the dialog does not paint. They show no window behavior (focus, keys, resizing); cover that with Compose UI tests.
 
 ## 1. Build the jar
 

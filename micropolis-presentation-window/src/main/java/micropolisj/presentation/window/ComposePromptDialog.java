@@ -11,7 +11,6 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.PromptDialog;
 import micropolisj.presentation.client.prompt.PromptSpec;
 import micropolisj.presentation.compose.dialog.DialogHost;
-import micropolisj.presentation.compose.dialog.DialogSize;
 
 /**
  * Shows a {@link PromptSpec} as composables in a dialog of the game; an untested adapter like the
@@ -19,10 +18,6 @@ import micropolisj.presentation.compose.dialog.DialogSize;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ComposePromptDialog implements PromptDialog {
-
-  private static final int WIDTH = 480;
-  private static final int HEIGHT = 170;
-  private static final int HEIGHT_WITH_DETAILS = 440;
 
   private final DialogHost host;
   private final ResourceBundle strings;
@@ -41,7 +36,6 @@ final class ComposePromptDialog implements PromptDialog {
         spec.defaultButton(),
         spec.cancelButton(),
         theme.get(),
-        zoom,
-        new DialogSize(WIDTH, spec.hasDetails() ? HEIGHT_WITH_DETAILS : HEIGHT));
+        zoom);
   }
 }
