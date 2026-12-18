@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.focus.insideFocusRing
+import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
+import micropolisj.presentation.compose.selection.SELECTION_BAR_SPACE
+import micropolisj.presentation.compose.selection.SelectionBar
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val BUTTON_WIDTH = 38.dp
@@ -45,7 +50,6 @@ private const val CHEVRON_STEP = 4f
 private const val CHEVRON_STROKE = 1.5f
 private const val BAR_WIDTH = 4f
 private val PAUSE_BAR_STARTS = listOf(6f, 13f)
-private const val SELECTED_BACKGROUND_ALPHA = 0.18f
 
 /** The texts of the status bar: values, their labels and the descriptions screen readers say. */
 public data class StatusTexts(
@@ -146,22 +150,25 @@ private fun Labeled(label: String, value: @Composable () -> Unit) {
 
 @Composable
 private fun SpeedButton(speed: SpeedChoice) {
-  val highlight =
-    if (speed.selected) {
-      MaterialTheme.colorScheme.primary.copy(alpha = SELECTED_BACKGROUND_ALPHA)
-    } else {
-      Color.Transparent
-    }
-  val color = LocalContentColor.current
-  Box(
-    Modifier.size(BUTTON_WIDTH, MicropolisTheme.sizes.control)
-      .background(highlight)
-      .focusRing()
-      .semantics { contentDescription = speed.name }
-      .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose),
-    contentAlignment = Alignment.Center,
+  val scheme = MaterialTheme.colorScheme
+  val fill = if (speed.selected) scheme.primary else Color.Transparent
+  val color = if (speed.selected) scheme.onPrimary else LocalContentColor.current
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
   ) {
-    Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }
+    Box(
+      Modifier.size(BUTTON_WIDTH, MicropolisTheme.sizes.control - SELECTION_BAR_SPACE)
+        .focusRing()
+        .semantics { contentDescription = speed.name }
+        .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose)
+        .insideFocusRing()
+        .background(fill),
+      contentAlignment = Alignment.Center,
+    ) {
+      Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }
+    }
+    SelectionBar(speed.selected, ICON_WIDTH.dp)
   }
 }
 
