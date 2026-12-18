@@ -63,7 +63,13 @@ git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
 ./gradlew build                        # format, build, test, all checks (a few minutes the first time)
 java -jar build/libs/micropolis-*.jar  # play what you built
+.githooks/install.sh                   # optional: check formatting and compile before each push
 ```
+
+The pre-push hook (`.githooks/pre-push`) stops a push while `spotlessCheck` fails or the code does not compile
+without findings, which CI would report only after a minute or more; with a warm daemon it takes a few seconds. It
+serves all worktrees of the clone and leaves other local hooks and `core.hooksPath` alone; `git push --no-verify`
+skips it once.
 
 Useful commands:
 

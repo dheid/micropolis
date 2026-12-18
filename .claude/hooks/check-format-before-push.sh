@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# PreToolUse hook for Claude Code: runs `./gradlew spotlessCheck` and then `classes testClasses` before a
-# `git push`, because CI fails the jobs "Quick check" and "Static analysis" on formatting drift and on
-# compiler findings (Error Prone, NullAway) after a minute or more, while the checks take seconds here with
-# a warm daemon and the build cache (AGENTS.md, section 3). The format check runs alone first, because the
-# compile tasks apply the formatting locally and would hide the drift. Deleting a branch is let through, and
-# so is a push without Gradle at hand, because the hook must not block work.
+# PreToolUse hook for Claude Code: runs the checks of the Git pre-push hook (.githooks/pre-push: formatting,
+# then compiling with Error Prone and NullAway) before a `git push`, because CI fails on them after a minute
+# or more, while they take seconds here (AGENTS.md, section 3). When that hook is installed
+# (.githooks/install.sh), Git runs it on the push anyway, so this one steps aside instead of checking twice.
+# Deleting a branch is let through, and so is a push without the script, because the hook must not block work.
 set -uo pipefail
 
 input=$(cat)
@@ -13,21 +12,12 @@ directory=$(jq -r '.cwd // empty' <<<"$input")
 [[ "$command" =~ (^|[^[:alnum:]_-])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]] || exit 0
 [[ "$command" =~ [[:space:]](--delete|-d)([[:space:]]|$) ]] && exit 0
 [[ -z "$directory" ]] || cd "$directory" 2>/dev/null || exit 0
-[[ -x ./gradlew ]] || exit 0
+cd "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || exit 0
+[[ -x .githooks/pre-push ]] || exit 0
+grep -qs 'installed by .githooks/install.sh' "$(git rev-parse --git-common-dir)/hooks/pre-push" && exit 0
 
-deny() {
-  jq -n --arg reason "$1 $(tail -n 15 <<<"$2")" \
-    '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
+if output=$(.githooks/pre-push </dev/null 2>&1); then
   exit 0
-}
-
-if ! output=$(./gradlew spotlessCheck --quiet --warning-mode=fail 2>&1); then
-  deny "spotlessCheck fails, so CI would fail too. Run ./gradlew spotlessApply, commit the result and push again." "$output"
 fi
-if ! output=$(./gradlew classes testClasses --quiet --warning-mode=fail 2>&1); then
-  # the compiler's own lines name file and finding; Gradle's summary at the end does not
-  findings=$(grep -E '(error|warning):|^e: |^w: ' <<<"$output" | awk '!seen[$0]++' | head -n 15)
-  [[ -n "$findings" ]] || findings=$(tail -n 15 <<<"$output")
-  deny "The code does not compile without findings (javac, Error Prone, NullAway), so CI would fail too. Fix it, commit and push again." "$findings"
-fi
-exit 0
+jq -n --arg reason "$output" \
+  '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
