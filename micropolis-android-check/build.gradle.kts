@@ -46,6 +46,9 @@ android {
     abortOnError = true
     // an API that Android lacks at minSdk breaks the build, whatever the default severity is
     error += "NewApi"
+    // assembleRelease would run lintVitalRelease, a subset of the checks that lintRelease runs
+    // anyway, and its analysis took about 12 s of every CI run
+    checkReleaseBuilds = false
   }
   sourceSets.named("main") {
     java.directories.add("build/checked/java")
