@@ -375,6 +375,7 @@ defining its own constant for a role the theme names:
 | `sizes.control`           | 32 dp           | height of compact controls                          |
 | `sizes.smallIcon`, `icon` | 16 dp, 24 dp    | icons beside text and on their own                  |
 | `sizes.divider`           | 1 dp            | the line of a divider, inside a target              |
+| `sizes.focusRing`         | 2 dp            | the ring around the control that has the focus      |
 | `shapes.control`          | 4 dp corners    | buttons, segmented controls, chips                  |
 | `shapes.surface`          | square          | panels and bars, flat like the original             |
 | `type.heading`            | title, semibold | the title of a dialog                               |

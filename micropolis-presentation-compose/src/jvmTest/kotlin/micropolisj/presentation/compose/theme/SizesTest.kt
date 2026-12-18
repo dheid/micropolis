@@ -18,4 +18,9 @@ class SizesTest {
   fun aDividerLineFitsInsideTheSmallestTarget() {
     assertThat(DEFAULT_SIZES.divider).isLessThan(DEFAULT_SIZES.target)
   }
+
+  @Test
+  fun theFocusRingIsAtLeast2DpThickAsWcag2413Asks() {
+    assertThat(DEFAULT_SIZES.focusRing.value).isGreaterThanOrEqualTo(2f)
+  }
 }

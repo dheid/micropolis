@@ -28,12 +28,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.theme.MicropolisTheme
-
-private val FOCUS_WIDTH = 2.dp
 
 /**
  * One tool button: its [name] (also what a screen reader says), the [tip] that appears on hover and
@@ -81,7 +78,9 @@ private fun ToolButton(tool: ToolChoice) {
     state = tooltip,
   ) {
     val ring =
-      if (focused) Modifier.border(FOCUS_WIDTH, MaterialTheme.colorScheme.primary) else Modifier
+      if (focused)
+        Modifier.border(MicropolisTheme.sizes.focusRing, MaterialTheme.colorScheme.primary)
+      else Modifier
     PixelImage(
       if (tool.selected) tool.selectedIcon else tool.icon,
       // the art stays sharp: one pixel of it covers as many screen pixels as the interface is

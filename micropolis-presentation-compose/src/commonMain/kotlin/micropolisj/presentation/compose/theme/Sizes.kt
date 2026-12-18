@@ -17,8 +17,17 @@ public class Sizes(
   public val icon: Dp,
   /** The line of a divider, drawn inside a [target]. */
   public val divider: Dp,
+  /** The width of the ring around the control that has the focus. */
+  public val focusRing: Dp,
 )
 
 /** The sizes of [MicropolisTheme.sizes]. */
 public val DEFAULT_SIZES: Sizes =
-  Sizes(target = 24.dp, control = 32.dp, smallIcon = 16.dp, icon = 24.dp, divider = 1.dp)
+  Sizes(
+    target = 24.dp,
+    control = 32.dp,
+    smallIcon = 16.dp,
+    icon = 24.dp,
+    divider = 1.dp,
+    focusRing = 2.dp,
+  )

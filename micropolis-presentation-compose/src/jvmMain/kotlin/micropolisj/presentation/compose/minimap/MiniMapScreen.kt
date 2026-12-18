@@ -76,7 +76,6 @@ private val MENU_HEIGHT = 36.dp
 private val NAME_HEIGHT = 22.dp
 private val LEGEND_HEIGHT = 14.dp
 private val LEGEND_WIDTH = 93.dp
-private val FOCUS_WIDTH = 2.dp
 
 /** What the small map shows right now; it changes with the state, the city and the frame. */
 private data class Shown(val city: MapSource, val state: MapState, val frame: ViewFrame)
@@ -183,7 +182,8 @@ private fun MiniMapView(model: MiniMapModel, shown: Shown) {
   var focused by remember { mutableStateOf(false) }
   var size by remember { mutableStateOf(IntSize.Zero) }
   val ring =
-    if (focused) Modifier.border(FOCUS_WIDTH, MaterialTheme.colorScheme.primary) else Modifier
+    if (focused) Modifier.border(MicropolisTheme.sizes.focusRing, MaterialTheme.colorScheme.primary)
+    else Modifier
   val name = guiText("side.mini_map")
   MiniMapPicture(
     city = shown.city,
