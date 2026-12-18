@@ -974,4 +974,9 @@ once they turn into a general rule; delete them once fixed.
   `KeyEventDispatcher` or Compose consumes their press first – the window passes unused keys to Swing in
   `setContent(onKeyEvent = …)` (`GameWindow.passToSwing`); xdotool under `xvfb-run` cannot press number pad keys, so
   check zooming with the plain Minus key (`.claude/skills/play-check/pref-shot.sh`).
+- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
+  keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
+  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
+- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably – press keys with the Swing MCP
+  `press_key` when checking accelerators.
 
