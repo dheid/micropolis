@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Container;
 import java.util.Arrays;
 import java.util.Random;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -27,7 +28,7 @@ class SidePanelLayoutTest {
 
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
-  private final MessagesPane messages = new MessagesPane();
+  private final JComponent messages = new JPanel();
   private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
   private final SidePanel side =
       new SidePanel(
@@ -90,7 +91,6 @@ class SidePanelLayoutTest {
 
   @Test
   void leavesRoomForTheMessagesBeforeTheFirstOne() {
-    assertThat(SwingUtilities.getAncestorOfClass(JScrollPane.class, messages).getHeight())
-        .isEqualTo(Spacing.length(120));
+    assertThat(messages.getHeight()).isEqualTo(Spacing.length(120));
   }
 }
