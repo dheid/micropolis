@@ -18,9 +18,11 @@ public final class GameFormats {
     return MessageFormat.format(GuiStrings.STRINGS.getString("funds"), funds);
   }
 
-  /** A change of the funds in a year, with a sign so that a loss is not told by color alone. */
-  public static String fundsPerYear(int change) {
-    return yearly(sign(change) + funds(Math.abs(change)));
+  /** A change of the funds, with a sign so that a loss is not told by color alone. */
+  public static String fundsChange(int change) {
+    // the minus sign is as wide as the plus, unlike the hyphen
+    String sign = change < 0 ? "\u2212" : sign(change);
+    return sign + funds(Math.abs(change));
   }
 
   /** A change of a number in a year, with a sign. */

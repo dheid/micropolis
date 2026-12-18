@@ -1,24 +1,28 @@
 package micropolisj.presentation.compose.status
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -27,9 +31,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
@@ -39,6 +45,7 @@ import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
 import micropolisj.presentation.compose.selection.SELECTION_BAR_SPACE
 import micropolisj.presentation.compose.selection.SelectionBar
 import micropolisj.presentation.compose.theme.MicropolisTheme
+import micropolisj.presentation.compose.tooltip.HoverTip
 
 private val BUTTON_WIDTH = 38.dp
 
@@ -66,6 +73,7 @@ public data class StatusTexts(
   val population: String,
   val openBudget: String,
   val speedLabel: String,
+  val slots: StatusSlots,
 )
 
 /**
@@ -80,10 +88,10 @@ public class SpeedChoice(
 )
 
 /**
- * The row above the map: name, date, funds, change of the funds and population, then the budget
- * icon and the [speeds] as a group of radio buttons. A click on the funds or on the [budgetIcon]
- * calls [onOpenBudget]; [modifier] is for the caller. The demand display on the left is not part of
- * it.
+ * The row above the map in groups parted by dividers: name, date, funds with their change,
+ * population, then the budget icon and the [speeds] as a group of radio buttons. A click on the
+ * funds or on the [budgetIcon] calls [onOpenBudget]; [modifier] is for the caller. The demand
+ * display on the left is not part of it.
  */
 @Composable
 public fun StatusBarContent(
@@ -97,38 +105,23 @@ public fun StatusBarContent(
     modifier.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    if (texts.cityName.isNotEmpty()) {
-      Text(texts.cityName, fontWeight = FontWeight.SemiBold)
+    // measured after the buttons, so that a bar that is too narrow cuts values and not buttons
+    Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
+      Values(texts, onOpenBudget)
     }
-    Labeled(texts.dateLabel) { Text(texts.date) }
-    Labeled(texts.fundsLabel) {
-      Text(
-        texts.funds,
-        Modifier.focusRing()
-          .semantics { contentDescription = texts.fundsDescription }
-          .clickable(role = Role.Button, onClick = onOpenBudget),
+    GroupDivider()
+    BarControl(texts.openBudget, texts.openBudget, outline = null, onOpenBudget) {
+      PixelImage(
+        budgetIcon,
+        // the art stays sharp: one pixel of it covers as many screen pixels as the interface is
+        // scaled
+        LocalDensity.current.density.roundToInt().coerceAtLeast(1),
       )
     }
-    Text(
-      texts.cashFlow,
-      Modifier.padding(start = MicropolisTheme.spacing.xs).semantics {
-        contentDescription = texts.cashFlowDescription
-      },
-    )
-    Labeled(texts.populationLabel) { Text(texts.population) }
-    Spacer(Modifier.weight(1f))
-    PixelImage(
-      budgetIcon,
-      // the art stays sharp: one pixel of it covers as many screen pixels as the interface is
-      // scaled
-      LocalDensity.current.density.roundToInt().coerceAtLeast(1),
-      Modifier.padding(horizontal = MicropolisTheme.spacing.xs)
-        .focusRing()
-        .semantics { contentDescription = texts.openBudget }
-        .clickable(role = Role.Button, onClick = onOpenBudget),
-    )
     Row(
-      Modifier.selectableGroup().semantics { contentDescription = texts.speedLabel },
+      Modifier.padding(start = MicropolisTheme.spacing.xs).selectableGroup().semantics {
+        contentDescription = texts.speedLabel
+      },
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     ) {
       speeds.forEach { SpeedButton(it) }
@@ -137,17 +130,66 @@ public fun StatusBarContent(
 }
 
 @Composable
+private fun Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
+  if (texts.cityName.isNotEmpty()) {
+    Text(texts.cityName, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    GroupDivider()
+  }
+  Labeled(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
+  GroupDivider()
+  Funds(texts, onOpenBudget)
+  GroupDivider()
+  Labeled(texts.populationLabel) {
+    SlotText(texts.population, texts.slots.populations, TextAlign.End)
+  }
+}
+
+@Composable
+private fun Funds(texts: StatusTexts, onOpenBudget: () -> Unit) {
+  Labeled(texts.fundsLabel) {
+    BarControl(
+      texts.openBudget,
+      texts.fundsDescription,
+      BorderStroke(MicropolisTheme.sizes.divider, MaterialTheme.colorScheme.outline),
+      onOpenBudget,
+    ) {
+      SlotText(texts.funds, texts.slots.funds, TextAlign.End)
+      // only a picture of "this opens something", which the role of the button already says
+      Text("▸", Modifier.clearAndSetSemantics {})
+    }
+  }
+  SlotText(
+    texts.cashFlow,
+    texts.slots.cashFlows,
+    TextAlign.End,
+    Modifier.padding(start = MicropolisTheme.spacing.s).semantics {
+      contentDescription = texts.cashFlowDescription
+    },
+  )
+}
+
+@Composable
+private fun GroupDivider() {
+  VerticalDivider(
+    Modifier.padding(horizontal = MicropolisTheme.spacing.s).height(MicropolisTheme.sizes.target),
+    thickness = MicropolisTheme.sizes.divider,
+    color = MaterialTheme.colorScheme.outlineVariant,
+  )
+}
+
+@Composable
 private fun Labeled(label: String, value: @Composable () -> Unit) {
   // one node, so that a screen reader reads the value with its name
   Row(
-    Modifier.padding(start = MicropolisTheme.spacing.m).semantics(mergeDescendants = true) {},
+    Modifier.semantics(mergeDescendants = true) {},
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(label, Modifier.padding(end = MicropolisTheme.spacing.xs))
+    Text(label, Modifier.padding(end = MicropolisTheme.spacing.xs), maxLines = 1)
     value()
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpeedButton(speed: SpeedChoice) {
   val scheme = MaterialTheme.colorScheme
@@ -157,16 +199,19 @@ private fun SpeedButton(speed: SpeedChoice) {
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
   ) {
-    Box(
-      Modifier.size(BUTTON_WIDTH, MicropolisTheme.sizes.control - SELECTION_BAR_SPACE)
-        .focusRing()
-        .semantics { contentDescription = speed.name }
-        .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose)
-        .insideFocusRing()
-        .background(fill),
-      contentAlignment = Alignment.Center,
-    ) {
-      Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }
+    HoverTip(speed.name, TooltipAnchorPosition.Below) { tipFocus ->
+      Box(
+        tipFocus
+          .size(BUTTON_WIDTH, MicropolisTheme.sizes.control - SELECTION_BAR_SPACE)
+          .focusRing()
+          .semantics { contentDescription = speed.name }
+          .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose)
+          .insideFocusRing()
+          .background(fill),
+        contentAlignment = Alignment.Center,
+      ) {
+        Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }
+      }
     }
     SelectionBar(speed.selected, ICON_WIDTH.dp)
   }

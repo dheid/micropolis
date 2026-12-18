@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.type
 import java.util.function.Consumer
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.setting.Speed
+import micropolisj.presentation.client.status.LongestValues
 import micropolisj.presentation.client.status.StatusBarModel
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
@@ -30,7 +31,7 @@ internal const val STATUS_BAR_HEIGHT: Int = 32
  * The width the status bar needs at an interface size of 100 % to show the labels of every language
  * and all speeds, with room for the wider fonts of some systems.
  */
-internal const val STATUS_BAR_WIDTH: Int = 1100
+internal const val STATUS_BAR_WIDTH: Int = 1240
 
 // from the pause to the fastest; the enum keeps the order of the city file instead
 private val SLOWEST_FIRST =
@@ -88,6 +89,7 @@ private data class StatusReading(
   val date: String,
   val funds: String,
   val cashFlow: String,
+  val trend: Int,
   val population: String,
   val speed: Speed,
 )
@@ -101,7 +103,17 @@ internal fun StatusBarScreen(
   val reading by
     rememberModelState(
       model,
-      { StatusReading(it.cityName, it.date, it.funds, it.cashFlow, it.population, it.speed) },
+      {
+        StatusReading(
+          it.cityName,
+          it.date,
+          it.funds,
+          it.cashFlow,
+          it.cashFlowTrend,
+          it.population,
+          it.speed,
+        )
+      },
       { source, changed ->
         val end = source.subscribe(changed)
         end::run
@@ -115,12 +127,13 @@ internal fun StatusBarScreen(
       fundsLabel = guiText("main.funds_label"),
       funds = reading.funds,
       fundsDescription = guiText("main.funds_accessible", reading.funds),
-      cashFlow = reading.cashFlow,
-      cashFlowDescription = guiText("main.cash_flow_accessible", reading.cashFlow),
+      cashFlow = arrow(reading.trend) + reading.cashFlow,
+      cashFlowDescription = guiText("main.cash_flow_accessible", reading.trend, reading.cashFlow),
       populationLabel = guiText("main.population_label"),
       population = reading.population,
       openBudget = guiText("main.funds_tooltip"),
       speedLabel = guiText("speed"),
+      slots = remember { statusSlots(LongestValues.ofDefaultLocale()) },
     )
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
@@ -128,6 +141,23 @@ internal fun StatusBarScreen(
   val icon = remember { loadGameImage(BUDGET_ICON) }
   StatusBarContent(texts, speeds, icon, Modifier.speedKeys(onChoose), onOpenBudget)
 }
+
+// gain and loss are told apart by the direction of the arrow, not by color
+private fun arrow(trend: Int): String =
+  when {
+    trend > 0 -> "▲ "
+    trend < 0 -> "▼ "
+    else -> ""
+  }
+
+/** The room of the values as the bar shows them: the change of the funds with its arrow. */
+internal fun statusSlots(longest: LongestValues): StatusSlots =
+  StatusSlots(
+    longest.dates(),
+    longest.funds(),
+    listOf(arrow(1) + longest.cashFlows()[0], arrow(-1) + longest.cashFlows()[1]),
+    longest.populations(),
+  )
 
 private fun Modifier.speedKeys(onChoose: (Speed) -> Unit): Modifier = onPreviewKeyEvent { event ->
   val index = SPEED_KEYS.indexOfFirst { event.key in it }

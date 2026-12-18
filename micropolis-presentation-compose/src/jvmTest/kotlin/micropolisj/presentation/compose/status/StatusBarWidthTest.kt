@@ -8,28 +8,33 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.status.LongestValues
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
+private const val AMPLE_WIDTH = 2000
+private const val NARROW_WIDTH = 800
 private val LANGUAGES = listOf("en", "bn", "de", "es", "fr", "hi", "ja", "pt-BR", "sv", "zh-CN")
 
 @OptIn(ExperimentalTestApi::class)
 class StatusBarWidthTest {
-  private fun fastestButtonWidth(language: String): Float {
-    var width = 0f
+  // the width of the population with its label, the last of the values, and of the fastest speed
+  private fun widths(language: String, barWidth: Int): Pair<Float, Float> {
+    var widths = 0f to 0f
     runComposeUiTest {
       setContent {
         CompositionLocalProvider(LocalGuiLocale provides Locale.forLanguageTag(language)) {
           MicropolisTheme(InterfaceTheme.LIGHT) {
-            Box(Modifier.requiredWidth(STATUS_BAR_WIDTH.dp)) {
+            Box(Modifier.requiredWidth(barWidth.dp)) {
               StatusBarContent(
                 StatusTexts(
                   "New City",
@@ -44,6 +49,7 @@ class StatusBarWidthTest {
                   "100,000",
                   "",
                   "",
+                  statusSlots(LongestValues.ofDefaultLocale()),
                 ),
                 List(6) { SpeedChoice("speed $it", it, false) {} },
                 ImageBitmap(30, 30),
@@ -53,13 +59,21 @@ class StatusBarWidthTest {
           }
         }
       }
-      width = onNodeWithContentDescription("speed 5").getUnclippedBoundsInRoot().width.value
+      widths =
+        onNodeWithText("100,000").getUnclippedBoundsInRoot().width.value to
+          onNodeWithContentDescription("speed 5").getUnclippedBoundsInRoot().width.value
     }
-    return width
+    return widths
   }
 
   @Test
-  fun everyLanguageLeavesRoomForAllSpeeds() {
-    assertThat(LANGUAGES.map { fastestButtonWidth(it) }).containsOnly(38f)
+  fun everyLanguageLeavesRoomForAllValues() {
+    assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH).first })
+      .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
+  }
+
+  @Test
+  fun aNarrowBarCutsValuesAndKeepsTheSpeeds() {
+    assertThat(widths("en", NARROW_WIDTH).second).isEqualTo(38f)
   }
 }

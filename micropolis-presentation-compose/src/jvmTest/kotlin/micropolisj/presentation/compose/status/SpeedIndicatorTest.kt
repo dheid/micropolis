@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.setting.InterfaceTheme
@@ -33,6 +33,7 @@ private val TEXTS =
     "1",
     "B",
     "S",
+    StatusSlots(emptyList(), emptyList(), emptyList(), emptyList()),
   )
 
 /** The chosen speed is a filled block with a bar under it, so that it also shows in grayscale. */
@@ -53,7 +54,8 @@ class SpeedIndicatorTest {
   private fun ComposeUiTest.bounds(speed: String): Rect =
     onNodeWithContentDescription(speed).fetchSemanticsNode().boundsInRoot
 
-  private fun ComposeUiTest.pixels(): PixelMap = onRoot().captureToImage().toPixelMap()
+  private fun ComposeUiTest.pixels(): PixelMap =
+    onAllNodes(SemanticsMatcher("root") { it.isRoot })[0].captureToImage().toPixelMap()
 
   // left of the chevrons, inside the fill
   private fun PixelMap.fill(button: Rect) = this[button.left.toInt() + 5, button.center.y.toInt()]

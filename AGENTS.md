@@ -987,4 +987,6 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – `SettingsContentSizeTest` measured 754 px on macOS but 797 px in the Linux CI with the same code, because
   the wider letter spacing of `bodyLarge` wrapped the check boxes of the settings into one more row with Linux fonts –
   keep the settings labels at `MicropolisTheme.type.label` and leave headroom below 760 px when measuring on macOS.
+- 2026-12-18 – A tooltip that shows on focus is a popup with a second Compose root, so `onRoot()` fails with "found 2
+  nodes" in a test that focuses such a control – capture `onAllNodes(SemanticsMatcher("root") { it.isRoot })[0]`.
 
