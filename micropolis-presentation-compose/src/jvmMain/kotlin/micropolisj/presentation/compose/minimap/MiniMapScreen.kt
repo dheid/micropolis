@@ -150,6 +150,9 @@ private fun Caption(state: MapState) {
   val name = guiText(if (state in ZONES) "menu.zones.$state" else "menu.overlays.$state")
   val legend = guiTextOrNull("legend_image.$state")
   val image = remember(legend) { legend?.let { loadGameImage(it) } }
+  // the colors alone would tell what they mean only to who sees them
+  val description =
+    guiText(if (state == MapState.GROWTHRATE_OVERLAY) "legend_text.change" else "legend_text.level")
   Column(Modifier.padding(horizontal = CAPTION_PADDING)) {
     Text(
       name,
@@ -162,7 +165,7 @@ private fun Caption(state: MapState) {
       image?.let {
         Image(
           it,
-          contentDescription = null,
+          contentDescription = description,
           modifier = Modifier.size(LEGEND_WIDTH, LEGEND_HEIGHT),
           filterQuality = FilterQuality.None,
         )

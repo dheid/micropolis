@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.CityLocation
 import micropolisj.gameplay.CityListener
@@ -76,7 +77,7 @@ private fun Heading(text: String, top: androidx.compose.ui.unit.Dp) {
 @Composable
 private fun Entry(label: String, value: String) {
   Row(
-    Modifier.fillMaxWidth().padding(top = ROW_GAP),
+    Modifier.fillMaxWidth().padding(top = ROW_GAP).semantics(mergeDescendants = true) {},
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Text(label)

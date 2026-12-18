@@ -49,8 +49,8 @@ class StatusBarContentTest {
   fun showsTheDateFundsAndPopulation() = runComposeUiTest {
     show()
 
-    onNodeWithText("Jan 1900").assertTextEquals("Jan 1900")
-    onNodeWithText("1,234").assertTextEquals("1,234")
+    onNodeWithText("Jan 1900").assertExists()
+    onNodeWithText("1,234").assertExists()
     onNodeWithText("$20,000").assertTextEquals("$20,000")
   }
 

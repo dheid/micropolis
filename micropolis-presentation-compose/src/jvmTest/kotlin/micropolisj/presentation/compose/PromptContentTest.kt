@@ -22,6 +22,8 @@ class PromptContentTest {
       "Save?",
       details,
       "Show Details",
+      "Expanded",
+      "Collapsed",
       listOf("Don't Save", "Cancel", "Save"),
       defaultButton = 2,
       cancelButton = 1,

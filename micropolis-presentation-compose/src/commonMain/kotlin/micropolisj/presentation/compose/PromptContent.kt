@@ -50,6 +50,8 @@ public fun PromptContent(
   message: String,
   details: String,
   showDetailsLabel: String,
+  expandedState: String,
+  collapsedState: String,
   buttons: List<String>,
   defaultButton: Int,
   cancelButton: Int,
@@ -67,18 +69,18 @@ public fun PromptContent(
   ) {
     Text(message)
     if (details.isNotEmpty()) {
-      DetailsToggle(details, showDetailsLabel)
+      DetailsToggle(details, showDetailsLabel, expandedState, collapsedState)
     }
     ButtonRow(buttons, defaultButton, focus, onAnswer)
   }
 }
 
 @Composable
-private fun DetailsToggle(details: String, label: String) {
+private fun DetailsToggle(details: String, label: String, expanded: String, collapsed: String) {
   var shown by remember { mutableStateOf(false) }
   OutlinedButton(
     onClick = { shown = !shown },
-    Modifier.semantics { stateDescription = if (shown) "expanded" else "collapsed" },
+    Modifier.semantics { stateDescription = if (shown) expanded else collapsed },
   ) {
     Text(label)
   }

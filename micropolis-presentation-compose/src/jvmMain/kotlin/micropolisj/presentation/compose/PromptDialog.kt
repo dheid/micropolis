@@ -30,6 +30,8 @@ public fun askPrompt(
         message,
         details,
         showDetailsLabel,
+        guiText("prompt.details_expanded"),
+        guiText("prompt.details_collapsed"),
         buttons,
         defaultButton,
         cancelButton,

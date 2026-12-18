@@ -34,6 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
@@ -45,10 +51,14 @@ import androidx.compose.ui.unit.dp
 import java.awt.Cursor
 import kotlin.math.roundToInt
 import micropolisj.presentation.client.layout.FoldingPart
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 
 /** The thickness of the divider between a folding part and the main one at 100 %. */
 internal const val DIVIDER_THICKNESS: Int = 10
+
+/** How far an arrow key moves a divider, in dp. */
+private const val KEY_STEP = 16
 
 /** Where a folding part lies beside the main one. */
 internal enum class PartSide(
@@ -172,14 +182,41 @@ private fun Divider(look: DividerLook, shown: Dp, onDrag: (Int) -> Unit, onToggl
       ),
     contentAlignment = Alignment.Center,
   ) {
-    FoldArrow(look, onToggle)
+    FoldArrow(look, { resizeWithKeys(it, look, shown, onDrag) }, onToggle)
   }
+}
+
+// the arrow keys drag the focused divider, so that the part resizes without a mouse
+private fun resizeWithKeys(
+  event: KeyEvent,
+  look: DividerLook,
+  shown: Dp,
+  onDrag: (Int) -> Unit,
+): Boolean {
+  val (back, forward) =
+    if (look.side.horizontal) Key.DirectionLeft to Key.DirectionRight
+    else Key.DirectionUp to Key.DirectionDown
+  val step =
+    when (event.key) {
+      back -> -KEY_STEP
+      forward -> KEY_STEP
+      else -> return false
+    }
+  val used = look.resizable && event.type == KeyEventType.KeyDown
+  if (used) {
+    onDrag(shown.value.roundToInt() + if (look.side.growsForward) step else -step)
+  }
+  return used
 }
 
 /** The button on a divider that folds its part away or back, with an arrow pointing the way. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FoldArrow(look: DividerLook, onToggle: () -> Unit) {
+private fun FoldArrow(
+  look: DividerLook,
+  onResize: (KeyEvent) -> Boolean,
+  onToggle: () -> Unit,
+) {
   val tip = guiText("fold.tip")
   val color = MaterialTheme.colorScheme.onSurfaceVariant
   // the arrow points where the divider goes: towards the part to fold it, away to unfold it
@@ -192,6 +229,8 @@ private fun FoldArrow(look: DividerLook, onToggle: () -> Unit) {
   ) {
     Canvas(
       Modifier.size(look.thickness)
+        .focusRing()
+        .onKeyEvent(onResize)
         .semantics { contentDescription = look.name }
         .clickable(role = Role.Button, onClick = onToggle)
     ) {
