@@ -20,7 +20,7 @@ section 6.3 there holds the basics of the GUI thread and player feedback. Existi
 Required for every new or changed piece of UI, so that more people can play; thresholds, background and sources
 (Xbox, Game Accessibility Guidelines, AbleGamers APX) are in the sections below.
 
-- **Text**: body height ≥ 18 px at 1080p, scalable to 200 %; no text in images; layouts grow with longer
+- **Text**: body height ≥ 18 px at 1080p (`MicropolisTheme` has no style below 16 sp), scalable to 200 %; no text in images; layouts grow with longer
   translations.
 - **Contrast**: text ≥ 4.5:1, large text and inactive elements ≥ 3:1, meaningful icons and lines ≥ 3:1. Test
   color constants for contrast in unit tests.
