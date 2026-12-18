@@ -10,9 +10,11 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.views.panel.MapScrollViewport;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -29,7 +31,7 @@ class CityViewsTest {
     CityViews views =
         new CityViews(
             map,
-            CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
+            new MiniMapModel(city.getMapSource(), new MapScrollViewport(map, new JScrollPane(map))),
             EvaluationPanels.create(),
             (demand, events) -> {},
             CityPanels.graphsPane(city),

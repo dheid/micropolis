@@ -25,20 +25,35 @@ public fun DrawScope.drawTiles(
   rows: IntRange,
 ) {
   require(tileSize >= 1) { "tileSize must be at least 1: $tileSize" }
-  val target = IntSize(tileSize, tileSize)
-  val source = IntSize(SHEET_TILE, SHEET_TILE)
   for (row in rows.first.coerceAtLeast(0)..rows.last.coerceAtMost(tiles.height - 1)) {
     for (column in columns.first.coerceAtLeast(0)..columns.last.coerceAtMost(tiles.width - 1)) {
-      for (layer in frames.layersOf(tiles.getTile(column, row).code)) {
-        drawImage(
-          sheets.sheet(layer.image()),
-          srcOffset = IntOffset(layer.offsetX(), layer.offsetY()),
-          srcSize = source,
-          dstOffset = IntOffset(column * tileSize, row * tileSize),
-          dstSize = target,
-          filterQuality = FilterQuality.None,
-        )
-      }
+      drawTile(tiles.getTile(column, row).code, frames, sheets, tileSize, column, row)
     }
+  }
+}
+
+/**
+ * Draws the tile with the number [tile] [tileSize] pixels wide at [column] and [row], its layers
+ * one over the other, as [frames] names them.
+ */
+public fun DrawScope.drawTile(
+  tile: Int,
+  frames: TileFrames,
+  sheets: TileSheets,
+  tileSize: Int,
+  column: Int,
+  row: Int,
+) {
+  val target = IntSize(tileSize, tileSize)
+  val source = IntSize(SHEET_TILE, SHEET_TILE)
+  for (layer in frames.layersOf(tile)) {
+    drawImage(
+      sheets.sheet(layer.image()),
+      srcOffset = IntOffset(layer.offsetX(), layer.offsetY()),
+      srcSize = source,
+      dstOffset = IntOffset(column * tileSize, row * tileSize),
+      dstSize = target,
+      filterQuality = FilterQuality.None,
+    )
   }
 }

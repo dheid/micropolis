@@ -3,13 +3,11 @@ package micropolisj.testing;
 import java.awt.Dimension;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.minimap.MiniMapLayout;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.views.panel.GraphsPane;
-import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.platform.Spacing;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
 public final class CityPanels {
@@ -38,8 +36,16 @@ public final class CityPanels {
     return new NotificationBoard(city.getMapSource());
   }
 
-  public static MiniMapPanel miniMapPanel(
-      City city, MicropolisDrawingArea map, JScrollPane scroll) {
-    return new MiniMapPanel(city.getMapSource(), map, scroll);
+  /**
+   * A panel as large as the mini map, which Compose draws in the window module, for the layout
+   * tests of the panels around it.
+   */
+  public static JComponent miniMapStandIn() {
+    JPanel panel = new JPanel();
+    panel.setPreferredSize(
+        new Dimension(
+            Spacing.length(MiniMapLayout.WIDTH),
+            Spacing.length(MiniMapLayout.heightFor(120, 100))));
+    return panel;
   }
 }

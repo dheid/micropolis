@@ -5,13 +5,13 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.Insets;
 import java.util.function.IntSupplier;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import micropolisj.presentation.client.minimap.MiniMapLayout;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.subsystem.platform.Spacing;
 
@@ -24,7 +24,7 @@ public final class SidePanel extends JPanel {
   private static final long serialVersionUID = 1L;
 
   /** Wide enough for the statistics, narrow enough to leave most of the window to the map. */
-  private static final int WIDTH = 260;
+  private static final int WIDTH = MiniMapLayout.WIDTH;
 
   private static final String HEADING_STYLE = "h4";
 
@@ -48,17 +48,16 @@ public final class SidePanel extends JPanel {
   /** Where the divider below the messages was before a notification took their place. */
   private int messagesPlace;
 
-  /** The width of the mini map without its caption, framed. */
+  /** The width of the mini map. */
   private final transient IntSupplier mapWidth;
 
   public SidePanel(
-      MiniMapPanel miniMap,
+      JComponent miniMap,
       JComponent messages,
       JComponent evaluation,
       JComponent notification,
       NotificationBoard board) {
     super(new BorderLayout());
-    miniMap.preferWidth(WIDTH);
     // the messages scroll themselves, so that nothing is cut off with a large interface
     messageList = roomFor(messages);
     // the notification details a message, so it takes the place of the messages while shown
@@ -70,11 +69,7 @@ public final class SidePanel extends JPanel {
             messagesSection,
             titledBelowLine("side.evaluation", scrolling(evaluation)),
             "side.evaluation");
-    mapWidth =
-        () -> {
-          Insets frame = miniMap.getInsets();
-          return miniMap.getView().getPreferredSize().width + frame.left + frame.right;
-        };
+    mapWidth = () -> miniMap.getPreferredSize().width;
     add(FoldingPane.above(miniMap, evaluationFold, "side.mini_map"), BorderLayout.CENTER);
     notification.setPreferredSize(Spacing.size(WIDTH, NOTIFICATION_HEIGHT));
     board.subscribe(() -> showNotificationOrMessages(notification, board.isShown()));

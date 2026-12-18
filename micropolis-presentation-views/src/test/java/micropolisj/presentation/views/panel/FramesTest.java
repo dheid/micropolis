@@ -8,13 +8,9 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.Random;
 import javax.swing.JComponent;
-import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 import micropolisj.gameplay.City;
 import micropolisj.subsystem.platform.Snapshot;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
-import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 /** Frames around the panels are hairlines of the theme instead of bevels. */
@@ -34,13 +30,5 @@ class FramesTest {
     GraphArea graph = new GraphArea(() -> city().getHistory(), () -> false, Map.of());
 
     assertThat(leftEdge(graph)).isEqualTo(UIManager.getColor("Component.borderColor"));
-  }
-
-  @Test
-  void framesTheMiniMap() {
-    MicropolisDrawingArea map = CityMaps.drawingArea(city());
-    MiniMapPanel miniMap = CityPanels.miniMapPanel(city(), map, new JScrollPane(map));
-
-    assertThat(leftEdge(miniMap)).isEqualTo(UIManager.getColor("Component.borderColor"));
   }
 }

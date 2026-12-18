@@ -146,7 +146,7 @@ only text, controls and `Spacing`:
 - The pixel art around the map (demand indicator, mini map with its overlays and legend, tool icons) follows both
   parts (`PixelArt`): nearest neighbor, never redrawn. At a size that is no whole number of device pixels, for example
   150 %, some pixels are one device pixel wider than others.
-- All tools fit on 1280 × 800 up to 175 % (`PixelArtZoomTest`); larger sizes need a larger screen, as the rest of the
+- All tools fit on 1280 × 800 up to 175 %; larger sizes need a larger screen, as the rest of the
   window does.
 - The side panel right of the map is 260 pixels wide, enlarged with the interface (`SidePanel`), so that the map
   keeps most of the window. Whatever shows in it fits that width in every language: tables keep a label and a value

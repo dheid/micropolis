@@ -6,25 +6,14 @@ import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import javax.swing.AbstractButton;
 import javax.swing.JLabel;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JScrollPane;
-import micropolisj.gameplay.City;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
-import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.Test;
 
 class MainWindowPartsTest {
-  private final City city = new City(new Random(1));
-
   private static <T> List<T> find(Container root, Class<T> type) {
     List<T> found = new ArrayList<>();
     for (Component c : root.getComponents()) {
@@ -57,26 +46,5 @@ class MainWindowPartsTest {
     find(palette, AbstractButton.class).getFirst().doClick();
 
     assertThat(labels(palette)).contains(GameFormats.funds(MicropolisTool.BULLDOZER.getCost()));
-  }
-
-  @Test
-  void theMiniMapNamesTheChosenOverlay() {
-    MicropolisDrawingArea map = CityMaps.drawingArea(city);
-    MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
-    JMenuItem pollution = find(miniMap, JMenuBar.class).getFirst().getMenu(1).getItem(4);
-    pollution.doClick();
-
-    assertThat(find(miniMap, JLabel.class))
-        .anyMatch(label -> pollution.getText().equals(label.getText()));
-  }
-
-  @Test
-  void theMiniMapShowsTheLegendOfTheChosenOverlay() {
-    MicropolisDrawingArea map = CityMaps.drawingArea(city);
-    MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
-    JMenuBar menus = find(miniMap, JMenuBar.class).getFirst();
-    menus.getMenu(1).getItem(0).doClick();
-
-    assertThat(find(miniMap, JLabel.class)).anyMatch(label -> label.getIcon() != null);
   }
 }
