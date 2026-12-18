@@ -10,7 +10,7 @@ import micropolisj.presentation.client.text.GameFormats;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
-/** The status bar shows a city as soon as it is shown, before the simulation steps. */
+/** The status bar and the messages show a city as soon as it is shown. */
 @NullMarked
 class CityViewsStatusTest {
   private final City city = new City(new Random(1));
@@ -20,6 +20,16 @@ class CityViewsStatusTest {
     CityViews views = viewsOf(city);
 
     assertThat(views.status().getDate())
+        .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
+  }
+
+  @Test
+  void datesTheMessagesWithTheDateOfTheShownCity() {
+    CityViews views = viewsOf(city);
+
+    views.messages().append("A");
+
+    assertThat(views.messages().lines().get(0).date())
         .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 

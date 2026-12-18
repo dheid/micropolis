@@ -5,6 +5,7 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
@@ -12,6 +13,7 @@ import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -44,7 +46,8 @@ record CityViews(
     demand.accept(city.getDemand(), city.getCityEvents());
     graphs.showCity(city.getHistory(), city.getCityEvents());
     notification.showCity(shown);
-    messages.clear();
+    SimulationTime time = city.getSimulation().time();
+    messages.startCity(() -> GameFormats.date(time.getCityTime()));
     showStatus(city);
   }
 

@@ -42,7 +42,7 @@ public final class NotificationModel {
         GuiStrings.STRINGS.getString("notification.query_hdr"), "", NoticeKind.QUERY, zone);
   }
 
-  private static NoticeKind kindOf(MicropolisMessage message) {
+  static NoticeKind kindOf(MicropolisMessage message) {
     if (message.isPraise()) {
       return NoticeKind.MILESTONE;
     }
