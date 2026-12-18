@@ -6,6 +6,7 @@ import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -49,7 +50,15 @@ record CityViews(
 
   /** Fills the status bar, which would otherwise stay empty until the simulation steps. */
   void showStatus(City city) {
-    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
+    showCensus(city);
     status.showFunds(city.getBudget());
+  }
+
+  /** Shows the date, the population, the category and the game level of the city. */
+  void showCensus(City city) {
+    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
+    status.showRank(
+        new EvaluationModel(
+            city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel()));
   }
 }

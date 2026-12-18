@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.window.CityViewsFixture.viewsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
@@ -8,14 +9,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.loop.SimulationLoop;
-import micropolisj.presentation.client.minimap.MiniMapModel;
-import micropolisj.presentation.client.notification.MessageLog;
-import micropolisj.presentation.client.notification.NotificationBoard;
-import micropolisj.presentation.client.status.StatusBarModel;
-import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.testing.ReleaseProbe;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
@@ -23,24 +17,6 @@ import org.junit.jupiter.api.Test;
 /** A city that was replaced by loading or starting another one must not stay in memory. */
 @NullMarked
 class CityViewsTest {
-
-  private static CityViews viewsOf(City city) {
-    CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
-    MiniMapModel miniMap = MiniMaps.forMap(city.getMapSource(), map);
-    NotificationBoard board = new NotificationBoard(city.getMapSource());
-    CityViews views =
-        new CityViews(
-            map,
-            miniMap,
-            SidePanels.create(miniMap, board),
-            (demand, events) -> {},
-            new GraphBoard(city.getHistory(), city.getCityEvents()),
-            board,
-            new MessageLog(),
-            new StatusBarModel());
-    views.show(city);
-    return views;
-  }
 
   private static ShownViews showFirstCity() {
     City city = new City(new Random(1));
@@ -74,16 +50,6 @@ class CityViewsTest {
     showAnotherCity(shown.views());
 
     assertThat(shown.city().isReleased()).isTrue();
-  }
-
-  @Test
-  void showsTheDateOfACityBeforeTheSimulationSteps() {
-    City city = new City(new Random(1));
-
-    CityViews views = viewsOf(city);
-
-    assertThat(views.status().getDate())
-        .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

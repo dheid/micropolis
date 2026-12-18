@@ -493,8 +493,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void stepped() {
-        status.showCensus(
-            getPlayed().getSimulation().time(), getPlayed().getPopulation().getAsInt());
+        views.showCensus(getPlayed());
         changes.simulationStepped();
         autosave.cityChanged();
       }
