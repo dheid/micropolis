@@ -122,7 +122,8 @@ worktrees share (the keys hold no checkout path; keep absolute paths out of task
 skipped work: a cached test run is the result of the same tests on the same code, and a cached PMD run found what it
 found. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
 `--rerun-tasks`; `--no-build-cache` ignores the cache. A change to something Gradle does not see as an input (a system
-library, a file read at run time) needs one of these. CI starts without a build cache for the game, so it always runs
+library, a file read at run time) needs one of these. In CI, `main` runs every task anew and saves the outputs, which
+the Linux jobs of pull requests restore, so they rerun only what the change affects; Windows, macOS and releases run
 everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
 sessions, because one daemon serves all checkouts, so use it only when no other build runs.
 
@@ -746,7 +747,8 @@ milestones.
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
    merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
    (`.claude/settings.json`) refuses such a push, and `.claude/hooks/check-format-before-push.sh` refuses one while
-   `spotlessCheck` fails, because CI would turn red on it; a push of a merge commit also runs `PackageStructureTest` and
+   `spotlessCheck` or `classes testClasses` fails (the checks of the Git hook `.githooks/pre-push`, which steps in
+   for it once `.githooks/install.sh` installed it), because CI would turn red on it; a push of a merge commit also runs `PackageStructureTest` and
    the coverage gate of the window module (`.claude/hooks/check-gates-before-push-of-merge.sh`), the two gates that a
    merge of `main` broke most often.
 10. **Update this file** if you learned something future agents need (section 11).

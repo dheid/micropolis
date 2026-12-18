@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Git pre-push hook: runs `./gradlew spotlessCheck` and then `classes testClasses`, because CI fails the
+# jobs "Quick check" and "Static analysis" on formatting drift and on compiler findings (Error Prone,
+# NullAway) after a minute or more, while the checks take seconds here with a warm daemon and the build
+# cache (AGENTS.md, section 3). The format check runs alone first, because the compile tasks apply the
+# formatting locally and would hide the drift. Install it with .githooks/install.sh; the Claude Code hook
+# .claude/hooks/check-format-before-push.sh runs this script too. A push that only deletes branches, and a
+# push without Gradle at hand, are let through, because the hook must not block work. Skip it once with
+# `git push --no-verify`.
+set -uo pipefail
+
+if [[ ! -t 0 ]]; then
+  # git passes one line per ref; a deleted ref has the null object as its local commit
+  only_deletions=true
+  pushed_refs=false
+  while read -r _ local_commit _ _; do
+    pushed_refs=true
+    [[ "$local_commit" =~ ^0+$ ]] || only_deletions=false
+  done
+  [[ "$pushed_refs" == true && "$only_deletions" == true ]] && exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+[[ -x ./gradlew ]] || exit 0
+
+if ! output=$(./gradlew spotlessCheck --quiet --warning-mode=fail 2>&1); then
+  echo "spotlessCheck fails, so CI would fail too. Run ./gradlew spotlessApply, commit the result and push again." >&2
+  tail -n 15 <<<"$output" >&2
+  exit 1
+fi
+if ! output=$(./gradlew classes testClasses --quiet --warning-mode=fail 2>&1); then
+  echo "The code does not compile without findings (javac, Error Prone, NullAway), so CI would fail too. Fix it, commit and push again." >&2
+  # the compiler's own lines name file and finding; Gradle's summary at the end does not
+  findings=$(grep -E '(error|warning):|^e: |^w: ' <<<"$output" | awk '{ key = $0; sub(/^[[:space:]]+/, "", key) } !seen[key]++' | head -n 15)
+  [[ -n "$findings" ]] || findings=$(tail -n 15 <<<"$output")
+  echo "$findings" >&2
+  exit 1
+fi
+exit 0

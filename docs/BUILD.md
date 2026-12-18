@@ -39,7 +39,8 @@ measure it, what was measured, and the settings that look removable but are not.
   as well, because the Compose libraries ask for it. A build without SDK does not configure the Android Gradle Plugin;
   with an SDK even `build` does, and `--warning-mode=fail` may then reject its deprecation warnings. Run
   `./gradlew :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain`;
-  the CI job `Android check` does too.
+  the CI job `Android check` does too, together with `:micropolis-presentation-compose:lint` (the JVM code) and the
+  tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
 
 ### How to add a module
 
@@ -130,7 +131,23 @@ and static analysis stay in separate jobs.
 - The build cache is off, except for `build-logic` in `build.yml`, `cache-warm.yml` and the CodeQL job `java-kotlin` (input `build-logic-cache`): its
   compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
-  Release and package workflows do not set the input. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
+  Release and package workflows do not set the input.
+- The game cache (input `game-cache`, maintainer decision 2026-12-18) is the exception for the Linux jobs of
+  `build.yml`: a push to `main` runs every task anew (`write`) and, when the job succeeds, saves the build cache of the
+  Gradle home and the configuration cache under `gradle-game-cache-<job>-<system>-<commit>`; the same job of a pull
+  request restores the newest of them (`read`), so it reruns only the tasks whose inputs its change affects and takes
+  the others `FROM-CACHE` (section 3 of AGENTS.md). A pull request can read the caches of `main` but never write one,
+  so only a green build of `main` decides what is reused. Before, every pull request ran every task, about 6 minutes
+  for the Linux build. A change to something Gradle does not see as an input (fonts or other files of the runner image)
+  shows up in the next build of `main`, which runs everything. The job `Prune game caches` deletes the entries of older
+  commits once the same job of the new commit has saved one. Windows and macOS keep running everything. The Linux
+  build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
+  collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
+  The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
+  compiles (Error Prone, NullAway), so a mistake there fails within about a minute instead of after the tests; it is
+  no required check, because `Static analysis` runs the same tasks again.
+- Rejected: a merge queue, because the ruleset of `main` does not require branches to be up to date
+  (`strict_required_status_checks_policy: false`), so it would only add a run of the checks before each merge. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
   moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests
   of two modules included.
 
@@ -144,8 +161,10 @@ run, because only `main` saves the Gradle home.
 
 - The checks that read the compiled code or the sources give the same result on every system, so the Windows build
   leaves them to the Linux jobs: PMD, SpotBugs and the coverage gates by task exclusion, Error Prone and the ArchUnit
-  tests (`*ArchitectureTest`, `PackageStructureTest`) by the property `micropolis.skipPlatformIndependentChecks`.
-  Error Prone halved the compilation locally, and the 14 architecture test classes took 191 of 1016 s of test time.
+  tests (`*ArchitectureTest`, `PackageStructureTest`) and the lint of the compose module by the property
+  `micropolis.skipPlatformIndependentChecks`. Error Prone halved the compilation locally, the 14 architecture test
+  classes took 191 of 1016 s of test time, and lint added a minute at the end of part 2 (2026-12-18); the Linux builds
+  exclude that lint too, and the job `Android check` runs it.
   The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
 - Its tests run in two parts on two runners at the same time (job `windows-part` in `build.yml`, maintainer decision,
   2026-12-17): part 1 builds and tests foundation, testing, gameplay, subsystems, client and playtest, part 2 builds
