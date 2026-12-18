@@ -123,8 +123,8 @@ skipped work: a cached test run is the result of the same tests on the same code
 found. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
 `--rerun-tasks`; `--no-build-cache` ignores the cache. A change to something Gradle does not see as an input (a system
 library, a file read at run time) needs one of these. In CI, `main` runs every task anew and saves the outputs, which
-the Linux jobs of pull requests restore, so they rerun only what the change affects; Windows, macOS and releases run
-everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
+the Linux and Windows jobs of pull requests restore, so they rerun only what the change affects; macOS and releases
+run everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
 sessions, because one daemon serves all checkouts, so use it only when no other build runs.
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`test --tests`,
