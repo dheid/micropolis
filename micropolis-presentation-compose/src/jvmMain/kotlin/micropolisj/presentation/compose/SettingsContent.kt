@@ -37,6 +37,7 @@ import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -80,8 +81,10 @@ public fun SettingsContent(
       secondary = listOf(DialogAction(reset) { change { reset() } }),
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     ) {
-      Switches(shown, model.isSmoothScaling, change)
-      Choices(shown, change)
+      ScrollingForm(Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+        Switches(shown, model.isSmoothScaling, change)
+        Choices(shown, change)
+      }
     }
   }
 }

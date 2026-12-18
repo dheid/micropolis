@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -113,13 +114,15 @@ public fun NewCityContent(
     onEscape = handlers.onDismiss,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
-    Row(
-      Modifier.height(IntrinsicSize.Min),
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
-    ) {
-      FoundColumn(view, texts, handlers, preview)
-      VerticalDivider(Modifier.fillMaxHeight())
-      OpenColumn(view, texts, handlers)
+    ScrollingForm(Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+      Row(
+        Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+      ) {
+        FoundColumn(view, texts, handlers, preview)
+        VerticalDivider(Modifier.fillMaxHeight())
+        OpenColumn(view, texts, handlers)
+      }
     }
   }
 }

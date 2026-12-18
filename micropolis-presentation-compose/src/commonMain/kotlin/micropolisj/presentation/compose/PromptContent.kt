@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -53,9 +54,11 @@ public fun PromptContent(
     onEscape = { onAnswer(cancelButton) },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    Text(message)
-    if (details.isNotEmpty()) {
-      DetailsToggle(details, showDetailsLabel, expandedState, collapsedState)
+    ScrollingForm(Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+      Text(message)
+      if (details.isNotEmpty()) {
+        DetailsToggle(details, showDetailsLabel, expandedState, collapsedState)
+      }
     }
   }
 }

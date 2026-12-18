@@ -63,7 +63,8 @@ public fun DialogButtons(
       },
     verticalArrangement,
   ) {
-    content()
+    // the buttons keep their place, however high the content is
+    Column(Modifier.weight(1f, fill = false), verticalArrangement, content = content)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       if (cancel != null) {
         OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }

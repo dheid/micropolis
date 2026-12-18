@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -74,13 +75,15 @@ public fun BudgetContent(
     secondary = listOf(DialogAction(texts.reset, onReset)),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    TaxRow(texts, taxRate, taxRevenue, onTaxRate)
-    HorizontalDivider()
-    FundingRows(texts, funds, onFund)
-    HorizontalDivider()
-    BalanceTableContent(balance)
-    HorizontalDivider()
-    Options(texts, autoBudget, onAutoBudget, paused, onPaused)
+    ScrollingForm(Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+      TaxRow(texts, taxRate, taxRevenue, onTaxRate)
+      HorizontalDivider()
+      FundingRows(texts, funds, onFund)
+      HorizontalDivider()
+      BalanceTableContent(balance)
+      HorizontalDivider()
+      Options(texts, autoBudget, onAutoBudget, paused, onPaused)
+    }
   }
 }
 

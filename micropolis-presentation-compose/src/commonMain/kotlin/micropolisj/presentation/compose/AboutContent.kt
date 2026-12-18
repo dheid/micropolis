@@ -2,7 +2,9 @@ package micropolisj.presentation.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,10 +30,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ICON_SIZE = 48.dp
+private val LOW_HEIGHT = 360.dp
 private const val LINK_ARROW = " ↗"
 
 /**
@@ -62,8 +66,21 @@ public fun AboutContent(
         ),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    AboutHeader(texts, report, icon, onCopy)
-    AboutTabs(texts, onOpen, Modifier.weight(1f))
+    BoxWithConstraints(Modifier.weight(1f)) {
+      // a low window scrolls as a whole, because the text below the header would have no room
+      if (maxHeight < LOW_HEIGHT) {
+        ScrollingForm(Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+          AboutHeader(texts, report, icon, onCopy)
+          AboutTabs(texts, onOpen, modifier = Modifier)
+        }
+      } else {
+        Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+          AboutHeader(texts, report, icon, onCopy)
+          val state = rememberScrollState()
+          AboutTabs(texts, onOpen, modifier = Modifier.weight(1f).verticalScroll(state))
+        }
+      }
+    }
   }
 }
 
@@ -103,30 +120,28 @@ private fun AboutHeader(
 }
 
 @Composable
-private fun AboutTabs(texts: AboutTexts, onOpen: (String) -> Boolean, modifier: Modifier) {
+private fun ColumnScope.AboutTabs(
+  texts: AboutTexts,
+  onOpen: (String) -> Boolean,
+  modifier: Modifier,
+) {
   var selected by remember { mutableStateOf(0) }
   val titles = listOf(texts.infoTab, texts.creditsTab, texts.licensesTab)
-  Column(modifier) {
-    PrimaryTabRow(selectedTabIndex = selected) {
-      titles.forEachIndexed { index, title ->
-        Tab(
-          selected = selected == index,
-          onClick = { selected = index },
-          modifier = Modifier.focusRing(),
-          text = { Text(title) },
-        )
-      }
+  PrimaryTabRow(selectedTabIndex = selected) {
+    titles.forEachIndexed { index, title ->
+      Tab(
+        selected = selected == index,
+        onClick = { selected = index },
+        modifier = Modifier.focusRing(),
+        text = { Text(title) },
+      )
     }
-    Column(
-      Modifier.weight(1f)
-        .verticalScroll(rememberScrollState())
-        .padding(vertical = MicropolisTheme.spacing.s)
-    ) {
-      when (selected) {
-        0 -> InfoTab(texts, onOpen)
-        1 -> SelectableText(texts.credits)
-        else -> SelectableText(texts.licenses)
-      }
+  }
+  Column(modifier.padding(vertical = MicropolisTheme.spacing.s)) {
+    when (selected) {
+      0 -> InfoTab(texts, onOpen)
+      1 -> SelectableText(texts.credits)
+      else -> SelectableText(texts.licenses)
     }
   }
 }
