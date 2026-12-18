@@ -12,8 +12,6 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
-import static micropolisj.presentation.compose.messages.MessagesScreenKt.messagesPanel;
-import static micropolisj.presentation.compose.notification.NotificationPanelKt.notificationPanel;
 import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
 import static micropolisj.presentation.compose.tools.ToolPalettePanelKt.palette;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
@@ -65,6 +63,7 @@ import micropolisj.presentation.client.game.PlayerViewState;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.persistence.Autosave;
@@ -93,16 +92,14 @@ import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
-import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
-import micropolisj.presentation.compose.minimap.MiniMapPanel;
+import micropolisj.presentation.compose.sidepanel.SidePanel;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.presentation.views.input.ToolKeys;
 import micropolisj.presentation.views.panel.FoldingPane;
-import micropolisj.presentation.views.panel.SidePanel;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -125,10 +122,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandGaugePanel demandGauge;
-  private final EvaluationPanel evaluationPane;
   private final MessageLog messages = new MessageLog();
   private final StatusBarModel status = new StatusBarModel();
-  private final MiniMapPanel miniMap;
   private final NotificationBoard notificationBoard;
   private final FoldingPane graphsFold;
   private final GraphPanel graphs;
@@ -172,31 +167,26 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
     graphs = CityViews.graphs(engine, settings.getOptions().theme(), zoomFactor());
-    evaluationPane = new EvaluationPanel(settings.getOptions().theme(), zoomFactor());
-    evaluationPane.setCity(
+    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
+    notificationBoard = new NotificationBoard(engine.getMapSource());
+    MiniMapModel miniMap = MiniMaps.forMap(engine.getMapSource(), drawingArea, drawingAreaScroll);
+    sidePanel =
+        new SidePanel(
+            miniMap, messages, notificationBoard, settings.getOptions().theme(), zoomFactor());
+    sidePanel.setCity(
         engine.getEvaluation(),
         () -> engine.getSettings().getOptions().gameLevel(),
         engine.getCityEvents());
-    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
-    notificationBoard = new NotificationBoard(engine.getMapSource());
-    miniMap = MiniMaps.forMap(engine.getMapSource(), drawingArea, drawingAreaScroll, settings);
     views =
         new CityViews(
             drawingArea,
-            miniMap.getModel(),
-            evaluationPane,
+            miniMap,
+            sidePanel,
             demandGauge::setCity,
             graphs.getBoard(),
             notificationBoard,
             messages,
             status);
-    sidePanel =
-        new SidePanel(
-            miniMap.getPanel(),
-            messagesPanel(messages, this::currentTheme, zoomFactor()),
-            evaluationPane.getPanel(),
-            notificationPanel(notificationBoard, this::currentTheme, zoomFactor()),
-            notificationBoard);
     // the graphs below the map, as wide as it, folded until the player asks for them
     graphsFold = FoldingPane.foldedBelow(drawingAreaScroll, graphs.getPanel(), "main.graphs");
 
@@ -411,7 +401,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     // the tools keep their width, the side panel takes as much as the player gives it
     ToolPalettePanel bar = palette(this::useTool, this::currentTheme, InterfaceLook::zoomFactor);
     FoldingPane mapWithTools = FoldingPane.fixedLeftOf(bar, graphsFold, "main.tools_caption");
-    add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
+    add(FoldingPane.rightOf(mapWithTools, sidePanel.getPanel(), "side.panel"), BorderLayout.CENTER);
     listenForToolKeys(bar);
     new ViewTracker(drawingArea, drawingAreaScroll, playerView).start();
     add(
@@ -609,8 +599,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         drawingArea.getInterpolationMode(),
         settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
-    Appearance.apply(
-        preferences.currentTheme(), zoomFactor(), demandGauge, evaluationPane, graphs, miniMap);
+    Appearance.apply(preferences.currentTheme(), zoomFactor(), demandGauge, sidePanel, graphs);
     idle.update();
   }
 

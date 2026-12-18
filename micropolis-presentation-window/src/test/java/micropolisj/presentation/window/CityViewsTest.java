@@ -13,6 +13,7 @@ import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.panel.MapScrollViewport;
@@ -29,14 +30,17 @@ class CityViewsTest {
 
   private static CityViews viewsOf(City city) {
     MicropolisDrawingArea map = CityMaps.drawingArea(city);
+    MiniMapModel miniMap =
+        new MiniMapModel(city.getMapSource(), new MapScrollViewport(map, new JScrollPane(map)));
+    NotificationBoard board = CityPanels.notificationBoard(city);
     CityViews views =
         new CityViews(
             map,
-            new MiniMapModel(city.getMapSource(), new MapScrollViewport(map, new JScrollPane(map))),
-            EvaluationPanels.create(),
+            miniMap,
+            SidePanels.create(miniMap, board),
             (demand, events) -> {},
             new GraphBoard(city.getHistory(), city.getCityEvents()),
-            CityPanels.notificationBoard(city),
+            board,
             new MessageLog(),
             new StatusBarModel());
     views.show(city);
