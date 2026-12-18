@@ -19,7 +19,10 @@ import org.junit.jupiter.api.Test;
  */
 class SwingModulesArchitectureTest {
 
-  /** The APIs a class of the Swing modules is bound to; Android has none of them. */
+  /**
+   * The APIs a class of the Swing modules is bound to; Android has none of them. The Compose panels
+   * are Swing hosts ({@code ComposePanel}), so the classes that wire them are platform code too.
+   */
   private static final List<String> PLATFORM_APIS =
       List.of(
           "java.awt..",
@@ -28,7 +31,8 @@ class SwingModulesArchitectureTest {
           "javax.imageio..",
           "javax.accessibility..",
           "java.util.prefs..",
-          "com.formdev.flatlaf..");
+          "com.formdev.flatlaf..",
+          "micropolisj.presentation.compose..");
 
   private static final ArchRule SWING_MODULES_HOLD_ONLY_PLATFORM_CODE =
       classes()

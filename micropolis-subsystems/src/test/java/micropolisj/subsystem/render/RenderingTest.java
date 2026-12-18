@@ -5,19 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.Locale;
 import java.util.Set;
 import javax.swing.JComponent;
 import micropolisj.foundation.map.CityRect;
-import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.ReferenceCity;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.GoldenImage;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 /** Compares what the game draws of the reference city with stored images. */
 class RenderingTest {
@@ -87,23 +83,5 @@ class RenderingTest {
     BufferedImage image = renderCity(area);
 
     assertThat(new GoldenImage("tool-cursor").mismatch(image)).isEmpty();
-  }
-
-  @ParameterizedTest
-  @EnumSource(MapState.class)
-  void drawsMiniMapOverlay(MapState state) {
-    ReferenceCity reference = ReferenceCity.build();
-    if (state == MapState.LANDVALUE_OVERLAY) {
-      reference.simulate();
-    }
-    OverlayMapView view = CityMaps.overlayMapView(reference.getCity());
-    // after creating the view, which recalculates the population density
-    reference.addOverlayData();
-    view.setMapState(state);
-
-    BufferedImage image = render(view, ReferenceCity.WIDTH * 3, ReferenceCity.HEIGHT * 3);
-
-    String name = "overlay-" + state.name().toLowerCase(Locale.ROOT).replace('_', '-');
-    assertThat(new GoldenImage(name).mismatch(image)).isEmpty();
   }
 }

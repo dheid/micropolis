@@ -7,18 +7,18 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
-import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
 record CityViews(
     MicropolisDrawingArea map,
-    MiniMapPanel miniMap,
+    MiniMapModel miniMap,
     EvaluationPanel evaluation,
     BiConsumer<DemandView, CityEventSource> demand,
     GraphBoard graphs,
@@ -35,7 +35,7 @@ record CityViews(
   void show(City city) {
     MapSource shown = city.getMapSource();
     map.setCity(shown);
-    miniMap.setCity(shown); // must change the mini map after the drawing area
+    miniMap.showCity(shown); // must change the mini map after the drawing area
     evaluation.setCity(
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),

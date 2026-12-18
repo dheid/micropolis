@@ -12,8 +12,6 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
-import javax.swing.JScrollBar;
-import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import micropolisj.gameplay.setting.Speed;
 
@@ -67,29 +65,6 @@ public final class ContentShortcuts {
         JComponent.WHEN_FOCUSED,
         "main.cursor_screen_" + way,
         () -> cursor.moveByScreen(dx, dy));
-  }
-
-  /** Binds the keys that move the view of the map while the given view has the focus. */
-  public static void bindPan(JComponent map, JScrollPane scroll) {
-    bindDirection(map, scroll.getHorizontalScrollBar(), "left", -1);
-    bindDirection(map, scroll.getHorizontalScrollBar(), "right", 1);
-    bindDirection(map, scroll.getVerticalScrollBar(), "up", -1);
-    bindDirection(map, scroll.getVerticalScrollBar(), "down", 1);
-  }
-
-  // setting the value moves at once, so there is no animation that "reduce motion" would have to
-  // stop
-  private static void bindDirection(JComponent map, JScrollBar bar, String way, int sign) {
-    bindWhen(
-        map,
-        JComponent.WHEN_FOCUSED,
-        "main.pan_" + way,
-        () -> bar.setValue(bar.getValue() + sign * bar.getUnitIncrement(sign)));
-    bindWhen(
-        map,
-        JComponent.WHEN_FOCUSED,
-        "main.pan_screen_" + way,
-        () -> bar.setValue(bar.getValue() + sign * bar.getBlockIncrement(sign)));
   }
 
   private static void bindWhen(JComponent content, int condition, String name, Runnable body) {

@@ -15,8 +15,6 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.subsystem.platform.Snapshot;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,18 +26,12 @@ class SidePanelNotificationTest {
   private static final int WIDE = 600;
 
   private final City city = new City(new Random(1));
-  private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final JComponent messages = new JPanel();
   private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final JPanel notification = new JPanel();
   private final NotificationBoard board = CityPanels.notificationBoard(city);
   private final SidePanel side =
-      new SidePanel(
-          CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
-          messages,
-          evaluation,
-          notification,
-          board);
+      new SidePanel(CityPanels.miniMapStandIn(), messages, evaluation, notification, board);
 
   @BeforeAll
   static void english() {

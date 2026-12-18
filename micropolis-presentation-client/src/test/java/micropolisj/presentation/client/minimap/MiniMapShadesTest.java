@@ -1,0 +1,58 @@
+package micropolisj.presentation.client.minimap;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.foundation.map.MapState;
+import org.junit.jupiter.api.Test;
+
+class MiniMapShadesTest {
+  @Test
+  void mapsWithoutSectionOverlaysHaveNoShades() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(250), MapState.TRAFFIC_OVERLAY)).isEmpty();
+  }
+
+  @Test
+  void valuesBelowTheFirstLevelAreNotShaded() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(49), MapState.CRIME_OVERLAY)).isEmpty();
+  }
+
+  @Test
+  void weakPollutionIsMadeVisible() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(40), MapState.POLLUTE_OVERLAY))
+        .extracting(MiniMapShade::argb)
+        .containsOnly(0xffbfbfbf);
+  }
+
+  @Test
+  void strongGrowthIsGreen() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(101), MapState.GROWTHRATE_OVERLAY))
+        .extracting(MiniMapShade::argb)
+        .containsOnly(0xff00e600);
+  }
+
+  @Test
+  void weakGrowthIsNotShown() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(20), MapState.GROWTHRATE_OVERLAY)).isEmpty();
+  }
+
+  @Test
+  void strongDeclineIsYellow() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(-101), MapState.GROWTHRATE_OVERLAY))
+        .extracting(MiniMapShade::argb)
+        .containsOnly(0xffffff00);
+  }
+
+  @Test
+  void theHighestLevelIsRed() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(200), MapState.POPDEN_OVERLAY))
+        .extracting(MiniMapShade::argb)
+        .containsOnly(0xffff0000);
+  }
+
+  @Test
+  void sectionsOfAnOverlayAreShadedOverTheTiles() {
+    assertThat(MiniMapScene.shades(FixedMap.shadedBy(160), MapState.CRIME_OVERLAY))
+        .contains(new MiniMapShade(2, 2, 2, 0xffff7f00))
+        .hasSize(6);
+  }
+}

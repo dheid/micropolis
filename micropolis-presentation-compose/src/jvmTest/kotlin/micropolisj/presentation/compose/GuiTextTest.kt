@@ -28,4 +28,14 @@ class GuiTextTest {
     assertThatThrownBy { formatGuiText(Locale.ENGLISH, "no.such.key", arrayOf()) }
       .isInstanceOf(MissingResourceException::class.java)
   }
+
+  @Test
+  fun knowsAKeyThatExists() {
+    assertThat(hasGuiText(Locale.ENGLISH, "per_year")).isTrue()
+  }
+
+  @Test
+  fun knowsAKeyThatDoesNotExist() {
+    assertThat(hasGuiText(Locale.ENGLISH, "no.such.key")).isFalse()
+  }
 }

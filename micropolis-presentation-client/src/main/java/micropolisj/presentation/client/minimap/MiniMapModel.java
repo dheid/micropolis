@@ -1,0 +1,85 @@
+package micropolisj.presentation.client.minimap;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import lombok.Getter;
+import micropolisj.foundation.map.MapState;
+import micropolisj.foundation.view.MapListener;
+import micropolisj.foundation.view.MapSource;
+
+/**
+ * The small map: the city it shows, the map state chosen, and the frame of the main map that a
+ * front end moves by clicking, dragging or keys. A front end listens to it and draws.
+ */
+public final class MiniMapModel {
+  /** One pixel of the small map, as the city center was marked there. */
+  private static final double MAP_PIXEL = 1.0 / MiniMapScene.TILE_SIZE;
+
+  private final MiniMapViewport viewport;
+  private final List<Runnable> listeners = new ArrayList<>();
+  private final MapListener recentering = new CityRecentering(this::centerOnCityCenter);
+  @Getter private MapSource city;
+  @Getter private MapState state = MapState.ALL;
+
+  public MiniMapModel(MapSource city, MiniMapViewport viewport) {
+    this.city = checkNotNull(city);
+    this.viewport = checkNotNull(viewport);
+    city.events().subscribe(recentering);
+    viewport.subscribe(this::changed);
+    centerOnCityCenter();
+  }
+
+  /** The frame of the main map, in tiles. */
+  public ViewFrame frame() {
+    return viewport.frame();
+  }
+
+  /** Shows another city and moves the view to its center. */
+  public void showCity(MapSource newCity) {
+    checkNotNull(newCity);
+    city.events().unsubscribe(recentering);
+    city = newCity;
+    city.events().subscribe(recentering);
+    centerOnCityCenter();
+    changed();
+  }
+
+  public void select(MapState newState) {
+    checkNotNull(newState);
+    if (state != newState) {
+      state = newState;
+      changed();
+    }
+  }
+
+  /** Moves the main map so that the place, in tiles of the small map, is in its middle. */
+  public void centerOn(double tileX, double tileY) {
+    viewport.centerOn(tileX, tileY);
+  }
+
+  /** Moves the main map by a step or a screen in a direction, as the keys of the map do. */
+  public void pan(int directionX, int directionY, boolean wholeScreen) {
+    viewport.pan(directionX, directionY, wholeScreen);
+  }
+
+  /** Calls the listener whenever the state, the city or the frame changes; the result stops it. */
+  public Runnable subscribe(Runnable listener) {
+    checkNotNull(listener);
+    listeners.add(listener);
+    return () -> listeners.remove(listener);
+  }
+
+  private void centerOnCityCenter() {
+    centerOn(
+        city.overlays().center().getCenterX() + MAP_PIXEL,
+        city.overlays().center().getCenterY() + MAP_PIXEL);
+  }
+
+  private void changed() {
+    for (Runnable listener : List.copyOf(listeners)) {
+      listener.run();
+    }
+  }
+}

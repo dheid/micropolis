@@ -27,3 +27,13 @@ internal fun formatGuiText(locale: Locale, key: String, arguments: Array<out Any
   val pattern: String = ResourceBundle.getBundle(GUI_BUNDLE, locale).getString(key)
   return MessageFormat(pattern, locale).format(arguments)
 }
+
+/** The localized text of [key], or `null` where the bundle has none. */
+@Composable
+public fun guiTextOrNull(key: String): String? {
+  val locale = LocalGuiLocale.current
+  return if (hasGuiText(locale, key)) formatGuiText(locale, key, emptyArray()) else null
+}
+
+internal fun hasGuiText(locale: Locale, key: String): Boolean =
+  ResourceBundle.getBundle(GUI_BUNDLE, locale).containsKey(key)

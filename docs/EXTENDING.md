@@ -87,13 +87,14 @@ Example: the pollution overlay.
    `CityOverlays` (`micropolis-foundation`, the read-only view the front end uses). Scans run every cycle, so keep
    them free of allocation per tile (AGENTS.md section 7).
 2. **The enum value** in `MapState` (`micropolis-foundation`); the compiler then points to the `switch` expressions
-   over it (today `MiniMapTiles`, `OverlayMapView`, `MiniMapPanel` and `PictureFraming`; find them with `rg -w MapState`).
-3. **Shading**: how a value becomes a color, in `OverlayShading` (`micropolis-subsystems`); colors and contrast follow
+   over it (today `MiniMapScene`, the menus in `MiniMapScreen` and `PictureFraming`; find them with `rg -w MapState`).
+3. **Shading**: how a value becomes a color, in `MiniMapLevels` and `MiniMapScene` (`micropolis-presentation-client`); colors and contrast follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md#accessibility-rules); the legend and menu texts are
    `menu.overlays.<NAME>` and `.key` in `GuiStrings*.properties`.
 4. **Save format**: an overlay that is not recomputed after loading needs a format extension, which is a compatibility
    contract ([SAVE_FORMAT.md](SAVE_FORMAT.md), AGENTS.md 6.2).
-5. **Tests**: the scan on a hand-made map, and a rendering test for the shading.
+5. **Tests**: the scan on a hand-made map, `MiniMapSceneTest` for the shading, and a golden picture in
+   `MiniMapPictureRenderingTest` (`micropolis-presentation-compose`).
 
 ## Known friction
 

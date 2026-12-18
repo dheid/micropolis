@@ -5,14 +5,14 @@ import java.awt.Point;
 import javax.swing.JViewport;
 
 /** Moves the visible part of a scrolled view. */
-final class ViewCentering {
+public final class ViewCentering {
   private ViewCentering() {}
 
   /**
    * Puts the given point of the view in the middle of the viewport, as far as the edges of the view
    * allow.
    */
-  static void centerOn(JViewport viewport, int x, int y) {
+  public static void centerOn(JViewport viewport, int x, int y) {
     Dimension extent = viewport.getExtentSize();
     Dimension viewSize = viewport.getViewSize();
     viewport.setViewPosition(

@@ -933,6 +933,13 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
   makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
   `sd`, never with `perl -0pi` (search-replace skill).
+- 2026-12-18 – Skia's nearest-neighbor scaling of a 3 px tile differs from Java2D's, so a pixel-exact Compose golden of tile art
+  only matches when the tile images are built with Java2D from sheets loaded with `ImageIcon` (`MiniMapTileImages`); and
+  `KeyEvent.nativeKeyEvent` of Compose Desktop is not an AWT event – compare `event.key == Key(awtKeyCode)` and put
+  `onKeyEvent` before `focusable()` in the modifier chain.
+- 2026-12-18 – Deleting a Swing class with its tests lowers the coverage of its module even when nothing else changes
+  (subsystems 86.4 % to 81.7 %, painter, window) – add tests for the largest uncovered classes left behind in the same
+  change, and keep untested adapter code (`MainWindow`) to one line by a small tested factory (`MiniMaps`).
 - 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
   picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
   (`build/reports/compose-shots/`) before committing it.

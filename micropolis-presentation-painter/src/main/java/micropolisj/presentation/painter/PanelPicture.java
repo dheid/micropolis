@@ -22,7 +22,6 @@ import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
-import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
 final class PanelPicture {
@@ -61,9 +60,7 @@ final class PanelPicture {
   }
 
   static BufferedImage miniMap(MapSource source, PictureRequest request) {
-    OverlayMapView map = OverlayMapView.still(source);
-    map.setMapState(request.overlay());
-    return Canvas.paint(map, map.getPreferredSize());
+    return MiniMapPicture.create(source, request.overlay());
   }
 
   static BufferedImage messages(PictureRequest request) {

@@ -16,9 +16,6 @@ import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.subsystem.platform.Snapshot;
-import micropolisj.subsystem.platform.Spacing;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -27,8 +24,7 @@ import org.junit.jupiter.api.Test;
 class SidePanelTest {
 
   private final City city = new City(new Random(1));
-  private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
-  private final MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
+  private final JComponent miniMap = CityPanels.miniMapStandIn();
   private final JComponent messages = new JPanel();
   private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final SidePanel side =
@@ -89,11 +85,6 @@ class SidePanelTest {
   void leavesTheFrameToThePanel() {
     assertThat(Snapshot.parts(side, JScrollPane.class))
         .allMatch(scroll -> scroll.getInsets().equals(new Insets(0, 0, 0, 0)));
-  }
-
-  @Test
-  void shrinksTheMiniMapToANarrowWidth() {
-    assertThat(miniMap.getView().getPreferredSize().width).isEqualTo(Spacing.length(260));
   }
 
   @Test

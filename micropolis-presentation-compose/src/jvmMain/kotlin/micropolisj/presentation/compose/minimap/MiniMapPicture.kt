@@ -1,0 +1,131 @@
+package micropolisj.presentation.compose.minimap
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import micropolisj.foundation.map.MapState
+import micropolisj.foundation.map.TileFrames
+import micropolisj.foundation.view.MapListener
+import micropolisj.foundation.view.MapSource
+import micropolisj.foundation.view.SpriteView
+import micropolisj.presentation.client.minimap.MiniMapScene
+import micropolisj.presentation.client.minimap.ViewFrame
+
+private const val TILE = MiniMapScene.TILE_SIZE
+private val WHITE = Color.White
+private val BLACK = Color.Black
+private val YELLOW = Color.Yellow
+
+// the map states whose tiles depend on the overlays, which change without a changed tile
+private val FOLLOWING_OVERLAYS = setOf(MapState.TRAFFIC_OVERLAY, MapState.LANDVALUE_OVERLAY)
+
+/**
+ * The whole [city] in the map [state], as large as the box it is in, with the [frame] of the main
+ * map outlined. A changed tile is drawn again alone; the overlay sections are drawn over it.
+ */
+@Composable
+internal fun MiniMapPicture(
+  city: MapSource,
+  state: MapState,
+  frame: ViewFrame?,
+  modifier: Modifier = Modifier,
+) {
+  val frames = remember { TileFrames.load() }
+  val images = remember { MiniMapTileImages(frames) }
+  val map = remember(city) { MiniMapBitmap(city, images) }
+  var shades by remember(city, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
+  // read by the canvas, so that it draws again when the bitmap changed
+  var version by remember(city, state) { mutableIntStateOf(0) }
+  remember(city, state) { map.draw(state) }
+
+  DisposableEffect(city, state) {
+    val listener =
+      object : MapListener {
+        override fun tileChanged(xpos: Int, ypos: Int) {
+          map.draw(state, xpos, ypos)
+          version++
+        }
+
+        override fun mapOverlayDataChanged() {
+          if (state in FOLLOWING_OVERLAYS) {
+            map.draw(state)
+          }
+          shades = MiniMapScene.shades(city, state)
+          version++
+        }
+
+        override fun wholeMapChanged() {
+          map.draw(state)
+          shades = MiniMapScene.shades(city, state)
+          version++
+        }
+
+        override fun spriteMoved(sprite: SpriteView) {
+          // the small map shows no sprites
+        }
+      }
+    city.events().subscribe(listener)
+    onDispose { city.events().unsubscribe(listener) }
+  }
+
+  Canvas(modifier) {
+    version.let {}
+    val scale = size.width / map.image().width
+    drawImage(
+      map.image(),
+      dstOffset = IntOffset.Zero,
+      dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+      filterQuality = FilterQuality.None,
+    )
+    for (shade in shades) {
+      drawRect(
+        Color(shade.argb()),
+        Offset(shade.x() * TILE * scale, shade.y() * TILE * scale),
+        Size(shade.size() * TILE * scale, shade.size() * TILE * scale),
+      )
+    }
+    frame?.let { outline(it, scale) }
+  }
+}
+
+// three one-pixel frames, one pixel apart, so that the frame shows on light and dark tiles
+private fun DrawScope.outline(frame: ViewFrame, scale: Float) {
+  val x = (frame.x * TILE).toInt()
+  val y = (frame.y * TILE).toInt()
+  val width = (frame.width * TILE).toInt()
+  val height = (frame.height * TILE).toInt()
+  frameLine(WHITE, x - 2, y - 2, width + 2, height + 2, scale)
+  frameLine(BLACK, x, y, width + 2, height + 2, scale)
+  frameLine(YELLOW, x - 1, y - 1, width + 2, height + 2, scale)
+}
+
+// the pixels of the frame run from x to x + width, like those of drawRect in Java2D
+private fun DrawScope.frameLine(
+  color: Color,
+  x: Int,
+  y: Int,
+  width: Int,
+  height: Int,
+  scale: Float,
+) {
+  drawRect(
+    color,
+    Offset((x + 0.5f) * scale, (y + 0.5f) * scale),
+    Size(width * scale, height * scale),
+    style = Stroke(width = scale),
+  )
+}

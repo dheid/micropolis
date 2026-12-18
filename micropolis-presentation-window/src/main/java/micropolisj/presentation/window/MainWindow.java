@@ -95,13 +95,13 @@ import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
+import micropolisj.presentation.compose.minimap.MiniMapPanel;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.presentation.views.input.ToolKeys;
 import micropolisj.presentation.views.panel.FoldingPane;
-import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.SidePanel;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
@@ -179,11 +179,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         engine.getCityEvents());
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
     notificationBoard = new NotificationBoard(engine.getMapSource());
-    miniMap = new MiniMapPanel(engine.getMapSource(), drawingArea, drawingAreaScroll);
+    miniMap = MiniMaps.forMap(engine.getMapSource(), drawingArea, drawingAreaScroll, settings);
     views =
         new CityViews(
             drawingArea,
-            miniMap,
+            miniMap.getModel(),
             evaluationPane,
             demandGauge::setCity,
             graphs.getBoard(),
@@ -192,7 +192,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             status);
     sidePanel =
         new SidePanel(
-            miniMap,
+            miniMap.getPanel(),
             messagesPanel(messages, this::currentTheme, zoomFactor()),
             evaluationPane.getPanel(),
             notificationPanel(notificationBoard, this::currentTheme, zoomFactor()),
@@ -442,8 +442,6 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     }
     ContentShortcuts.bindMap(drawingArea, cursor::apply);
     ContentShortcuts.bindCursor(drawingArea, cursor);
-    // the mini map moves the view with the keys, as a click of the mouse does
-    ContentShortcuts.bindPan(miniMap.getView(), drawingAreaScroll);
     drawingArea.addFocusListener(
         new FocusAdapter() {
           @Override
@@ -611,7 +609,8 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         drawingArea.getInterpolationMode(),
         settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
-    Appearance.apply(preferences.currentTheme(), zoomFactor(), demandGauge, evaluationPane, graphs);
+    Appearance.apply(
+        preferences.currentTheme(), zoomFactor(), demandGauge, evaluationPane, graphs, miniMap);
     idle.update();
   }
 

@@ -171,7 +171,7 @@ in the package of the class under test. Practical help:
   look like after many simulation steps (40,000 in `DeterministicSimulationTest`).
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
-- `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor, mini map overlays) and compares it pixel by pixel
+- `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor) and compares it pixel by pixel
   with the images in `micropolis-subsystems/src/test/resources/rendering/`. A differing image is written to
   `micropolis-subsystems/build/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
