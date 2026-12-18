@@ -943,4 +943,11 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
   picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
   (`build/reports/compose-shots/`) before committing it.
+- 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
+  the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
+  image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`
+  or a jpackage app bundle.
+- 2026-12-18 – macOS `sed -i` takes no `\n` in the replacement and fails without a backup suffix, so a `sed` that adds
+  an import did nothing and only the compiler noticed – add imports with `Edit`, and run `-p <module> compileJava`
+  together with `quick-check.sh` in one command so a missing import shows up in the first round.
 
