@@ -13,12 +13,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -46,6 +52,7 @@ import micropolisj.presentation.client.graph.LegendLayout
 import micropolisj.presentation.client.graph.PlotArea
 import micropolisj.presentation.client.graph.TimePeriod
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
@@ -55,7 +62,6 @@ private const val RIGHT_MARGIN_DP = 4f
 private const val TOP_MARGIN_DP = 2f
 private const val BOTTOM_MARGIN_DP = 2f
 private const val LEGEND_PADDING_DP = 6f
-private const val FOCUS_WIDTH_DP = 2
 private val LABEL_SIZE = 12.sp
 private val TOOLS_WIDTH = 150.dp
 private val ICON_SIZE = 32.dp
@@ -125,27 +131,35 @@ private fun DataColumn(items: List<GraphData>, board: GraphBoard, view: GraphVie
  * The button of one curve: its picture, highlighted while the curve is shown, named by the label of
  * the curve for screen readers, which also hear whether it is on.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
   val plainPath = guiText("graph_button.${data.name}")
   val litPath = guiText("graph_button.${data.name}.selected")
   val plain = remember(plainPath) { loadGameImage(plainPath) }
   val lit = remember(litPath) { loadGameImage(litPath) }
-  var focused by remember { mutableStateOf(false) }
-  val ring =
-    if (focused) Modifier.border(FOCUS_WIDTH_DP.dp, MaterialTheme.colorScheme.primary) else Modifier
   val name = guiText("graph_label.${data.name}")
-  Image(
-    bitmap = if (on) lit else plain,
-    contentDescription = null,
-    filterQuality = FilterQuality.None,
-    modifier =
-      ring
-        .size(ICON_SIZE)
-        .onFocusChanged { focused = it.isFocused }
-        .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
-        .semantics { contentDescription = name },
-  )
+  val tooltip = rememberTooltipState()
+  var focused by remember { mutableStateOf(false) }
+  // the tip also shows for the player who uses the keyboard
+  LaunchedEffect(focused) { if (focused) tooltip.show() else tooltip.dismiss() }
+  TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+    tooltip = { PlainTooltip { Text(name) } },
+    state = tooltip,
+  ) {
+    Image(
+      bitmap = if (on) lit else plain,
+      contentDescription = null,
+      filterQuality = FilterQuality.None,
+      modifier =
+        Modifier.focusRing()
+          .onFocusChanged { focused = it.isFocused }
+          .size(ICON_SIZE)
+          .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
+          .semantics { contentDescription = name },
+    )
+  }
 }
 
 /** The plot with the years above it and the labels of the curves right of it. */
@@ -157,8 +171,8 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
   Canvas(
     modifier.border(1.dp, MaterialTheme.colorScheme.outline).semantics {
-      contentDescription = summary
-      stateDescription = shown
+      // the desktop hands no state description to screen readers
+      contentDescription = "$summary: $shown"
     }
   ) {
     val style = TextStyle(fontSize = LABEL_SIZE, color = colors.foreground)

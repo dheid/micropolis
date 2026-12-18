@@ -29,8 +29,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 
 private val DETAILS_HEIGHT = 240.dp
@@ -50,6 +50,8 @@ public fun PromptContent(
   message: String,
   details: String,
   showDetailsLabel: String,
+  expandedState: String,
+  collapsedState: String,
   buttons: List<String>,
   defaultButton: Int,
   cancelButton: Int,
@@ -67,18 +69,19 @@ public fun PromptContent(
   ) {
     Text(message)
     if (details.isNotEmpty()) {
-      DetailsToggle(details, showDetailsLabel)
+      DetailsToggle(details, showDetailsLabel, expandedState, collapsedState)
     }
     ButtonRow(buttons, defaultButton, focus, onAnswer)
   }
 }
 
 @Composable
-private fun DetailsToggle(details: String, label: String) {
+private fun DetailsToggle(details: String, label: String, expanded: String, collapsed: String) {
   var shown by remember { mutableStateOf(false) }
   OutlinedButton(
     onClick = { shown = !shown },
-    Modifier.semantics { stateDescription = if (shown) "expanded" else "collapsed" },
+    // the desktop hands no state description to screen readers
+    Modifier.semantics { contentDescription = "$label, ${if (shown) expanded else collapsed}" },
   ) {
     Text(label)
   }

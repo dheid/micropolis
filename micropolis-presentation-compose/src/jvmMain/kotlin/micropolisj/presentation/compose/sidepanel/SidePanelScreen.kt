@@ -49,6 +49,7 @@ import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.client.sidepanel.SidePanelView
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.messages.MessagesScreen
 import micropolisj.presentation.compose.minimap.MiniMapScreen
@@ -181,6 +182,7 @@ private fun FoldBar(
     Modifier.fillMaxWidth()
       .height(BAR_HEIGHT)
       .testTag("fold.$key")
+      .focusRing()
       .semantics {
         role = Role.Button
         contentDescription = name
@@ -200,7 +202,7 @@ private fun FoldBar(
 private fun Divider(state: SidePanelState, available: Int) {
   val density = LocalDensity.current
   var focused by remember { mutableStateOf(false) }
-  val description = guiText("fold.tip")
+  val description = guiText("side.divider")
   val color =
     if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
   Box(

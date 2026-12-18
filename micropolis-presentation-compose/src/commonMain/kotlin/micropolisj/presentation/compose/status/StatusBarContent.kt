@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
+import micropolisj.presentation.compose.focus.focusRing
 
 private val BAR_PADDING_HORIZONTAL = 8.dp
 private val BAR_PADDING_VERTICAL = 2.dp
@@ -103,7 +104,8 @@ public fun StatusBarContent(
     Labeled(texts.fundsLabel) {
       Text(
         texts.funds,
-        Modifier.semantics { contentDescription = texts.fundsDescription }
+        Modifier.focusRing()
+          .semantics { contentDescription = texts.fundsDescription }
           .clickable(role = Role.Button, onClick = onOpenBudget),
       )
     }
@@ -121,6 +123,7 @@ public fun StatusBarContent(
       // scaled
       LocalDensity.current.density.roundToInt().coerceAtLeast(1),
       Modifier.padding(horizontal = VALUE_GAP)
+        .focusRing()
         .semantics { contentDescription = texts.openBudget }
         .clickable(role = Role.Button, onClick = onOpenBudget),
     )
@@ -135,8 +138,14 @@ public fun StatusBarContent(
 
 @Composable
 private fun Labeled(label: String, value: @Composable () -> Unit) {
-  Text(label, Modifier.padding(start = GROUP_GAP, end = VALUE_GAP))
-  value()
+  // one node, so that a screen reader reads the value with its name
+  Row(
+    Modifier.padding(start = GROUP_GAP).semantics(mergeDescendants = true) {},
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(label, Modifier.padding(end = VALUE_GAP))
+    value()
+  }
 }
 
 @Composable
@@ -151,6 +160,7 @@ private fun SpeedButton(speed: SpeedChoice) {
   Box(
     Modifier.size(BUTTON_WIDTH, BUTTON_HEIGHT)
       .background(highlight)
+      .focusRing()
       .semantics { contentDescription = speed.name }
       .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose),
     contentAlignment = Alignment.Center,

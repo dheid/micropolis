@@ -40,16 +40,18 @@ class DemandGaugeTest {
     }
   }
 
-  private fun ComposeUiTest.levels(): String =
-    onNodeWithContentDescription(NAME)
+  // the desktop hands no state description to screen readers, so the levels are part of the name
+  private fun ComposeUiTest.spoken(): String =
+    onNodeWithContentDescription(NAME, substring = true)
       .fetchSemanticsNode()
-      .config[SemanticsProperties.StateDescription]
+      .config[SemanticsProperties.ContentDescription]
+      .single()
 
   @Test
   fun tellsTheScreenReaderTheLevelOfEachZone() = runComposeUiTest {
     show()
 
-    assertThat(levels()).isEqualTo("Residential: 3, Commercial: -2, Industrial: 0")
+    assertThat(spoken()).isEqualTo("$NAME. Residential: 3, Commercial: -2, Industrial: 0")
   }
 
   @Test
@@ -59,7 +61,7 @@ class DemandGaugeTest {
     demand.change(500)
     waitForIdle()
 
-    assertThat(levels()).startsWith("Residential: 5")
+    assertThat(spoken()).contains("Residential: 5")
   }
 
   @Test
@@ -67,7 +69,9 @@ class DemandGaugeTest {
     show()
 
     val role =
-      onNodeWithContentDescription(NAME).fetchSemanticsNode().config[SemanticsProperties.Role]
+      onNodeWithContentDescription(NAME, substring = true)
+        .fetchSemanticsNode()
+        .config[SemanticsProperties.Role]
 
     assertThat(role).isEqualTo(Role.Button)
   }
@@ -76,7 +80,7 @@ class DemandGaugeTest {
   fun opensTheEvaluationWithAClick() = runComposeUiTest {
     show()
 
-    onNodeWithContentDescription(NAME).performClick()
+    onNodeWithContentDescription(NAME, substring = true).performClick()
 
     assertThat(clicks).hasSize(1)
   }
@@ -84,9 +88,9 @@ class DemandGaugeTest {
   @Test
   fun opensTheEvaluationWithEnter() = runComposeUiTest {
     show()
-    onNodeWithContentDescription(NAME).requestFocus()
+    onNodeWithContentDescription(NAME, substring = true).requestFocus()
 
-    onNodeWithContentDescription(NAME).performKeyInput { pressKey(Key.Enter) }
+    onNodeWithContentDescription(NAME, substring = true).performKeyInput { pressKey(Key.Enter) }
 
     assertThat(clicks).hasSize(1)
   }
@@ -94,9 +98,9 @@ class DemandGaugeTest {
   @Test
   fun opensTheEvaluationWithSpace() = runComposeUiTest {
     show()
-    onNodeWithContentDescription(NAME).requestFocus()
+    onNodeWithContentDescription(NAME, substring = true).requestFocus()
 
-    onNodeWithContentDescription(NAME).performKeyInput { pressKey(Key.Spacebar) }
+    onNodeWithContentDescription(NAME, substring = true).performKeyInput { pressKey(Key.Spacebar) }
 
     assertThat(clicks).hasSize(1)
   }

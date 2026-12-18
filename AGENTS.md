@@ -982,4 +982,6 @@ once they turn into a general rule; delete them once fixed.
   window under Xvfb is in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md#desktop-convention-rules).
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
+- 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
+  more top-level Kotlin file or class breaks distribution – put a new one into a package of its topic (`compose.focus`).
 

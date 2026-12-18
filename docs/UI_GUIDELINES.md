@@ -176,8 +176,9 @@ a color. `ThemeContrastTest` (compose module) checks the contrast of the color p
 is added there. The colors of the map, its overlays and the tool cursor are not part of a theme. The text
 is in the system font.
 
-Style the controls through the Material 3 components and the typography of `MicropolisTheme` instead of by hand; buttons that are only an
-icon keep the focus ring of the theme. "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
+Style the controls through the Material 3 components and the typography of `MicropolisTheme` instead of by hand. A control that is no
+Material button, or shows the focus too faintly, takes `Modifier.focusRing()`. The arrow of a folding divider takes the focus and the
+arrow keys resize the part. The scroll bars of the large map are opaque and sit beside it (`mapScrollbarStyle`). "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
 except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
 with the left one while Space is held; `MapDragKey` (client) takes Space from the focused control only while the
@@ -244,6 +245,9 @@ keys.
   buttons too.
 - Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106).
 - Narration order: name, role, value, position.
+- Compose Desktop (1.13.0) does not hand `stateDescription` to screen readers: a value or state belongs in the
+  `contentDescription`. A Compose test sees the semantics, not what reaches the system; to check that, walk the
+  `AccessibleContext` of the windows of the running game.
 
 ## Where information lives: the four-level model
 

@@ -1,0 +1,26 @@
+package micropolisj.presentation.compose.focus
+
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.unit.dp
+
+private val FOCUS_WIDTH = 2.dp
+
+/**
+ * A ring of the accent color around a control while it has the focus, for those that are not a
+ * Material button or show the focus too faintly. It goes before the modifier that makes the control
+ * focusable.
+ */
+public fun Modifier.focusRing(): Modifier = composed {
+  var focused by remember { mutableStateOf(false) }
+  val ring =
+    if (focused) Modifier.border(FOCUS_WIDTH, MaterialTheme.colorScheme.primary) else Modifier
+  onFocusChanged { focused = it.isFocused }.then(ring)
+}
