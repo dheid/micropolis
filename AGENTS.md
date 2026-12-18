@@ -949,4 +949,11 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – `SettingsContentSizeTest` sets the default locale for a moment, and test classes of a JVM can run at the
   same time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
   ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
+- 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
+  the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
+  image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`
+  or a jpackage app bundle.
+- 2026-12-18 – macOS `sed -i` takes no `\n` in the replacement and fails without a backup suffix, so a `sed` that adds
+  an import did nothing and only the compiler noticed – add imports with `Edit`, and run `-p <module> compileJava`
+  together with `quick-check.sh` in one command so a missing import shows up in the first round.
 

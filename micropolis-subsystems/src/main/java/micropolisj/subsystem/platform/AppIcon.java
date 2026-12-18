@@ -3,6 +3,7 @@ package micropolisj.subsystem.platform;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.awt.Image;
+import java.awt.Taskbar;
 import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -17,12 +18,32 @@ public final class AppIcon {
 
   private static final List<String> WINDOW_RESOURCES =
       List.of("-16", "-24", "-32", "-48", "", "-128", "-256");
+  private static final String TASKBAR_RESOURCE = "-256";
   private static final List<String> DIALOG_RESOURCES = List.of("", "-128", "-256");
 
   private AppIcon() {}
 
   public static List<Image> windowImages() {
     return WINDOW_RESOURCES.stream().map(AppIcon::load).toList();
+  }
+
+  /** The largest image, which the system scales down for the Dock or the taskbar. */
+  public static Image taskbarImage() {
+    return load(TASKBAR_RESOURCE);
+  }
+
+  /**
+   * Shows the icon in the macOS Dock (and where the system supports it, the taskbar); a window icon
+   * alone leaves the Dock with the Java icon when the game starts with {@code java -jar}.
+   */
+  public static void installTaskbarIcon() {
+    if (!Taskbar.isTaskbarSupported()) {
+      return;
+    }
+    Taskbar taskbar = Taskbar.getTaskbar();
+    if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+      taskbar.setIconImage(taskbarImage());
+    }
   }
 
   public static ImageIcon dialogIcon() {

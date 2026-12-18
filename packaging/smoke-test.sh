@@ -78,11 +78,14 @@ click_window() {
     xdotool search --onlyvisible --class micropolisj 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
-    echo "Thread dump of the game (pid $game_pid):" >&2
+    # The log first: an UnsatisfiedLinkError or another startup error is at its top, before the thread dump
+    echo "Log of the game (first 40 lines):" >&2
+    head -n 40 build/smoke-test-app.log >&2 || true
+    echo "Event dispatch and main thread of the game (pid $game_pid):" >&2
     sudo kill -QUIT "$game_pid" 2> /dev/null || true
     sleep 3
+    sed -n -e '/^"AWT-EventQueue-0"/,/^$/p' -e '/^"main"/,/^$/p' build/smoke-test-app.log >&2 || true
     sudo journalctl --no-pager --since "-2min" 2> /dev/null | grep "apparmor=\"DENIED\".*profile=\"snap\." | sort -u | head -20 >&2 || true
-    cat build/smoke-test-app.log >&2 || true
     exit 1
   fi
   xdotool mousemove --window "$window" 300 200 click 1
