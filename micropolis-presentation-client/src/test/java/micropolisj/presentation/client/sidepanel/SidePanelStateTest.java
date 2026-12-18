@@ -14,6 +14,7 @@ class SidePanelStateTest {
         .isEqualTo(
             new SidePanelView(
                 /* miniMapFolded= */ false,
+                /* messagesFolded= */ false,
                 /* evaluationFolded= */ false,
                 /* notificationShown= */ false));
   }

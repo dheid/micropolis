@@ -9,7 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Dp
 import micropolisj.foundation.map.CityLocation
 import micropolisj.gameplay.CityListener
 import micropolisj.gameplay.event.MicropolisMessage
@@ -17,6 +22,7 @@ import micropolisj.gameplay.event.Sound
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.ProblemRow
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -62,11 +68,15 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
 }
 
 @Composable
-private fun Heading(text: String, top: androidx.compose.ui.unit.Dp) {
+private fun Heading(text: String, top: Dp) {
+  // a level below the header of the section: small capitals, read out as written
   Text(
-    text,
-    Modifier.padding(top = top),
-    style = MicropolisTheme.type.section,
+    text.uppercase(LocalGuiLocale.current),
+    Modifier.padding(top = top).clearAndSetSemantics {
+      this.text = AnnotatedString(text)
+      heading()
+    },
+    style = MicropolisTheme.type.caption,
   )
 }
 

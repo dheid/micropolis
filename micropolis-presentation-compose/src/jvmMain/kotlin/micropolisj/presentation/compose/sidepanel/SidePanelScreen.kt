@@ -1,31 +1,25 @@
 package micropolisj.presentation.compose.sidepanel
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -36,9 +30,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -49,7 +41,6 @@ import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.client.sidepanel.SidePanelView
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
-import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.messages.MessagesScreen
 import micropolisj.presentation.compose.minimap.MiniMapScreen
@@ -65,9 +56,9 @@ private val DIVIDER_HEIGHT = 8.dp
 
 /**
  * The side panel: the mini map on top, below it the messages, and the evaluation under them. A
- * notification takes the place of the messages while it is open. The mini map and the evaluation
- * fold away with the arrow on their bar, and the divider below the messages moves by dragging it or
- * with the arrow keys; [state] keeps where they are.
+ * notification takes the place of the messages while it is open, and unfolds them. Each part folds
+ * away with its [SectionHeader], and the divider below the messages moves by dragging it or with
+ * the arrow keys; [state] keeps where they are.
  */
 @Composable
 internal fun SidePanelScreen(
@@ -79,17 +70,22 @@ internal fun SidePanelScreen(
   theme: () -> InterfaceTheme,
 ) {
   val view by rememberModelState(state, read = { it.view() }, attach = ::listenTo)
-  val shown by rememberModelState(board, read = { it.isShown }, attach = ::listenTo)
-  LaunchedEffect(shown) { state.showNotification(shown) }
+  DisposableEffect(state, board) {
+    // every notification, not only the first, so that folded messages open for it
+    val detach = board.subscribe { state.showNotification(board.isShown) }
+    state.showNotification(board.isShown)
+    onDispose { detach.run() }
+  }
   BoxWithConstraints(Modifier.fillMaxSize()) {
     val available = maxHeight.value.roundToInt()
     Column(Modifier.fillMaxSize()) {
       MiniMapPart(state, view, miniMap)
-      HorizontalDivider()
-      Heading(guiText("side.messages"))
-      MessagesPart(state, view, available, messages, board, theme)
-      if (!view.evaluationFolded) {
-        Divider(state, available)
+      SectionHeader("side.messages", view.messagesFolded, onClick = state::toggleMessages)
+      if (!view.messagesFolded) {
+        MessagesPart(state, view, available, messages, board, theme)
+        if (!view.evaluationFolded) {
+          Divider(state, available)
+        }
       }
       EvaluationPart(state, view, evaluation)
     }
@@ -98,7 +94,7 @@ internal fun SidePanelScreen(
 
 @Composable
 private fun MiniMapPart(state: SidePanelState, view: SidePanelView, miniMap: MiniMapModel) {
-  FoldBar("side.mini_map", view.miniMapFolded, partAbove = true, onClick = state::toggleMiniMap)
+  SectionHeader("side.mini_map", view.miniMapFolded, onClick = state::toggleMiniMap)
   if (!view.miniMapFolded) {
     MiniMapScreen(miniMap)
   }
@@ -135,14 +131,7 @@ private fun ColumnScope.EvaluationPart(
   view: SidePanelView,
   evaluation: ShownEvaluation?,
 ) {
-  HorizontalDivider()
-  FoldBar(
-    "side.evaluation",
-    view.evaluationFolded,
-    partAbove = false,
-    onClick = state::toggleEvaluation,
-    showName = true,
-  )
+  SectionHeader("side.evaluation", view.evaluationFolded, onClick = state::toggleEvaluation)
   if (!view.evaluationFolded) {
     Box(
       Modifier.weight(1f)
@@ -152,49 +141,6 @@ private fun ColumnScope.EvaluationPart(
     ) {
       evaluation?.let { EvaluationScreen(it.model, it.events) }
     }
-  }
-}
-
-@Composable
-private fun Heading(text: String) {
-  Text(
-    text,
-    Modifier.padding(MicropolisTheme.spacing.s),
-    style = MicropolisTheme.type.section,
-  )
-}
-
-/**
- * The bar that folds a part: its arrow points where the part goes when it folds, and the whole bar
- * is the button, named after the part for screen readers.
- */
-@Composable
-private fun FoldBar(
-  key: String,
-  folded: Boolean,
-  partAbove: Boolean,
-  onClick: () -> Unit,
-  showName: Boolean = false,
-) {
-  val name = guiText(key)
-  // the arrow shows where the part goes: up for a part above that folds, down for one below
-  val arrow = if (folded == partAbove) "▾" else "▴"
-  Row(
-    Modifier.fillMaxWidth()
-      .height(MicropolisTheme.sizes.target)
-      .testTag("fold.$key")
-      .focusRing()
-      .semantics {
-        role = Role.Button
-        contentDescription = name
-      }
-      .clickable(onClickLabel = guiText("fold.tip"), onClick = onClick)
-      .padding(horizontal = MicropolisTheme.spacing.s),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(if (showName) name else "", style = MicropolisTheme.type.section)
-    Text(arrow)
   }
 }
 
@@ -244,10 +190,5 @@ private fun moveWithKeys(
 
 private fun listenTo(state: SidePanelState, changed: () -> Unit): () -> Unit {
   val detach = state.subscribe { changed() }
-  return { detach.run() }
-}
-
-private fun listenTo(board: NotificationBoard, changed: () -> Unit): () -> Unit {
-  val detach = board.subscribe { changed() }
   return { detach.run() }
 }

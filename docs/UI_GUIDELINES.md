@@ -154,7 +154,8 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 - All tools fit on 1280 × 800 up to 175 %; larger sizes need a larger screen, as the rest of the
   window does.
 - The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel` with its own folding and
-  divider, `SidePanelState`), so that the map keeps most of the window. Whatever
+  divider, `SidePanelState`), so that the map keeps most of the window. Each of its parts (mini map, messages,
+  evaluation) starts with the same `SectionHeader`, which names it, is a heading for screen readers and folds it. Whatever
   shows in it fits that width in every language: tables keep a label and a value column, and longer texts wrap.
 - Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
   the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
