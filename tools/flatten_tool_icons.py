@@ -4,11 +4,12 @@
 Every tool has two icons (tool.<TOOL>.icon and tool.<TOOL>.selected_icon in GuiStrings.properties). The unselected one
 is the selected one with a black-and-white checkerboard of single pixels laid over the ground. This script finds the
 checkerboard automatically and writes a new PNG per tool (tool.<TOOL>.flat_icon) next to the originals, which stay
-unchanged. The output is deterministic, so running it again changes nothing.
+unchanged. Icons are compared by their pixels, because the PNG bytes depend on the versions of Pillow and zlib, so
+running it again changes nothing.
 
-Setup:  python3 -m pip install Pillow
+Setup:  python3 -m pip install -r tools/requirements.txt
 Run:    python3 tools/flatten_tool_icons.py            (writes the icons)
-Check:  python3 tools/flatten_tool_icons.py --check    (exit 1 if a committed icon differs from the script's output)
+Check:  python3 tools/flatten_tool_icons.py --check    (exit 1 if the pixels of a committed icon differ)
 """
 
 import argparse
@@ -94,13 +95,12 @@ def flat_name(plain_name):
     return plain_name.removesuffix(".png") + "flat.png"
 
 
-def encoded(image):
-    """PNG bytes without metadata, so that the same picture always gives the same file."""
-    from io import BytesIO
-
-    buffer = BytesIO()
-    image.save(buffer, "PNG", optimize=True)
-    return buffer.getvalue()
+def shows(file, image):
+    """Whether the PNG file holds exactly this picture, however it is encoded."""
+    if not file.exists():
+        return False
+    with Image.open(file) as committed:
+        return committed.size == image.size and committed.convert("RGBA").tobytes() == image.tobytes()
 
 
 def main():
@@ -111,13 +111,13 @@ def main():
     for tool, plain_name, selected_name in icon_pairs():
         plain = Image.open(RESOURCES / plain_name).convert("RGBA")
         selected = Image.open(RESOURCES / selected_name).convert("RGBA")
-        data = encoded(flatten(plain, selected))
+        flat = flatten(plain, selected)
         target = RESOURCES / flat_name(plain_name)
-        if target.exists() and target.read_bytes() == data:
+        if shows(target, flat):
             continue
         differing.append(target.name)
         if not check:
-            target.write_bytes(data)
+            flat.save(target, "PNG", optimize=True)
     if check and differing:
         print("Outdated tool icons, run tools/flatten_tool_icons.py: " + ", ".join(differing))
         return 1
