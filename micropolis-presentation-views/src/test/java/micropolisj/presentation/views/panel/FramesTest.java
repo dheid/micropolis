@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
-import java.util.Map;
 import java.util.Random;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
@@ -27,13 +26,6 @@ class FramesTest {
   private static Color leftEdge(JComponent component) {
     BufferedImage image = Snapshot.picture(component, new Dimension(300, 200));
     return new Color(image.getRGB(0, image.getHeight() / 2));
-  }
-
-  @Test
-  void framesTheGraph() {
-    GraphArea graph = new GraphArea(() -> city().getHistory(), () -> false, Map.of());
-
-    assertThat(leftEdge(graph)).isEqualTo(UIManager.getColor("Component.borderColor"));
   }
 
   @Test

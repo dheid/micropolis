@@ -17,11 +17,11 @@ import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.gameplay.view.ZoneQuery;
 import micropolisj.presentation.client.budget.BalanceTable;
 import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
-import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
@@ -47,9 +47,9 @@ final class PanelPicture {
   }
 
   static BufferedImage graphs(HistoryView history, CityEventSource events) {
-    GraphsPane panel = new GraphsPane(history, events);
-    BufferedImage image = Canvas.paint(panel, GRAPHS_SIZE);
-    events.unsubscribe(panel);
+    GraphBoard board = new GraphBoard(history, events);
+    BufferedImage image = Canvas.paint(new GraphsPicture(board.view()), GRAPHS_SIZE);
+    board.close();
     return image;
   }
 

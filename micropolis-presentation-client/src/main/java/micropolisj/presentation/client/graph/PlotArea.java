@@ -9,11 +9,16 @@
 package micropolisj.presentation.client.graph;
 
 /** The part of a graph in which the curves are plotted, in pixels. */
-public record PlotArea(int left, int top, int right, int bottom) {
+public record PlotArea(double left, double top, double right, double bottom) {
   private static final double STEPS = 120.0;
 
   /** The place of one of the 120 points of a curve. */
   public double xOf(int step) {
     return left + step * ((right - left) / STEPS);
+  }
+
+  /** The place of a point at {@code height}, the share of the plot height; 1 is the top. */
+  public double yOf(double height) {
+    return bottom - height * (bottom - top);
   }
 }

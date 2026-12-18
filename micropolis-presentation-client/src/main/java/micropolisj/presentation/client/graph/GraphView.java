@@ -1,0 +1,28 @@
+// This file is part of MicropolisJ.
+// Copyright (C) 2013 Jason Long
+// Portions Copyright (C) 1989-2007 Electronic Arts Inc.
+//
+// MicropolisJ is free software; you can redistribute it and/or modify
+// it under the terms of the GNU GPLv3, with additional terms.
+// See the README file, included in this distribution, for details.
+
+package micropolisj.presentation.client.graph;
+
+import java.util.List;
+
+/**
+ * Everything a graph shows.
+ *
+ * @param period the range that is shown
+ * @param selected the data whose buttons are pressed, in the order of {@link GraphData}
+ * @param years the labeled years of the time axis
+ * @param curves the curves of {@code selected}, the one ending lowest first
+ */
+public record GraphView(
+    TimePeriod period, List<GraphData> selected, List<YearMark> years, List<GraphCurve> curves) {
+  public GraphView {
+    selected = List.copyOf(selected);
+    years = List.copyOf(years);
+    curves = List.copyOf(curves);
+  }
+}

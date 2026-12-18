@@ -933,4 +933,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
   makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
   `sd`, never with `perl -0pi` (search-replace skill).
+- 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
+  picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
+  (`build/reports/compose-shots/`) before committing it.
 
