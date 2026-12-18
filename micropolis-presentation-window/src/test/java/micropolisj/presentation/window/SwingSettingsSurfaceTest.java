@@ -2,7 +2,6 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
@@ -42,9 +41,8 @@ class SwingSettingsSurfaceTest {
   }
 
   @Test
-  void reducedMotionAndThemeCanBeShown() {
+  void reducedMotionCanBeShown() {
     surface.showReducedMotion(false);
-    surface.showTheme(InterfaceTheme.LIGHT);
 
     assertThat(surface.zoom()).isPositive();
   }

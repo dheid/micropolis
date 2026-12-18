@@ -4,6 +4,7 @@ import micropolisj.foundation.map.CityLocation
 import micropolisj.presentation.client.map.CursorArea
 import micropolisj.presentation.client.map.ToolCursorColors
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -14,7 +15,7 @@ private const val HEIGHT = ROWS * TILE
 private const val GREEN = 0xFF00FF00.toInt()
 private const val WHITE = 0xFFFFFFFF.toInt()
 
-/** The large map must look as the Swing map did. */
+/** The large map must look as the classic map did. */
 class CityMapRenderingTest {
   private val city = builtCity()
 
@@ -22,10 +23,10 @@ class CityMapRenderingTest {
     ToolMark(CursorArea(5, 10, 3, 3), ToolCursorColors(GREEN, 0x6000FF00), blocked)
 
   @Test
-  fun drawsTheTilesAndSpritesAsTheSwingMapDid() {
+  fun drawsTheTilesAndSpritesAsTheClassicMapDid() {
     val drawn = drawn(layerOf(city), WIDTH, HEIGHT)
 
-    assertThat(differing(drawn, painted(city, WIDTH, HEIGHT))).isZero()
+    assertThat(GoldenImage("city-map").mismatch(drawn)).isEmpty()
   }
 
   @Test
@@ -49,17 +50,17 @@ class CityMapRenderingTest {
 
     layer.tileChanged(1, 1)
 
-    assertThat(differing(drawn(layer, WIDTH, HEIGHT), painted(city, WIDTH, HEIGHT))).isZero()
+    assertThat(GoldenImage("city-map-changed").mismatch(drawn(layer, WIDTH, HEIGHT))).isEmpty()
   }
 
   @Test
-  fun drawsTheSpritesAsTheSwingMapDid() {
+  fun drawsTheSpritesAsTheClassicMapDid() {
     city.disasters.monster()
     city.disasters.tornado()
 
     val drawn = drawn(layerOf(city), WIDTH * 3, HEIGHT * 3)
 
-    assertThat(differing(drawn, painted(city, WIDTH * 3, HEIGHT * 3))).isZero()
+    assertThat(GoldenImage("city-map-sprites").mismatch(drawn)).isEmpty()
   }
 
   @Test

@@ -20,7 +20,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PROPERTIES = ROOT / "micropolis-presentation-client/src/main/resources/strings/GuiStrings.properties"
-RESOURCES = ROOT / "micropolis-presentation-views/src/main/resources"
+RESOURCES = ROOT / "micropolis-foundation/src/main/resources"
 
 # Light neutral gray: still clearly darker than the white ground of the selected icons, and it gives the outlines of the
 # icons a contrast of at least 3:1 for most of their pixels (see docs/UI_GUIDELINES.md).

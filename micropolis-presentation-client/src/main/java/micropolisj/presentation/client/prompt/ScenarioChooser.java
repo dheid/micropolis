@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.prompt;
 
 import java.util.Optional;
+import java.util.concurrent.CompletionStage;
 import micropolisj.gameplay.scenario.Scenario;
 
 /**
@@ -9,7 +10,6 @@ import micropolisj.gameplay.scenario.Scenario;
  */
 @FunctionalInterface
 public interface ScenarioChooser {
-
   /** The scenario the player picked, empty if they left the list. */
-  Optional<Scenario> chooseScenario();
+  CompletionStage<Optional<Scenario>> chooseScenario();
 }

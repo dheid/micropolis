@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
@@ -22,7 +23,7 @@ class NewCityChoiceTest {
           game.getSettings(),
           game.getFiles(),
           game.getPrompts(),
-          Optional::empty,
+          () -> completedStage(Optional.empty()),
           () -> closed.add("closed"));
 
   @Test

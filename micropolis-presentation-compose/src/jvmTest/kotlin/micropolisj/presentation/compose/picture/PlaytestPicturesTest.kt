@@ -9,8 +9,7 @@ import micropolisj.foundation.map.MapState
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.map.builtCity
-import micropolisj.presentation.compose.map.differing
-import micropolisj.presentation.compose.map.painted
+import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -26,10 +25,10 @@ class PlaytestPicturesTest {
   private val section = MapSection(0, 0, COLUMNS, ROWS, TILE)
 
   @Test
-  fun drawsTheMapAsTheSwingMapDid() {
+  fun drawsTheMapAsTheClassicMapDid() {
     val drawn = decoded(PlaytestPictures.map(city.mapSource, section, null))
 
-    assertThat(differing(drawn, painted(city, COLUMNS * TILE, ROWS * TILE))).isZero()
+    assertThat(GoldenImage("playtest-map").mismatch(drawn)).isEmpty()
   }
 
   @Test

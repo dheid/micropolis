@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.persistence;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -24,7 +26,7 @@ final class CityFilesFixture {
   private final City first = new City(new Random(1));
   private final City second = new City(new Random(2));
   private final FakeCityHost host = new FakeCityHost(first);
-  private final SimulationPause pause = new RunningPause();
+  private final RunningPause pause = new RunningPause();
   private final Path dir;
   private final List<String> announced = new ArrayList<>();
   private final CityFiles files;
@@ -38,7 +40,7 @@ final class CityFilesFixture {
             Runnable::run,
             () -> host.city().getStorage(),
             () -> true);
-    ScenarioChooser noScenario = Optional::empty;
+    ScenarioChooser noScenario = () -> completedStage(Optional.empty());
     this.files =
         new CityFiles(
             host,

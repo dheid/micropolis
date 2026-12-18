@@ -21,7 +21,7 @@ measure it, what was measured, and the settings that look removable but are not.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,
-  subsystems, views); consumers write `testImplementation(testFixtures(project(":…")))`. PMD and Spotless cover the
+  window); consumers write `testImplementation(testFixtures(project(":…")))`. PMD and Spotless cover the
   source set, JaCoCo counts only the production classes, and the convention plugin gives it Lombok.
 - Spotless formats before every compile locally and only checks in CI (environment variable `CI`). Excluding
   `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build.
@@ -77,7 +77,7 @@ These numbers are from the Maven build; they explain how the modules are cut and
   in the foundation failed after 13 s without running a test, and a whole analysis plus build took 2:05 min instead of
   1:09 plus 1:55 min.
 - A pull request took 4½–5 min on Maven, because a module started only after the tests of the modules it needs.
-  Cutting `micropolis-subsystems` loose from the client and running SpotBugs, PMD and the format check once in the job
+  Cutting the subsystems loose from the client and running SpotBugs, PMD and the format check once in the job
   `Static analysis` next to the builds shortened the path.
 - Rejected: `resolveMissingDependenciesFromClassPath=false` in `archunit.properties` made the architecture tests about
   a third faster, but ArchUnit then no longer knows the supertypes of JDK classes, so rules such as
@@ -174,9 +174,9 @@ run, because only `main` saves the Gradle home.
   exclude that lint too, and the job `Android check` runs it.
   The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
 - Its tests run in two parts on two runners at the same time (job `windows-part` in `build.yml`, maintainer decision,
-  2026-12-17): part 1 builds and tests foundation, testing, gameplay, subsystems, client and playtest, part 2 builds
-  everything and tests the rest, so a new module lands in part 2. Part 2 compiles every module and its Swing tests
-  (views, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
+  2026-12-17): part 1 builds and tests foundation, testing, gameplay, client and playtest, part 2 builds
+  everything and tests the rest, so a new module lands in part 2. Part 2 compiles every module and its tests that need
+  Compose (compose, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
   and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
   keeps its name; it costs one more Windows runner per pull request. The job took 295–496 s before the split, 231–371 s
   on the first split and 206–317 s with the playtest in part 1 (three runs each, Maven: 290–299 s).

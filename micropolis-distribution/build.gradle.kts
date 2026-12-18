@@ -14,8 +14,6 @@ dependencies {
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-foundation"))
   api(project(":micropolis-presentation-window"))
-  api(project(":micropolis-subsystems"))
-  api(project(":micropolis-presentation-views"))
   api(project(":micropolis-presentation-playtest"))
   // the player JAR logs through java.util.logging: the client uses SLF4J, because Android has no
   // System.Logger

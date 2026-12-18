@@ -3,7 +3,6 @@ package micropolisj.presentation.client.setting;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
 
@@ -71,11 +70,7 @@ class SettingsActionsTest {
 
     assertThat(surface.getCalls())
         .containsExactly(
-            "difficulty 0",
-            "zoom 16",
-            "interpolation NEAREST_NEIGHBOR",
-            "motion true",
-            "theme " + InterfaceTheme.LIGHT);
+            "difficulty 0", "zoom 16", "interpolation NEAREST_NEIGHBOR", "motion true");
   }
 
   @Test

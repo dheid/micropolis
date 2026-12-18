@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.tool;
 
+import java.util.concurrent.CompletionStage;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
@@ -10,8 +11,8 @@ import micropolisj.gameplay.event.Sound;
 public interface ToolFeedback {
   void queried(int x, int y);
 
-  /** Whether the player wants to bulldoze a large building. */
-  boolean confirmDemolition();
+  /** Whether the player wants to bulldoze a large building, once they have answered. */
+  CompletionStage<Boolean> confirmDemolition();
 
   void built();
 

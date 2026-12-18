@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.menu;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
@@ -7,12 +9,12 @@ import micropolisj.presentation.client.prompt.DestructionPrompts;
 final class AlwaysConfirmed implements DestructionPrompts {
 
   @Override
-  public boolean confirmDisaster(Disaster disaster) {
-    return true;
+  public CompletionStage<Boolean> confirmDisaster(Disaster disaster) {
+    return CompletableFuture.completedStage(true);
   }
 
   @Override
-  public boolean confirmDemolition() {
-    return true;
+  public CompletionStage<Boolean> confirmDemolition() {
+    return CompletableFuture.completedStage(true);
   }
 }

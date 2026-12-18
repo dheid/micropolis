@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -41,12 +43,20 @@ class CityReaderTest {
   void readsASavedCity() throws IOException {
     AtomicFile.write(dir.resolve("saved.cty"), played.getStorage()::save);
 
-    assertThat(reader.read(file("saved.cty"), prompts)).isPresent();
+    assertThat(reader.read(file("saved.cty"), prompts))
+        .isCompletedWithValueMatching(Optional::isPresent);
   }
 
   @Test
   void readsNothingFromAForeignFile() throws IOException {
-    assertThat(reader.read(foreignFile(), prompts)).isEmpty();
+    assertThat(reader.read(foreignFile(), prompts)).isCompletedWithValue(Optional.empty());
+  }
+
+  @Test
+  void answersOnlyOnceThePlayerHasClosedTheMessage() throws IOException {
+    prompts.setAnswered(new CompletableFuture<>());
+
+    assertThat(reader.read(foreignFile(), prompts)).isNotDone();
   }
 
   @Test

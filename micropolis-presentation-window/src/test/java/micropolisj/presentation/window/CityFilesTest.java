@@ -50,7 +50,7 @@ class CityFilesTest {
 
   @Test
   void isNotSavedWhenThePlayerCancelsTheFileChoice() {
-    assertThat(game.getFiles().save()).isFalse();
+    assertThat(game.getFiles().save()).isCompletedWithValue(false);
   }
 
   @Test

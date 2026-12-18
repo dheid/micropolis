@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.persistence;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
@@ -15,7 +16,7 @@ class CityFilesScenarioTest {
   void announcesTheScenarioAfterItsCityIsShown() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().getScenarios().open(() -> Optional.of(Scenario.DULLSVILLE));
+    game.getFiles().getScenarios().open(() -> completedStage(Optional.of(Scenario.DULLSVILLE)));
 
     assertThat(game.getAnnounced()).singleElement().asString().contains("Dullsville");
   }
@@ -24,7 +25,7 @@ class CityFilesScenarioTest {
   void announcesNothingWhenThePlayerPicksNoScenario() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().getScenarios().open(Optional::empty);
+    game.getFiles().getScenarios().open(() -> completedStage(Optional.empty()));
 
     assertThat(game.getAnnounced()).isEmpty();
   }

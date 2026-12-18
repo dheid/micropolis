@@ -1,6 +1,6 @@
 # Migration to Gradle and Compose Multiplatform
 
-Micropolis moved its build from Maven to Gradle and moves its front end from Swing to Compose Multiplatform, so that the
+Micropolis moved its build from Maven to Gradle and its front end from Swing to Compose Multiplatform (done in #842), so that the
 same interface can later run as an Android app. This file holds the decisions, the plan and the rules for the time of
 the migration. Read it before you change a build file, the front end or anything for Android. When a milestone is
 done, its section shrinks to what stays true afterwards.
@@ -108,17 +108,17 @@ For every issue of milestone 3 that replaces a Swing part with a composable:
   class holds logic, move it there first, with tests, in its own commit (AGENTS.md 5.4a); the composable only shows
   state and passes on input.
 - **Where the code goes**: composables in `commonMain` of `micropolis-presentation-compose`, unless they need a
-  desktop-only API (`ComposePanel`, windows, menus, file dialogs, `java.awt`), which goes to `jvmMain`. The Swing host
-  that shows a composable in a `ComposePanel` (a `JDialog`, a place in `MainWindow`) lives in
-  `micropolis-presentation-window`, the only module on the class path ([#773](https://github.com/dheid/micropolis/issues/773));
-  a Kotlin function in `jvmMain` creates the panel (`aboutPanel`, which wraps the content in `MicropolisTheme`: the Material 3 colors of the chosen theme, built from `InterfaceColors`), because Java cannot build the composable lambda. The
-  views take the component as a parameter, so that they never depend on the compose module (#806).
+  desktop-only API (windows, menus, file dialogs, `java.awt`), which goes to `jvmMain`. Since #842 every window and
+  dialog is a `Window` or `DialogWindow` of the Compose application (`GameApplication`, `DialogHost`), and the composables
+  wrap their content in `MicropolisTheme`: the Material 3 colors of the chosen theme, built from `InterfaceColors`.
+  `micropolis-presentation-window` (class path, [#773](https://github.com/dheid/micropolis/issues/773)) only wires the
+  parts and asks through Java interfaces, because Java cannot build the composable lambda.
 - **Showing model state**: `rememberModelState` (`ModelState.kt`) reads a value of a Java model and keeps it current while
   the composable is in the composition; it subscribes to the model's listener interface and unsubscribes when the
   composable leaves or the model is replaced, so a discarded city is released (`ModelStateTest`, `ReleaseProbe`).
 - **Tests**: a Compose UI test (`runComposeUiTest`, semantics) per behavior, a golden image (without text) for what the
   composable draws itself, a `ReleaseProbe` test for everything that listens to a Java model, and the coverage gate of
-  the compose module (`build.gradle.kts`). The Swing host is an untested adapter like `MainWindow`.
+  the compose module (`build.gradle.kts`). The window and application classes are untested adapters like `MainWindow`.
 - **Accessibility**: every control has a name for screen readers (`contentDescription` or text semantics), is reachable
   and usable by keyboard in a sensible focus order, and nothing is told by color alone (AGENTS.md 6.4).
 - **No dead code**: delete the replaced Swing classes, their tests and resources only they use in the same pull request.
@@ -177,8 +177,8 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   apply `java`, which Kotlin Multiplatform rejects; the compose module needs their settings without the plugin. The
   Test tasks are configured by `micropolis.test-tasks`, which applies no plugin and which the compose module uses
   directly ([#770](https://github.com/dheid/micropolis/issues/770)); coverage is configured by `micropolis.kotlin-coverage`, which reads the task `jvmTest` and uses the same `coverageGate` ([#774](https://github.com/dheid/micropolis/issues/774)).
-- **Compose and JPMS**: the Compose libraries do not work on the module path; the window module embeds a `ComposePanel`
-  only from the class path ([Notes for milestones 3 and 4](#notes-for-milestones-3-and-4), result of
+- **Compose and JPMS**: the Compose libraries do not work on the module path; the window module (and the painter) run
+  from the class path ([Notes for milestones 3 and 4](#notes-for-milestones-3-and-4), result of
   [#773](https://github.com/dheid/micropolis/issues/773)).
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
   target only when one is present; `settings.gradle.kts` detects the SDK once (extra property `androidSdkPresent`, also
@@ -194,7 +194,7 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   of `gh api repos/dheid/micropolis/code-scanning/codeql/databases/java -H 'Accept: application/zip'` contains
   `GameTitle.kt` (checked 2026-12-17).
 - **Golden images of composables** contain no text, because Skia draws fonts differently on Linux and Windows.
-- **Shortcuts and focus around a `ComposePanel`** ([#816](https://github.com/dheid/micropolis/issues/816)): the focus
+- **Shortcuts and focus around a `ComposePanel`** (history: replaced by the Compose application in #842, below) ([#816](https://github.com/dheid/micropolis/issues/816)): the focus
   owner inside a `ComposePanel` is a canvas of the Skia layer, not a `JComponent`, so Swing's menu accelerators and the
   input maps of the root pane do not see its keys. `forwardShortcuts` (`jvmMain`) registers a key event post-processor
   while the panel is displayable and passes unconsumed Ctrl, Alt, Meta and F1–F12 key presses to
@@ -202,7 +202,7 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   with the composable. `ToolKeys` (client) gets its keys from the `onKeyEvent` of the main window. The real keyboard
   path (a menu accelerator and Tab and Shift+Tab with the focus in a panel) cannot run headless, and a robot cannot
   type on this machine's sandboxed Wayland session, so check it by hand with the About dialog.
-- **Keys and menus in the Compose window** ([#838](https://github.com/dheid/micropolis/issues/838),
+- **Keys and menus in the Compose window** (history: the `JDialog` hosts and `passToSwing` are gone since #842, below) ([#838](https://github.com/dheid/micropolis/issues/838),
   [#839](https://github.com/dheid/micropolis/issues/839)): the main window is a `ComposeWindow` (`GameWindow`) with all
   parts in one composition and the dialogs still `JDialog` hosts. The menus are data of the client (`MainMenu`,
   `MenuState`, `MenuCommand`; the keys as `Shortcut`s named as in `GuiStrings`), which `GameMenuBar` turns into the
@@ -214,6 +214,15 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   Autosave" is enabled from the state at the last change of the options or when the window lost the focus. Dialogs
   still use `forwardShortcuts`. The window cannot be packed around content that fills it, so it starts at a fixed
   size, clamped to the screen, and maximized.
+- **Swing and FlatLaf removed** ([#842](https://github.com/dheid/micropolis/issues/842), release 3.0.0): the game is a
+  Compose `application { }` (`GameApplication`, started by `Micropolis.main`); dialogs are `DialogWindow`s drawn from the
+  state of `DialogHost`, whose `ask` returns a `CompletionStage`. Every question to the player is asynchronous (`UserPrompts`,
+  `PromptDialog`, `ScenarioChooser`, `DestructionPrompts`), and the simulation pauses until the answer arrives
+  (`SimulationPause.pausedUntil`; `askPaused` is gone). Window events go through `WindowEvents` and `WindowReactions`
+  of the client, the Space key that drags the map is `MapDragKey`, and the window bounds are `WindowPlacement`. No class
+  uses `javax.swing`, `com.formdev` or `androidx.compose.ui.awt` (`ComposeArchitectureTest`). `micropolis-subsystems` was
+  merged into `micropolis-presentation-window`; the Java2D `RenderingTest` is replaced by Compose rendering tests with
+  `GoldenImage`, and the interface zoom is `InterfaceScale` instead of FlatLaf. Gates: window 31.8 %, compose 50 %.
 
 ## Notes for milestones 3 and 4
 
@@ -260,7 +269,7 @@ milestone 4:
 - **Player JAR**: with Compose it needs the Skiko libraries of every system and processor (one JAR for all, decided
   2026-12-17); the packages built by jpackage need only their own (`keep_own_skiko` in `packaging/package.sh` drops the others from the copy of the JAR: deb 104.6 → 71.0 MB, portable archive 113.1 → 79.4 MB, #808; Skiko unpacks its library to `~/.skiko`, in the snap to `${SNAP_USER_DATA}/.skiko` through `skiko.data.path`, because the home interface hides hidden folders). `ShadedJarComposeTest` proves the six libraries and both `runtime-saveable` artifacts; the JAR grew from about 10 MB to 84.6 MB (#807).
 - **Map drawing** in a Compose `Canvas` with a cached layer that redraws only changed tiles, measured as
-  [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images of `RenderingTest` will be drawn again, because Skia
+  [PERFORMANCE.md](PERFORMANCE.md) requires; the golden images were drawn again with Skia (#842), because it
   differs from Java2D. The learning about missing fonts on Linux (AGENTS.md section 12) applies to Skia too.
 - **Look**: Material 3 with the colors of the classic theme; the game graphics of the classic mode stay as they are.
 - **Android 17**: adaptive layout without fixed orientation or aspect ratio, edge-to-edge with insets, predictive back,

@@ -63,7 +63,7 @@ class CityStartTest {
     autosaved();
     game.getRestore().choose();
 
-    assertThat(game.getFiles().mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(false);
   }
 
   @Test

@@ -50,9 +50,10 @@ val playerJar =
       attributes(
         "Main-Class" to "micropolisj.Micropolis",
         "Created-By" to "Gradle ${gradle.gradleVersion}",
-        // without it Java ignores the classes FlatLaf has for newer Java versions
+        // without it Java ignores the classes the Kotlin and Compose libraries have for newer Java
+        // versions
         "Multi-Release" to "true",
-        // FlatLaf loads its native library; Java 24 and later warn without it
+        // Skia (Skiko) loads its native library; Java 24 and later warn without it
         "Enable-Native-Access" to "ALL-UNNAMED",
         "Implementation-Title" to name,
         "Implementation-Version" to projectVersion,

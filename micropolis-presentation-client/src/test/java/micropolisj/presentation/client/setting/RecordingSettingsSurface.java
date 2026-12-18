@@ -5,7 +5,6 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 
 /** A settings surface that writes down what it was told, with a difficulty and zoom to report. */
@@ -45,10 +44,5 @@ final class RecordingSettingsSurface implements SettingsSurface {
   @Override
   public void showReducedMotion(boolean reduced) {
     calls.add("motion " + reduced);
-  }
-
-  @Override
-  public void showTheme(InterfaceTheme theme) {
-    calls.add("theme " + theme);
   }
 }

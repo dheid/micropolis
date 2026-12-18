@@ -1,16 +1,17 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JPanel;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.ErrorChoice;
 import micropolisj.presentation.client.prompt.PromptSpec;
 import micropolisj.presentation.client.prompt.SaveChoice;
+import micropolisj.presentation.compose.dialog.DialogHost;
 import org.junit.jupiter.api.Test;
 
 class ComposeUserPromptsTest {
@@ -19,42 +20,44 @@ class ComposeUserPromptsTest {
 
   private ComposeUserPrompts answering(int button) {
     return new ComposeUserPrompts(
-        new JPanel(),
+        new DialogHost(),
         spec -> {
           asked.add(spec);
-          return button;
+          return completedStage(button);
         },
-        () -> InterfaceTheme.LIGHT);
+        () -> InterfaceTheme.LIGHT,
+        1);
   }
 
   @Test
   void savingChoosesTheLastButton() {
-    assertThat(answering(2).askSaveChanges()).isEqualTo(SaveChoice.SAVE);
+    assertThat(answering(2).askSaveChanges()).isCompletedWithValue(SaveChoice.SAVE);
   }
 
   @Test
   void leavingWithoutSavingDiscards() {
-    assertThat(answering(0).askSaveChanges()).isEqualTo(SaveChoice.DISCARD);
+    assertThat(answering(0).askSaveChanges()).isCompletedWithValue(SaveChoice.DISCARD);
   }
 
   @Test
   void quittingAfterAnUnexpectedErrorShutsDown() {
-    assertThat(answering(0).showUnexpectedError("m", "d")).isEqualTo(ErrorChoice.SHUT_DOWN);
+    assertThat(answering(0).showUnexpectedError("m", "d"))
+        .isCompletedWithValue(ErrorChoice.SHUT_DOWN);
   }
 
   @Test
   void closingAfterAnUnexpectedErrorKeepsPlaying() {
-    assertThat(answering(1).showUnexpectedError("m", "d")).isEqualTo(ErrorChoice.CLOSE);
+    assertThat(answering(1).showUnexpectedError("m", "d")).isCompletedWithValue(ErrorChoice.CLOSE);
   }
 
   @Test
   void confirmsReplacingWithTheFirstButton() {
-    assertThat(answering(0).confirmReplace(new File("city.cty"))).isTrue();
+    assertThat(answering(0).confirmReplace(new File("city.cty"))).isCompletedWithValue(true);
   }
 
   @Test
   void cancelsReplacingWithTheSecondButton() {
-    assertThat(answering(1).confirmReplace(new File("city.cty"))).isFalse();
+    assertThat(answering(1).confirmReplace(new File("city.cty"))).isCompletedWithValue(false);
   }
 
   @Test
@@ -75,6 +78,6 @@ class ComposeUserPromptsTest {
 
   @Test
   void confirmsShuttingDown() {
-    assertThat(answering(0).confirmShutdown()).isTrue();
+    assertThat(answering(0).confirmShutdown()).isCompletedWithValue(true);
   }
 }

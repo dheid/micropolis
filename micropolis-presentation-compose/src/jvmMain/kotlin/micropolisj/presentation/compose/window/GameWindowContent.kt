@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.graph.GRAPHS_HEIGHT
 import micropolisj.presentation.compose.guiText
@@ -19,18 +20,25 @@ import micropolisj.presentation.compose.status.STATUS_BAR_HEIGHT
 import micropolisj.presentation.compose.tools.PALETTE_WIDTH
 
 /**
- * The content of the main window in the colors of [theme] at the interface size [zoom]: the status
- * bar at the top, below it the map between the tools and the side panel, with the graphs below it.
- * The tools, the graphs and the side panel fold away on their dividers.
+ * The content of the main window in the colors of [theme] at the interface size [zoom]: the menu
+ * bar ([menuBar]) at the top, the status bar below it, below it the map between the tools and the
+ * side panel, with the graphs below it. The tools, the graphs and the side panel fold away on their
+ * dividers.
  */
 @Composable
-internal fun GameWindowContent(parts: GameWindowParts, theme: InterfaceTheme, zoom: Float) {
+internal fun GameWindowContent(
+  parts: GameWindowParts,
+  menuBar: MenuBarState,
+  theme: InterfaceTheme,
+  zoom: Float,
+) {
   val toolsName = guiText("main.tools_caption")
   val graphsName = guiText("main.graphs")
   val sideName = guiText("side.panel")
   val divider = (DIVIDER_THICKNESS * zoom).dp
   MicropolisTheme(theme) {
     Column(Modifier.fillMaxSize()) {
+      InterfaceScale(zoom) { GameMenuBar(parts.menu, menuBar) }
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         parts.demand.Content()
         Box(

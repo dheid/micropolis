@@ -35,10 +35,22 @@ public final class ToolOutcome {
     }
   }
 
+  /** Uses the tool; a large building is bulldozed only once the player has confirmed it. */
   public void apply(ToolStroke stroke) {
-    if (stroke.demolishesLargeBuilding() && !effects.confirmDemolition()) {
+    if (!stroke.demolishesLargeBuilding()) {
+      applyNow(stroke);
       return;
     }
+    effects
+        .confirmDemolition()
+        .thenAccept(confirmed -> {
+          if (confirmed) {
+            applyNow(stroke);
+          }
+        });
+  }
+
+  private void applyNow(ToolStroke stroke) {
     CityLocation location = stroke.getLocation();
     ToolPreview plan = stroke.getPreview();
     switch (history.apply(stroke)) {

@@ -26,8 +26,6 @@ import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.map.CityMapState;
-import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
-import micropolisj.presentation.views.setting.InMemorySettings;
 
 /** The parts of a running game without its windows. */
 @Getter

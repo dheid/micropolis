@@ -1,3 +1,5 @@
+import java.awt.Dialog;
+import java.awt.EventQueue;
 import java.awt.Rectangle;
 import java.awt.Robot;
 import java.awt.Window;
@@ -10,9 +12,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
-import javax.swing.JDialog;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 /**
  * Starts the packaged game, prints the time from its main method to the New City dialog (without
@@ -31,15 +30,14 @@ public class GameProbe {
     Method game = Class.forName("micropolisj.Micropolis").getDeclaredMethod("main", String[].class);
     game.setAccessible(true);
     game.invoke(null, (Object) new String[0]);
-    JDialog dialog = awaitDialog();
+    Dialog dialog = awaitDialog();
     System.out.println("startup ms: " + Duration.ofNanos(System.nanoTime() - start).toMillis());
     if (args.length > 0) {
-      System.out.println("look and feel: " + UIManager.getLookAndFeel().getName());
       for (Window window : showingWindows()) {
         System.out.println(window.getClass().getSimpleName() + ": " + window.getSize());
       }
       capture(args[0] + "-dialog.png");
-      SwingUtilities.invokeAndWait(dialog::dispose);
+      EventQueue.invokeAndWait(dialog::dispose);
       capture(args[0] + "-main.png");
     }
     System.exit(0);
@@ -54,13 +52,13 @@ public class GameProbe {
     System.setProperty("java.util.prefs.userRoot", home.toString());
   }
 
-  private static JDialog awaitDialog() throws Exception {
-    List<JDialog> dialogs = new ArrayList<>();
+  private static Dialog awaitDialog() throws Exception {
+    List<Dialog> dialogs = new ArrayList<>();
     while (dialogs.isEmpty()) {
       Thread.sleep(POLL_MILLIS);
-      SwingUtilities.invokeAndWait(() -> {
+      EventQueue.invokeAndWait(() -> {
         for (Window window : showingWindows()) {
-          if (window instanceof JDialog dialog) {
+          if (window instanceof Dialog dialog) {
             dialogs.add(dialog);
           }
         }

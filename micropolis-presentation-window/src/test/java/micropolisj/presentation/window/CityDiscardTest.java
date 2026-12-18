@@ -21,7 +21,7 @@ class CityDiscardTest {
   void keepsAChangedCityWhenThePlayerCancels() {
     game.getChanges().playerActed();
 
-    assertThat(game.getFiles().mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(false);
   }
 
   @Test
@@ -29,14 +29,14 @@ class CityDiscardTest {
     game.getChanges().playerActed();
     game.getPrompts().setSaveChoice(SaveChoice.DISCARD);
 
-    assertThat(game.getFiles().mayDiscard()).isTrue();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(true);
   }
 
   @Test
   void opensNoRecentCityWhenThePlayerCancels() {
     game.getChanges().playerActed();
 
-    assertThat(game.getFiles().openRecent(new File("recent.cty"))).isFalse();
+    assertThat(game.getFiles().openRecent(new File("recent.cty"))).isCompletedWithValue(false);
   }
 
   @Test
@@ -44,6 +44,6 @@ class CityDiscardTest {
     game.getChanges().playerActed();
     game.getPrompts().setSaveChoice(SaveChoice.SAVE);
 
-    assertThat(game.getFiles().mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(false);
   }
 }

@@ -3,29 +3,33 @@ package micropolisj.presentation.client.prompt;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.CompletionStage;
 import micropolisj.presentation.client.sample.SampleCity;
+import org.jspecify.annotations.Nullable;
 
-/** The questions and messages that need the player, so that tests can answer them. */
+/**
+ * The questions and messages that need the player, so that tests can answer them. Each returns at
+ * once and completes when the player has answered or closed the message, on the UI thread.
+ */
 public interface UserPrompts {
+  CompletionStage<SaveChoice> askSaveChanges();
 
-  SaveChoice askSaveChanges();
+  CompletionStage<Optional<File>> chooseCityToSave();
 
-  Optional<File> chooseCityToSave();
+  CompletionStage<Optional<File>> chooseCityToOpen();
 
-  Optional<File> chooseCityToOpen();
+  CompletionStage<Optional<SampleCity>> chooseSampleCity();
 
-  Optional<SampleCity> chooseSampleCity();
+  CompletionStage<Optional<File>> chooseAutosaveToOpen(Path directory);
 
-  Optional<File> chooseAutosaveToOpen(Path directory);
+  CompletionStage<Boolean> confirmReplace(File existing);
 
-  boolean confirmReplace(File existing);
+  CompletionStage<@Nullable Void> showError(String message);
 
-  void showError(String message);
-
-  void showInformation(String title, String text);
+  CompletionStage<@Nullable Void> showInformation(String title, String text);
 
   /** Tells the player about an unexpected error in their language and asks what to do now. */
-  ErrorChoice showUnexpectedError(String message, String details);
+  CompletionStage<ErrorChoice> showUnexpectedError(String message, String details);
 
-  boolean confirmShutdown();
+  CompletionStage<Boolean> confirmShutdown();
 }

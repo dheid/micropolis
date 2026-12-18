@@ -1,20 +1,26 @@
 package micropolisj.presentation.client.game;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
-/** Answers the questions before destructive actions as the test sets them. */
+/**
+ * Answers the questions before destructive actions as the test sets them, at once or when the stage
+ * set with {@link #setAnswered} completes.
+ */
 final class FakeDestructionPrompts implements DestructionPrompts {
   @Setter private boolean disasterConfirmed = true;
+  @Setter private CompletionStage<?> answered = CompletableFuture.completedStage(true);
 
   @Override
-  public boolean confirmDisaster(Disaster disaster) {
-    return disasterConfirmed;
+  public CompletionStage<Boolean> confirmDisaster(Disaster disaster) {
+    return answered.thenApply(ignored -> disasterConfirmed);
   }
 
   @Override
-  public boolean confirmDemolition() {
-    return true;
+  public CompletionStage<Boolean> confirmDemolition() {
+    return CompletableFuture.completedStage(true);
   }
 }

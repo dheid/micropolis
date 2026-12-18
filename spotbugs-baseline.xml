@@ -18,15 +18,4 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
     <Field name="settings"/>
   </Match>
-  <!-- The preview is built for this one display and handed over; copying it on every mouse move
-       would allocate for nothing. -->
-  <Match>
-    <Class name="micropolisj.subsystem.render.MicropolisDrawingArea"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-    <Field name="toolPreview"/>
-  </Match>
-  <!-- Swing types are Serializable, but the project never uses Java serialization (AGENTS.md section 8). -->
-  <Match>
-    <Bug pattern="SE_BAD_FIELD,SE_NO_SERIALVERSIONID,SE_TRANSIENT_FIELD_NOT_RESTORED"/>
-  </Match>
 </FindBugsFilter>

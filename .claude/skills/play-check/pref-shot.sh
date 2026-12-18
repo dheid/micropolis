@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the player JAR in Xvfb with stored settings (for example theme and interface size), closes
 # the "Found a New City" dialog and saves a screenshot of the screen: a picture of one look per call,
-# without the Swing MCP server. Usage: pref-shot.sh <jar> <out.png> [key=value ...]
+# under Xvfb. Usage: pref-shot.sh <jar> <out.png> [key=value ...]
 # Keys are those of StoredOptions (theme=LIGHT|DARK|HIGH_CONTRAST, ui_scale=100|125|150|200, zoom, language).
 set -euo pipefail
 jar=$1 out=$2

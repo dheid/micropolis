@@ -1,21 +1,18 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.ui.awt.ComposePanel
-import java.awt.Component
-import java.awt.Dimension
-import javax.swing.JDialog
-import javax.swing.SwingUtilities
+import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
 /**
- * Shows the [PromptContent] in a modal dialog of the size [size] on top of [parent], in the colors
- * of [theme] ([MicropolisTheme]) at the interface size [zoom], and waits until the player has
- * answered or closed it. Java cannot build the composable lambda that `setContent` takes, so this
- * function hosts it for the Swing windows. Returns the index of the chosen button, or
- * [cancelButton] when the player closed the dialog.
+ * Shows the [PromptContent] in a dialog of [host] of the size [size], in the colors of [theme]
+ * ([MicropolisTheme]) at the interface size [zoom]. Java cannot build composables, so this function
+ * hosts them. Completes with the index of the chosen button, or [cancelButton] when the player
+ * closed the dialog.
  */
 public fun askPrompt(
-  parent: Component,
+  host: DialogHost,
   title: String,
   message: String,
   details: String,
@@ -25,27 +22,18 @@ public fun askPrompt(
   cancelButton: Int,
   theme: InterfaceTheme,
   zoom: Float,
-  size: Dimension,
-): Int {
-  var answer = cancelButton
-  val dialog = JDialog(SwingUtilities.getWindowAncestor(parent), title)
-  dialog.modalityType = java.awt.Dialog.ModalityType.APPLICATION_MODAL
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) {
-      MicropolisTheme(theme) {
-        PromptContent(message, details, showDetailsLabel, buttons, defaultButton, cancelButton) {
-          answer = it
-          dialog.dispose()
-        }
-      }
+  size: DialogSize,
+): CompletionStage<Int> =
+  host.ask(title, size, cancelButton) { answer ->
+    Themed(theme, zoom) {
+      PromptContent(
+        message,
+        details,
+        showDetailsLabel,
+        buttons,
+        defaultButton,
+        cancelButton,
+        answer,
+      )
     }
   }
-  forwardShortcuts(panel)
-  panel.preferredSize = size
-  dialog.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(parent)
-  dialog.isVisible = true
-  return answer
-}

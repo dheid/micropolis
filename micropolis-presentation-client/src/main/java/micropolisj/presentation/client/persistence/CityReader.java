@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
@@ -21,27 +23,33 @@ public final class CityReader {
 
   private final Supplier<City> cities;
 
+  /**
+   * Reads the city in {@code file}.
+   *
+   * @return the city, or empty after the player closed the message why it cannot be opened
+   */
   // whatever is wrong with a foreign file, the player gets a message
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  public Optional<City> read(File file, UserPrompts errors) {
+  public CompletionStage<Optional<City>> read(File file, UserPrompts errors) {
     try {
       City city = cities.get();
       try (InputStream in = Files.newInputStream(file.toPath())) {
         city.getStorage().open(in);
       }
-      return Optional.of(city);
+      return CompletableFuture.completedStage(Optional.of(city));
     } catch (CityFileFormatException | RuntimeException e) {
       LOG.error("Damaged or foreign city file {}", file, e);
-      errors.showError(CityFileNames.message("main.error_not_a_city", file));
-      return Optional.empty();
+      return refused(errors, CityFileNames.message("main.error_not_a_city", file));
     } catch (NewerCityFileException e) {
       LOG.error("City file of a newer game {}", file, e);
-      errors.showError(CityFileNames.message("main.error_newer_city", file));
-      return Optional.empty();
+      return refused(errors, CityFileNames.message("main.error_newer_city", file));
     } catch (IOException e) {
       LOG.error("Cannot open city file {}", file, e);
-      errors.showError(CityFileNames.message("main.error_open_city", file));
-      return Optional.empty();
+      return refused(errors, CityFileNames.message("main.error_open_city", file));
     }
+  }
+
+  private static CompletionStage<Optional<City>> refused(UserPrompts errors, String message) {
+    return errors.showError(message).thenApply(closed -> Optional.empty());
   }
 }

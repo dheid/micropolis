@@ -6,7 +6,6 @@ import static micropolisj.testing.GamePackages.FOUNDATION;
 import static micropolisj.testing.GamePackages.LAUNCHER;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SUBSYSTEMS;
-import static micropolisj.testing.GamePackages.VIEWS;
 import static micropolisj.testing.GamePackages.WINDOW;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,14 +14,13 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.Test;
 
 /**
- * The layers of the front end (docs/ARCHITECTURE.md), checked in every build: subsystems, views and
- * window use only the layers below them. Their Gradle modules enforce the same order when
- * compiling; this rule also fails on a class of the front end that is in none of the layers.
+ * The layers of the front end (docs/ARCHITECTURE.md), checked in every build: the window uses the
+ * subsystems, never the other way round. Both live in the window module, so only this rule keeps
+ * the order; it also fails on a class of the front end that is in none of the layers.
  */
 class FrontEndLayersArchitectureTest {
 
   private static final String SUBSYSTEMS_LAYER = "Subsystems";
-  private static final String VIEWS_LAYER = "Views";
   private static final String WINDOW_LAYER = "Window";
 
   /** The Compose front end, which the window module hosts on the class path (#806). */
@@ -36,17 +34,13 @@ class FrontEndLayersArchitectureTest {
               LAUNCHER, CLIENT, COMPOSE, SIMULATION, FOUNDATION)
           .layer(SUBSYSTEMS_LAYER)
           .definedBy(SUBSYSTEMS)
-          .layer(VIEWS_LAYER)
-          .definedBy(VIEWS)
           .layer(WINDOW_LAYER)
           .definedBy(WINDOW)
           .whereLayer(WINDOW_LAYER)
           .mayNotBeAccessedByAnyLayer()
-          .whereLayer(VIEWS_LAYER)
-          .mayOnlyBeAccessedByLayers(WINDOW_LAYER)
           .whereLayer(SUBSYSTEMS_LAYER)
-          .mayOnlyBeAccessedByLayers(VIEWS_LAYER, WINDOW_LAYER)
-          .because("drawing, sound and input must serve every view without knowing one");
+          .mayOnlyBeAccessedByLayers(WINDOW_LAYER)
+          .because("platform services and sound must serve the window without knowing it");
 
   @Test
   void frontEndIsLayered() {

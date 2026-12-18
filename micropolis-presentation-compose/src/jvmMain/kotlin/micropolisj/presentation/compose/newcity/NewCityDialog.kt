@@ -7,17 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.awt.ComposePanel
-import java.awt.Dimension
-import java.awt.Window
-import java.awt.event.WindowAdapter
-import java.awt.event.WindowEvent
 import java.util.Locale
-import java.util.function.BooleanSupplier
+import java.util.concurrent.CompletionStage
 import java.util.function.Function
 import java.util.function.IntSupplier
 import java.util.function.Predicate
-import javax.swing.JDialog
+import java.util.function.Supplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,18 +20,14 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.text.ManualAddress
-import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MapPreview
-import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.formatGuiText
-import micropolisj.presentation.compose.forwardShortcuts
+import micropolisj.presentation.compose.Themed
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
+import micropolisj.presentation.compose.dialogTitle
 import micropolisj.presentation.compose.guiText
 
-private const val DIALOG_WIDTH = 820
-private const val DIALOG_HEIGHT = 520
-
-/** Height kept free for the title bar, which the system draws at its own size. */
-private const val TITLE_BAR = 48
+private val DIALOG_SIZE = DialogSize(820, 520)
 
 /**
  * What the "new city" dialog needs from the game: the [chooser] with the maps, whether the window
@@ -50,52 +41,29 @@ public class NewCityParts(
   public val showCancelOption: Boolean,
   public val actions: NewCityActions,
   public val continueName: String?,
-  public val resume: BooleanSupplier,
+  public val resume: Supplier<CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
   public val difficulty: IntSupplier,
 )
 
 /**
- * Shows the modal "new city" dialog of [owner] in the colors of [theme] at the interface size
- * [zoom]; [create] gets the dialog first, because the parts need it as the parent of their prompts
- * and to close it. The close button leaves like Escape, so it never quits the game.
+ * Shows the "new city" dialog of [host] in the colors of [theme] at the interface size [zoom];
+ * [create] gets what closes the dialog first, because the parts close it once a city is chosen. The
+ * close button leaves like Escape, so it never quits the game. Completes once the dialog is closed.
  */
 public fun showNewCityDialog(
-  owner: Window,
+  host: DialogHost,
   theme: InterfaceTheme,
   zoom: Float,
-  create: Function<JDialog, NewCityParts>,
-) {
-  val dialog = JDialog(owner)
-  dialog.title = formatGuiText(Locale.getDefault(), "welcome.caption", emptyArray())
-  dialog.isModal = true
-  val parts = create.apply(dialog)
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) { MicropolisTheme(theme) { NewCityScreen(parts) } }
-  }
-  forwardShortcuts(panel)
-  panel.preferredSize = fittingSize(owner, zoom)
-  dialog.contentPane.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(owner)
-  dialog.defaultCloseOperation = JDialog.DO_NOTHING_ON_CLOSE
-  dialog.addWindowListener(
-    object : WindowAdapter() {
-      override fun windowClosing(event: WindowEvent) {
-        parts.chooser.dismiss()
-      }
+  create: Function<Runnable, NewCityParts>,
+): CompletionStage<Unit> {
+  lateinit var parts: NewCityParts
+  val dialog =
+    host.open<Unit>(dialogTitle("welcome.caption"), DIALOG_SIZE, { parts.chooser.dismiss() }) {
+      Themed(theme, zoom) { NewCityScreen(parts) }
     }
-  )
-  dialog.isVisible = true
-}
-
-private fun fittingSize(owner: Window, zoom: Float): Dimension {
-  val screen = owner.graphicsConfiguration.bounds
-  return Dimension(
-    minOf((DIALOG_WIDTH * zoom).toInt(), screen.width),
-    minOf((DIALOG_HEIGHT * zoom).toInt(), screen.height - TITLE_BAR),
-  )
+  parts = create.apply { dialog.answer(Unit) }
+  return dialog.answered
 }
 
 @Composable
@@ -141,14 +109,17 @@ private fun NewCityScreen(parts: NewCityParts) {
         level = chooser.getLevel()
       },
       onFound = chooser::found,
-      onContinue = { if (!parts.resume.asBoolean) continueName = null },
+      onContinue = {
+        parts.resume.get().thenAccept { opened -> if (!opened) continueName = null }
+      },
       onLoad = parts.actions.onLoad()::run,
       onSamples = parts.actions.onSamples()::run,
       onScenarios = parts.actions.onScenarios()::run,
       onSettings = {
-        parts.actions.onSettings().run()
-        chooser.selectLevel(parts.difficulty.asInt)
-        level = chooser.getLevel()
+        parts.actions.onSettings().get().thenRun {
+          chooser.selectLevel(parts.difficulty.asInt)
+          level = chooser.getLevel()
+        }
       },
       onOpenManual = { parts.openManual.test(manualAddress()) },
       onCancel = parts.actions.onLeave()::run,

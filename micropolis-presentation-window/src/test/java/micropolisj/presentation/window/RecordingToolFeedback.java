@@ -2,6 +2,8 @@ package micropolisj.presentation.window;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
@@ -18,9 +20,9 @@ class RecordingToolFeedback implements ToolFeedback {
   @Setter private boolean demolitionConfirmed;
 
   @Override
-  public boolean confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition() {
     events.add("demolish?");
-    return demolitionConfirmed;
+    return CompletableFuture.completedStage(demolitionConfirmed);
   }
 
   @Override

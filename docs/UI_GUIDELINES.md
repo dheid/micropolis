@@ -134,53 +134,49 @@ The vendor style guides are listed under [Desktop style guides](#desktop-style-g
 
 ## Interface size
 
-The size chosen in the settings is split, because Java2D enlarges everything, the map included, while FlatLaf enlarges
-only text, controls and `Spacing`:
+The size chosen in the settings is split, because the display scale of Java (`sun.java2d.uiScale`) enlarges everything, the
+map included, while `InterfaceScale` enlarges only text and controls (it multiplies the Compose density):
 
-|     System     | Java2D (`sun.java2d.uiScale`)  |             FlatLaf (`UIScale.setZoomFactor`)              |
-|----------------|--------------------------------|------------------------------------------------------------|
-| Windows, Linux | whole part of the size (1 – 3) | the rest, e.g. 1.5 for 150 % and 1.25 for 250 %            |
-| macOS          | set by the system              | the whole chosen size, on top of the scaling of the screen |
+|     System     | Display scale (`sun.java2d.uiScale`) |             `InterfaceScale` (`interfaceZoom`)             |
+|----------------|--------------------------------------|------------------------------------------------------------|
+| Windows, Linux | whole part of the size (1 – 3)       | the rest, e.g. 1.5 for 150 % and 1.25 for 250 %            |
+| macOS          | set by the system                    | the whole chosen size, on top of the scaling of the screen |
 
-- The map, its tiles and sprites are enlarged by Java2D only, so they stay sharp; players zoom them on their own.
+- The map, its tiles and sprites are enlarged by the display scale only, so they stay sharp; players zoom them on their own.
 - The pixel art around the map (demand indicator, mini map with its overlays and legend, tool icons) follows both
-  parts (`PixelArt`): nearest neighbor, never redrawn. At a size that is no whole number of device pixels, for example
+  parts (`PixelImage`): nearest neighbor, never redrawn. At a size that is no whole number of device pixels, for example
   150 %, some pixels are one device pixel wider than others.
 - All tools fit on 1280 × 800 up to 175 %; larger sizes need a larger screen, as the rest of the
   window does.
-- The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel`, one
-  `ComposePanel` with its own folding and divider, `SidePanelState`), so that the map keeps most of the window. Whatever
+- The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel` with its own folding and
+  divider, `SidePanelState`), so that the map keeps most of the window. Whatever
   shows in it fits that width in every language: tables keep a label and a value column, and longer texts wrap.
 - Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
   the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPart.fixedSize`), because their icons are drawn for it; dragging
   their divider past half their width folds them.
-- Composables follow the FlatLaf part through `InterfaceScale`, which multiplies `LocalDensity`; `ComposePanel` already
-  applies the display scale, so it is not applied twice.
-- "Automatic" leaves FlatLaf at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
+- Composables apply the second part through `InterfaceScale`, which multiplies `LocalDensity`; the window already has
+  the display scale, so it is not applied twice.
+- "Automatic" leaves `interfaceZoom` at 1: Windows and macOS scale as the system is set up, Linux by a whole factor
   (`DisplayScaling`).
-- A change takes effect after a restart: Java reads its factor once at startup, and applying only the FlatLaf part at
-  once would make some steps live and others not.
-- FlatLaf's own scale detection stays off (`flatlaf.uiScale.enabled=false`), because it would enlarge a second time.
+- A change takes effect after a restart: Java reads its factor once at startup, and applying only the `InterfaceScale` part
+  at once would make some steps live and others not.
 - On Linux Java ignores the desktop scaling except `GDK_SCALE`, so the factor is set before the first use of AWT.
 
 ## Color, contrast and motion
 
-The colors of the desktop interface live in one properties file per theme, next to its class in
-`micropolis-subsystems/src/main/resources/micropolisj/subsystem/platform/`; views read them from `UIManager` (or a FlatLaf style), so
-that a theme switched at runtime reaches them, and no translation holds a color. `ThemeContrastTest` lists the color
-pairs; add a new color there, else it fails (a color that needs no contrast is listed there with its reason). The colors of the map, its overlays and the tool cursor are not part of a theme. The text
-is in the system font at a size whose line is at least 18 px high (`InterfaceLookTest`).
+The colors of the interface are defined once per theme (`InterfaceColors` in the foundation) and reach the composables
+through the color scheme of `MicropolisTheme`, so that a theme switched at runtime reaches them, and no translation holds
+a color. `ThemeContrastTest` (compose module) checks the contrast of the color pairs of each scheme; a new pair of colors
+is added there. The colors of the map, its overlays and the tool cursor are not part of a theme. The text
+is in the system font.
 
-Style the controls through FlatLaf instead of by hand: headings take a style class of its type hierarchy (`h2`, `h3`,
-`h4`), never a derived font; frames are hairlines in the border color of the theme (`ThemeLineBorder`), never bevels;
-buttons that are only an icon keep the focus ring of the theme. "Turn Off Shaking and Blinking" also stops FlatLaf's
-animations (`InterfaceLook.reduceMotion`). FlatLaf's smooth scrolling stays on, the map included, because it does not
-animate anything: it only follows precise wheels and touchpads. On the map, `MapWheel` pans with two fingers and
+Style the controls through the Material 3 components and the typography of `MicropolisTheme` instead of by hand; buttons that are only an
+icon keep the focus ring of the theme. "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
 except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
-with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
-map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
+with the left one while Space is held; `MapDragKey` (client) takes Space from the focused control only while the
+pointer is over the map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
 `ToolKeys` (client); they are additional shortcuts only, every tool stays selectable without holding a key. Tab and Enter apply
 the tool while the map has the focus (a click gives it too), so Ctrl+Tab and Shift+Tab leave the map. Space stays the
 drag key of the mouse and applies nothing, because it would mean two things over the map.
@@ -239,7 +235,7 @@ keys.
 
 ## Screen readers
 
-- Every control has an accessible name and role (in Swing: `AccessibleContext`, `JLabel.setLabelFor`); icon-only tool
+- Every control has an accessible name and role (in Compose: `Modifier.semantics`, `contentDescription`); icon-only tool
   buttons too.
 - Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106).
 - Narration order: name, role, value, position.
@@ -341,7 +337,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 Players should see at a glance what a dialog is for and what the expected next step is. These rules come from the
 HIG sections on [layout](https://developer.apple.com/design/human-interface-guidelines/layout),
 [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) and
-[alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) and apply to every Swing window and
+[alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) and apply to every window and
 dialog.
 
 **One primary action.** Every dialog that asks for a decision has exactly one primary action: the step most players

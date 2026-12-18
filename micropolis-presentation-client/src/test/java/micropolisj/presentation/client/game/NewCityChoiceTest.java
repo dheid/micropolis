@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.game;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
@@ -36,7 +37,12 @@ class NewCityChoiceTest {
   private final List<String> closed = new ArrayList<>();
   private final CityFiles files = filesWithCity(city);
   private final NewCityChoice choice =
-      new NewCityChoice(settings, files, prompts, Optional::empty, () -> closed.add("closed"));
+      new NewCityChoice(
+          settings,
+          files,
+          prompts,
+          () -> completedStage(Optional.empty()),
+          () -> closed.add("closed"));
 
   private CityFiles filesWithCity(City shown) {
     CityHost host = new HostShowing(shown);
@@ -56,7 +62,7 @@ class NewCityChoiceTest {
         new RecentCities(settings, () -> {}),
         autosave,
         () -> new City(new Random(3)),
-        Optional::empty,
+        () -> completedStage(Optional.empty()),
         new ScenarioAnnouncer(() -> false, text -> {}));
   }
 
@@ -102,9 +108,7 @@ class NewCityChoiceTest {
   void continuingAMissingCityKeepsTheDialogOpen() {
     settings.addRecentCity("gone.cty");
 
-    boolean resumed = choice.resume();
-
-    assertThat(resumed).isFalse();
+    assertThat(choice.resume()).isCompletedWithValue(false);
   }
 
   @Test

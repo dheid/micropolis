@@ -2,7 +2,8 @@ package micropolisj.presentation.client.game;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Supplier;
 import lombok.Getter;
 
 /** Records the calls to the simulation, and asks the questions at once. */
@@ -25,7 +26,7 @@ final class RecordingSimulation implements GameSimulation {
   }
 
   @Override
-  public boolean askPaused(BooleanSupplier question) {
-    return question.getAsBoolean();
+  public <T> CompletionStage<T> pausedUntil(Supplier<? extends CompletionStage<T>> question) {
+    return question.get();
   }
 }

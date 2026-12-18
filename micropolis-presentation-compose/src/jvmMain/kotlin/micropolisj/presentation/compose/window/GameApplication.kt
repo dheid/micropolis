@@ -1,0 +1,181 @@
+package micropolisj.presentation.compose.window
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
+import androidx.compose.ui.window.application
+import java.awt.EventQueue
+import java.util.function.Consumer
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.loop.WindowEvents
+import micropolisj.presentation.client.setting.ScreenArea
+import micropolisj.presentation.compose.Appearance
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.Dialogs
+import micropolisj.presentation.compose.loadGameImage
+
+private const val APP_ICON = "/micropolism-128.png"
+
+/**
+ * The game as a Compose application: its main window with all parts in one composition, in the
+ * colors of the theme at the interface size, and the [dialogs] on top of it. The Space key goes to
+ * the map first, while it drags the map; the keys that no composable uses go to the
+ * [GameKeys][micropolisj.presentation.client.keys.GameKeys] of the parts, then to the menu bar.
+ * Java cannot build composables, so this class hosts them.
+ */
+public class GameApplication private constructor(theme: InterfaceTheme, zoom: Float) {
+  // state without accessors, which SpotBugs would take for setters of a mutable class
+  private val currentTheme = mutableStateOf(theme)
+  private val currentZoom = mutableStateOf(zoom)
+  private val shownParts = mutableStateOf<GameWindowParts?>(null)
+  private val title = mutableStateOf("")
+  private var events: WindowEvents? = null
+  private var scope: ApplicationScope? = null
+  private val menuBar = MenuBarState()
+  private val focusedWindows = mutableStateMapOf<Any, Boolean>()
+  private val state = WindowState()
+
+  /** The dialogs on top of the window. */
+  public val dialogs: DialogHost = DialogHost()
+
+  /** The colors and the interface size of the window. */
+  public val appearance: Appearance =
+    object : Appearance {
+      override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+        currentTheme.value = theme
+        currentZoom.value = zoom
+      }
+    }
+
+  /** Lays out the [parts] and tells [events] what happens to the window, which then shows. */
+  public fun layOut(parts: GameWindowParts, events: WindowEvents) {
+    this.events = events
+    shownParts.value = parts
+  }
+
+  /** Shows [title] in the title bar of the window. */
+  public fun showTitle(title: String) {
+    this.title.value = title
+  }
+
+  /** Places the window at [area] on the screen, in dp. */
+  public fun placeAt(area: ScreenArea) {
+    state.position = WindowPosition(area.x().dp, area.y().dp)
+    state.size = DpSize(area.width().dp, area.height().dp)
+  }
+
+  /** Makes the window fill the screen, as its maximize button does. */
+  public fun maximize() {
+    state.placement = WindowPlacement.Maximized
+  }
+
+  /** Where the window is on the screen and how large it is, in dp. */
+  public fun bounds(): ScreenArea {
+    val position = state.position
+    val x = if (position.isSpecified) position.x.value.toInt() else 0
+    val y = if (position.isSpecified) position.y.value.toInt() else 0
+    return ScreenArea(x, y, state.size.width.value.toInt(), state.size.height.value.toInt())
+  }
+
+  /** Whether the window fills the screen. */
+  public fun isMaximized(): Boolean = state.placement == WindowPlacement.Maximized
+
+  /** Asks the game to close the window, as its close button does. */
+  public fun requestClose() {
+    events?.closeRequested()
+  }
+
+  /** Closes the window and the dialogs, which ends the application. */
+  public fun close() {
+    scope?.exitApplication()
+  }
+
+  @OptIn(ExperimentalComposeUiApi::class)
+  @Composable
+  private fun Windows() {
+    val shown = shownParts.value ?: return
+    val listener = checkNotNull(events)
+    Window(
+      onCloseRequest = listener::closeRequested,
+      state = state,
+      title = title.value,
+      icon = remember { BitmapPainter(loadGameImage(APP_ICON)) },
+      onPreviewKeyEvent = { shown.drag.handle(it) },
+      onKeyEvent = { shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus()) },
+    ) {
+      Focus(this@GameApplication)
+      ActiveWindow(listener)
+      LaunchedEffect(Unit) { listener.shown() }
+      GameWindowContent(shown, menuBar, currentTheme.value, currentZoom.value)
+    }
+    Dialogs(dialogs, currentZoom.value, remember { firstScreen() }) { Focus(it) }
+    WindowChanges(listener)
+  }
+
+  @Composable
+  private fun ActiveWindow(listener: WindowEvents) {
+    val active = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(active) { listener.activeChanged(active) }
+  }
+
+  @Composable
+  private fun Focus(window: Any) {
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(focused) { focusedWindows[window] = focused }
+    DisposableEffect(window) { onDispose { focusedWindows.remove(window) } }
+  }
+
+  @Composable
+  private fun WindowChanges(listener: WindowEvents) {
+    LaunchedEffect(listener) {
+      snapshotFlow { focusedWindows.values.any { it } }
+        .distinctUntilChanged()
+        .collect { listener.foregroundChanged(it) }
+    }
+    LaunchedEffect(listener) {
+      snapshotFlow { state.isMinimized }.drop(1).collect { listener.minimizedChanged(it) }
+    }
+    LaunchedEffect(listener) {
+      snapshotFlow { Triple(state.position, state.size, state.placement) }
+        .drop(1)
+        .collect { listener.boundsChanged() }
+    }
+  }
+
+  public companion object {
+    /**
+     * Runs the game until its window closes, then ends the program: [start] gets the application on
+     * its UI thread, places the window and lays out the parts, and the window shows.
+     */
+    @JvmStatic
+    public fun run(theme: InterfaceTheme, zoom: Float, start: Consumer<GameApplication>) {
+      val game = GameApplication(theme, zoom)
+      // before the application composes, which ends at once without a window
+      EventQueue.invokeAndWait { start.accept(game) }
+      application {
+        game.scope = this
+        game.Windows()
+      }
+    }
+  }
+}
+
+/** The size of the first screen, which no dialog may exceed. */
+private fun firstScreen(): DpSize =
+  usableScreens().firstOrNull()?.let { DpSize(it.width().dp, it.height().dp) } ?: DpSize.Unspecified

@@ -1,8 +1,8 @@
 package micropolisj.presentation.window;
 
+import java.awt.EventQueue;
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.swing.SwingUtilities;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -17,7 +17,7 @@ final class SidePanels {
   static SidePanel create(MiniMapModel miniMap, NotificationBoard board) {
     AtomicReference<SidePanel> panel = new AtomicReference<>();
     try {
-      SwingUtilities.invokeAndWait(() ->
+      EventQueue.invokeAndWait(() ->
           panel.set(new SidePanel(miniMap, new MessageLog(), board, InterfaceTheme.LIGHT, 1f)));
     } catch (InterruptedException | InvocationTargetException e) {
       throw new IllegalStateException("The side panel cannot be created", e);

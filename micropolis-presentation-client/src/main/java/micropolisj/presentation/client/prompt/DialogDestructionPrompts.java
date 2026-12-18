@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.prompt;
 
+import java.util.concurrent.CompletionStage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.Disaster;
@@ -13,16 +14,16 @@ public final class DialogDestructionPrompts implements DestructionPrompts {
   private final PromptDialog dialog;
 
   @Override
-  public boolean confirmDisaster(Disaster disaster) {
+  public CompletionStage<Boolean> confirmDisaster(Disaster disaster) {
     return confirm(SPECS.disaster(disaster));
   }
 
   @Override
-  public boolean confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition() {
     return confirm(SPECS.demolition());
   }
 
-  private boolean confirm(PromptSpec spec) {
-    return PromptAnswers.isConfirmed(dialog.ask(spec));
+  private CompletionStage<Boolean> confirm(PromptSpec spec) {
+    return dialog.ask(spec).thenApply(PromptAnswers::isConfirmed);
   }
 }

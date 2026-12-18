@@ -60,7 +60,7 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 Right after a new class and its test, run `.claude/scripts/quick-check.sh <module>`: it shows the PMD findings (`TooManyMethods`
 in tests, `AccessorNaming`, …) in seconds instead of after the full `build`. Add `--arch` after a new class, package or
 `module-info.java` change, so that the architecture tests of distribution (cycles, `CityPartsArchitectureTest`,
-`SwingModulesArchitectureTest`) report at once instead of in the full build.
+`LayersArchitectureTest`) report at once instead of in the full build.
 
 Merge `origin/main` before the first full `build` (`git fetch origin main && git merge origin/main`), not just before
 the push: a merge after the build makes it run twice, and conflicts show while the change is still small.

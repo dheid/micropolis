@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.menu;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
@@ -14,8 +16,8 @@ final class SilentToolFeedback implements ToolFeedback {
   }
 
   @Override
-  public boolean confirmDemolition() {
-    return false;
+  public CompletionStage<Boolean> confirmDemolition() {
+    return CompletableFuture.completedStage(false);
   }
 
   @Override

@@ -2,49 +2,27 @@ package micropolisj.presentation.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.awt.ComposePanel
-import java.awt.Component
-import java.awt.Dialog
-import java.awt.Dimension
-import java.util.Locale
-import javax.swing.JDialog
-import javax.swing.SwingUtilities
+import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.sample.SampleCity
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
-private const val DIALOG_WIDTH = 620
-private const val DIALOG_HEIGHT = 560
+private val DIALOG_SIZE = DialogSize(620, 560)
 
 /**
- * Lets the player pick a sample city in a modal dialog on top of [parent] ([SampleCityContent] in
- * the colors of [theme] at the interface size [zoom]); null if they leave without one. Java cannot
- * build the composable lambda that `setContent` takes, so this function hosts it.
+ * Lets the player pick a sample city in a dialog of [host] ([SampleCityContent] in the colors of
+ * [theme] at the interface size [zoom]); completes with null if they leave without one. Java cannot
+ * build composables, so this function hosts them.
  */
-public fun chooseSampleCity(parent: Component, theme: InterfaceTheme, zoom: Float): SampleCity? {
-  var chosen: SampleCity? = null
-  val dialog = JDialog(SwingUtilities.getWindowAncestor(parent))
-  dialog.title = formatGuiText(Locale.getDefault(), "samples.caption", emptyArray())
-  dialog.modalityType = Dialog.ModalityType.APPLICATION_MODAL
-  dialog.defaultCloseOperation = JDialog.DISPOSE_ON_CLOSE
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) {
-      MicropolisTheme(theme) {
-        SampleCityChooser {
-          chosen = it
-          dialog.dispose()
-        }
-      }
-    }
+public fun chooseSampleCity(
+  host: DialogHost,
+  theme: InterfaceTheme,
+  zoom: Float,
+): CompletionStage<SampleCity?> =
+  host.ask<SampleCity?>(dialogTitle("samples.caption"), DIALOG_SIZE, null) { answer ->
+    Themed(theme, zoom) { SampleCityChooser(answer) }
   }
-  forwardShortcuts(panel)
-  panel.preferredSize = Dimension((DIALOG_WIDTH * zoom).toInt(), (DIALOG_HEIGHT * zoom).toInt())
-  dialog.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(parent)
-  dialog.isVisible = true
-  return chosen
-}
 
 @Composable
 private fun SampleCityChooser(onDone: (SampleCity?) -> Unit) {

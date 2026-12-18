@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.game;
 
+import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
@@ -71,29 +72,21 @@ public final class GameActions {
     setSpeed(wanted);
   }
 
-  /** Starts the disaster if the player confirms it; a single click must not damage the city. */
-  public void invoke(Disaster disaster) {
-    if (!simulation.askPaused(() -> prompts.confirmDisaster(disaster))) {
-      return;
-    }
-    changes.playerActed();
-    Disasters started = disasters.get();
-    switch (disaster) {
-      case FIRE -> started.fire();
-      case FLOOD -> started.flood();
-      case MONSTER -> started.monster();
-      case MELTDOWN -> explainIfNotStarted(started.meltdown(), MicropolisMessage.NO_NUCLEAR_PLANTS);
-      case TORNADO -> started.tornado();
-      case EARTHQUAKE -> started.earthquake();
-      case AIR_CRASH -> explainIfNotStarted(started.airCrash(), MicropolisMessage.NO_AIRPLANE);
-    }
-  }
-
-  /** Tells the player why a disaster that found no target did not happen. */
-  private void explainIfNotStarted(boolean started, MicropolisMessage explanation) {
-    if (!started) {
-      messages.accept(explanation);
-    }
+  /**
+   * Starts the disaster if the player confirms it; a single click must not damage the city.
+   *
+   * @return whether the player confirmed it, once the disaster started
+   */
+  public CompletionStage<Boolean> invoke(Disaster disaster) {
+    return simulation
+        .pausedUntil(() -> prompts.confirmDisaster(disaster))
+        .thenApply(confirmed -> {
+          if (confirmed) {
+            changes.playerActed();
+            new DisasterTrigger(disasters.get(), messages).trigger(disaster);
+          }
+          return confirmed;
+        });
   }
 
   /** The player looks at the budget, which may change funding. */

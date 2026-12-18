@@ -2,6 +2,7 @@ package micropolisj.presentation.client.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.concurrent.CompletableFuture;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolStroke;
@@ -47,6 +48,28 @@ class ToolOutcomeRefusalTest {
     fixture.getOutcome().apply(zoningStroke());
 
     assertThat(fixture.getFeedback().getEvents()).containsExactly("BUILDING_IN_THE_WAY", UH_UH);
+  }
+
+  @Test
+  void demolishesNothingBeforeThePlayerHasAnswered() {
+    fixture.putOnTarget(TileConstants.STADIUM);
+    fixture.getFeedback().setDemolitionAnswer(new CompletableFuture<>());
+
+    fixture.getOutcome().apply(bulldozerStroke());
+
+    assertThat(fixture.getFeedback().getEvents()).isEmpty();
+  }
+
+  @Test
+  void demolishesALargeBuildingOnceThePlayerConfirms() {
+    fixture.putOnTarget(TileConstants.STADIUM);
+    CompletableFuture<Boolean> answer = new CompletableFuture<>();
+    fixture.getFeedback().setDemolitionAnswer(answer);
+    fixture.getOutcome().apply(bulldozerStroke());
+
+    answer.complete(true);
+
+    assertThat(fixture.getFeedback().getEvents()).contains(RecordingToolFeedback.BUILT_EVENT);
   }
 
   private ToolStroke bulldozerStroke() {

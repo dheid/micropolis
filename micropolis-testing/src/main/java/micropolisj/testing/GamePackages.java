@@ -29,8 +29,8 @@ public final class GamePackages {
   public static final String SIMULATION = "micropolisj.gameplay..";
 
   /**
-   * The services the views of the front end build on: look and platform, drawing the map, sound
-   * output ({@code micropolis-subsystems}). They know no view or window.
+   * The services the window builds on: platform services and sound output, in the window module
+   * {@code micropolis-presentation-window}. They know no window.
    */
   public static final String SUBSYSTEMS = "micropolisj.subsystem..";
 
@@ -41,23 +41,17 @@ public final class GamePackages {
   public static final String PRESENTATION = "micropolisj.presentation..";
 
   /**
-   * What the front end shows around the map: panels, dialogs, prompts, settings and input mappings
-   * ({@code micropolis-presentation-views}). They build on the subsystems and know no window.
-   */
-  public static final String VIEWS = "micropolisj.presentation.views..";
-
-  /**
    * The main window with the controllers next to it and the secrets it finds ({@code
-   * micropolis-presentation-window}): they wire the views and subsystems, and nothing below uses
-   * them.
+   * micropolis-presentation-window}): they wire the composables and subsystems, and nothing below
+   * uses them.
    */
   public static final String WINDOW = "micropolisj.presentation.window..";
 
   /**
-   * The Swing front end: windows, input handling and settings, and the subsystems below them that
-   * draw the map and play sounds.
+   * The desktop front end around the composables: the window, input handling and settings, and the
+   * subsystems below them that offer platform services and play sounds.
    */
-  public static final List<String> FRONT_END = List.of(SUBSYSTEMS, VIEWS, WINDOW);
+  public static final List<String> FRONT_END = List.of(SUBSYSTEMS, WINDOW);
 
   public static final String CLIENT = "micropolisj.presentation.client..";
 
@@ -81,9 +75,6 @@ public final class GamePackages {
 
   /** One slice per subsystem of the front end. */
   public static final String SUBSYSTEM_SLICES = "micropolisj.subsystem.(*)..";
-
-  /** One slice per kind of view of the front end. */
-  public static final String VIEW_SLICES = "micropolisj.presentation.views.(*)..";
 
   public static final String CLIENT_SLICES = "micropolisj.presentation.client.(*)..";
 

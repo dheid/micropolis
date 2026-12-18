@@ -9,33 +9,16 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
-import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
-import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
+import static micropolisj.presentation.compose.AboutDialogKt.showAboutDialog;
+import static micropolisj.presentation.compose.SettingsDialogKt.showSettingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
-import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
-import androidx.compose.ui.awt.ComposeWindow;
-import java.awt.Frame;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsDevice;
-import java.awt.GraphicsEnvironment;
-import java.awt.Insets;
-import java.awt.KeyboardFocusManager;
-import java.awt.Rectangle;
-import java.awt.Toolkit;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.beans.PropertyChangeListener;
 import java.time.InstantSource;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import javax.swing.SwingUtilities;
-import javax.swing.WindowConstants;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -53,11 +36,13 @@ import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
 import micropolisj.presentation.client.keys.ContentKeys;
 import micropolisj.presentation.client.keys.GameKeys;
+import micropolisj.presentation.client.keys.MapDragKey;
 import micropolisj.presentation.client.keys.ToolKeys;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.PlayedCity;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.loop.WindowReactions;
 import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
@@ -84,7 +69,6 @@ import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.ScreenArea;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
-import micropolisj.presentation.client.setting.WindowBounds;
 import micropolisj.presentation.client.setting.WindowPlacement;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.tool.ToolController;
@@ -93,39 +77,30 @@ import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
+import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
 import micropolisj.presentation.compose.status.StatusBar;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
-import micropolisj.presentation.compose.window.GameWindow;
+import micropolisj.presentation.compose.window.EventThreadScheduler;
+import micropolisj.presentation.compose.window.GameApplication;
 import micropolisj.presentation.compose.window.GameWindowParts;
-import micropolisj.presentation.views.input.SpaceKey;
+import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
-import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.DesktopBrowser;
-import micropolisj.subsystem.platform.InterfaceLook;
-import micropolisj.subsystem.platform.SwingScheduler;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The main window: builds the parts of the user interface, lays them out in the Compose window
- * ({@link GameWindow}) and connects them.
+ * The main window: builds the parts of the user interface, lays them out in the window of the
+ * Compose application ({@link GameApplication}) and connects them.
  */
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports", "PMD.TooManyMethods"})
 public final class MainWindow implements CityListener, EarthquakeListener {
 
-  private static final String ACTIVE_WINDOW = "activeWindow";
-
-  /** The size the window returns to from maximized on the first start, before it is resized. */
-  private static final int FIRST_WIDTH = 1280;
-
-  private static final int FIRST_HEIGHT = 800;
-
   private final UserSettings settings;
-  private final Supplier<City> cityFactory;
-  private final GameWindow gameWindow;
-  private final ComposeWindow frame;
+  private final float interfaceZoom;
+  private final GameApplication application;
   private final CityMapPanel map;
   private final DemandGaugePanel demandGauge;
   private final MessageLog messages = new MessageLog();
@@ -136,7 +111,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final ComposePromptDialog promptDialog;
   private final ComposeUserPrompts prompts;
   private final DialogDestructionPrompts destructionPrompts;
-  private final WindowHooks hooks = new WindowHooks();
   private final ToolPalettePanel palette;
   private final StatusBar statusBar;
   private final SimulationLoop simulation;
@@ -160,36 +134,44 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final SecretFinder secretFinder;
   private final Autosave autosave;
   private final PlayedCity played;
+  private final NewCityDialog newCity;
 
   /**
+   * @param interfaceZoom how much text and controls are enlarged on top of what Java2D scales
+   * @param application the application whose window this is, which shows it once it is laid out
    * @param cities creates the empty cities that are played, generated or loaded into
    * @param exit ends the program with the given status
    */
-  public MainWindow(UserSettings settings, Supplier<City> cities, IntConsumer exit) {
+  public MainWindow(
+      GameApplication application,
+      UserSettings settings,
+      float interfaceZoom,
+      Supplier<City> cities,
+      IntConsumer exit) {
     this.settings = settings;
-    this.cityFactory = cities;
-    gameWindow = new GameWindow(settings.getOptions().theme(), zoomFactor());
-    frame = gameWindow.getWindow();
-    promptDialog = new ComposePromptDialog(frame, STRINGS, this::currentTheme);
-    prompts = new ComposeUserPrompts(frame, promptDialog, this::currentTheme);
+    this.interfaceZoom = interfaceZoom;
+    this.application = application;
+    DialogHost dialogs = application.getDialogs();
+    promptDialog = new ComposePromptDialog(dialogs, STRINGS, this::currentTheme, interfaceZoom);
+    prompts = new ComposeUserPrompts(dialogs, promptDialog, this::currentTheme, interfaceZoom);
     destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
-    SuspendableScheduler timers = new SuspendableScheduler(new SwingScheduler(errors::guard));
+    SuspendableScheduler timers = new SuspendableScheduler(new EventThreadScheduler(errors::guard));
     map =
         new CityMapPanel(
             first.getMapSource(),
             settings.getOptions().zoom(),
             timers,
             settings.getOptions().theme(),
-            zoomFactor());
-    graphs = CityViews.graphs(first, settings.getOptions().theme(), zoomFactor());
-    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
+            interfaceZoom);
+    graphs = CityViews.graphs(first, settings.getOptions().theme(), interfaceZoom);
+    demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
     notificationBoard = new NotificationBoard(first.getMapSource());
     MiniMapModel miniMap = MiniMaps.forMap(first.getMapSource(), map.getState());
     sidePanel =
         new SidePanel(
-            miniMap, messages, notificationBoard, settings.getOptions().theme(), zoomFactor());
+            miniMap, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
     sidePanel.setCity(
         first.getEvaluation(),
         () -> first.getSettings().getOptions().gameLevel(),
@@ -243,7 +225,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new MapControls(
             map.getState(), tools, settings, () -> getPlayed().getSettings().getOptions().autoGo());
     controls.showOptions();
-    InterfaceLook.reduceMotion(settings.getOptions().reducedMotion());
     cursor = controls.getCursor();
     zoom = controls.getZoom();
     actions =
@@ -255,9 +236,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             settings,
             messages::appendCityMessage,
             destructionPrompts);
-    verdicts =
-        new ScenarioVerdict(
-            actions::setSpeed, () -> SwingUtilities.invokeLater(() -> doNewCity(false)));
+    verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
     preferences =
         new SettingsActions(
             settings,
@@ -273,7 +252,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             recent,
             autosave,
             cities,
-            () -> ScenarioDialog.choose(frame, this::currentTheme),
+            () -> ScenarioDialog.choose(dialogs, this::currentTheme, interfaceZoom),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
     AutosaveRestore restore =
@@ -296,19 +275,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     menuState.showRecentCities(settings.getRecentCities());
 
-    palette = new ToolPalettePanel(this::useTool, currentTheme(), zoomFactor());
+    palette = new ToolPalettePanel(this::useTool, currentTheme(), interfaceZoom);
     statusBar =
         new StatusBar(
             status,
             () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
             speed -> errors.guard(() -> chooseSpeed(speed)),
             currentTheme(),
-            zoomFactor());
-    buildLayout(errors);
-    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-    placement = new WindowPlacement(settings, MainWindow::screenBounds);
-    restoreWindowBounds();
-    listenToWindow(errors);
+            interfaceZoom);
+    newCity = new NewCityDialog(dialogs, settings, cities, files, preferences, interfaceZoom);
+    placement = new WindowPlacement(settings, ScreensKt::usableScreens);
+    placeWindow();
 
     // start things up
     played.start();
@@ -316,27 +293,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     reloadOptions();
     simulation.start();
     files.markSaved();
-  }
-
-  private void listenToWindow(ErrorReporter errors) {
-    frame.addWindowListener(hooks);
-    controls.connect(panner()::isHeld, errors::guard);
-    hooks.onClosing(this::closeWindow);
-    // Fallback for close paths that bypass closeWindow(); persisting twice is harmless.
-    hooks.onClosed(this::persistWindowBounds);
-    hooks.onClosed(simulation::stop);
-    frame.addWindowStateListener(e -> trackBounds());
-    frame.addWindowStateListener(e -> idle.setMinimized((e.getNewState() & Frame.ICONIFIED) != 0));
-    trackForeground();
-    frame.addComponentListener(boundsTracker());
-  }
-
-  /** Follows the active window of the application, so that our own dialogs are no background. */
-  private void trackForeground() {
-    PropertyChangeListener foreground = e -> idle.setInForeground(e.getNewValue() != null);
-    KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-    focus.addPropertyChangeListener(ACTIVE_WINDOW, foreground);
-    hooks.onClosed(() -> focus.removePropertyChangeListener(ACTIVE_WINDOW, foreground));
+    buildLayout(errors);
   }
 
   /** Used by controls that are built before the actions, and clicked only afterwards. */
@@ -353,15 +310,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return preferences.currentTheme();
   }
 
-  private SpaceKey panner() {
-    SpaceKey space = new SpaceKey(map.getState()::isPointerInside);
-    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-    keyboard.addKeyEventDispatcher(space);
-    hooks.onDeactivated(space::reset);
-    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(space));
-    return space;
-  }
-
   private void announceSecret(String announcement) {
     messages.append(announcement);
     menuState.showSecrets(true);
@@ -373,15 +321,31 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
   }
 
+  /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
-    frame.setIconImages(AppIcon.windowImages());
     GameKeys keys = gameKeys(errors);
-    gameWindow.layOut(
-        new GameWindowParts(demandGauge, statusBar, palette, map, graphs, sidePanel, keys, menu));
-    hooks.onDeactivated(keys::releaseAll);
-    // an autosave may have been written while the window was in the background
-    hooks.onDeactivated(() -> menuState.showAutosaves(autosave.hasSaves()));
+    MapDragKey drag = new MapDragKey(map.getState()::isPointerInside);
+    controls.connect(drag::isHeld, errors::guard);
+    application.layOut(
+        new GameWindowParts(
+            demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
+        windowEvents(keys, drag));
     PlayerViewReport.start(map.getState().getView(), playerView);
+  }
+
+  private WindowReactions windowEvents(GameKeys keys, MapDragKey drag) {
+    return new WindowReactions(
+        () -> new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true)),
+        files::mayDiscard,
+        this::closeWindow,
+        () -> {
+          keys.releaseAll();
+          drag.reset();
+          // an autosave may have been written while the window was in the background
+          menuState.showAutosaves(autosave.hasSaves());
+        },
+        () -> placement.track(application.bounds(), application.isMaximized()),
+        idle);
   }
 
   private GameKeys gameKeys(ErrorReporter errors) {
@@ -407,89 +371,29 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     cursor.show();
   }
 
-  /** Shows the window and continues the last city, or asks the player what to play. */
-  public void start() {
-    frame.setVisible(true);
-    new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
-  }
-
   /** Shows the dialog to start a new city or load a saved one. */
   public void doNewCity(boolean firstTime) {
-    simulation.whilePaused(
-        () -> NewCityDialog.show(frame, !firstTime, settings, cityFactory, files, preferences));
+    simulation.pausedUntil(() -> newCity.show(!firstTime));
   }
 
+  /** Stores the placement of the window and closes it, which ends the game. */
   private void closeWindow() {
-    if (files.mayDiscard()) {
-      persistWindowBounds();
-      frame.dispose();
-    }
+    placement.persist(application.bounds(), application.isMaximized());
+    application.close();
   }
 
   /**
-   * Restores the window bounds and maximized state from the previous session. On the first start
-   * (nothing stored yet) and when the stored bounds are no longer usable (e.g. a disconnected
-   * monitor), the window starts maximized.
+   * Places the window where it was in the previous session, or on the first start and when that
+   * place is gone, maximized (WindowPlacement).
    */
-  private void restoreWindowBounds() {
-    Optional<WindowBounds> saved = placement.restorable();
-    saved.ifPresentOrElse(
-        bounds -> frame.setBounds(bounds.x(), bounds.y(), bounds.width(), bounds.height()),
-        () -> {
-          // the content fills whatever it gets, so the window cannot be packed around it
-          ScreenArea screen = usableBounds(frame.getGraphicsConfiguration());
-          frame.setSize(
-              Math.min(FIRST_WIDTH, screen.width()), Math.min(FIRST_HEIGHT, screen.height()));
-          frame.setLocationRelativeTo(null);
-        });
-
-    // Remember the normal bounds before maximizing so that restoring the window later
-    // returns to this size instead of the full-screen size.
-    placement.setNormalBounds(bounds());
-    if (saved.map(WindowBounds::maximized).orElse(true)) {
-      frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+  private void placeWindow() {
+    ScreenArea opening = placement.opening();
+    application.placeAt(opening);
+    // restoring a maximized window returns to these bounds instead of the full-screen size
+    placement.setNormalBounds(opening);
+    if (placement.opensMaximized()) {
+      application.maximize();
     }
-  }
-
-  private void persistWindowBounds() {
-    placement.persist(bounds(), isMaximized());
-  }
-
-  private void trackBounds() {
-    placement.track(bounds(), isMaximized());
-  }
-
-  private ScreenArea bounds() {
-    return area(frame.getBounds());
-  }
-
-  private static ScreenArea area(Rectangle bounds) {
-    return new ScreenArea(bounds.x, bounds.y, bounds.width, bounds.height);
-  }
-
-  private boolean isMaximized() {
-    return (frame.getExtendedState() & Frame.MAXIMIZED_BOTH) == Frame.MAXIMIZED_BOTH;
-  }
-
-  /** Usable area of every screen (without taskbar/dock insets), for validating restored bounds. */
-  private static List<ScreenArea> screenBounds() {
-    if (GraphicsEnvironment.isHeadless()) {
-      return List.of();
-    }
-    return Arrays.stream(GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices())
-        .map(GraphicsDevice::getDefaultConfiguration)
-        .map(MainWindow::usableBounds)
-        .toList();
-  }
-
-  private static ScreenArea usableBounds(GraphicsConfiguration config) {
-    Rectangle bounds = config.getBounds();
-    Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
-    return new ScreenArea(
-        bounds.x + insets.left,
-        bounds.y + insets.top,
-        bounds.width - insets.left - insets.right,
-        bounds.height - insets.top - insets.bottom);
   }
 
   private boolean isOnScreen(CityLocation location) {
@@ -546,8 +450,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),
-        zoomFactor(),
-        gameWindow,
+        interfaceZoom,
+        application.getAppearance(),
         statusBar,
         demandGauge,
         palette,
@@ -558,14 +462,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private void showBudgetWindow() {
-    simulation.whilePaused(() -> {
-      showBudgetDialog(
-          frame,
-          BudgetForm.from(
-              getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
-          preferences.currentTheme(),
-          zoomFactor());
-    });
+    simulation.pausedUntil(() ->
+        showBudgetDialog(
+            application.getDialogs(),
+            BudgetForm.from(
+                getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
+            preferences.currentTheme(),
+            interfaceZoom));
   }
 
   /** Shows a city that replaced the one played before. */
@@ -576,7 +479,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private void showName(Optional<String> cityName) {
-    frame.setTitle(CityFileNames.caption(cityName));
+    application.showTitle(CityFileNames.caption(cityName));
     status.showName(cityName);
   }
 
@@ -605,7 +508,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
     return new ToolReactions(
-        () -> simulation.askPaused(destructionPrompts::confirmDemolition),
+        () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {
           notificationBoard.showZoneStatus(x, y, getPlayed().getZoneQuery().statusAt(x, y));
           secretFinder.queried(x, y);
@@ -627,41 +530,33 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void settings() {
-        simulation.whilePaused(() ->
-            settingsDialog(frame, preferences.currentOptions(), zoomFactor(), preferences::apply)
-                .setVisible(true));
+        simulation.pausedUntil(() ->
+            showSettingsDialog(
+                application.getDialogs(),
+                preferences.currentOptions(),
+                interfaceZoom,
+                preferences::apply));
       }
 
       @Override
       public void about() {
-        simulation.whilePaused(() ->
-            aboutDialog(frame, preferences.currentTheme(), zoomFactor(), new DesktopBrowser()::open)
-                .setVisible(true));
+        simulation.pausedUntil(() ->
+            showAboutDialog(
+                application.getDialogs(),
+                preferences.currentTheme(),
+                interfaceZoom,
+                new DesktopBrowser()::open));
       }
 
       @Override
       public void secrets() {
-        simulation.whilePaused(
+        simulation.pausedUntil(
             () -> prompts.showInformation(STRINGS.getString("secrets.title"), secrets.list()));
       }
 
       @Override
       public void exit() {
-        closeWindow();
-      }
-    };
-  }
-
-  private ComponentAdapter boundsTracker() {
-    return new ComponentAdapter() {
-      @Override
-      public void componentResized(ComponentEvent e) {
-        trackBounds();
-      }
-
-      @Override
-      public void componentMoved(ComponentEvent e) {
-        trackBounds();
+        application.requestClose();
       }
     };
   }

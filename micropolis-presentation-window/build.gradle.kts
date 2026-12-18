@@ -23,13 +23,11 @@ dependencies {
   implementation(libs.compose.desktop.windows.x64)
   api(project(":micropolis-presentation-client"))
   api(project(":micropolis-gameplay"))
-  api(project(":micropolis-subsystems"))
-  api(project(":micropolis-presentation-views"))
+  api(project(":micropolis-foundation"))
+  api(libs.guava)
   testImplementation(project(":micropolis-testing"))
   testImplementation(testFixtures(project(":micropolis-foundation")))
   testImplementation(testFixtures(project(":micropolis-presentation-client")))
-  testImplementation(testFixtures(project(":micropolis-subsystems")))
-  testImplementation(testFixtures(project(":micropolis-presentation-views")))
 }
 
 // files of other directories that tests read, so that a change to them runs the tests again
@@ -37,14 +35,13 @@ tasks.test {
   inputs
     .files(
       "../packaging/linux/Micropolis.desktop",
-      "../micropolis-subsystems/src/main/resources/strings",
       "../micropolis-presentation-client/src/main/resources/strings",
     )
     .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// the window and the adapters around it, which only wire (AGENTS.md 5.4a): 17.7 % after the menus
-// and
+// the window and the adapters around it, which only wire (AGENTS.md 5.4a), and the subsystems
+// below it: 31.8 % after the subsystems joined the module (#842); 17.7 % after the menus and
 // the keys moved to the client with their Compose port (#839); 37.3 % after the
 // controllers of the large map moved to the client with its Compose port (#833, maintainer
 // decision); 47.3 % after the game,
@@ -52,5 +49,5 @@ tasks.test {
 // SettingsActions moved to the client (#599); 53.5 % after SimulationLoop and IdlePause moved to
 // the client (#597); 56.8 % after ToolController moved to the client (#598); 59.79 % after
 // CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the
-// views and subsystems have their own, higher gates
-coverageGate { minimumLineCoverage = "0.177".toBigDecimal() }
+// subsystems have their own, higher gate
+coverageGate { minimumLineCoverage = "0.318".toBigDecimal() }

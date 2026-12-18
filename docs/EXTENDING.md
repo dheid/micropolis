@@ -58,7 +58,7 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 4. **Tool**: a `BuildingTool` constant in `MicropolisTool` ([Add a tool](#add-a-tool)).
 5. **Tests**: the behavior in `micropolis-gameplay/src/test/java/micropolisj/gameplay/building/`;
    `EngineGoldenMasterTest` and `DeterministicSimulationTest` pin the simulation, so a deliberate change updates them.
-   New tiles also change `RenderingTest` pictures in `micropolis-subsystems`.
+   New tiles also change the rendering pictures of `micropolis-presentation-compose` (`src/jvmTest/resources/rendering/`).
 
 ## Add a disaster
 

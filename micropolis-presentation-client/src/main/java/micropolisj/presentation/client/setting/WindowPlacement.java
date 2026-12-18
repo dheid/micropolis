@@ -11,6 +11,11 @@ import org.jspecify.annotations.Nullable;
 /** Remembers where the main window was, across sessions. */
 @RequiredArgsConstructor
 public final class WindowPlacement {
+  /** The size the window returns to from maximized on the first start, before it is resized. */
+  private static final int FIRST_WIDTH = 1280;
+
+  private static final int FIRST_HEIGHT = 800;
+
   private final UserSettings settings;
   // supplies the usable area of every screen
   private final Supplier<List<ScreenArea>> screens;
@@ -24,6 +29,37 @@ public final class WindowPlacement {
   public Optional<WindowBounds> restorable() {
     return Optional.ofNullable(settings.getWindowBounds())
         .filter(bounds -> WindowScreens.isVisibleOnAny(bounds, screens.get()));
+  }
+
+  /**
+   * Where the window opens: where it was in the previous session, or on the first start and when
+   * that place can no longer be seen (a disconnected monitor), in the middle of the first screen at
+   * most {@value #FIRST_WIDTH} x {@value #FIRST_HEIGHT} large.
+   */
+  public ScreenArea opening() {
+    return restorable()
+        .map(bounds -> new ScreenArea(bounds.x(), bounds.y(), bounds.width(), bounds.height()))
+        .orElseGet(this::centered);
+  }
+
+  /** Whether the window opens maximized: as before, and on the first start. */
+  public boolean opensMaximized() {
+    return restorable().map(WindowBounds::maximized).orElse(true);
+  }
+
+  private ScreenArea centered() {
+    List<ScreenArea> all = screens.get();
+    if (all.isEmpty()) {
+      return new ScreenArea(0, 0, FIRST_WIDTH, FIRST_HEIGHT);
+    }
+    ScreenArea screen = all.getFirst();
+    int width = Math.min(FIRST_WIDTH, screen.width());
+    int height = Math.min(FIRST_HEIGHT, screen.height());
+    return new ScreenArea(
+        screen.x() + (screen.width() - width) / 2,
+        screen.y() + (screen.height() - height) / 2,
+        width,
+        height);
   }
 
   /** Follows the bounds of the window, so that a maximized one knows where to return to. */

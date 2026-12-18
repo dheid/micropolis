@@ -1,9 +1,11 @@
 package micropolisj.presentation.client.persistence;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,7 +59,7 @@ public final class CityFiles {
     this.samples =
         new SampleCities(
             cities,
-            simulation::whilePaused,
+            simulation,
             this::mayDiscard,
             (city, title) -> {
               started(city, Optional.empty());
@@ -67,7 +69,7 @@ public final class CityFiles {
     this.scenarios =
         new ScenarioCities(
             cities,
-            simulation::whilePaused,
+            simulation,
             this::mayDiscard,
             (city, scenario) -> {
               started(city, Optional.empty());
@@ -95,107 +97,132 @@ public final class CityFiles {
   /**
    * Offers to save unsaved changes.
    *
-   * @return whether the city may be discarded now
+   * @return whether the city may be discarded, once the player has decided
    */
-  public boolean mayDiscard() {
+  public CompletionStage<Boolean> mayDiscard() {
     if (!changes.isDirty()) {
-      return true;
+      return completedStage(true);
     }
-    AtomicBoolean discard = new AtomicBoolean();
-    simulation.whilePaused(() ->
-        discard.set(
-            switch (prompts.askSaveChanges()) {
-              case SAVE -> save();
-              case DISCARD -> true;
-              case CANCEL -> false;
-            }));
-    return discard.get();
+    return simulation.pausedUntil(() ->
+        prompts
+            .askSaveChanges()
+            .thenCompose(choice ->
+                switch (choice) {
+                  case SAVE -> save();
+                  case DISCARD -> completedStage(true);
+                  case CANCEL -> completedStage(false);
+                }));
   }
 
-  /** Saves to the file the city came from, asking for one if there is none yet. */
-  public boolean save() {
+  /**
+   * Saves to the file the city came from, asking for one if there is none yet.
+   *
+   * @return whether the city was saved, once the player has answered every question
+   */
+  public CompletionStage<Boolean> save() {
     if (currentFile == null) {
       return saveAs();
     }
     try {
       AtomicFile.write(currentFile.toPath(), game.city().getStorage()::save);
       markSaved();
-      return true;
+      return completedStage(true);
     } catch (IOException e) {
       LOG.error("Cannot save city file {}", currentFile, e);
-      prompts.showError(CityFileNames.message("main.error_save_city", currentFile));
-      return false;
+      return prompts
+          .showError(CityFileNames.message("main.error_save_city", currentFile))
+          .thenApply(closed -> false);
     }
   }
 
-  public boolean saveAs() {
-    AtomicBoolean saved = new AtomicBoolean();
-    simulation.whilePaused(() ->
+  /**
+   * Saves to a file the player picks, after asking whether an existing one may be replaced.
+   *
+   * @return whether the city was saved, once the player has answered every question
+   */
+  public CompletionStage<Boolean> saveAs() {
+    return simulation.pausedUntil(() ->
         prompts
             .chooseCityToSave()
-            .map(CityFileNames::withExtension)
-            // asked here: the chooser does not know the extension yet
-            .filter(file -> !file.exists() || prompts.confirmReplace(file))
-            .ifPresent(file -> saved.set(saveTo(file))));
-    return saved.get();
+            .thenCompose(chosen ->
+                chosen
+                    .map(CityFileNames::withExtension)
+                    // asked here: the chooser does not know the extension yet
+                    .map(file ->
+                        file.exists()
+                            ? prompts
+                                .confirmReplace(file)
+                                .thenCompose(
+                                    replace -> replace ? saveTo(file) : completedStage(false))
+                            : saveTo(file))
+                    .orElseGet(() -> completedStage(false))));
   }
 
-  /** Lets the player pick a saved city, after offering to save the current one. */
-  public void load() {
-    if (mayDiscard()) {
-      openChosen(prompts);
-    }
+  /**
+   * Lets the player pick a saved city, after offering to save the current one.
+   *
+   * @return whether a city was opened, once the player has decided
+   */
+  public CompletionStage<Boolean> load() {
+    return mayDiscard()
+        .thenCompose(discard -> discard ? openChosen(prompts) : completedStage(false));
   }
 
   /**
    * Opens a city picked with the given prompts.
    *
-   * @return whether a city was opened
+   * @return whether a city was opened, once the player has picked one or none
    */
-  public boolean openChosen(UserPrompts chooser) {
-    AtomicBoolean opened = new AtomicBoolean();
-    simulation.whilePaused(
-        () -> chooser.chooseCityToOpen().ifPresent(file -> opened.set(open(file, chooser))));
-    return opened.get();
+  public CompletionStage<Boolean> openChosen(UserPrompts chooser) {
+    return simulation.pausedUntil(() ->
+        chooser
+            .chooseCityToOpen()
+            .thenCompose(chosen ->
+                chosen.map(file -> open(file, chooser)).orElseGet(() -> completedStage(false))));
   }
 
   /**
    * Opens a city of the recent-cities list, which drops entries that cannot be opened.
    *
-   * @return whether the city was opened
+   * @return whether the city was opened, once the player has decided
    */
-  public boolean openRecent(File file) {
-    if (!mayDiscard()) {
-      return false;
-    }
-    AtomicBoolean opened = new AtomicBoolean();
-    simulation.whilePaused(() -> {
-      opened.set(open(file, prompts));
-      if (!opened.get()) {
-        recent.forget(file.getPath());
-      }
-    });
-    return opened.get();
+  public CompletionStage<Boolean> openRecent(File file) {
+    return mayDiscard()
+        .thenCompose(discard ->
+            discard
+                ? simulation.pausedUntil(() ->
+                    open(file, prompts)
+                        .thenApply(opened -> {
+                          if (!opened) {
+                            recent.forget(file.getPath());
+                          }
+                          return opened;
+                        }))
+                : completedStage(false));
   }
 
-  private boolean open(File file, UserPrompts errors) {
-    Optional<City> city = reader.read(file, errors);
-    city.ifPresent(each -> started(each, Optional.of(file)));
-    return city.isPresent();
+  private CompletionStage<Boolean> open(File file, UserPrompts errors) {
+    return reader
+        .read(file, errors)
+        .thenApply(city -> {
+          city.ifPresent(each -> started(each, Optional.of(file)));
+          return city.isPresent();
+        });
   }
 
   @SuppressWarnings("PMD.AvoidCatchingGenericException") // the player must learn about it
-  private boolean saveTo(File file) {
+  private CompletionStage<Boolean> saveTo(File file) {
     currentFile = file;
     try {
       AtomicFile.write(file.toPath(), game.city().getStorage()::save);
     } catch (IOException | RuntimeException e) {
       LOG.error("Cannot save city file {}", file, e);
-      prompts.showError(CityFileNames.message("main.error_save_city", file));
-      return false;
+      return prompts
+          .showError(CityFileNames.message("main.error_save_city", file))
+          .thenApply(closed -> false);
     }
     markSaved();
     recent.remember(file.getPath());
-    return true;
+    return completedStage(true);
   }
 }

@@ -3,6 +3,8 @@ package micropolisj.presentation.client.menu;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.game.GameActions;
@@ -32,6 +34,7 @@ public final class MainMenu {
           Disaster.AIR_CRASH);
 
   private final MenuActions actions;
+  private final Function<Disaster, CompletionStage<Boolean>> disasters;
 
   private final CityFiles files;
   private final AutosaveRestore autosaves;
@@ -52,6 +55,7 @@ public final class MainMenu {
       ToolOutcome strokes,
       MenuState state,
       ErrorReporter errors) {
+    this.disasters = game::invoke;
     this.files = files;
     this.autosaves = autosaves;
     this.zoom = zoom;
@@ -84,19 +88,25 @@ public final class MainMenu {
     return MenuCommands.group(
         "menu.game",
         List.of(
-            commands.plain(
+            commands.asking(
                 "menu.game.new",
-                () -> {
-                  if (files.mayDiscard()) {
-                    actions.get("menu.game.new").run();
-                  }
-                }),
-            commands.plain("menu.game.load", files::load),
-            commands.plain("menu.game.samples", () -> files.getSamples().load()),
-            commands.plain("menu.game.scenarios", () -> files.getScenarios().load()),
-            commands.plain("menu.game.save", files::save),
-            commands.plain("menu.game.save_as", files::saveAs),
-            commands.plain(
+                () ->
+                    files
+                        .mayDiscard()
+                        .thenAccept(discard -> {
+                          if (discard) {
+                            actions.get("menu.game.new").run();
+                          }
+                        }),
+                /* enabled= */ true),
+            commands.asking("menu.game.load", files::load, /* enabled= */ true),
+            commands.asking(
+                "menu.game.samples", () -> files.getSamples().load(), /* enabled= */ true),
+            commands.asking(
+                "menu.game.scenarios", () -> files.getScenarios().load(), /* enabled= */ true),
+            commands.asking("menu.game.save", files::save, /* enabled= */ true),
+            commands.asking("menu.game.save_as", files::saveAs, /* enabled= */ true),
+            commands.asking(
                 "menu.game.restore_autosave", autosaves::choose, state.isAutosavesAvailable()),
             new MenuSeparator(),
             recentCitiesMenu(),
@@ -184,9 +194,10 @@ public final class MainMenu {
     List<MenuEntry> entries = new ArrayList<>();
     for (Disaster disaster : DISASTERS) {
       entries.add(
-          commands.plain(
+          commands.asking(
               "menu.disasters." + disaster.name(),
-              actions.get("menu.disasters." + disaster.name())));
+              () -> disasters.apply(disaster),
+              /* enabled= */ true));
     }
     return MenuCommands.group("menu.disasters", entries);
   }

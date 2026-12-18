@@ -20,7 +20,7 @@ body:
       label: Steps
       description: The change as numbered, concrete steps. Name modules, packages, classes and methods with their exact names.
       placeholder: |
-        1. Move `micropolisj.presentation.views.TaxRates` to `micropolisj.presentation.client` (module `micropolis-presentation-client`).
+        1. Move `micropolisj.presentation.window.TaxRates` to `micropolisj.presentation.client` (module `micropolis-presentation-client`).
         2. Replace its use of `java.awt.Color` with …
         3. Update `docs/ARCHITECTURE.md`.
     validations:
@@ -32,7 +32,7 @@ body:
       description: Checkable acceptance criteria, one per line. Each one can be answered with yes or no by reading the diff or running a command.
       placeholder: |
         - [ ] `TaxRatesTest` covers rounding at 0 % and 20 %
-        - [ ] No class in `micropolis-presentation-views` uses `TaxRates` through `java.awt`
+        - [ ] No class in `micropolis-presentation-window` uses `TaxRates` through `java.awt`
         - [ ] Golden masters unchanged
     validations:
       required: true

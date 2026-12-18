@@ -167,7 +167,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           PART_1_MODULES: >-
-            micropolis-foundation micropolis-testing micropolis-gameplay micropolis-subsystems
+            micropolis-foundation micropolis-testing micropolis-gameplay
             micropolis-presentation-client micropolis-presentation-playtest
         run: |
           tasks=()
@@ -273,7 +273,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           PART_1_MODULES: >-
-            micropolis-foundation micropolis-testing micropolis-gameplay micropolis-subsystems
+            micropolis-foundation micropolis-testing micropolis-gameplay
             micropolis-presentation-client micropolis-presentation-playtest
         run: |
           tasks=()

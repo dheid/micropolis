@@ -11,7 +11,6 @@ import static micropolisj.testing.GamePackages.PLAYTEST;
 import static micropolisj.testing.GamePackages.PRESENTATION;
 import static micropolisj.testing.GamePackages.SIMULATION;
 import static micropolisj.testing.GamePackages.SUBSYSTEMS;
-import static micropolisj.testing.GamePackages.VIEWS;
 import static micropolisj.testing.GamePackages.WINDOW;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,7 +86,7 @@ class LayersArchitectureTest {
           .layer(LAUNCHER_LAYER)
           .definedBy(LAUNCHER)
           .layer(FRONT_END_LAYER)
-          .definedBy(WINDOW, VIEWS)
+          .definedBy(WINDOW)
           .layer(SUBSYSTEM_LAYER)
           .definedBy(SUBSYSTEMS)
           .layer(CLIENT_LAYER)

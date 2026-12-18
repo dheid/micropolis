@@ -48,7 +48,7 @@ class CityReplacingTest {
   void isNotSavedWhenReplacingIsDeclined() throws IOException {
     game.getPrompts().setFileToSave(Optional.of(otherCity()));
 
-    assertThat(game.getFiles().saveAs()).isFalse();
+    assertThat(game.getFiles().saveAs()).isCompletedWithValue(false);
   }
 
   @Test
