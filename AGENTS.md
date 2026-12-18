@@ -984,4 +984,7 @@ once they turn into a general rule; delete them once fixed.
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 - 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
   more top-level Kotlin file or class breaks distribution – put a new one into a package of its topic (`compose.focus`).
+- 2026-12-18 – `SettingsContentSizeTest` measured 754 px on macOS but 797 px in the Linux CI with the same code, because
+  the wider letter spacing of `bodyLarge` wrapped the check boxes of the settings into one more row with Linux fonts –
+  keep the settings labels at `MicropolisTheme.type.label` and leave headroom below 760 px when measuring on macOS.
 
