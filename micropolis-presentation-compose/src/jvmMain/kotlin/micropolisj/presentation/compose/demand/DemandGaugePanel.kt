@@ -1,24 +1,15 @@
 package micropolisj.presentation.compose.demand
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.DemandView
 import micropolisj.gameplay.view.CityEventSource
-import micropolisj.presentation.client.demand.DemandBars
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.loadGameImage
-
-private const val BACKGROUND = "/game-images/icons/demandg.png"
 
 /**
  * The demand gauge, which the status bar shows. It draws the demand of the city given to [setCity]
@@ -33,14 +24,9 @@ public class DemandGaugePanel(theme: InterfaceTheme, zoom: Float) : Appearance {
   /** The gauge, as the status bar lays it out. */
   @Composable
   internal fun Content() {
-    val background = remember { loadGameImage(BACKGROUND) }
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        Box(Modifier.size(DemandBars.PICTURE_WIDTH.dp, DemandBars.PICTURE_HEIGHT.dp)) {
-          shown?.let {
-            DemandGauge(it, background, DemandColors.forTheme(currentTheme), { onActivate?.run() })
-          }
-        }
+        shown?.let { DemandGauge(it, DemandColors.forTheme(currentTheme)) { onActivate?.run() } }
       }
     }
   }

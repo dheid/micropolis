@@ -47,11 +47,9 @@ public final class InterfaceColors {
           entry("Micropolis.notification.query.background", 0xffa500),
           entry("Micropolis.notification.alert.background", 0xff6b6b),
           entry("Micropolis.notification.milestone.background", 0x7fff7f),
-          entry("Micropolis.demand.background", 0xffffff),
-          entry("Micropolis.demand.outline", 0x000000),
-          entry("Micropolis.demand.residential", 0x00ff00),
-          entry("Micropolis.demand.commercial", 0x0000ff),
-          entry("Micropolis.demand.industrial", 0xffff00));
+          entry("Micropolis.demand.residential", 0x2e9d4f),
+          entry("Micropolis.demand.commercial", 0x2f6fd0),
+          entry("Micropolis.demand.industrial", 0xc8962a));
   private static final Map<String, Integer> DARK =
       Map.ofEntries(
           entry("@background", 0x313438),
@@ -85,11 +83,9 @@ public final class InterfaceColors {
           entry("Micropolis.notification.query.background", 0xffa500),
           entry("Micropolis.notification.alert.background", 0xff6b6b),
           entry("Micropolis.notification.milestone.background", 0x7fff7f),
-          entry("Micropolis.demand.background", 0xffffff),
-          entry("Micropolis.demand.outline", 0x000000),
-          entry("Micropolis.demand.residential", 0x00ff00),
-          entry("Micropolis.demand.commercial", 0x0000ff),
-          entry("Micropolis.demand.industrial", 0xffff00));
+          entry("Micropolis.demand.residential", 0x6fd08f),
+          entry("Micropolis.demand.commercial", 0x8ab4f8),
+          entry("Micropolis.demand.industrial", 0xc8962a));
   private static final Map<String, Integer> HIGH_CONTRAST =
       Map.ofEntries(
           entry("@background", 0x000000),
@@ -137,8 +133,6 @@ public final class InterfaceColors {
           entry("Micropolis.notification.query.background", 0xffc040),
           entry("Micropolis.notification.alert.background", 0xff8a8a),
           entry("Micropolis.notification.milestone.background", 0x7fff7f),
-          entry("Micropolis.demand.background", 0xffffff),
-          entry("Micropolis.demand.outline", 0x000000),
           entry("Micropolis.demand.residential", 0x00ff00),
           entry("Micropolis.demand.commercial", 0x0000ff),
           entry("Micropolis.demand.industrial", 0xffff00));

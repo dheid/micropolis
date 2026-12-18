@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.presentation.client.demand.DemandBars
 import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -29,8 +28,8 @@ import micropolisj.presentation.compose.tools.PALETTE_WIDTH
 internal fun windowLayout(menuBar: Boolean): WindowLayout =
   WindowLayout(
     if (menuBar) DEFAULT_SIZES.control.value.toInt() else 0,
-    maxOf(STATUS_BAR_HEIGHT, DemandBars.PICTURE_HEIGHT),
-    DemandBars.PICTURE_WIDTH + STATUS_BAR_WIDTH,
+    STATUS_BAR_HEIGHT,
+    STATUS_BAR_WIDTH,
     PALETTE_WIDTH,
     SIDE_PANEL_WIDTH,
     GRAPHS_HEIGHT,

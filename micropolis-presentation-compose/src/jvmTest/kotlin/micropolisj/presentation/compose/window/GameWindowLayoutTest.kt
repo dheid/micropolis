@@ -18,12 +18,13 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.util.Locale
-import micropolisj.presentation.client.demand.DemandBars
 import micropolisj.presentation.client.layout.FoldingPart
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
+private val DEMAND_WIDTH = 42.dp
+private val DEMAND_HEIGHT = 44.dp
 private val PARTS = listOf("menu", "demand", "status", "tools", "map", "graphs", "side")
 
 @OptIn(ExperimentalTestApi::class)
@@ -36,10 +37,7 @@ class GameWindowLayoutTest {
           WindowSlots(
             menuBar = { Box(Modifier.fillMaxWidth().height(32.dp).testTag("menu")) },
             demand = {
-              Box(
-                Modifier.size(DemandBars.PICTURE_WIDTH.dp, DemandBars.PICTURE_HEIGHT.dp)
-                  .testTag("demand")
-              )
+              Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT).testTag("demand"))
             },
             status = { Part("status") },
             tools = { Part("tools") },
