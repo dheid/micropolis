@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -33,9 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val PADDING = 16.dp
-private val RELATED = 8.dp
 private val OPEN_WIDTH = 220.dp
 
 /** The texts of the "new city" dialog. */
@@ -108,15 +106,15 @@ public fun NewCityContent(
   val continueOffered = view.continueName != null
   DialogButtons(
     primary = if (continueOffered) continued else found,
-    modifier = Modifier.padding(PADDING),
+    modifier = Modifier.padding(MicropolisTheme.spacing.m),
     cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
     secondary = listOfNotNull(found.takeIf { continueOffered }),
     onEscape = handlers.onDismiss,
-    verticalArrangement = Arrangement.spacedBy(PADDING),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
     Row(
       Modifier.height(IntrinsicSize.Min),
-      horizontalArrangement = Arrangement.spacedBy(PADDING),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
     ) {
       FoundColumn(view, texts, handlers, preview)
       VerticalDivider(Modifier.fillMaxHeight())
@@ -127,7 +125,7 @@ public fun NewCityContent(
 
 @Composable
 private fun Heading(text: String) {
-  Text(text, style = MaterialTheme.typography.titleMedium)
+  Text(text, style = MicropolisTheme.type.section)
 }
 
 @Composable
@@ -137,21 +135,21 @@ private fun FoundColumn(
   handlers: NewCityHandlers,
   preview: @Composable () -> Unit,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(RELATED)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
     Heading(texts.newCity)
     Row(
-      horizontalArrangement = Arrangement.spacedBy(RELATED),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       ArrowButton("‹", texts.previous, view.canGoPrevious, handlers.onPrevious)
       Box(Modifier.semantics { contentDescription = texts.preview }) { preview() }
       ArrowButton("›", texts.next, !view.busy, handlers.onNext)
     }
-    Spacer(Modifier.height(RELATED))
+    Spacer(Modifier.height(MicropolisTheme.spacing.s))
     Heading(texts.difficulty)
     Row(
       Modifier.selectableGroup().semantics { contentDescription = texts.difficulty },
-      horizontalArrangement = Arrangement.spacedBy(RELATED),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     ) {
       texts.levels.forEachIndexed { level, name ->
         Row(
@@ -184,7 +182,10 @@ private fun OpenColumn(
   handlers: NewCityHandlers,
 ) {
   var noBrowser by remember { mutableStateOf(false) }
-  Column(Modifier.width(OPEN_WIDTH), verticalArrangement = Arrangement.spacedBy(RELATED)) {
+  Column(
+    Modifier.width(OPEN_WIDTH),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+  ) {
     if (view.continueName != null) {
       Heading(texts.continueTitle)
       Text(view.continueName.orEmpty())

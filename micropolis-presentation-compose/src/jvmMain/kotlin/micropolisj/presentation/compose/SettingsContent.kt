@@ -14,7 +14,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -38,13 +37,10 @@ import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** The width of the settings form before the interface size is applied. */
 internal val SETTINGS_WIDTH: Dp = 720.dp
-
-private val PADDING = 12.dp
-private val RELATED = 4.dp
-private val ROW_HEIGHT = 28.dp
 
 /**
  * The settings form. It shows and edits a copy of [options]; nothing leaves it until the player
@@ -76,10 +72,10 @@ public fun SettingsContent(
           onSave(shown)
           onCancel()
         },
-      modifier = Modifier.width(SETTINGS_WIDTH).padding(PADDING),
+      modifier = Modifier.width(SETTINGS_WIDTH).padding(MicropolisTheme.spacing.m),
       cancel = DialogAction(cancel, onCancel),
       secondary = listOf(DialogAction(reset) { change { reset() } }),
-      verticalArrangement = Arrangement.spacedBy(RELATED),
+      verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     ) {
       Switches(shown, model.isSmoothScaling, change)
       Choices(shown, change)
@@ -94,7 +90,7 @@ private fun Switches(
   smooth: Boolean,
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(PADDING)) {
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
     Switch("settings.autosave", options.autosave()) { change { setAutosave(it) } }
     Switch("settings.smooth_scaling", smooth) {
       change { setSmoothScaling(it) }
@@ -159,32 +155,32 @@ private fun Choices(options: GameOptions, change: (SettingsModel.() -> Unit) -> 
 @Composable
 private fun Switch(key: String, checked: Boolean, onChange: (Boolean) -> Unit) {
   Row(
-    Modifier.defaultMinSize(minHeight = ROW_HEIGHT)
+    Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.target)
       .toggleable(checked, role = Role.Checkbox, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked, onCheckedChange = null)
-    Text(guiText(key), style = MaterialTheme.typography.bodyMedium)
+    Text(guiText(key), style = MicropolisTheme.type.body)
   }
 }
 
 @Composable
 private fun Radio(label: String, selected: Boolean, onSelect: () -> Unit) {
   Row(
-    Modifier.defaultMinSize(minHeight = ROW_HEIGHT)
+    Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.target)
       .selectable(selected, role = Role.RadioButton, onClick = onSelect),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     RadioButton(selected, onClick = null)
-    Text(label, style = MaterialTheme.typography.bodyMedium)
+    Text(label, style = MicropolisTheme.type.body)
   }
 }
 
 @Composable
 private fun LabeledRow(key: String, field: @Composable () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(guiText(key), Modifier.width(LABEL_WIDTH), style = MaterialTheme.typography.bodyMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(PADDING)) { field() }
+    Text(guiText(key), Modifier.width(LABEL_WIDTH), style = MicropolisTheme.type.body)
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) { field() }
   }
 }
 
@@ -208,7 +204,7 @@ private fun <T> Dropdown(
         Modifier.semantics { contentDescription = label },
         enabled = enabled,
       ) {
-        Text(name(current), style = MaterialTheme.typography.bodyMedium)
+        Text(name(current), style = MicropolisTheme.type.body)
       }
       DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
         choices.forEach { choice ->

@@ -23,10 +23,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.unit.dp
-
-private val SET_APART = 32.dp
-private val RELATED = 8.dp
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
  * The body of a dialog: its [content] above the button row of the dialog rules. [cancel], the
@@ -68,12 +65,12 @@ public fun DialogButtons(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       if (cancel != null) {
         OutlinedButton(onClick = cancel.onClick) { Text(cancel.label) }
-        Spacer(Modifier.width(SET_APART))
+        Spacer(Modifier.width(MicropolisTheme.spacing.apart))
       }
       Spacer(Modifier.weight(1f))
       secondary.forEach { action ->
         OutlinedButton(onClick = action.onClick) { Text(action.label) }
-        Spacer(Modifier.width(RELATED))
+        Spacer(Modifier.width(MicropolisTheme.spacing.s))
       }
       Button(onClick = primary.onClick, Modifier.focusRequester(focus)) { Text(primary.label) }
     }

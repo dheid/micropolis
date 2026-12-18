@@ -36,9 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val PADDING = 16.dp
-private val RELATED = 8.dp
 private val LIST_WIDTH = 160.dp
 private val TEXT_WIDTH = 320.dp
 
@@ -77,7 +76,7 @@ public fun ScenarioContent(
     primary = DialogAction(texts.start) { onStart(chosen) },
     cancel = DialogAction(texts.cancel, onCancel),
     modifier =
-      Modifier.padding(PADDING).onPreviewKeyEvent { event ->
+      Modifier.padding(MicropolisTheme.spacing.m).onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
           Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)
@@ -86,10 +85,10 @@ public fun ScenarioContent(
         }
         true
       },
-    verticalArrangement = Arrangement.spacedBy(RELATED),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     // the briefing takes only the room the buttons leave, or a long one pushes them out
-    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(PADDING)) {
+    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       Column(
         Modifier.width(LIST_WIDTH).focusable().selectableGroup().semantics {
           contentDescription = texts.list
@@ -112,9 +111,9 @@ public fun ScenarioContent(
               .pointerInput(index) {
                 detectTapGestures(onPress = { chosen = index }, onDoubleTap = { onStart(index) })
               }
-              .padding(RELATED),
+              .padding(MicropolisTheme.spacing.s),
             color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MicropolisTheme.type.body,
           )
         }
       }
@@ -127,7 +126,7 @@ public fun ScenarioContent(
 private fun Details(item: ScenarioItem, previewName: String, preview: @Composable () -> Unit) {
   Column(
     Modifier.width(TEXT_WIDTH).verticalScroll(rememberScrollState()),
-    verticalArrangement = Arrangement.spacedBy(RELATED),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     Box(Modifier.semantics { contentDescription = previewName }) { preview() }
     Text(item.facts + "\n" + item.goal)
