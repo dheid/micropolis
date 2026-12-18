@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.ServiceLoader;
-import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
 import micropolisj.foundation.map.MapState;
 import micropolisj.gameplay.City;
@@ -22,6 +21,7 @@ import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.PictureView;
 import micropolisj.presentation.playtest.picture.Tile;
 import micropolisj.presentation.playtest.picture.TileArea;
+import micropolisj.testing.OtherThread;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -95,12 +95,12 @@ class ComposeCityPainterTest {
   // Compose observers belong to one thread, and the tests of a JVM run on several
   @ParameterizedTest
   @EnumSource(PictureView.class)
-  void paintsOnWhicheverThreadAsks(PictureView view) throws Exception {
+  void paintsOnWhicheverThreadAsks(PictureView view) throws IOException {
     City city = city();
     PictureRequest request = request(view, new Tile(12, 13));
     painter.paint(city, request);
 
-    byte[] picture = CompletableFuture.supplyAsync(() -> paint(city, request)).get();
+    byte[] picture = OtherThread.call(() -> paint(city, request));
 
     assertThat(picture).isEqualTo(painter.paint(city, request));
   }

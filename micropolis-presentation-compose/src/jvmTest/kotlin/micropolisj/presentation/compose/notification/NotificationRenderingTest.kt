@@ -16,6 +16,7 @@ import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.testing.OtherThread
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
@@ -36,8 +37,16 @@ class NotificationRenderingTest {
     kind: String,
     open: (NotificationBoard) -> Unit,
   ): java.awt.image.BufferedImage {
-    val board = NotificationBoard(City(Random(1)).mapSource)
-    open(board)
+    val png = draw(theme, zoom, board(open))
+    SHOTS.mkdirs()
+    File(SHOTS, "notification-$kind-$theme-${(zoom * 100).toInt()}.png").writeBytes(png)
+    return ImageIO.read(ByteArrayInputStream(png))
+  }
+
+  private fun board(open: (NotificationBoard) -> Unit): NotificationBoard =
+    NotificationBoard(City(Random(1)).mapSource).also(open)
+
+  private fun draw(theme: InterfaceTheme, zoom: Float, board: NotificationBoard): ByteArray {
     val scene =
       ImageComposeScene(
         width = (WIDTH * zoom).toInt(),
@@ -50,9 +59,7 @@ class NotificationRenderingTest {
       }
     val png = checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)).bytes
     scene.close()
-    SHOTS.mkdirs()
-    File(SHOTS, "notification-$kind-$theme-${(zoom * 100).toInt()}.png").writeBytes(png)
-    return ImageIO.read(ByteArrayInputStream(png))
+    return png
   }
 
   private fun alert(board: NotificationBoard) =
@@ -93,6 +100,14 @@ class NotificationRenderingTest {
         InterfaceColors.forTheme(InterfaceTheme.LIGHT)
           .getValue("Micropolis.notification.query.background")
       )
+  }
+
+  @Test
+  fun drawsTheSameOnAnotherThread() {
+    val board = board(::query)
+    val here = draw(InterfaceTheme.LIGHT, 1f, board)
+
+    assertThat(OtherThread.call { draw(InterfaceTheme.LIGHT, 1f, board) }).isEqualTo(here)
   }
 
   @Test

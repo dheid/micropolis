@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.messages
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
@@ -9,10 +10,37 @@ import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.testing.OtherThread
+import org.assertj.core.api.Assertions.assertThat
+import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalTestApi::class)
 class MessagesScreenTest {
+  private fun draw(log: MessageLog): ByteArray {
+    val scene =
+      ImageComposeScene(width = 300, height = 100) {
+        CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
+          MessagesScreen(log) { InterfaceTheme.LIGHT }
+        }
+      }
+    return try {
+      checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
+        .bytes
+    } finally {
+      scene.close()
+    }
+  }
+
+  @Test
+  fun drawsTheSameOnAnotherThread() {
+    val log = MessageLog()
+    log.append("Area must be bulldozed first.")
+    val here = draw(log)
+
+    assertThat(OtherThread.call { draw(log) }).isEqualTo(here)
+  }
+
   @Test
   fun showsAddedMessage() = runComposeUiTest {
     val log = MessageLog()
