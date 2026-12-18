@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.CityLocation
 import micropolisj.gameplay.CityListener
 import micropolisj.gameplay.event.MicropolisMessage
@@ -21,14 +19,12 @@ import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.ProblemRow
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
  * The problems that are named in the public opinion; the rest are left out, as on the Swing side.
  */
 private const val SHOWN_PROBLEMS = 4
-private val SECTION_GAP = 12.dp
-private val TOP_GAP = 6.dp
-private val ROW_GAP = 2.dp
 
 /**
  * The public opinion and the statistics of the city of [model] as one table: each label on the left
@@ -45,21 +41,21 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
       detach
     }
   Column(Modifier.fillMaxWidth()) {
-    Heading(guiText("public-opinion"), TOP_GAP)
-    Text(guiText("public-opinion-1"), Modifier.padding(top = TOP_GAP))
+    Heading(guiText("public-opinion"), MicropolisTheme.spacing.xs)
+    Text(guiText("public-opinion-1"), Modifier.padding(top = MicropolisTheme.spacing.xs))
     Entry(guiText("public-opinion-yes"), reading.yes)
     Entry(guiText("public-opinion-no"), reading.no)
-    Text(guiText("public-opinion-2"), Modifier.padding(top = TOP_GAP))
+    Text(guiText("public-opinion-2"), Modifier.padding(top = MicropolisTheme.spacing.xs))
     for (problem in reading.problems.take(SHOWN_PROBLEMS)) {
       Entry(problem.name(), problem.votesText())
     }
-    Heading(guiText("statistics-head"), SECTION_GAP)
+    Heading(guiText("statistics-head"), MicropolisTheme.spacing.m)
     Entry(guiText("stats-population"), reading.population)
     Entry(guiText("stats-net-migration"), reading.migration)
     Entry(guiText("stats-assessed-value"), reading.assessedValue)
     Entry(guiText("stats-category"), reading.cityClass)
     Entry(guiText("stats-game-level"), reading.gameLevel)
-    Heading(guiText("city-score-head"), SECTION_GAP)
+    Heading(guiText("city-score-head"), MicropolisTheme.spacing.m)
     Entry(guiText("city-score-current"), reading.score)
     Entry(guiText("city-score-change"), reading.scoreChange)
   }
@@ -70,14 +66,16 @@ private fun Heading(text: String, top: androidx.compose.ui.unit.Dp) {
   Text(
     text,
     Modifier.padding(top = top),
-    style = MaterialTheme.typography.titleSmall,
+    style = MicropolisTheme.type.section,
   )
 }
 
 @Composable
 private fun Entry(label: String, value: String) {
   Row(
-    Modifier.fillMaxWidth().padding(top = ROW_GAP).semantics(mergeDescendants = true) {},
+    Modifier.fillMaxWidth().padding(top = MicropolisTheme.spacing.xs).semantics(
+      mergeDescendants = true
+    ) {},
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Text(label)

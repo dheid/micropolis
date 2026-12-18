@@ -31,9 +31,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val FOCUS_WIDTH = 2.dp
-private val NAME_GAP = 12.dp
 
 /**
  * One tool button: its [name] (also what a screen reader says), the [tip] that appears on hover and
@@ -63,7 +63,7 @@ public fun ToolPaletteContent(
     Column(Modifier.selectableGroup()) {
       rows.forEach { row -> Row { row.forEach { ToolButton(it) } } }
     }
-    Text(chosenName, Modifier.padding(top = NAME_GAP))
+    Text(chosenName, Modifier.padding(top = MicropolisTheme.spacing.s))
     Text(cost)
   }
 }

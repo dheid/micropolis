@@ -27,13 +27,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val HEADING_PADDING_X = 8.dp
-private val HEADING_PADDING_Y = 4.dp
-private val SIDE = 4.dp
-private val ABOVE_MAP = 8.dp
-private val AROUND_TEXT = 8.dp
-private val COLUMN_GAP = 8.dp
 private val EXCERPT_EDGE = 160.dp
 private const val FRAME_ALPHA = 0.35f
 
@@ -64,11 +59,11 @@ public fun NotificationContent(
       title,
       Modifier.fillMaxWidth()
         .background(colors.heading)
-        .padding(horizontal = HEADING_PADDING_X, vertical = HEADING_PADDING_Y)
+        .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.xs)
         .semantics { heading() },
       color = colors.onHeading,
       textAlign = TextAlign.Center,
-      style = MaterialTheme.typography.titleMedium,
+      style = MicropolisTheme.type.heading,
     )
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
       if (excerpt != null) {
@@ -77,8 +72,10 @@ public fun NotificationContent(
       if (detail.isNotEmpty()) {
         Text(
           detail,
-          Modifier.fillMaxWidth().padding(SIDE, AROUND_TEXT).testTag("detail"),
-          style = MaterialTheme.typography.bodyMedium,
+          Modifier.fillMaxWidth()
+            .padding(MicropolisTheme.spacing.xs, MicropolisTheme.spacing.s)
+            .testTag("detail"),
+          style = MicropolisTheme.type.body,
         )
       }
       Table(rows)
@@ -89,7 +86,16 @@ public fun NotificationContent(
 
 @Composable
 private fun Excerpt(excerpt: @Composable () -> Unit) {
-  Box(Modifier.fillMaxWidth().padding(SIDE, ABOVE_MAP, SIDE, 0.dp), Alignment.Center) {
+  Box(
+    Modifier.fillMaxWidth()
+      .padding(
+        MicropolisTheme.spacing.xs,
+        MicropolisTheme.spacing.s,
+        MicropolisTheme.spacing.xs,
+        0.dp,
+      ),
+    Alignment.Center,
+  ) {
     Box(
       Modifier.size(EXCERPT_EDGE)
         .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = FRAME_ALPHA)))
@@ -109,7 +115,10 @@ private fun Table(rows: List<NotificationRow>) {
   if (rows.isEmpty()) {
     return
   }
-  Row(Modifier.padding(SIDE, AROUND_TEXT), Arrangement.spacedBy(COLUMN_GAP)) {
+  Row(
+    Modifier.padding(MicropolisTheme.spacing.xs, MicropolisTheme.spacing.s),
+    Arrangement.spacedBy(MicropolisTheme.spacing.s),
+  ) {
     Column {
       rows.forEach { Text(it.label, Modifier.clearAndSetSemantics {}) }
     }

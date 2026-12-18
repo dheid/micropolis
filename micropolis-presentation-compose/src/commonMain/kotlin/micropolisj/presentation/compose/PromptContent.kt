@@ -20,10 +20,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val DETAILS_HEIGHT = 240.dp
-private val RELATED = 8.dp
-private val PADDING = 16.dp
 
 /**
  * The contents of a prompt: [message], [details] that unfold on request (none if empty) and
@@ -47,11 +46,11 @@ public fun PromptContent(
   val actions = buttons.mapIndexed { index, label -> DialogAction(label) { onAnswer(index) } }
   DialogButtons(
     primary = actions[defaultButton],
-    modifier = Modifier.padding(PADDING),
+    modifier = Modifier.padding(MicropolisTheme.spacing.m),
     cancel = actions.first().takeIf { defaultButton > 0 },
     secondary = actions.filterIndexed { index, _ -> index > 0 && index != defaultButton },
     onEscape = { onAnswer(cancelButton) },
-    verticalArrangement = Arrangement.spacedBy(RELATED),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     Text(message)
     if (details.isNotEmpty()) {

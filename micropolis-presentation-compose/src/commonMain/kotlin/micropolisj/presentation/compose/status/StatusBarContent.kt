@@ -33,13 +33,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val BAR_PADDING_HORIZONTAL = 8.dp
-private val BAR_PADDING_VERTICAL = 2.dp
-private val GROUP_GAP = 16.dp
-private val VALUE_GAP = 4.dp
 private val BUTTON_WIDTH = 38.dp
-private val BUTTON_HEIGHT = 28.dp
 
 // the picture of a speed at 100 %, in the units of the Swing icon it replaces
 private const val ICON_WIDTH = 22f
@@ -94,7 +90,7 @@ public fun StatusBarContent(
   onOpenBudget: () -> Unit,
 ) {
   Row(
-    modifier.fillMaxWidth().padding(BAR_PADDING_HORIZONTAL, BAR_PADDING_VERTICAL),
+    modifier.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (texts.cityName.isNotEmpty()) {
@@ -111,7 +107,7 @@ public fun StatusBarContent(
     }
     Text(
       texts.cashFlow,
-      Modifier.padding(start = VALUE_GAP).semantics {
+      Modifier.padding(start = MicropolisTheme.spacing.xs).semantics {
         contentDescription = texts.cashFlowDescription
       },
     )
@@ -122,14 +118,14 @@ public fun StatusBarContent(
       // the art stays sharp: one pixel of it covers as many screen pixels as the interface is
       // scaled
       LocalDensity.current.density.roundToInt().coerceAtLeast(1),
-      Modifier.padding(horizontal = VALUE_GAP)
+      Modifier.padding(horizontal = MicropolisTheme.spacing.xs)
         .focusRing()
         .semantics { contentDescription = texts.openBudget }
         .clickable(role = Role.Button, onClick = onOpenBudget),
     )
     Row(
       Modifier.selectableGroup().semantics { contentDescription = texts.speedLabel },
-      horizontalArrangement = Arrangement.spacedBy(VALUE_GAP),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     ) {
       speeds.forEach { SpeedButton(it) }
     }
@@ -140,10 +136,10 @@ public fun StatusBarContent(
 private fun Labeled(label: String, value: @Composable () -> Unit) {
   // one node, so that a screen reader reads the value with its name
   Row(
-    Modifier.padding(start = GROUP_GAP).semantics(mergeDescendants = true) {},
+    Modifier.padding(start = MicropolisTheme.spacing.m).semantics(mergeDescendants = true) {},
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(label, Modifier.padding(end = VALUE_GAP))
+    Text(label, Modifier.padding(end = MicropolisTheme.spacing.xs))
     value()
   }
 }
@@ -158,7 +154,7 @@ private fun SpeedButton(speed: SpeedChoice) {
     }
   val color = LocalContentColor.current
   Box(
-    Modifier.size(BUTTON_WIDTH, BUTTON_HEIGHT)
+    Modifier.size(BUTTON_WIDTH, MicropolisTheme.sizes.control)
       .background(highlight)
       .focusRing()
       .semantics { contentDescription = speed.name }

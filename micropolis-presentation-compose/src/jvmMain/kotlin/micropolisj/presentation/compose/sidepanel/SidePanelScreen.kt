@@ -55,15 +55,13 @@ import micropolisj.presentation.compose.messages.MessagesScreen
 import micropolisj.presentation.compose.minimap.MiniMapScreen
 import micropolisj.presentation.compose.notification.NotificationScreen
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** How far the arrow keys move the divider below the messages, in dp. */
 private const val KEY_STEP = 16
-private val DIVIDER_HEIGHT = 8.dp
 
-/** How high the target of the divider is, the drawn bar in its middle. */
-private val DIVIDER_TARGET = 24.dp
-private val BAR_HEIGHT = 24.dp
-private val HEADING_PADDING = 6.dp
+/** How high the bar of the divider is, drawn in the middle of its target. */
+private val DIVIDER_HEIGHT = 8.dp
 
 /**
  * The side panel: the mini map on top, below it the messages, and the evaluation under them. A
@@ -122,7 +120,7 @@ private fun ColumnScope.MessagesPart(
     } else {
       Modifier.height(state.messagesHeight(available).dp)
     }
-  Box(size.fillMaxWidth().padding(horizontal = HEADING_PADDING)) {
+  Box(size.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.s)) {
     if (view.notificationShown) {
       NotificationScreen(board, theme)
     } else {
@@ -150,7 +148,7 @@ private fun ColumnScope.EvaluationPart(
       Modifier.weight(1f)
         .fillMaxWidth()
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = HEADING_PADDING)
+        .padding(horizontal = MicropolisTheme.spacing.s)
     ) {
       evaluation?.let { EvaluationScreen(it.model, it.events) }
     }
@@ -161,8 +159,8 @@ private fun ColumnScope.EvaluationPart(
 private fun Heading(text: String) {
   Text(
     text,
-    Modifier.padding(HEADING_PADDING),
-    style = MaterialTheme.typography.titleSmall,
+    Modifier.padding(MicropolisTheme.spacing.s),
+    style = MicropolisTheme.type.section,
   )
 }
 
@@ -183,7 +181,7 @@ private fun FoldBar(
   val arrow = if (folded == partAbove) "▾" else "▴"
   Row(
     Modifier.fillMaxWidth()
-      .height(BAR_HEIGHT)
+      .height(MicropolisTheme.sizes.target)
       .testTag("fold.$key")
       .focusRing()
       .semantics {
@@ -191,11 +189,11 @@ private fun FoldBar(
         contentDescription = name
       }
       .clickable(onClickLabel = guiText("fold.tip"), onClick = onClick)
-      .padding(horizontal = HEADING_PADDING),
+      .padding(horizontal = MicropolisTheme.spacing.s),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(if (showName) name else "", style = MaterialTheme.typography.titleSmall)
+    Text(if (showName) name else "", style = MicropolisTheme.type.section)
     Text(arrow)
   }
 }
@@ -210,7 +208,7 @@ private fun Divider(state: SidePanelState, available: Int) {
     if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
   Box(
     Modifier.fillMaxWidth()
-      .height(DIVIDER_TARGET)
+      .height(MicropolisTheme.sizes.target)
       .testTag("divider.side")
       .semantics { contentDescription = description }
       .onFocusChanged { focused = it.isFocused }
@@ -221,7 +219,7 @@ private fun Divider(state: SidePanelState, available: Int) {
           state.moveDivider(with(density) { delta.toDp().value.roundToInt() }, available)
         }
       }
-      .padding(vertical = (DIVIDER_TARGET - DIVIDER_HEIGHT) / 2)
+      .padding(vertical = (MicropolisTheme.sizes.target - DIVIDER_HEIGHT) / 2)
       .background(color)
   )
 }

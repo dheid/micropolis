@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
@@ -29,15 +28,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val GAP = 8.dp
-private val SMALL_GAP = 4.dp
 private val NAME_WIDTH = 140.dp
 private val AMOUNT_WIDTH = 96.dp
 private val VALUE_WIDTH = 48.dp
@@ -71,10 +68,10 @@ public fun BudgetContent(
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
-    modifier = modifier.padding(GAP),
+    modifier = modifier.padding(MicropolisTheme.spacing.s),
     cancel = DialogAction(texts.cancel, onCancel),
     secondary = listOf(DialogAction(texts.reset, onReset)),
-    verticalArrangement = Arrangement.spacedBy(GAP),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     TaxRow(texts, taxRate, taxRevenue, onTaxRate)
     HorizontalDivider()
@@ -88,7 +85,7 @@ public fun BudgetContent(
 
 @Composable
 private fun TaxRow(texts: BudgetTexts, taxRate: Int, taxRevenue: String, onTaxRate: (Int) -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(SMALL_GAP)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Spacer(Modifier.width(NAME_WIDTH))
       Header(texts.taxRateHeader, Modifier.weight(1f))
@@ -106,7 +103,7 @@ private fun TaxRow(texts: BudgetTexts, taxRate: Int, taxRevenue: String, onTaxRa
 
 @Composable
 private fun FundingRows(texts: BudgetTexts, funds: List<FundItem>, onFund: (Int, Int) -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(SMALL_GAP)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Spacer(Modifier.width(NAME_WIDTH))
       Header(texts.fundingLevelHeader, Modifier.weight(1f))
@@ -132,7 +129,7 @@ private fun Header(text: String, modifier: Modifier, align: TextAlign = TextAlig
     text,
     modifier.semantics { heading() },
     textAlign = align,
-    style = MaterialTheme.typography.titleSmall,
+    style = MicropolisTheme.type.section,
   )
 }
 
@@ -172,10 +169,10 @@ private fun RowScope.PercentSlider(
 private fun BalanceTableContent(columns: List<BalanceColumnItem>) {
   val rows = columns.firstOrNull()?.cells?.size ?: 0
   Row(
-    Modifier.fillMaxWidth().padding(horizontal = GAP * 3).semantics {
+    Modifier.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.l).semantics {
       collectionInfo = CollectionInfo(rowCount = rows + 1, columnCount = columns.size)
     },
-    horizontalArrangement = Arrangement.spacedBy(GAP),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     columns.forEachIndexed { columnIndex, column ->
       val align = if (columnIndex == 0) TextAlign.Start else TextAlign.End
@@ -187,7 +184,7 @@ private fun BalanceTableContent(columns: List<BalanceColumnItem>) {
             collectionItemInfo = CollectionItemInfo(0, 1, columnIndex, 1)
           },
           textAlign = align,
-          fontWeight = FontWeight.Bold,
+          style = MicropolisTheme.type.section,
         )
         column.cells.forEachIndexed { row, cell ->
           Text(
@@ -211,7 +208,10 @@ private fun Options(
   paused: Boolean,
   onPaused: (Boolean) -> Unit,
 ) {
-  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
+  Row(
+    Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+  ) {
     CheckOption(texts.autoBudget, autoBudget, onAutoBudget, Modifier.weight(1f))
     CheckOption(texts.pauseGame, paused, onPaused, Modifier.weight(1f))
   }
