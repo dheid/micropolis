@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.menu;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -61,7 +63,7 @@ final class MainMenuFixture {
             recent,
             autosave,
             () -> new City(new Random(2)),
-            Optional::empty,
+            () -> completedStage(Optional.empty()),
             new ScenarioAnnouncer(() -> true, message -> {}));
     menu =
         new MainMenu(

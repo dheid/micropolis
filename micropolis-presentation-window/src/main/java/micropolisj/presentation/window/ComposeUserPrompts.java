@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static micropolisj.presentation.compose.file.CityFileDialogKt.chooseCityFile;
 
 import java.awt.Component;
@@ -7,6 +8,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import micropolisj.presentation.client.prompt.SaveChoice;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
+import org.jspecify.annotations.Nullable;
 
 /** Asks the player with dialogs on top of a window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -33,57 +36,63 @@ final class ComposeUserPrompts implements UserPrompts {
   private final float zoom;
 
   @Override
-  public SaveChoice askSaveChanges() {
-    return PromptAnswers.saveChoice(dialog.ask(SPECS.saveChanges()));
+  public CompletionStage<SaveChoice> askSaveChanges() {
+    return dialog.ask(SPECS.saveChanges()).thenApply(PromptAnswers::saveChoice);
   }
 
   @Override
-  public Optional<File> chooseCityToSave() {
-    return Optional.ofNullable(
-        chooseCityFile(parent, "menu.game.save_as", /* saving= */ true, /* directory= */ null));
+  public CompletionStage<Optional<File>> chooseCityToSave() {
+    return completedStage(
+        Optional.ofNullable(
+            chooseCityFile(
+                parent, "menu.game.save_as", /* saving= */ true, /* directory= */ null)));
   }
 
   @Override
-  public Optional<File> chooseCityToOpen() {
-    return Optional.ofNullable(
-        chooseCityFile(parent, "menu.game.load", /* saving= */ false, /* directory= */ null));
+  public CompletionStage<Optional<File>> chooseCityToOpen() {
+    return completedStage(
+        Optional.ofNullable(
+            chooseCityFile(parent, "menu.game.load", /* saving= */ false, /* directory= */ null)));
   }
 
   @Override
-  public Optional<SampleCity> chooseSampleCity() {
-    return SampleCityDialog.choose(parent, theme, zoom);
+  public CompletionStage<Optional<SampleCity>> chooseSampleCity() {
+    return completedStage(SampleCityDialog.choose(parent, theme, zoom));
   }
 
   @Override
-  public Optional<File> chooseAutosaveToOpen(Path directory) {
-    return Optional.ofNullable(
-        chooseCityFile(
-            parent, "menu.game.restore_autosave", /* saving= */ false, directory.toFile()));
+  public CompletionStage<Optional<File>> chooseAutosaveToOpen(Path directory) {
+    return completedStage(
+        Optional.ofNullable(
+            chooseCityFile(
+                parent, "menu.game.restore_autosave", /* saving= */ false, directory.toFile())));
   }
 
   @Override
-  public boolean confirmReplace(File existing) {
-    return PromptAnswers.isConfirmed(dialog.ask(SPECS.replaceCity(existing.getName())));
+  public CompletionStage<Boolean> confirmReplace(File existing) {
+    return dialog.ask(SPECS.replaceCity(existing.getName())).thenApply(PromptAnswers::isConfirmed);
   }
 
   @Override
-  public void showError(String message) {
-    dialog.ask(SPECS.plainError(message));
+  public CompletionStage<@Nullable Void> showError(String message) {
+    PromptSpec spec = SPECS.plainError(message);
+    return dialog.ask(spec).thenApply(button -> null);
   }
 
   @Override
-  public void showInformation(String title, String text) {
-    dialog.ask(SPECS.information(title, text));
+  public CompletionStage<@Nullable Void> showInformation(String title, String text) {
+    PromptSpec spec = SPECS.information(title, text);
+    return dialog.ask(spec).thenApply(button -> null);
   }
 
   @Override
-  public ErrorChoice showUnexpectedError(String message, String details) {
+  public CompletionStage<ErrorChoice> showUnexpectedError(String message, String details) {
     PromptSpec spec = SPECS.unexpectedError(message, details);
-    return PromptAnswers.errorChoice(spec, dialog.ask(spec));
+    return dialog.ask(spec).thenApply(button -> PromptAnswers.errorChoice(spec, button));
   }
 
   @Override
-  public boolean confirmShutdown() {
-    return PromptAnswers.isConfirmed(dialog.ask(SPECS.shutdown()));
+  public CompletionStage<Boolean> confirmShutdown() {
+    return dialog.ask(SPECS.shutdown()).thenApply(PromptAnswers::isConfirmed);
   }
 }

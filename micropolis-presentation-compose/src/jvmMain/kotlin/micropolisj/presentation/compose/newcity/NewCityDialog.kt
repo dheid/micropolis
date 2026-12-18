@@ -11,10 +11,11 @@ import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.Window
 import java.util.Locale
-import java.util.function.BooleanSupplier
+import java.util.concurrent.CompletionStage
 import java.util.function.Function
 import java.util.function.IntSupplier
 import java.util.function.Predicate
+import java.util.function.Supplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,7 +48,7 @@ public class NewCityParts(
   public val showCancelOption: Boolean,
   public val actions: NewCityActions,
   public val continueName: String?,
-  public val resume: BooleanSupplier,
+  public val resume: Supplier<CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
   public val difficulty: IntSupplier,
 )
@@ -124,7 +125,9 @@ private fun NewCityScreen(parts: NewCityParts) {
         level = chooser.getLevel()
       },
       onFound = chooser::found,
-      onContinue = { if (!parts.resume.asBoolean) continueName = null },
+      onContinue = {
+        parts.resume.get().thenAccept { opened -> if (!opened) continueName = null }
+      },
       onLoad = parts.actions.onLoad()::run,
       onSamples = parts.actions.onSamples()::run,
       onScenarios = parts.actions.onScenarios()::run,

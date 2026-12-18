@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.loop;
 
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -60,26 +61,31 @@ public final class SimulationLoop implements GameSimulation {
   /** Runs {@code action} with the simulation halted, for example while a dialog is open. */
   @Override
   public void whilePaused(Runnable action) {
-    askPaused(() -> {
+    pausedUntil(() -> {
       action.run();
-      return true;
+      return CompletableFuture.completedStage(null);
     });
   }
 
   /**
-   * Puts a question to the player with the simulation halted. The answer may end a pause, for
-   * example in the budget dialog, so a game that was paused before is started too.
+   * Puts a question to the player with the simulation halted until the answer arrives. The answer
+   * may end a pause, for example in the budget dialog, so a game that was paused before is started
+   * too.
    */
   @Override
-  public boolean askPaused(BooleanSupplier question) {
-    boolean wasRunning = isRunning();
+  public <T> CompletionStage<T> pausedUntil(Supplier<? extends CompletionStage<T>> question) {
     boolean wasPaused = choices.get().getOptions().simSpeed() == Speed.PAUSED;
+    Runnable resume = isRunning() || wasPaused ? this::start : () -> {};
     stop();
+    boolean asked = false;
     try {
-      return question.getAsBoolean();
+      CompletionStage<T> answer = question.get().whenComplete((ignored, failure) -> resume.run());
+      asked = true;
+      return answer;
     } finally {
-      if (wasRunning || wasPaused) {
-        start();
+      // a question that fails at once must not leave the simulation halted either
+      if (!asked) {
+        resume.run();
       }
     }
   }

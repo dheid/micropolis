@@ -1,10 +1,12 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static micropolisj.presentation.compose.PromptDialogKt.askPrompt;
 
 import java.awt.Component;
 import java.awt.Dimension;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -28,22 +30,23 @@ final class ComposePromptDialog implements PromptDialog {
   private final Supplier<InterfaceTheme> theme;
   private final float zoom;
 
-  /** Waits until the player has answered or closed the dialog. */
+  /** Waits until the player has answered or closed the dialog, until the window is Compose. */
   @Override
-  public int ask(PromptSpec spec) {
-    return askPrompt(
-        parent,
-        spec.title(),
-        spec.message(),
-        spec.details(),
-        strings.getString("main.error_show_stacktrace"),
-        spec.buttons(),
-        spec.defaultButton(),
-        spec.cancelButton(),
-        theme.get(),
-        zoom,
-        new Dimension(
-            Math.round(WIDTH * zoom),
-            Math.round((spec.hasDetails() ? HEIGHT_WITH_DETAILS : HEIGHT) * zoom)));
+  public CompletionStage<Integer> ask(PromptSpec spec) {
+    return completedStage(
+        askPrompt(
+            parent,
+            spec.title(),
+            spec.message(),
+            spec.details(),
+            strings.getString("main.error_show_stacktrace"),
+            spec.buttons(),
+            spec.defaultButton(),
+            spec.cancelButton(),
+            theme.get(),
+            zoom,
+            new Dimension(
+                Math.round(WIDTH * zoom),
+                Math.round((spec.hasDetails() ? HEIGHT_WITH_DETAILS : HEIGHT) * zoom))));
   }
 }

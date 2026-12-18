@@ -419,7 +419,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private void closeWindow() {
-    if (files.mayDiscard()) {
+    files.mayDiscard().thenAccept(this::closeIfDiscarded);
+  }
+
+  /** Closes the window once the player has decided that the city may go. */
+  private void closeIfDiscarded(boolean discard) {
+    if (discard) {
       persistWindowBounds();
       frame.dispose();
     }
@@ -604,7 +609,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
     return new ToolReactions(
-        () -> simulation.askPaused(destructionPrompts::confirmDemolition),
+        () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {
           notificationBoard.showZoneStatus(x, y, getPlayed().getZoneQuery().statusAt(x, y));
           secretFinder.queried(x, y);
@@ -641,7 +646,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void secrets() {
-        simulation.whilePaused(
+        simulation.pausedUntil(
             () -> prompts.showInformation(STRINGS.getString("secrets.title"), secrets.list()));
       }
 

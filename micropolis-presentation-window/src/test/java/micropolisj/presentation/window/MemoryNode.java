@@ -4,13 +4,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.prefs.AbstractPreferences;
 import java.util.prefs.BackingStoreException;
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-/** An in-memory node whose flush always fails. */
-final class UnwritableNode extends AbstractPreferences {
+/** An in-memory node whose flush fails unless it is made writable, and counts the flushes. */
+final class MemoryNode extends AbstractPreferences {
   private final Map<String, String> values = new HashMap<>();
+  @Setter private boolean writable;
+  @Getter private int flushes;
 
-  UnwritableNode() {
+  MemoryNode() {
     super(null, "");
   }
 
@@ -56,6 +60,9 @@ final class UnwritableNode extends AbstractPreferences {
 
   @Override
   protected void flushSpi() throws BackingStoreException {
-    throw new BackingStoreException("read only");
+    if (!writable) {
+      throw new BackingStoreException("read only");
+    }
+    flushes++;
   }
 }

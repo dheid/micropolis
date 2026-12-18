@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.setting;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
@@ -20,7 +21,7 @@ final class LastCityTest {
         settings,
         file -> {
           opened.add(file);
-          return openSucceeds;
+          return completedStage(openSucceeds);
         });
   }
 
@@ -37,7 +38,7 @@ final class LastCityTest {
 
   @Test
   void doesNotOpenWithoutRecentCity() {
-    assertThat(lastCity(true).open()).isFalse();
+    assertThat(lastCity(true).open()).isCompletedWithValue(false);
   }
 
   @Test
@@ -50,7 +51,7 @@ final class LastCityTest {
   @Test
   void reportsFailedOpen() {
     settings.addRecentCity(PATH);
-    assertThat(lastCity(false).open()).isFalse();
+    assertThat(lastCity(false).open()).isCompletedWithValue(false);
   }
 
   @Test

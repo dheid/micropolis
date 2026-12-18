@@ -2,7 +2,10 @@ package micropolisj.presentation.client.tool;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import lombok.Getter;
+import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
@@ -14,9 +17,13 @@ class RecordingToolFeedback implements ToolFeedback {
 
   @Getter private final List<String> events = new ArrayList<>();
 
+  /** The answer to the demolition question; refused unless a test sets another. */
+  @Setter
+  private CompletionStage<Boolean> demolitionAnswer = CompletableFuture.completedStage(false);
+
   @Override
-  public boolean confirmDemolition() {
-    return false;
+  public CompletionStage<Boolean> confirmDemolition() {
+    return demolitionAnswer;
   }
 
   @Override

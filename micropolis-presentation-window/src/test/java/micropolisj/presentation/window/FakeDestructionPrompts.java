@@ -1,7 +1,10 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
@@ -15,14 +18,14 @@ public class FakeDestructionPrompts implements DestructionPrompts {
   private final List<String> shown = new ArrayList<>();
 
   @Override
-  public boolean confirmDisaster(Disaster disaster) {
+  public CompletionStage<Boolean> confirmDisaster(Disaster disaster) {
     shown.add(disaster.name() + "?");
-    return disasterConfirmed;
+    return completedStage(disasterConfirmed);
   }
 
   @Override
-  public boolean confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition() {
     shown.add("demolish?");
-    return demolitionConfirmed;
+    return completedStage(demolitionConfirmed);
   }
 }

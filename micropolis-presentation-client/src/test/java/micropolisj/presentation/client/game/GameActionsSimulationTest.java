@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -88,5 +89,23 @@ class GameActionsSimulationTest {
     actions.invoke(Disaster.AIR_CRASH);
 
     assertThat(messages).containsExactly(MicropolisMessage.NO_AIRPLANE);
+  }
+
+  @Test
+  void aDisasterWaitsForTheAnswer() {
+    prompts.setAnswered(new CompletableFuture<>());
+    actions.invoke(Disaster.FIRE);
+
+    assertThat(changes.isDirty()).isFalse();
+  }
+
+  @Test
+  void aDisasterConfirmedLaterNeedsSaving() {
+    CompletableFuture<Boolean> answer = new CompletableFuture<>();
+    prompts.setAnswered(answer);
+    actions.invoke(Disaster.FIRE);
+    answer.complete(true);
+
+    assertThat(changes.isDirty()).isTrue();
   }
 }

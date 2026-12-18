@@ -4,6 +4,9 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +33,18 @@ public final class ErrorReporter {
     }
   }
 
+  /**
+   * Reports the failure of an answer that arrives later, which no caller would see otherwise,
+   * because nothing waits for the answer.
+   */
+  public void reportFailureOf(CompletionStage<?> answer) {
+    answer.whenComplete((ignored, failure) -> {
+      if (failure != null) {
+        report(failure instanceof CompletionException ? causeOf(failure) : failure);
+      }
+    });
+  }
+
   private void report(Throwable error) {
     LOG.error("Unexpected error", error);
     // the open dialog keeps handling events, which may fail again; those are only logged
@@ -37,20 +52,34 @@ public final class ErrorReporter {
       return;
     }
     reporting = true;
+    CompletionStage<Boolean> answered = CompletableFuture.completedStage(false);
     try {
-      ask(error);
+      answered = ask(error);
     } finally {
-      reporting = false;
+      answered.whenComplete((ignored, failure) -> reporting = false);
     }
   }
 
-  private void ask(Throwable error) {
-    ErrorChoice choice =
-        prompts.showUnexpectedError(
-            STRINGS.getString("main.error_unexpected_message"), stackTraceOf(error));
-    if (choice == ErrorChoice.SHUT_DOWN && prompts.confirmShutdown()) {
-      shutdown.run();
-    }
+  /** Completes with whether the game was shut down. */
+  private CompletionStage<Boolean> ask(Throwable error) {
+    return prompts
+        .showUnexpectedError(
+            STRINGS.getString("main.error_unexpected_message"), stackTraceOf(error))
+        .thenCompose(choice ->
+            choice == ErrorChoice.SHUT_DOWN
+                ? prompts.confirmShutdown()
+                : CompletableFuture.completedStage(false))
+        .thenApply(confirmed -> {
+          if (confirmed) {
+            shutdown.run();
+          }
+          return confirmed;
+        });
+  }
+
+  private static Throwable causeOf(Throwable failure) {
+    Throwable cause = failure.getCause();
+    return cause == null ? failure : cause;
   }
 
   private static String stackTraceOf(Throwable error) {

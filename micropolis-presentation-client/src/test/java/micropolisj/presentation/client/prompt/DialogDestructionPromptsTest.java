@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.prompt;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.Disaster;
@@ -9,11 +10,14 @@ class DialogDestructionPromptsTest {
 
   @Test
   void confirmsADisaster() {
-    assertThat(new DialogDestructionPrompts(spec -> 0).confirmDisaster(Disaster.FIRE)).isTrue();
+    assertThat(
+            new DialogDestructionPrompts(spec -> completedStage(0)).confirmDisaster(Disaster.FIRE))
+        .isCompletedWithValue(true);
   }
 
   @Test
   void cancelsADemolition() {
-    assertThat(new DialogDestructionPrompts(spec -> 1).confirmDemolition()).isFalse();
+    assertThat(new DialogDestructionPrompts(spec -> completedStage(1)).confirmDemolition())
+        .isCompletedWithValue(false);
   }
 }

@@ -3,6 +3,8 @@ package micropolisj.presentation.client.menu;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.util.List;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.keys.Shortcut;
 import micropolisj.presentation.client.prompt.ErrorReporter;
@@ -21,8 +23,17 @@ final class MenuCommands {
     return command(key, CommandKind.PLAIN, /* selected= */ false, /* enabled= */ true, action);
   }
 
-  MenuCommand plain(String key, Runnable action, boolean enabled) {
-    return command(key, CommandKind.PLAIN, /* selected= */ false, enabled, action);
+  /**
+   * A command that asks the player; a failure after the answer is reported too, because the menu
+   * does not wait for it.
+   */
+  MenuCommand asking(String key, Supplier<? extends CompletionStage<?>> question, boolean enabled) {
+    return command(
+        key,
+        CommandKind.PLAIN,
+        /* selected= */ false,
+        enabled,
+        () -> errors.reportFailureOf(question.get()));
   }
 
   MenuCommand check(String key, boolean selected, Runnable action) {
@@ -33,8 +44,8 @@ final class MenuCommands {
     return command(key, CommandKind.RADIO, selected, /* enabled= */ true, action);
   }
 
-  /** A command with a text that is not in the bundle, such as the name of a file. */
-  MenuCommand named(String label, Runnable action) {
+  /** A command that asks the player, with a text that is not in the bundle, such as a file name. */
+  MenuCommand named(String label, Supplier<? extends CompletionStage<?>> question) {
     return new MenuCommand(
         label,
         null,
@@ -42,7 +53,7 @@ final class MenuCommands {
         CommandKind.PLAIN,
         /* selected= */ false,
         /* enabled= */ true,
-        () -> errors.guard(action));
+        () -> errors.guard(() -> errors.reportFailureOf(question.get())));
   }
 
   /** A command that cannot run, as a placeholder for an empty menu. */

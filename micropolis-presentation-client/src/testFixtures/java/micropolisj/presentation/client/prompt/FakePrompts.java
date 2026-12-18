@@ -5,11 +5,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.presentation.client.sample.SampleCity;
+import org.jspecify.annotations.Nullable;
 
-/** Answers the questions of the game the way a test tells it to. */
+/**
+ * Answers the questions of the game the way a test tells it to. The answers arrive at once, or when
+ * the stage set with {@link #setAnswered} completes, as when the player takes their time.
+ */
 @Getter
 public class FakePrompts implements UserPrompts {
   @Setter private SaveChoice saveChoice = SaveChoice.CANCEL;
@@ -21,6 +27,9 @@ public class FakePrompts implements UserPrompts {
   @Setter private boolean shutdownConfirmed;
   @Setter private boolean replaceConfirmed;
 
+  /** Completes when the player answers; the answers are those set by then. */
+  @Setter private CompletionStage<?> answered = CompletableFuture.completedStage(true);
+
   /** Runs while the dialog of an unexpected error is open, once. */
   @Setter private Runnable whileShown = () -> {};
 
@@ -29,60 +38,61 @@ public class FakePrompts implements UserPrompts {
   private final List<String> errors = new ArrayList<>();
 
   @Override
-  public SaveChoice askSaveChanges() {
+  public CompletionStage<SaveChoice> askSaveChanges() {
     shown.add("save?");
-    return saveChoice;
+    return answered.thenApply(ignored -> saveChoice);
   }
 
   @Override
-  public Optional<File> chooseCityToSave() {
-    return fileToSave;
+  public CompletionStage<Optional<File>> chooseCityToSave() {
+    return answered.thenApply(ignored -> fileToSave);
   }
 
   @Override
-  public Optional<File> chooseCityToOpen() {
-    return fileToOpen;
+  public CompletionStage<Optional<File>> chooseCityToOpen() {
+    return answered.thenApply(ignored -> fileToOpen);
   }
 
   @Override
-  public Optional<SampleCity> chooseSampleCity() {
-    return sampleToOpen;
+  public CompletionStage<Optional<SampleCity>> chooseSampleCity() {
+    return answered.thenApply(ignored -> sampleToOpen);
   }
 
   @Override
-  public Optional<File> chooseAutosaveToOpen(Path directory) {
-    return autosaveToOpen;
+  public CompletionStage<Optional<File>> chooseAutosaveToOpen(Path directory) {
+    return answered.thenApply(ignored -> autosaveToOpen);
   }
 
   @Override
-  public boolean confirmReplace(File existing) {
+  public CompletionStage<Boolean> confirmReplace(File existing) {
     shown.add("replace " + existing.getName() + "?");
-    return replaceConfirmed;
+    return answered.thenApply(ignored -> replaceConfirmed);
   }
 
   @Override
-  public void showError(String message) {
+  public CompletionStage<@Nullable Void> showError(String message) {
     shown.add("error");
     errors.add(message);
+    return answered.thenApply(ignored -> null);
   }
 
   @Override
-  public void showInformation(String title, String text) {
-    // nothing to remember
+  public CompletionStage<@Nullable Void> showInformation(String title, String text) {
+    return answered.thenApply(ignored -> null);
   }
 
   @Override
-  public ErrorChoice showUnexpectedError(String message, String stackTrace) {
+  public CompletionStage<ErrorChoice> showUnexpectedError(String message, String stackTrace) {
     shown.add("unexpected " + message);
     details.add(stackTrace);
     Runnable meanwhile = whileShown;
     whileShown = () -> {};
     meanwhile.run();
-    return errorChoice;
+    return answered.thenApply(ignored -> errorChoice);
   }
 
   @Override
-  public boolean confirmShutdown() {
-    return shutdownConfirmed;
+  public CompletionStage<Boolean> confirmShutdown() {
+    return answered.thenApply(ignored -> shutdownConfirmed);
   }
 }

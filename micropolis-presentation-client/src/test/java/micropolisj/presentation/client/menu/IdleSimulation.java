@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.menu;
 
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Supplier;
 import micropolisj.presentation.client.game.GameSimulation;
 
 /** A simulation that is never running, so that it can be stopped and paused for nothing. */
@@ -22,7 +23,7 @@ final class IdleSimulation implements GameSimulation {
   }
 
   @Override
-  public boolean askPaused(BooleanSupplier question) {
-    return question.getAsBoolean();
+  public <T> CompletionStage<T> pausedUntil(Supplier<? extends CompletionStage<T>> question) {
+    return question.get();
   }
 }

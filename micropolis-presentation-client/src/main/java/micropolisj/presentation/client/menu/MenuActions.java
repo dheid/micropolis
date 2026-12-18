@@ -4,7 +4,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.HashMap;
 import java.util.Map;
-import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
@@ -31,9 +30,6 @@ final class MenuActions {
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
       int chosen = level;
       actions.put("menu.difficulty." + level, () -> game.setDifficulty(chosen));
-    }
-    for (Disaster disaster : MainMenu.DISASTERS) {
-      actions.put("menu.disasters." + disaster.name(), () -> game.invoke(disaster));
     }
     actions.put("menu.options.sound", preferences::toggleSound);
     actions.put("menu.options.announce_scenario", preferences::toggleAnnounceScenario);

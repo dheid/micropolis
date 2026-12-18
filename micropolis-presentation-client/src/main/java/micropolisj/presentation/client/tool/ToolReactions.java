@@ -1,8 +1,9 @@
 package micropolisj.presentation.client.tool;
 
+import java.util.concurrent.CompletionStage;
 import java.util.function.BiConsumer;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -14,15 +15,15 @@ import micropolisj.gameplay.event.Sound;
  */
 @RequiredArgsConstructor
 public final class ToolReactions implements ToolFeedback {
-  private final BooleanSupplier demolitionAnswer;
+  private final Supplier<CompletionStage<Boolean>> demolitionAnswer;
   private final BiConsumer<Integer, Integer> zoneShown;
   private final Runnable cityChangeMarker;
   private final Consumer<MicropolisMessage> messageShown;
   private final BiConsumer<Sound, CityLocation> soundPlayed;
 
   @Override
-  public boolean confirmDemolition() {
-    return demolitionAnswer.getAsBoolean();
+  public CompletionStage<Boolean> confirmDemolition() {
+    return demolitionAnswer.get();
   }
 
   @Override

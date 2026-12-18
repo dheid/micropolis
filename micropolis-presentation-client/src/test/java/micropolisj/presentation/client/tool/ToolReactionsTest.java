@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.tool;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ class ToolReactionsTest {
   private final List<String> log = new ArrayList<>();
   private final ToolReactions reactions =
       new ToolReactions(
-          () -> true,
+          () -> completedStage(true),
           (x, y) -> log.add("queried " + x + "," + y),
           () -> log.add("built"),
           message -> log.add("message " + message.name()),
@@ -24,7 +25,7 @@ class ToolReactionsTest {
 
   @Test
   void demolitionIsConfirmedByTheWindow() {
-    assertThat(reactions.confirmDemolition()).isTrue();
+    assertThat(reactions.confirmDemolition()).isCompletedWithValue(true);
   }
 
   @Test

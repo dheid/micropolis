@@ -11,7 +11,8 @@ class JavaPreferenceStoreTest {
 
   private static final String KEY = "key";
 
-  private final JavaPreferenceStore store = new JavaPreferenceStore(new UnwritableNode());
+  private final MemoryNode node = new MemoryNode();
+  private final JavaPreferenceStore store = new JavaPreferenceStore(node);
 
   @Test
   void readsBackText() {
@@ -55,5 +56,14 @@ class JavaPreferenceStoreTest {
     } finally {
       logger.setLevel(previous);
     }
+  }
+
+  @Test
+  void passesTheFlushOnToTheBackingStore() {
+    node.setWritable(true);
+
+    store.flush();
+
+    assertThat(node.getFlushes()).isEqualTo(1);
   }
 }

@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.persistence;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -14,19 +15,16 @@ class ScenarioCitiesTest {
 
   private Optional<Scenario> picked = Optional.empty();
   private final List<Scenario> played = new ArrayList<>();
-  private final List<String> paused = new ArrayList<>();
+  private final RunningPause pause = new RunningPause();
   private boolean mayDiscard = true;
 
   private ScenarioCities scenarios() {
     return new ScenarioCities(
         () -> new City(new Random(1)),
-        action -> {
-          paused.add("paused");
-          action.run();
-        },
-        () -> mayDiscard,
+        pause,
+        () -> completedStage(mayDiscard),
         (city, scenario) -> played.add(scenario),
-        () -> picked);
+        () -> completedStage(picked));
   }
 
   @Test
@@ -44,10 +42,10 @@ class ScenarioCitiesTest {
     List<City> cities = new ArrayList<>();
     new ScenarioCities(
             () -> new City(new Random(1)),
-            Runnable::run,
-            () -> true,
+            pause,
+            () -> completedStage(true),
             (city, scenario) -> cities.add(city),
-            () -> picked)
+            () -> completedStage(picked))
         .load();
 
     assertThat(cities)
@@ -62,14 +60,14 @@ class ScenarioCitiesTest {
 
     scenarios().load();
 
-    assertThat(paused).containsExactly("paused");
+    assertThat(pause.getEvents()).containsExactly(RunningPause.PAUSED, RunningPause.RESUMED);
   }
 
   @Test
   void playsNothingWhenThePlayerLeavesTheList() {
     picked = Optional.empty();
 
-    assertThat(scenarios().open(() -> picked)).isFalse();
+    assertThat(scenarios().open(() -> completedStage(picked))).isCompletedWithValue(false);
   }
 
   @Test

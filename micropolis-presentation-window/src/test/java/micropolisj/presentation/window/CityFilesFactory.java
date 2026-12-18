@@ -1,5 +1,7 @@
 package micropolisj.presentation.window;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
@@ -38,7 +40,7 @@ final class CityFilesFactory {
         autosave,
         () -> new City(new Random(2)),
         // the scenario list is opened by its own tests, not through this fixture
-        Optional::empty,
+        () -> completedStage(Optional.empty()),
         new ScenarioAnnouncer(() -> false, text -> {}));
   }
 }

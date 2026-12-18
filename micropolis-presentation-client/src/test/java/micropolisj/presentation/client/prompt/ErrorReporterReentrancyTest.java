@@ -2,6 +2,7 @@ package micropolisj.presentation.client.prompt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -42,6 +43,26 @@ class ErrorReporterReentrancyTest {
   @Test
   void reportsAgainAfterTheDialogWasClosed() {
     errors.guard(ErrorReporterReentrancyTest::fail);
+    errors.guard(ErrorReporterReentrancyTest::fail);
+
+    assertThat(prompts.getShown()).hasSize(2);
+  }
+
+  @Test
+  void opensNoSecondDialogBeforeTheAnswerArrives() {
+    prompts.setAnswered(new CompletableFuture<>());
+    errors.guard(ErrorReporterReentrancyTest::fail);
+    errors.guard(ErrorReporterReentrancyTest::fail);
+
+    assertThat(prompts.getShown()).hasSize(1);
+  }
+
+  @Test
+  void reportsAgainAfterTheAnswerArrived() {
+    CompletableFuture<Boolean> answer = new CompletableFuture<>();
+    prompts.setAnswered(answer);
+    errors.guard(ErrorReporterReentrancyTest::fail);
+    answer.complete(true);
     errors.guard(ErrorReporterReentrancyTest::fail);
 
     assertThat(prompts.getShown()).hasSize(2);

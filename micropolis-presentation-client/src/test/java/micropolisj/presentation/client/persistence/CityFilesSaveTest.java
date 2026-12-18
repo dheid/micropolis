@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import micropolisj.presentation.client.prompt.SaveChoice;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +16,7 @@ class CityFilesSaveTest {
   void mayDiscardACleanCityWithoutAsking() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    assertThat(game.getFiles().mayDiscard()).isTrue();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(true);
   }
 
   @Test
@@ -24,7 +25,7 @@ class CityFilesSaveTest {
     game.getChanges().playerActed();
     game.getPrompts().setSaveChoice(SaveChoice.CANCEL);
 
-    assertThat(game.getFiles().mayDiscard()).isFalse();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(false);
   }
 
   @Test
@@ -33,7 +34,7 @@ class CityFilesSaveTest {
     game.getChanges().playerActed();
     game.getPrompts().setSaveChoice(SaveChoice.DISCARD);
 
-    assertThat(game.getFiles().mayDiscard()).isTrue();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(true);
   }
 
   @Test
@@ -43,7 +44,7 @@ class CityFilesSaveTest {
     game.getPrompts().setSaveChoice(SaveChoice.SAVE);
     game.getFiles().started(game.getFirst(), Optional.of(game.file("s.cty")));
 
-    assertThat(game.getFiles().mayDiscard()).isTrue();
+    assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(true);
   }
 
   @Test
@@ -61,6 +62,26 @@ class CityFilesSaveTest {
     CityFilesFixture game = new CityFilesFixture(dir);
     game.getFiles().started(game.getFirst(), Optional.of(dir.resolve("missing/x.cty").toFile()));
 
-    assertThat(game.getFiles().save()).isFalse();
+    assertThat(game.getFiles().save()).isCompletedWithValue(false);
+  }
+
+  @Test
+  void mayDiscardAnswersOnlyOnceThePlayerHasDecided() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getChanges().playerActed();
+    game.getPrompts().setAnswered(new CompletableFuture<>());
+
+    assertThat(game.getFiles().mayDiscard()).isNotDone();
+  }
+
+  @Test
+  void keepsTheGamePausedUntilThePlayerHasDecided() {
+    CityFilesFixture game = new CityFilesFixture(dir);
+    game.getChanges().playerActed();
+    game.getPrompts().setAnswered(new CompletableFuture<>());
+
+    game.getFiles().mayDiscard();
+
+    assertThat(game.getPause().getEvents()).containsExactly(RunningPause.PAUSED);
   }
 }

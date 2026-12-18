@@ -1,7 +1,10 @@
 package micropolisj.presentation.client.persistence;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.io.File;
 import java.util.Optional;
+import java.util.concurrent.CompletionStage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.prompt.UserPrompts;
@@ -23,21 +26,33 @@ public final class AutosaveRestore {
     return autosave.hasSaves();
   }
 
-  /** Lets the player pick an autosave, after offering to save the current city. */
-  public void choose() {
-    if (!files.mayDiscard()) {
-      return;
-    }
-    simulation.whilePaused(
-        () -> prompts.chooseAutosaveToOpen(autosave.directory()).ifPresent(this::restore));
+  /**
+   * Lets the player pick an autosave, after offering to save the current city.
+   *
+   * @return whether an autosave was brought back, once the player has decided
+   */
+  public CompletionStage<Boolean> choose() {
+    return files
+        .mayDiscard()
+        .thenCompose(discard ->
+            discard
+                ? simulation.pausedUntil(() ->
+                    prompts
+                        .chooseAutosaveToOpen(autosave.directory())
+                        .thenCompose(chosen ->
+                            chosen.map(this::restore).orElseGet(() -> completedStage(false))))
+                : completedStage(false));
   }
 
-  private void restore(File file) {
-    reader
+  private CompletionStage<Boolean> restore(File file) {
+    return reader
         .read(file, prompts)
-        .ifPresent(city -> {
-          files.started(city, Optional.empty());
-          changes.playerActed();
+        .thenApply(city -> {
+          city.ifPresent(each -> {
+            files.started(each, Optional.empty());
+            changes.playerActed();
+          });
+          return city.isPresent();
         });
   }
 }
