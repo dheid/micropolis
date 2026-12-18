@@ -75,6 +75,12 @@ Check what the arguments asked for and what the change could have broken nearby:
 wrapped too narrow, sizes after resizing the window or a divider, focus and keyboard. Copy the screenshots worth
 keeping into the scratchpad and send the important ones to the user with `SendUserFile`.
 
+## Shortcut: one look per picture
+
+`.claude/skills/play-check/pref-shot.sh <jar> <out.png> theme=DARK ui_scale=200` starts the jar in an Xvfb of its own with
+those stored settings (keys of `StoredOptions`) and saves the screen; several calls can run at the same time. Use it to
+compare themes and interface sizes (a window wider than the virtual screen cuts off the right end at 200 %).
+
 ## Shortcut: a dialog from the menu bar
 
 Without the Swing MCP server, `.claude/skills/play-check/menu-shot.sh <jar> <menu x> "Up Return" <out.png>` starts the

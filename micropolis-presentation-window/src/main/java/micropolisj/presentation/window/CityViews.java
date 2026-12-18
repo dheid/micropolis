@@ -3,12 +3,12 @@ package micropolisj.presentation.window;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
@@ -20,7 +20,7 @@ record CityViews(
     GraphsPane graphs,
     NotificationBoard notification,
     MessagesPane messages,
-    StatusPanel status) {
+    StatusBarModel status) {
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
@@ -38,7 +38,7 @@ record CityViews(
     showStatus(city);
   }
 
-  /** Fills the status panel, which would otherwise stay empty until the simulation steps. */
+  /** Fills the status bar, which would otherwise stay empty until the simulation steps. */
   void showStatus(City city) {
     status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
     status.showFunds(city.getBudget());
