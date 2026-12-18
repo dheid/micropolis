@@ -12,12 +12,12 @@ import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.compose.graph.GraphPanel;
+import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
 record CityViews(
-    MicropolisDrawingArea map,
+    CityMapState map,
     MiniMapModel miniMap,
     SidePanel sidePanel,
     BiConsumer<DemandView, CityEventSource> demand,
@@ -34,8 +34,8 @@ record CityViews(
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
     MapSource shown = city.getMapSource();
-    map.setCity(shown);
-    miniMap.showCity(shown); // must change the mini map after the drawing area
+    map.showCity(shown);
+    miniMap.showCity(shown); // must change the mini map after the large map
     sidePanel.setCity(
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),

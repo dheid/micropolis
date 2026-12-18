@@ -14,6 +14,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.game;
   exports micropolisj.presentation.client.graph;
   exports micropolisj.presentation.client.loop;
+  exports micropolisj.presentation.client.map;
   exports micropolisj.presentation.client.minimap;
   exports micropolisj.presentation.client.sidepanel;
   exports micropolisj.presentation.client.newcity;

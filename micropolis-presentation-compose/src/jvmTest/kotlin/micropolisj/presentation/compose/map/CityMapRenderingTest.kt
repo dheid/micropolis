@@ -1,0 +1,74 @@
+package micropolisj.presentation.compose.map
+
+import micropolisj.foundation.map.CityLocation
+import micropolisj.presentation.client.map.CursorArea
+import micropolisj.presentation.client.map.ToolCursorColors
+import micropolisj.presentation.client.map.ToolMark
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+private const val COLUMNS = 40
+private const val ROWS = 32
+private const val WIDTH = COLUMNS * TILE
+private const val HEIGHT = ROWS * TILE
+private const val GREEN = 0xFF00FF00.toInt()
+private const val WHITE = 0xFFFFFFFF.toInt()
+
+/** The large map must look as the Swing map did. */
+class CityMapRenderingTest {
+  private val city = builtCity()
+
+  private fun mark(blocked: Set<CityLocation> = setOf()) =
+    ToolMark(CursorArea(5, 10, 3, 3), ToolCursorColors(GREEN, 0x6000FF00), blocked)
+
+  @Test
+  fun drawsTheTilesAndSpritesAsTheSwingMapDid() {
+    val drawn = drawn(layerOf(city), WIDTH, HEIGHT)
+
+    assertThat(differing(drawn, painted(city, WIDTH, HEIGHT))).isZero()
+  }
+
+  @Test
+  fun framesTheTilesOfTheToolInItsColor() {
+    val drawn = drawn(layerOf(city), WIDTH, HEIGHT, mark())
+
+    assertThat(drawn.getRGB(5 * TILE - 3, 10 * TILE + TILE)).isEqualTo(GREEN)
+  }
+
+  @Test
+  fun crossesOutTheTilesTheToolCannotBuildOn() {
+    val drawn = drawn(layerOf(city), WIDTH, HEIGHT, mark(setOf(CityLocation(6, 11))))
+
+    assertThat(drawn.getRGB(6 * TILE + TILE / 2 - 1, 11 * TILE + TILE / 2 - 1)).isEqualTo(WHITE)
+  }
+
+  @Test
+  fun drawsAChangedTileAgain() {
+    val layer = layerOf(city)
+    city.cityMap.setTile(1, 1, 0.toChar())
+
+    layer.tileChanged(1, 1)
+
+    assertThat(differing(drawn(layer, WIDTH, HEIGHT), painted(city, WIDTH, HEIGHT))).isZero()
+  }
+
+  @Test
+  fun drawsTheSpritesAsTheSwingMapDid() {
+    city.disasters.monster()
+    city.disasters.tornado()
+
+    val drawn = drawn(layerOf(city), WIDTH * 3, HEIGHT * 3)
+
+    assertThat(differing(drawn, painted(city, WIDTH * 3, HEIGHT * 3))).isZero()
+  }
+
+  @Test
+  fun countsTheMovesOfTheSprites() {
+    city.disasters.tornado()
+    val layer = layerOf(city)
+
+    layer.spriteMoved(city.mapSource.sprites().get().first())
+
+    assertThat(layer.spritesVersion).isEqualTo(1)
+  }
+}

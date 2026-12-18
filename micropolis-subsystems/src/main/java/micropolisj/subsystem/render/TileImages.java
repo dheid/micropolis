@@ -11,11 +11,7 @@ package micropolisj.subsystem.render;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsDevice;
-import java.awt.GraphicsEnvironment;
 import java.awt.Image;
-import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.net.URL;
 import java.util.EnumMap;
@@ -40,7 +36,6 @@ public final class TileImages {
   private final InterpolationMode interpolationMode;
   private final TileFrames frames = TileFrames.load();
   private final BufferedImage[] images;
-  private final @Nullable BufferedImage[] previewImages;
   private Map<SpriteKind, Map<Integer, Image>> spriteImages;
 
   private TileImages(int size, InterpolationMode interpolationMode) {
@@ -49,7 +44,6 @@ public final class TileImages {
     this.interpolationMode = interpolationMode;
 
     images = loadTileImages();
-    previewImages = new BufferedImage[images.length];
     loadSpriteImages();
   }
 
@@ -69,20 +63,6 @@ public final class TileImages {
 
   public BufferedImage getTileImage(int cell) {
     return images[frames.tileNumber(cell)];
-  }
-
-  /**
-   * Returns the ghost of a tile that is only planned: gray and partly transparent, so that the tile
-   * built there shows through. Each ghost is made once.
-   */
-  BufferedImage getPreviewImage(int cell) {
-    int tile = frames.tileNumber(cell);
-    BufferedImage preview = previewImages[tile];
-    if (preview == null) {
-      preview = GhostImage.from(images[tile]);
-      previewImages[tile] = preview;
-    }
-    return preview;
   }
 
   private BufferedImage[] loadTileImages() {
@@ -141,14 +121,7 @@ public final class TileImages {
   private @Nullable Image loadSpriteImage(SpriteKind kind, int frameNo) {
     String resourceName = "/game-images/sprites/obj" + kind.getObjectId() + "-" + frameNo;
 
-    // first, try to load specific size image
-    URL iconUrl =
-        TileImages.class.getResource(resourceName + "_" + tileWidth + "x" + tileHeight + ".png");
-    if (iconUrl != null) {
-      return new ImageIcon(iconUrl).getImage();
-    }
-
-    iconUrl = TileImages.class.getResource(resourceName + ".png");
+    URL iconUrl = TileImages.class.getResource(resourceName + ".png");
     if (iconUrl == null) {
       return null;
     }
@@ -162,16 +135,8 @@ public final class TileImages {
     int destWidth = ii.getIconWidth() * tileWidth / 16;
     int destHeight = ii.getIconHeight() * tileHeight / 16;
 
-    BufferedImage bi;
-    if (GraphicsEnvironment.isHeadless()) {
-      // no screen device exists (tests, servers), so a plain ARGB image is the best fit
-      bi = new BufferedImage(destWidth, destHeight, BufferedImage.TYPE_INT_ARGB);
-    } else {
-      GraphicsDevice dev =
-          GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
-      GraphicsConfiguration conf = dev.getDefaultConfiguration();
-      bi = conf.createCompatibleImage(destWidth, destHeight, Transparency.TRANSLUCENT);
-    }
+    // the sprites are drawn into pictures, never straight onto a screen
+    BufferedImage bi = new BufferedImage(destWidth, destHeight, BufferedImage.TYPE_INT_ARGB);
     Graphics2D gr = bi.createGraphics();
     InterpolationHints.apply(interpolationMode, gr, ii.getIconWidth(), destWidth);
 

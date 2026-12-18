@@ -1,0 +1,81 @@
+package micropolisj.presentation.compose.map
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.FilterQuality
+import micropolisj.foundation.map.TileFrames
+import micropolisj.foundation.setting.InterpolationMode
+import micropolisj.foundation.timing.Scheduler
+import micropolisj.foundation.view.MapSource
+import micropolisj.presentation.client.map.MapInput
+import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.map.MapToolLayer
+import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.compose.TileSheets
+
+/**
+ * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
+ * on it ([motion]), the cursor and the preview of the tools ([tools]), how its pictures are scaled
+ * and what the input is handed to. The front end reads and changes it on the UI thread only.
+ */
+public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) {
+  private val frames = TileFrames.load()
+  private val sheets = TileSheets()
+  internal val pictures: MapPictures = MapPictures(SpriteImages(), GhostTiles(frames, sheets))
+  private var layer: MapLayer? = null
+
+  /** The part of the map that is shown. */
+  public val view: MapView = MapView(city.tiles().width, city.tiles().height, tileSize)
+
+  /** The bolt of zones without power and the shake of an earthquake. */
+  public val motion: MapMotion = MapMotion(scheduler) { zone -> layer?.draw(zone.x, zone.y) }
+
+  /** The cursor and the preview of the tools, which the tools show through it. */
+  public val tools: MapToolLayer = MapToolLayer()
+
+  /** The city whose map is shown. */
+  public var city: MapSource by mutableStateOf(city)
+    private set
+
+  /** How the tiles and sprites are scaled to the zoom level. */
+  public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
+
+  /** What the mouse, the wheel and the keys on the map are handed to, once the window has it. */
+  public var input: MapInput? by mutableStateOf(null)
+
+  /** Whether the pointer is over the map, so that Space drags it. */
+  public var isPointerInside: Boolean = false
+    internal set
+
+  /** Shows the map of another city; the map stops listening to the previous one. */
+  public fun showCity(newCity: MapSource) {
+    view.showMap(newCity.tiles().width, newCity.tiles().height)
+    city = newCity
+  }
+
+  /** Stops the shake and lets the bolt of zones without power show steadily. */
+  public fun setReducedMotion(reduced: Boolean) {
+    motion.setReducedMotion(reduced)
+    layer?.drawAll()
+  }
+
+  /** The tiles of [shown], drawn once, which the map then keeps up to date. */
+  internal fun layerOf(shown: MapSource): MapLayer =
+    MapLayer(shown, motion, frames, sheets).also { layer = it }
+
+  /** The layer is not drawn any more. */
+  internal fun release(released: MapLayer) {
+    if (layer === released) {
+      layer = null
+    }
+  }
+
+  /** How the pictures are scaled to tiles [tileSize] pixels large. */
+  internal fun filterFor(tileSize: Int): FilterQuality =
+    if (interpolationMode == InterpolationMode.BILINEAR && tileSize != SHEET_TILE) {
+      FilterQuality.Low
+    } else {
+      FilterQuality.None
+    }
+}

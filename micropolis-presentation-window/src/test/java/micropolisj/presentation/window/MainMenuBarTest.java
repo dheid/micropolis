@@ -59,11 +59,11 @@ class MainMenuBarTest {
 
   @Test
   void zoomsInFromTheMenu() {
-    int before = fixture.getGame().getMap().getTileWidth();
+    int before = fixture.getGame().getMap().getView().getTileSize();
 
     fixture.item(OPTIONS, "menu.options.zoom_in").doClick();
 
-    assertThat(fixture.getGame().getMap().getTileWidth()).isGreaterThan(before);
+    assertThat(fixture.getGame().getMap().getView().getTileSize()).isGreaterThan(before);
   }
 
   @Test

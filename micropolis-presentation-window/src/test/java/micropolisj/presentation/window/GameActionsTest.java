@@ -81,6 +81,6 @@ class GameActionsTest {
         .apply(
             PreferencesFixture.preferencesOf(game).currentOptions().withDifficultyAndZoom(0, 32));
 
-    assertThat(game.getMap().getTileWidth()).isEqualTo(32);
+    assertThat(game.getMap().getView().getTileSize()).isEqualTo(32);
   }
 }

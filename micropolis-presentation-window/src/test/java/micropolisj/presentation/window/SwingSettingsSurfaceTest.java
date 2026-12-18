@@ -2,7 +2,6 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import javax.swing.JScrollPane;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
@@ -10,10 +9,7 @@ import org.junit.jupiter.api.Test;
 class SwingSettingsSurfaceTest {
   private final GameFixture game = new GameFixture();
   private final SwingSettingsSurface surface =
-      new SwingSettingsSurface(
-          () -> game.city().getSettings(),
-          game.getMap(),
-          new ZoomController(game.getMap(), new JScrollPane(game.getMap()), game.getSettings()));
+      new SwingSettingsSurface(() -> game.city().getSettings(), game.getMap(), game.getZoom());
 
   @Test
   void difficultyReachesTheCityOfThePlayer() {
@@ -24,7 +20,7 @@ class SwingSettingsSurfaceTest {
 
   @Test
   void zoomReportsTheTileWidthOfTheMap() {
-    game.getMap().selectTileSize(16);
+    game.getZoom().zoomTo(16);
 
     assertThat(surface.zoom()).isEqualTo(16);
   }
@@ -38,7 +34,7 @@ class SwingSettingsSurfaceTest {
 
   @Test
   void zoomChangesTheTileWidthOfTheMap() {
-    game.getMap().selectTileSize(16);
+    game.getZoom().zoomTo(8);
 
     surface.showZoom(16);
 

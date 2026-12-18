@@ -25,6 +25,7 @@ class CityPartsArchitectureTest {
           "micropolisj.gameplay.City",
           "micropolisj.presentation.client.persistence.CityFiles",
           "micropolisj.presentation.client.persistence.CityHost",
+          "micropolisj.presentation.client.loop.PlayedCity",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",
           "micropolisj.presentation.client.game.NewCityChoice",

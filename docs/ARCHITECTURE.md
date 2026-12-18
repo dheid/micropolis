@@ -81,7 +81,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-presentation-views`    | adapter, front end views: panels, dialogs, prompts, settings, input mappings                                                                                                 | subsystems, client, gameplay        | Guava, FlatLaf                        |
 | `micropolis-presentation-window`   | adapter, front end window: main window, its controllers, the launcher                                                                                                        | views, subsystems, client, gameplay | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures with the front end                                                                                                                               | views, subsystems, playtest         | Guava                                 |
-| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end, so far one composable (GameTitle); not in the player JAR ([MIGRATION.md](MIGRATION.md))                                          | –                                   | Compose                               |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables that replace the Swing parts; not in the player JAR ([MIGRATION.md](MIGRATION.md))                               | –                                   | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                   | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                   | ArchUnit (a test dependency)          |
 
@@ -96,8 +96,7 @@ pass the foundation on (`requires transitive`), so the table lists it only where
 in the test sources of the module that uses them. Fakes that the tests of another module need live in the source set `testFixtures` of their module (Gradle plugin
 `java-test-fixtures`, same packages as the tests), which the other module uses as `testImplementation(testFixtures(project(...)))`;
 the production class path never holds them: the foundation (`FakeScheduler`), the client (`FakePrompts`,
-`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), the front end subsystems (`CityMaps`, `HeadlessRendering`,
-`Snapshot`, and `InterfaceLookSession`, which installs the look for every test run) and the views (`CityPanels`, `InMemorySettings`, `FakeDestructionPrompts`). Only what another module really
+`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), the front end subsystems (`Snapshot`, and `InterfaceLookSession`, which installs the look for every test run) and the views (`CityPanels`, `InMemorySettings`, `FakeDestructionPrompts`). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
 that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
 also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
@@ -185,7 +184,7 @@ micropolisj
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-subsystems: the services of the Swing front end below its views
-│   ├── render            map drawing, tile images, overlays, zoom levels, scrolling
+│   ├── render            MapPainter (stills of the map for the playtest pictures), tile and sprite images
 │   ├── audio             ClipSoundOutput
 │   └── platform          look, Browser, DisplayScaling, icon
 └── presentation
@@ -197,7 +196,8 @@ micropolisj
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea, LegendLayout: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
-    │   ├── loop          SimulationLoop, SimulationListener, IdlePause: the running simulation and the pause while nobody watches
+    │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity: the running simulation, the pause while nobody watches and the switch to another city
+    │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
@@ -211,9 +211,9 @@ micropolisj
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
     │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens), JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        CityChooser (the Swing file chooser; the other prompts are composables, hosted by `ComposePromptDialog`)
-    │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey, MapCursor; the tool interfaces they use are in client `tool`)
+    │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey; the tool interfaces they use are in client `tool`)
     ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
-    │   │                 hold the logic (MouseStrokes, ToolReactions, MainMenuBar …)
+    │   │                 hold the logic (MapControls, MainMenuBar …)
     │   └── secret        SecretFinder (surprises that only read the city; its Swing key listener keeps it here)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the

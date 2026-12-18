@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import javax.swing.JScrollPane;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,6 +14,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
@@ -25,10 +25,9 @@ import micropolisj.presentation.client.persistence.MutableClock;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.setting.UserSettings;
+import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.presentation.views.prompt.FakeDestructionPrompts;
 import micropolisj.presentation.views.setting.InMemorySettings;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
 
 /** The parts of a running game without its windows. */
 @Getter
@@ -46,8 +45,8 @@ public final class GameFixture implements CityHost, SimulationListener {
   private final UserSettings settings = InMemorySettings.create();
   private final SimulationLoop simulation =
       new SimulationLoop(scheduler, () -> city().getSimulation(), () -> city().getSettings(), this);
-  private final MicropolisDrawingArea map = CityMaps.drawingArea(current);
-  private final ZoomController zoom = new ZoomController(map, new JScrollPane(map), settings);
+  private final CityMapState map = new CityMapState(current.getMapSource(), 16, scheduler);
+  private final MapZoom zoom = new MapZoom(map.getView(), settings);
   private final List<Runnable> autosaveWrites = new ArrayList<>();
   @Setter private Path autosaveDirectory = Path.of("target", "no-autosaves");
   private final Autosave autosave =

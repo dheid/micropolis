@@ -1,36 +1,68 @@
 package micropolisj.presentation.window;
 
-import java.awt.event.InputEvent;
-import java.awt.event.MouseEvent;
 import java.util.Random;
+import java.util.Set;
 import lombok.Getter;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.map.DragPan;
+import micropolisj.presentation.client.map.MapCursor;
+import micropolisj.presentation.client.map.MapPointer;
+import micropolisj.presentation.client.map.MapToolLayer;
+import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.map.PointerAt;
+import micropolisj.presentation.client.map.PointerButton;
+import micropolisj.presentation.client.map.ToolMark;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolOutcome;
-import micropolisj.subsystem.render.MicropolisDrawingArea;
-import micropolisj.testing.CityMaps;
 
-/** A tool controller on a map, driven with the mouse or with the keys. */
+/** A tool controller on a map, driven with the pointer or with the keys. */
 @Getter
 class ToolFixture {
+  private static final int TILE = 16;
+
   private final City city = new City(new Random(1));
-  private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
+  private final MapView view =
+      new MapView(city.getCityMap().getWidth(), city.getCityMap().getHeight(), TILE);
+  private final MapToolLayer layer = new MapToolLayer();
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolOutcome outcome =
       new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
-  private final ToolController tools =
-      new ToolController(new DrawingAreaToolView(map), city::getToolTarget, outcome);
-  private final MouseStrokes strokes = new MouseStrokes(map, tools);
+  private final ToolController tools = new ToolController(layer, city::getToolTarget, outcome);
+  private final MapPointer strokes =
+      new MapPointer(
+          view,
+          tools,
+          new MapCursor(view, tools),
+          new DragPan(view, () -> false),
+          layer::hideCursor);
 
-  MouseEvent mouse(int id, int button, int x) {
-    int modifiers = button == MouseEvent.NOBUTTON ? 0 : InputEvent.getMaskForButton(button);
-    int pixel = x * map.getTileWidth() + 1;
-    return new MouseEvent(map, id, 0L, modifiers, pixel, pixel, 1, false, button);
+  /** The pointer over the middle of the tile in column and row {@code x}. */
+  static PointerAt pointerAt(int x, boolean control) {
+    int pixel = x * TILE + 1;
+    return new PointerAt(pixel, pixel, control);
   }
 
-  void click(int button) {
-    strokes.press(mouse(MouseEvent.MOUSE_PRESSED, button, 10));
-    strokes.release(mouse(MouseEvent.MOUSE_RELEASED, button, 10));
+  void press(PointerButton button, int x) {
+    strokes.press(button, pointerAt(x, /* control= */ false));
+  }
+
+  void drag(PointerButton button, int x) {
+    strokes.drag(Set.of(button), pointerAt(x, /* control= */ false));
+  }
+
+  void click(PointerButton button) {
+    press(button, 10);
+    strokes.release(button, pointerAt(10, /* control= */ false));
+  }
+
+  /** Whether the cursor crosses out the tile. */
+  boolean crossesOut(int x, int y) {
+    return layer
+        .getCursor()
+        .map(ToolMark::blocked)
+        .orElse(Set.of())
+        .contains(new CityLocation(x, y));
   }
 
   void flatLand() {

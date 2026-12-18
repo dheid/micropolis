@@ -2,8 +2,8 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.event.MouseEvent;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.map.PointerButton;
 import org.junit.jupiter.api.Test;
 
 /** Taking strokes back with undo and applying them again with redo. */
@@ -15,7 +15,7 @@ class ToolUndoTest {
   ToolUndoTest() {
     fixture.flatLand();
     fixture.getTools().setTool(MicropolisTool.ROADS);
-    fixture.click(MouseEvent.BUTTON1);
+    fixture.click(PointerButton.PRIMARY);
   }
 
   @Test

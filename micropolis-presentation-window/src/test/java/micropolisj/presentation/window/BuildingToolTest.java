@@ -2,8 +2,8 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.event.MouseEvent;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.map.PointerButton;
 import org.junit.jupiter.api.Test;
 
 /** Building and bulldozing with the tool controller. */
@@ -14,14 +14,14 @@ class BuildingToolTest {
     fixture.flatLand();
     MicropolisTool.POWERPLANT.beginStroke(fixture.getCity().getToolTarget(), 10, 10).apply();
     fixture.getTools().setTool(MicropolisTool.BULLDOZER);
-    fixture.click(MouseEvent.BUTTON1);
+    fixture.click(PointerButton.PRIMARY);
   }
 
   @Test
   void buildingPlaysASound() {
     fixture.flatLand();
     fixture.getTools().setTool(MicropolisTool.ROADS);
-    fixture.click(MouseEvent.BUTTON1);
+    fixture.click(PointerButton.PRIMARY);
 
     assertThat(fixture.getFeedback().getEvents()).containsExactly("BUILD", "built");
   }
@@ -31,7 +31,7 @@ class BuildingToolTest {
     fixture.flatLand();
     fixture.getCity().getBudget().setTotalFunds(0);
     fixture.getTools().setTool(MicropolisTool.ROADS);
-    fixture.click(MouseEvent.BUTTON1);
+    fixture.click(PointerButton.PRIMARY);
 
     assertThat(fixture.getFeedback().getEvents()).containsExactly("INSUFFICIENT_FUNDS", "SORRY");
   }
