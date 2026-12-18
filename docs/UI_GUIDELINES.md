@@ -364,24 +364,25 @@ above the button row. These values are the tokens of `MicropolisTheme` (package 
 dialogs share the same rhythm and a change of the design is made in one place; a composable reads them instead of
 defining its own constant for a role the theme names:
 
-|           Token           |      Value      |                         Use                         |
-|---------------------------|-----------------|-----------------------------------------------------|
-| `spacing.xs`              | 4 dp            | between a label and its value, an icon and its text |
-| `spacing.s`               | 8 dp            | between related controls, rows of a table           |
-| `spacing.m`               | 16 dp           | window margin, between groups                       |
-| `spacing.l`               | 24 dp           | between sections                                    |
-| `spacing.apart`           | 32 dp           | the cancel slot of a dialog's button row            |
-| `sizes.target`            | 24 dp           | smallest pointer target (WCAG 2.5.8), dividers      |
-| `sizes.control`           | 32 dp           | height of compact controls                          |
-| `sizes.smallIcon`, `icon` | 16 dp, 24 dp    | icons beside text and on their own                  |
-| `sizes.divider`           | 1 dp            | the line of a divider, inside a target              |
-| `shapes.control`          | 4 dp corners    | buttons, segmented controls, chips                  |
-| `shapes.surface`          | square          | panels and bars, flat like the original             |
-| `type.heading`            | title, semibold | the title of a dialog                               |
-| `type.section`            | title, semibold | the header of a section or group                    |
-| `type.body`               | body            | running text                                        |
-| `type.value`              | tabular figures | numbers in bars and tables                          |
-| `type.caption`            | variant color   | hints and empty states                              |
+|           Token           |      Value      |                          Use                          |
+|---------------------------|-----------------|-------------------------------------------------------|
+| `spacing.xs`              | 4 dp            | between a label and its value, an icon and its text   |
+| `spacing.s`               | 8 dp            | between related controls, rows of a table             |
+| `spacing.m`               | 16 dp           | window margin, between groups                         |
+| `spacing.l`               | 24 dp           | between sections                                      |
+| `spacing.apart`           | 32 dp           | the cancel slot of a dialog's button row              |
+| `sizes.target`            | 24 dp           | smallest pointer target (WCAG 2.5.8), dividers        |
+| `sizes.control`           | 32 dp           | height of compact controls                            |
+| `sizes.smallIcon`, `icon` | 16 dp, 24 dp    | icons beside text and on their own                    |
+| `sizes.divider`           | 1 dp            | the line of a divider, inside a target                |
+| `shapes.control`          | 4 dp corners    | buttons, segmented controls, chips                    |
+| `shapes.surface`          | square          | panels and bars, flat like the original               |
+| `type.heading`            | title, semibold | the title of a dialog                                 |
+| `type.section`            | title, semibold | the header of a section or group                      |
+| `type.body`               | body            | running text                                          |
+| `type.value`              | tabular figures | numbers in bars and tables                            |
+| `type.label`              | label, compact  | the label of a check box, radio button or menu button |
+| `type.caption`            | variant color   | hints and empty states                                |
 
 Every spacing token is a multiple of 4 dp, those from `spacing.s` on of 8 dp (`SpacingTest`), and no type role is
 smaller than 16 sp (`TypeRolesTest`). Choose the size of the dialog (`DialogSize`) to fit its content; the dominant

@@ -72,7 +72,9 @@ public fun SettingsContent(
           onSave(shown)
           onCancel()
         },
-      modifier = Modifier.width(SETTINGS_WIDTH).padding(MicropolisTheme.spacing.m),
+      modifier =
+        Modifier.width(SETTINGS_WIDTH)
+          .padding(MicropolisTheme.spacing.m, MicropolisTheme.spacing.s),
       cancel = DialogAction(cancel, onCancel),
       secondary = listOf(DialogAction(reset) { change { reset() } }),
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
@@ -90,7 +92,7 @@ private fun Switches(
   smooth: Boolean,
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
     Switch("settings.autosave", options.autosave()) { change { setAutosave(it) } }
     Switch("settings.smooth_scaling", smooth) {
       change { setSmoothScaling(it) }
@@ -160,7 +162,7 @@ private fun Switch(key: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked, onCheckedChange = null)
-    Text(guiText(key), style = MicropolisTheme.type.body)
+    Text(guiText(key), style = MicropolisTheme.type.label)
   }
 }
 
@@ -172,14 +174,14 @@ private fun Radio(label: String, selected: Boolean, onSelect: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     RadioButton(selected, onClick = null)
-    Text(label, style = MicropolisTheme.type.body)
+    Text(label, style = MicropolisTheme.type.label)
   }
 }
 
 @Composable
 private fun LabeledRow(key: String, field: @Composable () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(guiText(key), Modifier.width(LABEL_WIDTH), style = MicropolisTheme.type.body)
+    Text(guiText(key), Modifier.width(LABEL_WIDTH), style = MicropolisTheme.type.label)
     Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) { field() }
   }
 }
@@ -204,7 +206,7 @@ private fun <T> Dropdown(
         Modifier.semantics { contentDescription = label },
         enabled = enabled,
       ) {
-        Text(name(current), style = MicropolisTheme.type.body)
+        Text(name(current), style = MicropolisTheme.type.label)
       }
       DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
         choices.forEach { choice ->

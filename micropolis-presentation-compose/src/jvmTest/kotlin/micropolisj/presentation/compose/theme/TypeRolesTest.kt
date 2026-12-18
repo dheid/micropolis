@@ -30,6 +30,7 @@ class TypeRolesTest {
           shown { it.body },
           shown { it.value },
           shown { it.caption },
+          shown { it.label },
         )
         .map { it.fontSize.value }
 
@@ -44,6 +45,11 @@ class TypeRolesTest {
   @Test
   fun aDialogHeadingIsSemiBold() {
     assertThat(shown { it.heading }.fontWeight).isEqualTo(FontWeight.SemiBold)
+  }
+
+  @Test
+  fun aControlLabelKeepsCompactRowsOf20Sp() {
+    assertThat(shown { it.label }.lineHeight.value).isEqualTo(20f)
   }
 
   @Test

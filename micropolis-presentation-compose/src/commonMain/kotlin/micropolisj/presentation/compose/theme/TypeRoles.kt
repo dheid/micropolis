@@ -27,6 +27,9 @@ public class TypeRoles(typography: Typography, variantColor: Color) {
   /** Numbers in bars and tables. */
   public val value: TextStyle = typography.bodyLarge.copy(fontFeatureSettings = TABULAR_FIGURES)
 
+  /** The label of a control: check boxes, radio buttons, menu buttons. */
+  public val label: TextStyle = typography.labelLarge
+
   /** Hints and empty states. */
   public val caption: TextStyle = typography.bodyMedium.copy(color = variantColor)
 }
