@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -45,6 +46,10 @@ class SettingsContentTest {
     SettingsContent(options, onSave = { saved.add(it) }, onCancel = { cancelled++ })
   }
 
+  private fun ComposeUiTest.section(name: String) {
+    onNode(hasText(name) and isSelectable()).performClick()
+  }
+
   private fun ComposeUiTest.save(): GameOptions {
     onNodeWithText("Save").performClick()
     return saved.single()
@@ -53,6 +58,7 @@ class SettingsContentTest {
   @Test
   fun showsAnOptionThatIsOn() = runComposeUiTest {
     show(GameOptions.defaults().withSound(true))
+    section("Sound and Input")
 
     onNodeWithText("Sound").assertIsOn()
   }
@@ -74,6 +80,7 @@ class SettingsContentTest {
   @Test
   fun switchesSoundOff() = runComposeUiTest {
     show()
+    section("Sound and Input")
 
     onNodeWithText("Sound").performClick()
 
@@ -92,6 +99,7 @@ class SettingsContentTest {
   @Test
   fun switchesPraiseOff() = runComposeUiTest {
     show()
+    section("Comfort and Access")
 
     onNodeWithText("Praise for Solved Problems").performClick()
 
@@ -101,6 +109,7 @@ class SettingsContentTest {
   @Test
   fun switchesExplanationsOff() = runComposeUiTest {
     show()
+    section("Comfort and Access")
 
     onNodeWithText("Explain Population Drops").performClick()
 
@@ -128,6 +137,7 @@ class SettingsContentTest {
   @Test
   fun switchesReducedMotionOn() = runComposeUiTest {
     show()
+    section("Comfort and Access")
 
     onNodeWithText("Turn Off Shaking and Blinking").performClick()
 
@@ -146,6 +156,7 @@ class SettingsContentTest {
   @Test
   fun switchesSmoothScalingOff() = runComposeUiTest {
     show()
+    section("Display")
 
     onNodeWithText("Smooth Scaling").performClick()
 
@@ -166,7 +177,7 @@ class SettingsContentTest {
   fun choosesTheTheme() = runComposeUiTest {
     show()
 
-    onNode(hasContentDescription("Color Theme")).performClick()
+    section("Display")
     onNodeWithText("Dark").performClick()
 
     assertThat(save().theme()).isEqualTo(InterfaceTheme.DARK)
@@ -175,6 +186,7 @@ class SettingsContentTest {
   @Test
   fun choosesTheWheelMode() = runComposeUiTest {
     show()
+    section("Sound and Input")
 
     onNode(hasContentDescription("Scroll Wheel and Two Fingers")).performClick()
     onNode(hasText("Zoom") and hasClickAction()).performClick()
@@ -185,6 +197,7 @@ class SettingsContentTest {
   @Test
   fun choosesTheLanguage() = runComposeUiTest {
     show()
+    section("Display")
 
     onNode(hasContentDescription("Language")).performClick()
     onNodeWithText("Deutsch").performClick()
@@ -196,6 +209,7 @@ class SettingsContentTest {
   fun resetShowsTheDefaults() = runComposeUiTest {
     show(GameOptions.defaults().withSound(false))
 
+    section("Sound and Input")
     onNodeWithText("Reset to Defaults").performClick()
 
     onNodeWithText("Sound").assertIsOn()
@@ -231,7 +245,7 @@ class SettingsContentTest {
   fun cancelHandsOverNothing() = runComposeUiTest {
     show()
 
-    onNodeWithText("Sound").performClick()
+    onNodeWithText("Allow Undo").performClick()
     onNodeWithText("Cancel").performClick()
 
     assertThat(saved).isEmpty()
@@ -250,7 +264,7 @@ class SettingsContentTest {
   fun escapeClosesTheDialog() = runComposeUiTest {
     show()
 
-    onNodeWithText("Sound").performKeyInput { pressKey(Key.Escape) }
+    onNodeWithText("Allow Undo").performKeyInput { pressKey(Key.Escape) }
 
     assertThat(cancelled).isEqualTo(1)
   }

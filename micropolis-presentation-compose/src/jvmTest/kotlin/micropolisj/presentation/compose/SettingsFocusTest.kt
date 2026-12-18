@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.presentation.client.setting.GameOptions
@@ -33,14 +34,14 @@ class SettingsFocusTest {
   }
 
   @Test
-  fun ringsACheckBox() = runComposeUiTest {
+  fun ringsASwitch() = runComposeUiTest {
     show()
 
-    assertThat(onNodeWithText("Sound").showsFocusRing()).isTrue()
+    assertThat(onNodeWithText("Allow Undo").showsFocusRing()).isTrue()
   }
 
   @Test
-  fun ringsARadioButton() = runComposeUiTest {
+  fun ringsASegment() = runComposeUiTest {
     show()
 
     assertThat(onNodeWithText("Easy").showsFocusRing()).isTrue()
@@ -49,7 +50,8 @@ class SettingsFocusTest {
   @Test
   fun ringsADropdown() = runComposeUiTest {
     show()
+    onNodeWithText("Display").performClick()
 
-    assertThat(onNodeWithContentDescription("Color Theme").showsFocusRing()).isTrue()
+    assertThat(onNodeWithContentDescription("Language").showsFocusRing()).isTrue()
   }
 }

@@ -19,33 +19,57 @@ import org.junit.jupiter.api.Test
 // larger than any screen
 private val UNBOUNDED = 10_000.dp
 
+// the smallest screen the game supports, in pixels
+private const val SCREEN_WIDTH = 1280
+private const val SCREEN_HEIGHT = 760
+
 /**
- * The settings fit the width of a small screen in the language with the longest texts; they scroll
- * where the screen is not high enough (DialogFitsTest).
+ * The settings fit a small screen in the language with the longest texts at the largest interface
+ * sizes, without scrolling (DialogFitsTest covers screens smaller still).
  */
 @OptIn(ExperimentalTestApi::class)
 class SettingsContentSizeTest {
-  @Test
-  fun fitsTheWidthOfASmallScreenInFrenchAtTheLargestInterfaceSize() = runComposeUiTest {
+  private fun sizeAt(zoom: Float): IntSize {
     var size = IntSize.Zero
-    setContent {
-      InterfaceScale(1.75f) {
-        // unbounded, so that the content shows its own size and not that of the test window, but
-        // finite, as in a window, for the content scrolls
-        Box(
-          Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
-            .sizeIn(maxWidth = UNBOUNDED, maxHeight = UNBOUNDED)
-            .onSizeChanged { size = it }
-        ) {
-          // the locale of the texts only, as the default locale would change other tests
-          CompositionLocalProvider(LocalGuiLocale provides Locale.FRENCH) {
-            SettingsContent(GameOptions.defaults(), onSave = {}, onCancel = {})
+    runComposeUiTest {
+      setContent {
+        InterfaceScale(zoom) {
+          // unbounded, so that the content shows its own size and not that of the test window,
+          // but finite, as in a window, for the content scrolls
+          Box(
+            Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
+              .sizeIn(maxWidth = UNBOUNDED, maxHeight = UNBOUNDED)
+              .onSizeChanged { size = it }
+          ) {
+            // the locale of the texts only, as the default locale would change other tests
+            CompositionLocalProvider(LocalGuiLocale provides Locale.FRENCH) {
+              SettingsContent(GameOptions.defaults(), onSave = {}, onCancel = {})
+            }
           }
         }
       }
+      waitForIdle()
     }
-    waitForIdle()
+    return size
+  }
 
-    assertThat(size.width).isLessThanOrEqualTo(1280)
+  @Test
+  fun fitsTheWidthOfASmallScreenInFrenchAt175Percent() {
+    assertThat(sizeAt(1.75f).width).isLessThanOrEqualTo(SCREEN_WIDTH)
+  }
+
+  @Test
+  fun fitsTheHeightOfASmallScreenInFrenchAt175Percent() {
+    assertThat(sizeAt(1.75f).height).isLessThanOrEqualTo(SCREEN_HEIGHT)
+  }
+
+  @Test
+  fun fitsTheWidthOfASmallScreenInFrenchAt200Percent() {
+    assertThat(sizeAt(2f).width).isLessThanOrEqualTo(SCREEN_WIDTH)
+  }
+
+  @Test
+  fun fitsTheHeightOfASmallScreenInFrenchAt200Percent() {
+    assertThat(sizeAt(2f).height).isLessThanOrEqualTo(SCREEN_HEIGHT)
   }
 }
