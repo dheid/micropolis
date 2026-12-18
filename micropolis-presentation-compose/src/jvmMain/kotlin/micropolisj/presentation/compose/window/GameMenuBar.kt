@@ -224,6 +224,7 @@ private fun Submenu(group: MenuGroup, close: () -> Unit) {
     DropdownMenuItem(
       text = { Text(group.label) },
       onClick = { open = true },
+      modifier = compactItem(),
       trailingIcon = { Text(SUBMENU_MARK) },
     )
     DropdownMenu(
@@ -248,6 +249,7 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
       close()
       command.action.run()
     },
+    modifier = compactItem(),
     enabled = command.enabled,
     leadingIcon =
       when (command.kind) {
@@ -258,6 +260,12 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
     trailingIcon = shortcut?.let { text -> { Text(text) } },
   )
 }
+
+/**
+ * One control high, as the items of desktop menus are, instead of the 48 dp rows of touch screens;
+ * the item stays a target of more than 24 dp (WCAG 2.5.8) and its text keeps its size.
+ */
+@Composable private fun compactItem(): Modifier = Modifier.height(MicropolisTheme.sizes.control)
 
 // the opacity of the hover layer of Material 3, because surfaceVariant is the surface itself here
 private const val HOVER_ALPHA = 0.08f
