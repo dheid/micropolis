@@ -28,6 +28,9 @@ import micropolisj.presentation.compose.theme.LocalSpacing
 
 private const val LIGHT_ERROR = 0xb00020
 private const val DARK_ERROR = 0xff8a80
+// gains, such as the income of the cash flow, as the losses take the error color
+private const val LIGHT_GAIN = 0x1d7a3e
+private const val DARK_GAIN = 0x6fd08f
 private const val OPAQUE = 0xFF000000.toInt()
 private val SCROLLBAR_THICKNESS = 6.dp
 private val SCROLLBAR_MINIMAL_LENGTH = 24.dp
@@ -66,7 +69,7 @@ private fun opaque(rgb: Int): Color = Color(OPAQUE or rgb)
  * The Material 3 colors of [theme], built from the [InterfaceColors] of the theme: primary is the
  * accent of the default button and the focus; the window chrome is `surfaceContainer`, panels and
  * dialogs are `surface` and `background`, cards and tables `surfaceContainerLowest`, dividers
- * `outlineVariant`, text `onSurface` and muted text `onSurfaceVariant`.
+ * `outlineVariant`, text `onSurface` and muted text `onSurfaceVariant`; gains are `tertiary`.
  */
 public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
   val colors = InterfaceColors.forTheme(theme)
@@ -98,6 +101,7 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
     outlineVariant = role("Micropolis.divider"),
     error = error,
     onError = onError,
+    tertiary = opaque(if (theme == InterfaceTheme.LIGHT) LIGHT_GAIN else DARK_GAIN),
   )
 }
 

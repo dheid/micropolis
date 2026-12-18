@@ -21,7 +21,7 @@ class BudgetFocusTest {
       onTaxRate = {},
       funds = listOf(FundItem("Transport Fund", 50, "§100", "§90")),
       onFund = { _, _ -> },
-      balance = emptyList(),
+      balance = BALANCE,
       autoBudget = false,
       onAutoBudget = {},
       paused = false,

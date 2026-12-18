@@ -21,7 +21,6 @@ import java.util.Locale
 import java.util.Random
 import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.Speed
-import micropolisj.presentation.client.budget.BalanceTable
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
 import micropolisj.presentation.client.text.GameFormats
@@ -61,7 +60,6 @@ class BudgetScreenTest {
       BudgetScreen(
         BudgetModel(city.budget, city.budgetNumbers),
         BudgetOptionsModel(city.settings),
-        BalanceTable.from(city.budget),
         onClose = { closed++ },
       )
     }
@@ -121,6 +119,14 @@ class BudgetScreenTest {
     show(city)
 
     onNodeWithText(GameFormats.date(city.budget.history[0].cityTime - 1)).assertIsDisplayed()
+  }
+
+  @Test
+  fun aCityWithoutHistoryShowsTheCashItHas() = runComposeUiTest {
+    val city = city()
+    show(city)
+
+    onNodeWithText(text("budgetdlg.expected")).assertIsDisplayed()
   }
 
   @Test
@@ -205,7 +211,6 @@ class BudgetScreenTest {
         BudgetScreen(
           BudgetModel(it.budget, it.budgetNumbers),
           BudgetOptionsModel(it.settings),
-          BalanceTable.from(it.budget),
           onClose = {},
         )
       }

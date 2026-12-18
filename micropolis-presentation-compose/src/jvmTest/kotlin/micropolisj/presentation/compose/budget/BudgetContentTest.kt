@@ -18,17 +18,44 @@ import org.junit.jupiter.api.Test
 
 internal val TEXTS =
   BudgetTexts(
+    taxesSection = "Taxes",
     taxRateHeader = "Tax Rate",
     annualReceiptsHeader = "Annual Receipts",
-    taxRevenue = "Tax Revenue",
-    fundingLevelHeader = "Funding Level",
+    fundingSection = "Funding",
+    departmentHeader = "Department",
+    levelHeader = "Level",
     requestedHeader = "Requested",
     allocationHeader = "Paid",
+    cashFlowSection = "Cash Flow",
     reset = "Reset",
     apply = "Apply",
     cancel = "Cancel",
     autoBudget = "Auto Budget",
     pauseGame = "Pause Game",
+  )
+
+internal val BALANCE =
+  BalanceItems(
+    "Period Ending",
+    listOf("Opening Cash", "Taxes Collected", "Closing Cash"),
+    listOf(
+      BalanceColumnItem(
+        "Expected",
+        listOf(
+          AmountItem("§6,000", AmountTone.NEUTRAL),
+          AmountItem("+§900", AmountTone.GAIN),
+          AmountItem("§6,900", AmountTone.NEUTRAL),
+        ),
+      ),
+      BalanceColumnItem(
+        "Dec 1900",
+        listOf(
+          AmountItem("§5,000", AmountTone.NEUTRAL),
+          AmountItem("+§800", AmountTone.GAIN),
+          AmountItem("§5,800", AmountTone.NEUTRAL),
+        ),
+      ),
+    ),
   )
 
 @OptIn(ExperimentalTestApi::class)
@@ -47,11 +74,7 @@ class BudgetContentTest {
           FundItem("Police Fund", 100, "§200", "§200"),
         ),
       onFund = { index, percent -> events.add("fund $index $percent") },
-      balance =
-        listOf(
-          BalanceColumnItem("Period Ending", listOf("Opening Cash", "Closing Cash")),
-          BalanceColumnItem("Dec 1900", listOf("§5,000", "§6,000")),
-        ),
+      balance = BALANCE,
       autoBudget = false,
       onAutoBudget = { events.add("auto $it") },
       paused = true,
@@ -136,7 +159,7 @@ class BudgetContentTest {
   fun showsTheCellsOfTheBalanceTable() = runComposeUiTest {
     show()
 
-    onNodeWithText("§6,000").assertIsDisplayed()
+    onNodeWithText("§5,800").assertIsDisplayed()
   }
 
   @Test

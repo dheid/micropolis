@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import micropolisj.presentation.client.budget.AmountTone as ClientTone
 import micropolisj.presentation.client.budget.BalanceTable
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
@@ -16,15 +17,14 @@ private const val ROADS = 0
 private const val POLICE = 1
 
 /**
- * The budget form on the [model] of the city: the rates take effect in the city at once, Escape and
- * [onClose] after a cancel take them back, Apply gives the options to [options]. [balance] is the
- * table of the last years, which a budget form does not change.
+ * The budget form on the [model] of the city: the rates take effect in the city at once, and the
+ * expected year of the balance follows them; Escape and [onClose] after a cancel take them back,
+ * Apply gives the options to [options].
  */
 @Composable
 internal fun BudgetScreen(
   model: BudgetModel,
   options: BudgetOptionsModel,
-  balance: BalanceTable,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -37,6 +37,7 @@ internal fun BudgetScreen(
   val police = guiText("budgetdlg.police_fund")
   val fire = guiText("budgetdlg.fire_fund")
   val funds = remember(model, revision) { fundItems(model, roads, police, fire) }
+  val balance = remember(model, revision) { balanceItems(model.balance) }
   BudgetContent(
     texts = texts,
     taxRate = model.taxRate,
@@ -54,7 +55,7 @@ internal fun BudgetScreen(
       }
       revision++
     },
-    balance = balance.columns().map { BalanceColumnItem(it.header(), it.cells()) },
+    balance = balance,
     autoBudget = autoBudget,
     onAutoBudget = { autoBudget = it },
     paused = paused,
@@ -87,15 +88,34 @@ private fun fundItems(
     FundItem(fire, model.firePercent, model.fireRequestText, model.fireAllocationText),
   )
 
+private fun balanceItems(table: BalanceTable): BalanceItems =
+  BalanceItems(
+    table.title(),
+    table.rows(),
+    table.years().map { year ->
+      BalanceColumnItem(year.header(), year.cells().map { AmountItem(it.text(), tone(it.tone())) })
+    },
+  )
+
+private fun tone(tone: ClientTone): AmountTone =
+  when (tone) {
+    ClientTone.NEUTRAL -> AmountTone.NEUTRAL
+    ClientTone.GAIN -> AmountTone.GAIN
+    ClientTone.LOSS -> AmountTone.LOSS
+  }
+
 @Composable
 private fun budgetTexts(): BudgetTexts =
   BudgetTexts(
+    taxesSection = guiText("budgetdlg.taxes_section"),
     taxRateHeader = guiText("budgetdlg.tax_rate_hdr"),
     annualReceiptsHeader = guiText("budgetdlg.annual_receipts_hdr"),
-    taxRevenue = guiText("budgetdlg.tax_revenue"),
-    fundingLevelHeader = guiText("budgetdlg.funding_level_hdr"),
+    fundingSection = guiText("budgetdlg.funding_section"),
+    departmentHeader = guiText("budgetdlg.department_hdr"),
+    levelHeader = guiText("budgetdlg.level_hdr"),
     requestedHeader = guiText("budgetdlg.requested_hdr"),
     allocationHeader = guiText("budgetdlg.allocation_hdr"),
+    cashFlowSection = guiText("budgetdlg.cash_flow_section"),
     reset = guiText("budgetdlg.reset"),
     apply = guiText("budgetdlg.continue"),
     cancel = guiText("main.cancel"),

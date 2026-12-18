@@ -26,6 +26,6 @@ class BudgetFormTest {
 
   @Test
   void showsTheBalanceOfTheCity() {
-    assertThat(form().balance().columns()).isNotEmpty();
+    assertThat(form().model().getBalance().years()).isNotEmpty();
   }
 }

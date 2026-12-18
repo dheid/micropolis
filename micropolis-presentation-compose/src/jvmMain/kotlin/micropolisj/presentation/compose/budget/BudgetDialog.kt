@@ -10,8 +10,8 @@ import micropolisj.presentation.compose.Themed
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialogTitle
 
-// wide enough for the sliders and the four columns of the balance
-private val DIALOG_WIDTH = 680.dp
+// wide enough for the sliders and the three years of the cash flow
+private val DIALOG_WIDTH = 720.dp
 
 /**
  * Shows the budget dialog of [host] in the colors of [theme] at the interface size [zoom]. Closing
@@ -36,7 +36,6 @@ public fun showBudgetDialog(
         BudgetScreen(
           form.model,
           form.options,
-          form.balance,
           onClose = { answer(Unit) },
           Modifier.width(DIALOG_WIDTH),
         )
