@@ -25,7 +25,8 @@ private const val GUI_BUNDLE = "strings.GuiStrings"
 
 internal fun formatGuiText(locale: Locale, key: String, arguments: Array<out Any>): String {
   val pattern: String = ResourceBundle.getBundle(GUI_BUNDLE, locale).getString(key)
-  return MessageFormat(pattern, locale).format(arguments)
+  // only a text with placeholders is a MessageFormat pattern; in any other one an apostrophe stays
+  return if (arguments.isEmpty()) pattern else MessageFormat(pattern, locale).format(arguments)
 }
 
 /** The localized text of [key], or `null` where the bundle has none. */
