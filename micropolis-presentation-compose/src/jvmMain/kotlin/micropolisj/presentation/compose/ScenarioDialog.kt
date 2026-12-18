@@ -10,7 +10,7 @@ import micropolisj.presentation.client.scenario.ShippedScenario
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.DialogSize
 
-private val DIALOG_SIZE = DialogSize(760, 640)
+internal val SCENARIO_DIALOG_SIZE = DialogSize(760, 640)
 
 /**
  * Lets the player pick a scenario in a dialog of [host] ([ScenarioContent] in the colors of [theme]
@@ -22,7 +22,7 @@ public fun chooseScenario(
   theme: InterfaceTheme,
   zoom: Float,
 ): CompletionStage<Scenario?> =
-  host.ask<Scenario?>(dialogTitle("scenarios.caption"), DIALOG_SIZE, null) { answer ->
+  host.ask<Scenario?>(dialogTitle("scenarios.caption"), SCENARIO_DIALOG_SIZE, null) { answer ->
     Themed(theme, zoom) { ScenarioChooser(answer) }
   }
 

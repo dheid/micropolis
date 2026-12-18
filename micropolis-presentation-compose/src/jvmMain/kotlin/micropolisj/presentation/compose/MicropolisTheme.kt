@@ -3,11 +3,14 @@ package micropolisj.presentation.compose
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 
@@ -19,6 +22,31 @@ private const val DARK_FOREGROUND = 0xbbbbbb
 private const val LIGHT_ERROR = 0xb00020
 private const val DARK_ERROR = 0xff8a80
 private const val OPAQUE = 0xFF000000.toInt()
+
+// a font of 16 sp spans at least 18 px from ascender to descender, the threshold at 1080p
+private val SMALLEST_TEXT = 16.sp
+private val SMALLEST_LINE = 20.sp
+
+private fun TextStyle.readable(): TextStyle =
+  if (fontSize >= SMALLEST_TEXT) this
+  else
+    copy(
+      fontSize = SMALLEST_TEXT,
+      lineHeight = if (lineHeight >= SMALLEST_LINE) lineHeight else SMALLEST_LINE,
+    )
+
+// Material's default typography, with the small styles raised to the smallest readable size
+private val TYPOGRAPHY =
+  with(Typography()) {
+    copy(
+      titleSmall = titleSmall.readable(),
+      bodyMedium = bodyMedium.readable(),
+      bodySmall = bodySmall.readable(),
+      labelLarge = labelLarge.readable(),
+      labelMedium = labelMedium.readable(),
+      labelSmall = labelSmall.readable(),
+    )
+  }
 
 private fun opaque(rgb: Int): Color = Color(OPAQUE or rgb)
 
@@ -60,11 +88,13 @@ private fun foregroundOf(theme: InterfaceTheme): Int =
 
 /**
  * Gives [content] the colors of the interface [theme], on a surface of the theme, so that text is
- * drawn in the theme's text color. It keeps the default typography. A new [theme] recomposes the
- * content with the new scheme.
+ * drawn in the theme's text color. No text style is smaller than 16 sp. A new [theme] recomposes
+ * the content with the new scheme.
  */
 @Composable
 public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Unit) {
   val scheme = remember(theme) { micropolisColorScheme(theme) }
-  MaterialTheme(colorScheme = scheme) { Surface(color = scheme.surface, content = content) }
+  MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
+    Surface(color = scheme.surface, content = content)
+  }
 }

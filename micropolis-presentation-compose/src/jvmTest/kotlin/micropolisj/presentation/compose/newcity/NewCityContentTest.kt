@@ -19,7 +19,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private val TEXTS =
+internal val TEXTS =
   NewCityTexts(
     newCity = "Found a New City",
     preview = "Map Preview",

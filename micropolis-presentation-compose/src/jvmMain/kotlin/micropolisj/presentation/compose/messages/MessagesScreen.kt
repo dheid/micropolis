@@ -31,7 +31,8 @@ public fun MessagesScreen(log: MessageLog, theme: () -> InterfaceTheme) {
   val listState = rememberLazyListState()
   LaunchedEffect(lines.size) {
     if (lines.isNotEmpty()) {
-      listState.scrollToItem(lines.size - 1)
+      // scrollToItem measures at once, which throws if a layout is running
+      listState.requestScrollToItem(lines.size - 1)
     }
   }
   MicropolisTheme(theme()) {

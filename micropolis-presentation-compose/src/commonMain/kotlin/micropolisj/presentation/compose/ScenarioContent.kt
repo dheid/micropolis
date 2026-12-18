@@ -95,7 +95,8 @@ public fun ScenarioContent(
     },
     verticalArrangement = Arrangement.spacedBy(RELATED),
   ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(PADDING)) {
+    // the briefing takes only the room the buttons leave, or a long one pushes them out
+    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(PADDING)) {
       Column(
         Modifier.width(LIST_WIDTH).focusRequester(focus).focusable().selectableGroup().semantics {
           contentDescription = texts.list

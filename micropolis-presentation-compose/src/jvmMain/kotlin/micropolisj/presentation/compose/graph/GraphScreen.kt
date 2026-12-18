@@ -43,7 +43,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.graph.GraphData
@@ -62,7 +61,6 @@ private const val RIGHT_MARGIN_DP = 4f
 private const val TOP_MARGIN_DP = 2f
 private const val BOTTOM_MARGIN_DP = 2f
 private const val LEGEND_PADDING_DP = 6f
-private val LABEL_SIZE = 12.sp
 private val TOOLS_WIDTH = 150.dp
 private val ICON_SIZE = 32.dp
 
@@ -166,6 +164,7 @@ private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
 @Composable
 internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier = Modifier) {
   val measurer = rememberTextMeasurer()
+  val labelStyle = MaterialTheme.typography.bodySmall
   val names = GraphData.entries.associateWith { guiText("graph_label.${it.name}") }
   val summary = guiText("main.graphs")
   val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
@@ -175,7 +174,7 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
       contentDescription = "$summary: $shown"
     }
   ) {
-    val style = TextStyle(fontSize = LABEL_SIZE, color = colors.foreground)
+    val style = labelStyle.copy(color = colors.foreground)
     val sample = measurer.measure("0", style)
     val widest = names.values.maxOf { measurer.measure(it, style).size.width }
     val area =
