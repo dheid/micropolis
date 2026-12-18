@@ -71,6 +71,21 @@ without findings, which CI would report only after a minute or more; with a warm
 serves all worktrees of the clone and leaves other local hooks and `core.hooksPath` alone; `git push --no-verify`
 skips it once.
 
+### Working offline
+
+While online, and again after pulling `main`, run:
+
+```bash
+tools/prepare-offline.sh
+```
+
+It builds (which downloads Gradle, the dependencies and the analysis tools), installs the website packages and, with a
+signed-in GitHub CLI, saves the open issues to `build/offline/issues.json` and the coverage of `main` to
+`build/main-coverage`. Afterwards `./gradlew` and the game work without network and need no `--offline`. The website
+reads the latest release from GitHub, so build it with the made-up one:
+`MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build`. The Android check is not covered; it needs an
+Android SDK.
+
 Useful commands:
 
 |                             Command                             |                                                                                                                                                                                                                      What it does                                                                                                                                                                                                                       |
@@ -236,7 +251,7 @@ in the package of the class under test. Practical help:
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
   resolve each thread once it is addressed – unresolved threads block merging.
 - Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes,
-  required checks green (`Build` on Linux and Windows, `Static analysis`, `Android check`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
+  required checks green (`Build` on Linux, Windows and macOS, `Static analysis`, `Android check`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
 
 ## 6. Releases (maintainers)
 
