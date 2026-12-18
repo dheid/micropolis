@@ -162,6 +162,10 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
   their divider past half their width folds them. The arrow is a 24 dp target, wider than its divider, that reaches
   into the part and not into the map, and into the main content when the part is folded away; dragging it resizes the
   part, too.
+- The main window cannot be made smaller than its parts need (`WindowLayout` in the client, capped at the usable screen);
+  the status bar decides the width (`STATUS_BAR_WIDTH`, checked in every language by `StatusBarWidthTest`). In a window
+  that is smaller anyway, because the screen is, first the side panel and then the graphs fold to make room, never the
+  tools (`FoldingPart.fitWindow`).
 - Composables apply the second part through `InterfaceScale`, which multiplies `LocalDensity`; the window already has
   the display scale, so it is not applied twice.
 - "Automatic" leaves `interfaceZoom` at 1: Windows and macOS scale as the system is set up, Linux by a whole factor

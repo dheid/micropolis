@@ -13,16 +13,19 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
+import java.awt.Dimension
 import java.awt.EventQueue
 import java.util.function.Consumer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.client.loop.WindowEvents
 import micropolisj.presentation.client.setting.ScreenArea
 import micropolisj.presentation.compose.Appearance
@@ -124,6 +127,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       onKeyEvent = { shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus()) },
     ) {
       Focus(this@GameApplication)
+      MinimumSize(windowLayout(menuBar = !systemMenuBar), currentZoom.value)
       ActiveWindow(listener)
       LaunchedEffect(Unit) { listener.shown() }
       if (systemMenuBar) {
@@ -132,12 +136,32 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       GameWindowContent(
         shown,
         { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
+        windowLayout(menuBar = !systemMenuBar),
         currentTheme.value,
         currentZoom.value,
       )
     }
     Dialogs(dialogs, currentZoom.value, remember { firstScreen() }) { Focus(it) }
     WindowChanges(listener)
+  }
+
+  // the window as an AWT window, because no class depends on the AWT host of Compose
+  @Composable
+  private fun FrameWindowScope.MinimumSize(layout: WindowLayout, zoom: Float) {
+    LaunchedEffect(zoom) {
+      val frame: java.awt.Window = window
+      val insets = frame.insets
+      val screen = usableArea(frame.graphicsConfiguration)
+      // the title bar and the borders are part of the window, but not of the parts
+      val frameWidth = insets.left + insets.right
+      val frameHeight = insets.top + insets.bottom
+      val content =
+        layout.minimum(
+          zoom,
+          ScreenArea(0, 0, screen.width() - frameWidth, screen.height() - frameHeight),
+        )
+      frame.minimumSize = Dimension(content.width() + frameWidth, content.height() + frameHeight)
+    }
   }
 
   @Composable

@@ -18,7 +18,7 @@ public fun usableScreens(): List<ScreenArea> {
   }
 }
 
-private fun usableArea(config: GraphicsConfiguration): ScreenArea {
+internal fun usableArea(config: GraphicsConfiguration): ScreenArea {
   val bounds = config.bounds
   val insets = Toolkit.getDefaultToolkit().getScreenInsets(config)
   return ScreenArea(
