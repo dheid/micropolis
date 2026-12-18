@@ -30,7 +30,7 @@ class SidePanelNotificationTest {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final JComponent messages = new JPanel();
-  private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
+  private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final JPanel notification = new JPanel();
   private final NotificationBoard board = CityPanels.notificationBoard(city);
   private final SidePanel side =

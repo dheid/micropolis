@@ -91,11 +91,11 @@ import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
+import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
 import micropolisj.presentation.views.input.ToolKeys;
-import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.FoldingPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
@@ -123,6 +123,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandGaugePanel demandGauge;
+  private final EvaluationPanel evaluationPane;
   private final MessageLog messages = new MessageLog();
   private final StatusBarModel status = new StatusBarModel();
   private final MiniMapPanel miniMap;
@@ -168,11 +169,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     applyViewOptions();
     drawingAreaScroll = new JScrollPane(drawingArea);
     GraphsPane graphsPane = new GraphsPane(engine.getHistory(), engine.getCityEvents());
-    EvaluationPane evaluationPane =
-        new EvaluationPane(
-            engine.getEvaluation(),
-            () -> engine.getSettings().getOptions().gameLevel(),
-            engine.getCityEvents());
+    evaluationPane = new EvaluationPanel(settings.getOptions().theme(), zoomFactor());
+    evaluationPane.setCity(
+        engine.getEvaluation(),
+        () -> engine.getSettings().getOptions().gameLevel(),
+        engine.getCityEvents());
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
     notificationBoard = new NotificationBoard(engine.getMapSource());
     miniMap = new MiniMapPanel(engine.getMapSource(), drawingArea, drawingAreaScroll);
@@ -190,7 +191,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         new SidePanel(
             miniMap,
             messagesPanel(messages, this::currentTheme, zoomFactor()),
-            evaluationPane,
+            evaluationPane.getPanel(),
             notificationPanel(notificationBoard, this::currentTheme, zoomFactor()),
             notificationBoard);
     // the graphs below the map, as wide as it, folded until the player asks for them
@@ -608,6 +609,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
         settings.getOptions().undo());
     menuBar.setSecretsVisible(secrets.isAnyFound());
     demandGauge.setAppearance(preferences.currentTheme(), zoomFactor());
+    evaluationPane.setAppearance(preferences.currentTheme(), zoomFactor());
     idle.update();
   }
 
