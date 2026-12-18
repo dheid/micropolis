@@ -7,6 +7,7 @@ import java.awt.Container;
 import java.awt.Insets;
 import java.util.Locale;
 import java.util.Random;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -28,7 +29,7 @@ class SidePanelTest {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
-  private final MessagesPane messages = new MessagesPane();
+  private final JComponent messages = new JPanel();
   private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
   private final SidePanel side =
       new SidePanel(
