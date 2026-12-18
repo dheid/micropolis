@@ -8,11 +8,20 @@ import java.util.Map;
  * The colors of the interface around the map, defined once for every front end. The keys are the
  * names of the Swing look (FlatLaf) and double as the names of the colors in any other toolkit; the
  * values are opaque colors as {@code 0xRRGGBB}. Keys that only the look needs, such as sizes, stay
- * with the look.
+ * with the look. The surface roles are the window chrome ({@code Micropolis.chrome.background}),
+ * the panels and dialogs ({@code @background}), cards and tables ({@code
+ * Micropolis.card.background}), the dividers ({@code Micropolis.divider}), the text
+ * ({@code @foreground}) and muted text ({@code Micropolis.muted.foreground}).
  */
 public final class InterfaceColors {
   private static final Map<String, Integer> LIGHT =
       Map.ofEntries(
+          entry("@background", 0xf2f4f5),
+          entry("@foreground", 0x1d2328),
+          entry("Micropolis.chrome.background", 0xe9ecee),
+          entry("Micropolis.card.background", 0xffffff),
+          entry("Micropolis.divider", 0xd5d9dd),
+          entry("Micropolis.muted.foreground", 0x5b6670),
           entry("@accentColor", 0x55595e),
           entry("Component.focusColor", 0x00695c),
           entry("Component.focusedBorderColor", 0x00695c),
@@ -45,6 +54,12 @@ public final class InterfaceColors {
           entry("Micropolis.demand.industrial", 0xffff00));
   private static final Map<String, Integer> DARK =
       Map.ofEntries(
+          entry("@background", 0x313438),
+          entry("@foreground", 0xe3e5e8),
+          entry("Micropolis.chrome.background", 0x2b2d30),
+          entry("Micropolis.card.background", 0x3c3f43),
+          entry("Micropolis.divider", 0x4a4e53),
+          entry("Micropolis.muted.foreground", 0xa9b0b7),
           entry("@accentColor", 0x5c6066),
           entry("Component.focusColor", 0x4db6ac),
           entry("Component.focusedBorderColor", 0x4db6ac),
@@ -81,6 +96,10 @@ public final class InterfaceColors {
           entry("@foreground", 0xffffff),
           entry("@componentBackground", 0x000000),
           entry("@menuBackground", 0x000000),
+          entry("Micropolis.chrome.background", 0x000000),
+          entry("Micropolis.card.background", 0x000000),
+          entry("Micropolis.divider", 0xffffff),
+          entry("Micropolis.muted.foreground", 0xffffff),
           entry("@disabledForeground", 0xb0b0b0),
           entry("@accentColor", 0xffffff),
           entry("@selectionBackground", 0xffffff),

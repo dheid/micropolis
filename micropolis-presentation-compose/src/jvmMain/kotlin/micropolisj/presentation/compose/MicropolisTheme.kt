@@ -21,11 +21,6 @@ import micropolisj.presentation.compose.theme.LocalShapeRoles
 import micropolisj.presentation.compose.theme.LocalSizes
 import micropolisj.presentation.compose.theme.LocalSpacing
 
-// the plain surfaces of the Swing look (FlatLaf's defaults), which InterfaceColors leaves out
-private const val LIGHT_BACKGROUND = 0xf2f2f2
-private const val LIGHT_FOREGROUND = 0x000000
-private const val DARK_BACKGROUND = 0x3c3f41
-private const val DARK_FOREGROUND = 0xbbbbbb
 private const val LIGHT_ERROR = 0xb00020
 private const val DARK_ERROR = 0xff8a80
 private const val OPAQUE = 0xFF000000.toInt()
@@ -58,16 +53,19 @@ private val TYPOGRAPHY =
 private fun opaque(rgb: Int): Color = Color(OPAQUE or rgb)
 
 /**
- * The Material 3 colors of [theme], built from the colors the Swing look uses ([InterfaceColors]):
- * primary is the accent of the default button and the focus, the surfaces are those of the Swing
- * panels.
+ * The Material 3 colors of [theme], built from the [InterfaceColors] of the theme: primary is the
+ * accent of the default button and the focus; the window chrome is `surfaceContainer`, panels and
+ * dialogs are `surface` and `background`, cards and tables `surfaceContainerLowest`, dividers
+ * `outlineVariant`, text `onSurface` and muted text `onSurfaceVariant`.
  */
 public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
   val colors = InterfaceColors.forTheme(theme)
-  val primary = opaque(colors.getValue("Button.default.background"))
-  val onPrimary = opaque(colors.getValue("Button.default.foreground"))
-  val background = opaque(colors["@background"] ?: backgroundOf(theme))
-  val foreground = opaque(colors["@foreground"] ?: foregroundOf(theme))
+  val role = { key: String -> opaque(colors.getValue(key)) }
+  val primary = role("Button.default.background")
+  val onPrimary = role("Button.default.foreground")
+  val panel = role("@background")
+  val chrome = role("Micropolis.chrome.background")
+  val text = role("@foreground")
   val error = opaque(if (theme == InterfaceTheme.LIGHT) LIGHT_ERROR else DARK_ERROR)
   val onError = if (theme == InterfaceTheme.LIGHT) Color.White else Color.Black
   val base = if (theme == InterfaceTheme.LIGHT) lightColorScheme() else darkColorScheme()
@@ -76,22 +74,22 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
     onPrimary = onPrimary,
     secondary = primary,
     onSecondary = onPrimary,
-    background = background,
-    onBackground = foreground,
-    surface = background,
-    onSurface = foreground,
-    surfaceVariant = background,
-    onSurfaceVariant = foreground,
+    background = panel,
+    onBackground = text,
+    surface = panel,
+    onSurface = text,
+    surfaceVariant = panel,
+    onSurfaceVariant = role("Micropolis.muted.foreground"),
+    surfaceContainerLowest = role("Micropolis.card.background"),
+    surfaceContainerLow = panel,
+    surfaceContainer = chrome,
+    surfaceContainerHigh = chrome,
+    surfaceContainerHighest = chrome,
+    outlineVariant = role("Micropolis.divider"),
     error = error,
     onError = onError,
   )
 }
-
-private fun backgroundOf(theme: InterfaceTheme): Int =
-  if (theme == InterfaceTheme.LIGHT) LIGHT_BACKGROUND else DARK_BACKGROUND
-
-private fun foregroundOf(theme: InterfaceTheme): Int =
-  if (theme == InterfaceTheme.LIGHT) LIGHT_FOREGROUND else DARK_FOREGROUND
 
 /**
  * Gives [content] the colors of the interface [theme], on a surface of the theme, so that text is

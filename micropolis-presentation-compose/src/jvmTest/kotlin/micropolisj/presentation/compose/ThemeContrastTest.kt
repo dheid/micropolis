@@ -53,6 +53,21 @@ class ThemeContrastTest {
     }
   }
 
+  // text and muted text on the panels, the cards and the window chrome
+  private fun surfaces(theme: InterfaceTheme): Double {
+    val scheme = micropolisColorScheme(theme)
+    val texts = listOf(scheme.onSurface, scheme.onSurfaceVariant)
+    val grounds = listOf(scheme.surface, scheme.surfaceContainerLowest, scheme.surfaceContainer)
+    return texts.minOf { text -> grounds.minOf { contrastRatio(text, it) } }
+  }
+
+  @Test
+  fun textAndMutedTextMeetAAOnEverySurface() {
+    assertThat(InterfaceTheme.entries.map { surfaces(it) }).allSatisfy {
+      assertThat(it).isGreaterThanOrEqualTo(4.5)
+    }
+  }
+
   // the fill of a chosen button and the focus ring against the bar, what is drawn on the fill, and
   // the bar under a chosen button (WCAG 2.2, 1.4.11)
   private fun indicators(scheme: ColorScheme): List<Double> =
