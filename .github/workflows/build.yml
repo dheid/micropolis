@@ -326,7 +326,7 @@ jobs:
     # Early feedback: the formatting check and the compiler with Error Prone and NullAway, which find most mistakes,
     # fail here within about a minute instead of after the tests. It reuses the compiled code that "Static
     # analysis" saved on main, so it only compiles what the change affects. Not a required check: the other jobs
-    # run the same checks again, so it adds a signal, never a gate (docs/BUILD.md, "Gradle CI caches").
+    # run the same checks again; when it fails, the job below cancels the run (docs/BUILD.md, "Gradle CI caches").
     name: Quick check
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -352,6 +352,28 @@ jobs:
         if: steps.scope.outputs.code == 'true'
         shell: bash
         run: ./gradlew --continue spotlessCheck classes testClasses --warning-mode=fail
+
+  abort-on-red-quick-check:
+    # A red quick check means the other jobs would fail on the same finding minutes later, so the run is cancelled
+    # to free the runners and leave the quick check as the one red result. The collectors "Build (…)" then report
+    # skipped, which GitHub counts as passed, but the required check "Static analysis" runs the same tasks, so it
+    # fails or is cancelled too and blocks the merge. A job of its own, so that only these few lines get the permission;
+    # the token of a pull request from a fork cannot cancel, and the run then simply goes on.
+    name: Abort on red quick check
+    needs: quick-check
+    if: github.event_name == 'pull_request' && failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write # cancel this workflow run
+    steps:
+      - name: Cancel the run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh run cancel "$RUN_ID" || echo "::warning::The run could not be cancelled, so the other jobs go on."
 
   analysis:
     # Runs next to the builds instead of inside them, because SpotBugs and PMD took about a minute of
