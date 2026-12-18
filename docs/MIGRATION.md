@@ -200,6 +200,11 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   `-p <module>` before each task name only prints the Gradle help.
 - **Versions**: the Gradle version must suit the newest Android Gradle Plugin for API 37, and both must run on JDK 25
   (#733).
+- **Keys of dialogs and menus** (#859): a window without a focused control hands a key to no `onPreviewKeyEvent`, so
+  every dialog focuses a control when it opens; and Escape on a focused menu item only takes its focus, so the menu
+  closes it in its own preview handler.
+- **Dialog sizes**: a list that scrolls in a dialog of fixed size needs `Modifier.weight(1f, fill = false)`, or it
+  pushes the buttons out of the window; test the content at the size of its `DialogSize`.
 - **Logging in the player JAR**: without `mergeServiceFiles()` SLF4J loses its backend and the game logs nothing,
   without any error.
 - **Security checks**: GitHub's dependency graph cannot read Gradle build scripts, and the OSV-Scanner may not read

@@ -8,7 +8,7 @@ import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.DialogSize
 import micropolisj.presentation.compose.dialogTitle
 
-private val DIALOG_SIZE = DialogSize(680, 520)
+internal val DIALOG_SIZE = DialogSize(680, 600)
 
 /**
  * Shows the budget dialog of [host] in the colors of [theme] at the interface size [zoom]. Closing
