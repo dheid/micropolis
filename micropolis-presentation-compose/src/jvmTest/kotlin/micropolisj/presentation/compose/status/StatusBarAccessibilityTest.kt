@@ -25,6 +25,7 @@ private val TEXTS =
     population = "1,234",
     openBudget = "Open the Budget",
     speedLabel = "Speed",
+    slots = StatusSlots(emptyList(), emptyList(), emptyList(), emptyList()),
   )
 
 @OptIn(ExperimentalTestApi::class)

@@ -31,18 +31,18 @@ class GameFormatsTest {
   }
 
   @Test
-  void showsAGainOfFundsPerYearWithAPlusSign() {
-    assertThat(GameFormats.fundsPerYear(1200)).isEqualTo("+$1,200/Year");
+  void showsAGainOfFundsWithAPlusSign() {
+    assertThat(GameFormats.fundsChange(1200)).isEqualTo("+$1,200");
   }
 
   @Test
-  void showsALossOfFundsPerYearWithAMinusSign() {
-    assertThat(GameFormats.fundsPerYear(-300)).isEqualTo("-$300/Year");
+  void showsALossOfFundsWithAMinusSign() {
+    assertThat(GameFormats.fundsChange(-300)).isEqualTo("\u2212$300");
   }
 
   @Test
   void showsUnchangedFundsWithoutSign() {
-    assertThat(GameFormats.fundsPerYear(0)).isEqualTo("$0/Year");
+    assertThat(GameFormats.fundsChange(0)).isEqualTo("$0");
   }
 
   @Test

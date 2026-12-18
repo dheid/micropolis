@@ -26,6 +26,10 @@ public final class StatusBarModel {
   private String date = "";
   private String funds = "";
   private String cashFlow = "";
+
+  /** Whether the funds grew (1), shrank (-1) or stayed (0) in the last year. */
+  private int cashFlowTrend;
+
   private String population = "";
   private Speed speed = Speed.PAUSED;
 
@@ -38,7 +42,8 @@ public final class StatusBarModel {
 
   public void showFunds(BudgetView budget) {
     funds = GameFormats.funds(budget.getTotalFunds());
-    cashFlow = GameFormats.fundsPerYear(budget.getCashFlow());
+    cashFlow = GameFormats.fundsChange(budget.getCashFlow());
+    cashFlowTrend = Integer.signum(budget.getCashFlow());
     changed();
   }
 
