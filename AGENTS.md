@@ -965,4 +965,8 @@ once they turn into a general rule; delete them once fixed.
   demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, gate set to
   the new ratio by maintainer decision); a class extracted from `MainWindow` without platform API belongs in the client
   too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
+- 2026-12-18 – `pack()` asks a `ComposePanel` for its preferred size, and content that fills whatever it gets
+  (`fillMaxSize`) makes Compose throw "Unable to actualize size of Compose content" – the game crashed at start while
+  every headless test passed; give such a panel a `preferredSize` (`CityMapPanel`), test it on the event thread
+  (`CityMapPanelTest`), and start the game (`/play-check`) before a port of a part of the window is merged.
 
