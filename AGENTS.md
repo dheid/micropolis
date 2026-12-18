@@ -30,16 +30,16 @@ safer or faster – never worse in any of these dimensions.
   OpenJDK/Temurin
 - **Build**: Gradle with the wrapper `./gradlew` (`settings.gradle.kts`, version catalog `gradle/libs.versions.toml`,
   convention plugins in `build-logic/`); modules
-  `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client`, `micropolis-presentation-playtest`,
-  `micropolis-subsystems`, `micropolis-presentation-window` and
-  `micropolis-presentation-painter` (JPMS modules), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
+  `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client` and `micropolis-presentation-playtest`
+  (JPMS modules), `micropolis-presentation-window` (the Java code of the desktop front end, with the subsystems; class
+  path) and `micropolis-presentation-painter` (class path), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
   client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
   [docs/MIGRATION.md](docs/MIGRATION.md) for the Kotlin and Compose milestones that follow
 - **UI toolkit**: Compose Multiplatform (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only
-  where Compose requires it; Swing and FlatLaf are gone (#842), only the Compose module touches Swing as the host of its
-  dialogs and panels (`ComposeArchitectureTest`). Any other toolkit, framework or library may be used as long as game
+  where Compose requires it; Swing and FlatLaf are gone (#842): no class uses `javax.swing`, `com.formdev` or the AWT
+  hosts of Compose (`ComposePanel`, `ComposeWindow`, `ComposeDialog`; `ComposeArchitectureTest`). Any other toolkit, framework or library may be used as long as game
   mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
@@ -53,15 +53,14 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Nine Gradle modules besides the Compose module: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+Eight Gradle modules besides the Compose module: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
 subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
 `micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
-files), `micropolis-presentation-playtest` (the headless playtest adapter), the desktop front end in two layers –
-`micropolis-subsystems` (platform services, sound output) and `micropolis-presentation-window` (main window hosting the
-composables, controllers, launcher) –, `micropolis-presentation-painter` (draws the playtest pictures with the composables, class path), `micropolis-distribution` (above all
+files), `micropolis-presentation-playtest` (the headless playtest adapter), `micropolis-presentation-window` (the Java code of the desktop front end: the subsystems of `micropolisj.subsystem` with platform
+services and sound output, the controllers, the launcher; the windows are drawn by the Compose module), `micropolis-presentation-painter` (draws the playtest pictures with the composables, class path), `micropolis-distribution` (above all
 layers: builds the player JAR, the coverage report of all modules and checks the whole game) and `micropolis-testing`
 (shared test tools). The game has four layers, which the package and the module of every class name: foundation,
-gameplay, subsystem (`micropolisj.subsystem`, `micropolis-subsystems`) and presentation. Gameplay and subsystem use
+gameplay, subsystem (`micropolisj.subsystem`, in `micropolis-presentation-window`) and presentation. Gameplay and subsystem use
 only the foundation and not each other; the presentation uses all (`LayersArchitectureTest`). The package map, the module rules and the list of architecture tests are
 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); read it before adding a package, a module or an architecture rule, or
 when unsure where a class belongs. The places to change for a new tool, building type, disaster or overlay are in
@@ -73,7 +72,7 @@ anything from `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt` or
 (`SimulationArchitectureTest`). The engine communicates outward only through listener interfaces and value
 objects. This keeps the simulation testable headless and portable to other front ends. The same holds for
 `micropolisj.presentation.client` (`ClientArchitectureTest`), the home of all logic that needs no UI toolkit, because Android is an intended target platform ([ROADMAP.md](docs/ROADMAP.md#platforms)): front-end logic that needs no drawing belongs there, so that another
-toolkit need not copy it; `micropolis-subsystems`, `micropolis-presentation-window` and the Compose module keep what
+toolkit need not copy it; `micropolis-presentation-window` and the Compose module keep what
 draws or takes input with Compose, AWT or `javax.sound`.
 
 **Architecture tests** (ArchUnit, [list](docs/ARCHITECTURE.md#architecture-tests)) enforce this and the other
@@ -145,8 +144,8 @@ modules is only for changes to a build file, the build itself or what another mo
 Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
 per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
 `build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
-foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 69.6 % for the front end subsystems (its
-adapters to the sound card, browser and taskbar need the real system), 17.7 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
+foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 31.8 % for the window module, which holds the untested adapters (5.4a) and the subsystems (sound card, browser and taskbar need
+the real system), 96.7 % for the painter, 50 % for the compose module (its window and application classes need a display), 90 %
 for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
@@ -415,9 +414,10 @@ repeatable, self-validating, timely):
 - Tests are deterministic: fixed seeds (`new Micropolis(new Random(seed))`), no wall-clock time, no sleeps, no shared
   mutable state between tests, no dependency on test order or the default locale (set `Locale` explicitly).
 - **Golden masters** pin the simulation: `EngineGoldenMasterTest` and `DeterministicSimulationTest` run seeded cities
-  and compare the result with a stored expectation; `RenderingTest` compares drawn pictures pixel by pixel with
-  `micropolis-subsystems/src/test/resources/rendering/` and writes differing ones to
-  `micropolis-subsystems/build/rendering/`. A pure
+  and compare the result with a stored expectation; the Compose rendering tests of the classic look
+  (`TileMapRenderingTest`, `CityMapRenderingTest`, `MiniMapPictureRenderingTest` …, `GoldenImage` of `micropolis-testing`)
+  compare drawn pictures pixel by pixel with `micropolis-presentation-compose/src/jvmTest/resources/rendering/` and write
+  differing ones to `micropolis-presentation-compose/build/rendering/`. A pure
   refactoring must not change them; a deliberate change updates the expectation and explains it in the PR.
 - Round-trip tests for load/save (`save → load → equal state`) and tests with malformed and
   truncated files; parsers of external data get a Jazzer `@FuzzTest` (`LoadFuzzTest`; the normal build replays its
@@ -432,18 +432,18 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
 
 - **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.test-tasks`) sets
   `java.awt.headless=true`. A test that needs a display is the exception and the PR says why no headless test can do it.
-- **Logic out of windows**: `JFrame`/`JDialog` cannot be created headless, so window and dialog classes only construct
-  and wire (`MainWindow` and `ComposeUserPrompts` are the untested adapters). Decisions, state and calculations go into
-  plain classes, or into components (`JPanel`/`JComponent`) that tests render into a `BufferedImage` with `printAll`.
+- **Logic out of windows**: The windows and dialogs of the Compose application (`GameApplication`, `DialogHost`) need a
+  display, so the classes that open them only construct and wire (`MainWindow`, `GameApplication` and `ComposeUserPrompts`
+  are the untested adapters). Decisions, state and calculations go into plain classes of the client, and composables are
+  tested with `runComposeUiTest` or drawn into an image with `ImageComposeScene`.
 - **Replaceable environment**: clock, timers, randomness, sound, files, preferences and user prompts (file chooser,
   confirmation) are passed in through constructors as small interfaces (`Scheduler`, `SoundOutput`, `PreferenceStore`,
   `UserPrompts`, `Browser`); logic never calls `System.currentTimeMillis()`, `AudioSystem`, `JOptionPane` or the like
   itself. Tests use hand-written fakes (as `FakePreferenceStore`).
 - **Leak checks**: whatever holds on to a city, sprite or listener gets a test with `ReleaseProbe`
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
-  the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
-  painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
-  its listeners when discarded, and `ReleaseProbe` tests paint another city before they probe.
+  the city joins `CityViews`, so that replacing the city reaches it. A composable keeps its model alive
+  as long as a `setContent` lambda or a `remember` holds it (learning of 2026-12-17).
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
@@ -585,13 +585,15 @@ For every interface that programs or models talk to (maintainer requirement):
 ### 6.3 GUI and player experience
 
 - The thread rules of the UI toolkit are absolute: access the UI only from its UI thread and never block that thread
-  (no I/O, no long computations, no `sleep`). In the current Swing front end this is the Event Dispatch Thread (EDT):
-  use `SwingWorker` for long work, Swing `Timer` for periodic UI work, and marshal engine events with
-  `SwingUtilities.invokeLater` if they can originate off the EDT.
-- Pause the simulation timer around modal dialogs and file operations (`SimulationLoop.whilePaused`).
+  (no I/O, no long computations, no `sleep`). On the desktop the Compose UI thread is the AWT event thread, where the game
+  also changes its city: use coroutines for long work, the `EventThreadScheduler` for periodic work, and
+  `EventQueue.invokeLater` to marshal engine events that can originate off it.
+- Every question to the player is asynchronous (`UserPrompts`, `PromptDialog` and the like return a `CompletionStage`),
+  so the simulation pauses until the answer arrives (`SimulationPause.pausedUntil`); `SimulationLoop.whilePaused` is
+  for synchronous actions such as file operations.
 - Respect HiDPI: no hard-coded pixel sizes for fonts and dialogs; scale tile rendering cleanly. Fixed distances and
-  sizes of controls are given in `dp` and scaled by `InterfaceScale`; the interface size is split between Java2D and
-  that zoom ([interface size](docs/UI_GUIDELINES.md#interface-size)).
+  sizes of controls are given in `dp` and scaled by `InterfaceScale`; the interface size is split between the display scale of Java
+  (`DisplayScaling`) and that zoom ([interface size](docs/UI_GUIDELINES.md#interface-size)).
 - Feedback within 100 ms for every input; confirm destructive actions (bulldozing landmarks,
   new city without saving, quitting with unsaved changes).
 - Messages to the player are short, actionable and localized (`MessageFormat` for parameters,
@@ -824,8 +826,6 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
   those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
   new type in their signatures has to replace one, moving a call into a helper does not help.
-- 2026-12-14 – Swing delivers component events (`setSize`, `doLayout`) later on the event thread, even headless; a test
-  that lays out and then scrolls on its own thread races with it – do both on the event thread (`WheelFixture`).
 - 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
   at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
   `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
@@ -882,7 +882,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
   configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
   --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
-- 2026-12-17 – The compose module's coverage gate is 100 %, and a default lambda of `compositionLocalOf` counts as an
+- 2026-12-17 – The compose module's coverage gate counts every line, and a default lambda of `compositionLocalOf` counts as an
   uncovered line unless a test composes without a provider – test that default (`GuiTextCompositionTest`) rather than
   lowering the gate.
 - 2026-12-17 – The composables read `GuiStrings` through the base name `strings.GuiStrings`, hard-coded in
@@ -899,10 +899,10 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
   `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
   class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
-- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (17.7 %), so every extra
+- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (31.8 %), so every extra
   line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
   and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
-- 2026-12-17 – A new untested adapter (a `JDialog` host) lowers the coverage of `micropolis-presentation-window` below
+- 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
   (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
   callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
@@ -914,7 +914,6 @@ once they turn into a general rule; delete them once fixed.
   and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test
   searches by class `micropolisj` and matches the names itself (`find_window`); without the library the Compose
   dialog throws in the event thread and its window stays unmapped, which looks like "no window".
-  ||||||| 46985f5c
 - 2026-12-17 – A Compose API may differ between `commonMain` and the desktop JAR (`Slider`/`SliderState` changed
   between versions, deprecations break the build with `-Werror`) – write a ten-line composable and compile it before the
   real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
@@ -923,8 +922,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – `sd` replaces **every** match, so adding an import after another one (`sd 'import a.B;' 'import a.X;\nimport a.B;'`)
   duplicates it wherever the text recurs – use `Edit` for a single place, or look at the result with `sd --preview`.
 - 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
-  without the Swing MCP server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
-  which is harmless. A Compose dialog (welcome, settings) is invisible to the Swing MCP `find_component`; press its keys instead.
+  without a UI automation server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
+  which is harmless. The Swing MCP server cannot see Compose windows any more (since #842, the game has no Swing component); drive the game by keys and screenshots.
 - 2026-12-18 – Several Compose ports run in parallel and each edits the same lines of `MainWindow` and `CityViews` (imports,
   the constructor of `CityViews`, the side panel), so each merge of `main` conflicted – keep a port's lines there to
   one call (a small static factory with a static import), and merge `main` before the first push, not only after the
@@ -935,8 +934,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
   makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
   `sd`, never with `perl -0pi` (search-replace skill).
-- 2026-12-18 – Skia's nearest-neighbor scaling of a 3 px tile differs from Java2D's, so a pixel-exact Compose golden of tile art
-  only matches when the tile images are built with Java2D from sheets loaded with `ImageIcon` (`MiniMapTileImages`); and
+- 2026-12-18 – Skia's nearest-neighbor scaling of a 3 px tile differs from Java2D's, so the golden pictures of tile art were
+  drawn again when #842 replaced Java2D (the mini map tiles are built with Skia, `MiniMapTileImages`); and
   `KeyEvent.nativeKeyEvent` of Compose Desktop is not an AWT event – compare `event.key == Key(awtKeyCode)` and put
   `onKeyEvent` before `focusable()` in the modifier chain.
 - 2026-12-18 – Deleting a Swing class with its tests lowers the coverage of its module even when nothing else changes
@@ -965,17 +964,22 @@ once they turn into a general rule; delete them once fixed.
   demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, #839: 37.3 % to 17.7 %, gates set to
   the new ratio by maintainer decision of the milestone); a class extracted from `MainWindow` without platform API belongs in the client
   too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
-- 2026-12-18 – `pack()` asks a `ComposePanel` for its preferred size, and content that fills whatever it gets
-  (`fillMaxSize`) makes Compose throw "Unable to actualize size of Compose content" – the game crashed at start while
-  every headless test passed; give such a panel a `preferredSize` (`CityMapPanel`), test it on the event thread
-  (`CityMapPanelTest`), and start the game (`/play-check`) before a port of a part of the window is merged.
-- 2026-12-18 – In the `ComposeWindow` a `KeyEventPostProcessor` never sees plain keys such as Minus, because a
-  `KeyEventDispatcher` or Compose consumes their press first – the window passes unused keys to Swing in
-  `setContent(onKeyEvent = …)` (`GameWindow.passToSwing`); xdotool under `xvfb-run` cannot press number pad keys, so
-  check zooming with the plain Minus key (`.claude/skills/play-check/pref-shot.sh`).
+- 2026-12-18 – Compose reads keys through `onKeyEvent` of the window (`MapDragKeyEvents`, the keys of the client), not
+  through AWT dispatchers; xdotool under `xvfb-run` cannot press number pad keys, so check zooming with the plain Minus
+  key (`.claude/skills/play-check/pref-shot.sh`).
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
   keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
   `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
-- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably – press keys with the Swing MCP
-  `press_key` when checking accelerators.
+- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably, and the Swing MCP
+  `press_key` reaches no Compose window – check accelerators with a window manager in the virtual display, or in a
+  Compose UI test.
+- 2026-12-18 – The Compose compiler adds `ComposableSingletons$…` classes that keep lambdas in non-final static fields and
+  count as classes of the package – `ArchitectureTest`'s static-field rule excludes them by `haveNameNotMatching(".*\\.ComposableSingletons\\$.*")`,
+  because ArchUnit's simple name drops the part before the `$`, and `PackageStructureTest` counts them towards the 30
+  classes (make the lambda capture something, or inline it).
+- 2026-12-18 – Compose's `application { }` exits at once when no window is in its first composition, so the game is built
+  before it starts (`EventQueue.invokeAndWait` in `GameApplication.run`) – start the jar under Xvfb (`/play-check`)
+  before pushing a change to a window, because headless tests do not run the application.
+- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
+  (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 

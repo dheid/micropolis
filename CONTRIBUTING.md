@@ -125,7 +125,7 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
   `micropolis-presentation-playtest` (the headless playtest session),
-  `micropolis-subsystems` and `micropolis-presentation-window` (the layers of the desktop front end),
+  `micropolis-presentation-window` (the Java code of the desktop front end), `micropolis-presentation-compose` (its Kotlin and Compose part),
   `micropolis-presentation-painter` (the pictures of the playtest), `micropolis-distribution` (the player JAR and the
   checks of the whole game) and `micropolis-testing` (shared test tools); see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#modules). The runnable JAR with all of them is written to `build/libs/` in the repository root.
@@ -134,7 +134,7 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 
 1. **Branch** off `main`: `<type>/<issue>-<short-name>`, e.g. `fix/18-tile-transparency`.
 2. **Code.** The architecture in one line: `micropolisj.gameplay` is the pure simulation and **must never** import
-   `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt`, `javax.swing` or another UI toolkit; the front end (currently Swing) lives in
+   `micropolisj.subsystem`, `micropolisj.presentation`, `java.awt`, `javax.swing` or another UI toolkit; the front end (Compose Multiplatform) lives in
    `micropolisj.subsystem` and `micropolisj.presentation` and listens to the engine. [ArchUnit](https://www.archunit.org) tests check this and the other
    structural rules in every build. All rules on architecture, style, tests, performance, save files, UI and game
    design are in **[AGENTS.md](AGENTS.md)** – the project's rulebook, not just for AI agents. Please read at least
@@ -192,9 +192,10 @@ in the package of the class under test. Practical help:
   look like after many simulation steps (40,000 in `DeterministicSimulationTest`).
   If it fails after your change, you changed the simulation. Deliberate? Update the snapshot and explain why in the PR.
   Not deliberate? You found a bug. 🕵️
-- `RenderingTest` draws `ReferenceCity` (map, sprites, tool cursor) and compares it pixel by pixel
-  with the images in `micropolis-subsystems/src/test/resources/rendering/`. A differing image is written to
-  `micropolis-subsystems/build/rendering/`. Look at it:
+- The Compose rendering tests of the classic look (`TileMapRenderingTest`, `CityMapRenderingTest`, `MiniMapPictureRenderingTest`
+  …) compare drawn pictures pixel by pixel with the images in
+  `micropolis-presentation-compose/src/jvmTest/resources/rendering/`. A differing image is written to
+  `micropolis-presentation-compose/build/rendering/`. Look at it:
   is the change wanted, copy it over the expected image and show both in the PR; otherwise it is a rendering bug.
 - **Architecture rules** are [ArchUnit](https://www.archunit.org) tests that fail the build on a violation, listing
   every offending call; the list of rules is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#architecture-tests). A new adapter or

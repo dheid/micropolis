@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Starts the player JAR in Xvfb, closes the "Found a New City" dialog, clicks a menu and its first
-# item with the keyboard and saves a screenshot of the screen; for dialogs, where the Swing MCP
-# server is not needed. Usage: menu-shot.sh <jar> <menu x> <keys after the click> <out.png> [scratch dir]
+# item with the keyboard and saves a screenshot of the screen, also of the Compose dialogs. Usage: menu-shot.sh <jar> <menu x> <keys after the click> <out.png> [scratch dir]
 set -euo pipefail
 jar=$1 menu_x=$2 keys=$3 out=$4 scratch=${5:-$(mktemp -d)}
 export SKIKO_RENDER_API=SOFTWARE DISPLAY=:97

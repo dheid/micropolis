@@ -11,15 +11,16 @@ class name its layer, and `LayersArchitectureTest` fails on a class in a wrong p
 against the layers. The launcher `micropolisj.Micropolis` belongs to the presentation; `micropolis-testing` and
 `micropolis-distribution` are outside the layers.
 
-|    Layer     |          Packages          |           Modules           |              Uses               |
-|--------------|----------------------------|-----------------------------|---------------------------------|
-| Foundation   | `micropolisj.foundation`   | `micropolis-foundation`     | no other layer                  |
-| Gameplay     | `micropolisj.gameplay`     | `micropolis-gameplay`       | foundation                      |
-| Subsystem    | `micropolisj.subsystem`    | `micropolis-subsystems`     | foundation                      |
-| Presentation | `micropolisj.presentation` | `micropolis-presentation-*` | foundation, gameplay, subsystem |
+|    Layer     |          Packages          |             Modules              |              Uses               |
+|--------------|----------------------------|----------------------------------|---------------------------------|
+| Foundation   | `micropolisj.foundation`   | `micropolis-foundation`          | no other layer                  |
+| Gameplay     | `micropolisj.gameplay`     | `micropolis-gameplay`            | foundation                      |
+| Subsystem    | `micropolisj.subsystem`    | `micropolis-presentation-window` | foundation                      |
+| Presentation | `micropolisj.presentation` | `micropolis-presentation-*`      | foundation, gameplay, subsystem |
 
-A module `micropolis-<layer>-<part>` holds `micropolisj.<layer>.<part>` and nothing else (`micropolis-subsystems` holds
-`micropolisj.subsystem`; `micropolis-presentation-window` also holds the launcher). No other layer uses the presentation.
+A module `micropolis-<layer>-<part>` holds `micropolisj.<layer>.<part>` and nothing else; `micropolis-presentation-window`
+is the one module of the Java code of the desktop front end and also holds the launcher and the subsystems
+(`micropolisj.subsystem`, merged into it in #842, `InModuleOfItsLayer`). No other layer uses the presentation.
 
 ### Inner layers of the gameplay
 
@@ -41,10 +42,10 @@ layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTes
 ### Inner layers of the presentation
 
 The presentation has two front ends that do not know each other, the desktop front end and the playtest. The desktop
-front end is one adapter in layers, each a Gradle module of its own, so that the compiler keeps a lower layer from using
-a higher one: the window, which hosts the composables of the Compose module, and below it the subsystem layer, a layer of
-the game of its own. Platform services and sound serve the window without knowing it, and a composable can be shown (by
-the painter of the playtest, for example) without the window.
+front end is one adapter: the Compose application (`GameApplication` of the Compose module, started by
+`micropolisj.Micropolis`), which draws every window and dialog, and the window module, which wires the parts and holds
+the subsystem layer (platform services and sound) as a package of its own. The subsystems serve the window without
+knowing it, and a composable can be shown (by the painter of the playtest, for example) without the window.
 
 |  Layer   |         Packages         |          Used by          |
 |----------|--------------------------|---------------------------|
@@ -57,33 +58,32 @@ the painter of the playtest, for example) without the window.
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
-implements, so that drawing cannot reach into the rules of the game (`LayersArchitectureTest`, and the `requires` of
-`micropolis-subsystems`; its tests may still draw real cities of the engine).
+implements, so that drawing cannot reach into the rules of the game (`LayersArchitectureTest`; the subsystems are no
+JPMS module since #842, so only the architecture test keeps them from the engine).
 
 ## Modules
 
-The engine is the core of a hexagon; the playtest and the Swing front end are adapters around it. Between engine and
-Swing, the client holds what any front end shows, stores and asks, without a UI toolkit, so that Swing becomes a thin
+The engine is the core of a hexagon; the playtest and the Compose front end are adapters around it. Between engine and
+Compose, the client holds what any front end shows, stores and asks, without a UI toolkit, so that Compose stays a thin
 adapter ([#537](https://github.com/dheid/micropolis/issues/537)); it is also the home of all logic that needs no UI
 toolkit, because Android is an intended target platform ([ROADMAP.md](ROADMAP.md#platforms)). Below the engine and the subsystems of the front end,
 the foundation holds the tile data, the geometry and the read and event contracts both use, so that drawing and sound
 need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). Compose
-Multiplatform will replace the Swing adapter, in one module that is the only one with Kotlin
+Multiplatform replaced Swing (#842), in one module that is the only one with Kotlin
 ([MIGRATION.md](MIGRATION.md)); the more of the front end lives in the client, the thinner that module gets. The module
 boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
-|               Module               |                                                                                    Holds                                                                                     |              Depends on               |         Libraries at runtime          |
-|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the `Scheduler` contract | –                                     | Guava                                 |
-| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                          | foundation                            | Guava                                 |
-| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                              | gameplay                              | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                          | gameplay                              | Guava, Jackson, Commons Lang, picocli |
-| `micropolis-subsystems`            | adapter, [front end](#inner-layers-of-the-presentation) subsystems: platform services, sound output                                                                          | foundation                            | Guava                                 |
-| `micropolis-presentation-window`   | adapter, front end window: hosts the composables, its controllers, the launcher                                                                                              | compose, subsystems, client, gameplay | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                         | compose, client, playtest             | Guava                                 |
-| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables that replace the Swing parts; not in the player JAR ([MIGRATION.md](MIGRATION.md))                               | –                                     | Compose                               |
-| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                           | all modules above                     | –                                     |
-| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                              | –                                     | ArchUnit (a test dependency)          |
+|               Module               |                                                                                     Holds                                                                                     |              Depends on               |         Libraries at runtime          |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the `Scheduler` contract  | –                                     | Guava                                 |
+| `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
+| `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | gameplay                              | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
+| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                          | compose, client, playtest             | Guava                                 |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); not in the player JAR ([MIGRATION.md](MIGRATION.md)) | –                                     | Compose                               |
+| `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                            | all modules above                     | –                                     |
+| `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                               | –                                     | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
 `micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the composables of
@@ -95,8 +95,8 @@ pass the foundation on (`requires transitive`), so the table lists it only where
 `micropolis-testing` depends on no other module, because that would be a cycle between projects; fixtures that need the city stay
 in the test sources of the module that uses them. Fakes that the tests of another module need live in the source set `testFixtures` of their module (Gradle plugin
 `java-test-fixtures`, same packages as the tests), which the other module uses as `testImplementation(testFixtures(project(...)))`;
-the production class path never holds them: the foundation (`FakeScheduler`), the client (`FakePrompts`,
-`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`), and the front end subsystems (`MapPainter` and `TileImages`, the Java2D drawing of the classic map whose pictures the Compose drawing must equal). Only what another module really
+the production class path never holds them: the foundation (`FakeScheduler`) and the client (`FakePrompts`,
+`FakePreferenceStore`, `MutableClock`, `AutosaveFixture`). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
 that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
 also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
@@ -152,11 +152,11 @@ since API 35, which is why `minSdk` is 35: older devices would need `java.util.R
 
 ```
 micropolisj
-├── Micropolis            entry point, starts Swing on the EDT (micropolis-presentation-window)
+├── Micropolis            entry point, starts the Compose application `GameApplication` (micropolis-presentation-window)
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
-│   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once for Swing and Compose, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (FlatLaf, RenderingHints, DisplayScaling)
+│   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
@@ -183,7 +183,7 @@ micropolisj
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
-├── subsystem             micropolis-subsystems: the services of the desktop front end below its window
+├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
 │   ├── audio             ClipSoundOutput
 │   └── platform          Browser, DisplayScaling, icon
 └── presentation
@@ -195,7 +195,7 @@ micropolisj
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea, LegendLayout: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
-    │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity: the running simulation, the pause while nobody watches and the switch to another city
+    │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── layout        FoldingPart: how the tools, the graphs and the side panel fold and resize beside the map
@@ -204,13 +204,12 @@ micropolisj
     │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
-    │   ├── keys          Shortcut, ToolKeys, ContentKeys, GameKeys (what the keys of the main window do, for any toolkit to feed)
+    │   ├── keys          Shortcut, ToolKeys, ContentKeys, GameKeys (what the keys of the main window do, for any toolkit to feed; `MapDragKey` is the Space key that drags the map)
     │   ├── menu          MainMenu, MenuState, MenuCommand, MenuGroup (the menu bar as data: items, mnemonics, shortcuts, state)
     │   ├── secret        Secret, Secrets, SecretFinder (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
-    ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose `GameWindow`, the controllers next to it
-    │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore) and
-    │                     SpaceKey (the pointer and the Space key; the other keys are in client `keys`)
+    ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
+    │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
@@ -233,10 +232,8 @@ micropolis-presentation-client/src/main/resources
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
 ├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected)
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
-micropolis-subsystems/src/main/resources
-├── (the game icon `micropolism*.png` in the root)
-├── micropolisj/subsystem/platform/   the colors of the themes
-└── strings/              SwingStrings (hi, bn): the texts of Swing itself
+micropolis-presentation-window/src/main/resources
+└── (the game icon `micropolism*.png` in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)
 ```
 
@@ -282,8 +279,8 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   class name its [layer](#layers), dependencies follow the four layers, and inside the presentation they point from the
   launcher down; the Compose module builds on the client only and is used by the launcher and the desktop front end
 - `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
-  `micropolisj.presentation.compose`, and only that package uses Swing, as the host of its dialogs and panels; FlatLaf is
-  gone (#842)
+  `micropolisj.presentation.compose`, and no class uses `javax.swing`, `com.formdev` or the AWT hosts of Compose
+  (`ComposePanel`, `ComposeWindow`, `ComposeDialog`), because Swing and FlatLaf are gone (#842)
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
