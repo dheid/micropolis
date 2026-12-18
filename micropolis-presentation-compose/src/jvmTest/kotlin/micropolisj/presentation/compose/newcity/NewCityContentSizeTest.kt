@@ -18,14 +18,23 @@ import org.junit.jupiter.api.Test
 class NewCityContentSizeTest {
   @Test
   fun showsTheWholeCancelButtonBelowAllOtherButtons() = runComposeUiTest {
-    val view = NewCityView(0, true, false, "My City", "https://example.org/manual", true)
+    val view =
+      NewCityView(
+        0,
+        true,
+        false,
+        "https://example.org/manual",
+        true,
+        listOf(RecentCityRow("My City", "Saved Today, 14:32", "Mar 3338")),
+        0,
+      )
     setContent {
       Themed(InterfaceTheme.LIGHT, 1f) {
         Box(Modifier.size(820.dp, 600.dp)) {
           NewCityContent(
             view,
             TEXTS,
-            NewCityHandlers({}, {}, {}, {}, {}, {}, {}, {}, {}, { true }, {}, {}),
+            NewCityHandlers({}, {}, {}, {}, {}, {}, {}, {}, {}, { true }, {}, {}, {}),
           ) {
             Box(Modifier.size(PREVIEW_WIDTH.dp, PREVIEW_HEIGHT.dp))
           }

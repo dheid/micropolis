@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class NewCityFocusTest {
   private fun ComposeUiTest.show() = setContent {
-    val handlers = NewCityHandlers({}, {}, {}, {}, {}, {}, {}, {}, {}, { true }, {}, {})
-    val view = NewCityView(0, false, false, null, "https://example.org/manual", false)
+    val handlers = NewCityHandlers({}, {}, {}, {}, {}, {}, {}, {}, {}, { true }, {}, {}, {})
+    val view = NewCityView(0, false, false, "https://example.org/manual", false, emptyList(), 0)
     NewCityContent(view, TEXTS, handlers) { Text("the map") }
   }
 

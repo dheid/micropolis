@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -37,7 +36,8 @@ internal val TEXTS =
     noBrowser = "No browser could be started.",
     settings = "Settings",
     cancel = "Cancel",
-    continueTitle = "Continue",
+    continuePlaying = "Continue Playing",
+    continueCity = { "Continue “$it”" },
   )
 
 @OptIn(ExperimentalTestApi::class)
@@ -59,16 +59,24 @@ class NewCityContentTest {
       onOpenManual = { calls.add("manual").let { browserStarts } },
       onCancel = { calls.add("cancel") },
       onDismiss = { calls.add("dismiss") },
+      onSelectRecent = { calls.add("select $it") },
     )
 
   private fun view(
     level: Int = 0,
     canGoPrevious: Boolean = false,
     busy: Boolean = false,
-    continueName: String? = null,
     showCancel: Boolean = false,
   ) =
-    NewCityView(level, canGoPrevious, busy, continueName, "https://example.org/manual", showCancel)
+    NewCityView(
+      level,
+      canGoPrevious,
+      busy,
+      "https://example.org/manual",
+      showCancel,
+      emptyList(),
+      0,
+    )
 
   private fun ComposeUiTest.show(view: NewCityView) = setContent {
     NewCityContent(view, TEXTS, handlers()) { Text("the map") }
@@ -145,22 +153,6 @@ class NewCityContentTest {
     onNodeWithText("Found City on This Map").performKeyInput { pressKey(Key.Enter) }
 
     assertThat(calls).containsExactly("found")
-  }
-
-  @Test
-  fun namesTheLastCity() = runComposeUiTest {
-    show(view(continueName = "Springfield"))
-
-    onNodeWithText("Springfield").assertIsDisplayed()
-  }
-
-  @Test
-  fun theContinueButtonContinues() = runComposeUiTest {
-    show(view(continueName = "Springfield"))
-
-    onAllNodesWithText("Continue").onLast().performClick()
-
-    assertThat(calls).containsExactly("continue")
   }
 
   @Test

@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import java.io.File
+import java.time.Instant
 import java.util.Locale
 import java.util.Random
 import java.util.concurrent.CompletableFuture
@@ -17,6 +18,7 @@ import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.newcity.GeneratedMaps
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
+import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.client.prompt.PromptSpec
 import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.setting.GameOptions
@@ -161,7 +163,16 @@ class DialogShotsTest {
     val actions = NewCityActions({}, {}, {}, { done }, {})
 
     showNewCityDialog(host, THEME, 1f) {
-      NewCityParts(chooser, true, actions, "My City", { done }, { false }) { 0 }
+      NewCityParts(
+        chooser,
+        true,
+        actions,
+        listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
+        { done },
+        { false },
+      ) {
+        0
+      }
     }
 
     assertThat(shoot("new-city")).isGreaterThan(1)

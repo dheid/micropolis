@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,6 +39,9 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val OPEN_WIDTH = 220.dp
+
+// wide enough for the name and the time a recent city was saved beside its thumbnail
+private val RECENT_WIDTH = 300.dp
 private val PREVIEW_SHAPE = RoundedCornerShape(8.dp)
 private val OPEN_SHAPE = RoundedCornerShape(8.dp)
 
@@ -61,22 +63,24 @@ public data class NewCityTexts(
   val noBrowser: String,
   val settings: String,
   val cancel: String,
-  val continueTitle: String,
+  val continuePlaying: String,
+  val continueCity: (String) -> String,
 )
 
 /**
  * What the dialog shows of the state it does not keep: the selected difficulty [level], whether a
- * map [canGoPrevious], whether a map is being generated ([busy]), the city to continue
- * ([continueName], null if there is none), the [manualAddress] shown where no browser starts and
- * whether a cancel button is offered ([showCancel]).
+ * map [canGoPrevious], whether a map is being generated ([busy]), the [manualAddress] shown where
+ * no browser starts, whether a cancel button is offered ([showCancel]), the [recent] cities to
+ * continue, newest first, and which of them is selected ([selectedRecent]).
  */
 public data class NewCityView(
   val level: Int,
   val canGoPrevious: Boolean,
   val busy: Boolean,
-  val continueName: String?,
   val manualAddress: String,
   val showCancel: Boolean,
+  val recent: List<RecentCityRow>,
+  val selectedRecent: Int,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -93,24 +97,27 @@ public data class NewCityHandlers(
   val onOpenManual: () -> Boolean,
   val onCancel: () -> Unit,
   val onDismiss: () -> Unit,
+  val onSelectRecent: (Int) -> Unit,
 )
 
 /**
  * The "new city" dialog: founding a city on the map drawn by [preview] with a difficulty on the
  * left, continuing or opening one on the right, the actions in the row below. The default button
- * continues the last city if there is one and founds otherwise. Escape calls
- * [NewCityHandlers.onDismiss].
+ * continues the selected recent city if there is one and founds otherwise; [thumbnail] draws the
+ * small map of a recent city by its index. Escape calls [NewCityHandlers.onDismiss].
  */
 @Composable
 public fun NewCityContent(
   view: NewCityView,
   texts: NewCityTexts,
   handlers: NewCityHandlers,
+  thumbnail: @Composable (Int) -> Unit = {},
   preview: @Composable () -> Unit,
 ) {
   val found = DialogAction(texts.play, handlers.onFound)
-  val continued = DialogAction(texts.continueTitle, handlers.onContinue)
-  val continueOffered = view.continueName != null
+  val selected = view.recent.getOrNull(view.selectedRecent)
+  val continueOffered = selected != null
+  val continued = DialogAction(texts.continueCity(selected?.name.orEmpty()), handlers.onContinue)
   DialogButtons(
     primary = if (continueOffered) continued else found,
     cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
@@ -124,7 +131,7 @@ public fun NewCityContent(
     ) {
       FoundColumn(view, texts, handlers, preview)
       VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
-      OpenColumn(view, texts, handlers)
+      OpenColumn(view, texts, handlers, thumbnail)
     }
   }
 }
@@ -195,28 +202,31 @@ private fun OpenColumn(
   view: NewCityView,
   texts: NewCityTexts,
   handlers: NewCityHandlers,
+  thumbnail: @Composable (Int) -> Unit,
 ) {
   var noBrowser by remember { mutableStateOf(false) }
   Column(
-    Modifier.width(OPEN_WIDTH),
+    Modifier.width(if (view.recent.isEmpty()) OPEN_WIDTH else RECENT_WIDTH),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    if (view.continueName != null) {
-      Heading(texts.continueTitle)
-      Text(view.continueName.orEmpty())
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (view.recent.isNotEmpty()) {
+      Heading(texts.continuePlaying)
+      RecentCities(view.recent, view.selectedRecent, handlers, thumbnail)
+      Spacer(Modifier.height(MicropolisTheme.spacing.xs))
     }
     Heading(texts.openCity)
     OpenButton(OpenIcon.FOLDER, texts.load, handlers.onLoad)
     OpenButton(OpenIcon.CITIES, texts.samples, handlers.onSamples)
     OpenButton(OpenIcon.FLAG, texts.scenarios, handlers.onScenarios)
     Spacer(Modifier.weight(1f))
-    LinkButton(
-      "${texts.manual} ↗",
-      { noBrowser = !handlers.onOpenManual() },
-      Modifier.semantics { contentDescription = texts.manualOpensBrowser },
-    )
-    LinkButton(texts.settings, handlers.onSettings)
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+      LinkButton(
+        "${texts.manual} ↗",
+        { noBrowser = !handlers.onOpenManual() },
+        Modifier.semantics { contentDescription = texts.manualOpensBrowser },
+      )
+      LinkButton(texts.settings, handlers.onSettings)
+    }
     if (noBrowser) {
       SelectionContainer { Text("${texts.noBrowser}\n${view.manualAddress}") }
     }

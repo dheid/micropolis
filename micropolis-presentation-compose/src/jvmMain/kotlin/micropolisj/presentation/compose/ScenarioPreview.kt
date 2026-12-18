@@ -1,10 +1,13 @@
 package micropolisj.presentation.compose
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.map.TileView
@@ -24,5 +27,19 @@ public fun MapPreview(tiles: TileView) {
   val height = with(LocalDensity.current) { (tiles.height * PREVIEW_TILE).toDp() }
   Canvas(Modifier.size(width, height)) {
     drawTiles(tiles, frames, sheets, PREVIEW_TILE, 0 until tiles.width, 0 until tiles.height)
+  }
+}
+
+/** The map [tiles] scaled down to the room it is given, for a thumbnail. */
+@Composable
+public fun MapThumbnail(tiles: TileView) {
+  val frames = remember { TileFrames.load() }
+  val sheets = remember { TileSheets() }
+  Canvas(Modifier.fillMaxSize()) {
+    val scaleX = size.width / (tiles.width * PREVIEW_TILE)
+    val scaleY = size.height / (tiles.height * PREVIEW_TILE)
+    scale(scaleX, scaleY, pivot = Offset.Zero) {
+      drawTiles(tiles, frames, sheets, PREVIEW_TILE, 0 until tiles.width, 0 until tiles.height)
+    }
   }
 }
