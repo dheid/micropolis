@@ -30,7 +30,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -138,8 +137,8 @@ internal fun DemandGauge(
         .onFocusChanged { focused = it.isFocused }
         .clickable(role = Role.Button, onClick = onClick)
         .semantics {
-          contentDescription = name
-          stateDescription = levels
+          // the desktop hands no state description to screen readers
+          contentDescription = "$name. $levels"
         },
     )
   }

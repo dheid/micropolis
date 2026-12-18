@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -172,8 +171,8 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
   Canvas(
     modifier.border(1.dp, MaterialTheme.colorScheme.outline).semantics {
-      contentDescription = summary
-      stateDescription = shown
+      // the desktop hands no state description to screen readers
+      contentDescription = "$summary: $shown"
     }
   ) {
     val style = TextStyle(fontSize = LABEL_SIZE, color = colors.foreground)

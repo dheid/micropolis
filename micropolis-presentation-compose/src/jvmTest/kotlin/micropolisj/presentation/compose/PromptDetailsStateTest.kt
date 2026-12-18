@@ -1,9 +1,7 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -29,7 +27,6 @@ class PromptDetailsStateTest {
 
     onNodeWithText("Details anzeigen").performClick()
 
-    onNodeWithText("Details anzeigen")
-      .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "eingeblendet"))
+    onNodeWithContentDescription("Details anzeigen, eingeblendet").assertExists()
   }
 }

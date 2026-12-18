@@ -245,6 +245,9 @@ keys.
   buttons too.
 - Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106).
 - Narration order: name, role, value, position.
+- Compose Desktop (1.13.0) does not hand `stateDescription` to screen readers: a value or state belongs in the
+  `contentDescription`. A Compose test sees the semantics, not what reaches the system; to check that, walk the
+  `AccessibleContext` of the windows of the running game.
 
 ## Where information lives: the four-level model
 
