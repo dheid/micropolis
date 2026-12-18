@@ -53,8 +53,7 @@ final class GraphPlot {
     for (int step = 0; step < POINTS; step++) {
       int time = start + step * unit; // negative before the first year
       if (time % markEvery == 0) {
-        int row = (time / markEvery) % 2 == 0 ? 1 : 0;
-        marks.add(new YearMark(step, FIRST_YEAR + time / WEEKS_PER_YEAR, row));
+        marks.add(new YearMark(step, FIRST_YEAR + time / WEEKS_PER_YEAR));
       }
     }
     return marks;

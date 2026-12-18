@@ -206,7 +206,7 @@ micropolisj
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity, WindowPlacement, WindowScreens and ScreenArea (where the main window was and whether a screen still shows it)
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
-    │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea, LegendLayout: the state, data, periods and plot geometry of the graphs
+    │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it

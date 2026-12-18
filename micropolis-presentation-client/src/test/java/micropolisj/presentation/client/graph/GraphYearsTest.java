@@ -41,15 +41,6 @@ class GraphYearsTest {
   }
 
   @Test
-  void placesNeighboringYearsInDifferentRows() {
-    history.setCityTime(4 * 119);
-
-    assertThat(board().view().years())
-        .extracting(YearMark::row)
-        .containsExactly(1, 0, 1, 0, 1, 0, 1, 0, 1, 0);
-  }
-
-  @Test
   void placesAYearAtTheStepOfItsCensus() {
     history.setCityTime(4 * 120);
 
