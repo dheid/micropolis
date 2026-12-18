@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JScrollPane;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -32,7 +33,7 @@ class CityViewsTest {
             CityPanels.evaluationPane(city),
             (demand, events) -> {},
             CityPanels.graphsPane(city),
-            CityPanels.notificationPane(city),
+            CityPanels.notificationBoard(city),
             new MessagesPane(),
             new StatusBarModel());
     views.show(city);
@@ -47,7 +48,7 @@ class CityViewsTest {
   private static ShownViews showFirstCityWithAMessage() {
     City city = new City(new Random(1));
     CityViews views = viewsOf(city);
-    views.notification().showMessage(MicropolisMessage.MONSTER_REPORT, 10, 10);
+    views.notification().cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(10, 10));
     return new ShownViews(views, new ReleaseProbe(city));
   }
 

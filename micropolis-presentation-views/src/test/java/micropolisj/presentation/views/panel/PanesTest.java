@@ -7,10 +7,8 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Random;
-import java.util.ResourceBundle;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import micropolisj.foundation.map.CityLocation;
@@ -23,7 +21,7 @@ import micropolisj.testing.CityReplacement;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Notification, graph and message panes rendered without a display. */
+/** Graph and message panes rendered without a display. */
 class PanesTest {
 
   @BeforeAll
@@ -69,52 +67,6 @@ class PanesTest {
         clickAllButtons(child);
       }
     }
-  }
-
-  @Test
-  void notificationPaneStartsHidden() {
-    assertThat(CityPanels.notificationPane(city()).isVisible()).isFalse();
-  }
-
-  @Test
-  void notificationPaneShowsEveryMessage() {
-    City city = city();
-    NotificationPane pane = CityPanels.notificationPane(city);
-    ResourceBundle bundle = ResourceBundle.getBundle("strings.CityMessages", Locale.getDefault());
-
-    // only some messages open a notification
-    assertThat(
-            Arrays.stream(MicropolisMessage.values())
-                .filter(message -> bundle.containsKey(message.name() + ".title"))
-                .filter(message -> {
-                  pane.setVisible(false);
-                  pane.showMessage(message, 30, 24);
-                  paint(pane, 400, 250);
-                  return !pane.isVisible();
-                }))
-        .isEmpty();
-  }
-
-  @Test
-  void notificationPaneShowsZoneStatus() {
-    City city = city();
-    NotificationPane pane = CityPanels.notificationPane(city);
-
-    pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
-    paint(pane, 400, 250);
-
-    assertThat(pane.isVisible()).isTrue();
-  }
-
-  @Test
-  void notificationPaneCanBeDismissed() {
-    City city = city();
-    NotificationPane pane = CityPanels.notificationPane(city);
-    pane.showZoneStatus(30, 24, city.getZoneQuery().statusAt(30, 24));
-
-    clickAllButtons(pane);
-
-    assertThat(pane.isVisible()).isFalse();
   }
 
   @Test

@@ -443,7 +443,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
   the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
   painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
-  its listeners when discarded (`NotificationPane.dispose`), and `ReleaseProbe` tests paint another city before they probe.
+  its listeners when discarded (`MicropolisDrawingArea.dispose`), and `ReleaseProbe` tests paint another city before they probe.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
@@ -918,4 +918,14 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
   without the Swing MCP server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
   which is harmless. A Compose dialog (welcome, settings) is invisible to the Swing MCP `find_component`; press its keys instead.
+- 2026-12-18 – Several Compose ports run in parallel and each edits the same lines of `MainWindow` and `CityViews` (imports,
+  the constructor of `CityViews`, the side panel), so each merge of `main` conflicted – keep a port's lines there to
+  one call (a small static factory with a static import), and merge `main` before the first push, not only after the
+  conflict report of the pull request.
+- 2026-12-18 – PMD findings of new classes (`TooManyMethods` in tests, `AccessorNaming`, `ShortMethodName`,
+  `AvoidInstantiatingObjectsInLoops`) cost one build round each – run `.claude/scripts/quick-check.sh <module>` right after
+  writing a class and its test, and plan test classes with at most 10 methods, helpers included.
+- 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
+  makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
+  `sd`, never with `perl -0pi` (search-replace skill).
 

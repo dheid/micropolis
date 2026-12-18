@@ -19,6 +19,9 @@ import org.jspecify.annotations.Nullable;
 public final class NotificationModel {
   private static final ResourceBundle MESSAGE_STRINGS = new LocalizedBundle("strings.CityMessages");
 
+  /** The markup of the texts that starts a new line. */
+  private static final String LINE_BREAK = "<br>";
+
   private NotificationModel() {}
 
   /** Whether the message opens a notice, or is only advice shown in the message line. */
@@ -28,7 +31,7 @@ public final class NotificationModel {
 
   /** The notice of a message, with the place it happened or null for a message without one. */
   public static Notice ofMessage(MicropolisMessage message, @Nullable CityLocation place) {
-    String detail = "<p>" + MESSAGE_STRINGS.getString(message.name() + ".detail") + "</p>";
+    String detail = MESSAGE_STRINGS.getString(message.name() + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
         MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place);
   }

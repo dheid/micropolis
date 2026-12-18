@@ -8,6 +8,7 @@ import java.awt.Insets;
 import java.util.Locale;
 import java.util.Random;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
@@ -30,7 +31,8 @@ class SidePanelTest {
   private final MessagesPane messages = new MessagesPane();
   private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
   private final SidePanel side =
-      new SidePanel(miniMap, messages, evaluation, CityPanels.notificationPane(city));
+      new SidePanel(
+          miniMap, messages, evaluation, new JPanel(), CityPanels.notificationBoard(city));
 
   @BeforeAll
   static void english() {

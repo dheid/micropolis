@@ -5,12 +5,12 @@ import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The components that show the city being played. */
@@ -20,7 +20,7 @@ record CityViews(
     EvaluationPane evaluation,
     BiConsumer<DemandView, CityEventSource> demand,
     GraphsPane graphs,
-    NotificationPane notification,
+    NotificationBoard notification,
     MessagesPane messages,
     StatusBarModel status) {
 

@@ -12,6 +12,7 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
+import static micropolisj.presentation.compose.notification.NotificationPanelKt.notificationPanel;
 import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
@@ -62,6 +63,7 @@ import micropolisj.presentation.client.game.PlayerViewState;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
@@ -96,7 +98,6 @@ import micropolisj.presentation.views.panel.FoldingPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.presentation.views.panel.SidePanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.window.secret.SecretFinder;
@@ -124,7 +125,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   private final MessagesPane messagesPane = new MessagesPane();
   private final StatusBarModel status = new StatusBarModel();
   private final MiniMapPanel miniMap;
-  private final NotificationPane notificationPane;
+  private final NotificationBoard notificationBoard;
   private final FoldingPane graphsFold;
   private final SidePanel sidePanel;
   private final ComposePromptDialog promptDialog =
@@ -172,7 +173,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             () -> engine.getSettings().getOptions().gameLevel(),
             engine.getCityEvents());
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), zoomFactor());
-    notificationPane = new NotificationPane(engine.getMapSource());
+    notificationBoard = new NotificationBoard(engine.getMapSource());
     miniMap = new MiniMapPanel(engine.getMapSource(), drawingArea, drawingAreaScroll);
     views =
         new CityViews(
@@ -181,10 +182,16 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
             evaluationPane,
             demandGauge::setCity,
             graphsPane,
-            notificationPane,
+            notificationBoard,
             messagesPane,
             status);
-    sidePanel = new SidePanel(miniMap, messagesPane, evaluationPane, notificationPane);
+    sidePanel =
+        new SidePanel(
+            miniMap,
+            messagesPane,
+            evaluationPane,
+            notificationPanel(notificationBoard, this::currentTheme, zoomFactor()),
+            notificationBoard);
     // the graphs below the map, as wide as it, folded until the player asks for them
     graphsFold = FoldingPane.foldedBelow(drawingAreaScroll, graphsPane, "main.graphs");
 
@@ -422,7 +429,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
           () -> {
             sounds.stopAll();
             if (!tools.cancelStroke()) {
-              notificationPane.setVisible(false);
+              notificationBoard.dismiss();
             }
           },
           () -> actions.chooseSpeed(Speed.PAUSED));
@@ -553,7 +560,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     if (settings.getOptions().shows(message)) {
       messagesPane.appendCityMessage(message);
-      notificationPane.cityMessage(message, loc);
+      notificationBoard.cityMessage(message, loc);
       autoGoto.follow(loc);
     }
     verdicts.received(message);
@@ -671,7 +678,7 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
     return new ToolReactions(
         () -> simulation.askPaused(destructionPrompts::confirmDemolition),
         (x, y) -> {
-          notificationPane.showZoneStatus(x, y, engine.getZoneQuery().statusAt(x, y));
+          notificationBoard.showZoneStatus(x, y, engine.getZoneQuery().statusAt(x, y));
           secretFinder.queried(x, y);
         },
         () -> {
