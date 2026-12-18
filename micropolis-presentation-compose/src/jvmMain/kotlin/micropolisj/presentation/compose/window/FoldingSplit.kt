@@ -57,12 +57,12 @@ import kotlin.math.roundToInt
 import micropolisj.presentation.client.layout.FoldingPart
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** The thickness of the divider between a folding part and the main one at 100 %. */
 internal const val DIVIDER_THICKNESS: Int = 10
 
 /** The smallest target of a control at 100 %. */
-private val MINIMUM_TARGET = 24.dp
 
 /** How far an arrow key moves a divider, in dp. */
 private const val KEY_STEP = 16
@@ -237,7 +237,7 @@ private fun FoldArrow(
   // the arrow points where the divider goes: towards the part to fold it, away to unfold it
   val towardsPart = look.unfolded
   val pointsForward = towardsPart != look.side.growsForward
-  val target = max(MINIMUM_TARGET, look.thickness)
+  val target = max(MicropolisTheme.sizes.target, look.thickness)
   // a part that lies before its divider grows forward
   val reach = (target - look.thickness) / 2 * if (look.side.growsForward == partShows) -1 else 1
   val x = if (look.side.horizontal) reach else 0.dp

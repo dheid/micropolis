@@ -50,6 +50,7 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.guiTextOrNull
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ZONES =
   listOf(
@@ -76,7 +77,6 @@ private val NAME_HEIGHT = 22.dp
 private val LEGEND_HEIGHT = 14.dp
 private val LEGEND_WIDTH = 93.dp
 private val FOCUS_WIDTH = 2.dp
-private val CAPTION_PADDING = 4.dp
 
 /** What the small map shows right now; it changes with the state, the city and the frame. */
 private data class Shown(val city: MapSource, val state: MapState, val frame: ViewFrame)
@@ -126,7 +126,7 @@ private fun MiniMapMenu(
           text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
               RadioButton(selected = state == chosen, onClick = null)
-              Text(names.getValue(state), Modifier.padding(start = CAPTION_PADDING))
+              Text(names.getValue(state), Modifier.padding(start = MicropolisTheme.spacing.xs))
             }
           },
           onClick = {
@@ -153,13 +153,13 @@ private fun Caption(state: MapState) {
   // the colors alone would tell what they mean only to who sees them
   val description =
     guiText(if (state == MapState.GROWTHRATE_OVERLAY) "legend_text.change" else "legend_text.level")
-  Column(Modifier.padding(horizontal = CAPTION_PADDING)) {
+  Column(Modifier.padding(horizontal = MicropolisTheme.spacing.xs)) {
     Text(
       name,
       Modifier.height(NAME_HEIGHT),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      style = MaterialTheme.typography.bodyMedium,
+      style = MicropolisTheme.type.caption,
     )
     Box(Modifier.height(LEGEND_HEIGHT)) {
       image?.let {

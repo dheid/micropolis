@@ -55,6 +55,7 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val LEFT_MARGIN_DP = 4f
 private const val RIGHT_MARGIN_DP = 4f
@@ -62,7 +63,6 @@ private const val TOP_MARGIN_DP = 2f
 private const val BOTTOM_MARGIN_DP = 2f
 private const val LEGEND_PADDING_DP = 6f
 private val TOOLS_WIDTH = 150.dp
-private val ICON_SIZE = 32.dp
 
 /**
  * The graphs of the city history: the buttons for the range and the curves, and the plot. It
@@ -153,7 +153,7 @@ private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
       modifier =
         Modifier.focusRing()
           .onFocusChanged { focused = it.isFocused }
-          .size(ICON_SIZE)
+          .size(MicropolisTheme.sizes.control)
           .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
           .semantics { contentDescription = name },
     )
@@ -164,7 +164,7 @@ private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
 @Composable
 internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier = Modifier) {
   val measurer = rememberTextMeasurer()
-  val labelStyle = MaterialTheme.typography.bodySmall
+  val labelStyle = MicropolisTheme.type.caption
   val names = GraphData.entries.associateWith { guiText("graph_label.${it.name}") }
   val summary = guiText("main.graphs")
   val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
