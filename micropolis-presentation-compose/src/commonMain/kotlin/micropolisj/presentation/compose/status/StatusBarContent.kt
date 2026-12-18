@@ -24,11 +24,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
 
 private val BAR_PADDING_HORIZONTAL = 8.dp
@@ -115,7 +117,9 @@ public fun StatusBarContent(
     Spacer(Modifier.weight(1f))
     PixelImage(
       budgetIcon,
-      1,
+      // the art stays sharp: one pixel of it covers as many screen pixels as the interface is
+      // scaled
+      LocalDensity.current.density.roundToInt().coerceAtLeast(1),
       Modifier.padding(horizontal = VALUE_GAP)
         .semantics { contentDescription = texts.openBudget }
         .clickable(role = Role.Button, onClick = onOpenBudget),
