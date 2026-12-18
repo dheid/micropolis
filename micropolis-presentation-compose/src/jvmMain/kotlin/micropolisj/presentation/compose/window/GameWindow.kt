@@ -7,15 +7,17 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.window.FrameWindowScope
 import javax.swing.SwingUtilities
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.keys.GameKeys
 import micropolisj.presentation.compose.Appearance
 
 /**
  * The main window of the game, a Compose [window] with all parts in one composition, in the colors
- * of [theme] at the interface size [zoom]. The keys that no composable uses reach the key bindings
- * and the menu of the window ([passToSwing]). Java cannot build the composable lambda that
- * `setContent` takes, so this class hosts it.
+ * of [theme] at the interface size [zoom]. The keys that no composable uses go to the [GameKeys] of
+ * the parts, then to the key bindings of the window ([passToSwing]). Java cannot build the
+ * composable lambda that `setContent` takes, so this class hosts it.
  */
 public class GameWindow(theme: InterfaceTheme, zoom: Float) : Appearance {
   private var currentTheme by mutableStateOf(theme)
@@ -24,10 +26,17 @@ public class GameWindow(theme: InterfaceTheme, zoom: Float) : Appearance {
   /** The window, which the game places, names, shows and closes, and which owns the dialogs. */
   public val window: ComposeWindow = ComposeWindow()
 
+  private val scope =
+    object : FrameWindowScope {
+      override val window: ComposeWindow
+        get() = this@GameWindow.window
+    }
+
   /** Lays out the [parts], which need the window to exist before them. */
   @OptIn(ExperimentalComposeUiApi::class)
   public fun layOut(parts: GameWindowParts) {
-    window.setContent(onKeyEvent = ::passToSwing) {
+    window.setContent(onKeyEvent = { parts.keys.handle(it) || passToSwing(it) }) {
+      scope.GameMenuBar(parts.menu)
       GameWindowContent(parts, currentTheme, currentZoom)
     }
   }
@@ -39,8 +48,8 @@ public class GameWindow(theme: InterfaceTheme, zoom: Float) : Appearance {
 }
 
 /**
- * Lets a key that no composable used reach the key bindings and the menu of the window, plain keys
- * too, such as zooming with Plus and Minus; whether one of them used it.
+ * Lets a key that no composable used reach the key bindings and the menu of the window; whether one
+ * of them used it.
  */
 private fun passToSwing(event: KeyEvent): Boolean =
   event.awtEventOrNull?.let { SwingUtilities.processKeyBindings(it) } ?: false

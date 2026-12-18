@@ -98,7 +98,7 @@ the installed JDK 25 and downloads none (`JAVA_HOME` or `PATH`).
 ./gradlew shadowJar                     # the player JAR build/libs/micropolis-<version>.jar and what it needs, without the checks
 ./gradlew test --tests CityBudgetTest   # single test class (CityBudgetTest.method for a single test), in every module that has it
 ./gradlew -p micropolis-gameplay build  # one module with all its checks; the modules it needs are built as far as it needs them
-./gradlew -p micropolis-presentation-window test --tests MainMenuBarTest   # a test of one module
+./gradlew -p micropolis-presentation-client test --tests MainMenuTest   # a test of one module
 ./gradlew :micropolis-presentation-compose:jvmTest                          # the Kotlin/Compose module's tests (Kotlin sources in jvmTest too)
 ./gradlew -p micropolis-gameplay pmdMain pmdTest spotbugsMain              # static analysis of one module, no tests
 ./gradlew -p micropolis-distribution test --tests '*ArchitectureTest' --tests PackageStructureTest   # all architecture tests
@@ -147,7 +147,7 @@ Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/t
 per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
 `build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
 foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 86.4 % for the front end subsystems,
-89.4 % for the views, 37.3 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
+89.4 % for the views, 17.7 % for the window, which holds the untested adapters (5.4a), 96.7 % for the painter, 50 % for the compose module (its window and panel adapters need a display), 90 %
 for distribution.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
@@ -900,7 +900,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
   `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
   class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
-- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (37.3 %), so every extra
+- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (17.7 %), so every extra
   line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
   and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
 - 2026-12-17 – A new untested adapter (a `JDialog` host) lowers the coverage of `micropolis-presentation-window` below
@@ -963,8 +963,8 @@ once they turn into a general rule; delete them once fixed.
   implementation is registered" – make pictures inside the composition (`remember`), and in a test open an
   `ImageComposeScene` before (`layerOf` in the map tests).
 - 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `SwingModulesArchitectureTest`
-  demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, gate set to
-  the new ratio by maintainer decision); a class extracted from `MainWindow` without platform API belongs in the client
+  demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, #839: 37.3 % to 17.7 %, gates set to
+  the new ratio by maintainer decision of the milestone); a class extracted from `MainWindow` without platform API belongs in the client
   too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
 - 2026-12-18 – `pack()` asks a `ComposePanel` for its preferred size, and content that fills whatever it gets
   (`fillMaxSize`) makes Compose throw "Unable to actualize size of Compose content" – the game crashed at start while
@@ -974,4 +974,9 @@ once they turn into a general rule; delete them once fixed.
   `KeyEventDispatcher` or Compose consumes their press first – the window passes unused keys to Swing in
   `setContent(onKeyEvent = …)` (`GameWindow.passToSwing`); xdotool under `xvfb-run` cannot press number pad keys, so
   check zooming with the plain Minus key (`.claude/skills/play-check/pref-shot.sh`).
+- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
+  keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
+  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
+- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably – press keys with the Swing MCP
+  `press_key` when checking accelerators.
 

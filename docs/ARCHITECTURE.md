@@ -205,16 +205,17 @@ micropolisj
     │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
-    │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
+    │   ├── keys          Shortcut, ToolKeys, ContentKeys, GameKeys (what the keys of the main window do, for any toolkit to feed)
+    │   ├── menu          MainMenu, MenuState, MenuCommand, MenuGroup (the menu bar as data: items, mnemonics, shortcuts, state)
+    │   ├── secret        Secret, Secrets, SecretFinder (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
     │   ├── setting       JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        CityChooser (the Swing file chooser; the other prompts are composables, hosted by `ComposePromptDialog`)
-    │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey; the tool interfaces they use are in client `tool`)
+    │   └── input         SpaceKey (the pointer and the Space key; the other keys are in client `keys`)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose `GameWindow`, the controllers next to it
-    │   │                 hold the logic (MapControls, MainMenuBar …)
-    │   └── secret        SecretFinder (surprises that only read the city; its Swing key listener keeps it here)
+    │                     hold the logic (MapControls …)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands

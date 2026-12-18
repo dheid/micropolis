@@ -11,7 +11,9 @@ if [ "${1:-}" = "--arch" ]; then
   architecture=true
   shift
 fi
-./gradlew -p "$module" pmdMain pmdTest spotbugsMain --continue -q 2>&1 | grep -E 'error:|warning:' | head -20
+./gradlew -p "$module" pmdMain pmdTest spotbugsMain --continue -q 2>&1 \
+  | grep -E 'error:|warning:|SpotBugs rule violations|FAILED' | head -20
+# the SpotBugs findings themselves: $module/build/reports/spotbugs/main.html (HTML only)
 for report in "$module"/build/reports/pmd/main.xml "$module"/build/reports/pmd/test.xml; do
   [ -f "$report" ] || continue
   rg -o '<file name="[^"]*"|<violation[^>]*rule="[^"]*"' "$report" \

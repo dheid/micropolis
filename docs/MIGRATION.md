@@ -199,15 +199,21 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   input maps of the root pane do not see its keys. `forwardShortcuts` (`jvmMain`) registers a key event post-processor
   while the panel is displayable and passes unconsumed Ctrl, Alt, Meta and F1–F12 key presses to
   `SwingUtilities.processKeyBindings`; every panel factory calls it, so panels need no code of their own. Plain keys stay
-  with the composable. `ToolKeys` is a `KeyEventDispatcher` of the focus manager and needs no help. The real keyboard
+  with the composable. `ToolKeys` (client) gets its keys from the `onKeyEvent` of the main window. The real keyboard
   path (a menu accelerator and Tab and Shift+Tab with the focus in a panel) cannot run headless, and a robot cannot
   type on this machine's sandboxed Wayland session, so check it by hand with the About dialog.
-- **Keys in the Compose window** ([#838](https://github.com/dheid/micropolis/issues/838)): the main window is a
-  `ComposeWindow` (`GameWindow`) with all parts in one composition, the Swing menu bar on top until #839, and the
-  dialogs still `JDialog` hosts. Its `onKeyEvent` passes every key that no composable used, plain keys too, to
-  `SwingUtilities.processKeyBindings` (`passToSwing`), so the menu accelerators and `ContentShortcuts` on the root pane
-  keep working; dialogs still use `forwardShortcuts`. The window cannot be packed around content that fills it, so it
-  starts at a fixed size, clamped to the screen, and maximized.
+- **Keys and menus in the Compose window** ([#838](https://github.com/dheid/micropolis/issues/838),
+  [#839](https://github.com/dheid/micropolis/issues/839)): the main window is a `ComposeWindow` (`GameWindow`) with all
+  parts in one composition and the dialogs still `JDialog` hosts. The menus are data of the client (`MainMenu`,
+  `MenuState`, `MenuCommand`; the keys as `Shortcut`s named as in `GuiStrings`), which `GameMenuBar` turns into the
+  Compose `MenuBar` (the system menu bar on macOS) and draws again when the state changes. The `onKeyEvent` of the
+  window gives every key that no composable used to `GameKeys` (the tool keys, the zoom, pause, escape and speed keys,
+  and the typed letters that `SecretFinder` watches; `GameKeyEvents`, `KeyNames`) and then, for the menu accelerators,
+  to `SwingUtilities.processKeyBindings` (`passToSwing`). Keys with the Meta key belong to the system. A Compose menu
+  has no tool tips, so a recent city shows its file name only, and it cannot report that it opens, so "Restore
+  Autosave" is enabled from the state at the last change of the options or when the window lost the focus. Dialogs
+  still use `forwardShortcuts`. The window cannot be packed around content that fills it, so it starts at a fixed
+  size, clamped to the screen, and maximized.
 
 ## Notes for milestones 3 and 4
 

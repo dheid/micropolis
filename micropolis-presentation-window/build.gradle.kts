@@ -43,7 +43,9 @@ tasks.test {
     .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// the window and the adapters around it, which only wire (AGENTS.md 5.4a): 37.3 % after the
+// the window and the adapters around it, which only wire (AGENTS.md 5.4a): 17.7 % after the menus
+// and
+// the keys moved to the client with their Compose port (#839); 37.3 % after the
 // controllers of the large map moved to the client with its Compose port (#833, maintainer
 // decision); 47.3 % after the game,
 // menu and secret classes and the settings actions moved to the client (#595, #599); 52.9 % after
@@ -51,4 +53,4 @@ tasks.test {
 // the client (#597); 56.8 % after ToolController moved to the client (#598); 59.79 % after
 // CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the
 // views and subsystems have their own, higher gates
-coverageGate { minimumLineCoverage = "0.373".toBigDecimal() }
+coverageGate { minimumLineCoverage = "0.177".toBigDecimal() }
