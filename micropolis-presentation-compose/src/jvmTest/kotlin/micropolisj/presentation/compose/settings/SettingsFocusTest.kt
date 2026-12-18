@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.settings
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.compose.showsFocusRing
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach

@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.sizeIn
@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.compose.InterfaceScale
+import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

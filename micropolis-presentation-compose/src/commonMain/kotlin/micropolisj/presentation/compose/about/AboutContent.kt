@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.GameTitle
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing

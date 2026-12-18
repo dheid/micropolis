@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.prompt
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

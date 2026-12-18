@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.prompt
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

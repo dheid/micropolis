@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.prompt
 
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.micropolisColorScheme
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

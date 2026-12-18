@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +24,7 @@ import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the room for the rows of a section; with the list of sections and the margins the dialog fits a

@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.prompt
 
 /** The message of a prompt: the [question] in bold and the [explanation] after it, muted. */
 public data class PromptMessage(val question: String, val explanation: String)

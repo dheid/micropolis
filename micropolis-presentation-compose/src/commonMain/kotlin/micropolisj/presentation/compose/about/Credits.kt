@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 /** A line of the credits: the [role] and the [names] of those who filled it. */
 public data class Credit(val role: String, val names: String)

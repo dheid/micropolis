@@ -1,6 +1,6 @@
 package micropolisj.presentation.window;
 
-import static micropolisj.presentation.compose.PromptDialogKt.askPrompt;
+import static micropolisj.presentation.compose.prompt.PromptDialogKt.askPrompt;
 
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletionStage;

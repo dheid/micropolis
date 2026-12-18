@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 /**
  * A link of the About dialog: its [label], the [description] screen readers say, and its [address].

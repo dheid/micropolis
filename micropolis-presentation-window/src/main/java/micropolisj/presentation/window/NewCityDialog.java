@@ -9,8 +9,8 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.newcity.RecentCityOffer.recentCities;
-import static micropolisj.presentation.compose.SettingsDialogKt.showSettingsDialog;
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
+import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.net.URI;
 import java.util.List;

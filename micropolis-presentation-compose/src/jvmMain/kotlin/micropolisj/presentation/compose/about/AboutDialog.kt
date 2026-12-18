@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -13,7 +13,10 @@ import java.util.function.Predicate
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.text.AboutText
 import micropolisj.presentation.client.text.LicenseText
+import micropolisj.presentation.compose.askThemed
 import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.loadGameImage
 
 private const val APP_ICON = "/micropolism-128.png"
 // wide enough for the links of the first tab in two rows

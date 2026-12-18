@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.prompt
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -8,7 +8,9 @@ import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.prompt.PromptKind
 import micropolisj.presentation.client.prompt.PromptSpec
+import micropolisj.presentation.compose.Themed
 import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.guiText
 
 // the width of a question, so that its message wraps into lines of a readable length
 private val WIDTH = 440.dp

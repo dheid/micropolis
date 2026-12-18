@@ -1,8 +1,9 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.settings
 
 import java.util.concurrent.CompletionStage
 import java.util.function.Consumer
 import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.compose.askThemed
 import micropolisj.presentation.compose.dialog.DialogHost
 
 /**

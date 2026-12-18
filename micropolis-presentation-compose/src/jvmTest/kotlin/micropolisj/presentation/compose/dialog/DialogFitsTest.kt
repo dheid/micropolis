@@ -7,11 +7,11 @@ import micropolisj.presentation.client.prompt.PromptSpec
 import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.text.GuiStrings
-import micropolisj.presentation.compose.askPrompt
+import micropolisj.presentation.compose.about.showAboutDialog
 import micropolisj.presentation.compose.chooseSampleCity
 import micropolisj.presentation.compose.chooseScenario
-import micropolisj.presentation.compose.showAboutDialog
-import micropolisj.presentation.compose.showSettingsDialog
+import micropolisj.presentation.compose.prompt.askPrompt
+import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

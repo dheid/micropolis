@@ -9,9 +9,9 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
-import static micropolisj.presentation.compose.AboutDialogKt.showAboutDialog;
-import static micropolisj.presentation.compose.SettingsDialogKt.showSettingsDialog;
+import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
+import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.time.InstantSource;
 import java.util.Optional;

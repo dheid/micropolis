@@ -24,14 +24,14 @@ import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.askPrompt
+import micropolisj.presentation.compose.about.showAboutDialog
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.chooseSampleCity
 import micropolisj.presentation.compose.chooseScenario
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.showNewCityDialog
-import micropolisj.presentation.compose.showAboutDialog
-import micropolisj.presentation.compose.showSettingsDialog
+import micropolisj.presentation.compose.prompt.askPrompt
+import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat

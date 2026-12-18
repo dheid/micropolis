@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 internal val SAMPLE_LINKS: List<AboutLinkItem> =
   listOf(
