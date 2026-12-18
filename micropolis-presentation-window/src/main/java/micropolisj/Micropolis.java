@@ -19,6 +19,7 @@ import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.views.setting.JavaPreferenceStore;
 import micropolisj.presentation.window.MainWindow;
+import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.DisplayScaling;
 import micropolisj.subsystem.platform.InterfaceLook;
 import micropolisj.subsystem.platform.SwingTexts;
@@ -38,6 +39,7 @@ public final class Micropolis {
     InterfaceLook.install(settings.getOptions().theme());
     InterfaceLook.zoom(zoom);
     SwingTexts.install(Locale.getDefault());
+    AppIcon.installTaskbarIcon();
     MainWindow win = new MainWindow(settings, () -> new City(new Random()), System::exit);
     win.setVisible(true);
     win.start();

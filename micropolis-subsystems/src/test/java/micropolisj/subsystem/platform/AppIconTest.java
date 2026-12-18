@@ -1,6 +1,7 @@
 package micropolisj.subsystem.platform;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.awt.Image;
 import java.awt.image.BaseMultiResolutionImage;
@@ -23,6 +24,16 @@ class AppIconTest {
     assertThat(AppIcon.windowImages())
         .extracting(image -> image.getWidth(null))
         .containsExactly(16, 24, 32, 48, 64, 128, 256);
+  }
+
+  @Test
+  void usesTheLargestImageForTheDock() {
+    assertThat(AppIcon.taskbarImage().getWidth(null)).isEqualTo(256);
+  }
+
+  @Test
+  void ignoresSystemsWithoutATaskbar() {
+    assertThatCode(AppIcon::installTaskbarIcon).doesNotThrowAnyException();
   }
 
   @Test
