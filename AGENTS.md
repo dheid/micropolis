@@ -946,4 +946,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
   real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
   test the real width (`setContentInSidePanelSize`).
+- 2026-12-18 – `SettingsContentSizeTest` sets the default locale for a moment, and test classes of a JVM can run at the
+  same time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
+  ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
 
