@@ -54,6 +54,9 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 
 ## 4. Check everything the change affects (section 3)
 
+Right after a new class and its test, run `.claude/scripts/quick-check.sh <module>`: it shows the PMD findings (`TooManyMethods`
+in tests, `AccessorNaming`, …) in seconds instead of after the full `build`.
+
 `build` runs the compiler checks, PMD and SpotBugs before the tests, then the coverage gates; Gradle builds the modules the
 module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
 

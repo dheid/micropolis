@@ -945,5 +945,5 @@ once they turn into a general rule; delete them once fixed.
   (`build/reports/compose-shots/`) before committing it.
 - 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
   real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
-  test the real width (`Modifier.size(MiniMapLayout.WIDTH.dp, …)`, `SidePanelScreenTest`).
+  test the real width (`setContentInSidePanelSize`).
 

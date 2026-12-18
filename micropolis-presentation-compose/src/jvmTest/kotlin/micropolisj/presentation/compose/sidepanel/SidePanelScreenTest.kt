@@ -1,9 +1,6 @@
 package micropolisj.presentation.compose.sidepanel
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -14,7 +11,6 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.Random
 import micropolisj.foundation.map.CityLocation
@@ -22,7 +18,6 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.presentation.client.evaluation.EvaluationModel
-import micropolisj.presentation.client.minimap.MiniMapLayout
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
@@ -30,11 +25,11 @@ import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.client.text.GuiStrings.STRINGS
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.minimap.FakeViewport
+import micropolisj.presentation.compose.setContentInSidePanelSize
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val ROOM = 1000
-private const val PANEL_HEIGHT = 900
 
 @OptIn(ExperimentalTestApi::class)
 class SidePanelScreenTest {
@@ -49,11 +44,9 @@ class SidePanelScreenTest {
       city.cityEvents,
     )
 
-  private fun ComposeUiTest.show() = setContent {
+  private fun ComposeUiTest.show() = setContentInSidePanelSize {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-      Box(Modifier.size(MiniMapLayout.WIDTH.dp, PANEL_HEIGHT.dp)) {
-        SidePanelScreen(state, miniMap, messages, evaluation, board) { InterfaceTheme.LIGHT }
-      }
+      SidePanelScreen(state, miniMap, messages, evaluation, board) { InterfaceTheme.LIGHT }
     }
   }
 
