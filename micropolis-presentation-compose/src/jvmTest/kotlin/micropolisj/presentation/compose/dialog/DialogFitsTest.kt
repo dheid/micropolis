@@ -26,13 +26,8 @@ class DialogFitsTest {
   private fun prompt(spec: PromptSpec) {
     askPrompt(
       host,
-      spec.title(),
-      spec.message(),
-      spec.details(),
+      spec,
       GuiStrings.STRINGS.getString("main.error_show_stacktrace"),
-      spec.buttons(),
-      spec.defaultButton(),
-      spec.cancelButton(),
       InterfaceTheme.LIGHT,
       LARGEST_INTERFACE_SIZE,
     )

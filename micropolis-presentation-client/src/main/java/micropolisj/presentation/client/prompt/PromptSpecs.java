@@ -19,15 +19,25 @@ public final class PromptSpecs {
         "",
         List.of(strings.getString("main.error_close")),
         0,
-        0);
+        0,
+        PromptKind.ERROR,
+        PromptSpec.NONE);
   }
 
   /** A message with a title and a Close button, for what the player only reads. */
   public PromptSpec information(String title, String text) {
-    return new PromptSpec(title, text, "", List.of(strings.getString("main.error_close")), 0, 0);
+    return new PromptSpec(
+        title,
+        text,
+        "",
+        List.of(strings.getString("main.error_close")),
+        0,
+        0,
+        PromptKind.INFORMATION,
+        PromptSpec.NONE);
   }
 
-  /** Quit and Close; Close is the default and Escape chooses it. */
+  /** Quit and Close; Close is the default and Escape chooses it. Quitting loses what is unsaved. */
   public PromptSpec unexpectedError(String message, String details) {
     return new PromptSpec(
         strings.getString("main.error_unexpected"),
@@ -35,7 +45,9 @@ public final class PromptSpecs {
         details,
         List.of(strings.getString("main.error_shutdown"), strings.getString("main.error_close")),
         1,
-        1);
+        1,
+        PromptKind.ERROR,
+        0);
   }
 
   /** Don't Save, Cancel and Save; Save is the default and closing cancels, so nothing is lost. */
@@ -49,7 +61,9 @@ public final class PromptSpecs {
             strings.getString("main.cancel"),
             strings.getString("main.save")),
         2,
-        1);
+        1,
+        PromptKind.QUESTION,
+        0);
   }
 
   public PromptSpec replaceCity(String fileName) {
@@ -80,9 +94,19 @@ public final class PromptSpecs {
         strings.getString("main.error_shutdown"));
   }
 
-  /** The action first and Cancel last; Cancel is the default, because the action destroys. */
+  /**
+   * The action first and Cancel last; Cancel is the default, because the action destroys, which its
+   * button shows.
+   */
   private PromptSpec confirmation(String title, String question, String action) {
     return new PromptSpec(
-        title, question, "", List.of(action, strings.getString("main.cancel")), 1, 1);
+        title,
+        question,
+        "",
+        List.of(action, strings.getString("main.cancel")),
+        1,
+        1,
+        PromptKind.WARNING,
+        0);
   }
 }

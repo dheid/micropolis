@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.dialog
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -104,18 +106,46 @@ private fun Footer(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       if (cancel != null) {
-        OutlinedButton(cancel.onClick, Modifier.focusRing()) { Text(cancel.label) }
+        SecondaryButton(cancel)
         Spacer(Modifier.width(MicropolisTheme.spacing.apart))
       }
       Spacer(Modifier.weight(1f))
       secondary.forEach { action ->
-        OutlinedButton(action.onClick, Modifier.focusRing()) { Text(action.label) }
+        SecondaryButton(action)
         Spacer(Modifier.width(MicropolisTheme.spacing.s))
       }
       // the button is filled with the color of the ring, which therefore stands apart from it
-      Button(primary.onClick, Modifier.focusRing().insideFocusRing().focusRequester(focus)) {
+      Button(
+        primary.onClick,
+        Modifier.focusRing().insideFocusRing().focusRequester(focus),
+        colors =
+          if (primary.destructive)
+            ButtonDefaults.buttonColors(
+              containerColor = MaterialTheme.colorScheme.error,
+              contentColor = MaterialTheme.colorScheme.onError,
+            )
+          else ButtonDefaults.buttonColors(),
+      ) {
         Text(primary.label)
       }
     }
+  }
+}
+
+/** An outlined button; a destructive one has the text and the outline in the error color. */
+@Composable
+private fun SecondaryButton(action: DialogAction) {
+  val error = MaterialTheme.colorScheme.error
+  OutlinedButton(
+    action.onClick,
+    Modifier.focusRing(),
+    colors =
+      if (action.destructive) ButtonDefaults.outlinedButtonColors(contentColor = error)
+      else ButtonDefaults.outlinedButtonColors(),
+    border =
+      if (action.destructive) BorderStroke(MicropolisTheme.sizes.divider, error)
+      else ButtonDefaults.outlinedButtonBorder(),
+  ) {
+    Text(action.label)
   }
 }

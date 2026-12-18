@@ -88,13 +88,8 @@ class DialogShotsTest {
   private fun prompt(spec: PromptSpec) {
     askPrompt(
       host,
-      spec.title(),
-      spec.message(),
-      spec.details(),
+      spec,
       GuiStrings.STRINGS.getString("main.error_show_stacktrace"),
-      spec.buttons(),
-      spec.defaultButton(),
-      spec.cancelButton(),
       THEME,
       1f,
     )
