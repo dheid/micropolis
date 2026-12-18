@@ -24,6 +24,10 @@ import org.junit.jupiter.api.Test
 /** The chosen range is filled, a shown curve has a bar under its picture. */
 @OptIn(ExperimentalTestApi::class)
 class GraphSelectionIndicatorTest {
+  private companion object {
+    const val PICTURE_CENTER = 4 + 16
+  }
+
   private val theme = mutableStateOf(InterfaceTheme.LIGHT)
 
   private fun ComposeUiTest.show() = setContent {
@@ -39,9 +43,10 @@ class GraphSelectionIndicatorTest {
 
   private fun PixelMap.fill(chip: Rect) = this[chip.left.toInt() + 3, chip.center.y.toInt()]
 
+  // the bar ends the row of the button, below the middle of its picture
   private fun ComposeUiTest.below(curve: String) =
     onNodeWithContentDescription(curve).fetchSemanticsNode().boundsInRoot.let {
-      pixels()[it.center.x.toInt(), it.bottom.toInt() + 2]
+      pixels()[it.left.toInt() + PICTURE_CENTER, it.bottom.toInt() - 1]
     }
 
   @Test
