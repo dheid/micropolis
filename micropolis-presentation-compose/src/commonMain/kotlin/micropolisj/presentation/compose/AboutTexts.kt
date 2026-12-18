@@ -23,6 +23,8 @@ public class AboutTexts(
   public val info: List<String>,
   public val links: List<AboutLinkItem>,
   public val credits: String,
+  public val trademark: String,
+  public val licenseNotice: String,
   public val licenses: String,
   public val noBrowser: String,
 )

@@ -3,17 +3,9 @@ package micropolisj.presentation.compose
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,24 +14,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val ICON_SIZE = 48.dp
-// of one height for every tab, so that the dialog keeps its size when another one is chosen
-private val TABS_HEIGHT = 320.dp
-private const val LINK_ARROW = " ↗"
+private val ICON_SIZE = 64.dp
 
 /**
- * The content of the About dialog: version, links, credits and licenses. [onOpen] opens an address
- * in the browser and tells whether one started; [onCopy] puts [report] on the clipboard; [onClose]
- * closes the dialog, also on Escape.
+ * The content of the About dialog: the icon, name and version of the game with a button that copies
+ * the [report], above the tabs with information and links, credits and licenses. [onOpen] opens an
+ * address in the browser and tells whether one started; [onCopy] puts the report on the clipboard;
+ * [onClose] closes the dialog, also on Escape.
  */
 @Composable
 public fun AboutContent(
@@ -54,10 +43,10 @@ public fun AboutContent(
   DialogButtons(
     primary = DialogAction(texts.close, onClose),
     modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
     AboutHeader(texts, report, icon, onCopy)
-    AboutTabs(texts, onOpen, Modifier.height(TABS_HEIGHT))
+    AboutTabs(texts, onOpen)
   }
 }
 
@@ -69,82 +58,35 @@ private fun AboutHeader(
   onCopy: (String) -> Unit,
 ) {
   var copied by remember { mutableStateOf(false) }
-  Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     if (icon != null) {
-      Image(icon, contentDescription = null, modifier = Modifier.size(ICON_SIZE))
+      // the icon is pixel art, so it is scaled without smoothing
+      Image(
+        icon,
+        contentDescription = null,
+        modifier = Modifier.size(ICON_SIZE),
+        filterQuality = FilterQuality.None,
+      )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    Column(Modifier.weight(1f)) {
       GameTitle(texts.title)
-      Text(texts.version)
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+      Text(texts.version, style = MicropolisTheme.type.caption)
+    }
+    Column(horizontalAlignment = Alignment.End) {
+      OutlinedButton(
+        onClick = {
+          onCopy(report)
+          copied = true
+        },
+        modifier = Modifier.focusRing(),
+        shape = MicropolisTheme.shapes.control,
       ) {
-        OutlinedButton(
-          onClick = {
-            onCopy(report)
-            copied = true
-          },
-          modifier = Modifier.focusRing(),
-        ) {
-          Text(texts.copy)
-        }
-        if (copied) Text(texts.copied)
+        Text(texts.copy)
       }
-      Text(texts.copyright, style = MicropolisTheme.type.caption)
+      if (copied) Text(texts.copied, style = MicropolisTheme.type.caption)
     }
-  }
-}
-
-@Composable
-private fun AboutTabs(texts: AboutTexts, onOpen: (String) -> Boolean, modifier: Modifier) {
-  var selected by remember { mutableStateOf(0) }
-  val titles = listOf(texts.infoTab, texts.creditsTab, texts.licensesTab)
-  Column(modifier) {
-    PrimaryTabRow(selectedTabIndex = selected) {
-      titles.forEachIndexed { index, title ->
-        Tab(
-          selected = selected == index,
-          onClick = { selected = index },
-          modifier = Modifier.focusRing(),
-          text = { Text(title) },
-        )
-      }
-    }
-    Column(
-      Modifier.weight(1f)
-        .verticalScroll(rememberScrollState())
-        .padding(vertical = MicropolisTheme.spacing.s)
-    ) {
-      when (selected) {
-        0 -> InfoTab(texts, onOpen)
-        1 -> SelectableText(texts.credits)
-        else -> SelectableText(texts.licenses)
-      }
-    }
-  }
-}
-
-@Composable
-private fun SelectableText(text: String) {
-  SelectionContainer { Text(text) }
-}
-
-@Composable
-private fun InfoTab(texts: AboutTexts, onOpen: (String) -> Boolean) {
-  var failed by remember { mutableStateOf<String?>(null) }
-  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
-    texts.info.forEach { Text(it) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
-      texts.links.forEach { link ->
-        OutlinedButton(
-          onClick = { failed = if (onOpen(link.address)) null else link.address },
-          modifier = Modifier.focusRing().semantics { contentDescription = link.description },
-        ) {
-          Text(link.label + LINK_ARROW)
-        }
-      }
-    }
-    failed?.let { SelectableText(texts.noBrowser + "\n" + it) }
   }
 }

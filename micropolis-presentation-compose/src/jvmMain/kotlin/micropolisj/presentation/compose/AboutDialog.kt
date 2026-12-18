@@ -64,7 +64,9 @@ private fun aboutTexts(about: AboutText): AboutTexts =
         val label = guiText(it.labelKey())
         AboutLinkItem(label, guiText("about.opens_browser", label), it.address())
       },
-    credits = guiText("about.credits") + "\n\n" + guiText("about.trademark"),
-    licenses = guiText("about.license_notice") + "\n\n" + remember { LicenseText.read() },
+    credits = guiText("about.credits"),
+    trademark = guiText("about.trademark"),
+    licenseNotice = guiText("about.license_notice"),
+    licenses = remember { LicenseText.read() },
     noBrowser = guiText("about.no_browser"),
   )

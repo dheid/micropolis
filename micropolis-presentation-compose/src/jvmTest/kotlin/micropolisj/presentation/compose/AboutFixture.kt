@@ -20,7 +20,9 @@ internal val SAMPLE_TEXTS: AboutTexts =
     licensesTab = "Licenses",
     info = listOf("Works offline.", "Can be enlarged."),
     links = SAMPLE_LINKS,
-    credits = "Maintainer: Somebody",
+    credits = "Maintainer: Somebody\nTranslations：Others",
+    trademark = "A trademark note.",
+    licenseNotice = "Free software.\n\nWith a runtime.",
     licenses = (1..200).joinToString("\n") { "license line $it" } + "\nthe very last line",
     noBrowser = "No browser could be started. Copy this address:",
   )

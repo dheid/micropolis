@@ -104,7 +104,7 @@ class AboutContentTest {
 
     onNodeWithText("Credits").performClick()
 
-    onNodeWithText("Maintainer: Somebody").assertIsDisplayed()
+    onNodeWithText("Somebody").assertIsDisplayed()
   }
 
   @Test
