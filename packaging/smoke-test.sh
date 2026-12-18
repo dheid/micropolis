@@ -70,9 +70,10 @@ click_window() {
     xwininfo -root -tree >&2 || true
     for name in "Welcome to Micropolis" MicropolisJ; do
       xwininfo -name "$name" 2>&1 | grep -E "xwininfo|Map State|Override" >&2 || true
-      xdotool search --name Welcome 2>&1 | wc -l >&2; xdotool search --name "Welcome to Micropolis" 2>&1 | wc -l >&2; xdotool search --name "Micropolis\$" 2>&1 | wc -l >&2; xdotool search --name "^Welcome" 2>&1 | wc -l >&2
-      xdotool search --name "" 2>&1 | xargs -r -n1 xdotool getwindowname 2>&1 | od -c | head -8 >&2
-      echo "xdotool finds $(xdotool search --name "^$name\$" 2>&1 | wc -l) windows, $(xdotool search --onlyvisible --name "^$name\$" 2>&1 | wc -l) visible" >&2
+      xprop -name "$name" WM_NAME _NET_WM_NAME WM_LOCALE_NAME >&2 || true
+      echo "LANG=${LANG:-} LC_ALL=${LC_ALL:-}; by class: $(xdotool search --onlyvisible --class micropolisj 2>&1 | wc -l || true)" >&2
+      echo "xdotool finds $(xdotool search --name "^$name\$" 2>&1 | wc -l || true) windows, $(xdotool search --onlyvisible --name "^$name\$" 2>&1 | wc -l || true) visible" >&2
+      xdotool search --name "Welcome" > /dev/null 2>&1 && echo "unanchored Welcome matches" >&2 || echo "unanchored Welcome does not match" >&2
     done
     echo "The X connection of the game:" >&2
     sudo cat "/proc/$(pgrep -n -f 'Micropolis' || echo $game_pid)/environ" 2>/dev/null | tr '\0' '\n' | grep -E '^(DISPLAY|XAUTHORITY|SNAP_USER_DATA|SKIKO)' >&2 || true
