@@ -1,12 +1,9 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.ui.awt.ComposePanel
 import java.awt.Dialog
-import java.awt.Dimension
 import java.awt.Window
 import java.util.Locale
 import java.util.function.Consumer
-import javax.swing.JDialog
 import micropolisj.presentation.client.setting.GameOptions
 
 // the height of the form in French at the largest interface size, which has the most lines
@@ -24,23 +21,13 @@ public fun settingsDialog(
   zoom: Float,
   onSave: Consumer<GameOptions>,
 ): Dialog {
-  val dialog = JDialog(owner)
-  dialog.title = formatGuiText(Locale.getDefault(), "settings.title", emptyArray())
-  dialog.isModal = true
-  dialog.defaultCloseOperation = JDialog.DISPOSE_ON_CLOSE
-  val panel = ComposePanel()
-  panel.setContent {
+  val title = formatGuiText(Locale.getDefault(), "settings.title", emptyArray())
+  val size = scaledSize(SETTINGS_WIDTH.value.toInt(), DIALOG_HEIGHT, zoom)
+  return modalDialog(owner, title, size) { dialog ->
     InterfaceScale(zoom) {
       MicropolisTheme(current.theme()) {
         SettingsContent(current, onSave = { onSave.accept(it) }, onCancel = { dialog.dispose() })
       }
     }
   }
-  forwardShortcuts(panel)
-  panel.preferredSize =
-    Dimension((SETTINGS_WIDTH.value * zoom).toInt(), (DIALOG_HEIGHT * zoom).toInt())
-  dialog.contentPane.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(owner)
-  return dialog
 }

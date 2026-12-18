@@ -1,10 +1,7 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.ui.awt.ComposePanel
 import java.awt.Component
 import java.awt.Dimension
-import javax.swing.JDialog
-import javax.swing.SwingUtilities
 import micropolisj.foundation.setting.InterfaceTheme
 
 /**
@@ -28,24 +25,16 @@ public fun askPrompt(
   size: Dimension,
 ): Int {
   var answer = cancelButton
-  val dialog = JDialog(SwingUtilities.getWindowAncestor(parent), title)
-  dialog.modalityType = java.awt.Dialog.ModalityType.APPLICATION_MODAL
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) {
-      MicropolisTheme(theme) {
-        PromptContent(message, details, showDetailsLabel, buttons, defaultButton, cancelButton) {
-          answer = it
-          dialog.dispose()
+  modalDialog(windowOf(parent), title, size) { dialog ->
+      InterfaceScale(zoom) {
+        MicropolisTheme(theme) {
+          PromptContent(message, details, showDetailsLabel, buttons, defaultButton, cancelButton) {
+            answer = it
+            dialog.dispose()
+          }
         }
       }
     }
-  }
-  forwardShortcuts(panel)
-  panel.preferredSize = size
-  dialog.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(parent)
-  dialog.isVisible = true
+    .isVisible = true
   return answer
 }

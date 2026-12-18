@@ -6,9 +6,9 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.util.Locale
-import javax.swing.SwingUtilities
 import micropolisj.presentation.client.persistence.CityFileNames
 import micropolisj.presentation.compose.formatGuiText
+import micropolisj.presentation.compose.windowOf
 
 /**
  * Asks for a city file with the native file dialog of the system on top of [parent], titled with
@@ -24,7 +24,7 @@ public fun chooseCityFile(
 ): File? {
   val title = formatGuiText(Locale.getDefault(), titleKey, emptyArray()).replace("…", "")
   val mode = if (saving) FileDialog.SAVE else FileDialog.LOAD
-  val owner = SwingUtilities.getWindowAncestor(parent) ?: parent
+  val owner = windowOf(parent)
   val dialog =
     when (owner) {
       is Frame -> FileDialog(owner, title, mode)

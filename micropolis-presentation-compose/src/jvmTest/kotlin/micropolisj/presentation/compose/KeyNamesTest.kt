@@ -1,7 +1,7 @@
-package micropolisj.presentation.compose.window
+package micropolisj.presentation.compose
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
+import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import micropolisj.presentation.client.keys.Shortcut
 import org.assertj.core.api.Assertions.assertThat
@@ -29,13 +29,16 @@ class KeyNamesTest {
   }
 
   @Test
-  fun `a menu shortcut has the modifiers of the bundle`() {
-    assertThat(menuShortcut(Shortcut.parse("ctrl shift S")))
-      .isEqualTo(KeyShortcut(Key(KeyEvent.VK_S), ctrl = true, shift = true))
+  fun `a shortcut is shown with its modifiers before its key`() {
+    assertThat(shortcutText(Shortcut.parse("ctrl shift S")))
+      .isEqualTo(
+        InputEvent.getModifiersExText(InputEvent.CTRL_DOWN_MASK or InputEvent.SHIFT_DOWN_MASK) +
+          "+S"
+      )
   }
 
   @Test
-  fun `no shortcut means no menu shortcut`() {
-    assertThat(menuShortcut(null)).isNull()
+  fun `a shortcut of a key that AWT does not know is not shown`() {
+    assertThat(shortcutText(Shortcut.parse("NOSUCHKEY"))).isNull()
   }
 }

@@ -7,18 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.awt.ComposePanel
 import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.Window
-import java.awt.event.WindowAdapter
-import java.awt.event.WindowEvent
 import java.util.Locale
 import java.util.function.BooleanSupplier
 import java.util.function.Function
 import java.util.function.IntSupplier
 import java.util.function.Predicate
-import javax.swing.JDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,8 +26,8 @@ import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MapPreview
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.formatGuiText
-import micropolisj.presentation.compose.forwardShortcuts
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.modalDialog
 
 private const val DIALOG_WIDTH = 820
 private const val DIALOG_HEIGHT = 520
@@ -67,27 +63,13 @@ public fun showNewCityDialog(
   zoom: Float,
   create: Function<Dialog, NewCityParts>,
 ) {
-  val dialog = JDialog(owner)
-  dialog.title = formatGuiText(Locale.getDefault(), "welcome.caption", emptyArray())
-  dialog.isModal = true
-  val parts = create.apply(dialog)
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) { MicropolisTheme(theme) { NewCityScreen(parts) } }
-  }
-  forwardShortcuts(panel)
-  panel.preferredSize = fittingSize(owner, zoom)
-  dialog.contentPane.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(owner)
-  dialog.defaultCloseOperation = JDialog.DO_NOTHING_ON_CLOSE
-  dialog.addWindowListener(
-    object : WindowAdapter() {
-      override fun windowClosing(event: WindowEvent) {
-        parts.chooser.dismiss()
-      }
+  val title = formatGuiText(Locale.getDefault(), "welcome.caption", emptyArray())
+  lateinit var parts: NewCityParts
+  val dialog =
+    modalDialog(owner, title, fittingSize(owner, zoom), { parts.chooser.dismiss() }) {
+      InterfaceScale(zoom) { MicropolisTheme(theme) { NewCityScreen(parts) } }
     }
-  )
+  parts = create.apply(dialog)
   dialog.isVisible = true
 }
 

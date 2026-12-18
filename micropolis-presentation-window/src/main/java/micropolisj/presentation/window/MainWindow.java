@@ -9,7 +9,7 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
-import static micropolisj.presentation.compose.AboutPanelKt.aboutDialog;
+import static micropolisj.presentation.compose.AboutDialogKt.aboutDialog;
 import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 

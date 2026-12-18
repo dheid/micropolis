@@ -9,35 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import java.util.function.Supplier
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.MessageLine
 import micropolisj.presentation.client.notification.MessageLog
-import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.forwardShortcuts
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
-
-/**
- * A Swing panel with the [MessagesScreen] of [log], for the side panel. [theme] is asked whenever
- * the panel is painted again; [zoom] is the interface size (see `InterfaceScale`). Java cannot
- * build the composable lambda that `setContent` takes, so this function hosts it.
- */
-public fun messagesPanel(
-  log: MessageLog,
-  theme: Supplier<InterfaceTheme>,
-  zoom: Float,
-): ComposePanel {
-  val panel = ComposePanel()
-  panel.setContent { InterfaceScale(zoom) { MessagesScreen(log) { theme.get() } } }
-  forwardShortcuts(panel)
-  return panel
-}
 
 /**
  * The messages of [log], oldest first, the newest at the bottom, in the colors of the [theme] at

@@ -2,13 +2,8 @@ package micropolisj.presentation.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.awt.ComposePanel
 import java.awt.Component
-import java.awt.Dialog
-import java.awt.Dimension
 import java.util.Locale
-import javax.swing.JDialog
-import javax.swing.SwingUtilities
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.sample.SampleCity
 
@@ -22,27 +17,18 @@ private const val DIALOG_HEIGHT = 560
  */
 public fun chooseSampleCity(parent: Component, theme: InterfaceTheme, zoom: Float): SampleCity? {
   var chosen: SampleCity? = null
-  val dialog = JDialog(SwingUtilities.getWindowAncestor(parent))
-  dialog.title = formatGuiText(Locale.getDefault(), "samples.caption", emptyArray())
-  dialog.modalityType = Dialog.ModalityType.APPLICATION_MODAL
-  dialog.defaultCloseOperation = JDialog.DISPOSE_ON_CLOSE
-  val panel = ComposePanel()
-  panel.setContent {
-    InterfaceScale(zoom) {
-      MicropolisTheme(theme) {
-        SampleCityChooser {
-          chosen = it
-          dialog.dispose()
+  val title = formatGuiText(Locale.getDefault(), "samples.caption", emptyArray())
+  modalDialog(windowOf(parent), title, scaledSize(DIALOG_WIDTH, DIALOG_HEIGHT, zoom)) { dialog ->
+      InterfaceScale(zoom) {
+        MicropolisTheme(theme) {
+          SampleCityChooser {
+            chosen = it
+            dialog.dispose()
+          }
         }
       }
     }
-  }
-  forwardShortcuts(panel)
-  panel.preferredSize = Dimension((DIALOG_WIDTH * zoom).toInt(), (DIALOG_HEIGHT * zoom).toInt())
-  dialog.add(panel)
-  dialog.pack()
-  dialog.setLocationRelativeTo(parent)
-  dialog.isVisible = true
+    .isVisible = true
   return chosen
 }
 

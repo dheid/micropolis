@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import micropolisj.presentation.client.keys.GameKeys
 import micropolisj.presentation.client.keys.Shortcut
+import micropolisj.presentation.compose.keyName
 
 /**
  * Hands a key of the window that no composable used to the [GameKeys]; whether they used it. Keys

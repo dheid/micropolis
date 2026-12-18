@@ -1,9 +1,11 @@
 package micropolisj.presentation.compose.minimap
 
+import java.awt.Container
 import java.awt.Image
+import java.awt.MediaTracker
 import java.awt.RenderingHints
+import java.awt.Toolkit
 import java.awt.image.BufferedImage
-import javax.swing.ImageIcon
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.minimap.MiniMapScene
 
@@ -52,11 +54,17 @@ internal class MiniMapTileImages(private val frames: TileFrames) {
     return image.getRGB(0, 0, TILE, TILE, null, 0, TILE)
   }
 
-  // loaded as the Swing renderer loads them: the loading decides which pixels Java2D samples
+  // loaded by the AWT toolkit as the classic renderer loaded them: an image read with ImageIO
+  // lets Java2D sample other pixels when scaling, so the classic map would change
   private fun sheet(name: String): Image =
     sheets.getOrPut(name) {
       val resource = "/game-images/tiles/$name.png"
-      ImageIcon(checkNotNull(MiniMapTileImages::class.java.getResource(resource)) { resource })
-        .image
+      val url = checkNotNull(MiniMapTileImages::class.java.getResource(resource)) { resource }
+      val image = Toolkit.getDefaultToolkit().createImage(url)
+      MediaTracker(Container()).run {
+        addImage(image, 0)
+        waitForID(0)
+      }
+      image
     }
 }
