@@ -159,6 +159,8 @@ public final class CityStorage {
     census.restore(CensusCounter.INDUSTRIAL_POPULATION, city.indPop());
     parts.getDemand().restore(city.resValve(), city.comValve(), city.indValve());
     parts.getClock().setCityTime(city.cityTime());
+    // the file keeps no date of its history, which ends where the city stopped
+    parts.getHistory().setCityTime(city.cityTime());
     parts.getRecorder().restore(city.crimeRamp(), city.polluteRamp());
     parts.getScans().restore(city.landValueAverage(), city.crimeAverage(), city.pollutionAverage());
     evaluation.setCityClass(city.cityClass());
