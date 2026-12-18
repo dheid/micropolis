@@ -1,22 +1,26 @@
 package micropolisj.presentation.compose.newcity
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,16 +29,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val OPEN_WIDTH = 220.dp
+private val PREVIEW_SHAPE = RoundedCornerShape(8.dp)
+private val OPEN_SHAPE = RoundedCornerShape(8.dp)
 
 /** The texts of the "new city" dialog. */
 public data class NewCityTexts(
@@ -113,10 +120,10 @@ public fun NewCityContent(
   ) {
     Row(
       Modifier.height(IntrinsicSize.Min),
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
     ) {
       FoundColumn(view, texts, handlers, preview)
-      VerticalDivider(Modifier.fillMaxHeight())
+      VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
       OpenColumn(view, texts, handlers)
     }
   }
@@ -134,48 +141,52 @@ private fun FoundColumn(
   handlers: NewCityHandlers,
   preview: @Composable () -> Unit,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+  Column(
+    verticalArrangement =
+      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
+  ) {
     Heading(texts.newCity)
+    // at least as wide as both arrows, so that they never cover each other
+    Box(Modifier.widthIn(min = ARROW_ROOM * 2), contentAlignment = Alignment.Center) {
+      Box(
+        Modifier.clip(PREVIEW_SHAPE)
+          .border(
+            MicropolisTheme.sizes.divider,
+            MaterialTheme.colorScheme.outlineVariant,
+            PREVIEW_SHAPE,
+          )
+          .semantics { contentDescription = texts.preview }
+      ) {
+        preview()
+      }
+      ArrowButton(
+        ArrowDirection.PREVIOUS,
+        texts.previous,
+        view.canGoPrevious,
+        handlers.onPrevious,
+        Modifier.align(Alignment.CenterStart),
+      )
+      ArrowButton(
+        ArrowDirection.NEXT,
+        texts.next,
+        !view.busy,
+        handlers.onNext,
+        Modifier.align(Alignment.CenterEnd),
+      )
+    }
     Row(
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      ArrowButton("‹", texts.previous, view.canGoPrevious, handlers.onPrevious)
-      Box(Modifier.semantics { contentDescription = texts.preview }) { preview() }
-      ArrowButton("›", texts.next, !view.busy, handlers.onNext)
+      Heading(texts.difficulty)
+      SegmentedChoice(
+        texts.levels.indices.toList(),
+        view.level,
+        { texts.levels[it] },
+        texts.difficulty,
+        onChoose = handlers.onSelectLevel,
+      )
     }
-    Spacer(Modifier.height(MicropolisTheme.spacing.s))
-    Heading(texts.difficulty)
-    Row(
-      Modifier.selectableGroup().semantics { contentDescription = texts.difficulty },
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-    ) {
-      texts.levels.forEachIndexed { level, name ->
-        Row(
-          Modifier.focusRing()
-            .selectable(
-              view.level == level,
-              role = Role.RadioButton,
-              onClick = { handlers.onSelectLevel(level) },
-            ),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          RadioButton(view.level == level, onClick = null)
-          Text(name)
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun ArrowButton(symbol: String, name: String, enabled: Boolean, onClick: () -> Unit) {
-  OutlinedButton(
-    onClick,
-    Modifier.focusRing().semantics { contentDescription = name },
-    enabled = enabled,
-  ) {
-    Text(symbol)
   }
 }
 
@@ -193,19 +204,19 @@ private fun OpenColumn(
     if (view.continueName != null) {
       Heading(texts.continueTitle)
       Text(view.continueName.orEmpty())
-      HorizontalDivider()
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Heading(texts.openCity)
-    OpenButton(texts.load, handlers.onLoad)
-    OpenButton(texts.samples, handlers.onSamples)
-    OpenButton(texts.scenarios, handlers.onScenarios)
+    OpenButton(OpenIcon.FOLDER, texts.load, handlers.onLoad)
+    OpenButton(OpenIcon.CITIES, texts.samples, handlers.onSamples)
+    OpenButton(OpenIcon.FLAG, texts.scenarios, handlers.onScenarios)
     Spacer(Modifier.weight(1f))
-    OpenButton(
+    LinkButton(
       "${texts.manual} ↗",
       { noBrowser = !handlers.onOpenManual() },
       Modifier.semantics { contentDescription = texts.manualOpensBrowser },
     )
-    OpenButton(texts.settings, handlers.onSettings)
+    LinkButton(texts.settings, handlers.onSettings)
     if (noBrowser) {
       SelectionContainer { Text("${texts.noBrowser}\n${view.manualAddress}") }
     }
@@ -213,6 +224,32 @@ private fun OpenColumn(
 }
 
 @Composable
-private fun OpenButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  OutlinedButton(onClick, modifier.fillMaxWidth().focusRing()) { Text(text) }
+private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
+  OutlinedButton(
+    onClick,
+    Modifier.fillMaxWidth().focusRing(),
+    shape = OPEN_SHAPE,
+    colors =
+      ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+    contentPadding =
+      PaddingValues(horizontal = MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
+  ) {
+    OpenIconImage(icon)
+    Spacer(Modifier.width(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs))
+    Text(text, Modifier.weight(1f))
+  }
+}
+
+@Composable
+private fun LinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  TextButton(
+    onClick,
+    modifier.focusRing(),
+    contentPadding = PaddingValues(horizontal = MicropolisTheme.spacing.xs),
+  ) {
+    Text(text)
+  }
 }

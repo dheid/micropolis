@@ -30,7 +30,7 @@ class NewCityFocusTest {
   fun ringsADifficulty() = runComposeUiTest {
     show()
 
-    assertThat(onNodeWithText("Medium").showsFocusRing()).isTrue()
+    assertThat(onNodeWithText("Easy").showsFocusRing()).isTrue()
   }
 
   @Test
