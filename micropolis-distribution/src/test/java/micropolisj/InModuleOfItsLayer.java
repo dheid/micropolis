@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
 /**
  * A class lives in the Gradle module of its layer: the module {@code micropolis-<layer>-<part>}
  * holds the package {@code micropolisj.<layer>.<part>} and its subpackages. The launcher in {@code
- * micropolisj} itself belongs to the window.
+ * micropolisj} itself and the subsystems below the window ({@code micropolisj.subsystem}) belong to
+ * the window module, the one module of the Java code of the desktop front end.
  */
 final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
 
@@ -25,7 +26,9 @@ final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
           "/micropolis-([a-z-]+?)(?:-jvm)?"
               + "(?:/build/classes/(?:java|kotlin/jvm)/main/|-\\d[^/]*\\.jar!/)");
 
-  private static final String LAUNCHER_MODULE = "presentation-window";
+  private static final String DESKTOP_MODULE = "presentation-window";
+
+  private static final String SUBSYSTEM_PACKAGE = GAME + ".subsystem";
 
   InModuleOfItsLayer() {
     super("live in the Gradle module of their layer");
@@ -48,14 +51,17 @@ final class InModuleOfItsLayer extends ArchCondition<JavaClass> {
   }
 
   private static boolean holds(String module, String packageName) {
-    if (GAME.equals(packageName)) {
-      return LAUNCHER_MODULE.equals(module);
+    if (GAME.equals(packageName) || isInside(packageName, SUBSYSTEM_PACKAGE)) {
+      return DESKTOP_MODULE.equals(module);
     }
-    return (packageName + '.').startsWith(packageOf(module) + '.');
+    return isInside(packageName, packageOf(module));
   }
 
-  /** The layer is singular in the package, while the module holds several subsystems. */
+  private static boolean isInside(String packageName, String parent) {
+    return (packageName + '.').startsWith(parent + '.');
+  }
+
   private static String packageOf(String module) {
-    return GAME + '.' + module.replace('-', '.').replace("subsystems", "subsystem");
+    return GAME + '.' + module.replace('-', '.');
   }
 }

@@ -29,8 +29,8 @@ public final class GamePackages {
   public static final String SIMULATION = "micropolisj.gameplay..";
 
   /**
-   * The services the window builds on: platform services and sound output ({@code
-   * micropolis-subsystems}). They know no window.
+   * The services the window builds on: platform services and sound output, in the window module
+   * {@code micropolis-presentation-window}. They know no window.
    */
   public static final String SUBSYSTEMS = "micropolisj.subsystem..";
 

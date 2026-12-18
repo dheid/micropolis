@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The layers of the front end (docs/ARCHITECTURE.md), checked in every build: the window uses the
- * subsystems, never the other way round. Their Gradle modules enforce the same order when
- * compiling; this rule also fails on a class of the front end that is in none of the layers.
+ * subsystems, never the other way round. Both live in the window module, so only this rule keeps
+ * the order; it also fails on a class of the front end that is in none of the layers.
  */
 class FrontEndLayersArchitectureTest {
 

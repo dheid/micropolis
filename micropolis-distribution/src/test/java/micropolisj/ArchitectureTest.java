@@ -55,7 +55,9 @@ class ArchitectureTest {
 
   /**
    * Mutable static state survives a new city, leaks between tests and hides dependencies; constants
-   * stay allowed. Compiler-generated fields are left out, because they are not ours.
+   * stay allowed. Compiler-generated fields are left out, because they are not ours: the synthetic
+   * ones of javac and the lambdas that the Compose compiler keeps in a {@code ComposableSingletons}
+   * class for each file, which it sets once and never marks final.
    */
   private static final ArchRule STATIC_FIELDS_ARE_CONSTANTS =
       fields()
@@ -63,6 +65,9 @@ class ArchitectureTest {
           .areStatic()
           .and()
           .doNotHaveModifier(JavaModifier.SYNTHETIC)
+          .and()
+          .areDeclaredInClassesThat()
+          .haveNameNotMatching(".*\\.ComposableSingletons\\$.*")
           .should()
           .beFinal()
           .because(
