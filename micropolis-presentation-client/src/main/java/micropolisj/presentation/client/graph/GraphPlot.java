@@ -25,6 +25,8 @@ final class GraphPlot {
   private static final int WEEKS_PER_YEAR = 12 * History.WEEKS_PER_CENSUS;
   private static final int FIRST_YEAR = 1900;
   private static final int DECADE = 10;
+  // one entry is a dot, not yet a course
+  private static final int MINIMUM_ENTRIES = 2;
 
   private GraphPlot() {}
 
@@ -34,11 +36,17 @@ final class GraphPlot {
         period,
         List.copyOf(selected),
         years(history.getCityTime(), longRange),
-        curves(history, selected, longRange));
+        curves(history, selected, longRange),
+        history.getCityTime() < MINIMUM_ENTRIES * unit(longRange));
+  }
+
+  /** The weeks between two entries of the history of a range. */
+  private static int unit(boolean longRange) {
+    return longRange ? WEEKS_PER_YEAR : History.WEEKS_PER_CENSUS;
   }
 
   private static List<YearMark> years(int cityTime, boolean longRange) {
-    int unit = longRange ? WEEKS_PER_YEAR : History.WEEKS_PER_CENSUS;
+    int unit = unit(longRange);
     int markEvery = longRange ? DECADE * unit : WEEKS_PER_YEAR;
     int start = (cityTime / unit - (POINTS - 1)) * unit;
     List<YearMark> marks = new ArrayList<>();

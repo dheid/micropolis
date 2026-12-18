@@ -52,6 +52,13 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
     Entry(guiText("public-opinion-yes"), reading.yes)
     Entry(guiText("public-opinion-no"), reading.no)
     Text(guiText("public-opinion-2"), Modifier.padding(top = MicropolisTheme.spacing.xs))
+    if (reading.problems.isEmpty()) {
+      Text(
+        guiText("public-opinion-none"),
+        Modifier.padding(MicropolisTheme.spacing.s),
+        style = MicropolisTheme.type.caption,
+      )
+    }
     for (problem in reading.problems.take(SHOWN_PROBLEMS)) {
       Entry(problem.name(), problem.votesText())
     }

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -48,7 +49,10 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.graph.GraphData
@@ -214,10 +218,12 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   val names = GraphData.entries.associateWith { guiText("graph_label.${it.name}") }
   val summary = guiText("main.graphs")
   val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
+  val empty = guiText("graph.empty")
+  val description = if (view.historyTooShort()) "$summary: $shown. $empty" else "$summary: $shown"
   Canvas(
     modifier.border(1.dp, MaterialTheme.colorScheme.outline).semantics {
       // the desktop hands no state description to screen readers
-      contentDescription = "$summary: $shown"
+      contentDescription = description
     }
   ) {
     val style = labelStyle.copy(color = colors.foreground)
@@ -233,7 +239,33 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
     drawPlot(view, colors, area)
     drawYears(view, measurer, style, area, sample.size.height)
     drawLegend(view, measurer, style, colors, area, names)
+    if (view.historyTooShort()) {
+      drawHint(empty, measurer, labelStyle, area, colors.background)
+    }
   }
+}
+
+/** The [hint] in the middle of the plot [area], wrapped to its width, on the [background]. */
+private fun DrawScope.drawHint(
+  hint: String,
+  measurer: TextMeasurer,
+  style: TextStyle,
+  area: PlotArea,
+  background: Color,
+) {
+  val width = (area.right() - area.left()).toInt().coerceAtLeast(0)
+  val text =
+    measurer.measure(
+      hint,
+      style.copy(textAlign = TextAlign.Center),
+      constraints = Constraints(maxWidth = width),
+    )
+  val top = (area.top() + area.bottom() - text.size.height) / 2
+  val left = (area.left() + area.right() - text.size.width) / 2
+  val topLeft = Offset(left.toFloat(), top.toFloat())
+  // the year lines would strike through the words
+  drawRect(background, topLeft, text.size.toSize())
+  drawText(text, topLeft = topLeft)
 }
 
 private fun DrawScope.drawYears(

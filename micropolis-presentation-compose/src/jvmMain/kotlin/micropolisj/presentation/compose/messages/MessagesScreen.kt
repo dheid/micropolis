@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.messages
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,6 +19,7 @@ import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
  * The messages of [log], oldest first, the newest at the bottom, in the colors of the [theme] at
@@ -40,9 +42,22 @@ public fun MessagesScreen(log: MessageLog, theme: () -> InterfaceTheme) {
       state = listState,
       modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
+      if (lines.isEmpty()) {
+        item { EmptyMessages() }
+      }
       items(lines) { line -> MessageText(line) }
     }
   }
+}
+
+/** Stands in the live region until the first message, so that screen readers read it once. */
+@Composable
+private fun EmptyMessages() {
+  Text(
+    guiText("messages.empty"),
+    Modifier.padding(MicropolisTheme.spacing.s),
+    style = MicropolisTheme.type.caption,
+  )
 }
 
 @Composable

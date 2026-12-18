@@ -30,12 +30,12 @@ internal fun seededHistory(): History {
 }
 
 /** A board of the seeded history in a city that never announces a census. */
-internal fun seededBoard(): GraphBoard =
-  GraphBoard(
-    seededHistory(),
-    object : CityEventSource {
-      override fun subscribe(listener: CityListener) = Unit
+internal fun seededBoard(): GraphBoard = GraphBoard(seededHistory(), seededEvents())
 
-      override fun unsubscribe(listener: CityListener) = Unit
-    },
-  )
+/** The events of a city that never announces a census. */
+internal fun seededEvents(): CityEventSource =
+  object : CityEventSource {
+    override fun subscribe(listener: CityListener) = Unit
+
+    override fun unsubscribe(listener: CityListener) = Unit
+  }
