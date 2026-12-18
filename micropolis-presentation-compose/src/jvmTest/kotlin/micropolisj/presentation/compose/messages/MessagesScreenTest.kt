@@ -78,4 +78,21 @@ class MessagesScreenTest {
     waitForIdle()
     onNodeWithText("Power lines are needed.").assertIsDisplayed()
   }
+
+  @Test
+  fun scrollsToTheNewestMessage() = runComposeUiTest {
+    val log = MessageLog()
+    setContent {
+      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
+        MessagesScreen(log) { InterfaceTheme.LIGHT }
+      }
+    }
+    repeat(MANY_MESSAGES) { log.append("Message $it") }
+    waitForIdle()
+    onNodeWithText("Message ${MANY_MESSAGES - 1}").assertIsDisplayed()
+  }
+
+  private companion object {
+    const val MANY_MESSAGES = 60
+  }
 }
