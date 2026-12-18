@@ -8,6 +8,7 @@ module micropolis.presentation.painter {
   requires com.google.common;
   requires java.desktop;
   requires micropolis.gameplay;
+  requires micropolis.presentation.client;
   requires micropolis.presentation.playtest;
   requires micropolis.presentation.views;
   requires micropolis.subsystems;

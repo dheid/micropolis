@@ -34,8 +34,7 @@ class ThemeColorsTest {
   private static final ArchRule VIEWS_TAKE_THEIR_COLORS_FROM_THE_THEME =
       noClasses()
           .that()
-          .resideInAnyPackage(
-              "micropolisj.presentation.views.panel", "micropolisj.presentation.views.dialog")
+          .resideInAnyPackage("micropolisj.presentation.views.panel")
           .should()
           .accessTargetWhere(
               describe(

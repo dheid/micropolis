@@ -1,28 +1,17 @@
 package micropolisj.testing;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.newcity.GeneratedMaps;
-import micropolisj.presentation.client.newcity.NewMap;
-import micropolisj.presentation.client.sample.SampleCity;
-import micropolisj.presentation.views.dialog.BudgetPanel;
-import micropolisj.presentation.views.dialog.SampleCityPanel;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.NotificationPane;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
 public final class CityPanels {
 
   private CityPanels() {}
-
-  public static BudgetPanel budgetPanel(City city, Runnable onClose) {
-    return new BudgetPanel(city.getBudget(), city.getBudgetNumbers(), city.getSettings(), onClose);
-  }
 
   public static EvaluationPane evaluationPane(City city) {
     return new EvaluationPane(
@@ -35,28 +24,12 @@ public final class CityPanels {
     return new GraphsPane(city.getHistory(), city.getCityEvents());
   }
 
-  public static NotificationPane notificationPane(City city) {
-    return new NotificationPane(city.getMapSource());
+  public static NotificationBoard notificationBoard(City city) {
+    return new NotificationBoard(city.getMapSource());
   }
 
   public static MiniMapPanel miniMapPanel(
       City city, MicropolisDrawingArea map, JScrollPane scroll) {
     return new MiniMapPanel(city.getMapSource(), map, scroll);
-  }
-
-  public static Supplier<NewMap> generatedMaps(Supplier<City> cities, Consumer<City> onPlay) {
-    return new GeneratedMaps(cities, onPlay);
-  }
-
-  public static SampleCityPanel sampleCityPanel(
-      Supplier<City> cities, Consumer<SampleCity> onOpen, Runnable onCancel) {
-    return new SampleCityPanel(
-        sample -> {
-          City city = cities.get();
-          sample.loadInto(city.getStorage());
-          return city.getMapSource();
-        },
-        onOpen,
-        onCancel);
   }
 }

@@ -15,9 +15,9 @@ import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.presentation.client.text.GameFormats;
 
 /**
- * What the budget form shows (rates in whole percent, formatted amounts) and takes (the chosen tax
- * rate and funding levels). Changes take effect in the city at once; {@link #cancel()} takes them
- * back. A front end only renders it and forwards the input of the player.
+ * What the budget form shows (the rates the player chose, in whole percent, formatted amounts) and
+ * takes (the chosen tax rate and funding levels). Changes take effect in the city at once; {@link
+ * #cancel()} takes them back. A front end only renders it and forwards the input of the player.
  */
 public final class BudgetModel {
   private static final int PERCENT_SCALE = 100;
@@ -43,21 +43,25 @@ public final class BudgetModel {
 
   public void chooseTaxRate(int percent) {
     budget.chooseCityTax(percent);
+    taxRate = percent;
     refresh();
   }
 
   public void fundRoads(int percent) {
     budget.fundRoads(percent / (double) PERCENT_SCALE);
+    roadPercent = percent;
     refresh();
   }
 
   public void fundPoliceStations(int percent) {
     budget.fundPoliceStations(percent / (double) PERCENT_SCALE);
+    policePercent = percent;
     refresh();
   }
 
   public void fundFireStations(int percent) {
     budget.fundFireStations(percent / (double) PERCENT_SCALE);
+    firePercent = percent;
     refresh();
   }
 

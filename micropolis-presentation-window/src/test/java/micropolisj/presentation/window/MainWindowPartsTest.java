@@ -16,7 +16,6 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
@@ -41,26 +40,6 @@ class MainWindowPartsTest {
 
   private static List<String> labels(Container root) {
     return find(root, JLabel.class).stream().map(JLabel::getText).toList();
-  }
-
-  @Test
-  void theStatusShowsTheFunds() {
-    city.getBudget().setTotalFunds(1234);
-    StatusPanel status = new StatusPanel();
-    status.showFunds(city.getBudget());
-
-    assertThat(find(status, AbstractButton.class))
-        .extracting(AbstractButton::getText)
-        .containsExactly(GameFormats.funds(1234));
-  }
-
-  @Test
-  void theStatusShowsTheDate() {
-    StatusPanel status = new StatusPanel();
-    status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
-
-    assertThat(labels(status))
-        .contains(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

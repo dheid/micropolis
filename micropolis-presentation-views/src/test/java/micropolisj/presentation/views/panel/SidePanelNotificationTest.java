@@ -6,13 +6,14 @@ import java.awt.Component;
 import java.awt.Container;
 import java.util.Locale;
 import java.util.Random;
-import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.subsystem.platform.Snapshot;
-import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -29,13 +30,15 @@ class SidePanelNotificationTest {
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final MessagesPane messages = new MessagesPane();
   private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
-  private final NotificationPane notification = CityPanels.notificationPane(city);
+  private final JPanel notification = new JPanel();
+  private final NotificationBoard board = CityPanels.notificationBoard(city);
   private final SidePanel side =
       new SidePanel(
           CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
           messages,
           evaluation,
-          notification);
+          notification,
+          board);
 
   @BeforeAll
   static void english() {
@@ -54,7 +57,7 @@ class SidePanelNotificationTest {
   }
 
   private void notifyOfAMonster() {
-    notification.showMessage(MicropolisMessage.MONSTER_REPORT, 30, 24);
+    board.cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(30, 24));
     layOutAll();
     // the second pass lays out the parts that the first one gave a new size
     layOutAll();
@@ -75,7 +78,7 @@ class SidePanelNotificationTest {
   void showsTheMessagesAgainWhenTheNotificationCloses() {
     notifyOfAMonster();
 
-    notification.setVisible(false);
+    board.dismiss();
 
     assertThat(scrollOf(messages).isVisible()).isTrue();
   }
@@ -97,14 +100,5 @@ class SidePanelNotificationTest {
     notifyOfAMonster();
 
     assertThat(scrollOf(evaluation).getHeight()).isGreaterThanOrEqualTo(before);
-  }
-
-  @Test
-  void wrapsTheTextOfTheNotificationAtTheWidthOfThePanel() {
-    notifyOfAMonster();
-
-    JLabel detail = Snapshot.parts(notification, WrappedLabel.class).findFirst().orElseThrow();
-
-    assertThat(detail.getPreferredSize().width).isGreaterThan(Spacing.length(WIDE / 2));
   }
 }

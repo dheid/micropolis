@@ -2,19 +2,17 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.swing.JLabel;
 import javax.swing.JScrollPane;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.MessagesPane;
-import micropolisj.presentation.views.panel.StatusPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -33,11 +31,11 @@ class CityViewsTest {
             map,
             CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
             CityPanels.evaluationPane(city),
-            new DemandIndicator(),
+            (demand, events) -> {},
             CityPanels.graphsPane(city),
-            CityPanels.notificationPane(city),
+            CityPanels.notificationBoard(city),
             new MessagesPane(),
-            new StatusPanel());
+            new StatusBarModel());
     views.show(city);
     return views;
   }
@@ -50,7 +48,7 @@ class CityViewsTest {
   private static ShownViews showFirstCityWithAMessage() {
     City city = new City(new Random(1));
     CityViews views = viewsOf(city);
-    views.notification().showMessage(MicropolisMessage.MONSTER_REPORT, 10, 10);
+    views.notification().cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(10, 10));
     return new ShownViews(views, new ReleaseProbe(city));
   }
 
@@ -82,10 +80,8 @@ class CityViewsTest {
 
     CityViews views = viewsOf(city);
 
-    assertThat(Arrays.stream(views.status().getComponents()))
-        .filteredOn(JLabel.class::isInstance)
-        .extracting(label -> ((JLabel) label).getText())
-        .contains(GameFormats.date(city.getSimulation().time().getCityTime()));
+    assertThat(views.status().getDate())
+        .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
   }
 
   @Test

@@ -47,6 +47,11 @@ class SampleCityTest {
   }
 
   @Test
+  void previewsTheMapOfTheCity() {
+    assertThat(SampleCity.KYOTO.previewTiles().getWidth()).isEqualTo(WIDTH);
+  }
+
+  @Test
   void shipsTheCitiesOfTheOriginalWithoutItsAboutNote() {
     assertThat(SampleCity.values()).hasSize(23);
   }

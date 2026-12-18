@@ -443,7 +443,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
   (`micropolis-testing`) showing that the discarded object is released, because the game runs for hours. A new view of
   the city joins `CityViews`, so that replacing the city reaches it. The look and feel holds on to the sliders it
   painted last (Metal also to buttons), and through their listeners to the panel and its city: a panel painted off screen detaches
-  its listeners when discarded (`BudgetPanel.dispose`), and `ReleaseProbe` tests paint another city before they probe.
+  its listeners when discarded (`MicropolisDrawingArea.dispose`), and `ReleaseProbe` tests paint another city before they probe.
 - **Observable results**: prefer methods that return a value or change state visible through the existing API over
   side effects that can only be seen on screen.
 - **Refactor for testability**: if a change touches code that cannot be tested, create the seam first – pin the
@@ -746,7 +746,9 @@ milestones.
    (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
    merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
    (`.claude/settings.json`) refuses such a push, and `.claude/hooks/check-format-before-push.sh` refuses one while
-   `spotlessCheck` fails, because CI would turn red on it.
+   `spotlessCheck` fails, because CI would turn red on it; a push of a merge commit also runs `PackageStructureTest` and
+   the coverage gate of the window module (`.claude/hooks/check-gates-before-push-of-merge.sh`), the two gates that a
+   merge of `main` broke most often.
 10. **Update this file** if you learned something future agents need (section 11).
 
 In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>` and `/open-pr` (`.claude/skills/`) walk through these
@@ -910,4 +912,25 @@ once they turn into a general rule; delete them once fixed.
   and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test
   searches by class `micropolisj` and matches the names itself (`find_window`); without the library the Compose
   dialog throws in the event thread and its window stays unmapped, which looks like "no window".
+  ||||||| 46985f5c
+- 2026-12-17 – A Compose API may differ between `commonMain` and the desktop JAR (`Slider`/`SliderState` changed
+  between versions, deprecations break the build with `-Werror`) – write a ten-line composable and compile it before the
+  real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
+- 2026-12-17 – PMD findings of new Java types (`ShortMethodName` for `of`) show only in `pmdMain`, not in `test --tests` –
+  run `.claude/scripts/quick-check.sh <module>` right after adding a type, before the full `build`.
+- 2026-12-18 – `sd` replaces **every** match, so adding an import after another one (`sd 'import a.B;' 'import a.X;\nimport a.B;'`)
+  duplicates it wherever the text recurs – use `Edit` for a single place, or look at the result with `sd --preview`.
+- 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
+  without the Swing MCP server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
+  which is harmless. A Compose dialog (welcome, settings) is invisible to the Swing MCP `find_component`; press its keys instead.
+- 2026-12-18 – Several Compose ports run in parallel and each edits the same lines of `MainWindow` and `CityViews` (imports,
+  the constructor of `CityViews`, the side panel), so each merge of `main` conflicted – keep a port's lines there to
+  one call (a small static factory with a static import), and merge `main` before the first push, not only after the
+  conflict report of the pull request.
+- 2026-12-18 – PMD findings of new classes (`TooManyMethods` in tests, `AccessorNaming`, `ShortMethodName`,
+  `AvoidInstantiatingObjectsInLoops`) cost one build round each – run `.claude/scripts/quick-check.sh <module>` right after
+  writing a class and its test, and plan test classes with at most 10 methods, helpers included.
+- 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
+  makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
+  `sd`, never with `perl -0pi` (search-replace skill).
 

@@ -3,23 +3,15 @@ package micropolisj.presentation.views.panel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.Random;
-import java.util.stream.Stream;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.subsystem.platform.InterfaceLook;
-import micropolisj.testing.CityPanels;
-import micropolisj.testing.ReleaseProbe;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,54 +21,6 @@ class ThemedPanesTest {
   @AfterEach
   void restoreTheDefaultTheme() {
     InterfaceLook.apply(InterfaceTheme.LIGHT);
-  }
-
-  private static Stream<JLabel> labels(Component component) {
-    if (component instanceof JLabel label) {
-      return Stream.of(label);
-    }
-    return component instanceof Container container
-        ? Stream.of(container.getComponents()).flatMap(ThemedPanesTest::labels)
-        : Stream.empty();
-  }
-
-  private static Color headerAfterSwitching(MicropolisMessage message) {
-    City city = new City(new Random(3));
-    NotificationPane pane = CityPanels.notificationPane(city);
-    pane.showMessage(message, 10, 10);
-    InterfaceLook.apply(InterfaceTheme.DARK);
-    SwingUtilities.updateComponentTreeUI(pane);
-    return labels(pane).findFirst().orElseThrow().getBackground();
-  }
-
-  @Test
-  void disasterHeadersKeepTheAlertColorOfTheTheme() {
-    Color header = headerAfterSwitching(MicropolisMessage.FIRE_REPORT);
-
-    assertThat(header).isEqualTo(UIManager.getColor("Micropolis.notification.alert.background"));
-  }
-
-  @Test
-  void populationHeadersKeepTheMilestoneColorOfTheTheme() {
-    Color header = headerAfterSwitching(MicropolisMessage.POP_2K_REACHED);
-
-    assertThat(header)
-        .isEqualTo(UIManager.getColor("Micropolis.notification.milestone.background"));
-  }
-
-  private static ReleaseProbe discardedAfterSwitching() {
-    City city = new City(new Random(3));
-    NotificationPane pane = CityPanels.notificationPane(city);
-    pane.showMessage(MicropolisMessage.FIRE_REPORT, 10, 10);
-    InterfaceLook.apply(InterfaceTheme.DARK);
-    SwingUtilities.updateComponentTreeUI(pane);
-    pane.dispose();
-    return new ReleaseProbe(pane);
-  }
-
-  @Test
-  void aPaneDiscardedAfterSwitchingIsReleased() {
-    assertThat(discardedAfterSwitching().isReleased()).isTrue();
   }
 
   @Test
