@@ -6,7 +6,6 @@ import javax.swing.JPanel;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.minimap.MiniMapLayout;
 import micropolisj.presentation.client.notification.NotificationBoard;
-import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.subsystem.platform.Spacing;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
@@ -26,10 +25,6 @@ public final class CityPanels {
     panel.setPreferredSize(
         new Dimension(Spacing.length(STAND_IN_WIDTH), Spacing.length(STAND_IN_HEIGHT)));
     return panel;
-  }
-
-  public static GraphsPane graphsPane(City city) {
-    return new GraphsPane(city.getHistory(), city.getCityEvents());
   }
 
   public static NotificationBoard notificationBoard(City city) {

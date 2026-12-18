@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.minimap.MiniMapLayout
 import micropolisj.presentation.client.minimap.MiniMapModel
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.forwardShortcuts
@@ -17,7 +18,8 @@ import micropolisj.presentation.compose.forwardShortcuts
  * The small map of [model] in a Swing [panel], for the side panel. Its width is that of the side
  * panel at the interface size [zoom], and its height follows the proportions of the city.
  */
-public class MiniMapPanel(public val model: MiniMapModel, theme: InterfaceTheme, zoom: Float) {
+public class MiniMapPanel(public val model: MiniMapModel, theme: InterfaceTheme, zoom: Float) :
+  Appearance {
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
@@ -33,7 +35,7 @@ public class MiniMapPanel(public val model: MiniMapModel, theme: InterfaceTheme,
   }
 
   /** Draws the map in the colors of [theme] and at the interface size [zoom]. */
-  public fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
     val tiles = model.city.tiles()

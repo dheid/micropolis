@@ -25,7 +25,7 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
 3. **The constant**: add `TREES(size, cost)` to
    [`MicropolisTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/MicropolisTool.java) with a
    `beginStroke` that returns the stroke. Tools of size 3 and more build around the pointed tile.
-4. **The tool bar**: a row entry in `ToolPalette.ROWS` (`micropolis-presentation-views`) and the key order in
+4. **The tool bar**: a row entry in `ToolPaletteModel.TOOL_ROWS` (`micropolis-presentation-client`) and the key order in
    `ToolKeys.ORDER`, through which the keys X and Z step. An optional hold key is `main.hold.TREES.shortcut` in the
    strings.
 5. **The strings** (`micropolis-presentation-client/src/main/resources/strings/GuiStrings*.properties`, all ten locales,

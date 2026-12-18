@@ -940,4 +940,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – Deleting a Swing class with its tests lowers the coverage of its module even when nothing else changes
   (subsystems 86.4 % to 81.7 %, painter, window) – add tests for the largest uncovered classes left behind in the same
   change, and keep untested adapter code (`MainWindow`) to one line by a small tested factory (`MiniMaps`).
+- 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
+  picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
+  (`build/reports/compose-shots/`) before committing it.
 

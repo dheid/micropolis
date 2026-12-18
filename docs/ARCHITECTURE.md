@@ -195,7 +195,7 @@ micropolisj
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
-    │   ├── graph         GraphData, TimePeriod, PlotArea: the data, periods and plot geometry of the graphs
+    │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea, LegendLayout: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause: the running simulation and the pause while nobody watches
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
@@ -207,7 +207,7 @@ micropolisj
     │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
-    │   ├── panel         panels around the map (demand, graphs, messages, mini map, tools)
+    │   ├── panel         panels around the map (demand, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
     │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens), JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        CityChooser (the Swing file chooser; the other prompts are composables, hosted by `ComposePromptDialog`)

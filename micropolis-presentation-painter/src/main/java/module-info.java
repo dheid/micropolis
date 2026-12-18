@@ -12,6 +12,7 @@ module micropolis.presentation.painter {
   requires micropolis.presentation.playtest;
   requires micropolis.presentation.views;
   requires micropolis.subsystems;
+  requires static lombok;
   requires static org.jspecify;
 
   provides CityPainter with
