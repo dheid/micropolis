@@ -51,18 +51,31 @@ check_running() {
   echo "OK: $launcher kept running for ${run_seconds}s"
 }
 
+# find_window <window name pattern>: prints the first visible window of the game whose name matches. It lists the
+# windows by their class and reads each name, because `xdotool search --name` found none of the snap's windows,
+# although `xdotool getwindowname` reads their names
+find_window() {
+  local id
+  while read -r id; do
+    if xdotool getwindowname "$id" 2> /dev/null | grep -q -E "$1"; then
+      echo "$id"
+      return
+    fi
+  done < <(xdotool search --onlyvisible --class micropolisj 2> /dev/null || true)
+}
+
 # click_window <window name pattern>: waits up to 30 s for the window, then gives it the focus, which X has
 # not without a window manager (Xvfb), by clicking into it; fails with a list of the windows if there is none
 click_window() {
   local window=""
   for _ in $(seq 1 30); do
-    window="$(xdotool search --onlyvisible --name "$1" 2> /dev/null | head -1 || true)"
+    window="$(find_window "$1")"
     [[ -z "$window" ]] || break
     sleep 1
   done
   if [[ -z "$window" ]]; then
     echo "No window named $1 appeared within 30s; the visible windows are:" >&2
-    xdotool search --onlyvisible --name "." 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
+    xdotool search --onlyvisible --class micropolisj 2> /dev/null | xargs -r -n1 xdotool getwindowname >&2 || true
     echo "DISPLAY=$DISPLAY XAUTHORITY=${XAUTHORITY:-}; the game processes:" >&2
     pgrep -af "Micropolis" >&2 || true
     echo "Thread dump of the game (pid $game_pid):" >&2

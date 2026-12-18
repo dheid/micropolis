@@ -6,10 +6,10 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.views.panel.EvaluationPane;
-import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
@@ -21,7 +21,7 @@ record CityViews(
     BiConsumer<DemandView, CityEventSource> demand,
     GraphBoard graphs,
     NotificationBoard notification,
-    MessagesPane messages,
+    MessageLog messages,
     StatusBarModel status) {
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
