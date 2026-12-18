@@ -1,7 +1,6 @@
 package micropolisj.testing;
 
 import micropolisj.gameplay.City;
-import micropolisj.presentation.views.panel.DemandIndicator;
 import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 
@@ -9,10 +8,6 @@ import micropolisj.presentation.views.panel.GraphsPane;
 public final class CityReplacement {
 
   private CityReplacement() {}
-
-  public static void show(DemandIndicator view, City city) {
-    view.setCity(city.getDemand(), city.getCityEvents());
-  }
 
   public static void show(EvaluationPane view, City city) {
     view.setCity(

@@ -11,27 +11,6 @@ import org.junit.jupiter.api.Test;
 /** Renders the panels of the sidebar and below the map into images; needs no display. */
 class HeadlessComponentsTest {
 
-  private static DemandIndicator indicator() {
-    DemandIndicator indicator = new DemandIndicator();
-    CityReplacement.show(indicator, city());
-    indicator.demandChanged();
-    return indicator;
-  }
-
-  @Test
-  void demandIndicatorPaints() {
-    assertThat(paintsContent(indicator())).isTrue();
-  }
-
-  @Test
-  void demandIndicatorHasAFixedSize() {
-    DemandIndicator indicator = indicator();
-
-    assertThat(indicator)
-        .extracting(DemandIndicator::getMinimumSize, DemandIndicator::getMaximumSize)
-        .containsOnly(indicator.getPreferredSize());
-  }
-
   @Test
   void evaluationPaneShowsEvaluation() {
     EvaluationPane pane = CityPanels.evaluationPane(city());
