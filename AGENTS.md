@@ -434,7 +434,7 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
 - **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.test-tasks`) sets
   `java.awt.headless=true`. A test that needs a display is the exception and the PR says why no headless test can do it.
 - **Logic out of windows**: `JFrame`/`JDialog` cannot be created headless, so window and dialog classes only construct
-  and wire (`MainWindow` and `SwingUserPrompts` are the untested adapters). Decisions, state and calculations go into
+  and wire (`MainWindow` and `ComposeUserPrompts` are the untested adapters). Decisions, state and calculations go into
   plain classes, or into components (`JPanel`/`JComponent`) that tests render into a `BufferedImage` with `printAll`.
 - **Replaceable environment**: clock, timers, randomness, sound, files, preferences and user prompts (file chooser,
   confirmation) are passed in through constructors as small interfaces (`Scheduler`, `SoundOutput`, `PreferenceStore`,

@@ -134,7 +134,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final GraphPanel graphs;
   private final SidePanel sidePanel;
   private final ComposePromptDialog promptDialog;
-  private final SwingUserPrompts prompts;
+  private final ComposeUserPrompts prompts;
   private final DialogDestructionPrompts destructionPrompts;
   private final WindowHooks hooks = new WindowHooks();
   private final ToolPalettePanel palette;
@@ -171,7 +171,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     gameWindow = new GameWindow(settings.getOptions().theme(), zoomFactor());
     frame = gameWindow.getWindow();
     promptDialog = new ComposePromptDialog(frame, STRINGS, this::currentTheme);
-    prompts = new SwingUserPrompts(frame, promptDialog, this::currentTheme);
+    prompts = new ComposeUserPrompts(frame, promptDialog, this::currentTheme);
     destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));

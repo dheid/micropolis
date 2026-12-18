@@ -64,7 +64,7 @@ final class NewCityDialog {
         new NewCityChoice(
             settings,
             files,
-            new SwingUserPrompts(
+            new ComposeUserPrompts(
                 dialog,
                 new ComposePromptDialog(dialog, GuiStrings.STRINGS, preferences::currentTheme),
                 preferences::currentTheme),

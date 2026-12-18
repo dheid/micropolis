@@ -22,6 +22,11 @@ public final class PromptSpecs {
         0);
   }
 
+  /** A message with a title and a Close button, for what the player only reads. */
+  public PromptSpec information(String title, String text) {
+    return new PromptSpec(title, text, "", List.of(strings.getString("main.error_close")), 0, 0);
+  }
+
   /** Quit and Close; Close is the default and Escape chooses it. */
   public PromptSpec unexpectedError(String message, String details) {
     return new PromptSpec(

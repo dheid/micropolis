@@ -13,6 +13,5 @@ module micropolis.presentation.views {
 
   // the window wires them; the painter of the playtest draws with the panels and dialogs
   exports micropolisj.presentation.views.input;
-  exports micropolisj.presentation.views.prompt;
   exports micropolisj.presentation.views.setting;
 }

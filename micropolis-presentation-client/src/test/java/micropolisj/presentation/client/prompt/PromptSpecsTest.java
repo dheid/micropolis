@@ -50,6 +50,18 @@ class PromptSpecsTest {
   }
 
   @Test
+  void informationShowsItsTitleAndText() {
+    assertThat(specs.information("Secrets", "list"))
+        .extracting(PromptSpec::title, PromptSpec::message)
+        .containsExactly("Secrets", "list");
+  }
+
+  @Test
+  void informationOffersClose() {
+    assertThat(specs.information("Secrets", "list").buttons()).containsExactly("Close");
+  }
+
+  @Test
   void saveChangesCancelsOnEscape() {
     assertThat(specs.saveChanges().cancelButton()).isEqualTo(1);
   }

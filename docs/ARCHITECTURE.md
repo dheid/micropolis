@@ -212,7 +212,6 @@ micropolisj
     ├── views             micropolis-presentation-views
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
     │   ├── setting       JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
-    │   ├── prompt        CityChooser (the Swing file chooser; the other prompts are composables, hosted by `ComposePromptDialog`)
     │   └── input         SpaceKey (the pointer and the Space key; the other keys are in client `keys`)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose `GameWindow`, the controllers next to it
     │                     hold the logic (MapControls …)

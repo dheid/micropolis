@@ -1,6 +1,7 @@
 package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -12,12 +13,12 @@ import micropolisj.presentation.client.prompt.PromptSpec;
 import micropolisj.presentation.client.prompt.SaveChoice;
 import org.junit.jupiter.api.Test;
 
-class SwingUserPromptsTest {
+class ComposeUserPromptsTest {
 
   private final List<PromptSpec> asked = new ArrayList<>();
 
-  private SwingUserPrompts answering(int button) {
-    return new SwingUserPrompts(
+  private ComposeUserPrompts answering(int button) {
+    return new ComposeUserPrompts(
         new JPanel(),
         spec -> {
           asked.add(spec);
@@ -61,6 +62,15 @@ class SwingUserPromptsTest {
     answering(0).showError("Broken");
 
     assertThat(asked).extracting(PromptSpec::message).containsExactly("Broken");
+  }
+
+  @Test
+  void showsInformationWithItsTitleAndText() {
+    answering(0).showInformation("Secrets", "list");
+
+    assertThat(asked)
+        .extracting(PromptSpec::title, PromptSpec::message)
+        .containsExactly(tuple("Secrets", "list"));
   }
 
   @Test
