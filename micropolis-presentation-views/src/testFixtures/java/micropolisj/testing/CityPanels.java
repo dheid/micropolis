@@ -6,7 +6,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.notification.NotificationBoard;
-import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
@@ -28,10 +27,6 @@ public final class CityPanels {
     panel.setPreferredSize(
         new Dimension(Spacing.length(STAND_IN_WIDTH), Spacing.length(STAND_IN_HEIGHT)));
     return panel;
-  }
-
-  public static GraphsPane graphsPane(City city) {
-    return new GraphsPane(city.getHistory(), city.getCityEvents());
   }
 
   public static NotificationBoard notificationBoard(City city) {

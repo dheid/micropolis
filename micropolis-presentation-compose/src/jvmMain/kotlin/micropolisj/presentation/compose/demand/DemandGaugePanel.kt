@@ -10,6 +10,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.DemandView
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.demand.DemandBars
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.forwardShortcuts
@@ -22,7 +23,7 @@ private const val BACKGROUND = "/game-images/icons/demandg.png"
  * given to [setCity] and runs the action of [onActivate] when the player clicks it or presses Enter
  * or Space.
  */
-public class DemandGaugePanel(theme: InterfaceTheme, zoom: Float) {
+public class DemandGaugePanel(theme: InterfaceTheme, zoom: Float) : Appearance {
   private var onActivate by mutableStateOf<Runnable?>(null)
   private var shown by mutableStateOf<ShownDemand?>(null)
   private var currentTheme by mutableStateOf(theme)
@@ -57,7 +58,7 @@ public class DemandGaugePanel(theme: InterfaceTheme, zoom: Float) {
   }
 
   /** Draws the gauge in the colors of [theme] and at the interface size [zoom]. */
-  public fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
     val size =

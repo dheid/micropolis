@@ -10,12 +10,13 @@ import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.graphics.ImageBitmap
 import java.awt.BorderLayout
 import java.awt.Dimension
+import java.util.function.Consumer
 import java.util.function.Supplier
-import javax.swing.JComponent
 import javax.swing.JPanel
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.tool.ToolPaletteModel
+import micropolisj.presentation.client.tool.ToolSelection
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.forwardShortcuts
@@ -27,23 +28,25 @@ import micropolisj.presentation.compose.rememberModelState
 private const val PALETTE_WIDTH = 140
 
 /**
- * The tool palette for the main window, a Swing panel that shows [model] in the colors of the
- * current theme at the current interface size. It asks for both again when the look changes
- * (`updateUI`), so that it follows the settings.
+ * The tool palette for the main window, a Swing panel in the colors of the current theme at the
+ * current interface size. [onSelect] hears of every choice. The panel asks for theme and size again
+ * when the look changes (`updateUI`), so that it follows the settings.
  */
-public fun toolPalettePanel(
-  model: ToolPaletteModel,
+public fun palette(
+  onSelect: Consumer<MicropolisTool?>,
   theme: Supplier<InterfaceTheme>,
   zoom: Supplier<Float>,
-): JComponent = ToolPaletteHost(model, theme, zoom)
+): ToolPalettePanel = ToolPalettePanel(ToolPaletteModel(onSelect), theme, zoom)
 
 private data class Look(val theme: InterfaceTheme, val zoom: Float)
 
-private class ToolPaletteHost(
-  model: ToolPaletteModel,
+/** The panel of [palette]; it is the tool selection of the game as well. */
+public class ToolPalettePanel
+internal constructor(
+  private val model: ToolPaletteModel,
   private val theme: Supplier<InterfaceTheme>,
   private val zoom: Supplier<Float>,
-) : JPanel(BorderLayout()) {
+) : JPanel(BorderLayout()), ToolSelection by model {
   // updateUI runs from the superclass constructor, before this field exists
   private var look: MutableState<Look>? = null
 

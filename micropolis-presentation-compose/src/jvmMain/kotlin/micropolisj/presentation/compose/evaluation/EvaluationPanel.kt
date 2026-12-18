@@ -9,12 +9,13 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.forwardShortcuts
 
 /** The evaluation of the city given to [setCity] in a Swing [panel], for the side panel. */
-public class EvaluationPanel(theme: InterfaceTheme, zoom: Float) {
+public class EvaluationPanel(theme: InterfaceTheme, zoom: Float) : Appearance {
   private var shown by mutableStateOf<ShownEvaluation?>(null)
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
@@ -39,7 +40,7 @@ public class EvaluationPanel(theme: InterfaceTheme, zoom: Float) {
   }
 
   /** Draws the table in the colors of [theme] and at the interface size [zoom]. */
-  public fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
   }
