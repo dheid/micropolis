@@ -211,7 +211,7 @@ micropolisj
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
-    │   ├── layout        FoldingPart: how the tools, the graphs and the side panel fold and resize beside the map
+    │   ├── layout        FoldingPart, WindowLayout: how the tools, graphs and side panel fold and resize, the window's smallest size
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)

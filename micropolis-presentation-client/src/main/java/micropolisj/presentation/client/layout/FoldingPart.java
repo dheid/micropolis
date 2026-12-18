@@ -27,6 +27,12 @@ public final class FoldingPart {
   /** Whether the part is folded away. */
   @Getter private boolean folded;
 
+  // whether the window was too small for the part when it was last fitted
+  private boolean crowded;
+
+  // whether the part is folded only to make room, so that it comes back when there is room again
+  private boolean foldedForRoom;
+
   // the length the player dragged a resizable part to, or NOT_CHOSEN for its preferred length
   private int chosenLength = NOT_CHOSEN;
 
@@ -55,10 +61,30 @@ public final class FoldingPart {
   /** Folds the part away, or gives a folded part its length back. */
   public void toggle() {
     folded = !folded;
+    foldedForRoom = false;
+  }
+
+  /**
+   * Makes room in a window that became too small for the part, and brings the part back when the
+   * window has room for it again. A player who folds or unfolds it meanwhile keeps that choice.
+   */
+  public void fitWindow(boolean crowded) {
+    if (crowded == this.crowded) {
+      return;
+    }
+    this.crowded = crowded;
+    if (crowded && !folded) {
+      folded = true;
+      foldedForRoom = true;
+    } else if (!crowded && foldedForRoom) {
+      folded = false;
+      foldedForRoom = false;
+    }
   }
 
   /** Follows the divider, which the player dragged so that the part would be this long. */
   public void dragTo(int length, int preferredLength) {
+    foldedForRoom = false;
     if (keepsLength) {
       folded = length * 2 < preferredLength;
     } else if (length <= 0) {

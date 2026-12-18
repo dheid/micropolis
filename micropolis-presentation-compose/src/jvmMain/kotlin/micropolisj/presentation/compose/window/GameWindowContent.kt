@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.window
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,71 +11,121 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.demand.DemandBars
+import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.graph.GRAPHS_HEIGHT
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.sidepanel.SIDE_PANEL_WIDTH
 import micropolisj.presentation.compose.status.STATUS_BAR_HEIGHT
+import micropolisj.presentation.compose.status.STATUS_BAR_WIDTH
+import micropolisj.presentation.compose.theme.DEFAULT_SIZES
 import micropolisj.presentation.compose.tools.PALETTE_WIDTH
+
+/** The room the parts of the window need, with or without a menu bar of its own. */
+internal fun windowLayout(menuBar: Boolean): WindowLayout =
+  WindowLayout(
+    if (menuBar) DEFAULT_SIZES.control.value.toInt() else 0,
+    maxOf(STATUS_BAR_HEIGHT, DemandBars.PICTURE_HEIGHT),
+    DemandBars.PICTURE_WIDTH + STATUS_BAR_WIDTH,
+    PALETTE_WIDTH,
+    SIDE_PANEL_WIDTH,
+    GRAPHS_HEIGHT,
+    DIVIDER_THICKNESS,
+  )
 
 /**
  * The content of the main window in the colors of [theme] at the interface size [zoom]: the
- * [menuBar] at the top, where the system has none of its own, the status bar below it, below it the
- * map between the tools and the side panel, with the graphs below it. The tools, the graphs and the
- * side panel fold away on their dividers.
+ * [menuBar] at the top, where the system has none of its own, and the [parts] below it, as
+ * [GameWindowLayout] lays them out.
  */
 @Composable
 internal fun GameWindowContent(
   parts: GameWindowParts,
   menuBar: @Composable () -> Unit,
+  layout: WindowLayout,
   theme: InterfaceTheme,
+  zoom: Float,
+) {
+  MicropolisTheme(theme) {
+    GameWindowLayout(
+      WindowSlots(
+        menuBar = { InterfaceScale(zoom) { menuBar() } },
+        demand = { parts.demand.Content() },
+        status = { parts.status.Content() },
+        tools = { parts.tools.Content() },
+        map = { parts.map.Content() },
+        graphs = { parts.graphs.Content() },
+        side = { parts.side.Content() },
+      ),
+      WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
+      layout,
+      zoom,
+    )
+  }
+}
+
+/**
+ * The status bar below the menu bar, below it the map between the tools and the side panel, with
+ * the graphs below it. The tools, the graphs and the side panel fold away on their dividers; in a
+ * window that is too small for all of them, as [layout] says, the side panel and the graphs make
+ * room.
+ */
+@Composable
+internal fun GameWindowLayout(
+  slots: WindowSlots,
+  folds: WindowFolds,
+  layout: WindowLayout,
   zoom: Float,
 ) {
   val toolsName = guiText("main.tools_caption")
   val graphsName = guiText("main.graphs")
   val sideName = guiText("side.panel")
   val divider = (DIVIDER_THICKNESS * zoom).dp
-  MicropolisTheme(theme) {
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    // before the splits read them; fitting again with the same size changes nothing
+    folds.side.fitWindow(layout.crowdsSidePanel(maxWidth.value.roundToInt(), zoom))
+    folds.graphs.fitWindow(layout.crowdsGraphs(maxHeight.value.roundToInt(), zoom))
     Column(Modifier.fillMaxSize()) {
-      InterfaceScale(zoom) { menuBar() }
+      slots.menuBar()
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        parts.demand.Content()
+        slots.demand()
         Box(
           Modifier.weight(1f).height((STATUS_BAR_HEIGHT * zoom).dp),
           propagateMinConstraints = true,
         ) {
-          parts.status.Content()
+          slots.status()
         }
       }
       Box(Modifier.weight(1f).fillMaxWidth(), propagateMinConstraints = true) {
         FoldingSplit(
-          parts.sideFold,
+          folds.side,
           PartSide.RIGHT,
           (SIDE_PANEL_WIDTH * zoom).dp,
           sideName,
           divider,
-          { parts.side.Content() },
+          slots.side,
         ) {
           FoldingSplit(
-            parts.toolsFold,
+            folds.tools,
             PartSide.LEFT,
             (PALETTE_WIDTH * zoom).dp,
             toolsName,
             divider,
-            { parts.tools.Content() },
+            slots.tools,
           ) {
             FoldingSplit(
-              parts.graphsFold,
+              folds.graphs,
               PartSide.BOTTOM,
               (GRAPHS_HEIGHT * zoom).dp,
               graphsName,
               divider,
-              { parts.graphs.Content() },
-            ) {
-              parts.map.Content()
-            }
+              slots.graphs,
+              slots.map,
+            )
           }
         }
       }

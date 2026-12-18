@@ -26,6 +26,12 @@ private const val BUDGET_ICON = "/game-images/icons/grmony.png"
 /** The height of the status bar at an interface size of 100 %. */
 internal const val STATUS_BAR_HEIGHT: Int = 32
 
+/**
+ * The width the status bar needs at an interface size of 100 % to show the labels of every language
+ * and all speeds, with room for the wider fonts of some systems.
+ */
+internal const val STATUS_BAR_WIDTH: Int = 1100
+
 // from the pause to the fastest; the enum keeps the order of the city file instead
 private val SLOWEST_FIRST =
   listOf(
