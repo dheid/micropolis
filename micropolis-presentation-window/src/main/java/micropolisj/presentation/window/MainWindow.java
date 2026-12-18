@@ -15,6 +15,7 @@ import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetD
 import static micropolisj.presentation.compose.messages.MessagesScreenKt.messagesPanel;
 import static micropolisj.presentation.compose.notification.NotificationPanelKt.notificationPanel;
 import static micropolisj.presentation.compose.status.StatusBarPanelKt.statusBarPanel;
+import static micropolisj.presentation.compose.tools.ToolPalettePanelKt.palette;
 import static micropolisj.subsystem.platform.InterfaceLook.zoomFactor;
 
 import java.awt.BorderLayout;
@@ -94,6 +95,7 @@ import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
+import micropolisj.presentation.compose.tools.ToolPalettePanel;
 import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.MapCursor;
 import micropolisj.presentation.views.input.SpaceKey;
@@ -101,7 +103,6 @@ import micropolisj.presentation.views.input.ToolKeys;
 import micropolisj.presentation.views.panel.FoldingPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.presentation.views.panel.SidePanel;
-import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
@@ -407,11 +408,11 @@ public final class MainWindow extends JFrame implements CityListener, Earthquake
 
   private void buildLayout(Runnable openBudget, Consumer<Speed> chooseSpeed) {
     setIconImages(AppIcon.windowImages());
-    ToolPalette palette = new ToolPalette(this::useTool);
     // the tools keep their width, the side panel takes as much as the player gives it
-    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(palette, graphsFold, "main.tools_caption");
+    ToolPalettePanel bar = palette(this::useTool, this::currentTheme, InterfaceLook::zoomFactor);
+    FoldingPane mapWithTools = FoldingPane.fixedLeftOf(bar, graphsFold, "main.tools_caption");
     add(FoldingPane.rightOf(mapWithTools, sidePanel, "side.panel"), BorderLayout.CENTER);
-    listenForToolKeys(palette);
+    listenForToolKeys(bar);
     new ViewTracker(drawingArea, drawingAreaScroll, playerView).start();
     add(
         statusBarPanel(

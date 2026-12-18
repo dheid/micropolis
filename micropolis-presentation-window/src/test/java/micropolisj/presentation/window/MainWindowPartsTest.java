@@ -7,16 +7,12 @@ import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import javax.swing.AbstractButton;
 import javax.swing.JLabel;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.views.panel.MiniMapPanel;
-import micropolisj.presentation.views.panel.ToolPalette;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -36,27 +32,6 @@ class MainWindowPartsTest {
       }
     }
     return found;
-  }
-
-  private static List<String> labels(Container root) {
-    return find(root, JLabel.class).stream().map(JLabel::getText).toList();
-  }
-
-  @Test
-  void theToolPaletteReportsTheChosenTool() {
-    List<MicropolisTool> chosen = new ArrayList<>();
-    ToolPalette palette = new ToolPalette(chosen::add);
-    find(palette, AbstractButton.class).getFirst().doClick();
-
-    assertThat(chosen).containsExactly(MicropolisTool.BULLDOZER);
-  }
-
-  @Test
-  void theToolPaletteShowsThePriceOfTheChosenTool() {
-    ToolPalette palette = new ToolPalette(tool -> {});
-    find(palette, AbstractButton.class).getFirst().doClick();
-
-    assertThat(labels(palette)).contains(GameFormats.funds(MicropolisTool.BULLDOZER.getCost()));
   }
 
   @Test
