@@ -35,6 +35,6 @@ private fun SampleCityChooser(onDone: (SampleCity?) -> Unit) {
   SampleCityContent(items, texts, onOpen = { onDone(cities[it]) }, onCancel = { onDone(null) }) {
     index ->
     val tiles = remember(index) { cities[index].previewTiles() }
-    MapPreview(tiles)
+    MapThumbnail(tiles)
   }
 }
