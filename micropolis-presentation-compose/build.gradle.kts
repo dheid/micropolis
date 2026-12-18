@@ -23,6 +23,8 @@ kotlin {
       }
     }
     jvmTest {
+      // the app icon of the About dialog, which the window module ships (DialogShotsTest)
+      resources.srcDir("../micropolis-presentation-window/src/main/resources")
       dependencies {
         implementation(libs.junit.jupiter.api)
         implementation(libs.assertj.core)
