@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.picture
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -39,7 +40,7 @@ import micropolisj.presentation.compose.map.MapScene
 import micropolisj.presentation.compose.map.SHEET_TILE
 import micropolisj.presentation.compose.map.SpriteImages
 import micropolisj.presentation.compose.map.drawMap
-import micropolisj.presentation.compose.messages.MessagesScreen
+import micropolisj.presentation.compose.messages.MessageText
 import micropolisj.presentation.compose.minimap.MiniMapPicture
 import micropolisj.presentation.compose.notification.NotificationScreen
 
@@ -132,7 +133,10 @@ public object PlaytestPictures {
   /** The lines of [log], at least a line high. */
   @JvmStatic
   public fun messages(log: MessageLog, locale: Locale): ByteArray =
-    renderPanel(MESSAGES_WIDTH, MESSAGES_HEIGHT, locale) { MessagesScreen(log) { THEME } }
+    // a plain column: the lazy list of the screen keeps layout state that belongs to one thread
+    renderPanel(MESSAGES_WIDTH, MESSAGES_HEIGHT, locale) {
+      Column { log.lines().forEach { MessageText(it) } }
+    }
 }
 
 private fun frames(): TileFrames = TileFrames.load()
