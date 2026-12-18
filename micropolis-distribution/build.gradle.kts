@@ -20,9 +20,9 @@ dependencies {
   runtimeOnly(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))
   jacocoAggregation(project(":micropolis-presentation-compose"))
-  // the architecture tests read the JVM classes of the Compose module, which the player JAR does
-  // not contain; ArchUnit reads bytecode only, so the many conflicting versions of the Compose
-  // libraries stay out of the locked class path
+  // the architecture tests read the JVM classes of the Compose module, which reaches this module
+  // only at run time through the window; ArchUnit reads bytecode only, so the many conflicting
+  // versions of the Compose libraries stay out of the locked test class path
   testImplementation(project(":micropolis-presentation-compose")) { isTransitive = false }
 }
 

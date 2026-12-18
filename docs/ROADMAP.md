@@ -47,9 +47,10 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Player JAR, coverage report of all modules and whole-game architecture tests in `micropolis-distribution`, above all
   layers (#551).
 - [x] Module names that show their layer: `micropolis-gameplay`, `micropolis-subsystems` and `micropolis-presentation-*`
-  (#550); the packages follow (#552, #553, #554).
-- [ ] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537): module, rule and
-  the packages that were already free of Swing are done; controllers, panel models and the render model follow.
+  (#550); the packages follow (#552, #553, #554). Since #842 the subsystems live in `micropolis-presentation-window`.
+- [x] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537); the
+  ports of the Compose front end moved the controllers and panel models there, so the composables only show its state
+  (#842).
 - [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
   `gameplay.Micropolis`, and replace that facade by the composition root `gameplay.City`, which only the classes that
   found, load, switch or paint whole cities know (#496).
@@ -105,7 +106,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   deferred; Swing and FlatLaf are gone (#842, [MIGRATION.md](MIGRATION.md)).
 - [ ] Android app as a long-term target (`targetSdk` 37, Android 17; `minSdk` 35). The preparation is planned in the milestone
   [Android preparation](https://github.com/dheid/micropolis/milestone/8), whose description gives the order of work;
-  done so far: Java 21 bytecode (#587) and the rule for input without hover, right click or shortcuts (#584). Shared logic lives
+  done so far: Java 21 bytecode (#587) and the rule for input without hover, right click or shortcuts (#584); what the app
+  still needs is in [MIGRATION.md](MIGRATION.md#milestone-4-android-app). Shared logic lives
   in `micropolis-presentation-client`, which must stay free of any UI toolkit ([ARCHITECTURE.md](ARCHITECTURE.md#modules)).
   Distribution (APK in GitHub releases, F-Droid or other) is the maintainer's decision, still open
   ([#586](https://github.com/dheid/micropolis/issues/586)).

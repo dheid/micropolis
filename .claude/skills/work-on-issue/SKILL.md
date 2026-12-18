@@ -86,7 +86,7 @@ A `build` prints a lot, so keep only what matters; the pipe hides the exit statu
   and `jvmTest` skip PMD, SpotBugs and `spotlessCheck`:
   `./gradlew spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail`.
 - A full `./gradlew build` only for a build file, the build itself or API used by another module.
-- Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, `RenderingTest`) must not change unless the
+- Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, the Compose rendering tests such as `TileMapRenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.
 - Zero failures, zero warnings. Fix findings; never suppress or baseline them (5.3b).
 

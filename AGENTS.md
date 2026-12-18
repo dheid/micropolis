@@ -32,7 +32,7 @@ safer or faster – never worse in any of these dimensions.
   convention plugins in `build-logic/`); modules
   `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client` and `micropolis-presentation-playtest`
   (JPMS modules), `micropolis-presentation-window` (the Java code of the desktop front end, with the subsystems; class
-  path) and `micropolis-presentation-painter` (class path), `micropolis-presentation-compose` (Kotlin and Compose, not in the player JAR), `micropolis-distribution` (player JAR and whole-game checks) and
+  path) and `micropolis-presentation-painter` (class path), `micropolis-presentation-compose` (Kotlin and Compose, the composables, windows and dialogs), `micropolis-distribution` (player JAR and whole-game checks) and
   `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
   client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
   and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
@@ -978,8 +978,8 @@ once they turn into a general rule; delete them once fixed.
   because ArchUnit's simple name drops the part before the `$`, and `PackageStructureTest` counts them towards the 30
   classes (make the lambda capture something, or inline it).
 - 2026-12-18 – Compose's `application { }` exits at once when no window is in its first composition, so the game is built
-  before it starts (`EventQueue.invokeAndWait` in `GameApplication.run`) – start the jar under Xvfb (`/play-check`)
-  before pushing a change to a window, because headless tests do not run the application.
+  before it starts (`EventQueue.invokeAndWait` in `GameApplication.run`) – keep it so; the rule to start a change to a
+  window under Xvfb is in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md#desktop-convention-rules).
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 
