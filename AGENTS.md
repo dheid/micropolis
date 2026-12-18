@@ -853,9 +853,10 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
   one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
-- 2026-12-18 – `SettingsContentSizeTest` (compose module) limits the settings dialog to 1280 x 760 pixels in French at
-  175 %; Material 3 controls are taller than Swing's, so the form uses compact rows (`LocalMinimumInteractiveComponentSize`
-  off) and a wide `FlowRow` for the check boxes – a new row must keep the form inside that limit.
+- 2026-12-19 – Dialogs have no fixed size any more: the window packs to its content, capped at the screen, and
+  `DialogButtons` scrolls the content, so `DialogFitsTest` and `GameDialogFitsTest` (compose module) check that every
+  dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` only checks the
+  width. A scroll inside the scrolling content needs a maximum height, or it throws.
 - 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
   the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
   of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
@@ -947,8 +948,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
   real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
   test the real width (`setContentInSidePanelSize`).
-- 2026-12-18 – `SettingsContentSizeTest` sets the default locale for a moment, and test classes of a JVM can run at the
-  same time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
+- 2026-12-18 – A test that sets the default locale changes it for the test classes of the JVM that run at the same
+  time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
   ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
 - 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
   the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
@@ -964,6 +965,11 @@ once they turn into a general rule; delete them once fixed.
   demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, #839: 37.3 % to 17.7 %, gates set to
   the new ratio by maintainer decision of the milestone); a class extracted from `MainWindow` without platform API belongs in the client
   too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
+- 2026-12-19 – Compose's `InputModeManager` starts as keyboard in every new window and turns to touch on any pointer
+  press, so it cannot hide the focus ring of a dialog that just opened; `KeyboardFocusIndication` (in `MicropolisTheme`)
+  tracks the last input itself, and a test that checks a ring gives the focus by keyboard (`FocusRingPixels`). And a
+  `LaunchedEffect` that calls `pack()` on a dialog window ran inside Compose's own pack and broke the coroutines of the
+  application – post such window calls with `EventQueue.invokeLater` (`Dialogs`).
 - 2026-12-18 – Compose reads keys through `onKeyEvent` of the window (`MapDragKeyEvents`, the keys of the client), not
   through AWT dispatchers; xdotool under `xvfb-run` cannot press number pad keys, so check zooming with the plain Minus
   key (`.claude/skills/play-check/pref-shot.sh`).
@@ -984,9 +990,9 @@ once they turn into a general rule; delete them once fixed.
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 - 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
   more top-level Kotlin file or class breaks distribution – put a new one into a package of its topic (`compose.focus`).
-- 2026-12-18 – `SettingsContentSizeTest` measured 754 px on macOS but 797 px in the Linux CI with the same code, because
-  the wider letter spacing of `bodyLarge` wrapped the check boxes of the settings into one more row with Linux fonts –
-  keep the settings labels at `MicropolisTheme.type.label` and leave headroom below 760 px when measuring on macOS.
+- 2026-12-18 – The settings measured 754 px on macOS but 797 px in the Linux CI with the same code, because the wider
+  letter spacing of `bodyLarge` wrapped the check boxes into one more row with Linux fonts – keep the settings labels at
+  `MicropolisTheme.type.label`, and do not compare pixel sizes measured on macOS with a tight limit.
 - 2026-12-18 – A tooltip that shows on focus is a popup with a second Compose root, so `onRoot()` fails with "found 2
   nodes" in a test that focuses such a control – capture `onAllNodes(SemanticsMatcher("root") { it.isRoot })[0]`.
 

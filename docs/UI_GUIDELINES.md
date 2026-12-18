@@ -179,16 +179,21 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 
 The colors of the interface are defined once per theme (`InterfaceColors` in the foundation) and reach the composables
 through the color scheme of `MicropolisTheme`, so that a theme switched at runtime reaches them, and no translation holds
-a color. `ThemeContrastTest` (compose module) checks the contrast of the color pairs of each scheme; a new pair of colors
+a color. The surfaces have one role each, mapped onto the Material 3 roles: the window chrome
+(`surfaceContainer`), panels and dialogs (`surface`), cards and tables (`surfaceContainerLowest`), dividers
+(`outlineVariant`), text (`onSurface`) and muted text (`onSurfaceVariant`); use the role, not a color of your own.
+`ThemeContrastTest` (compose module) checks the contrast of the color pairs of each scheme; a new pair of colors
 is added there. The colors of the map, its overlays and the tool cursor are not part of a theme. The text
 is in the system font.
 
 Style the controls through the Material 3 components and the typography of `MicropolisTheme` instead of by hand. A control that is no
-Material button, or shows the focus too faintly, takes `Modifier.focusRing()`. The arrow of a folding divider takes the focus and the
+Material button, or shows the focus too faintly, takes `Modifier.focusRing()`; the ring shows only while the keyboard
+is used, from a key press to the next click (`KeyboardFocusIndication` in `MicropolisTheme`), so that mouse users see no
+double frame. The arrow of a folding divider takes the focus and the
 arrow keys resize the part. A selected state differs from the unselected one by at least 3:1 and by shape, so that it
 shows in grayscale: a fill in the accent color, a check mark or a `SelectionBar` (`compose.selection`), with a test in
 `ThemeContrastTest` or on the drawn pixels. A control filled with the accent color insets its fill with
-`Modifier.insideFocusRing()`, because the ring of the same color would not show on it. The scroll bars of the large map are opaque and sit beside it (`mapScrollbarStyle`). "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
+`Modifier.insideFocusRing()`, because the ring of the same color would not show on it. Scroll bars are 6 dp thin, rounded and translucent, but keep 3:1 against their track (`micropolisScrollbarStyle`, provided by `MicropolisTheme`); those of the map sit beside it. "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
 except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
 with the left one while Space is held; `MapDragKey` (client) takes Space from the focused control only while the
@@ -372,8 +377,9 @@ and look alike. Navigation inside the dialog (previous or next item) is never st
 destructive primary action gets no default button (see [Dialogs](#dialogs)).
 
 **Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
-units) at 100 % scaling, scaled with the UI. Inside, 8 px between related controls, 16 px between groups and 24 px
-above the button row. These values are the tokens of `MicropolisTheme` (package `compose.theme`), so that all
+units) at 100 % scaling, scaled with the UI; dialogs set their content in by 24 px and put their buttons into a
+footer bar of the panel color below a divider (`DialogButtons`). Inside, 8 px between related controls and 16 px
+between groups. These values are the tokens of `MicropolisTheme` (package `compose.theme`), so that all
 dialogs share the same rhythm and a change of the design is made in one place; a composable reads them instead of
 defining its own constant for a role the theme names:
 
@@ -382,10 +388,10 @@ defining its own constant for a role the theme names:
 | `spacing.xs`              | 4 dp            | between a label and its value, an icon and its text   |
 | `spacing.s`               | 8 dp            | between related controls, rows of a table             |
 | `spacing.m`               | 16 dp           | window margin, between groups                         |
-| `spacing.l`               | 24 dp           | between sections                                      |
+| `spacing.l`               | 24 dp           | between sections, the margin of a dialog              |
 | `spacing.apart`           | 32 dp           | the cancel slot of a dialog's button row              |
 | `sizes.target`            | 24 dp           | smallest pointer target (WCAG 2.5.8), dividers        |
-| `sizes.control`           | 32 dp           | height of compact controls                            |
+| `sizes.control`           | 32 dp           | height of compact controls and of menu items          |
 | `sizes.smallIcon`, `icon` | 16 dp, 24 dp    | icons beside text and on their own                    |
 | `sizes.divider`           | 1 dp            | the line of a divider, inside a target                |
 | `sizes.focusRing`         | 2 dp            | the ring around the control that has the focus        |
@@ -399,7 +405,10 @@ defining its own constant for a role the theme names:
 | `type.caption`            | variant color   | hints and empty states                                |
 
 Every spacing token is a multiple of 4 dp, those from `spacing.s` on of 8 dp (`SpacingTest`), and no type role is
-smaller than 16 sp (`TypeRolesTest`). Choose the size of the dialog (`DialogSize`) to fit its content; the dominant
+smaller than 16 sp (`TypeRolesTest`). A dialog window takes the size of its content (`Dialogs` packs it, no larger
+than the screen) and `DialogButtons` scrolls the content where the screen is too small, so a dialog has no fixed size;
+its content takes no vertical weights, and a part that scrolls itself gets a maximum height. `DialogFitsTest` checks
+every dialog at 200 % on a screen of 1280 x 800 in French. The dominant
 element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
 large empty area beside them.
 
