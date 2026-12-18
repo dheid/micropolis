@@ -98,6 +98,7 @@ private fun budgetTexts(): BudgetTexts =
     allocationHeader = guiText("budgetdlg.allocation_hdr"),
     reset = guiText("budgetdlg.reset"),
     apply = guiText("budgetdlg.continue"),
+    cancel = guiText("main.cancel"),
     autoBudget = guiText("budgetdlg.auto_budget"),
     pauseGame = guiText("budgetdlg.pause_game"),
   )

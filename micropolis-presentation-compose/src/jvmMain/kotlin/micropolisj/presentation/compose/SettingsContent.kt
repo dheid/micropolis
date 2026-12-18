@@ -2,17 +2,14 @@ package micropolisj.presentation.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -23,20 +20,13 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +36,8 @@ import java.util.Locale
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
+import micropolisj.presentation.compose.dialog.DialogAction
+import micropolisj.presentation.compose.dialog.DialogButtons
 
 /** The width of the settings form before the interface size is applied. */
 internal val SETTINGS_WIDTH: Dp = 720.dp
@@ -72,28 +64,25 @@ public fun SettingsContent(
     model.edit()
     shown = model.options
   }
-  val focus = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focus.requestFocus() }
+  // the labels are read outside the lambdas, so that these capture them: the Compose compiler
+  // would otherwise keep a lambda without captures in a static field (ArchitectureTest)
+  val reset = guiText("settings.reset")
+  val cancel = guiText("settings.cancel")
+  val save = guiText("settings.save")
   CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-    Column(
-      Modifier.width(SETTINGS_WIDTH).padding(PADDING).onPreviewKeyEvent { event ->
-        val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-        if (isEscape) onCancel()
-        isEscape
-      },
+    DialogButtons(
+      primary =
+        DialogAction(save) {
+          onSave(shown)
+          onCancel()
+        },
+      modifier = Modifier.width(SETTINGS_WIDTH).padding(PADDING),
+      cancel = DialogAction(cancel, onCancel),
+      secondary = listOf(DialogAction(reset) { change { reset() } }),
       verticalArrangement = Arrangement.spacedBy(RELATED),
     ) {
       Switches(shown, model.isSmoothScaling, change)
       Choices(shown, change)
-      Buttons(
-        onReset = { change { reset() } },
-        onCancel = onCancel,
-        onSave = {
-          onSave(shown)
-          onCancel()
-        },
-        focus = focus,
-      )
     }
   }
 }
@@ -233,27 +222,5 @@ private fun <T> Dropdown(
         }
       }
     }
-  }
-}
-
-@Composable
-private fun Buttons(
-  onReset: () -> Unit,
-  onCancel: () -> Unit,
-  onSave: () -> Unit,
-  focus: FocusRequester,
-) {
-  // the labels are read outside the lambdas, so that these capture them: the Compose compiler
-  // would otherwise keep a lambda without captures in a static field (ArchitectureTest)
-  val reset = guiText("settings.reset")
-  val cancel = guiText("settings.cancel")
-  val save = guiText("settings.save")
-  Row(
-    Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(RELATED, Alignment.End),
-  ) {
-    OutlinedButton(onClick = onReset) { Text(reset) }
-    OutlinedButton(onClick = onCancel) { Text(cancel) }
-    Button(onClick = onSave, Modifier.focusRequester(focus)) { Text(save) }
   }
 }

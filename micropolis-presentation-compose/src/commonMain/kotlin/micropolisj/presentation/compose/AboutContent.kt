@@ -6,37 +6,29 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.DialogAction
+import micropolisj.presentation.compose.dialog.DialogButtons
 
 private val GAP = 8.dp
 private val WIDE_GAP = 16.dp
@@ -59,26 +51,16 @@ public fun AboutContent(
   modifier: Modifier = Modifier,
   icon: ImageBitmap? = null,
 ) {
-  // without a focused control the window has no one to send Escape to
-  val focus = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focus.requestFocus() }
-  Column(
+  DialogButtons(
+    primary = DialogAction(texts.close, onClose),
     modifier =
       modifier
         .fillMaxSize()
-        .onPreviewKeyEvent { event ->
-          val escape = event.type == KeyEventType.KeyUp && event.key == Key.Escape
-          if (escape) onClose()
-          escape
-        }
         .padding(start = WIDE_GAP, top = WIDE_GAP, end = WIDE_GAP, bottom = GAP),
     verticalArrangement = Arrangement.spacedBy(GAP),
   ) {
     AboutHeader(texts, report, icon, onCopy)
     AboutTabs(texts, onOpen, Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-      Button(onClick = onClose, modifier = Modifier.focusRequester(focus)) { Text(texts.close) }
-    }
   }
 }
 
