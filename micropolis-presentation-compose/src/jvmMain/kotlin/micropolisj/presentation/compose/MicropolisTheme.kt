@@ -1,5 +1,8 @@
 package micropolisj.presentation.compose
 
+import androidx.compose.foundation.LocalScrollbarStyle
+import androidx.compose.foundation.ScrollbarStyle
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -11,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
@@ -25,6 +29,11 @@ import micropolisj.presentation.compose.theme.LocalSpacing
 private const val LIGHT_ERROR = 0xb00020
 private const val DARK_ERROR = 0xff8a80
 private const val OPAQUE = 0xFF000000.toInt()
+private val SCROLLBAR_THICKNESS = 6.dp
+private val SCROLLBAR_MINIMAL_LENGTH = 24.dp
+private const val SCROLLBAR_HOVER_MILLIS = 300
+// the least opacity at which the thumb keeps 3 : 1 against the panels of every theme
+private const val SCROLLBAR_ALPHA = 0.6f
 
 // a font of 16 sp spans at least 18 px from ascender to descender, the threshold at 1080p
 private val SMALLEST_TEXT = 16.sp
@@ -96,8 +105,8 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
  * Gives [content] the colors of the interface [theme], on a surface of the theme, so that text is
  * drawn in the theme's text color, with the spacing, sizes, shapes and type roles of
  * [micropolisj.presentation.compose.theme.MicropolisTheme]. No text style is smaller than 16 sp.
- * Focus rings show only while the keyboard is used ([KeyboardFocusIndication]). A new [theme]
- * recomposes the content with the new scheme.
+ * Focus rings show only while the keyboard is used ([KeyboardFocusIndication]), scroll bars are
+ * thin ([micropolisScrollbarStyle]). A new [theme] recomposes the content with the new scheme.
  */
 @Composable
 public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Unit) {
@@ -106,9 +115,25 @@ public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Uni
     LocalSpacing provides DEFAULT_SPACING,
     LocalSizes provides DEFAULT_SIZES,
     LocalShapeRoles provides DEFAULT_SHAPES,
+    LocalScrollbarStyle provides remember(scheme) { micropolisScrollbarStyle(scheme) },
   ) {
     MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
       Surface(color = scheme.surface) { KeyboardFocusIndication(content) }
     }
   }
 }
+
+/**
+ * Thin, rounded scroll bars of [scheme]: a thumb of the text color, translucent, so that it is
+ * never black but still stands out from its track by 3 : 1 (WCAG 2.2, 1.4.11), and of the accent
+ * color under the pointer.
+ */
+public fun micropolisScrollbarStyle(scheme: ColorScheme): ScrollbarStyle =
+  ScrollbarStyle(
+    minimalHeight = SCROLLBAR_MINIMAL_LENGTH,
+    thickness = SCROLLBAR_THICKNESS,
+    shape = RoundedCornerShape(percent = 50),
+    hoverDurationMillis = SCROLLBAR_HOVER_MILLIS,
+    unhoverColor = scheme.onSurface.copy(alpha = SCROLLBAR_ALPHA),
+    hoverColor = scheme.primary,
+  )

@@ -2,28 +2,29 @@ package micropolisj.presentation.compose.map
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.HorizontalScrollbar
-import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ColorScheme
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -105,41 +106,40 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         shake.value
         drawMap(sceneOf(state, layer, view, tools), state.pictures, pixelScale)
       }
+      // the scroll bars take the thin style of the theme (LocalScrollbarStyle)
       InterfaceScale(zoom) {
-        VerticalScrollbar(
-          remember(state, view) { MapScrollbar(state.view, view, horizontal = false) },
-          Modifier.fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant),
-          style = mapScrollbarStyle(MaterialTheme.colorScheme),
-        )
+        Box(
+          Modifier.width(SCROLLBAR_GUTTER)
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+          contentAlignment = Alignment.Center,
+        ) {
+          VerticalScrollbar(
+            remember(state, view) { MapScrollbar(state.view, view, horizontal = false) },
+            Modifier.fillMaxHeight(),
+          )
+        }
       }
     }
     InterfaceScale(zoom) {
-      HorizontalScrollbar(
-        remember(state, view) { MapScrollbar(state.view, view, horizontal = true) },
+      Box(
         Modifier.fillMaxWidth()
+          .height(SCROLLBAR_GUTTER)
           .background(MaterialTheme.colorScheme.surfaceVariant)
-          .padding(end = SCROLLBAR_THICKNESS),
-        style = mapScrollbarStyle(MaterialTheme.colorScheme),
-      )
+          .padding(end = SCROLLBAR_GUTTER),
+        contentAlignment = Alignment.Center,
+      ) {
+        HorizontalScrollbar(
+          remember(state, view) { MapScrollbar(state.view, view, horizontal = true) },
+          Modifier.fillMaxWidth(),
+        )
+      }
     }
   }
 }
 
-/** How thick the scroll bars of the map are at an interface size of 100 %. */
-internal val SCROLLBAR_THICKNESS = 14.dp
-
-private const val HOVER_DURATION_MILLIS = 300
-
-/** Opaque scroll bars that stand out from their track, in the colors of [scheme]. */
-internal fun mapScrollbarStyle(scheme: ColorScheme): ScrollbarStyle =
-  ScrollbarStyle(
-    minimalHeight = SCROLLBAR_THICKNESS * 2,
-    thickness = SCROLLBAR_THICKNESS,
-    shape = RectangleShape,
-    hoverDurationMillis = HOVER_DURATION_MILLIS,
-    unhoverColor = scheme.onSurfaceVariant,
-    hoverColor = scheme.primary,
-  )
+/** The strip beside and below the map that holds its scroll bars, at an interface size of 100 %. */
+internal val SCROLLBAR_GUTTER = 10.dp
 
 @Composable
 private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
