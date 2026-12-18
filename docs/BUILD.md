@@ -148,7 +148,11 @@ and static analysis stay in separate jobs.
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
   compiles (Error Prone, NullAway), so a mistake there fails within about a minute instead of after the tests; it is
-  no required check, because `Static analysis` runs the same tasks again.
+  no required check, because `Static analysis` runs the same tasks again. When it fails, the job
+  `Abort on red quick check` cancels the run (maintainer decision, 2026-12-18), because the other jobs would fail on
+  the same finding minutes later; the runners are free again and the quick check is the one red result. The merge
+  stays blocked, because `Static analysis` fails or is cancelled too. A pull request from a fork cannot cancel the run
+  with its token, so its run goes on.
 - Rejected: a merge queue, because the ruleset of `main` does not require branches to be up to date
   (`strict_required_status_checks_policy: false`), so it would only add a run of the checks before each merge. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
   moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests
