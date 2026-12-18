@@ -31,7 +31,7 @@ class CityViewsTest {
         new CityViews(
             map,
             CityPanels.miniMapPanel(city, map, new JScrollPane(map)),
-            CityPanels.evaluationPane(city),
+            EvaluationPanels.create(),
             (demand, events) -> {},
             new GraphBoard(city.getHistory(), city.getCityEvents()),
             CityPanels.notificationBoard(city),

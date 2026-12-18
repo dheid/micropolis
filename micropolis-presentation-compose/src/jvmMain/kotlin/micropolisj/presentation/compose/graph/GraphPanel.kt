@@ -9,6 +9,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.statistics.HistoryView
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.graph.GraphBoard
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.forwardShortcuts
 
@@ -24,7 +25,7 @@ public class GraphPanel(
   events: CityEventSource,
   theme: InterfaceTheme,
   zoom: Float,
-) {
+) : Appearance {
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
@@ -43,7 +44,7 @@ public class GraphPanel(
   }
 
   /** Draws the graphs in the colors of [theme] and at the interface size [zoom]. */
-  public fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
     panel.preferredSize = Dimension((WIDTH * zoom).toInt(), (HEIGHT * zoom).toInt())

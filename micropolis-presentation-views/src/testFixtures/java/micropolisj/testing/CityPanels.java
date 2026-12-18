@@ -1,22 +1,32 @@
 package micropolisj.testing;
 
+import java.awt.Dimension;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.notification.NotificationBoard;
-import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
+import micropolisj.subsystem.platform.Spacing;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
 /** The panels and dialogs of a city, built from its parts as the main window does. */
 public final class CityPanels {
 
+  private static final int STAND_IN_WIDTH = 240;
+  private static final int STAND_IN_HEIGHT = 200;
+
   private CityPanels() {}
 
-  public static EvaluationPane evaluationPane(City city) {
-    return new EvaluationPane(
-        city.getEvaluation(),
-        () -> city.getSettings().getOptions().gameLevel(),
-        city.getCityEvents());
+  /**
+   * A panel of the evaluation's size for the side panel tests: the evaluation itself is Compose and
+   * lives in the compose module.
+   */
+  public static JComponent evaluationStandIn() {
+    JPanel panel = new JPanel();
+    panel.setPreferredSize(
+        new Dimension(Spacing.length(STAND_IN_WIDTH), Spacing.length(STAND_IN_HEIGHT)));
+    return panel;
   }
 
   public static NotificationBoard notificationBoard(City city) {

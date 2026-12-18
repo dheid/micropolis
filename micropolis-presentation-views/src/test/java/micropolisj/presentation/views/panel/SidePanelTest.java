@@ -30,7 +30,7 @@ class SidePanelTest {
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final MiniMapPanel miniMap = CityPanels.miniMapPanel(city, map, new JScrollPane(map));
   private final JComponent messages = new JPanel();
-  private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
+  private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final SidePanel side =
       new SidePanel(
           miniMap, messages, evaluation, new JPanel(), CityPanels.notificationBoard(city));
