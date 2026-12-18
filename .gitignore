@@ -21,3 +21,13 @@ crash-*
 settings-gradle.lockfile
 # the path of a local Android SDK, written by hand or by the IDE (docs/BUILD.md)
 /local.properties
+
+# Eclipse and the Eclipse language server of VS Code and Claude Code (JDT): project files and its build output;
+# bin anchored like build
+.project
+.classpath
+.factorypath
+.settings/
+/bin/
+/build-logic/bin/
+/micropolis-*/bin/
