@@ -5,11 +5,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.setting.InterfaceTheme
@@ -112,6 +115,8 @@ class SpeedIndicatorTest {
   fun keepsAGapBetweenTheFocusRingAndTheFill() = runComposeUiTest {
     show()
     onNodeWithContentDescription("Normal").requestFocus()
+    // the ring shows for keyboard focus only
+    onNodeWithContentDescription("Normal").performKeyInput { pressKey(Key.ShiftLeft) }
 
     val button = bounds("Normal")
     val y = button.center.y.toInt()

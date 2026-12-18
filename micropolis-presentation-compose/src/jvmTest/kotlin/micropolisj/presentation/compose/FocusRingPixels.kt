@@ -2,18 +2,28 @@ package micropolisj.presentation.compose
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
+
+// gives the node the focus as the keyboard does, because the ring shows only for keyboard focus
+@OptIn(ExperimentalTestApi::class)
+private fun SemanticsNodeInteraction.focusByKeyboard() {
+  requestFocus()
+  performKeyInput { pressKey(Key.ShiftLeft) }
+}
 
 /** Whether the node shows a ring of the accent color on its edge once it has the focus. */
 @OptIn(ExperimentalTestApi::class)
 fun SemanticsNodeInteraction.showsFocusRing(): Boolean {
-  requestFocus()
+  focusByKeyboard()
   val pixels = captureToImage().toPixelMap()
   return pixels[0, pixels.height / 2] == lightColorScheme().primary
 }
@@ -23,7 +33,13 @@ fun SemanticsNodeInteraction.showsFocusRing(): Boolean {
  */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.showsFocusRingAround(node: SemanticsNodeInteraction): Boolean {
-  node.requestFocus()
+  node.focusByKeyboard()
+  return hasFocusRingAround(node)
+}
+
+/** Whether a filled control shows its ring now, without moving the focus. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.hasFocusRingAround(node: SemanticsNodeInteraction): Boolean {
   val bounds = node.fetchSemanticsNode().boundsInRoot
   val pixels = onAllNodes(SemanticsMatcher("root") { it.isRoot })[0].captureToImage().toPixelMap()
   val x = bounds.left - with(density) { 2.dp.toPx() }
@@ -33,7 +49,7 @@ fun ComposeUiTest.showsFocusRingAround(node: SemanticsNodeInteraction): Boolean 
 /** Like [showsFocusRing] for a slider, whose ring lies just above the bounds of its semantics. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.showsFocusRingAbove(node: SemanticsNodeInteraction): Boolean {
-  node.requestFocus()
+  node.focusByKeyboard()
   val bounds = node.fetchSemanticsNode().boundsInRoot
   val pixels = onAllNodes(SemanticsMatcher("root") { it.isRoot })[0].captureToImage().toPixelMap()
   val x = bounds.left + bounds.width / 4

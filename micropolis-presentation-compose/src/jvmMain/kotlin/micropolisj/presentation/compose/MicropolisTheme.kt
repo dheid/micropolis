@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.focus.KeyboardFocusIndication
 import micropolisj.presentation.compose.theme.DEFAULT_SHAPES
 import micropolisj.presentation.compose.theme.DEFAULT_SIZES
 import micropolisj.presentation.compose.theme.DEFAULT_SPACING
@@ -94,8 +95,9 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
 /**
  * Gives [content] the colors of the interface [theme], on a surface of the theme, so that text is
  * drawn in the theme's text color, with the spacing, sizes, shapes and type roles of
- * [micropolisj.presentation.compose.theme.MicropolisTheme]. No text style is smaller than 16 sp. A
- * new [theme] recomposes the content with the new scheme.
+ * [micropolisj.presentation.compose.theme.MicropolisTheme]. No text style is smaller than 16 sp.
+ * Focus rings show only while the keyboard is used ([KeyboardFocusIndication]). A new [theme]
+ * recomposes the content with the new scheme.
  */
 @Composable
 public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Unit) {
@@ -106,7 +108,7 @@ public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Uni
     LocalShapeRoles provides DEFAULT_SHAPES,
   ) {
     MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
-      Surface(color = scheme.surface, content = content)
+      Surface(color = scheme.surface) { KeyboardFocusIndication(content) }
     }
   }
 }
