@@ -23,20 +23,27 @@ public final class SidePanelState {
 
   private final List<Runnable> listeners = new ArrayList<>();
   private boolean miniMapFolded;
+  private boolean messagesFolded;
   private boolean evaluationFolded;
   private boolean notificationShown;
 
-  /** Where the divider below the messages stands, while no notification took their place. */
-  private int messagesPlace = MESSAGES_HEIGHT;
+  /** Where the divider stands, while no notification took the place of the messages. */
+  private final DividerPlace divider = new DividerPlace(MESSAGES_HEIGHT);
 
   /** What the panel draws now. */
   public SidePanelView view() {
-    return new SidePanelView(miniMapFolded, evaluationFolded, notificationShown);
+    return new SidePanelView(miniMapFolded, messagesFolded, evaluationFolded, notificationShown);
   }
 
   /** Folds the mini map away, or gives it its place back. */
   public void toggleMiniMap() {
     miniMapFolded = !miniMapFolded;
+    notifyListeners();
+  }
+
+  /** Folds the messages away, or gives them their place back. */
+  public void toggleMessages() {
+    messagesFolded = !messagesFolded;
     notifyListeners();
   }
 
@@ -55,10 +62,12 @@ public final class SidePanelState {
 
   /**
    * Lets a notification take the place of the messages, and the messages have it back when it
-   * closes.
+   * closes. Folded messages unfold for every notification, so that none goes unseen.
    */
   public void showNotification(boolean shown) {
-    if (shown != notificationShown) {
+    boolean unfolds = shown && messagesFolded;
+    if (shown != notificationShown || unfolds) {
+      messagesFolded = messagesFolded && !shown;
       notificationShown = shown;
       notifyListeners();
     }
@@ -70,7 +79,7 @@ public final class SidePanelState {
    */
   public void moveDivider(int delta, int available) {
     if (!notificationShown) {
-      messagesPlace = clamp(messagesPlace + delta, available);
+      divider.move(delta, available);
       notifyListeners();
     }
   }
@@ -78,20 +87,16 @@ public final class SidePanelState {
   /** The height of the messages, or of the notification in their place, in {@code available}. */
   public int messagesHeight(int available) {
     if (!notificationShown) {
-      return clamp(messagesPlace, available);
+      return divider.within(available);
     }
     int room = available - EVALUATION_ROOM;
-    return Math.max(messagesPlace, Math.min(NOTIFICATION_HEIGHT, room));
+    return Math.max(divider.getPlace(), Math.min(NOTIFICATION_HEIGHT, room));
   }
 
   /** Has {@code listener} called whenever something changes; returns the undo. */
   public Runnable subscribe(Runnable listener) {
     listeners.add(listener);
     return () -> listeners.remove(listener);
-  }
-
-  private static int clamp(int place, int available) {
-    return Math.max(MESSAGES_HEIGHT, Math.min(place, available));
   }
 
   private void notifyListeners() {

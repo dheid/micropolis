@@ -5,4 +5,7 @@ package micropolisj.presentation.client.sidepanel;
  * notification takes the place of the messages.
  */
 public record SidePanelView(
-    boolean miniMapFolded, boolean evaluationFolded, boolean notificationShown) {}
+    boolean miniMapFolded,
+    boolean messagesFolded,
+    boolean evaluationFolded,
+    boolean notificationShown) {}
