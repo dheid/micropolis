@@ -1,6 +1,4 @@
-package micropolisj.presentation.client.game;
-
-import micropolisj.presentation.client.loop.SimulationListener;
+package micropolisj.presentation.client.loop;
 
 /** Hears the simulation loop and does nothing, for tests that only pause it. */
 final class IgnoredSimulation implements SimulationListener {

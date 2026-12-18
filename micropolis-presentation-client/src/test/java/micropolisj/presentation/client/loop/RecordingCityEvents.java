@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.game;
+package micropolisj.presentation.client.loop;
 
 import java.util.ArrayList;
 import java.util.List;

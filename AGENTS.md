@@ -964,5 +964,5 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `SwingModulesArchitectureTest`
   demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, gate set to
   the new ratio by maintainer decision); a class extracted from `MainWindow` without platform API belongs in the client
-  too (`PlayedCity`), so extracting does not raise the window's coverage.
+  too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
 

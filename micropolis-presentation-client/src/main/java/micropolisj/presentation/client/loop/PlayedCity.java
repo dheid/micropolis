@@ -1,11 +1,10 @@
-package micropolisj.presentation.client.game;
+package micropolisj.presentation.client.loop;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.EarthquakeListener;
-import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.persistence.CityHost;
 
 /** The city being played: playing another one moves the listeners of the front end to it. */

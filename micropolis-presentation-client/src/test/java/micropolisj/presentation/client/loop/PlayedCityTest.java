@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.game;
+package micropolisj.presentation.client.loop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.Random;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.loop.SimulationLoop;
 import org.junit.jupiter.api.Test;
 
 class PlayedCityTest {
