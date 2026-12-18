@@ -8,21 +8,14 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.util.List;
 import javax.imageio.ImageIO;
 
-/** The application icon in the sizes windows ask for. */
+/** The application icon of the Dock or the taskbar. */
 public final class AppIcon {
 
-  private static final List<String> WINDOW_RESOURCES =
-      List.of("-16", "-24", "-32", "-48", "", "-128", "-256");
   private static final String TASKBAR_RESOURCE = "-256";
 
   private AppIcon() {}
-
-  public static List<Image> windowImages() {
-    return WINDOW_RESOURCES.stream().map(AppIcon::load).toList();
-  }
 
   /** The largest image, which the system scales down for the Dock or the taskbar. */
   public static Image taskbarImage() {

@@ -1,9 +1,7 @@
 package micropolisj.presentation.window;
 
-import static java.util.concurrent.CompletableFuture.completedStage;
 import static micropolisj.presentation.compose.file.CityFileDialogKt.chooseCityFile;
 
-import java.awt.Component;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -22,15 +20,17 @@ import micropolisj.presentation.client.prompt.SaveChoice;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.compose.SampleCityDialogKt;
+import micropolisj.presentation.compose.dialog.DialogHost;
 import org.jspecify.annotations.Nullable;
 
-/** Asks the player with dialogs on top of a window. */
+/** Asks the player with the dialogs of the game. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ComposeUserPrompts implements UserPrompts {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final PromptSpecs SPECS = new PromptSpecs(STRINGS);
 
-  private final Component parent;
+  private final DialogHost host;
   private final PromptDialog dialog;
   private final Supplier<InterfaceTheme> theme;
   private final float zoom;
@@ -42,30 +42,26 @@ final class ComposeUserPrompts implements UserPrompts {
 
   @Override
   public CompletionStage<Optional<File>> chooseCityToSave() {
-    return completedStage(
-        Optional.ofNullable(
-            chooseCityFile(
-                parent, "menu.game.save_as", /* saving= */ true, /* directory= */ null)));
+    return chooseCityFile("menu.game.save_as", /* saving= */ true, /* directory= */ null)
+        .thenApply(Optional::ofNullable);
   }
 
   @Override
   public CompletionStage<Optional<File>> chooseCityToOpen() {
-    return completedStage(
-        Optional.ofNullable(
-            chooseCityFile(parent, "menu.game.load", /* saving= */ false, /* directory= */ null)));
+    return chooseCityFile("menu.game.load", /* saving= */ false, /* directory= */ null)
+        .thenApply(Optional::ofNullable);
   }
 
   @Override
   public CompletionStage<Optional<SampleCity>> chooseSampleCity() {
-    return completedStage(SampleCityDialog.choose(parent, theme, zoom));
+    return SampleCityDialogKt.chooseSampleCity(host, theme.get(), zoom)
+        .thenApply(Optional::ofNullable);
   }
 
   @Override
   public CompletionStage<Optional<File>> chooseAutosaveToOpen(Path directory) {
-    return completedStage(
-        Optional.ofNullable(
-            chooseCityFile(
-                parent, "menu.game.restore_autosave", /* saving= */ false, directory.toFile())));
+    return chooseCityFile("menu.game.restore_autosave", /* saving= */ false, directory.toFile())
+        .thenApply(Optional::ofNullable);
   }
 
   @Override

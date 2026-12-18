@@ -1,41 +1,37 @@
 package micropolisj.presentation.compose.budget
 
-import androidx.compose.ui.awt.ComposeDialog
-import java.awt.Window
-import java.util.Locale
+import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.budget.BudgetForm
-import micropolisj.presentation.compose.InterfaceScale
-import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.formatGuiText
-import micropolisj.presentation.compose.modalDialog
-import micropolisj.presentation.compose.scaledSize
+import micropolisj.presentation.compose.Themed
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
+import micropolisj.presentation.compose.dialogTitle
 
-private const val DIALOG_WIDTH = 680
-private const val DIALOG_HEIGHT = 520
+private val DIALOG_SIZE = DialogSize(680, 520)
 
 /**
- * Shows the modal budget dialog of [owner] in the colors of [theme] at the interface size [zoom].
- * Closing the window leaves like Escape: the changes of the rates are taken back.
+ * Shows the budget dialog of [host] in the colors of [theme] at the interface size [zoom]. Closing
+ * the window leaves like Escape: the changes of the rates are taken back. Completes once the dialog
+ * is closed.
  */
 public fun showBudgetDialog(
-  owner: Window,
+  host: DialogHost,
   form: BudgetForm,
   theme: InterfaceTheme,
   zoom: Float,
-) {
-  val title = formatGuiText(Locale.getDefault(), "budgetdlg.title", emptyArray())
-  val size = scaledSize(DIALOG_WIDTH, DIALOG_HEIGHT, zoom)
-  val closing = { dialog: ComposeDialog ->
-    form.model.cancel()
-    dialog.dispose()
-  }
-  modalDialog(owner, title, size, closing) { dialog ->
-      InterfaceScale(zoom) {
-        MicropolisTheme(theme) {
-          BudgetScreen(form.model, form.options, form.balance, onClose = dialog::dispose)
-        }
+): CompletionStage<Unit> =
+  host
+    .open<Unit>(
+      dialogTitle("budgetdlg.title"),
+      DIALOG_SIZE,
+      closing = {
+        form.model.cancel()
+        answer(Unit)
+      },
+    ) { answer ->
+      Themed(theme, zoom) {
+        BudgetScreen(form.model, form.options, form.balance, onClose = { answer(Unit) })
       }
     }
-    .isVisible = true
-}
+    .answered

@@ -4,7 +4,6 @@ import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import java.awt.Container;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +11,7 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.presentation.client.prompt.ErrorChoice;
 import micropolisj.presentation.client.prompt.PromptSpec;
 import micropolisj.presentation.client.prompt.SaveChoice;
+import micropolisj.presentation.compose.dialog.DialogHost;
 import org.junit.jupiter.api.Test;
 
 class ComposeUserPromptsTest {
@@ -20,7 +20,7 @@ class ComposeUserPromptsTest {
 
   private ComposeUserPrompts answering(int button) {
     return new ComposeUserPrompts(
-        new Container(),
+        new DialogHost(),
         spec -> {
           asked.add(spec);
           return completedStage(button);

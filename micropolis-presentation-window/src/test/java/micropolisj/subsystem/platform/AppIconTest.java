@@ -1,10 +1,15 @@
 package micropolisj.subsystem.platform;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
-import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.List;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,10 +22,13 @@ class AppIconTest {
 
   private static final int OPAQUE = 0xff;
 
+  /** The sizes of the icon that the packages and the window take. */
+  private static final List<String> ICONS = List.of("-16", "-24", "-32", "-48", "", "-128", "-256");
+
   @Test
-  void offersEveryWindowSizeItsOwnImage() {
-    assertThat(AppIcon.windowImages())
-        .extracting(image -> image.getWidth(null))
+  void shipsTheIconInEverySize() {
+    assertThat(ICONS.stream().map(AppIconTest::icon).toList())
+        .extracting(BufferedImage::getWidth)
         .containsExactly(16, 24, 32, 48, 64, 128, 256);
   }
 
@@ -37,7 +45,7 @@ class AppIconTest {
   @ParameterizedTest
   @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6})
   void leavesCornersTransparent(int index) {
-    BufferedImage image = render(AppIcon.windowImages().get(index));
+    BufferedImage image = icon(ICONS.get(index));
 
     assertThat(image.getRGB(0, 0) >>> 24).isZero();
   }
@@ -46,7 +54,7 @@ class AppIconTest {
   @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6})
   @DisplayName("the motif stands out from the background, in grayscale too")
   void contrastsMotifWithBackground(int index) {
-    BufferedImage image = render(AppIcon.windowImages().get(index));
+    BufferedImage image = icon(ICONS.get(index));
     int size = image.getWidth();
     double background = luminance(image.getRGB(size / 2, 0));
 
@@ -62,12 +70,17 @@ class AppIconTest {
     assertThat((background + 0.05) / (darkest + 0.05)).isGreaterThanOrEqualTo(GRAPHIC_CONTRAST);
   }
 
-  private static BufferedImage render(Image source) {
-    BufferedImage image =
-        new BufferedImage(
-            source.getWidth(null), source.getHeight(null), BufferedImage.TYPE_INT_ARGB);
-    image.createGraphics().drawImage(source, 0, 0, null);
-    return image;
+  private static BufferedImage icon(String suffix) {
+    String name = "/micropolism" + suffix + ".png";
+    try (InputStream in = AppIconTest.class.getResourceAsStream(name)) {
+      BufferedImage source = ImageIO.read(checkNotNull(in, name));
+      BufferedImage image =
+          new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      image.createGraphics().drawImage(source, 0, 0, null);
+      return image;
+    } catch (IOException e) {
+      throw new UncheckedIOException(name, e);
+    }
   }
 
   private static double luminance(int rgb) {

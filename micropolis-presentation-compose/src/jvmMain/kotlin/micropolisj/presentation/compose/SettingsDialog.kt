@@ -1,33 +1,28 @@
 package micropolisj.presentation.compose
 
-import java.awt.Dialog
-import java.awt.Window
-import java.util.Locale
+import java.util.concurrent.CompletionStage
 import java.util.function.Consumer
 import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
 // the height of the form in French at the largest interface size, which has the most lines
 private const val DIALOG_HEIGHT = 440
 
 /**
- * The modal settings dialog of [owner] in the colors of the theme of [current] at the interface
- * size [zoom]: the [SettingsContent], closed by Save, Cancel and Escape. Save hands the edited
- * options to [onSave]. The language is applied on the next start, because the resource bundles are
- * loaded when the main window class is initialized.
+ * Shows the settings dialog of [host] in the colors of the theme of [current] at the interface size
+ * [zoom]: the [SettingsContent], closed by Save, Cancel and Escape. Save hands the edited options
+ * to [onSave]. The language is applied on the next start, because the resource bundles are loaded
+ * when the main window class is initialized. Completes once the dialog is closed.
  */
-public fun settingsDialog(
-  owner: Window,
+public fun showSettingsDialog(
+  host: DialogHost,
   current: GameOptions,
   zoom: Float,
   onSave: Consumer<GameOptions>,
-): Dialog {
-  val title = formatGuiText(Locale.getDefault(), "settings.title", emptyArray())
-  val size = scaledSize(SETTINGS_WIDTH.value.toInt(), DIALOG_HEIGHT, zoom)
-  return modalDialog(owner, title, size) { dialog ->
-    InterfaceScale(zoom) {
-      MicropolisTheme(current.theme()) {
-        SettingsContent(current, onSave = { onSave.accept(it) }, onCancel = { dialog.dispose() })
-      }
-    }
+): CompletionStage<Unit> {
+  val size = DialogSize(SETTINGS_WIDTH.value.toInt(), DIALOG_HEIGHT)
+  return host.askThemed("settings.title", size, current.theme(), zoom, Unit) { answer ->
+    SettingsContent(current, onSave = { onSave.accept(it) }, onCancel = { answer(Unit) })
   }
 }

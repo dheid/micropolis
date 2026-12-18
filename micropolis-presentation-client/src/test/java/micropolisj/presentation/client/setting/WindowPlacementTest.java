@@ -40,6 +40,38 @@ class WindowPlacementTest {
   }
 
   @Test
+  void opensTheFirstWindowInTheMiddleOfTheFirstScreen() {
+    WindowPlacement wide =
+        new WindowPlacement(settings, () -> List.of(new ScreenArea(100, 50, 2000, 1000)));
+
+    assertThat(wide.opening()).isEqualTo(new ScreenArea(460, 150, 1280, 800));
+  }
+
+  @Test
+  void opensTheFirstWindowNoLargerThanTheScreen() {
+    assertThat(placement.opening()).isEqualTo(new ScreenArea(0, 0, 1000, 800));
+  }
+
+  @Test
+  void opensWhereTheWindowWasBefore() {
+    settings.setWindowBounds(new WindowBounds(10, 20, 600, 400, /* maximized= */ false));
+
+    assertThat(placement.opening()).isEqualTo(new ScreenArea(10, 20, 600, 400));
+  }
+
+  @Test
+  void opensMaximizedOnTheFirstStart() {
+    assertThat(placement.opensMaximized()).isTrue();
+  }
+
+  @Test
+  void opensNormalWhenTheWindowWasNormalBefore() {
+    settings.setWindowBounds(new WindowBounds(10, 20, 600, 400, /* maximized= */ false));
+
+    assertThat(placement.opensMaximized()).isFalse();
+  }
+
+  @Test
   void ignoresScreenFillingBoundsAsNormalOnes() {
     placement.setNormalBounds(new ScreenArea(10, 20, 600, 400));
     placement.track(new ScreenArea(0, 0, 1000, 800), /* maximized= */ false);

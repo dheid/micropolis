@@ -1,0 +1,30 @@
+package micropolisj.presentation.compose.window
+
+import java.awt.GraphicsConfiguration
+import java.awt.GraphicsEnvironment
+import java.awt.Toolkit
+import micropolisj.presentation.client.setting.ScreenArea
+
+/**
+ * The usable area of every screen, without the taskbar or the Dock, in the units of the window
+ * positions; none without a display. Compose has no list of the screens, so AWT gives it.
+ */
+public fun usableScreens(): List<ScreenArea> {
+  if (GraphicsEnvironment.isHeadless()) {
+    return emptyList()
+  }
+  return GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map {
+    usableArea(it.defaultConfiguration)
+  }
+}
+
+private fun usableArea(config: GraphicsConfiguration): ScreenArea {
+  val bounds = config.bounds
+  val insets = Toolkit.getDefaultToolkit().getScreenInsets(config)
+  return ScreenArea(
+    bounds.x + insets.left,
+    bounds.y + insets.top,
+    bounds.width - insets.left - insets.right,
+    bounds.height - insets.top - insets.bottom,
+  )
+}

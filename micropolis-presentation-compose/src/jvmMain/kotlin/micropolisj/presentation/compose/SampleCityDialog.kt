@@ -2,35 +2,27 @@ package micropolisj.presentation.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import java.awt.Component
-import java.util.Locale
+import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.sample.SampleCity
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
-private const val DIALOG_WIDTH = 620
-private const val DIALOG_HEIGHT = 560
+private val DIALOG_SIZE = DialogSize(620, 560)
 
 /**
- * Lets the player pick a sample city in a modal dialog on top of [parent] ([SampleCityContent] in
- * the colors of [theme] at the interface size [zoom]); null if they leave without one. Java cannot
- * build the composable lambda that `setContent` takes, so this function hosts it.
+ * Lets the player pick a sample city in a dialog of [host] ([SampleCityContent] in the colors of
+ * [theme] at the interface size [zoom]); completes with null if they leave without one. Java cannot
+ * build composables, so this function hosts them.
  */
-public fun chooseSampleCity(parent: Component, theme: InterfaceTheme, zoom: Float): SampleCity? {
-  var chosen: SampleCity? = null
-  val title = formatGuiText(Locale.getDefault(), "samples.caption", emptyArray())
-  modalDialog(windowOf(parent), title, scaledSize(DIALOG_WIDTH, DIALOG_HEIGHT, zoom)) { dialog ->
-      InterfaceScale(zoom) {
-        MicropolisTheme(theme) {
-          SampleCityChooser {
-            chosen = it
-            dialog.dispose()
-          }
-        }
-      }
-    }
-    .isVisible = true
-  return chosen
-}
+public fun chooseSampleCity(
+  host: DialogHost,
+  theme: InterfaceTheme,
+  zoom: Float,
+): CompletionStage<SampleCity?> =
+  host.ask<SampleCity?>(dialogTitle("samples.caption"), DIALOG_SIZE, null) { answer ->
+    Themed(theme, zoom) { SampleCityChooser(answer) }
+  }
 
 @Composable
 private fun SampleCityChooser(onDone: (SampleCity?) -> Unit) {

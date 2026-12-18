@@ -2,37 +2,29 @@ package micropolisj.presentation.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import java.awt.Component
-import java.util.Locale
+import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.scenario.Scenario
 import micropolisj.presentation.client.scenario.ScenarioDetails
 import micropolisj.presentation.client.scenario.ShippedScenario
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
-private const val DIALOG_WIDTH = 760
-private const val DIALOG_HEIGHT = 640
+private val DIALOG_SIZE = DialogSize(760, 640)
 
 /**
- * Lets the player pick a scenario in a modal dialog on top of [parent] ([ScenarioContent] in the
- * colors of [theme] at the interface size [zoom]); null if they leave without one. Java cannot
- * build the composable lambda that `setContent` takes, so this function hosts it.
+ * Lets the player pick a scenario in a dialog of [host] ([ScenarioContent] in the colors of [theme]
+ * at the interface size [zoom]); completes with null if they leave without one. Java cannot build
+ * composables, so this function hosts them.
  */
-public fun chooseScenario(parent: Component, theme: InterfaceTheme, zoom: Float): Scenario? {
-  var chosen: Scenario? = null
-  val title = formatGuiText(Locale.getDefault(), "scenarios.caption", emptyArray())
-  modalDialog(windowOf(parent), title, scaledSize(DIALOG_WIDTH, DIALOG_HEIGHT, zoom)) { dialog ->
-      InterfaceScale(zoom) {
-        MicropolisTheme(theme) {
-          ScenarioChooser {
-            chosen = it
-            dialog.dispose()
-          }
-        }
-      }
-    }
-    .isVisible = true
-  return chosen
-}
+public fun chooseScenario(
+  host: DialogHost,
+  theme: InterfaceTheme,
+  zoom: Float,
+): CompletionStage<Scenario?> =
+  host.ask<Scenario?>(dialogTitle("scenarios.caption"), DIALOG_SIZE, null) { answer ->
+    Themed(theme, zoom) { ScenarioChooser(answer) }
+  }
 
 @Composable
 private fun ScenarioChooser(onDone: (Scenario?) -> Unit) {

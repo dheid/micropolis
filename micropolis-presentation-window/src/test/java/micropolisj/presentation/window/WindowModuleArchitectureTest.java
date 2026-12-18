@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 class WindowModuleArchitectureTest {
 
   /**
-   * The APIs a class of the window module is bound to; Android has none of them. The Compose panels
-   * and windows are AWT hosts, so the classes that wire them are platform code too.
+   * The APIs a class of the window module is bound to; Android has none of them. The classes that
+   * wire the Compose application are platform code too.
    */
   private static final List<String> PLATFORM_APIS =
       List.of(

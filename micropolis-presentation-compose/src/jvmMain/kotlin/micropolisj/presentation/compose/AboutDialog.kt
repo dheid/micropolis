@@ -2,49 +2,43 @@ package micropolisj.presentation.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import java.awt.Dialog
 import java.awt.Toolkit
-import java.awt.Window
 import java.awt.datatransfer.StringSelection
 import java.net.URI
-import java.util.Locale
+import java.util.concurrent.CompletionStage
 import java.util.function.Predicate
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.text.AboutText
 import micropolisj.presentation.client.text.LicenseText
+import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.DialogSize
 
 private const val APP_ICON = "/micropolism-128.png"
-private const val DIALOG_WIDTH = 600
-private const val DIALOG_HEIGHT = 580
+private val DIALOG_SIZE = DialogSize(600, 580)
 
 /**
- * The modal About dialog of [owner] in the colors of [theme] at the interface size [zoom], closed
- * by Close and Escape: the [AboutContent] with the system clipboard as clipboard and [browser] to
- * open the links, which tells whether a browser started.
+ * Shows the About dialog of [host] in the colors of [theme] at the interface size [zoom], closed by
+ * Close and Escape: the [AboutContent] with the system clipboard as clipboard and [browser] to open
+ * the links, which tells whether a browser started. Completes once the dialog is closed.
  */
-public fun aboutDialog(
-  owner: Window,
+public fun showAboutDialog(
+  host: DialogHost,
   theme: InterfaceTheme,
   zoom: Float,
   browser: Predicate<URI>,
-): Dialog {
-  val title = formatGuiText(Locale.getDefault(), "main.about_caption", emptyArray())
+): CompletionStage<Unit> {
   val about = AboutText.current()
-  return modalDialog(owner, title, scaledSize(DIALOG_WIDTH, DIALOG_HEIGHT, zoom)) { dialog ->
-    InterfaceScale(zoom) {
-      MicropolisTheme(theme) {
-        AboutContent(
-          texts = aboutTexts(about),
-          report = about.report(),
-          onOpen = { browser.test(URI.create(it)) },
-          onCopy = {
-            Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null)
-          },
-          onClose = dialog::dispose,
-          icon = remember { loadGameImage(APP_ICON) },
-        )
-      }
-    }
+  return host.askThemed("main.about_caption", DIALOG_SIZE, theme, zoom, Unit) { answer ->
+    AboutContent(
+      texts = aboutTexts(about),
+      report = about.report(),
+      onOpen = { browser.test(URI.create(it)) },
+      onCopy = {
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null)
+      },
+      onClose = { answer(Unit) },
+      icon = remember { loadGameImage(APP_ICON) },
+    )
   }
 }
 

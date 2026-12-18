@@ -8,13 +8,15 @@
 
 package micropolisj.presentation.window;
 
-import static micropolisj.presentation.compose.SettingsDialogKt.settingsDialog;
+import static micropolisj.presentation.compose.SettingsDialogKt.showSettingsDialog;
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
 
-import java.awt.Dialog;
-import java.awt.Window;
 import java.net.URI;
+import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
+import kotlin.Unit;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.NewCityChoice;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
@@ -25,60 +27,51 @@ import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.newcity.NewCityParts;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
 /**
- * Shows the "new city" dialog, start a new city or load a saved one, as composables in a modal
- * dialog until the window itself is Compose; an untested adapter like the other dialog hosts
- * (AGENTS.md 5.4a).
+ * Shows the "new city" dialog, start a new city or load a saved one, as composables in a dialog of
+ * the game; an untested adapter like the other dialog hosts (AGENTS.md 5.4a).
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class NewCityDialog {
+  private final DialogHost host;
+  private final UserSettings settings;
+  private final Supplier<City> cities;
+  private final CityFiles files;
+  private final SettingsActions preferences;
+  private final float zoom;
 
-  private NewCityDialog() {}
-
-  static void show(
-      Window owner,
-      boolean showCancelOption,
-      UserSettings settings,
-      Supplier<City> cities,
-      CityFiles files,
-      SettingsActions preferences,
-      float zoom) {
-    showNewCityDialog(
-        owner,
-        preferences.currentTheme(),
-        zoom,
-        dialog -> parts(dialog, showCancelOption, settings, cities, files, preferences, zoom));
+  /**
+   * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
+   * closed.
+   */
+  CompletionStage<Unit> show(boolean showCancelOption) {
+    return showNewCityDialog(
+        host, preferences.currentTheme(), zoom, close -> parts(close, showCancelOption));
   }
 
-  private static NewCityParts parts(
-      Dialog dialog,
-      boolean showCancelOption,
-      UserSettings settings,
-      Supplier<City> cities,
-      CityFiles files,
-      SettingsActions preferences,
-      float zoom) {
+  private NewCityParts parts(Runnable close, boolean showCancelOption) {
     NewCityChoice choice =
         new NewCityChoice(
             settings,
             files,
             new ComposeUserPrompts(
-                dialog,
-                new ComposePromptDialog(
-                    dialog, GuiStrings.STRINGS, preferences::currentTheme, zoom),
+                host,
+                new ComposePromptDialog(host, GuiStrings.STRINGS, preferences::currentTheme, zoom),
                 preferences::currentTheme,
                 zoom),
-            () -> ScenarioDialog.choose(dialog, preferences::currentTheme, zoom),
-            dialog::dispose);
+            () -> ScenarioDialog.choose(host, preferences::currentTheme, zoom),
+            close);
     NewCityChooser chooser =
         new NewCityChooser(
             new GeneratedMaps(cities, choice::play),
             settings.getOptions().difficulty(),
             showCancelOption,
-            dialog::dispose);
+            close);
     Browser browser = new DesktopBrowser();
     String continueName =
         showCancelOption ? null : new LastCity(settings, files::openRecent).name().orElse(null);
@@ -89,10 +82,8 @@ final class NewCityDialog {
             choice::load,
             choice::loadSample,
             choice::startScenario,
-            () ->
-                settingsDialog(dialog, preferences.currentOptions(), zoom, preferences::apply)
-                    .setVisible(true),
-            dialog::dispose),
+            () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
+            close),
         continueName,
         choice::resume,
         address -> browser.open(URI.create(address)),
