@@ -19,3 +19,5 @@ crash-*
 
 # written by allDependencies --write-locks, not used (docs/BUILD.md)
 settings-gradle.lockfile
+# the path of a local Android SDK, written by hand or by the IDE (docs/BUILD.md)
+/local.properties
