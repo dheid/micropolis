@@ -943,6 +943,12 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
   picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
   (`build/reports/compose-shots/`) before committing it.
+- 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
+  real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
+  test the real width (`setContentInSidePanelSize`).
+- 2026-12-18 – `SettingsContentSizeTest` sets the default locale for a moment, and test classes of a JVM can run at the
+  same time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
+  ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
 - 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
   the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
   image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`

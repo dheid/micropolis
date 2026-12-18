@@ -30,3 +30,9 @@ sleep 14
 xdotool mousemove 700 400 click 1 key Escape
 sleep 3
 import -window root "$out"
+# a game that died shows only a black screen, so say why
+if ! kill -0 "$game" 2>/dev/null; then
+  echo "The game exited before the screenshot; its log:" >&2
+  cat "$scratch/game.log" >&2
+  exit 1
+fi

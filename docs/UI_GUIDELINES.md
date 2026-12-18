@@ -148,9 +148,9 @@ only text, controls and `Spacing`:
   150 %, some pixels are one device pixel wider than others.
 - All tools fit on 1280 × 800 up to 175 %; larger sizes need a larger screen, as the rest of the
   window does.
-- The side panel right of the map is 260 pixels wide, enlarged with the interface (`SidePanel`), so that the map
-  keeps most of the window. Whatever shows in it fits that width in every language: tables keep a label and a value
-  column, and longer texts wrap (`WrappedLabel`).
+- The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel`, one
+  `ComposePanel` with its own folding and divider, `SidePanelState`), so that the map keeps most of the window. Whatever
+  shows in it fits that width in every language: tables keep a label and a value column, and longer texts wrap.
 - Parts beside the map fold away on a divider of their own (`FoldingPane`, a `JSplitPane` on which FlatLaf shows
   only the arrow that folds), instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPane.fixedLeftOf`), because their icons are drawn for it; dragging
@@ -174,7 +174,7 @@ is in the system font at a size whose line is at least 18 px high (`InterfaceLoo
 
 Style the controls through FlatLaf instead of by hand: headings take a style class of its type hierarchy (`h2`, `h3`,
 `h4`), never a derived font; frames are hairlines in the border color of the theme (`ThemeLineBorder`), never bevels;
-buttons that are only an icon keep the focus ring (`FocusRing`). "Turn Off Shaking and Blinking" also stops FlatLaf's
+buttons that are only an icon keep the focus ring of the theme. "Turn Off Shaking and Blinking" also stops FlatLaf's
 animations (`InterfaceLook.reduceMotion`). FlatLaf's smooth scrolling stays on, the map included, because it does not
 animate anything: it only follows precise wheels and touchpads. On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
