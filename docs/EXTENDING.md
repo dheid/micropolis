@@ -26,7 +26,7 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
    [`MicropolisTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/MicropolisTool.java) with a
    `beginStroke` that returns the stroke. Tools of size 3 and more build around the pointed tile.
 4. **The tool bar**: a row entry in `ToolPaletteModel.TOOL_ROWS` (`micropolis-presentation-client`) and the key order in
-   `ToolKeys.ORDER`, through which the keys X and Z step. An optional hold key is `main.hold.TREES.shortcut` in the
+   `ToolKeys.ORDER` (client), through which the keys X and Z step. An optional hold key is `main.hold.TREES.shortcut` in the
    strings.
 5. **The strings** (`micropolis-presentation-client/src/main/resources/strings/GuiStrings*.properties`, all ten locales,
    AGENTS.md section 4, item 5): `tool.TREES.name`, `.tip`, `.border` and `.bgcolor` (cursor colors, read by
@@ -71,7 +71,7 @@ Example: `AIR_CRASH`.
    length is the odds, so a new entry changes every seeded city and the golden masters.
 3. **The enum** [`Disaster`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/Disaster.java), the
    `switch` over it in `GameActions` (`micropolis-presentation-client`) and in `PlayCommands.disaster` (playtest), and
-   the list in `MainMenuBar` (the disaster menu). The `switch` expressions are exhaustive, so the compiler names
+   the list in `MainMenu` (the disaster menu). The `switch` expressions are exhaustive, so the compiler names
    each place you forgot.
 4. **Messages**: a constant of `MicropolisMessage` with entries in `CityMessages*.properties`; the menu and prompt
    texts `menu.disasters.<NAME>`, `.key`, `disaster.<NAME>.query` and `.start` in `GuiStrings*.properties`.

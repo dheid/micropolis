@@ -34,7 +34,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
-import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import micropolisj.foundation.map.CityLocation;
@@ -52,6 +51,9 @@ import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
+import micropolisj.presentation.client.keys.ContentKeys;
+import micropolisj.presentation.client.keys.GameKeys;
+import micropolisj.presentation.client.keys.ToolKeys;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.PlayedCity;
 import micropolisj.presentation.client.loop.SimulationListener;
@@ -59,6 +61,8 @@ import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
+import micropolisj.presentation.client.menu.MainMenu;
+import micropolisj.presentation.client.menu.MenuState;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
@@ -73,6 +77,7 @@ import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.RecentCities;
@@ -86,7 +91,6 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
-import micropolisj.presentation.client.tool.ToolSelection;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
@@ -96,10 +100,7 @@ import micropolisj.presentation.compose.status.StatusBar;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
 import micropolisj.presentation.compose.window.GameWindow;
 import micropolisj.presentation.compose.window.GameWindowParts;
-import micropolisj.presentation.views.input.ContentShortcuts;
 import micropolisj.presentation.views.input.SpaceKey;
-import micropolisj.presentation.views.input.ToolKeys;
-import micropolisj.presentation.window.secret.SecretFinder;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.DesktopBrowser;
@@ -151,7 +152,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final ScenarioVerdict verdicts;
   private final SettingsActions preferences;
   private final CityFiles files;
-  private final MainMenuBar menuBar;
+  private final MenuState menuState;
+  private final MainMenu menu;
   private final WindowPlacement placement;
   private final CityViews views;
   private final Secrets secrets;
@@ -277,8 +279,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     MenuWindows windows = openedWindows();
-    menuBar =
-        new MainMenuBar(
+    menuState = new MenuState(getPlayed().getSettings().getOptions());
+    menu =
+        new MainMenu(
             actions,
             preferences,
             files,
@@ -287,11 +290,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             zoom,
             windows,
             strokes,
-            new MenuItems(errors));
+            menuState,
+            errors);
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
-    menuBar.showRecentCities(settings.getRecentCities());
-    frame.setJMenuBar(menuBar);
+    menuState.showRecentCities(settings.getRecentCities());
 
     palette = new ToolPalettePanel(this::useTool, currentTheme(), zoomFactor());
     statusBar =
@@ -301,11 +304,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             speed -> errors.guard(() -> chooseSpeed(speed)),
             currentTheme(),
             zoomFactor());
-    buildLayout();
+    buildLayout(errors);
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     placement = new WindowPlacement(settings, MainWindow::screenBounds);
     restoreWindowBounds();
-    bindKeys(errors);
     listenToWindow(errors);
 
     // start things up
@@ -360,15 +362,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return space;
   }
 
-  private void watchTypedKeys() {
-    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-    keyboard.addKeyEventDispatcher(secretFinder);
-    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(secretFinder));
-  }
-
   private void announceSecret(String announcement) {
     messages.append(announcement);
-    menuBar.setSecretsVisible(true);
+    menuState.showSecrets(true);
   }
 
   // a daemon, so that it never keeps the game running; an interrupted write damages nothing
@@ -377,27 +373,30 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
   }
 
-  private void buildLayout() {
+  private void buildLayout(ErrorReporter errors) {
     frame.setIconImages(AppIcon.windowImages());
-    gameWindow.layOut(new GameWindowParts(demandGauge, statusBar, palette, map, graphs, sidePanel));
-    listenForToolKeys(palette);
+    GameKeys keys = gameKeys(errors);
+    gameWindow.layOut(
+        new GameWindowParts(demandGauge, statusBar, palette, map, graphs, sidePanel, keys, menu));
+    hooks.onDeactivated(keys::releaseAll);
+    // an autosave may have been written while the window was in the background
+    hooks.onDeactivated(() -> menuState.showAutosaves(autosave.hasSaves()));
     PlayerViewReport.start(map.getState().getView(), playerView);
   }
 
-  private void bindKeys(ErrorReporter errors) {
-    watchTypedKeys();
-    JComponent content = frame.getRootPane();
-    ContentShortcuts.bind(
-        content,
-        zoom::step,
-        () -> {
-          sounds.stopAll();
-          if (!tools.cancelStroke()) {
-            notificationBoard.dismiss();
-          }
-        },
-        () -> actions.chooseSpeed(Speed.PAUSED));
-    ContentShortcuts.bindSpeeds(content, speed -> errors.guard(() -> actions.chooseSpeed(speed)));
+  private GameKeys gameKeys(ErrorReporter errors) {
+    ContentKeys content =
+        new ContentKeys(
+            zoom::step,
+            () -> {
+              sounds.stopAll();
+              if (!tools.cancelStroke()) {
+                notificationBoard.dismiss();
+              }
+            },
+            () -> actions.chooseSpeed(Speed.PAUSED),
+            speed -> errors.guard(() -> actions.chooseSpeed(speed)));
+    return new GameKeys(new ToolKeys(palette), content, secretFinder);
   }
 
   private void useTool(@Nullable MicropolisTool tool) {
@@ -406,15 +405,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     playerView.selectTool(tool);
     // the cursor takes the shape and the color of the new tool at once
     cursor.show();
-  }
-
-  private void listenForToolKeys(ToolSelection palette) {
-    ToolKeys keys =
-        new ToolKeys(palette, e -> frame.equals(SwingUtilities.getRoot(e.getComponent())));
-    KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-    keyboard.addKeyEventDispatcher(keys);
-    hooks.onDeactivated(keys::release);
-    hooks.onClosed(() -> keyboard.removeKeyEventDispatcher(keys));
   }
 
   /** Shows the window and continues the last city, or asks the player what to play. */
@@ -542,17 +532,18 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private void showRecentCities() {
-    menuBar.showRecentCities(settings.getRecentCities());
+    menuState.showRecentCities(settings.getRecentCities());
   }
 
   private void reloadOptions() {
-    menuBar.showOptions(
+    menuState.showAutosaves(autosave.hasSaves());
+    menuState.showOptions(
         getPlayed().getSettings().getOptions(),
         settings.getOptions().sound(),
         settings.getOptions().announceScenario(),
         map.getState().getInterpolationMode(),
         settings.getOptions().undo());
-    menuBar.setSecretsVisible(secrets.isAnyFound());
+    menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),
         zoomFactor(),

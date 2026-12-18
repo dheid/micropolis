@@ -181,7 +181,7 @@ zooms with the wheel; the setting decides where the system cannot tell them apar
 except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
 with the left one while Space is held; `SpaceKey` takes Space from the focused control only while the pointer is over the
 map, so that it still presses buttons elsewhere. The letter keys of the original (B, R, P, T, Q held, X, Z) belong to
-`ToolKeys`; they are additional shortcuts only, every tool stays selectable without holding a key. Tab and Enter apply
+`ToolKeys` (client); they are additional shortcuts only, every tool stays selectable without holding a key. Tab and Enter apply
 the tool while the map has the focus (a click gives it too), so Ctrl+Tab and Shift+Tab leave the map. Space stays the
 drag key of the mouse and applies nothing, because it would mean two things over the map.
 
