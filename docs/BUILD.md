@@ -143,6 +143,9 @@ and static analysis stay in separate jobs.
   commits once the same job of the new commit has saved one. Windows and macOS keep running everything. The Linux
   build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
+  The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
+  compiles (Error Prone, NullAway), so a mistake there fails within about a minute instead of after the tests; it is
+  no required check, because `Static analysis` runs the same tasks again.
 - Rejected: a merge queue, because the ruleset of `main` does not require branches to be up to date
   (`strict_required_status_checks_policy: false`), so it would only add a run of the checks before each merge. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
   moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests

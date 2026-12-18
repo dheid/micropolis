@@ -321,6 +321,37 @@ jobs:
           echo "Windows build parts: $RESULT"
           [ "$RESULT" = success ]
 
+  quick-check:
+    # Early feedback: the formatting check and the compiler with Error Prone and NullAway, which find most mistakes,
+    # fail here within about a minute instead of after the tests. It reuses the compiled code that "Static
+    # analysis" saved on main, so it only compiles what the change affects. Not a required check: the other jobs
+    # run the same checks again, so it adds a signal, never a gate (docs/BUILD.md, "Gradle CI caches").
+    name: Quick check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-code-change
+      - name: Set up JDK 25 and caches
+        if: steps.scope.outputs.code == 'true'
+        uses: ./.github/actions/setup-java-gradle
+        with:
+          build-logic-cache: true
+          game-cache: read
+          game-cache-name: analysis
+      - name: Check formatting and compile
+        if: steps.scope.outputs.code == 'true'
+        shell: bash
+        run: ./gradlew --continue spotlessCheck classes testClasses --warning-mode=fail
+
   analysis:
     # Runs next to the builds instead of inside them, because SpotBugs and PMD took about a minute of
     # the Linux build's critical path. Locally they still run before the tests (AGENTS.md, section 3).
