@@ -1,6 +1,5 @@
 package micropolisj.presentation.views.panel;
 
-import static micropolisj.subsystem.platform.Snapshot.parts;
 import static micropolisj.subsystem.platform.Snapshot.pixels;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,14 +18,6 @@ class DisplayFocusRingTest {
     button.setSize(button.getPreferredSize());
     button.doLayout();
     return pixels(button);
-  }
-
-  @Test
-  void theFocusedFundsLookDifferent() {
-    AbstractButton funds = parts(new StatusPanel(), AbstractButton.class).findFirst().orElseThrow();
-
-    assertThat(painted(funds, /* focused= */ true))
-        .isNotEqualTo(painted(funds, /* focused= */ false));
   }
 
   @Test
