@@ -46,6 +46,16 @@ class CityFileNamesTest {
   }
 
   @Test
+  void recognizesACityFileByItsExtension() {
+    assertThat(CityFileNames.isCityFile("Berlin.cty")).isTrue();
+  }
+
+  @Test
+  void rejectsOtherFilesAsCityFiles() {
+    assertThat(CityFileNames.isCityFile("notes.txt")).isFalse();
+  }
+
+  @Test
   void namesTheFileInAMessage() {
     assertThat(CityFileNames.message("main.error_open_city", NAMED))
         .isEqualTo(

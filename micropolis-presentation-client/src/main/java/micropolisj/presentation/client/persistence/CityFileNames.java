@@ -13,6 +13,11 @@ public final class CityFileNames {
 
   private CityFileNames() {}
 
+  /** Whether {@code name} is the name of a city file, which the file dialogs offer. */
+  public static boolean isCityFile(String name) {
+    return name.endsWith(SUFFIX);
+  }
+
   public static File withExtension(File file) {
     return file.getName().endsWith(SUFFIX) ? file : new File(file.getPath() + SUFFIX);
   }

@@ -1,12 +1,13 @@
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.compose.file.CityFileDialogKt.chooseCityFile;
+
 import java.awt.Component;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Supplier;
-import javax.swing.JOptionPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.setting.InterfaceTheme;
@@ -19,11 +20,10 @@ import micropolisj.presentation.client.prompt.SaveChoice;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.views.prompt.CityChooser;
 
 /** Asks the player with dialogs on top of a window. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class SwingUserPrompts implements UserPrompts {
+final class ComposeUserPrompts implements UserPrompts {
   private static final ResourceBundle STRINGS = GuiStrings.STRINGS;
   private static final PromptSpecs SPECS = new PromptSpecs(STRINGS);
 
@@ -38,12 +38,14 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public Optional<File> chooseCityToSave() {
-    return CityChooser.choose(chooser -> chooser.showSaveDialog(parent));
+    return Optional.ofNullable(
+        chooseCityFile(parent, "menu.game.save_as", /* saving= */ true, /* directory= */ null));
   }
 
   @Override
   public Optional<File> chooseCityToOpen() {
-    return CityChooser.choose(chooser -> chooser.showOpenDialog(parent));
+    return Optional.ofNullable(
+        chooseCityFile(parent, "menu.game.load", /* saving= */ false, /* directory= */ null));
   }
 
   @Override
@@ -53,10 +55,9 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public Optional<File> chooseAutosaveToOpen(Path directory) {
-    return CityChooser.choose(chooser -> {
-      chooser.setCurrentDirectory(directory.toFile());
-      return chooser.showOpenDialog(parent);
-    });
+    return Optional.ofNullable(
+        chooseCityFile(
+            parent, "menu.game.restore_autosave", /* saving= */ false, directory.toFile()));
   }
 
   @Override
@@ -71,7 +72,7 @@ final class SwingUserPrompts implements UserPrompts {
 
   @Override
   public void showInformation(String title, String text) {
-    JOptionPane.showMessageDialog(parent, text, title, JOptionPane.INFORMATION_MESSAGE);
+    dialog.ask(SPECS.information(title, text));
   }
 
   @Override

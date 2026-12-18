@@ -34,13 +34,10 @@ class FrontEndArchitectureTest {
   private static final Set<String> SYSTEM_CLOCK_METHODS =
       Set.of("now", "system", "systemUTC", "systemDefaultZone", "currentTimeMillis", "nanoTime");
 
-  /** Modal dialogs block headless tests; logic asks the player through {@code UserPrompts}. */
+  /** Swing dialog boxes are gone; the player is asked through {@code UserPrompts}. */
   private static final ArchRule ONLY_PROMPT_ADAPTERS_OPEN_DIALOG_BOXES =
       onlyAdaptersUse(
-          "dialog boxes",
-          assignableTo(JOptionPane.class).or(assignableTo(JFileChooser.class)),
-          "micropolisj.presentation.window.SwingUserPrompts",
-          "micropolisj.presentation.views.prompt.CityChooser");
+          "dialog boxes", assignableTo(JOptionPane.class).or(assignableTo(JFileChooser.class)));
 
   /** Tests run without a sound card; logic plays sounds through {@code SoundOutput}. */
   private static final ArchRule ONLY_THE_SOUND_ADAPTER_PLAYS_SOUND =
