@@ -3,9 +3,11 @@ package micropolisj.presentation.views.panel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Point;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.minimap.ViewFrame;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
@@ -90,7 +92,11 @@ class MapScrollViewportTest {
   }
 
   @Test
-  void stopsReportingWhenTheListenerLeaves() {
+  void stopsReportingWhenTheListenerLeaves()
+      throws InvocationTargetException, InterruptedException {
+    // layout events of the setup are delivered on the event thread later and would race the
+    // listener
+    SwingUtilities.invokeAndWait(() -> {});
     AtomicInteger changes = new AtomicInteger();
     viewport.subscribe(changes::incrementAndGet).run();
 
