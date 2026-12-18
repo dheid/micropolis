@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
@@ -90,7 +91,7 @@ public fun ScenarioContent(
     // the briefing takes only the room the buttons leave, or a long one pushes them out
     Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       Column(
-        Modifier.width(LIST_WIDTH).focusable().selectableGroup().semantics {
+        Modifier.width(LIST_WIDTH).focusRing().focusable().selectableGroup().semantics {
           contentDescription = texts.list
         }
       ) {

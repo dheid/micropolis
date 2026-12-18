@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val DETAILS_HEIGHT = 240.dp
@@ -65,7 +66,9 @@ private fun DetailsToggle(details: String, label: String, expanded: String, coll
   OutlinedButton(
     onClick = { shown = !shown },
     // the desktop hands no state description to screen readers
-    Modifier.semantics { contentDescription = "$label, ${if (shown) expanded else collapsed}" },
+    Modifier.focusRing().semantics {
+      contentDescription = "$label, ${if (shown) expanded else collapsed}"
+    },
   ) {
     Text(label)
   }

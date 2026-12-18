@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
@@ -87,6 +88,7 @@ public fun SampleCityContent(
       Column(
         Modifier.width(LIST_WIDTH)
           .verticalScroll(rememberScrollState())
+          .focusRing()
           .focusable()
           .selectableGroup()
           .semantics { contentDescription = texts.list }

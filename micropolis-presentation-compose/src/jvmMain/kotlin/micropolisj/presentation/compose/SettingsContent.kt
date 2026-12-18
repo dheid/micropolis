@@ -37,6 +37,7 @@ import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** The width of the settings form before the interface size is applied. */
@@ -158,6 +159,7 @@ private fun Choices(options: GameOptions, change: (SettingsModel.() -> Unit) -> 
 private fun Switch(key: String, checked: Boolean, onChange: (Boolean) -> Unit) {
   Row(
     Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.target)
+      .focusRing()
       .toggleable(checked, role = Role.Checkbox, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -170,6 +172,7 @@ private fun Switch(key: String, checked: Boolean, onChange: (Boolean) -> Unit) {
 private fun Radio(label: String, selected: Boolean, onSelect: () -> Unit) {
   Row(
     Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.target)
+      .focusRing()
       .selectable(selected, role = Role.RadioButton, onClick = onSelect),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -203,7 +206,7 @@ private fun <T> Dropdown(
     Box {
       OutlinedButton(
         onClick = { expanded = true },
-        Modifier.semantics { contentDescription = label },
+        Modifier.focusRing().semantics { contentDescription = label },
         enabled = enabled,
       ) {
         Text(name(current), style = MicropolisTheme.type.label)
