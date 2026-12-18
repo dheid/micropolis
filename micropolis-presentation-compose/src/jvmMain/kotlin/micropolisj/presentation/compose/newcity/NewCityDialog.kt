@@ -27,7 +27,7 @@ import micropolisj.presentation.compose.dialog.DialogSize
 import micropolisj.presentation.compose.dialogTitle
 import micropolisj.presentation.compose.guiText
 
-private val DIALOG_SIZE = DialogSize(820, 520)
+internal val NEW_CITY_DIALOG_SIZE = DialogSize(820, 600)
 
 /**
  * What the "new city" dialog needs from the game: the [chooser] with the maps, whether the window
@@ -59,7 +59,11 @@ public fun showNewCityDialog(
 ): CompletionStage<Unit> {
   lateinit var parts: NewCityParts
   val dialog =
-    host.open<Unit>(dialogTitle("welcome.caption"), DIALOG_SIZE, { parts.chooser.dismiss() }) {
+    host.open<Unit>(
+      dialogTitle("welcome.caption"),
+      NEW_CITY_DIALOG_SIZE,
+      { parts.chooser.dismiss() },
+    ) {
       Themed(theme, zoom) { NewCityScreen(parts) }
     }
   parts = create.apply { dialog.answer(Unit) }
