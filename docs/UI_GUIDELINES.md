@@ -150,7 +150,7 @@ only text, controls and `Spacing`:
   window does.
 - The side panel right of the map is 260 pixels wide, enlarged with the interface (`SidePanel`), so that the map
   keeps most of the window. Whatever shows in it fits that width in every language: tables keep a label and a value
-  column, and longer texts wrap (`WrappedLabel`, `EvaluationPaneTest`).
+  column, and longer texts wrap (`WrappedLabel`).
 - Parts beside the map fold away on a divider of their own (`FoldingPane`, a `JSplitPane` on which FlatLaf shows
   only the arrow that folds), instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPane.fixedLeftOf`), because their icons are drawn for it; dragging

@@ -20,7 +20,6 @@ import micropolisj.presentation.client.budget.BudgetModel;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
-import micropolisj.presentation.views.panel.EvaluationPane;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.subsystem.render.OverlayMapView;
@@ -41,13 +40,10 @@ final class PanelPicture {
     return Canvas.paint(picture, picture.getPreferredSize());
   }
 
-  static BufferedImage evaluation(
-      EvaluationView evaluation, CitySettings settings, CityEventSource events) {
-    EvaluationPane panel =
-        new EvaluationPane(evaluation, () -> settings.getOptions().gameLevel(), events);
-    BufferedImage image = Canvas.paint(panel, panel.getPreferredSize());
-    events.unsubscribe(panel);
-    return image;
+  static BufferedImage evaluation(EvaluationView evaluation, CitySettings settings) {
+    JComponent table =
+        EvaluationPicture.create(evaluation, () -> settings.getOptions().gameLevel());
+    return Canvas.paint(table, table.getPreferredSize());
   }
 
   static BufferedImage graphs(HistoryView history, CityEventSource events) {

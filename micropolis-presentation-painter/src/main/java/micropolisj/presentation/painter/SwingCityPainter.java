@@ -56,8 +56,7 @@ public final class SwingCityPainter implements CityPainter {
       case MAP -> MapPicture.paint(city.getMapSource(), request);
       case MINIMAP -> PanelPicture.miniMap(city.getMapSource(), request);
       case BUDGET -> PanelPicture.budget(city.getBudget(), city.getBudgetNumbers());
-      case EVALUATION ->
-          PanelPicture.evaluation(city.getEvaluation(), city.getSettings(), city.getCityEvents());
+      case EVALUATION -> PanelPicture.evaluation(city.getEvaluation(), city.getSettings());
       case GRAPHS -> PanelPicture.graphs(city.getHistory(), city.getCityEvents());
       case ZONE -> PanelPicture.zone(city.getMapSource(), city.getZoneQuery(), request);
       case MESSAGES -> PanelPicture.messages(request);

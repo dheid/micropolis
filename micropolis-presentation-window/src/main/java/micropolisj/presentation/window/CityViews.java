@@ -7,7 +7,7 @@ import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
-import micropolisj.presentation.views.panel.EvaluationPane;
+import micropolisj.presentation.compose.evaluation.EvaluationPanel;
 import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
@@ -17,7 +17,7 @@ import micropolisj.subsystem.render.MicropolisDrawingArea;
 record CityViews(
     MicropolisDrawingArea map,
     MiniMapPanel miniMap,
-    EvaluationPane evaluation,
+    EvaluationPanel evaluation,
     BiConsumer<DemandView, CityEventSource> demand,
     GraphsPane graphs,
     NotificationBoard notification,

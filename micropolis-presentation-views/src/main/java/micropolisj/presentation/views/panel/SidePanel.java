@@ -54,7 +54,7 @@ public final class SidePanel extends JPanel {
   public SidePanel(
       MiniMapPanel miniMap,
       MessagesPane messages,
-      EvaluationPane evaluation,
+      JComponent evaluation,
       JComponent notification,
       NotificationBoard board) {
     super(new BorderLayout());

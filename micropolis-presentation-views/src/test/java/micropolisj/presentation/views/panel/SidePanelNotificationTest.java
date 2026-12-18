@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.util.Locale;
 import java.util.Random;
+import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -29,7 +30,7 @@ class SidePanelNotificationTest {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final MessagesPane messages = new MessagesPane();
-  private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
+  private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final JPanel notification = new JPanel();
   private final NotificationBoard board = CityPanels.notificationBoard(city);
   private final SidePanel side =

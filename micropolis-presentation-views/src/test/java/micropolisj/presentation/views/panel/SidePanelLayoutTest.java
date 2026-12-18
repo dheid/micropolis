@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.awt.Container;
 import java.util.Arrays;
 import java.util.Random;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -28,7 +29,7 @@ class SidePanelLayoutTest {
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
   private final MessagesPane messages = new MessagesPane();
-  private final EvaluationPane evaluation = CityPanels.evaluationPane(city);
+  private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final SidePanel side =
       new SidePanel(
           CityPanels.miniMapPanel(city, map, new JScrollPane(map)),

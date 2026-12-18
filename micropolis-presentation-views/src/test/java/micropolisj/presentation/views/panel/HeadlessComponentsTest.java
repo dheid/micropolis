@@ -12,15 +12,6 @@ import org.junit.jupiter.api.Test;
 class HeadlessComponentsTest {
 
   @Test
-  void evaluationPaneShowsEvaluation() {
-    EvaluationPane pane = CityPanels.evaluationPane(city());
-    pane.evaluationChanged();
-    CityReplacement.show(pane, city());
-
-    assertThat(paintsContent(pane)).isTrue();
-  }
-
-  @Test
   void graphsPanePaintsEveryGraph() {
     GraphsPane pane = CityPanels.graphsPane(city());
     pane.censusChanged();
