@@ -114,7 +114,9 @@ and static analysis stay in separate jobs.
   saved one holds only what the build needs and does not grow with every fallback. All jobs share one key per system,
   so the first one to finish would otherwise save it: the static analysis without the test dependencies, or CodeQL with
   even less. Pull requests that change the warm-up run it without saving, because their caches would only take space
-  from those of `main`.
+  from those of `main`. On Linux it also runs the tasks of the job `Android check` after `build`, because `build` never
+  includes `micropolis-android-check`, so the Gradle home lacked aapt2, the desugaring library and the other artifacts
+  of the Android Gradle Plugin, which that job downloaded from Google's repository in every run.
 - The repository has a 10 GB cache quota, and GitHub evicts the oldest caches when it is full. On 2026-12-17 it was full
   (9.9 GB): four Gradle homes per system of 0.7–0.9 GB each, plus 3.4 GB of `setup-java-Linux-x64-gradle-*` caches that
   `dependency-submission.yml` wrote on every push to `main` (`cache-provider: basic`). That workflow runs with
@@ -124,8 +126,9 @@ and static analysis stay in separate jobs.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
   remains.
 - What a job still downloads with full caches: the Gradle home, checkout and the actions. The JDK comes from the
-  runner image (`Resolved Java 25 from tool-cache`), and `sdkmanager` in the Android check took 9 s (2026-12-17), too
-  little to pay for a cache of its own.
+  runner image (`Resolved Java 25 from tool-cache`), and `sdkmanager` in the Android check
+  (`.github/actions/install-android-platform`) took 9 s (2026-12-17), too little to pay for a cache of its own in the
+  full cache quota.
 - It stops the Gradle and Kotlin daemons before saving: on Windows they hold lock files that `tar` cannot read, and on
   Linux the Gradle daemon cleans the Gradle home up while it stops, so `tar` failed with "file changed as we read it".
 - The build cache is off, except for `build-logic` in `build.yml`, `cache-warm.yml` and the CodeQL job `java-kotlin` (input `build-logic-cache`): its

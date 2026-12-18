@@ -449,13 +449,8 @@ jobs:
           game-cache: ${{ github.event_name == 'push' && 'write' || 'read' }}
           game-cache-name: android
       - name: Install the Android platform
-        # The runner image has an SDK (ANDROID_HOME), but not necessarily the platforms 37.0 and 37.1 (the Compose
-        # libraries need 37.1) and the build tools.
         if: steps.scope.outputs.code == 'true'
-        shell: bash
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
+        uses: ./.github/actions/install-android-platform
       - name: D8, compile and lint against minSdk 35
         # One Gradle run configures the build once instead of four times; --continue still reports every finding.
         # - assembleRelease runs D8 over foundation, gameplay and client, and lintRelease fails on an API that
