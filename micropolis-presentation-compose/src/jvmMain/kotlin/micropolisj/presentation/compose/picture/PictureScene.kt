@@ -8,6 +8,10 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import java.util.Locale
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -19,8 +23,28 @@ private const val TALLEST_PANEL = 4096
 /** Pictures show the light theme, as the Swing pictures did. */
 private val THEME = InterfaceTheme.LIGHT
 
+/**
+ * Compose keeps observers that belong to the thread that first laid out a scene, so every picture
+ * is drawn on this one thread, whichever thread asks for it.
+ */
+private val DRAWING_THREAD: ExecutorService = Executors.newSingleThreadExecutor { task ->
+  Thread(task, "playtest-pictures").apply { isDaemon = true }
+}
+
+private fun <T> onDrawingThread(drawing: () -> T): T =
+  try {
+    DRAWING_THREAD.submit(Callable(drawing)).get()
+  } catch (failed: ExecutionException) {
+    throw failed.cause ?: failed
+  }
+
 /** The PNG file of [content] drawn without a window in a picture [width] by [height] pixels. */
-internal fun renderPng(width: Int, height: Int, content: @Composable () -> Unit): ByteArray {
+internal fun renderPng(width: Int, height: Int, content: @Composable () -> Unit): ByteArray =
+  onDrawingThread {
+    draw(width, height, content)
+  }
+
+private fun draw(width: Int, height: Int, content: @Composable () -> Unit): ByteArray {
   val scene = ImageComposeScene(width = width, height = height, content = content)
   return try {
     checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }.bytes
@@ -45,8 +69,10 @@ internal fun renderPanel(
       MicropolisTheme(THEME) { Box(modifier.fillMaxWidth()) { content() } }
     }
   }
-  measure(width) { panel(Modifier.onSizeChanged { measured = it.height }) }
-  return renderPng(width, maxOf(measured, minimumHeight)) { panel(Modifier) }
+  return onDrawingThread {
+    measure(width) { panel(Modifier.onSizeChanged { measured = it.height }) }
+    draw(width, maxOf(measured, minimumHeight)) { panel(Modifier) }
+  }
 }
 
 /** The PNG file of the panel [content] in [locale], [width] by [height] pixels. */

@@ -6,10 +6,12 @@ import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.ServiceLoader;
+import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
 import micropolisj.foundation.map.MapState;
 import micropolisj.gameplay.City;
@@ -46,13 +48,21 @@ class ComposeCityPainterTest {
         Locale.US);
   }
 
-  private BufferedImage paint(City city, PictureRequest request) throws IOException {
+  private byte[] paint(City city, PictureRequest request) {
+    try {
+      return painter.paint(city, request);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private BufferedImage image(City city, PictureRequest request) throws IOException {
     return ImageIO.read(new ByteArrayInputStream(painter.paint(city, request)));
   }
 
   @Test
   void paintsAMapSectionAtTheTileSize() throws IOException {
-    BufferedImage image = paint(city(), request(PictureView.MAP, null));
+    BufferedImage image = image(city(), request(PictureView.MAP, null));
 
     assertThat(new Dimension(image.getWidth(), image.getHeight()))
         .isEqualTo(new Dimension(30 * 8, 20 * 8));
@@ -60,7 +70,7 @@ class ComposeCityPainterTest {
 
   @Test
   void framesTheMarkedTile() throws IOException {
-    BufferedImage image = paint(city(), request(PictureView.MAP, new Tile(12, 13)));
+    BufferedImage image = image(city(), request(PictureView.MAP, new Tile(12, 13)));
 
     assertThat(image.getRGB(2 * 8, 3 * 8)).isEqualTo(0xffff00ff);
   }
@@ -68,7 +78,7 @@ class ComposeCityPainterTest {
   @ParameterizedTest
   @EnumSource(PictureView.class)
   void paintsEveryView(PictureView view) throws IOException {
-    BufferedImage image = paint(city(), request(view, new Tile(12, 13)));
+    BufferedImage image = image(city(), request(view, new Tile(12, 13)));
 
     assertThat(image.getWidth() * image.getHeight()).isGreaterThan(1000);
   }
@@ -80,6 +90,19 @@ class ComposeCityPainterTest {
     PictureRequest request = request(view, new Tile(12, 13));
 
     assertThat(painter.paint(city, request)).isEqualTo(painter.paint(city, request));
+  }
+
+  // Compose observers belong to one thread, and the tests of a JVM run on several
+  @ParameterizedTest
+  @EnumSource(PictureView.class)
+  void paintsOnWhicheverThreadAsks(PictureView view) throws Exception {
+    City city = city();
+    PictureRequest request = request(view, new Tile(12, 13));
+    painter.paint(city, request);
+
+    byte[] picture = CompletableFuture.supplyAsync(() -> paint(city, request)).get();
+
+    assertThat(picture).isEqualTo(painter.paint(city, request));
   }
 
   @Test
