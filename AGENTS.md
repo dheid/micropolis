@@ -906,4 +906,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
   findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module – run it after each larger step
   instead of waiting for `build`.
+- 2026-12-18 – Skiko's `libskiko-linux-x64.so` needs `libGL.so.1`, which the core24 snap lacks (`libgl1` in `snap/snapcraft.yaml`),
+  and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test
+  searches by class `micropolisj` and matches the names itself (`find_window`); without the library the Compose
+  dialog throws in the event thread and its window stays unmapped, which looks like "no window".
 
