@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.awt.ComposePanel
+import java.awt.Dimension
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
@@ -33,6 +34,10 @@ public class CityMapPanel(
   init {
     panel.setContent { MicropolisTheme(currentTheme) { CityMap(state, currentZoom) } }
     forwardKeys(panel)
+    // Compose cannot measure a map that fills whatever it gets, so the window packs around the
+    // whole map, as it did around the Swing drawing area, and its placement limits it to the screen
+    val view = state.view
+    panel.preferredSize = Dimension(view.columns * view.tileSize, view.rows * view.tileSize)
   }
 
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
