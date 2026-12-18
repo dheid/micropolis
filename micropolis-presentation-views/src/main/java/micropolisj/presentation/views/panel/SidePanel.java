@@ -43,7 +43,7 @@ public final class SidePanel extends JPanel {
   private final FoldingPane evaluationFold;
   private final JPanel messagesSection;
   private final JPanel messageArea = new JPanel(new BorderLayout());
-  private final JScrollPane messageList;
+  private final JComponent messageList;
 
   /** Where the divider below the messages was before a notification took their place. */
   private int messagesPlace;
@@ -53,14 +53,14 @@ public final class SidePanel extends JPanel {
 
   public SidePanel(
       MiniMapPanel miniMap,
-      MessagesPane messages,
+      JComponent messages,
       JComponent evaluation,
       JComponent notification,
       NotificationBoard board) {
     super(new BorderLayout());
     miniMap.preferWidth(WIDTH);
-    // scroll, so that nothing is cut off with a large interface
-    messageList = roomFor(scrolling(messages));
+    // the messages scroll themselves, so that nothing is cut off with a large interface
+    messageList = roomFor(messages);
     // the notification details a message, so it takes the place of the messages while shown
     messageArea.add(notification, BorderLayout.CENTER);
     messageArea.add(messageList, BorderLayout.CENTER);
@@ -135,7 +135,8 @@ public final class SidePanel extends JPanel {
     return section;
   }
 
-  private static JScrollPane roomFor(JScrollPane messages) {
+  private static JComponent roomFor(JComponent messages) {
+    messages.setPreferredSize(Spacing.size(WIDTH, MESSAGES_HEIGHT));
     messages.setMinimumSize(Spacing.size(0, MESSAGES_HEIGHT));
     return messages;
   }

@@ -29,7 +29,7 @@ class SidePanelNotificationTest {
 
   private final City city = new City(new Random(1));
   private final MicropolisDrawingArea map = CityMaps.drawingArea(city);
-  private final MessagesPane messages = new MessagesPane();
+  private final JComponent messages = new JPanel();
   private final JComponent evaluation = CityPanels.evaluationStandIn();
   private final JPanel notification = new JPanel();
   private final NotificationBoard board = CityPanels.notificationBoard(city);
@@ -72,7 +72,7 @@ class SidePanelNotificationTest {
   void hidesTheMessagesWhileItShowsANotification() {
     notifyOfAMonster();
 
-    assertThat(scrollOf(messages).isVisible()).isFalse();
+    assertThat(messages.isVisible()).isFalse();
   }
 
   @Test
@@ -81,7 +81,7 @@ class SidePanelNotificationTest {
 
     board.dismiss();
 
-    assertThat(scrollOf(messages).isVisible()).isTrue();
+    assertThat(messages.isVisible()).isTrue();
   }
 
   @Test

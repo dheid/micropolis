@@ -10,9 +10,9 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.SimulationLoop;
+import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.GameFormats;
-import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 import micropolisj.testing.CityMaps;
 import micropolisj.testing.CityPanels;
@@ -34,7 +34,7 @@ class CityViewsTest {
             (demand, events) -> {},
             CityPanels.graphsPane(city),
             CityPanels.notificationBoard(city),
-            new MessagesPane(),
+            new MessageLog(),
             new StatusBarModel());
     views.show(city);
     return views;
@@ -91,7 +91,7 @@ class CityViewsTest {
 
     showAnotherCity(views);
 
-    assertThat(views.messages().getText()).isEmpty();
+    assertThat(views.messages().lines()).isEmpty();
   }
 
   @Test

@@ -42,10 +42,12 @@ parts:
     source: build/snap
     parse-info: [usr/share/metainfo/io.github.dheid.micropolis.metainfo.xml]
     # the libraries that the Java runtime loads (ldd of build/snap/Micropolis/lib/runtime/lib/*.so,
-    # fontconfig and the sound output) and the base snap lacks
+    # fontconfig and the sound output) and Skiko's libskiko-linux-x64.so (libGL.so.1, which draws the Compose
+    # dialogs) need and the base snap lacks
     stage-packages:
       - libasound2t64
       - libfontconfig1
+      - libgl1
       - libpulse0
       - libx11-6
       - libxext6
@@ -73,6 +75,7 @@ lint:
         - Micropolis/lib/libapplauncher.so
         - Micropolis/lib/runtime/lib/*.so
         - usr/lib/*/libfontconfig.so*
+        - usr/lib/*/libGL.so*
         - usr/lib/*/libXext.so*
         - usr/lib/*/libXi.so*
         - usr/lib/*/libXrender.so*

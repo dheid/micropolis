@@ -6,22 +6,22 @@ import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
+import javax.swing.JPanel;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.evaluation.EvaluationView;
-import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.statistics.HistoryView;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.gameplay.view.ZoneQuery;
 import micropolisj.presentation.client.budget.BalanceTable;
 import micropolisj.presentation.client.budget.BudgetModel;
+import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.playtest.picture.PictureRequest;
 import micropolisj.presentation.playtest.picture.Tile;
 import micropolisj.presentation.views.panel.GraphsPane;
-import micropolisj.presentation.views.panel.MessagesPane;
 import micropolisj.subsystem.render.OverlayMapView;
 
 /** The panels and dialogs of the game. */
@@ -67,10 +67,9 @@ final class PanelPicture {
   }
 
   static BufferedImage messages(PictureRequest request) {
-    MessagesPane panel = new MessagesPane();
-    for (MicropolisMessage message : request.messages()) {
-      panel.appendCityMessage(message);
-    }
+    MessageLog log = new MessageLog();
+    request.messages().forEach(log::appendCityMessage);
+    JPanel panel = MessagesPicture.create(log);
     panel.setSize(MESSAGES_WIDTH, Short.MAX_VALUE);
     int height = Math.max(MESSAGES_HEIGHT, panel.getPreferredSize().height);
     return Canvas.paint(panel, new Dimension(MESSAGES_WIDTH, height));
