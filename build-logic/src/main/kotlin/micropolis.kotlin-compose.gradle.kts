@@ -75,6 +75,15 @@ if (gradle.extra["androidSdkPresent"] == true) {
     lint(lintRules)
   }
   extensions.configure<Lint>("lint", lintRules)
+  // lint reads the code the same way on every system and took a minute at the end of the Windows
+  // build, so the builds that skip such checks leave it to the CI job "Android check" on Linux
+  if (providers.gradleProperty("micropolis.skipPlatformIndependentChecks").isPresent) {
+    tasks.configureEach {
+      if (name.startsWith("lint")) {
+        enabled = false
+      }
+    }
+  }
 }
 
 // gradle.lockfile, which the OSV-Scanner reads (docs/BUILD.md). No failOnVersionConflict: the

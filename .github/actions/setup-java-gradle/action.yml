@@ -14,6 +14,19 @@ inputs:
       Starts with an empty Gradle home instead of restoring one. Only cache-warm.yml sets it, so
       that the Gradle home it saves holds just what the build needs and does not grow.
     default: 'false'
+  game-cache:
+    description: >-
+      The build cache of the game's tasks (docs/BUILD.md, "Gradle CI caches"): 'off' runs every
+      task anew; 'write' runs every task anew too and saves the outputs and the configuration
+      cache when the job succeeds, which only pushes to main do; 'read' restores what the newest
+      run on main saved under the same game-cache-name, so a pull request reruns only what its
+      change affects. Never set it in a workflow that builds release files.
+    default: 'off'
+  game-cache-name:
+    description: >-
+      Names the job whose outputs the game cache holds, so that each job restores what the same
+      job saved on main. Needed unless game-cache is 'off'.
+    default: ''
 
 outputs:
   gradle-home-paths:
@@ -46,7 +59,20 @@ runs:
           ${{ hashFiles('**/*.gradle.kts', '**/gradle.lockfile', 'gradle/libs.versions.toml',
           'gradle/wrapper/gradle-wrapper.properties', 'build-logic/src/**') }}
         RUNNER_SYSTEM: ${{ runner.os }}
+        GAME_CACHE: ${{ inputs.game-cache }}
+        GAME_CACHE_NAME: ${{ inputs.game-cache-name }}
       run: |
+        case "$GAME_CACHE" in
+          off) ;;
+          read|write)
+            if [ -z "$GAME_CACHE_NAME" ]; then
+              echo "::error::game-cache '$GAME_CACHE' needs a game-cache-name."
+              exit 1
+            fi ;;
+          *)
+            echo "::error::game-cache must be off, read or write, not '$GAME_CACHE'."
+            exit 1 ;;
+        esac
         home="${GRADLE_USER_HOME:-$HOME/.gradle}"
         home="${home//\\//}"
         {
@@ -57,6 +83,15 @@ runs:
           echo "EOF"
           echo "key=gradle-home-$RUNNER_SYSTEM-$BUILD_FILES_HASH"
           echo "prefix=gradle-home-$RUNNER_SYSTEM-"
+          # The build cache of the Gradle home, and the configuration cache of the project, which
+          # spares the configuration when the build files and the requested tasks are the same.
+          # The configuration cache is encrypted with a key of the Gradle home, which main and the
+          # pull requests restore from the same cache-warm.yml entry.
+          echo "game-cache-paths<<EOF"
+          echo "$home/caches/build-cache-1"
+          echo ".gradle/configuration-cache"
+          echo "EOF"
+          echo "game-cache-prefix=gradle-game-cache-$GAME_CACHE_NAME-$RUNNER_SYSTEM-"
         } >> "$GITHUB_OUTPUT"
     - name: Restore the Gradle home
       # Falls back to the newest Gradle home of main when the build files changed, so that such a
@@ -69,13 +104,32 @@ runs:
         path: ${{ steps.home.outputs.paths }}
         key: ${{ steps.home.outputs.key }}
         restore-keys: ${{ steps.home.outputs.prefix }}
+    - name: Restore the game cache of main
+      # The newest entry of the same job on main; a pull request can read the caches of its base
+      # branch but never write one, so only a successful run on main decides what is reused.
+      if: inputs.game-cache == 'read' && runner.environment != 'self-hosted'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.home.outputs.game-cache-paths }}
+        key: ${{ steps.home.outputs.game-cache-prefix }}${{ github.sha }}
+        restore-keys: ${{ steps.home.outputs.game-cache-prefix }}
+    - name: Save the game cache after the job
+      # Restores nothing (the key holds the commit), so main still runs every task anew; the post
+      # step saves the outputs only when the job succeeds.
+      if: inputs.game-cache == 'write' && runner.environment != 'self-hosted'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.home.outputs.game-cache-paths }}
+        key: ${{ steps.home.outputs.game-cache-prefix }}${{ github.sha }}
     - name: Restrict the build cache
       # A release must never be assembled from cached outputs, so the build cache is off unless the
-      # workflow asks for the one of build-logic (build.gradle.kts keeps all other tasks out of it).
-      # The gradle.properties of the Gradle home overrides the one of the project.
+      # workflow asks for the one of build-logic (build.gradle.kts keeps all other tasks out of it)
+      # or for the game cache. The gradle.properties of the Gradle home overrides the one of the
+      # project.
       shell: bash
       env:
         BUILD_LOGIC_CACHE: ${{ inputs.build-logic-cache }}
+        GAME_CACHE: ${{ inputs.game-cache }}
         GRADLE_HOME_DIR: ${{ steps.home.outputs.home }}
       run: |
         mkdir -p "$GRADLE_HOME_DIR"
@@ -84,7 +138,9 @@ runs:
         # A backup suffix after -i, because the sed of macOS (BSD) requires one.
         sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
         rm -f "$GRADLE_HOME_DIR/gradle.properties.bak"
-        if [ "$BUILD_LOGIC_CACHE" = true ]; then
+        if [ "$GAME_CACHE" != off ]; then
+          echo "The build cache holds every task (game cache: $GAME_CACHE)."
+        elif [ "$BUILD_LOGIC_CACHE" = true ]; then
           echo "micropolis.cacheOnlyBuildLogic=true" >> "$GRADLE_HOME_DIR/gradle.properties"
         else
           echo "org.gradle.caching=false" >> "$GRADLE_HOME_DIR/gradle.properties"

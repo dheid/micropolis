@@ -63,7 +63,13 @@ git clone https://github.com/dheid/micropolis.git      # or your fork
 cd micropolis
 ./gradlew build                        # format, build, test, all checks (a few minutes the first time)
 java -jar build/libs/micropolis-*.jar  # play what you built
+.githooks/install.sh                   # optional: check formatting and compile before each push
 ```
+
+The pre-push hook (`.githooks/pre-push`) stops a push while `spotlessCheck` fails or the code does not compile
+without findings, which CI would report only after a minute or more; with a warm daemon it takes a few seconds. It
+serves all worktrees of the clone and leaves other local hooks and `core.hooksPath` alone; `git push --no-verify`
+skips it once.
 
 Useful commands:
 
@@ -210,6 +216,7 @@ in the package of the class under test. Practical help:
 |------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Build (ubuntu / windows / macos)` | Build and tests on Linux, Windows and macOS (macOS runs on the maintainer's MacBook while it is online, otherwise on GitHub's runner); the coverage gates run on Linux. Documentation-only PRs (Markdown, `docs/`, issue/PR templates) and PRs that change only the website (`website/`, `website.yml`; its own workflow checks them) skip the work but still report the check. After merging, `main` is only built on Linux. |
 | `Static analysis`                  | Formatting (`spotlessCheck`), compiler checks, PMD and SpotBugs on Linux, next to the builds, so they do not delay the tests. Documentation-only PRs skip the work but still report the check.                                                                                                                                                                                                                                |
+| `Quick check`                      | Formatting and compilation with Error Prone and NullAway only, reusing the compiled code of `main`, so most mistakes show up within about a minute. Not a required check; `Static analysis` repeats it.                                                                                                                                                                                                                       |
 | `Android check`                    | Lint and D8 of foundation, gameplay and client against Android (`minSdk` 35, API 37), next to the builds                                                                                                                                                                                                                                                                                                                      |
 | `Shell scripts` (ShellCheck)       | Runs only when a shell script in `packaging/` (or `.shellcheckrc`) changes; every ShellCheck finding, warnings included, fails it. Run `shellcheck packaging/*.sh packaging/icons/generate.sh` locally. Not a required check.                                                                                                                                                                                                 |
 | `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                                                                                                                                                        |
