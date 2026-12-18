@@ -1,35 +1,30 @@
 package micropolisj.presentation.compose.status
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import java.awt.BorderLayout
-import java.awt.Dimension
 import java.util.function.Consumer
-import java.util.function.Supplier
-import javax.swing.JComponent
-import javax.swing.JPanel
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.setting.Speed
 import micropolisj.presentation.client.status.StatusBarModel
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.forwardShortcuts
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
 
 private const val BUDGET_ICON = "/game-images/icons/grmony.png"
-private const val BAR_HEIGHT = 32
+/** The height of the status bar at an interface size of 100 %. */
+internal const val STATUS_BAR_HEIGHT: Int = 32
 
 // from the pause to the fastest; the enum keeps the order of the city file instead
 private val SLOWEST_FIRST =
@@ -53,64 +48,32 @@ private val SPEED_KEYS =
   )
 
 /**
- * The status bar of the main window: the Swing [demand] display on the left and the
- * [StatusBarContent] of [model] beside it, in the colors of the current theme at the current
- * interface size. Both are asked again when the look changes (`updateUI`), so that the bar follows
- * the settings. [onOpenBudget] runs on a click on the funds or the budget icon, [onChoose] on a
- * click on a speed.
+ * The status bar of the main window right of the demand gauge: the [StatusBarContent] of [model].
+ * [onOpenBudget] runs on a click on the funds or the budget icon, [onChoose] on a click on a speed.
  */
-public fun statusBarPanel(
-  demand: JComponent,
-  model: StatusBarModel,
-  theme: Supplier<InterfaceTheme>,
-  zoom: Supplier<Float>,
-  onOpenBudget: Runnable,
-  onChoose: Consumer<Speed>,
-): JComponent = StatusBarHost(demand, model, theme, zoom, onOpenBudget, onChoose)
+public class StatusBar(
+  private val model: StatusBarModel,
+  private val onOpenBudget: Runnable,
+  private val onChoose: Consumer<Speed>,
+  theme: InterfaceTheme,
+  zoom: Float,
+) : Appearance {
+  private var currentTheme by mutableStateOf(theme)
+  private var currentZoom by mutableStateOf(zoom)
 
-private data class Look(val theme: InterfaceTheme, val zoom: Float)
-
-private class StatusBarHost(
-  demand: JComponent,
-  model: StatusBarModel,
-  private val theme: Supplier<InterfaceTheme>,
-  private val zoom: Supplier<Float>,
-  onOpenBudget: Runnable,
-  onChoose: Consumer<Speed>,
-) : JPanel(BorderLayout()) {
-  // updateUI runs from the superclass constructor, before this field exists
-  private var look: MutableState<Look>? = null
-  private val content = ComposePanel()
-
-  init {
-    val shown = mutableStateOf(currentLook())
-    look = shown
-    content.setContent {
-      val current by shown
-      InterfaceScale(current.zoom) {
-        MicropolisTheme(current.theme) {
-          StatusBarScreen(model, { onOpenBudget.run() }, { onChoose.accept(it) })
-        }
+  /** The bar, as the window lays it out. */
+  @Composable
+  internal fun Content() {
+    InterfaceScale(currentZoom) {
+      MicropolisTheme(currentTheme) {
+        StatusBarScreen(model, { onOpenBudget.run() }, { onChoose.accept(it) })
       }
     }
-    forwardShortcuts(content)
-    add(demand, BorderLayout.WEST)
-    add(content, BorderLayout.CENTER)
-    sizeContent(shown.value.zoom)
   }
 
-  override fun updateUI() {
-    super.updateUI()
-    look?.let {
-      it.value = currentLook()
-      sizeContent(it.value.zoom)
-    }
-  }
-
-  private fun currentLook() = Look(theme.get(), zoom.get())
-
-  private fun sizeContent(zoom: Float) {
-    content.preferredSize = Dimension(0, (BAR_HEIGHT * zoom).toInt())
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+    currentTheme = theme
+    currentZoom = zoom
   }
 }
 

@@ -1,13 +1,7 @@
 package micropolisj.presentation.window;
 
-import static com.tngtech.archunit.base.DescribedPredicate.describe;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tngtech.archunit.core.domain.AccessTarget.FieldAccessTarget;
-import com.tngtech.archunit.lang.ArchRule;
-import java.awt.Color;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -29,25 +23,6 @@ class ThemeColorsTest {
   // the colors of the tool cursor belong to the map, which the themes leave alone
   private static final Pattern TOOL_CURSOR =
       Pattern.compile("^tool\\.[^=]+\\.(bgcolor|border)\\b.*");
-
-  /** Colors written into a view do not follow the theme; views read them from {@code UIManager}. */
-  private static final ArchRule VIEWS_TAKE_THEIR_COLORS_FROM_THE_THEME =
-      noClasses()
-          .that()
-          .resideInAnyPackage("micropolisj.presentation.views.panel")
-          .should()
-          .accessTargetWhere(
-              describe(
-                  "a color constant or a new color",
-                  access ->
-                      access.getTargetOwner().isEquivalentTo(Color.class)
-                          && ("<init>".equals(access.getName())
-                              || access.getTarget() instanceof FieldAccessTarget)));
-
-  @Test
-  void viewsTakeTheirColorsFromTheTheme() {
-    assertThat(violationsOf(VIEWS_TAKE_THEIR_COLORS_FROM_THE_THEME)).isEmpty();
-  }
 
   private static Stream<Path> bundles(Path directory) {
     try (Stream<Path> files = Files.list(directory)) {

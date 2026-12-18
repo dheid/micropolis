@@ -40,9 +40,7 @@ public final class Micropolis {
     InterfaceLook.zoom(zoom);
     SwingTexts.install(Locale.getDefault());
     AppIcon.installTaskbarIcon();
-    MainWindow win = new MainWindow(settings, () -> new City(new Random()), System::exit);
-    win.setVisible(true);
-    win.start();
+    new MainWindow(settings, () -> new City(new Random()), System::exit).start();
   }
 
   public static void main(String[] args) {

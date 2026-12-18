@@ -202,6 +202,12 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
   with the composable. `ToolKeys` is a `KeyEventDispatcher` of the focus manager and needs no help. The real keyboard
   path (a menu accelerator and Tab and Shift+Tab with the focus in a panel) cannot run headless, and a robot cannot
   type on this machine's sandboxed Wayland session, so check it by hand with the About dialog.
+- **Keys in the Compose window** ([#838](https://github.com/dheid/micropolis/issues/838)): the main window is a
+  `ComposeWindow` (`GameWindow`) with all parts in one composition, the Swing menu bar on top until #839, and the
+  dialogs still `JDialog` hosts. Its `onKeyEvent` passes every key that no composable used, plain keys too, to
+  `SwingUtilities.processKeyBindings` (`passToSwing`), so the menu accelerators and `ContentShortcuts` on the root pane
+  keep working; dialogs still use `forwardShortcuts`. The window cannot be packed around content that fills it, so it
+  starts at a fixed size, clamped to the screen, and maximized.
 
 ## Notes for milestones 3 and 4
 

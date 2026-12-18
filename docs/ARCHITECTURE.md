@@ -192,13 +192,14 @@ micropolisj
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity
+    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity, WindowPlacement, WindowScreens and ScreenArea (where the main window was and whether a screen still shows it)
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea, LegendLayout: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity: the running simulation, the pause while nobody watches and the switch to another city
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
+    │   ├── layout        FoldingPart: how the tools, the graphs and the side panel fold and resize beside the map
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
     │   ├── evaluation    EvaluationModel: what the evaluation pane shows
     │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)
@@ -207,12 +208,11 @@ micropolisj
     │   ├── secret        Secret, Secrets (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── views             micropolis-presentation-views
-    │   ├── panel         panels around the map (demand, messages, mini map, tools)
     │   ├── dialog        about, budget, new city, sample city and scenario panels and dialogs
-    │   ├── setting       settings dialog, WindowScreens (stored window bounds checked against the screens), JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
+    │   ├── setting       JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     │   ├── prompt        CityChooser (the Swing file chooser; the other prompts are composables, hosted by `ComposePromptDialog`)
     │   └── input         key mappings (MenuKeys, ContentShortcuts, ToolKeys, SpaceKey; the tool interfaces they use are in client `tool`)
-    ├── window            micropolis-presentation-window: Swing front end; MainWindow wires, the controllers next to it
+    ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose `GameWindow`, the controllers next to it
     │   │                 hold the logic (MapControls, MainMenuBar …)
     │   └── secret        SecretFinder (surprises that only read the city; its Swing key listener keeps it here)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that

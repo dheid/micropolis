@@ -1,18 +1,14 @@
-package micropolisj.presentation.window;
+package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.awt.Rectangle;
 import java.util.List;
-import micropolisj.presentation.client.setting.UserSettings;
-import micropolisj.presentation.client.setting.WindowBounds;
-import micropolisj.presentation.views.setting.InMemorySettings;
 import org.junit.jupiter.api.Test;
 
 class WindowPlacementTest {
-  private final UserSettings settings = InMemorySettings.create();
+  private final UserSettings settings = new UserSettings(new FakePreferenceStore());
   private final WindowPlacement placement =
-      new WindowPlacement(settings, () -> List.of(new Rectangle(0, 0, 1000, 800)));
+      new WindowPlacement(settings, () -> List.of(new ScreenArea(0, 0, 1000, 800)));
 
   @Test
   void restoresNothingOnTheFirstStart() {
@@ -28,7 +24,7 @@ class WindowPlacementTest {
 
   @Test
   void persistsTheCurrentBoundsOfANormalWindow() {
-    placement.persist(new Rectangle(10, 20, 600, 400), /* maximized= */ false);
+    placement.persist(new ScreenArea(10, 20, 600, 400), /* maximized= */ false);
 
     assertThat(settings.getWindowBounds())
         .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ false));
@@ -36,8 +32,8 @@ class WindowPlacementTest {
 
   @Test
   void persistsTheNormalBoundsOfAMaximizedWindow() {
-    placement.track(new Rectangle(10, 20, 600, 400), /* maximized= */ false);
-    placement.persist(new Rectangle(0, 0, 1000, 800), /* maximized= */ true);
+    placement.track(new ScreenArea(10, 20, 600, 400), /* maximized= */ false);
+    placement.persist(new ScreenArea(0, 0, 1000, 800), /* maximized= */ true);
 
     assertThat(settings.getWindowBounds())
         .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ true));
@@ -45,9 +41,9 @@ class WindowPlacementTest {
 
   @Test
   void ignoresScreenFillingBoundsAsNormalOnes() {
-    placement.setNormalBounds(new Rectangle(10, 20, 600, 400));
-    placement.track(new Rectangle(0, 0, 1000, 800), /* maximized= */ false);
-    placement.persist(new Rectangle(0, 0, 1000, 800), /* maximized= */ true);
+    placement.setNormalBounds(new ScreenArea(10, 20, 600, 400));
+    placement.track(new ScreenArea(0, 0, 1000, 800), /* maximized= */ false);
+    placement.persist(new ScreenArea(0, 0, 1000, 800), /* maximized= */ true);
 
     assertThat(settings.getWindowBounds())
         .isEqualTo(new WindowBounds(10, 20, 600, 400, /* maximized= */ true));

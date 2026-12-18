@@ -1,83 +1,57 @@
 package micropolisj.presentation.compose.tools
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.graphics.ImageBitmap
-import java.awt.BorderLayout
-import java.awt.Dimension
 import java.util.function.Consumer
-import java.util.function.Supplier
-import javax.swing.JPanel
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.client.tool.ToolSelection
+import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.forwardShortcuts
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
 
-// the width of three buttons of 34 pixels and the name of the longest tool at 100 %
-private const val PALETTE_WIDTH = 140
+/**
+ * The width of the tool palette at an interface size of 100 %: three buttons of 34 pixels and the
+ * name of the longest tool.
+ */
+internal const val PALETTE_WIDTH: Int = 140
 
 /**
- * The tool palette for the main window, a Swing panel in the colors of the current theme at the
- * current interface size. [onSelect] hears of every choice. The panel asks for theme and size again
- * when the look changes (`updateUI`), so that it follows the settings.
+ * The tool palette of the main window, which is the tool selection of the game as well; [onSelect]
+ * hears of every choice.
  */
-public fun palette(
-  onSelect: Consumer<MicropolisTool?>,
-  theme: Supplier<InterfaceTheme>,
-  zoom: Supplier<Float>,
-): ToolPalettePanel = ToolPalettePanel(ToolPaletteModel(onSelect), theme, zoom)
-
-private data class Look(val theme: InterfaceTheme, val zoom: Float)
-
-/** The panel of [palette]; it is the tool selection of the game as well. */
 public class ToolPalettePanel
-internal constructor(
+private constructor(
   private val model: ToolPaletteModel,
-  private val theme: Supplier<InterfaceTheme>,
-  private val zoom: Supplier<Float>,
-) : JPanel(BorderLayout()), ToolSelection by model {
-  // updateUI runs from the superclass constructor, before this field exists
-  private var look: MutableState<Look>? = null
+  theme: InterfaceTheme,
+  zoom: Float,
+) : Appearance, ToolSelection by model {
+  public constructor(
+    onSelect: Consumer<MicropolisTool?>,
+    theme: InterfaceTheme,
+    zoom: Float,
+  ) : this(ToolPaletteModel(onSelect), theme, zoom)
 
-  init {
-    val shown = mutableStateOf(currentLook())
-    look = shown
-    val content = ComposePanel()
-    content.setContent {
-      val current by shown
-      InterfaceScale(current.zoom) {
-        MicropolisTheme(current.theme) { ToolPaletteScreen(model) }
-      }
-    }
-    forwardShortcuts(content)
-    add(content, BorderLayout.CENTER)
-    sizeContent(shown.value.zoom)
+  private var currentTheme by mutableStateOf(theme)
+  private var currentZoom by mutableStateOf(zoom)
+
+  /** The palette, as the window lays it out. */
+  @Composable
+  internal fun Content() {
+    InterfaceScale(currentZoom) { MicropolisTheme(currentTheme) { ToolPaletteScreen(model) } }
   }
 
-  override fun updateUI() {
-    super.updateUI()
-    look?.let {
-      it.value = currentLook()
-      sizeContent(it.value.zoom)
-    }
-  }
-
-  private fun currentLook() = Look(theme.get(), zoom.get())
-
-  private fun sizeContent(zoom: Float) {
-    preferredSize = Dimension((PALETTE_WIDTH * zoom).toInt(), 0)
-    revalidate()
+  override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
+    currentTheme = theme
+    currentZoom = zoom
   }
 }
 

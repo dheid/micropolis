@@ -62,11 +62,9 @@ because builds do not clean it.
 - Menus: `select_menu_item` with a path such as `Overlays > Population Density` or `Disasters > Monster`. An item that
   asks first answers `pending` with the dialog; it is a Compose prompt, so click its `ComposePanel` at the button
   (screenshot of `select_window` 1 first) instead of `handle_dialog`.
-- Components: `find_component` by `TEXT`, `TOOLTIP` or `CLASS` (`SplitPaneDivider` finds the dividers), then `click`.
-  The map, the tool palette, the side panel and the status bar are `ComposePanel`s (query `ComposePanel` by `CLASS`,
-  the bounds tell them apart): `click`, `drag` and `mouse_wheel` on them with `x`/`y` relative to the panel.
-- Dividers: `drag` from the divider (`fromX` 2) to a point in another component (`toUid`, for example the map's
-  `ComposePanel`); `toX`/`toY` are relative to the target and must lie inside it.
+- Components: the whole window below the menu bar is one Compose canvas (`ComposeWindow`, #838), invisible to
+  `find_component`: `click`, `drag` and `mouse_wheel` on the window with `x`/`y` taken from a screenshot. The
+  dividers beside the map are part of it too; their arrows fold the parts.
 - Keys: `press_key`, for example `F8` for the dividers or `ESCAPE` for the notification.
 - After closing a modal dialog (budget, settings, a prompt), call `select_window` 0 before you look at the simulation:
   `xvfb-run` has no window manager, which would activate the main window again, and the clicks of the tools do not

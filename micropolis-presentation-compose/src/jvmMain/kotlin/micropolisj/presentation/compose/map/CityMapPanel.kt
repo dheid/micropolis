@@ -1,20 +1,18 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.awt.ComposePanel
-import java.awt.Dimension
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.MicropolisTheme
-import micropolisj.presentation.compose.forwardKeys
 
 /**
- * The large map of [city] in one Swing [panel], tiles [tileSize] pixels large, for the window. Its
- * [state] tells and moves what is shown; the keys the map does not use go on to the window.
+ * The large map of [city] in the window, tiles [tileSize] pixels large. Its [state] tells and moves
+ * what is shown.
  */
 public class CityMapPanel(
   city: MapSource,
@@ -28,16 +26,10 @@ public class CityMapPanel(
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
-  /** The panel that the window lays out. */
-  public val panel: ComposePanel = ComposePanel()
-
-  init {
-    panel.setContent { MicropolisTheme(currentTheme) { CityMap(state, currentZoom) } }
-    forwardKeys(panel)
-    // Compose cannot measure a map that fills whatever it gets, so the window packs around the
-    // whole map, as it did around the Swing drawing area, and its placement limits it to the screen
-    val view = state.view
-    panel.preferredSize = Dimension(view.columns * view.tileSize, view.rows * view.tileSize)
+  /** The map, as the window lays it out. */
+  @Composable
+  internal fun Content() {
+    MicropolisTheme(currentTheme) { CityMap(state, currentZoom) }
   }
 
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
