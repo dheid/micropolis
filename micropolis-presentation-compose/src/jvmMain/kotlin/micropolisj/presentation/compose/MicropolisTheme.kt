@@ -7,12 +7,19 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.compose.theme.DEFAULT_SHAPES
+import micropolisj.presentation.compose.theme.DEFAULT_SIZES
+import micropolisj.presentation.compose.theme.DEFAULT_SPACING
+import micropolisj.presentation.compose.theme.LocalShapeRoles
+import micropolisj.presentation.compose.theme.LocalSizes
+import micropolisj.presentation.compose.theme.LocalSpacing
 
 // the plain surfaces of the Swing look (FlatLaf's defaults), which InterfaceColors leaves out
 private const val LIGHT_BACKGROUND = 0xf2f2f2
@@ -88,13 +95,20 @@ private fun foregroundOf(theme: InterfaceTheme): Int =
 
 /**
  * Gives [content] the colors of the interface [theme], on a surface of the theme, so that text is
- * drawn in the theme's text color. No text style is smaller than 16 sp. A new [theme] recomposes
- * the content with the new scheme.
+ * drawn in the theme's text color, with the spacing, sizes, shapes and type roles of
+ * [micropolisj.presentation.compose.theme.MicropolisTheme]. No text style is smaller than 16 sp. A
+ * new [theme] recomposes the content with the new scheme.
  */
 @Composable
 public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Unit) {
   val scheme = remember(theme) { micropolisColorScheme(theme) }
-  MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
-    Surface(color = scheme.surface, content = content)
+  CompositionLocalProvider(
+    LocalSpacing provides DEFAULT_SPACING,
+    LocalSizes provides DEFAULT_SIZES,
+    LocalShapeRoles provides DEFAULT_SHAPES,
+  ) {
+    MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
+      Surface(color = scheme.surface, content = content)
+    }
   }
 }
