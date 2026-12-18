@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.menu.CommandKind
@@ -73,12 +74,23 @@ internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
         DropdownMenu(
           expanded = state.opened == index,
           onDismissRequest = { state.opened = null },
+          modifier = Modifier.closedByEscape { state.opened = null },
         ) {
           Entries(group.entries) { state.opened = null }
         }
       }
     }
   }
+}
+
+/**
+ * Closes a menu by Escape before a focused item sees it, which otherwise only gives up its focus
+ * and leaves the menu open.
+ */
+private fun Modifier.closedByEscape(close: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+  val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+  if (escape) close()
+  escape
 }
 
 /**
@@ -130,7 +142,11 @@ private fun Submenu(group: MenuGroup, close: () -> Unit) {
       onClick = { open = true },
       trailingIcon = { Text(SUBMENU_MARK) },
     )
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+    DropdownMenu(
+      expanded = open,
+      onDismissRequest = { open = false },
+      modifier = Modifier.closedByEscape { open = false },
+    ) {
       Entries(group.entries) {
         open = false
         close()

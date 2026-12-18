@@ -19,12 +19,15 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -56,6 +59,9 @@ public fun AboutContent(
   modifier: Modifier = Modifier,
   icon: ImageBitmap? = null,
 ) {
+  // without a focused control the window has no one to send Escape to
+  val focus = remember { FocusRequester() }
+  LaunchedEffect(Unit) { focus.requestFocus() }
   Column(
     modifier =
       modifier
@@ -71,7 +77,7 @@ public fun AboutContent(
     AboutHeader(texts, report, icon, onCopy)
     AboutTabs(texts, onOpen, Modifier.weight(1f))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-      Button(onClick = onClose) { Text(texts.close) }
+      Button(onClick = onClose, modifier = Modifier.focusRequester(focus)) { Text(texts.close) }
     }
   }
 }

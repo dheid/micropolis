@@ -90,7 +90,8 @@ public fun SampleCityContent(
     },
     verticalArrangement = Arrangement.spacedBy(RELATED),
   ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(PADDING)) {
+    // the list takes only the room the buttons leave, or a long one pushes them out of the dialog
+    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(PADDING)) {
       Column(
         Modifier.width(LIST_WIDTH)
           .verticalScroll(rememberScrollState())
