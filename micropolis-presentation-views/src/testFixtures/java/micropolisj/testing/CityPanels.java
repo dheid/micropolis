@@ -4,7 +4,6 @@ import javax.swing.JScrollPane;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.views.panel.EvaluationPane;
-import micropolisj.presentation.views.panel.GraphsPane;
 import micropolisj.presentation.views.panel.MiniMapPanel;
 import micropolisj.subsystem.render.MicropolisDrawingArea;
 
@@ -18,10 +17,6 @@ public final class CityPanels {
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),
         city.getCityEvents());
-  }
-
-  public static GraphsPane graphsPane(City city) {
-    return new GraphsPane(city.getHistory(), city.getCityEvents());
   }
 
   public static NotificationBoard notificationBoard(City city) {

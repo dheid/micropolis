@@ -1,0 +1,219 @@
+package micropolisj.presentation.compose.graph
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.graph.GraphBoard
+import micropolisj.presentation.client.graph.GraphData
+import micropolisj.presentation.client.graph.GraphView
+import micropolisj.presentation.client.graph.LegendLayout
+import micropolisj.presentation.client.graph.PlotArea
+import micropolisj.presentation.client.graph.TimePeriod
+import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.rememberModelState
+
+private const val LEFT_MARGIN_DP = 4f
+private const val RIGHT_MARGIN_DP = 4f
+private const val TOP_MARGIN_DP = 2f
+private const val BOTTOM_MARGIN_DP = 2f
+private const val LEGEND_PADDING_DP = 6f
+private const val FOCUS_WIDTH_DP = 2
+private val LABEL_SIZE = 12.sp
+private val TOOLS_WIDTH = 150.dp
+private val ICON_SIZE = 32.dp
+
+/**
+ * The graphs of the city history: the buttons for the range and the curves, and the plot. It
+ * follows [board] while it is in the composition, so that it shows the census as it comes in.
+ */
+@Composable
+public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
+  val view: GraphView by
+    rememberModelState(
+      board,
+      read = { it.view() },
+      attach = { model, changed ->
+        val detach = model.subscribe(changed)
+        val undo: () -> Unit = { detach.run() }
+        undo
+      },
+    )
+  MicropolisTheme(theme) {
+    // compact buttons: the pane is a strip below the map
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+      Row(Modifier.fillMaxSize()) {
+        GraphTools(board, view)
+        GraphChart(view, GraphColors.forTheme(theme), Modifier.fillMaxSize())
+      }
+    }
+  }
+}
+
+@Composable
+private fun GraphTools(board: GraphBoard, view: GraphView) {
+  Column(
+    Modifier.width(TOOLS_WIDTH).fillMaxHeight().padding(1.dp),
+    verticalArrangement = Arrangement.spacedBy(1.dp),
+  ) {
+    PeriodButton(TimePeriod.TEN_YEARS, "ten_years", board, view)
+    PeriodButton(TimePeriod.ONETWENTY_YEARS, "onetwenty_years", board, view)
+    Row {
+      DataColumn(listOf(GraphData.RESPOP, GraphData.COMPOP, GraphData.INDPOP), board, view)
+      DataColumn(listOf(GraphData.MONEY, GraphData.CRIME, GraphData.POLLUTION), board, view)
+    }
+  }
+}
+
+@Composable
+private fun PeriodButton(period: TimePeriod, key: String, board: GraphBoard, view: GraphView) {
+  FilterChip(
+    selected = view.period() == period,
+    onClick = { board.setPeriod(period) },
+    label = { Text(guiText(key)) },
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun DataColumn(items: List<GraphData>, board: GraphBoard, view: GraphView) {
+  Column(Modifier.width(TOOLS_WIDTH / 2)) {
+    for (data in items) {
+      DataButton(data, view.selected().contains(data)) { board.toggle(data) }
+    }
+  }
+}
+
+/**
+ * The button of one curve: its picture, highlighted while the curve is shown, named by the label of
+ * the curve for screen readers, which also hear whether it is on.
+ */
+@Composable
+private fun DataButton(data: GraphData, on: Boolean, onToggle: () -> Unit) {
+  val plainPath = guiText("graph_button.${data.name}")
+  val litPath = guiText("graph_button.${data.name}.selected")
+  val plain = remember(plainPath) { loadGameImage(plainPath) }
+  val lit = remember(litPath) { loadGameImage(litPath) }
+  var focused by remember { mutableStateOf(false) }
+  val ring =
+    if (focused) Modifier.border(FOCUS_WIDTH_DP.dp, MaterialTheme.colorScheme.primary) else Modifier
+  val name = guiText("graph_label.${data.name}")
+  Image(
+    bitmap = if (on) lit else plain,
+    contentDescription = null,
+    filterQuality = FilterQuality.None,
+    modifier =
+      ring
+        .size(ICON_SIZE)
+        .onFocusChanged { focused = it.isFocused }
+        .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
+        .semantics { contentDescription = name },
+  )
+}
+
+/** The plot with the years above it and the labels of the curves right of it. */
+@Composable
+internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier = Modifier) {
+  val measurer = rememberTextMeasurer()
+  val names = GraphData.entries.associateWith { guiText("graph_label.${it.name}") }
+  val summary = guiText("main.graphs")
+  val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
+  Canvas(
+    modifier.border(1.dp, MaterialTheme.colorScheme.outline).semantics {
+      contentDescription = summary
+      stateDescription = shown
+    }
+  ) {
+    val style = TextStyle(fontSize = LABEL_SIZE, color = colors.foreground)
+    val sample = measurer.measure("0", style)
+    val widest = names.values.maxOf { measurer.measure(it, style).size.width }
+    val area =
+      PlotArea(
+        (LEFT_MARGIN_DP * density).toDouble(),
+        ((TOP_MARGIN_DP * density) + sample.size.height * 2).toDouble(),
+        (size.width - (RIGHT_MARGIN_DP + LEGEND_PADDING_DP) * density - widest).toDouble(),
+        (size.height - BOTTOM_MARGIN_DP * density).toDouble(),
+      )
+    drawPlot(view, colors, area)
+    drawYears(view, measurer, style, area, sample.size.height)
+    drawLegend(view, measurer, style, colors, area, names)
+  }
+}
+
+private fun DrawScope.drawYears(
+  view: GraphView,
+  measurer: TextMeasurer,
+  style: TextStyle,
+  area: PlotArea,
+  lineHeight: Int,
+) {
+  for (mark in view.years()) {
+    val top = TOP_MARGIN_DP * density + if (mark.row() == 1) lineHeight else 0
+    drawText(
+      measurer,
+      mark.year().toString(),
+      Offset(area.xOf(mark.step()).toFloat(), top),
+      style,
+    )
+  }
+}
+
+private fun DrawScope.drawLegend(
+  view: GraphView,
+  measurer: TextMeasurer,
+  style: TextStyle,
+  colors: GraphColors,
+  area: PlotArea,
+  names: Map<GraphData, String>,
+) {
+  val ascent = measurer.measure("0", style).firstBaseline.toInt()
+  val ends = view.curves().map { area.yOf(it.latest()) }
+  val baselines = LegendLayout.baselines(ends, ascent, area.bottom().toInt())
+  val x = area.right().toFloat() + LEGEND_PADDING_DP * density
+  view.curves().zip(baselines).forEach { (curve, baseline) ->
+    val label = names.getValue(curve.data())
+    val top = (baseline - ascent).toFloat()
+    val outline = style.copy(color = colors.curves.getValue(curve.data()))
+    // the label is lined with its curve color, which is no help alone: it also names the curve
+    drawText(measurer, label, Offset(x - 1, top), outline)
+    drawText(measurer, label, Offset(x, top - 1), outline)
+    drawText(measurer, label, Offset(x, top), style)
+  }
+}

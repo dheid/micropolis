@@ -19,13 +19,4 @@ class HeadlessComponentsTest {
 
     assertThat(paintsContent(pane)).isTrue();
   }
-
-  @Test
-  void graphsPanePaintsEveryGraph() {
-    GraphsPane pane = CityPanels.graphsPane(city());
-    pane.censusChanged();
-    CityReplacement.show(pane, city());
-
-    assertThat(paintsContent(pane)).isTrue();
-  }
 }
