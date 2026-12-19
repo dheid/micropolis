@@ -47,7 +47,7 @@ class ComposeUserPromptsTest {
 
   @Test
   void closingAfterAnUnexpectedErrorKeepsPlaying() {
-    assertThat(answering(1).showUnexpectedError("m", "d")).isCompletedWithValue(ErrorChoice.CLOSE);
+    assertThat(answering(2).showUnexpectedError("m", "d")).isCompletedWithValue(ErrorChoice.CLOSE);
   }
 
   @Test

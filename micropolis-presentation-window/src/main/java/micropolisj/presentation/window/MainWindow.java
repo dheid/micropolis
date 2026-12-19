@@ -13,16 +13,19 @@ import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
+import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
+import kotlin.Unit;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -54,6 +57,7 @@ import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.menu.MainMenu;
+import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -68,6 +72,9 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.report.GameState;
+import micropolisj.presentation.client.report.ProblemReport;
+import micropolisj.presentation.client.report.SessionRecord;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
@@ -98,6 +105,7 @@ import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
+import micropolisj.subsystem.platform.LogRecorder;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -146,6 +154,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final NewCityDialog newCity;
   private final TileAnimation tileAnimation = new TileAnimation();
   private final ShownSwitches switches;
+  private final SessionRecord session = new SessionRecord(InstantSource.system());
   private final ShownLanguage language;
 
   /**
@@ -163,12 +172,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     this.settings = settings;
     this.interfaceZoom = interfaceZoom;
     this.application = application;
+    LogRecorder.install(session.getLog()::note);
     DialogHost dialogs = application.getDialogs();
     promptDialog = new ComposePromptDialog(dialogs, STRINGS, this::currentTheme, interfaceZoom);
     prompts = new ComposeUserPrompts(dialogs, promptDialog, this::currentTheme, interfaceZoom);
     destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
-    ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
+    ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1), this::reportProblem);
     SuspendableScheduler timers = new SuspendableScheduler(new EventThreadScheduler(errors::guard));
     MapSource shown = tileAnimation.gate(first.getMapSource());
     map =
@@ -237,7 +247,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
-            toolFeedback(changes));
+            toolFeedback(changes),
+            session.getActions()::note);
     tools =
         new ToolController(
             map.getState().getTools(),
@@ -298,7 +309,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             windows,
             strokes,
             menuState,
-            errors);
+            new MenuCommands(errors, session.getActions()::note));
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     menuState.showRecentCities(settings.getRecentCities());
@@ -503,6 +514,20 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             interfaceZoom));
   }
 
+  private CompletionStage<Unit> reportProblem(String stackTrace) {
+    Supplier<byte[]> city = () -> getPlayed().getStorage().toBytes();
+    GameState state =
+        new GameState(
+            application.describeDisplay(),
+            settings.getOptions(),
+            played.describe(),
+            messages.lines());
+    ProblemReport report =
+        ProblemReport.ofPlayer(stackTrace, session, state, city, new DesktopBrowser()::open);
+    return simulation.pausedUntil(
+        () -> showProblemReport(application, currentTheme(), interfaceZoom, report));
+  }
+
   /** Shows a city that replaced the one played before. */
   private void showCity(City city) {
     strokes.forgetStrokes();
@@ -589,6 +614,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 preferences.currentTheme(),
                 interfaceZoom,
                 new DesktopBrowser()::open));
+      }
+
+      @Override
+      public void reportProblem() {
+        MainWindow.this.reportProblem("");
       }
 
       @Override

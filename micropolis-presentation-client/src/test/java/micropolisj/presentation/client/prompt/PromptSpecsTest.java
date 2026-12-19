@@ -16,12 +16,13 @@ class PromptSpecsTest {
 
   @Test
   void unexpectedErrorOffersQuitAndClose() {
-    assertThat(specs.unexpectedError(MESSAGE, DETAILS).buttons()).containsExactly("Quit", "Close");
+    assertThat(specs.unexpectedError(MESSAGE, DETAILS).buttons())
+        .containsExactly("Quit", "Report a Problem…", "Close");
   }
 
   @Test
   void unexpectedErrorMakesCloseTheDefault() {
-    assertThat(specs.unexpectedError(MESSAGE, DETAILS).defaultButton()).isEqualTo(1);
+    assertThat(specs.unexpectedError(MESSAGE, DETAILS).defaultButton()).isEqualTo(2);
   }
 
   @Test

@@ -7,13 +7,14 @@ import java.io.StringWriter;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Shows unexpected errors to the player in their language, who may quit the game then. The
- * exception goes to the log and, on request, to the details, never into the message.
+ * Shows unexpected errors to the player in their language, who may quit the game then or report the
+ * problem. The exception goes to the log and, on request, to the details, never into the message.
  */
 @RequiredArgsConstructor
 public final class ErrorReporter {
@@ -21,6 +22,7 @@ public final class ErrorReporter {
 
   private final UserPrompts prompts;
   private final Runnable shutdown;
+  private final Function<String, CompletionStage<?>> reporter;
   private boolean reporting;
 
   /** Runs {@code action} and reports anything it throws instead of letting it get lost. */
@@ -65,16 +67,22 @@ public final class ErrorReporter {
     return prompts
         .showUnexpectedError(
             STRINGS.getString("main.error_unexpected_message"), stackTraceOf(error))
-        .thenCompose(choice ->
-            choice == ErrorChoice.SHUT_DOWN
-                ? prompts.confirmShutdown()
-                : CompletableFuture.completedStage(false))
+        .thenCompose(choice -> answer(choice, stackTraceOf(error)))
         .thenApply(confirmed -> {
           if (confirmed) {
             shutdown.run();
           }
           return confirmed;
         });
+  }
+
+  /** Does what the player chose and completes with whether the game is to be shut down. */
+  private CompletionStage<Boolean> answer(ErrorChoice choice, String stackTrace) {
+    return switch (choice) {
+      case SHUT_DOWN -> prompts.confirmShutdown();
+      case REPORT -> reporter.apply(stackTrace).thenApply(ignored -> false);
+      case CLOSE -> CompletableFuture.completedStage(false);
+    };
   }
 
   private static Throwable causeOf(Throwable failure) {

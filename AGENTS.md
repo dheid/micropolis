@@ -48,6 +48,8 @@ safer or faster – never worse in any of these dimensions.
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
   [website/DESIGN.md](website/DESIGN.md)
+- **Report server**: `report-server/` (PHP, outside the Gradle modules) files the problem reports players send as issues of a private repository; released
+  games depend on its address and request format ([report-server/README.md](report-server/README.md))
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
@@ -670,7 +672,8 @@ treated as **untrusted input**.
   (`~/.micropolis` or platform equivalents for settings/autosaves); normalize paths, no path
   traversal from data inside files.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
-  an opt-in for players.
+  an opt-in for players. The only network access is `HttpReportService` (maintainer decision, #176): it sends a problem
+  report to `report-server/` when the player presses Send, after showing what is sent.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or
@@ -1018,6 +1021,14 @@ once they turn into a general rule; delete them once fixed.
   `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
 - 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
   one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
+- 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
+  `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
+- 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
+  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – leave a third action out or put it into
+  the content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
+- 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
+  is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
+  `ReportEvidence` and the list in `website/src/pages/privacy.astro`.
 - 2026-12-19 – A new class with its test class first showed `TooManyMethods` (10 per class, test classes too) only in the
   full `-p <module> build` – run `.claude/scripts/quick-check.sh <module>` right after writing them, and put the money,
   number and percent formats in `LocalizedNumbers` rather than in `GameFormats`; `sd` also turns `$` in a replacement into a

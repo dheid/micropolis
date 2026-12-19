@@ -83,6 +83,15 @@ class PlayedCityTest {
   }
 
   @Test
+  void describesTheCityForAProblemReport() {
+    first.getBudget().setTotalFunds(700);
+
+    assertThat(played.describe())
+        .startsWith(
+            "week 0, funds 700, population 0, scenario NONE, CityOptions[autoBulldoze=true");
+  }
+
+  @Test
   void showsTheNameOfTheCityFile() {
     played.named(Optional.of("Berlin"));
 

@@ -47,7 +47,8 @@ class MainMenuTest {
   void hidesTheSecretsBeforeTheFirstIsFound() {
     assertThat(fixture().group(HELP).entries())
         .extracting(entry -> ((MenuCommand) entry).label())
-        .containsExactly(text("menu.help.manual"), text("menu.help.about"));
+        .containsExactly(
+            text("menu.help.manual"), text("menu.help.report"), text("menu.help.about"));
   }
 
   @Test

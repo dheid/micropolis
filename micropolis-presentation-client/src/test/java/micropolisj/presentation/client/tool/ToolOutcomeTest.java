@@ -38,6 +38,13 @@ class ToolOutcomeTest {
   }
 
   @Test
+  void notesTheStrokeForAProblemReport() {
+    fixture.getOutcome().apply(fixture.roadStroke());
+
+    assertThat(fixture.getJournal()).containsExactly("ROADS at 10,10: SUCCESS");
+  }
+
+  @Test
   void strokeWithoutFundsSaysSo() {
     fixture.getCity().getBudget().setTotalFunds(0);
 

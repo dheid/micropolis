@@ -8,4 +8,9 @@ class ScreensTest {
   fun `without a display there is no screen`() {
     assertThat(usableScreens()).isEmpty()
   }
+
+  @Test
+  fun `a report names no screen without a display`() {
+    assertThat(describeScreens()).isEqualTo("none")
+  }
 }

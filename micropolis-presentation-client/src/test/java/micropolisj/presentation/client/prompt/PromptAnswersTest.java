@@ -21,8 +21,14 @@ class PromptAnswersTest {
   }
 
   @Test
-  void secondButtonOfAnUnexpectedErrorCloses() {
+  void secondButtonOfAnUnexpectedErrorReports() {
     assertThat(PromptAnswers.errorChoice(specs.unexpectedError(MESSAGE, DETAILS), 1))
+        .isEqualTo(ErrorChoice.REPORT);
+  }
+
+  @Test
+  void lastButtonOfAnUnexpectedErrorCloses() {
+    assertThat(PromptAnswers.errorChoice(specs.unexpectedError(MESSAGE, DETAILS), 2))
         .isEqualTo(ErrorChoice.CLOSE);
   }
 

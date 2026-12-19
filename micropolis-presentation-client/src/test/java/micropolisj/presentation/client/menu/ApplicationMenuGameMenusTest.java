@@ -63,7 +63,8 @@ class ApplicationMenuGameMenusTest {
     assertThat(ApplicationMenu.gameMenus(game.getMenu().menus()).getLast().entries())
         .extracting(MenuCommand.class::cast)
         .extracting(MenuCommand::label)
-        .containsExactly(text("menu.help.manual"), text("menu.help.secrets"));
+        .containsExactly(
+            text("menu.help.manual"), text("menu.help.report"), text("menu.help.secrets"));
   }
 
   @Test

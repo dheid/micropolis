@@ -4,6 +4,7 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
 import java.util.List;
 import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.keys.Shortcut;
@@ -12,8 +13,11 @@ import org.jspecify.annotations.Nullable;
 
 /** Creates localized menu entries whose actions report their failures. */
 @RequiredArgsConstructor
-final class MenuCommands {
+public final class MenuCommands {
   private final ErrorReporter errors;
+
+  /** Gets the key of each item that is chosen, for the report of a problem. */
+  private final Consumer<String> journal;
 
   static MenuGroup group(String key, List<MenuEntry> entries) {
     return new MenuGroup(STRINGS.getString(key), mnemonic(key), entries);
@@ -44,8 +48,11 @@ final class MenuCommands {
     return command(key, CommandKind.RADIO, selected, /* enabled= */ true, action);
   }
 
-  /** A command that asks the player, with a text that is not in the bundle, such as a file name. */
-  MenuCommand named(String label, Supplier<? extends CompletionStage<?>> question) {
+  /**
+   * A command that asks the player, with a text that is not in the bundle, such as a file name,
+   * which the journal does not get.
+   */
+  MenuCommand named(String key, String label, Supplier<? extends CompletionStage<?>> question) {
     return new MenuCommand(
         label,
         null,
@@ -54,7 +61,10 @@ final class MenuCommands {
         MenuRole.ORDINARY,
         /* selected= */ false,
         /* enabled= */ true,
-        () -> errors.guard(() -> errors.reportFailureOf(question.get())));
+        () -> {
+          journal.accept(key);
+          errors.guard(() -> errors.reportFailureOf(question.get()));
+        });
   }
 
   /** A command that cannot run, as a placeholder for an empty menu. */
@@ -80,7 +90,10 @@ final class MenuCommands {
         MenuRole.ofKey(key),
         selected,
         enabled,
-        () -> errors.guard(action));
+        () -> {
+          journal.accept(key);
+          errors.guard(action);
+        });
   }
 
   private static @Nullable Character mnemonic(String key) {

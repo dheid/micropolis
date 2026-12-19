@@ -11,7 +11,6 @@ import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
-import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -53,14 +52,14 @@ public final class MainMenu {
       MenuWindows windows,
       ToolOutcome strokes,
       MenuState state,
-      ErrorReporter errors) {
+      MenuCommands commands) {
     this.disasters = game::invoke;
     this.files = files;
     this.autosaves = autosaves;
     this.zoom = zoom;
     this.strokes = strokes;
     this.state = state;
-    commands = new MenuCommands(errors);
+    this.commands = commands;
     actions = new MenuActions(game, preferences, windows, recent, state);
   }
 
@@ -128,7 +127,7 @@ public final class MainMenu {
 
   private MenuEntry recentCity(String path) {
     File file = new File(path);
-    return commands.named(file.getName(), () -> files.openRecent(file));
+    return commands.named("menu.game.recent_cities", file.getName(), () -> files.openRecent(file));
   }
 
   private MenuGroup editMenu() {
@@ -154,6 +153,7 @@ public final class MainMenu {
   private MenuGroup helpMenu() {
     List<MenuEntry> entries = new ArrayList<>();
     entries.add(commands.plain("menu.help.manual", actions.get("menu.help.manual")));
+    entries.add(commands.plain("menu.help.report", actions.get("menu.help.report")));
     entries.add(commands.plain("menu.help.about", actions.get("menu.help.about")));
     if (state.isSecretsOffered()) {
       entries.add(commands.plain("menu.help.secrets", actions.get("menu.help.secrets")));

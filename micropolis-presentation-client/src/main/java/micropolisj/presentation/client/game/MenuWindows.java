@@ -10,6 +10,8 @@ public interface MenuWindows {
 
   void manual();
 
+  void reportProblem();
+
   void secrets();
 
   void exit();

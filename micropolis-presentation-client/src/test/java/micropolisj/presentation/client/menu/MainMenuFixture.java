@@ -40,13 +40,16 @@ final class MainMenuFixture {
   private final UserSettings settings = new UserSettings(new FakePreferenceStore());
   private final ChalkBoard chalk = new ChalkBoard();
   private final MenuState state = new MenuState(city.getSettings().getOptions(), chalk);
+  private final List<String> chosen = new ArrayList<>();
   private final ToolOutcome strokes;
   private final SingleCityHost host = new SingleCityHost(city);
   private final MainMenu menu;
 
   MainMenuFixture(Path autosaves) {
     IdleSimulation simulation = new IdleSimulation();
-    strokes = new ToolOutcome(city::getToolTarget, city::getCityMap, new SilentToolFeedback());
+    strokes =
+        new ToolOutcome(
+            city::getToolTarget, city::getCityMap, new SilentToolFeedback(), chosen::add);
     RecentCities recent =
         new RecentCities(settings, () -> state.showRecentCities(settings.getRecentCities()));
     Autosave autosave =
@@ -91,7 +94,8 @@ final class MainMenuFixture {
             windows,
             strokes,
             state,
-            new ErrorReporter(prompts, () -> {}));
+            new MenuCommands(
+                new ErrorReporter(prompts, () -> {}, trace -> completedStage(null)), chosen::add));
   }
 
   /** The menu with the given bundle key, as the bar shows it now. */

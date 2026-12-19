@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class ErrorReporterReentrancyTest {
   private final FakePrompts prompts = new FakePrompts();
-  private final ErrorReporter errors = new ErrorReporter(prompts, () -> {});
+  private final ErrorReporter errors =
+      new ErrorReporter(prompts, () -> {}, trace -> CompletableFuture.completedStage(null));
 
   private final Logger logger = Logger.getLogger(ErrorReporter.class.getName());
   private Level level;

@@ -37,15 +37,21 @@ public final class PromptSpecs {
         PromptSpec.NONE);
   }
 
-  /** Quit and Close; Close is the default and Escape chooses it. Quitting loses what is unsaved. */
+  /**
+   * Quit, Report and Close; Close is the default and Escape chooses it. Quitting loses what is
+   * unsaved.
+   */
   public PromptSpec unexpectedError(String message, String details) {
     return new PromptSpec(
         strings.getString("main.error_unexpected"),
         message,
         details,
-        List.of(strings.getString("main.error_shutdown"), strings.getString("main.error_close")),
-        1,
-        1,
+        List.of(
+            strings.getString("main.error_shutdown"),
+            strings.getString("main.error_report"),
+            strings.getString("main.error_close")),
+        2,
+        2,
         PromptKind.ERROR,
         0);
   }

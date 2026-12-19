@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.tool;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
@@ -15,8 +17,9 @@ class ToolOutcomeFixture {
 
   private final City city = new City(new Random(1));
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
+  private final List<String> journal = new ArrayList<>();
   private final ToolOutcome outcome =
-      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
+      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback, journal::add);
 
   ToolOutcomeFixture() {
     for (int x = 0; x < city.getCityMap().getWidth(); x++) {

@@ -31,7 +31,7 @@ class ToolFixture {
   private final MapToolLayer layer = new MapToolLayer();
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolOutcome outcome =
-      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
+      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback, line -> {});
   private final ToolController tools =
       new ToolController(layer, city::getToolTarget, outcome, new ChalkPen(new ChalkBoard()));
   private final MapPointer strokes =
