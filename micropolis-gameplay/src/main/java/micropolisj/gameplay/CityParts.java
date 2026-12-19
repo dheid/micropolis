@@ -64,6 +64,6 @@ public final class CityParts {
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);
-    zoneStatus = new ZoneStatusQuery(map, scans);
+    zoneStatus = new ZoneStatusQuery(map, scans, demand);
   }
 }

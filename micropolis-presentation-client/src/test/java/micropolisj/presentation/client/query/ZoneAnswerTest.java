@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
 import micropolisj.gameplay.ZoneStatus;
+import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -24,33 +25,37 @@ class ZoneAnswerTest {
     return zone;
   }
 
+  private static ZoneAnswer answerFor(ZoneStatus zone) {
+    return ZoneAnswer.forZone(4, 5, zone, GameOptions.defaults());
+  }
+
   @Test
   void keepsTheRowOfThePlace() {
-    assertThat(ZoneAnswer.forZone(4, 5, industrialSlum()).y()).isEqualTo(5);
+    assertThat(answerFor(industrialSlum()).y()).isEqualTo(5);
   }
 
   @Test
   void namesTheBuildingInTheTitle() {
-    assertThat(ZoneAnswer.forZone(4, 5, industrialSlum()).title()).isEqualTo("Industrial");
+    assertThat(answerFor(industrialSlum()).title()).isEqualTo("Industrial");
   }
 
   @Test
   void countsTheStepsOfEachLevelFromOne() {
-    assertThat(ZoneAnswer.forZone(4, 5, industrialSlum()).levels())
+    assertThat(answerFor(industrialSlum()).levels())
         .extracting(ZoneLevel::step)
         .containsExactly(3, 1, 4, 2, 2);
   }
 
   @Test
   void saysWhichLevelsAreBadWhenHigh() {
-    assertThat(ZoneAnswer.forZone(4, 5, industrialSlum()).levels())
+    assertThat(answerFor(industrialSlum()).levels())
         .extracting(ZoneLevel::worseWhenHigher)
         .containsExactly(false, false, true, true, false);
   }
 
   @Test
   void writesTheLevelsInWords() {
-    assertThat(ZoneAnswer.forZone(4, 5, industrialSlum()).levels())
+    assertThat(answerFor(industrialSlum()).levels())
         .extracting(ZoneLevel::value)
         .containsExactly("High", "Slum", "Dangerous", "Moderate", "Stable");
   }

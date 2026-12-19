@@ -111,7 +111,7 @@ class SettingsContentTest {
     show()
     section("Comfort and Access")
 
-    onNodeWithText("Explain Population Drops").performClick()
+    onNodeWithText("Explain Problems").performClick()
 
     assertThat(save().explanations()).isFalse()
   }

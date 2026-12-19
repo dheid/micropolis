@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.focus.focusRing
@@ -92,7 +93,10 @@ internal fun QueryOverlay(board: ZoneQueryBoard, view: ViewSnapshot, pixelScale:
   }
 }
 
-/** The card of [answer]: the building as its title, then its levels, each with a meter. */
+/**
+ * The card of [answer]: the building as its title, then its levels, each with a meter, and below
+ * them the causes of what is wrong with what to do about them.
+ */
 @Composable
 internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifier = Modifier) {
   val spacing = MicropolisTheme.spacing
@@ -120,6 +124,33 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
         }
       }
       answer.levels().forEach { LevelRow(it) }
+      if (answer.explanations().isNotEmpty()) {
+        Explanations(answer.explanations())
+      }
+    }
+  }
+}
+
+/** Why the place is as it is, each cause with what the player can do about it. */
+@Composable
+private fun Explanations(explanations: List<ZoneExplanation>) {
+  val spacing = MicropolisTheme.spacing
+  Column(
+    Modifier.padding(end = spacing.s, top = spacing.xs).testTag("query.why"),
+    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+  ) {
+    Text(
+      guiText("query.why"),
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      style = MicropolisTheme.type.caption,
+    )
+    explanations.forEach {
+      Text(it.cause(), style = MicropolisTheme.type.body)
+      Text(
+        it.action(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MicropolisTheme.type.caption,
+      )
     }
   }
 }

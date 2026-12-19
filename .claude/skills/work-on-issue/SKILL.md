@@ -98,13 +98,14 @@ git diff origin/main...HEAD --stat && git diff origin/main...HEAD
 
 Review it as a strict reviewer against section 10 step 6 and 5.6 (edge cases, determinism, save compatibility,
 threading, localization, Clean Code). Grep the Markdown files and `.github/` for statements the change makes wrong and
-fix them in the same change (section 4, item 7); add learnings to `AGENTS.md` section 12 and mark finished roadmap items
+fix them in the same change (section 4, item 7); mark finished roadmap items
 in `docs/ROADMAP.md`.
 
 ## 6. Commit
 
 Conventional Commits, imperative, ≤ 72 characters, body explaining why (section 10, step 8). Tests before or together
-with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks of step 4 if code changed since.
+with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks of step 4 if code changed since. Add learnings to `AGENTS.md` section 12 last,
+after the final merge of `origin/main` (section 11), so that the end of the file does not conflict.
 
 ## 7. Pull request
 

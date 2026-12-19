@@ -218,8 +218,11 @@ When a problem leaves the list of the citizens' top problems for two years, the 
 helped. **Praise for Solved Problems** in the settings switches this off.
 
 When the population falls by a tenth or more within four weeks, the game names the most likely cause (no power, too
-few jobs, pollution, crime, traffic or taxes) and what to do about it. **Explain Population Drops** in the settings
-switches this off.
+few jobs, pollution, crime, traffic or taxes) and what to do about it.
+
+The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
+kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
+to do about each. **Explain Problems** in the settings switches both explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city
