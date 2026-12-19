@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -33,25 +36,19 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 private const val SHOWN_PROBLEMS = 4
 
 /**
- * The evaluation of the city of [model], compactly: the city score with its annual change first,
- * then the public opinion with the yes votes as a bar and the worst problems with small bars, and
- * the statistics as labels on the left and values on the right. It reads the evaluation again
- * whenever [events] reports a change, and lets go of the listener when it leaves the composition.
+ * The evaluation of the city of [model], compactly: the public opinion with the yes votes as a bar
+ * and the worst problems with small bars, and the statistics as labels on the left and values on
+ * the right; the score is in the header of the panel ([EvaluationScore]). It reads the evaluation
+ * again whenever [events] reports a change, and lets go of the listener when it leaves the
+ * composition.
  */
 @Composable
 internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
-  val reading by
-    rememberModelState(model, { EvaluationReading.of(it) }) { _, changed ->
-      val listener = RedrawOnEvaluation(changed)
-      events.subscribe(listener)
-      val detach: () -> Unit = { events.unsubscribe(listener) }
-      detach
-    }
+  val reading by rememberReading(model, events)
   Column(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
   ) {
-    Score(reading)
     Heading(guiText("public-opinion"))
     Text(guiText("public-opinion-1"))
     OpinionBar(reading.yesShare)
@@ -72,20 +69,41 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
     Entry(guiText("stats-assessed-value"), reading.assessedValue)
     Entry(guiText("stats-category"), reading.cityClass)
     Entry(guiText("stats-game-level"), reading.gameLevel)
-    Entry(guiText("city-score-change"), reading.scoreChange)
+  }
+}
+
+/**
+ * The city score of [model] and its annual change, as the mockup puts them in the header of the
+ * evaluation, so that they show while the evaluation is folded too.
+ */
+@Composable
+internal fun EvaluationScore(model: EvaluationModel, events: CityEventSource) {
+  val reading by rememberReading(model, events)
+  val head = guiText("city-score-head")
+  val change = guiText("city-score-change")
+  Row(
+    Modifier.clearAndSetSemantics {
+      contentDescription = "$head ${reading.score}, $change ${reading.scoreChange}"
+    },
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(reading.score, style = MicropolisTheme.type.value, fontWeight = FontWeight.SemiBold)
+    Text(reading.scoreChange, style = MicropolisTheme.type.caption)
   }
 }
 
 @Composable
-private fun Score(reading: EvaluationReading) {
-  Row(
-    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Text(guiText("city-score-head"), Modifier.semantics { heading() })
-    Text(reading.score, style = MicropolisTheme.type.value, fontWeight = FontWeight.SemiBold)
+private fun rememberReading(
+  model: EvaluationModel,
+  events: CityEventSource,
+): State<EvaluationReading> =
+  rememberModelState(model, { EvaluationReading.of(it) }) { _, changed ->
+    val listener = RedrawOnEvaluation(changed)
+    events.subscribe(listener)
+    val detach: () -> Unit = { events.unsubscribe(listener) }
+    detach
   }
-}
 
 @Composable
 private fun Heading(text: String) {

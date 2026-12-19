@@ -36,10 +36,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.MapState
+import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.guiTextOrNull
 import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** The two groups of maps: what is built, and the overlays of what the simulation measures. */
@@ -90,7 +92,7 @@ private val LEGEND_WIDTH = 93.dp
  * that the choice is one click away from the other group.
  */
 @Composable
-internal fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
+private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
   val scheme = MaterialTheme.colorScheme
   val card = scheme.surfaceContainerLowest
   val shown = MapGroup.of(chosen)
@@ -197,4 +199,20 @@ private fun Legend(state: MapState) {
       filterQuality = FilterQuality.None,
     )
   }
+}
+
+/** The segmented control of [model] for zones or overlays, for the header of the mini map. */
+@Composable
+public fun MiniMapGroups(model: MiniMapModel) {
+  val state by
+    rememberModelState(
+      model,
+      read = { it.state },
+      attach = { source, changed ->
+        val stop = source.subscribe { changed() }
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
+  MapGroups(state, model::select)
 }

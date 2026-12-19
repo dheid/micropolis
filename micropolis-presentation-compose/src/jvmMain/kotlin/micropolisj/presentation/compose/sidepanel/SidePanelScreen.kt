@@ -29,8 +29,10 @@ import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.sidepanel.SidePanelState
+import micropolisj.presentation.compose.evaluation.EvaluationScore
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
 import micropolisj.presentation.compose.messages.MessagesScreen
+import micropolisj.presentation.compose.minimap.MiniMapGroups
 import micropolisj.presentation.compose.minimap.MiniMapScreen
 import micropolisj.presentation.compose.notification.NotificationScreen
 import micropolisj.presentation.compose.rememberModelState
@@ -70,7 +72,11 @@ internal fun SidePanelScreen(
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     ) {
       Card {
-        SectionHeader("side.mini_map", view.miniMapFolded, onClick = state::toggleMiniMap)
+        SectionHeader("side.mini_map", view.miniMapFolded, state::toggleMiniMap) {
+          if (!view.miniMapFolded) {
+            MiniMapGroups(miniMap)
+          }
+        }
         if (!view.miniMapFolded) {
           MiniMapScreen(miniMap)
         }
@@ -88,7 +94,9 @@ internal fun SidePanelScreen(
         }
       }
       Card {
-        SectionHeader("side.evaluation", view.evaluationFolded, onClick = state::toggleEvaluation)
+        SectionHeader("side.evaluation", view.evaluationFolded, state::toggleEvaluation) {
+          evaluation?.let { EvaluationScore(it.model, it.events) }
+        }
         if (!view.evaluationFolded) {
           evaluation?.let { EvaluationScreen(it.model, it.events) }
         }

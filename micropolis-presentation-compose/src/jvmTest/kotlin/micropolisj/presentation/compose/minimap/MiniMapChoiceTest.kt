@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.minimap
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -21,7 +22,12 @@ class MiniMapChoiceTest {
   private val model = MiniMapModel(goldenMap(Listeners()), FakeViewport())
 
   private fun ComposeUiTest.show() = setContent {
-    CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { MiniMapScreen(model) }
+    CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
+      Column {
+        MiniMapGroups(model)
+        MiniMapScreen(model)
+      }
+    }
   }
 
   @Test

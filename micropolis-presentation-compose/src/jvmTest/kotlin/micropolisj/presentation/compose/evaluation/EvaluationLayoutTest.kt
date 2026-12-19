@@ -3,9 +3,7 @@ package micropolisj.presentation.compose.evaluation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
@@ -14,10 +12,9 @@ import micropolisj.gameplay.evaluation.CityProblem
 import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.compose.LocalGuiLocale
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** The evaluation shows its shares as bars and its score first, compactly. */
+/** The evaluation shows its shares as bars, compactly. */
 @OptIn(ExperimentalTestApi::class)
 class EvaluationLayoutTest {
   private val city = City(Random(1))
@@ -46,13 +43,5 @@ class EvaluationLayoutTest {
     show()
 
     onNodeWithTag("problem.bar", useUnmergedTree = true).assertExists()
-  }
-
-  @Test
-  fun showsTheCityScoreFirst() = runComposeUiTest {
-    show()
-
-    assertThat(onNodeWithText("City Score (0–1000)").getUnclippedBoundsInRoot().top)
-      .isLessThan(onNodeWithText("Public Opinion").getUnclippedBoundsInRoot().top)
   }
 }

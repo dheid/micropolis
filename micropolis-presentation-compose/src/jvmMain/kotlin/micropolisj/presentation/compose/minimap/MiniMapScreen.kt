@@ -39,8 +39,8 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 private data class Shown(val city: MapSource, val state: MapState, val frame: ViewFrame)
 
 /**
- * The small map of [model]: a segmented control for zones or overlays, a chip with the name of the
- * map that opens the maps of its group, the legend, and the whole city with the frame of the main
+ * The small map of [model]: a chip with the name of the map that opens the maps of its group (the
+ * group is chosen with [MiniMapGroups]), the legend, and the whole city with the frame of the main
  * map. A click or a drag moves the main map there, the arrow keys move it while the small map has
  * the focus.
  */
@@ -60,7 +60,6 @@ public fun MiniMapScreen(model: MiniMapModel) {
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    MapGroups(shown.state, model::select)
     MapChoice(shown.state, model::select)
     MiniMapView(model, shown)
   }
