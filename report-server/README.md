@@ -10,8 +10,9 @@ published: it files nothing if the repository is not private, because a report m
 
 The web space needs PHP 8.2 or newer with OpenSSL and `allow_url_fopen`.
 
-1. Create a private repository for the reports, with a README so that it has a branch, and watch it to get a mail from
-   GitHub for each report.
+1. Create a private repository for the reports, with a README so that it has a branch. GitHub sends no mail about the
+   issues that your own token files, unless you turn on "Include your own updates" in your notification settings or let a
+   workflow of the repository comment them.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository alone, with
    the permissions **Contents** and **Issues**, both read and write, and nothing else. Note when it expires: after that
    no report arrives, and players are told that sending failed.
@@ -46,6 +47,14 @@ the fields of an ordinary form:
 The answer has no content: `204` means filed, `400` a wrong field, `413` too large, `429` too many reports (the limits
 are in `config.php`) and `502` that GitHub did not take the report (the reason is in the error log of PHP). The limits count senders by a keyed hash of their address,
 which the first report after an hour removes.
+
+A request with the field `check` instead of a report files nothing: `204` means that the script can read its configuration
+and write its state, that GitHub accepts the token and that no report was lost in the last 24 hours. Call it regularly to
+hear of a failure, at most as often as `perSender` allows:
+
+```bash
+curl -i -H 'X-Micropolis-Report: 1' -d check=1 https://micropolis-report.daniel-heid.de/
+```
 
 Game versions in use keep sending to this address and in this form, so change neither without a replacement that
 understands both.

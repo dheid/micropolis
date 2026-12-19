@@ -17,12 +17,18 @@ final class ReportIssue
     {
     }
 
-    public function file(Report $report): void
+    /** Fails unless GitHub accepts the token and the repository is private. */
+    public function check(): void
     {
         // a report may hold an address and a picture, which nobody but the maintainer may see
         if (($this->github->request('GET', '')['private'] ?? false) !== true) {
             throw new GitHubFailure('the repository is not private');
         }
+    }
+
+    public function file(Report $report): void
+    {
+        $this->check();
         $folder = 'reports/' . gmdate('Y-m-d') . '-' . bin2hex(random_bytes(8));
         $body = [];
         if ($report->reply !== '') {

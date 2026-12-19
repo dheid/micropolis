@@ -118,6 +118,9 @@ check 'refuses requests of web pages' 403 \
   "$(curl -s -o /dev/null -w '%{http_code}' -d text=x "$url")"
 check 'files nothing it refuses' no "$(filed '')"
 
+check 'answers a check' 204 "$(post -d check=1)"
+check 'files nothing for a check' no "$(filed '')"
+
 start 2
 post -d text=x >/dev/null
 post -d text=x >/dev/null
@@ -128,9 +131,15 @@ check 'stores no address of a sender' no \
 start 100 public
 check 'refuses to file in a public repository' 502 "$(post -d text=x)"
 check 'publishes nothing' no "$(filed '')"
+start 100 public
+check 'fails a check if the repository is public' 502 "$(post -d check=1)"
 
 start 100 broken
+check 'passes a check before a report is lost' 204 "$(post -d check=1)"
 check 'tells when the issue cannot be filed' 502 "$(post -d text=x)"
+check 'fails a check after a report was lost' 502 "$(post -d check=1)"
+touch -d '2 days ago' "$work/state/lost"
+check 'forgets a lost report after a day' 204 "$(post -d check=1)"
 check 'keeps the token out of the log' no \
   "$(if grep -qF secret-token "$work/log"; then echo yes; else echo no; fi)"
 

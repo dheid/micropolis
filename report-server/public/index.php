@@ -7,12 +7,13 @@ declare(strict_types=1);
 
 use Micropolis\Report\GitHub;
 use Micropolis\Report\GitHubFailure;
+use Micropolis\Report\LostReports;
 use Micropolis\Report\RateLimit;
 use Micropolis\Report\Refusal;
 use Micropolis\Report\Report;
 use Micropolis\Report\ReportIssue;
 
-foreach (['GitHub', 'GitHubFailure', 'RateLimit', 'Refusal', 'Report', 'ReportIssue'] as $type) {
+foreach (['GitHub', 'GitHubFailure', 'LostReports', 'RateLimit', 'Refusal', 'Report', 'ReportIssue'] as $type) {
     require __DIR__ . "/../src/$type.php";
 }
 
@@ -33,11 +34,26 @@ try {
     // other sites may share the web space, so this request can open no file of theirs from here on
     ini_set('open_basedir', dirname(__DIR__) . PATH_SEPARATOR . $config['state']);
 
-    $report = Report::from($_POST);
+    $isCheck = isset($_POST['check']);
+    $report = $isCheck ? null : Report::from($_POST);
     (new RateLimit($config['state'], $config['perSender'], $config['perDay']))
         ->count($_SERVER['REMOTE_ADDR'], time());
     $github = new GitHub($config['api'] ?? 'https://api.github.com', $config['repository'], $config['token']);
-    (new ReportIssue($github))->file($report);
+    $issues = new ReportIssue($github);
+    $lost = new LostReports($config['state']);
+    if ($isCheck) {
+        $issues->check();
+        if ($lost->anySince(time() - 86_400)) {
+            throw new GitHubFailure('a report was lost within a day');
+        }
+    } else {
+        try {
+            $issues->file($report);
+        } catch (\Throwable $failure) {
+            $lost->remember();
+            throw $failure;
+        }
+    }
     http_response_code(204);
 } catch (Refusal $refusal) {
     http_response_code($refusal->getCode());
