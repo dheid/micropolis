@@ -1018,4 +1018,6 @@ once they turn into a general rule; delete them once fixed.
   `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
 - 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
   one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
+- 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
+  `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
 

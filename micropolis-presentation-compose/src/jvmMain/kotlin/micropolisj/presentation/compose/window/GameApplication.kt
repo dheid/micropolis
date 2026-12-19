@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
@@ -21,6 +22,8 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import java.awt.Dimension
 import java.awt.EventQueue
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionStage
 import java.util.function.Consumer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -57,6 +60,13 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
 
   /** The dialogs on top of the window. */
   public val dialogs: DialogHost = DialogHost()
+
+  private val windowPicture = WindowPicture()
+
+  /** A picture of the content of the window, null while the window draws none. */
+  public fun picture(): CompletionStage<ImageBitmap?> =
+    if (shownParts.value == null || state.isMinimized) CompletableFuture.completedStage(null)
+    else windowPicture.take()
 
   /** The colors and the interface size of the window. */
   public val appearance: Appearance =
@@ -139,6 +149,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         windowLayout(menuBar = !systemMenuBar),
         currentTheme.value,
         currentZoom.value,
+        windowPicture,
       )
       // inside the window, which owns the dialogs, so that they are modal
       Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }

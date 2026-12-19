@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -48,6 +49,7 @@ internal fun GameWindowContent(
   layout: WindowLayout,
   theme: InterfaceTheme,
   zoom: Float,
+  picture: WindowPicture = remember { WindowPicture() },
 ) {
   MicropolisTheme(theme) {
     GameWindowLayout(
@@ -62,6 +64,7 @@ internal fun GameWindowContent(
       WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
       layout,
       zoom,
+      Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
     )
   }
 }
@@ -78,12 +81,13 @@ internal fun GameWindowLayout(
   folds: WindowFolds,
   layout: WindowLayout,
   zoom: Float,
+  modifier: Modifier = Modifier,
 ) {
   val toolsName = guiText("main.tools_caption")
   val graphsName = guiText("main.graphs")
   val sideName = guiText("side.panel")
   val divider = (DIVIDER_THICKNESS * zoom).dp
-  BoxWithConstraints(Modifier.fillMaxSize()) {
+  BoxWithConstraints(modifier.fillMaxSize()) {
     // before the splits read them; fitting again with the same size changes nothing
     folds.side.fitWindow(layout.crowdsSidePanel(maxWidth.value.roundToInt(), zoom))
     folds.graphs.fitWindow(layout.crowdsGraphs(maxHeight.value.roundToInt(), zoom))

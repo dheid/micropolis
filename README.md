@@ -109,7 +109,8 @@ gear there when it is started from the JAR or the portable archive without the `
 AppImage, unless a tool such as AppImageLauncher added it to the menu.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
-evaluation. It works offline and collects no data. Curious mayors may stumble over
+evaluation. It works offline and collects no data; only when you report a problem does it open your browser, with a
+report you have read before. Curious mayors may stumble over
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
@@ -244,8 +245,12 @@ keyboard alone, screen reader support, color-blind palettes, scaling the text al
 
 ## 🐛 Something wrong with your city?
 
-Please [open an issue](https://github.com/dheid/micropolis/issues/new/choose) – the form asks for the
-few things we need. The most helpful reports contain
+Choose **Help → Report a Problem** in the game, also offered when an unexpected error occurs: it shows what will be
+sent (your text, the game version, operating system, Java version, language and the stack trace of the error, without
+file paths and user names), copies a picture of the game window to the clipboard, saves both in `.micropolis/reports` in
+your home folder, optionally with a copy of the city, and opens the filled-in form in your browser. Paste the picture
+there and submit it with your GitHub account; reports are public. You can also
+[open an issue](https://github.com/dheid/micropolis/issues/new/choose) yourself. The most helpful reports contain
 
 - your Micropolis version and operating system (**Help → About → Copy Version Info** copies both),
 - how you installed it (installer, portable archive, JAR),

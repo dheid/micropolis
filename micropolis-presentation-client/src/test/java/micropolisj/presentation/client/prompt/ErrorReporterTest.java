@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -15,7 +16,11 @@ import org.junit.jupiter.api.Test;
 class ErrorReporterTest {
   private final FakePrompts prompts = new FakePrompts();
   private final List<String> shutdowns = new ArrayList<>();
-  private final ErrorReporter errors = new ErrorReporter(prompts, () -> shutdowns.add("shutdown"));
+  private final ErrorReporter errors =
+      new ErrorReporter(
+          prompts,
+          () -> shutdowns.add("shutdown"),
+          trace -> CompletableFuture.completedStage(null));
 
   private final List<LogRecord> records = new ArrayList<>();
   private final Handler collector = new RecordCollector(records);

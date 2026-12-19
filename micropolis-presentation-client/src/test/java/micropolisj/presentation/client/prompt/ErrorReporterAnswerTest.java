@@ -16,7 +16,11 @@ import org.junit.jupiter.api.Test;
 class ErrorReporterAnswerTest {
   private final FakePrompts prompts = new FakePrompts();
   private final List<String> shutdowns = new ArrayList<>();
-  private final ErrorReporter errors = new ErrorReporter(prompts, () -> shutdowns.add("shutdown"));
+  private final ErrorReporter errors =
+      new ErrorReporter(
+          prompts,
+          () -> shutdowns.add("shutdown"),
+          trace -> CompletableFuture.completedStage(null));
   private final CompletableFuture<String> answer = new CompletableFuture<>();
 
   private final Logger logger = Logger.getLogger(ErrorReporter.class.getName());

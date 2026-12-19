@@ -25,6 +25,11 @@ class RecordingMenuWindows implements MenuWindows {
   }
 
   @Override
+  public void reportProblem() {
+    opened.add("report");
+  }
+
+  @Override
   public void secrets() {
     opened.add("secrets");
   }

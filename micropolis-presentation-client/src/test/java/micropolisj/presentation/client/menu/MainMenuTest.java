@@ -45,7 +45,7 @@ class MainMenuTest {
 
   @Test
   void hidesTheSecretsBeforeTheFirstIsFound() {
-    assertThat(fixture().group(HELP).entries()).hasSize(1);
+    assertThat(fixture().group(HELP).entries()).hasSize(2);
   }
 
   @Test

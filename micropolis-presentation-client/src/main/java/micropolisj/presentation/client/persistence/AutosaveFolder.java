@@ -16,7 +16,6 @@ import micropolisj.gameplay.persistence.CityFileCodec;
 @RequiredArgsConstructor
 public final class AutosaveFolder {
   private static final int KEPT = 3;
-  private static final String HOME_PROPERTY = "micropolis.home";
 
   @Getter(AccessLevel.PACKAGE)
   private final Path directory;
@@ -27,10 +26,7 @@ public final class AutosaveFolder {
    * it, because the snap may not write hidden folders in the home folder.
    */
   public static AutosaveFolder ofPlayer(Properties system) {
-    String home =
-        system.getProperty(
-            HOME_PROPERTY, Path.of(system.getProperty("user.home"), ".micropolis").toString());
-    return new AutosaveFolder(Path.of(home, "autosave"));
+    return new AutosaveFolder(PlayerFolder.find(system).resolve("autosave"));
   }
 
   /** Adds a city and drops the oldest one; a failed write keeps all earlier ones. */

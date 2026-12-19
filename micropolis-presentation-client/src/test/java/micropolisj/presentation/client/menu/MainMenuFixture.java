@@ -91,7 +91,7 @@ final class MainMenuFixture {
             windows,
             strokes,
             state,
-            new ErrorReporter(prompts, () -> {}));
+            new ErrorReporter(prompts, () -> {}, trace -> completedStage(null)));
   }
 
   /** The menu with the given bundle key, as the bar shows it now. */

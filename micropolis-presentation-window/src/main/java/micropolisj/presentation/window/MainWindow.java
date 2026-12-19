@@ -12,14 +12,17 @@ import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
+import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.time.InstantSource;
 import java.util.Optional;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
+import kotlin.Unit;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -65,6 +68,7 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.report.ProblemReport;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
@@ -163,7 +167,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     prompts = new ComposeUserPrompts(dialogs, promptDialog, this::currentTheme, interfaceZoom);
     destructionPrompts = new DialogDestructionPrompts(promptDialog);
     City first = cities.get();
-    ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
+    ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1), this::reportProblem);
     SuspendableScheduler timers = new SuspendableScheduler(new EventThreadScheduler(errors::guard));
     MapSource shown = tileAnimation.gate(first.getMapSource());
     map =
@@ -493,6 +497,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             interfaceZoom));
   }
 
+  private CompletionStage<Unit> reportProblem(String stackTrace) {
+    Supplier<byte[]> city = () -> getPlayed().getStorage().toBytes();
+    ProblemReport report = ProblemReport.ofPlayer(stackTrace, city, new DesktopBrowser()::open);
+    return simulation.pausedUntil(
+        () -> showProblemReport(application, currentTheme(), interfaceZoom, report));
+  }
+
   /** Shows a city that replaced the one played before. */
   private void showCity(City city) {
     strokes.forgetStrokes();
@@ -567,6 +578,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 preferences.currentTheme(),
                 interfaceZoom,
                 new DesktopBrowser()::open));
+      }
+
+      @Override
+      public void reportProblem() {
+        MainWindow.this.reportProblem("");
       }
 
       @Override
