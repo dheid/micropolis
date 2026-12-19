@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
@@ -22,6 +23,7 @@ import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.rememberDialogState
 import java.awt.EventQueue
+import kotlin.math.ceil
 
 // the title bar of the system, which the window of a dialog adds to its content
 private val TITLE_BAR = 32.dp
@@ -55,12 +57,30 @@ public fun FrameWindowScope.Dialogs(
         // the window as an AWT window, because no class depends on the AWT host of Compose
         val frame: java.awt.Window = window
         var preferred by remember { mutableStateOf(IntSize.Zero) }
+        val density = LocalDensity.current.density
         // later, because Compose may be packing the window itself while the content is measured
-        LaunchedEffect(preferred) { EventQueue.invokeLater(frame::pack) }
+        LaunchedEffect(preferred, density) {
+          EventQueue.invokeLater { fitToContent(frame, preferred, density) }
+        }
         DialogFrame(screen, onPreferredSize = { preferred = it }) { dialog.Content() }
       }
     }
   }
+}
+
+/**
+ * Sizes [frame] to the measured [content] size, plus its borders and title bar. `Window.pack` asks
+ * Compose for its intrinsic size, which counts a text that wraps in a row (the version line of the
+ * About dialog) as one line, so the window came out too short and cut off its buttons.
+ */
+private fun fitToContent(frame: java.awt.Window, content: IntSize, density: Float) {
+  if (content == IntSize.Zero) return
+  frame.pack()
+  val insets = frame.insets
+  frame.setSize(
+    ceil(content.width / density).toInt() + insets.left + insets.right,
+    ceil(content.height / density).toInt() + insets.top + insets.bottom,
+  )
 }
 
 /**
