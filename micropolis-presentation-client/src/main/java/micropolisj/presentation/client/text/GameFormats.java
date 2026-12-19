@@ -1,7 +1,6 @@
 package micropolisj.presentation.client.text;
 
 import java.text.MessageFormat;
-import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -14,23 +13,31 @@ public final class GameFormats {
 
   private GameFormats() {}
 
+  /** The funds with the currency format of the chosen language and the symbol of the game. */
   public static String funds(int funds) {
-    return MessageFormat.format(GuiStrings.STRINGS.getString("funds"), funds);
+    return funds(funds, LocalizedNumbers.gameLocale());
+  }
+
+  /** The funds as [locale] writes an amount of money. */
+  public static String funds(int funds, Locale locale) {
+    return LocalizedNumbers.money(funds, locale);
   }
 
   /** A change of the funds, with a sign so that a loss is not told by color alone. */
   public static String fundsChange(int change) {
+    return fundsChange(change, LocalizedNumbers.gameLocale());
+  }
+
+  /** A change of the funds as [locale] writes it, with a sign. */
+  public static String fundsChange(int change, Locale locale) {
     // the minus sign is as wide as the plus, unlike the hyphen
     String sign = change < 0 ? "\u2212" : sign(change);
-    return sign + funds(Math.abs(change));
+    return sign + funds(Math.abs(change), locale);
   }
 
   /** A change of a number in a year, with a sign. */
   public static String perYear(int change) {
-    return yearly(
-        sign(change)
-            + NumberFormat.getIntegerInstance(Locale.getDefault(Locale.Category.FORMAT))
-                .format(Math.abs(change)));
+    return yearly(sign(change) + LocalizedNumbers.number(Math.abs(change)));
   }
 
   private static String sign(int change) {

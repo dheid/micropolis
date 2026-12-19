@@ -1029,4 +1029,12 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
   is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
   `ReportEvidence` and the list in `website/src/pages/privacy.astro`.
+- 2026-12-19 – A new class with its test class first showed `TooManyMethods` (10 per class, test classes too) only in the
+  full `-p <module> build` – run `.claude/scripts/quick-check.sh <module>` right after writing them, and put the money,
+  number and percent formats in `LocalizedNumbers` rather than in `GameFormats`; `sd` also turns `$` in a replacement into a
+  capture reference, so edit Java strings that contain `$` (money) with `Edit`.
+- 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
+  pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
+  lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
+  `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
 

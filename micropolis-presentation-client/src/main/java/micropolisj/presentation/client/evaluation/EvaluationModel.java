@@ -8,10 +8,8 @@
 
 package micropolisj.presentation.client.evaluation;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.function.IntSupplier;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +17,7 @@ import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedBundle;
+import micropolisj.presentation.client.text.LocalizedNumbers;
 
 /**
  * What the evaluation shows: the public opinion, the problems the citizens name and the statistics
@@ -95,11 +94,10 @@ public final class EvaluationModel {
   }
 
   private static String percent(int whole) {
-    return NumberFormat.getPercentInstance(Locale.getDefault(Locale.Category.FORMAT))
-        .format(PERCENT_SCALE * whole);
+    return LocalizedNumbers.percent(PERCENT_SCALE * whole);
   }
 
   private static String number(int value) {
-    return NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT)).format(value);
+    return LocalizedNumbers.number(value);
   }
 }
