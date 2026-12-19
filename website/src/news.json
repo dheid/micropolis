@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.2.0",
+    "title": "Smarter, calmer and easier on your battery",
+    "points": [
+      { "benefit": "Know why a place struggles", "text": "ask about a spot on the map and the game explains why it is polluted or does not grow." },
+      { "benefit": "Save your battery", "text": "the game notices battery power and power saver mode and pauses while the screen is locked." },
+      { "benefit": "Stay up to date", "text": "Help → Check for Updates tells you when a newer version is out." }
+    ]
+  },
+  {
     "version": "3.1.0",
     "title": "Draw, point and play your way",
     "points": [
