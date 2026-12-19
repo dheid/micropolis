@@ -18,7 +18,8 @@ The web space needs PHP 8.2 or newer with OpenSSL and `allow_url_fopen`.
 3. Copy `config.example.php` to `config.php` and fill in the repository and the token.
 4. Upload `config.php`, `public/` and `src/` to a folder of the web space.
 5. Point the subdomain `micropolis-report` at the folder **`public/`**, so that the token cannot be reached from outside,
-   with a TLS certificate. PHP's `post_max_size` must be at least `8M`.
+   with a TLS certificate. PHP's `post_max_size` must be at least `8M`, and its `open_basedir`, if set, must include the
+   folder above `public/` (in Plesk, choose the value with `{WEBSPACEROOT}`); the script then locks itself into its folder.
 6. Try it: this answers `204` and the issue appears.
 
    ```bash

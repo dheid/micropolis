@@ -15,10 +15,16 @@ server=
 start() { # <reports per sender> [<mode of the repository>]
   stop
   rm -rf "$work/state"
+  mkdir "$work/state"
   forget
   echo "${2:-private}" >"$work/mode"
+  # at the end of a request the configuration logs whether the script could still read this file outside its folders
   cat >"$work/config.php" <<PHP
-<?php return ['repository' => 'me/reports', 'token' => 'secret-token', 'state' => '$work/state',
+<?php
+register_shutdown_function(static function () {
+    error_log(@is_readable('$work/config.php') ? 'outside open' : 'outside closed');
+});
+return ['repository' => 'me/reports', 'token' => 'secret-token', 'state' => '$work/state',
     'perSender' => $1, 'perDay' => 100, 'api' => 'http://127.0.0.1:$github'];
 PHP
   MICROPOLIS_REPORT_CONFIG="$work/config.php" php -d post_max_size=8M -d display_errors=0 \
@@ -79,6 +85,7 @@ check 'takes a report' 204 "$(post -d 'title=No power' -d 'text=It is dark')"
 check 'names the problem in the title' 'No power' "$(head -1 "$work/issue")"
 check 'files the text' yes "$(filed 'It is dark')"
 check 'names no picture without one' no "$(filed 'screenshot.png')"
+check 'locks itself out of the rest of the web space' 'outside closed' "$(grep -o 'outside .*' "$work/log")"
 
 check 'takes a picture, a city and a reply address' 204 "$(post -d text=x -d "picture=$png" \
   -d "@$work/city-field" -d reply=player@example.org)"

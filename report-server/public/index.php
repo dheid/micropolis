@@ -30,6 +30,8 @@ try {
         throw new Refusal(413, 'too large');
     }
     $config = require getenv('MICROPOLIS_REPORT_CONFIG') ?: __DIR__ . '/../config.php';
+    // other sites may share the web space, so this request can open no file of theirs from here on
+    ini_set('open_basedir', dirname(__DIR__) . PATH_SEPARATOR . $config['state']);
 
     $report = Report::from($_POST);
     (new RateLimit($config['state'], $config['perSender'], $config['perDay']))
