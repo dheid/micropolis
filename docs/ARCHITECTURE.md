@@ -200,7 +200,7 @@ micropolisj
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
 │   ├── audio             ClipSoundOutput
-│   └── platform          Browser, DisplayScaling, icon, ScreenPresence, PowerProbes (battery and power saver)
+│   └── platform          Browser, DisplayScaling, icon, ScreenPresence (screen lock), PowerProbes (battery and power saver)
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore

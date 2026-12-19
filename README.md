@@ -166,8 +166,8 @@ The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and 
 another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
-is minimized or another application is in front, the game waits with the pause button pressed, and on Windows and macOS
-also while the screen is locked; this can be switched off in the settings.
+is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
+Linux the lock is noticed with GNOME and KDE, but not by the snap); this can be switched off in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park

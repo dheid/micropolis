@@ -385,7 +385,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Follows what the system tells about the screen and the power. */
   private void followSystem(Scheduler timers) {
-    new ScreenPresence(idle::followSession, idle::followScreen).listen();
+    new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
     new PolledPowerSource(
             PowerProbes.forSystem(System.getProperty("os.name")),
             InstantSource.system(),
