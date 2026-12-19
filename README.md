@@ -112,14 +112,15 @@ evaluation. It works offline and collects no data. Curious mayors may stumble ov
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
-menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the demand, the name of the city, the date, the funds with
-their change in the last year, the population, a money icon for the budget and the speed; the tools are on the left.
-On the right, the mini map sits above the messages and, set off by a line, the evaluation; a notification about a
-place in the city takes the place of the messages until it is closed. The graphs of the history of the city wait
-folded below the map. The arrow on a divider folds the tools, the side panel, the mini map, the evaluation or the
+menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
+category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
+tools are on the left. On the right, the side panel holds the mini map, the messages and the evaluation on cards, one below the other, and
+scrolls as a whole when the window is too low for them; a notification about a place in the city takes the place of the messages until it
+is closed. The header of each card folds it away and back. The graphs of the history of the city wait
+folded below the map. The arrow on a divider folds the tools, the side panel or the
 graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
 with the keyboard. The window cannot be made smaller than these parts need; on a screen too small for them the side
-panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; the money icon and a click on the funds open the
+panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; a click on the funds opens the
 budget. Esc closes the notification.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
@@ -194,8 +195,9 @@ pass.
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
-(**Game → Recent Cities**) are remembered between sessions. At the start, **Continue** (or just Enter) resumes the city
-played last; the setting **Open the Last City at Start** skips the question.
+(**Game → Recent Cities**) are remembered between sessions. At the start, the new city window lists up to five of these
+cities, with when each was saved and its date in the game; **Continue** with the name of the selected city (or just
+Enter) resumes it, and the setting **Open the Last City at Start** skips the window for the city played last.
 
 When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
 helped. **Praise for Solved Problems** in the settings switches this off.

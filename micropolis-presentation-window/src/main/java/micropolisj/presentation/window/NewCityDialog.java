@@ -8,10 +8,12 @@
 
 package micropolisj.presentation.window;
 
-import static micropolisj.presentation.compose.SettingsDialogKt.showSettingsDialog;
+import static micropolisj.presentation.client.newcity.RecentCityOffer.recentCities;
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
+import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.net.URI;
+import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import kotlin.Unit;
@@ -19,11 +21,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.NewCityChoice;
+import micropolisj.presentation.client.newcity.DiskCityFileTimes;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.newcity.NewCityChooser;
+import micropolisj.presentation.client.newcity.RecentCity;
 import micropolisj.presentation.client.persistence.CityFiles;
-import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -73,8 +76,10 @@ final class NewCityDialog {
             showCancelOption,
             close);
     Browser browser = new DesktopBrowser();
-    String continueName =
-        showCancelOption ? null : new LastCity(settings, files::openRecent).name().orElse(null);
+    List<RecentCity> recent =
+        showCancelOption
+            ? List.of()
+            : recentCities(settings.getRecentCities(), new DiskCityFileTimes());
     return new NewCityParts(
         chooser,
         showCancelOption,
@@ -84,8 +89,8 @@ final class NewCityDialog {
             choice::startScenario,
             () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
             close),
-        continueName,
-        choice::resume,
+        recent,
+        choice::continueCity,
         address -> browser.open(URI.create(address)),
         () -> settings.getOptions().difficulty());
   }

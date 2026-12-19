@@ -13,6 +13,5 @@ package micropolisj.presentation.client.graph;
  *
  * @param step the place on the axis, 0 to 119
  * @param year the year to write
- * @param row 0 for the upper row of labels, 1 for the lower one, so that neighbors do not overlap
  */
-public record YearMark(int step, int year, int row) {}
+public record YearMark(int step, int year) {}

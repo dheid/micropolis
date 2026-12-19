@@ -24,11 +24,11 @@ public final class ZoneStatusRows {
             : STATUS_STRINGS.getString("zone." + zone.getBuilding());
     return List.of(
         row("notification.zone_lbl", building),
-        row("notification.density_lbl", level(zone.getPopDensity())),
-        row("notification.value_lbl", level(zone.getLandValue())),
-        row("notification.crime_lbl", level(zone.getCrimeLevel())),
-        row("notification.pollution_lbl", level(zone.getPollution())),
-        row("notification.growth_lbl", level(zone.getGrowthRate())));
+        row("query.density", level(zone.getPopDensity())),
+        row("query.value", level(zone.getLandValue())),
+        row("query.crime", level(zone.getCrimeLevel())),
+        row("query.pollution", level(zone.getPollution())),
+        row("query.growth", level(zone.getGrowthRate())));
   }
 
   private static String level(int level) {

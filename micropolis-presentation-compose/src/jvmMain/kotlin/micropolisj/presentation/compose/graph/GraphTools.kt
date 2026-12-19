@@ -5,13 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,118 +16,69 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.graph.GraphData
 import micropolisj.presentation.client.graph.GraphView
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
-import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
-import micropolisj.presentation.compose.selection.SELECTION_BAR_SPACE
-import micropolisj.presentation.compose.selection.SelectionBar
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val GAP = 1.dp
-
-private val ZONES = listOf(GraphData.RESPOP, GraphData.COMPOP, GraphData.INDPOP)
-private val OTHERS = listOf(GraphData.MONEY, GraphData.CRIME, GraphData.POLLUTION)
+// the zones in the first column, the measures of the city in the second
+private val COLUMNS =
+  listOf(
+    listOf(GraphData.RESPOP, GraphData.COMPOP, GraphData.INDPOP),
+    listOf(GraphData.MONEY, GraphData.CRIME, GraphData.POLLUTION),
+  )
 
 /**
- * The range and the curve buttons left of the plot: one column of six curves while the pane is
- * [height] enough for it, else two columns of three.
+ * The range above the legend of the six curves in two columns: each a check box with the classic
+ * picture of the curve, its name and a swatch of its line, so that color is not the only cue.
  */
 @Composable
-internal fun GraphTools(
-  board: GraphBoard,
-  view: GraphView,
-  colors: GraphColors,
-  height: Dp,
-) {
-  val sizes = MicropolisTheme.sizes
-  val rows = ZONES.size + OTHERS.size
-  val oneColumn =
-    height >= sizes.control + (sizes.control + SELECTION_BAR_SPACE + GAP) * rows + GAP * 2
+internal fun GraphTools(board: GraphBoard, view: GraphView, colors: GraphColors) {
   Column(
-    Modifier.width(IntrinsicSize.Max).fillMaxHeight().padding(GAP),
-    verticalArrangement = Arrangement.spacedBy(GAP),
+    Modifier.width(IntrinsicSize.Max),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     RangeControl(view.period(), board::setPeriod)
-    if (oneColumn) {
-      CurveColumn(ZONES + OTHERS, board, view, colors, Modifier.fillMaxWidth())
-    } else {
-      Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
-        CurveColumn(ZONES, board, view, colors, Modifier)
-        CurveColumn(OTHERS, board, view, colors, Modifier)
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+      for (column in COLUMNS) {
+        Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+          for (data in column) {
+            CurveCheckBox(data, view.selected().contains(data), colors) { board.toggle(data) }
+          }
+        }
       }
     }
   }
 }
 
-@Composable
-private fun CurveColumn(
-  items: List<GraphData>,
-  board: GraphBoard,
-  view: GraphView,
-  colors: GraphColors,
-  modifier: Modifier,
-) {
-  Column(modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(GAP)) {
-    for (data in items) {
-      CurveButton(data, view.selected().contains(data), colors) { board.toggle(data) }
-    }
-  }
-}
-
 /**
- * The button of one curve: its picture with a bar under it while the curve is shown, its name and a
- * swatch of its line. The whole row is the target.
+ * The check box of one curve with its picture, name and line. The whole row is the target and is
+ * named by the name of the curve.
  */
 @Composable
-private fun CurveButton(
-  data: GraphData,
-  on: Boolean,
-  colors: GraphColors,
-  onToggle: () -> Unit,
-) {
-  val plainPath = guiText("graph_button.${data.name}")
-  val litPath = guiText("graph_button.${data.name}.selected")
-  val plain = remember(plainPath) { loadGameImage(plainPath) }
-  val lit = remember(litPath) { loadGameImage(litPath) }
-  val name = guiText("graph_label.${data.name}")
-  val off = MaterialTheme.colorScheme.onSurfaceVariant
+private fun CurveCheckBox(data: GraphData, on: Boolean, colors: GraphColors, onToggle: () -> Unit) {
+  val path = guiText(if (on) "graph_button.${data.name}.selected" else "graph_button.${data.name}")
+  val picture = remember(path) { loadGameImage(path) }
   Row(
-    Modifier.fillMaxWidth()
+    Modifier.width(IntrinsicSize.Max)
       .focusRing()
-      .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
-      .semantics { contentDescription = name }
-      .padding(horizontal = MicropolisTheme.spacing.xs),
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+      .toggleable(value = on, role = Role.Checkbox, onValueChange = { onToggle() }),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
-    ) {
-      Image(
-        bitmap = if (on) lit else plain,
-        contentDescription = null,
-        filterQuality = FilterQuality.None,
-        modifier = Modifier.size(MicropolisTheme.sizes.control),
-      )
-      // the two pictures of a button differ too little in their frames alone
-      SelectionBar(on, MicropolisTheme.sizes.icon)
-    }
-    Column {
-      Text(
-        name,
-        style = MicropolisTheme.type.body,
-        color = if (on) MaterialTheme.colorScheme.onSurface else off,
-        maxLines = 1,
-      )
-      CurveSwatch(data, if (on) colors.curves.getValue(data) else off)
+    Checkbox(on, null)
+    Image(
+      bitmap = picture,
+      contentDescription = null,
+      filterQuality = FilterQuality.None,
+      modifier = Modifier.size(MicropolisTheme.sizes.control),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+      Text(guiText("graph_label.${data.name}"), maxLines = 1)
+      CurveSwatch(data, colors.curves.getValue(data))
     }
   }
 }

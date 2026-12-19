@@ -1,6 +1,6 @@
 package micropolisj.presentation.window;
 
-import static micropolisj.presentation.compose.PromptDialogKt.askPrompt;
+import static micropolisj.presentation.compose.prompt.PromptDialogKt.askPrompt;
 
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletionStage;
@@ -27,15 +27,6 @@ final class ComposePromptDialog implements PromptDialog {
   @Override
   public CompletionStage<Integer> ask(PromptSpec spec) {
     return askPrompt(
-        host,
-        spec.title(),
-        spec.message(),
-        spec.details(),
-        strings.getString("main.error_show_stacktrace"),
-        spec.buttons(),
-        spec.defaultButton(),
-        spec.cancelButton(),
-        theme.get(),
-        zoom);
+        host, spec, strings.getString("main.error_show_stacktrace"), theme.get(), zoom);
   }
 }

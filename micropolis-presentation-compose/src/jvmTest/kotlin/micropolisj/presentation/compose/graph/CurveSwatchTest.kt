@@ -12,12 +12,12 @@ import org.junit.jupiter.api.Test
 class CurveSwatchTest {
   private fun pattern(data: GraphData): List<Boolean> {
     val scene =
-      ImageComposeScene(width = 12, height = 4, density = Density(1f)) {
+      ImageComposeScene(width = 28, height = 3, density = Density(1f)) {
         CurveSwatch(data, Color.Black)
       }
     val pixels = scene.render().toComposeImageBitmap().toPixelMap()
     scene.close()
-    return (0 until 12).map { pixels[it, 2].alpha > 0.5f }
+    return (0 until 28).map { pixels[it, 1].alpha > 0.5f }
   }
 
   @Test

@@ -19,7 +19,7 @@ class ScenarioContentSizeTest {
     val briefing = (1..LINES).joinToString("\n") { "briefing line $it" }
     setContent {
       Themed(InterfaceTheme.LIGHT, 1f) {
-        Box(Modifier.size(SCENARIO_DIALOG_SIZE.width.dp, SCENARIO_DIALOG_SIZE.height.dp)) {
+        Box(Modifier.size(760.dp, 640.dp)) {
           ScenarioContent(
             listOf(ScenarioItem("Dullsville", "Facts", "Goal", briefing)),
             ScenarioTexts("Scenarios", "Map Preview", "Start", "Cancel"),

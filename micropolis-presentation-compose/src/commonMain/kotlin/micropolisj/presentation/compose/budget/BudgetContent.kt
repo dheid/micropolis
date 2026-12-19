@@ -5,49 +5,36 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CollectionInfo
-import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collectionInfo
-import androidx.compose.ui.semantics.collectionItemInfo
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val NAME_WIDTH = 140.dp
-private val AMOUNT_WIDTH = 96.dp
-private val VALUE_WIDTH = 48.dp
+internal val NAME_WIDTH = 168.dp
+internal val AMOUNT_WIDTH = 104.dp
+internal val LEVEL_WIDTH = 72.dp
 private const val MAX_TAX_RATE = 20
 private const val MAX_PERCENT = 100
 private const val NO_STEPS = 0
 
 /**
- * The budget form: the tax rate, the funding of the services, the balance table and the options.
- * Changes of the rates reach [onTaxRate] and [onFund] (index in [funds], whole percent) at once;
- * [onApply] continues with the options as they are, [onCancel] takes the changes back (Escape).
- * Enter applies unless a control uses it.
+ * The budget form in three sections: the tax rate with the receipts it brings, the funding of the
+ * services and the cash flow of the expected and the last years. Changes of the rates reach
+ * [onTaxRate] and [onFund] (index in [funds], whole percent) at once; the options stand at the
+ * start of the footer. [onApply] continues with the options as they are, [onCancel] takes the
+ * changes back (Escape). Enter applies unless a control uses it.
  */
 @Composable
 public fun BudgetContent(
@@ -57,7 +44,7 @@ public fun BudgetContent(
   onTaxRate: (Int) -> Unit,
   funds: List<FundItem>,
   onFund: (Int, Int) -> Unit,
-  balance: List<BalanceColumnItem>,
+  balance: BalanceItems,
   autoBudget: Boolean,
   onAutoBudget: (Boolean) -> Unit,
   paused: Boolean,
@@ -69,54 +56,62 @@ public fun BudgetContent(
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
-    modifier = modifier.padding(MicropolisTheme.spacing.s),
+    modifier = modifier,
     cancel = DialogAction(texts.cancel, onCancel),
     secondary = listOf(DialogAction(texts.reset, onReset)),
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+    // the sections stand apart by room alone, the same between all of them
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
+    footerStart = {
+      CheckOption(texts.autoBudget, autoBudget, onAutoBudget)
+      CheckOption(texts.pauseGame, paused, onPaused)
+    },
   ) {
-    TaxRow(texts, taxRate, taxRevenue, onTaxRate)
-    HorizontalDivider()
-    FundingRows(texts, funds, onFund)
-    HorizontalDivider()
-    BalanceTableContent(balance)
-    HorizontalDivider()
-    Options(texts, autoBudget, onAutoBudget, paused, onPaused)
+    TaxSection(texts, taxRate, taxRevenue, onTaxRate)
+    FundingSection(texts, funds, onFund)
+    CashFlowSection(texts.cashFlowSection, balance)
   }
 }
 
 @Composable
-private fun TaxRow(texts: BudgetTexts, taxRate: Int, taxRevenue: String, onTaxRate: (Int) -> Unit) {
+private fun TaxSection(
+  texts: BudgetTexts,
+  taxRate: Int,
+  taxRevenue: String,
+  onTaxRate: (Int) -> Unit,
+) {
   Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    SectionHeader(texts.taxesSection)
+    // the columns of the funding table, so that the rates and the amounts line up below each other
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Spacer(Modifier.width(NAME_WIDTH))
-      Header(texts.taxRateHeader, Modifier.weight(1f))
-      Header(texts.annualReceiptsHeader, Modifier.width(AMOUNT_WIDTH + VALUE_WIDTH), TextAlign.End)
+      Spacer(Modifier.weight(1f))
+      ColumnHeader(texts.levelHeader, Modifier.width(LEVEL_WIDTH))
+      ColumnHeader(texts.annualReceiptsHeader, Modifier.width(AMOUNT_WIDTH * 2))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(texts.taxRevenue, Modifier.width(NAME_WIDTH))
-      Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-        PercentSlider(texts.taxRateHeader, taxRate, MAX_TAX_RATE, MAX_TAX_RATE - 1, onTaxRate)
-      }
-      Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH + VALUE_WIDTH))
+      Text(texts.taxRateHeader, Modifier.width(NAME_WIDTH))
+      LevelSlider(texts.taxRateHeader, taxRate, MAX_TAX_RATE, MAX_TAX_RATE - 1, onTaxRate)
+      Amount("$taxRate%", Modifier.width(LEVEL_WIDTH))
+      Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH * 2))
     }
   }
 }
 
 @Composable
-private fun FundingRows(texts: BudgetTexts, funds: List<FundItem>, onFund: (Int, Int) -> Unit) {
+private fun FundingSection(texts: BudgetTexts, funds: List<FundItem>, onFund: (Int, Int) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    SectionHeader(texts.fundingSection)
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Spacer(Modifier.width(NAME_WIDTH))
-      Header(texts.fundingLevelHeader, Modifier.weight(1f))
-      Header(texts.requestedHeader, Modifier.width(AMOUNT_WIDTH), TextAlign.End)
-      Header(texts.allocationHeader, Modifier.width(AMOUNT_WIDTH), TextAlign.End)
+      ColumnHeader(texts.departmentHeader, Modifier.width(NAME_WIDTH), TextAlign.Start)
+      Spacer(Modifier.weight(1f))
+      ColumnHeader(texts.levelHeader, Modifier.width(LEVEL_WIDTH))
+      ColumnHeader(texts.requestedHeader, Modifier.width(AMOUNT_WIDTH))
+      ColumnHeader(texts.allocationHeader, Modifier.width(AMOUNT_WIDTH))
     }
     funds.forEachIndexed { index, fund ->
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text(fund.label, Modifier.width(NAME_WIDTH))
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-          PercentSlider(fund.label, fund.percent, MAX_PERCENT, NO_STEPS) { onFund(index, it) }
-        }
+        LevelSlider(fund.label, fund.percent, MAX_PERCENT, NO_STEPS) { onFund(index, it) }
+        Amount("${fund.percent}%", Modifier.width(LEVEL_WIDTH))
         Amount(fund.request, Modifier.width(AMOUNT_WIDTH))
         Amount(fund.allocation, Modifier.width(AMOUNT_WIDTH))
       }
@@ -125,110 +120,52 @@ private fun FundingRows(texts: BudgetTexts, funds: List<FundItem>, onFund: (Int,
 }
 
 @Composable
-private fun Header(text: String, modifier: Modifier, align: TextAlign = TextAlign.Start) {
+private fun CashFlowSection(title: String, balance: BalanceItems) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    SectionHeader(title)
+    CashFlowTable(balance)
+  }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+  Text(text, Modifier.semantics { heading() }, style = MicropolisTheme.type.section)
+}
+
+/** The header of a column, muted and aligned like the column ([align], numbers at the end). */
+@Composable
+internal fun ColumnHeader(text: String, modifier: Modifier, align: TextAlign = TextAlign.End) {
   Text(
     text,
     modifier.semantics { heading() },
     textAlign = align,
-    style = MicropolisTheme.type.section,
+    style = MicropolisTheme.type.caption,
+    maxLines = 1,
   )
 }
 
 @Composable
 private fun Amount(text: String, modifier: Modifier) {
-  Text(text, modifier, textAlign = TextAlign.End)
+  Text(text, modifier, textAlign = TextAlign.End, style = MicropolisTheme.type.value)
 }
 
-/**
- * A slider in whole units from 0 to [max] with its value as text; [steps] discrete positions
- * between the ends (0: all values).
- */
 @Composable
-private fun RowScope.PercentSlider(
+private fun RowScope.LevelSlider(
   name: String,
   value: Int,
   max: Int,
   steps: Int,
   onChange: (Int) -> Unit,
 ) {
-  val state = remember(max, steps) { SliderState(0f, steps, trackRange = 0f..max.toFloat()) }
-  // the form owns the value: the slider only reports where the player moved it
-  SideEffect { state.value = value.toFloat() }
-  Slider(
-    state = state,
-    onValueChange = { onChange(it.roundToInt()) },
-    modifier =
-      Modifier.weight(1f).focusRing().semantics {
-        contentDescription = name
-        stateDescription = "$value%"
-      },
-  )
-  Text("$value%", Modifier.width(VALUE_WIDTH), textAlign = TextAlign.End)
+  PercentSlider(name, value, max, steps, onChange, Modifier.weight(1f))
 }
 
 @Composable
-private fun BalanceTableContent(columns: List<BalanceColumnItem>) {
-  val rows = columns.firstOrNull()?.cells?.size ?: 0
+private fun CheckOption(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
   Row(
-    Modifier.fillMaxWidth().padding(horizontal = MicropolisTheme.spacing.l).semantics {
-      collectionInfo = CollectionInfo(rowCount = rows + 1, columnCount = columns.size)
-    },
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-  ) {
-    columns.forEachIndexed { columnIndex, column ->
-      val align = if (columnIndex == 0) TextAlign.Start else TextAlign.End
-      Column(Modifier.weight(if (columnIndex == 0) 2f else 1f)) {
-        Text(
-          column.header,
-          Modifier.fillMaxWidth().semantics {
-            heading()
-            collectionItemInfo = CollectionItemInfo(0, 1, columnIndex, 1)
-          },
-          textAlign = align,
-          style = MicropolisTheme.type.section,
-        )
-        column.cells.forEachIndexed { row, cell ->
-          Text(
-            cell,
-            Modifier.fillMaxWidth().semantics {
-              collectionItemInfo = CollectionItemInfo(row + 1, 1, columnIndex, 1)
-            },
-            textAlign = align,
-          )
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun Options(
-  texts: BudgetTexts,
-  autoBudget: Boolean,
-  onAutoBudget: (Boolean) -> Unit,
-  paused: Boolean,
-  onPaused: (Boolean) -> Unit,
-) {
-  Row(
-    Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-  ) {
-    CheckOption(texts.autoBudget, autoBudget, onAutoBudget, Modifier.weight(1f))
-    CheckOption(texts.pauseGame, paused, onPaused, Modifier.weight(1f))
-  }
-}
-
-@Composable
-private fun CheckOption(
-  label: String,
-  checked: Boolean,
-  onChange: (Boolean) -> Unit,
-  modifier: Modifier,
-) {
-  Row(
-    modifier
-      .focusRing()
+    Modifier.focusRing()
       .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked, null)

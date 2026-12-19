@@ -141,7 +141,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         currentZoom.value,
       )
     }
-    Dialogs(dialogs, currentZoom.value, remember { firstScreen() }) { Focus(it) }
+    Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
     WindowChanges(listener)
   }
 

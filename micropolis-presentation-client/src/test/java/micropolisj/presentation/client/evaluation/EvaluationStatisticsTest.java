@@ -48,6 +48,13 @@ class EvaluationStatisticsTest {
   }
 
   @Test
+  void marksARiseOfTheScoreWithAPlusSign() {
+    evaluation.setDeltaCityScore(12);
+
+    assertThat(model.getScoreChangeText()).isEqualTo("+12");
+  }
+
+  @Test
   void namesTheCityClassAndTheGameLevel() {
     evaluation.setCityClass(1);
 

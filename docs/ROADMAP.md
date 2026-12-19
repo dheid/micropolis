@@ -76,7 +76,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
 - [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
 - [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).
-- [ ] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
+- [x] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
 - [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
 - [ ] Rebindable keys.
 - [ ] Message history, so that news ticker messages can be read again.

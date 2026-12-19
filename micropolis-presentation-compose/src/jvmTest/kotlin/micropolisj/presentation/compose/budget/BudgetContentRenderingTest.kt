@@ -30,7 +30,7 @@ class BudgetContentRenderingTest {
             onTaxRate = {},
             funds = listOf(FundItem("Transport Fund", 80, "§300", "§240")),
             onFund = { _, _ -> },
-            balance = listOf(BalanceColumnItem("Period Ending", listOf("Opening Cash"))),
+            balance = BALANCE,
             autoBudget = false,
             onAutoBudget = {},
             paused = false,

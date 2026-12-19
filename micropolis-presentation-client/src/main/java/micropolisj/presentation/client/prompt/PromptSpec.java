@@ -10,6 +10,8 @@ import java.util.List;
  * @param details the text that unfolds on request, empty for none
  * @param defaultButton the index of the button Enter chooses, never a destructive one
  * @param cancelButton the index of the button Escape and closing the window choose
+ * @param kind what the prompt is, which its icon shows
+ * @param destructiveButton the index of the button that destroys something, {@link #NONE} if none
  */
 public record PromptSpec(
     String title,
@@ -17,7 +19,12 @@ public record PromptSpec(
     String details,
     List<String> buttons,
     int defaultButton,
-    int cancelButton) {
+    int cancelButton,
+    PromptKind kind,
+    int destructiveButton) {
+
+  /** The {@link #destructiveButton} of a prompt whose buttons destroy nothing. */
+  public static final int NONE = -1;
 
   public PromptSpec {
     buttons = List.copyOf(buttons);

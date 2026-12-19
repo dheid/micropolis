@@ -1,19 +1,15 @@
 package micropolisj.presentation.compose.graph
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -28,26 +24,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import kotlin.math.ceil
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.graph.GraphData
 import micropolisj.presentation.client.graph.GraphView
-import micropolisj.presentation.client.graph.LegendLayout
 import micropolisj.presentation.client.graph.PlotArea
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private const val LEFT_MARGIN_DP = 4f
-private const val RIGHT_MARGIN_DP = 4f
-private const val TOP_MARGIN_DP = 2f
-private const val BOTTOM_MARGIN_DP = 2f
-private const val LEGEND_PADDING_DP = 6f
+// room between the plot and the row of years below it
+private const val YEARS_GAP_DP = 4f
+// the least room between two written years
+private const val YEAR_GAP_DP = 8f
 
 /**
- * The graphs of the city history: the buttons for the range and the curves, and the plot. It
- * follows [board] while it is in the composition, so that it shows the census as it comes in.
+ * The graphs of the city history: the range and the legend of the curves left of the plot. It
+ * follows [board] while it is in the composition, so that it shows the census as it comes in. The
+ * margin on top keeps the content clear of the fold arrow of the divider above the pane.
  */
 @Composable
 public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
@@ -62,21 +58,22 @@ public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
       },
     )
   MicropolisTheme(theme) {
-    // compact buttons: the pane is a strip below the map
+    // compact controls: the pane is a strip below the map
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
       val colors = GraphColors.forTheme(theme)
-      BoxWithConstraints(Modifier.fillMaxSize()) {
-        val height = maxHeight
-        Row(Modifier.fillMaxSize()) {
-          GraphTools(board, view, colors, height)
-          GraphChart(view, colors, Modifier.fillMaxSize())
-        }
+      Row(
+        Modifier.fillMaxSize()
+          .padding(horizontal = MicropolisTheme.spacing.m, vertical = MicropolisTheme.spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+      ) {
+        GraphTools(board, view, colors)
+        GraphChart(view, colors, Modifier.weight(1f).fillMaxHeight())
       }
     }
   }
 }
 
-/** The plot with the years above it and the labels of the curves right of it. */
+/** The plot with the years in one row below it. */
 @Composable
 internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier = Modifier) {
   val measurer = rememberTextMeasurer()
@@ -87,24 +84,22 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   val empty = guiText("graph.empty")
   val description = if (view.historyTooShort()) "$summary: $shown. $empty" else "$summary: $shown"
   Canvas(
-    modifier.border(1.dp, MaterialTheme.colorScheme.outline).semantics {
+    modifier.semantics {
       // the desktop hands no state description to screen readers
       contentDescription = description
     }
   ) {
-    val style = labelStyle.copy(color = colors.foreground)
-    val sample = measurer.measure("0", style)
-    val widest = names.values.maxOf { measurer.measure(it, style).size.width }
+    val style = labelStyle
+    val yearHeight = measurer.measure("0", style).size.height
     val area =
       PlotArea(
-        (LEFT_MARGIN_DP * density).toDouble(),
-        ((TOP_MARGIN_DP * density) + sample.size.height * 2).toDouble(),
-        (size.width - (RIGHT_MARGIN_DP + LEGEND_PADDING_DP) * density - widest).toDouble(),
-        (size.height - BOTTOM_MARGIN_DP * density).toDouble(),
+        0.0,
+        0.0,
+        size.width.toDouble(),
+        (size.height - yearHeight - YEARS_GAP_DP * density).toDouble(),
       )
     drawPlot(view, colors, area)
-    drawYears(view, measurer, style, area, sample.size.height)
-    drawLegend(view, measurer, style, colors, area, names)
+    drawYears(view, measurer, style, area)
     if (view.historyTooShort()) {
       drawHint(empty, measurer, labelStyle, area, colors.background)
     }
@@ -134,43 +129,41 @@ private fun DrawScope.drawHint(
   drawText(text, topLeft = topLeft)
 }
 
+/**
+ * The years of [view] in one row below the plot [area], each centered on its line but kept inside
+ * the plot; where the lines stand too close for the labels, only every so many years is written.
+ */
 private fun DrawScope.drawYears(
   view: GraphView,
   measurer: TextMeasurer,
   style: TextStyle,
   area: PlotArea,
-  lineHeight: Int,
 ) {
-  for (mark in view.years()) {
-    val top = TOP_MARGIN_DP * density + if (mark.row() == 1) lineHeight else 0
-    drawText(
-      measurer,
-      mark.year().toString(),
-      Offset(area.xOf(mark.step()).toFloat(), top),
-      style,
-    )
+  val marks = view.years()
+  if (marks.isEmpty()) return
+  val labels = marks.map { measurer.measure(it.year().toString(), style) }
+  val widest = labels.maxOf { it.size.width }
+  val spacing = if (marks.size > 1) area.xOf(marks[1].step()) - area.xOf(marks[0].step()) else 0.0
+  val every = yearLabelStep(spacing, widest + YEAR_GAP_DP * density)
+  val top = (area.bottom() + YEARS_GAP_DP * density).toFloat()
+  // from the newest year back, so that the latest is always written
+  var free = area.right()
+  for (index in marks.indices.reversed()) {
+    val label = labels[index]
+    val center = area.xOf(marks[index].step())
+    val left =
+      (center - label.size.width / 2.0).coerceIn(area.left(), area.right() - label.size.width)
+    val fits = left + label.size.width <= free
+    if ((marks.size - 1 - index) % every == 0 && fits) {
+      drawText(label, topLeft = Offset(left.toFloat(), top))
+      free = left - YEAR_GAP_DP * density
+    }
   }
 }
 
-private fun DrawScope.drawLegend(
-  view: GraphView,
-  measurer: TextMeasurer,
-  style: TextStyle,
-  colors: GraphColors,
-  area: PlotArea,
-  names: Map<GraphData, String>,
-) {
-  val ascent = measurer.measure("0", style).firstBaseline.toInt()
-  val ends = view.curves().map { area.yOf(it.latest()) }
-  val baselines = LegendLayout.baselines(ends, ascent, area.bottom().toInt())
-  val x = area.right().toFloat() + LEGEND_PADDING_DP * density
-  view.curves().zip(baselines).forEach { (curve, baseline) ->
-    val label = names.getValue(curve.data())
-    val top = (baseline - ascent).toFloat()
-    val outline = style.copy(color = colors.curves.getValue(curve.data()))
-    // the label is lined with its curve color, which is no help alone: it also names the curve
-    drawText(measurer, label, Offset(x - 1, top), outline)
-    drawText(measurer, label, Offset(x, top - 1), outline)
-    drawText(measurer, label, Offset(x, top), style)
-  }
-}
+/**
+ * How many year lines lie between two written years: 1 while a label of [labelWidth] (its gap
+ * included) fits between lines [spacing] apart, else the fewest lines that make room.
+ */
+internal fun yearLabelStep(spacing: Double, labelWidth: Float): Int =
+  if (spacing <= 0.0) 1 else ceil(labelWidth / spacing).toInt().coerceAtLeast(1)

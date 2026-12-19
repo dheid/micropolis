@@ -20,7 +20,6 @@ import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.view.CityEventSource
-import micropolisj.presentation.client.budget.BalanceTable
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
 import micropolisj.presentation.client.evaluation.EvaluationModel
@@ -48,7 +47,7 @@ private const val MARK_WIDTH = 2f
 private val MARK = Color.Magenta
 private val THEME = InterfaceTheme.LIGHT
 private const val MINI_MAP_TILE = 3
-private const val BUDGET_WIDTH = 520
+private const val BUDGET_WIDTH = 720
 private const val EVALUATION_WIDTH = 280
 private const val GRAPHS_WIDTH = 480
 private const val GRAPHS_HEIGHT = 300
@@ -98,16 +97,15 @@ public object PlaytestPictures {
       MiniMapPicture(city, state, frame = null, modifier = Modifier.fillMaxSize())
     }
 
-  /** The budget form of [model], with its [options] and the [balance] of the last years. */
+  /** The budget form of [model], with the balance of the last years, and its [options]. */
   @JvmStatic
   public fun budget(
     model: BudgetModel,
     options: BudgetOptionsModel,
-    balance: BalanceTable,
     locale: Locale,
   ): ByteArray =
     renderPanel(BUDGET_WIDTH, 0, locale) {
-      BudgetScreen(model, options, balance, onClose = {})
+      BudgetScreen(model, options, onClose = {})
     }
 
   /** The public opinion and the statistics of [model], which follows [events]. */

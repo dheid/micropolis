@@ -3,17 +3,16 @@ package micropolisj.presentation.compose.window
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.presentation.client.demand.DemandBars
 import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -29,8 +28,8 @@ import micropolisj.presentation.compose.tools.PALETTE_WIDTH
 internal fun windowLayout(menuBar: Boolean): WindowLayout =
   WindowLayout(
     if (menuBar) DEFAULT_SIZES.control.value.toInt() else 0,
-    maxOf(STATUS_BAR_HEIGHT, DemandBars.PICTURE_HEIGHT),
-    DemandBars.PICTURE_WIDTH + STATUS_BAR_WIDTH,
+    STATUS_BAR_HEIGHT,
+    STATUS_BAR_WIDTH,
     PALETTE_WIDTH,
     SIDE_PANEL_WIDTH,
     GRAPHS_HEIGHT,
@@ -54,8 +53,7 @@ internal fun GameWindowContent(
     GameWindowLayout(
       WindowSlots(
         menuBar = { InterfaceScale(zoom) { menuBar() } },
-        demand = { parts.demand.Content() },
-        status = { parts.status.Content() },
+        status = { parts.status.Content { parts.demand.Content() } },
         tools = { parts.tools.Content() },
         map = { parts.map.Content() },
         graphs = { parts.graphs.Content() },
@@ -91,15 +89,14 @@ internal fun GameWindowLayout(
     folds.graphs.fitWindow(layout.crowdsGraphs(maxHeight.value.roundToInt(), zoom))
     Column(Modifier.fillMaxSize()) {
       slots.menuBar()
-      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        slots.demand()
-        Box(
-          Modifier.weight(1f).height((STATUS_BAR_HEIGHT * zoom).dp),
-          propagateMinConstraints = true,
-        ) {
-          slots.status()
-        }
+      ChromeDivider()
+      Box(
+        Modifier.fillMaxWidth().height((STATUS_BAR_HEIGHT * zoom).dp),
+        propagateMinConstraints = true,
+      ) {
+        slots.status()
       }
+      ChromeDivider()
       Box(Modifier.weight(1f).fillMaxWidth(), propagateMinConstraints = true) {
         FoldingSplit(
           folds.side,
@@ -131,4 +128,13 @@ internal fun GameWindowLayout(
       }
     }
   }
+}
+
+/** The line between the bars at the top of the window and what lies below them. */
+@Composable
+private fun ChromeDivider() {
+  HorizontalDivider(
+    thickness = DEFAULT_SIZES.divider,
+    color = MaterialTheme.colorScheme.outlineVariant,
+  )
 }

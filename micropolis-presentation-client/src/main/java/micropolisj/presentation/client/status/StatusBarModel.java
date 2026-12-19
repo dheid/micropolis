@@ -9,12 +9,13 @@ import lombok.Getter;
 import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.text.GameFormats;
 
 /**
- * What the status bar shows: name, date, funds, change of the funds, population and the speed the
- * game runs at, as the texts of the player's locale. A front end subscribes and shows them again
- * after every change.
+ * What the status bar shows: name, category and game level, date, funds, change of the funds,
+ * population and the speed the game runs at, as the texts of the player's locale. A front end
+ * subscribes and shows them again after every change.
  */
 @Getter
 public final class StatusBarModel {
@@ -31,6 +32,13 @@ public final class StatusBarModel {
   private int cashFlowTrend;
 
   private String population = "";
+
+  /** The category of the city, as the evaluation names it. */
+  private String cityClass = "";
+
+  /** The game level the city is played at. */
+  private String gameLevel = "";
+
   private Speed speed = Speed.PAUSED;
 
   public void showCensus(SimulationTime time, int cityPopulation) {
@@ -44,6 +52,13 @@ public final class StatusBarModel {
     funds = GameFormats.funds(budget.getTotalFunds());
     cashFlow = GameFormats.fundsChange(budget.getCashFlow());
     cashFlowTrend = Integer.signum(budget.getCashFlow());
+    changed();
+  }
+
+  /** Shows the category of the city and the game level of {@code evaluation}. */
+  public void showRank(EvaluationModel evaluation) {
+    cityClass = evaluation.getCityClassText();
+    gameLevel = evaluation.getGameLevelText();
     changed();
   }
 

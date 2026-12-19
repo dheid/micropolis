@@ -47,4 +47,11 @@ class EvaluationScreenTest {
 
     assertThat(onAllNodesWithText(model.populationText).fetchSemanticsNodes()).isNotEmpty()
   }
+
+  @Test
+  fun leavesTheGameLevelToTheStatusBar() = runComposeUiTest {
+    show()
+
+    onNodeWithText(GuiStrings.STRINGS.getString("stats-game-level")).assertDoesNotExist()
+  }
 }

@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.client.graph.GraphData
 
-private val WIDTH = 12.dp
-private val HEIGHT = 4.dp
+private val WIDTH = 28.dp
+private val HEIGHT = 3.dp
 
 /** How much of the first dash of a long pattern the short swatch shows, in dp. */
 private const val FIRST_DASH_SHOWN = 4f

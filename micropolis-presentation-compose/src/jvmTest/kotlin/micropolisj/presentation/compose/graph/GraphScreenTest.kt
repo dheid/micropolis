@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -66,21 +65,21 @@ class GraphScreenTest {
   fun showsMoneyAsOnAtFirst() = runComposeUiTest {
     show()
 
-    onNodeWithContentDescription("Cash Flow").assertIsOn()
+    onNodeWithText("Cash Flow").assertIsOn()
   }
 
   @Test
   fun showsCrimeAsOffAtFirst() = runComposeUiTest {
     show()
 
-    onNodeWithContentDescription("Crime").assertIsOff()
+    onNodeWithText("Crime").assertIsOff()
   }
 
   @Test
   fun switchesACurveOnWhenItsButtonIsClicked() = runComposeUiTest {
     show()
 
-    onNodeWithContentDescription("Crime").performClick()
+    onNodeWithText("Crime").performClick()
 
     assertThat(board.view().selected()).contains(GraphData.CRIME)
   }
@@ -89,9 +88,9 @@ class GraphScreenTest {
   fun showsTheNewStateOfAButton() = runComposeUiTest {
     show()
 
-    onNodeWithContentDescription("Crime").performClick()
+    onNodeWithText("Crime").performClick()
 
-    onNodeWithContentDescription("Crime").assertIsOn()
+    onNodeWithText("Crime").assertIsOn()
   }
 
   @Test
@@ -101,6 +100,6 @@ class GraphScreenTest {
     board.toggle(GraphData.MONEY)
     waitForIdle()
 
-    onNodeWithContentDescription("Cash Flow").assertIsOff()
+    onNodeWithText("Cash Flow").assertIsOff()
   }
 }

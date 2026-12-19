@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.graph.GraphData
@@ -18,6 +20,9 @@ import micropolisj.presentation.client.graph.PlotArea
 
 private const val OPAQUE = 0xFF000000.toInt()
 private const val CURVE_WIDTH_DP = 2f
+private const val QUARTERS = 4
+private const val GRID_ALPHA = 0.12f
+private const val FRAME_ALPHA = 0.3f
 
 /** The colors of a graph, from the [InterfaceColors] of a theme. */
 internal data class GraphColors(
@@ -56,23 +61,32 @@ internal fun dashOf(data: GraphData): List<Float>? =
   }
 
 /**
- * Draws the axes, the year lines and the curves of [view] in [area], without any text: the part of
- * the graph that does not depend on the fonts of the system.
+ * Draws the frame, the year and quarter lines and the curves of [view] in [area], without any text:
+ * the part of the graph that does not depend on the fonts of the system. The lines are faint shades
+ * of the axis color, so that the curves stand out.
  */
 internal fun DrawScope.drawPlot(view: GraphView, colors: GraphColors, area: PlotArea) {
-  drawRect(colors.background)
   val left = area.left().toFloat()
   val right = area.right().toFloat()
-  drawLine(colors.axis, Offset(left, area.top().toFloat()), Offset(right, area.top().toFloat()))
-  drawLine(
-    colors.axis,
-    Offset(left, area.bottom().toFloat()),
-    Offset(right, area.bottom().toFloat()),
-  )
+  val top = area.top().toFloat()
+  val bottom = area.bottom().toFloat()
+  val plotSize = Size(right - left, bottom - top)
+  drawRect(colors.background, Offset(left, top), plotSize)
+  val grid = colors.axis.copy(alpha = GRID_ALPHA)
+  for (quarter in 1 until QUARTERS) {
+    val y = area.yOf(quarter / QUARTERS.toDouble()).toFloat()
+    drawLine(grid, Offset(left, y), Offset(right, y))
+  }
   for (mark in view.years()) {
     val x = area.xOf(mark.step()).toFloat()
-    drawLine(colors.axis, Offset(x, area.top().toFloat()), Offset(x, area.bottom().toFloat()))
+    drawLine(grid, Offset(x, top), Offset(x, bottom))
   }
+  drawRect(colors.axis.copy(alpha = FRAME_ALPHA), Offset(left, top), plotSize, style = Stroke(1f))
+  // money below zero would run into the years below the plot
+  clipRect(left, top, right, bottom) { drawCurves(view, colors, area) }
+}
+
+private fun DrawScope.drawCurves(view: GraphView, colors: GraphColors, area: PlotArea) {
   for (curve in view.curves()) {
     val path = Path()
     curve.heights().forEachIndexed { step, height ->

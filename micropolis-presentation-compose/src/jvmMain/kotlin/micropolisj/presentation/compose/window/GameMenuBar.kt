@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -82,8 +81,9 @@ internal class MenuBarState {
 }
 
 /**
- * The menu bar at the top of the window, drawn flat in the text color with the menus of Material 3
- * and again whenever [menu] changes; [state] says which menu is open.
+ * The menu bar at the top of the window, drawn flat on the window chrome in the text color, the
+ * open title in the accent, with the menus of Material 3 and again whenever [menu] changes; [state]
+ * says which menu is open.
  */
 @Composable
 internal fun GameMenuBar(menu: MainMenu, state: MenuBarState) {
@@ -106,18 +106,20 @@ internal fun rememberMenus(menu: MainMenu): State<List<MenuGroup>> =
 /** The bar of the [menus], each opening below its title. */
 @Composable
 internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
-  Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+  Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
     menus.forEachIndexed { index, group ->
       Box {
         MenuTitle(group, open = state.opened == index, state.mnemonicsShown) {
           state.opened = index
         }
-        DropdownMenu(
-          expanded = state.opened == index,
-          onDismissRequest = { state.opened = null },
-          modifier = Modifier.closedByEscape { state.opened = null },
-        ) {
-          Entries(group.entries) { state.opened = null }
+        if (state.opened == index) {
+          MenuPopup(
+            MenuPlace.BELOW,
+            onDismissRequest = { state.opened = null },
+            modifier = Modifier.closedByEscape { state.opened = null },
+          ) {
+            Entries(group.entries) { state.opened = null }
+          }
         }
       }
     }
@@ -136,8 +138,8 @@ private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpe
   val colors = MaterialTheme.colorScheme
   val fill =
     when {
-      open -> colors.secondaryContainer
-      hovered -> colors.onSurface.copy(alpha = HOVER_ALPHA).compositeOver(colors.surface)
+      open -> colors.primary
+      hovered -> colors.onSurface.copy(alpha = HOVER_ALPHA).compositeOver(colors.surfaceContainer)
       else -> Color.Transparent
     }
   Box(
@@ -150,7 +152,7 @@ private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpe
   ) {
     Text(
       mnemonicLabel(group.label, group.mnemonic.takeIf { mnemonics }),
-      color = if (open) colors.onSecondaryContainer else colors.onSurface,
+      color = if (open) colors.onPrimary else colors.onSurface,
       style = MicropolisTheme.type.label,
     )
   }
@@ -175,6 +177,13 @@ private fun Modifier.closedByEscape(close: () -> Unit): Modifier = onPreviewKeyE
   val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
   if (escape) close()
   escape
+}
+
+/** Runs [action] on [key], as the arrows open and close submenus on the desktop. */
+private fun Modifier.opensBy(key: Key, action: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+  val pressed = event.type == KeyEventType.KeyDown && event.key == key
+  if (pressed) action()
+  pressed
 }
 
 /**
@@ -224,16 +233,20 @@ private fun Submenu(group: MenuGroup, close: () -> Unit) {
     DropdownMenuItem(
       text = { Text(group.label) },
       onClick = { open = true },
+      modifier = compactItem().opensBy(Key.DirectionRight) { open = true },
       trailingIcon = { Text(SUBMENU_MARK) },
     )
-    DropdownMenu(
-      expanded = open,
-      onDismissRequest = { open = false },
-      modifier = Modifier.closedByEscape { open = false },
-    ) {
-      Entries(group.entries) {
-        open = false
-        close()
+    if (open) {
+      MenuPopup(
+        MenuPlace.BESIDE,
+        onDismissRequest = { open = false },
+        modifier =
+          Modifier.closedByEscape { open = false }.opensBy(Key.DirectionLeft) { open = false },
+      ) {
+        Entries(group.entries) {
+          open = false
+          close()
+        }
       }
     }
   }
@@ -248,6 +261,7 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
       close()
       command.action.run()
     },
+    modifier = compactItem(),
     enabled = command.enabled,
     leadingIcon =
       when (command.kind) {
@@ -258,6 +272,12 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
     trailingIcon = shortcut?.let { text -> { Text(text) } },
   )
 }
+
+/**
+ * One control high, as the items of desktop menus are, instead of the 48 dp rows of touch screens;
+ * the item stays a target of more than 24 dp (WCAG 2.5.8) and its text keeps its size.
+ */
+@Composable private fun compactItem(): Modifier = Modifier.height(MicropolisTheme.sizes.control)
 
 // the opacity of the hover layer of Material 3, because surfaceVariant is the surface itself here
 private const val HOVER_ALPHA = 0.08f

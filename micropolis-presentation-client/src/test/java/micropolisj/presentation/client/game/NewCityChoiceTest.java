@@ -3,8 +3,6 @@ package micropolisj.presentation.client.game;
 import static java.util.concurrent.CompletableFuture.completedStage;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -12,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
@@ -102,33 +99,6 @@ class NewCityChoiceTest {
     choice.startScenario();
 
     assertThat(closed).isEmpty();
-  }
-
-  @Test
-  void continuingAMissingCityKeepsTheDialogOpen() {
-    settings.addRecentCity("gone.cty");
-
-    assertThat(choice.resume()).isCompletedWithValue(false);
-  }
-
-  @Test
-  void continuingAMissingCityForgetsIt() {
-    settings.addRecentCity("gone.cty");
-
-    choice.resume();
-
-    assertThat(settings.getRecentCities()).isEmpty();
-  }
-
-  @Test
-  void continuingClosesTheDialog() throws IOException {
-    File file = dir.resolve("town.cty").toFile();
-    AtomicFile.write(file.toPath(), city.getStorage()::save);
-    settings.addRecentCity(file.getPath());
-
-    choice.resume();
-
-    assertThat(closed).hasSize(1);
   }
 
   @Test

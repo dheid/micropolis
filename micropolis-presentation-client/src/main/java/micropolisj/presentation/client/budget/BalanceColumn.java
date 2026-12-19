@@ -9,8 +9,8 @@ package micropolisj.presentation.client.budget;
 
 import java.util.List;
 
-/** One column of the {@link BalanceTable}: a header above formatted cells, one per row. */
-public record BalanceColumn(String header, List<String> cells) {
+/** One year of the {@link BalanceTable}: a header above one amount per row. */
+public record BalanceColumn(String header, List<BalanceAmount> cells) {
 
   public BalanceColumn {
     cells = List.copyOf(cells);

@@ -1,0 +1,155 @@
+package micropolisj.presentation.compose.map
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneLevel
+import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.theme.MicropolisTheme
+
+// the room between the queried place and its card
+private val CARD_GAP = 12.dp
+private val CARD_WIDTH = 280.dp
+private val CARD_SHADOW = 6.dp
+private val METER_STEP = 14.dp
+private val METER_HEIGHT = 6.dp
+private val LABEL_WIDTH = 88.dp
+
+/**
+ * The answer of the last query of [board], as a card on the map beside its place, which keeps an
+ * outline in the accent; the card follows the map in [view], tiles [pixelScale] screen pixels per
+ * pixel of the map, and stays within it.
+ */
+@Composable
+internal fun QueryOverlay(board: ZoneQueryBoard, view: ViewSnapshot, pixelScale: Float) {
+  val answer by
+    rememberModelState(
+      board,
+      read = { it.answer().orElse(null) },
+      attach = { model, changed ->
+        val stop = model.subscribe(changed)
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
+  val shown = answer ?: return
+  val tile = view.tileSize * pixelScale
+  val left = (shown.x * view.tileSize - view.originX) * pixelScale
+  val top = (shown.y * view.tileSize - view.originY) * pixelScale
+  val gap = with(LocalDensity.current) { CARD_GAP.toPx() }
+  Box(Modifier.fillMaxSize()) {
+    Box(
+      Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt()) }
+        .size(with(LocalDensity.current) { tile.toDp() })
+        .border(MicropolisTheme.sizes.focusRing, MaterialTheme.colorScheme.primary)
+    )
+    QueryCard(
+      shown,
+      board::dismiss,
+      Modifier.layout { measurable, constraints ->
+        val card = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+          // beside the place, on its left where the right has no room, and always on the map
+          val right = left + tile + gap
+          val x = if (right + card.width <= constraints.maxWidth) right else left - gap - card.width
+          val y = top + tile / 2 - card.height / 2
+          card.place(
+            x.roundToInt().coerceIn(0, (constraints.maxWidth - card.width).coerceAtLeast(0)),
+            y.roundToInt().coerceIn(0, (constraints.maxHeight - card.height).coerceAtLeast(0)),
+          )
+        }
+      },
+    )
+  }
+}
+
+/** The card of [answer]: the building as its title, then its levels, each with a meter. */
+@Composable
+internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifier = Modifier) {
+  val spacing = MicropolisTheme.spacing
+  Surface(
+    modifier.width(CARD_WIDTH).testTag("query.card"),
+    shape = MicropolisTheme.shapes.surface,
+    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    shadowElevation = CARD_SHADOW,
+  ) {
+    Column(
+      Modifier.padding(start = spacing.m, end = spacing.s, top = spacing.s, bottom = spacing.m),
+      verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(answer.title(), Modifier.weight(1f), style = MicropolisTheme.type.section)
+        val close = guiText("query.close")
+        IconButton(
+          onClick = onClose,
+          modifier =
+            Modifier.size(MicropolisTheme.sizes.control)
+              .focusRing(MicropolisTheme.shapes.button)
+              .semantics { contentDescription = close },
+        ) {
+          Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
+      answer.levels().forEach { LevelRow(it) }
+    }
+  }
+}
+
+@Composable
+private fun LevelRow(level: ZoneLevel) {
+  Row(
+    Modifier.padding(end = MicropolisTheme.spacing.s),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(level.label(), Modifier.width(LABEL_WIDTH), style = MicropolisTheme.type.caption)
+    Text(level.value(), Modifier.weight(1f), style = MicropolisTheme.type.body)
+    Meter(level)
+  }
+}
+
+/** The level as filled steps, in the error color for a measure that is bad news when high. */
+@Composable
+private fun Meter(level: ZoneLevel) {
+  val scheme = MaterialTheme.colorScheme
+  val fill = if (level.worseWhenHigher()) scheme.error else scheme.primary
+  Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    repeat(ZoneLevel.STEPS) { step ->
+      Box(
+        Modifier.size(METER_STEP, METER_HEIGHT)
+          .background(
+            if (step < level.step()) fill else scheme.outlineVariant,
+            RoundedCornerShape(METER_HEIGHT / 2),
+          )
+      )
+    }
+  }
+}

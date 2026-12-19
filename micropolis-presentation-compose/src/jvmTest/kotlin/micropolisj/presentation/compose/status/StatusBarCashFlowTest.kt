@@ -55,7 +55,7 @@ class StatusBarCashFlowTest {
     show(100)
 
     onNodeWithContentDescription("Gain of the Funds in the Last Year: +$100")
-      .assertTextEquals("▲ +$100")
+      .assertTextEquals("Last Year", "▲ +$100")
   }
 
   @Test
@@ -63,6 +63,6 @@ class StatusBarCashFlowTest {
     show(-100)
 
     onNodeWithContentDescription("Loss of the Funds in the Last Year: −$100")
-      .assertTextEquals("▼ −$100")
+      .assertTextEquals("Last Year", "▼ −$100")
   }
 }

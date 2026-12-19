@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.minimap;
 
+import java.util.List;
+
 /** The colors of the values on the small map, as ARGB; {@link #NONE} where nothing is shown. */
 final class MiniMapLevels {
   /** No color: the alpha byte of every real color is set. */
@@ -13,6 +15,13 @@ final class MiniMapLevels {
   private static final int VERY_PLUS = 0xff00e600;
   private static final int MINUS = 0xffff7f00;
   private static final int VERY_MINUS = 0xffffff00;
+
+  /** The colors of the values from low to high, as the legend shows them. */
+  static final List<Integer> LEVELS = List.of(LOW, MEDIUM, HIGH, VERY_HIGH);
+
+  /** The colors of the rates of growth from falling to rising, as the legend shows them. */
+  static final List<Integer> GROWTHS = List.of(VERY_MINUS, MINUS, PLUS, VERY_PLUS);
+
   // the values from which the next color is shown
   private static final int LOW_FROM = 50;
   private static final int MEDIUM_FROM = 100;

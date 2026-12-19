@@ -1,18 +1,12 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,27 +14,22 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.choice.ChoiceList
+import micropolisj.presentation.compose.choice.MapFrame
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
 private val TEXT_WIDTH = 320.dp
+private val DETAILS_HEIGHT = 480.dp
 
 /** What the dialog shows of one scenario: [title] in the list, the rest beside the map. */
 public data class ScenarioItem(
@@ -77,7 +66,7 @@ public fun ScenarioContent(
     primary = DialogAction(texts.start) { onStart(chosen) },
     cancel = DialogAction(texts.cancel, onCancel),
     modifier =
-      Modifier.padding(MicropolisTheme.spacing.m).onPreviewKeyEvent { event ->
+      Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
           Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)
@@ -88,36 +77,16 @@ public fun ScenarioContent(
       },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    // the briefing takes only the room the buttons leave, or a long one pushes them out
-    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
-      Column(
-        Modifier.width(LIST_WIDTH).focusRing().focusable().selectableGroup().semantics {
-          contentDescription = texts.list
-        }
-      ) {
-        items.forEachIndexed { index, item ->
-          val selected = index == chosen
-          Text(
-            item.title,
-            Modifier.fillMaxWidth()
-              .semantics {
-                role = Role.RadioButton
-                this.selected = selected
-                onClick {
-                  chosen = index
-                  true
-                }
-              }
-              // chosen on press, because a click that waits for a double click feels slow
-              .pointerInput(index) {
-                detectTapGestures(onPress = { chosen = index }, onDoubleTap = { onStart(index) })
-              }
-              .padding(MicropolisTheme.spacing.s),
-            color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
-            style = MicropolisTheme.type.body,
-          )
-        }
-      }
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l)) {
+      ChoiceList(
+        items.map { it.title },
+        chosen,
+        texts.list,
+        DETAILS_HEIGHT,
+        onChoose = { chosen = it },
+        onActivate = onStart,
+        modifier = Modifier.width(LIST_WIDTH),
+      )
       Details(items[chosen], texts.preview) { preview(chosen) }
     }
   }
@@ -126,11 +95,16 @@ public fun ScenarioContent(
 @Composable
 private fun Details(item: ScenarioItem, previewName: String, preview: @Composable () -> Unit) {
   Column(
-    Modifier.width(TEXT_WIDTH).verticalScroll(rememberScrollState()),
+    // of one height for every scenario, so that the dialog keeps its size while one is chosen
+    Modifier.width(TEXT_WIDTH).height(DETAILS_HEIGHT).verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    Box(Modifier.semantics { contentDescription = previewName }) { preview() }
-    Text(item.facts + "\n" + item.goal)
-    Text(item.briefing)
+    MapFrame(previewName, preview)
+    Text(
+      item.facts + "\n" + item.goal,
+      style = MicropolisTheme.type.body,
+      fontWeight = FontWeight.SemiBold,
+    )
+    Text(item.briefing, style = MicropolisTheme.type.body)
   }
 }

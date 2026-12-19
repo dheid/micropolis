@@ -15,7 +15,11 @@ class MessageLogTest {
     log.appendCityMessage(MicropolisMessage.NEED_RES);
     assertThat(log.lines())
         .containsExactly(
-            new MessageLine(new LocalizedBundle("strings.CityMessages").getString("NEED_RES"), 1));
+            new MessageLine(
+                new LocalizedBundle("strings.CityMessages").getString("NEED_RES"),
+                1,
+                MessageKind.ADVICE,
+                ""));
   }
 
   @Test
@@ -28,7 +32,10 @@ class MessageLogTest {
     MessageLog log = new MessageLog();
     log.append("A");
     log.append("B");
-    assertThat(log.lines()).containsExactly(new MessageLine("A", 1), new MessageLine("B", 1));
+    assertThat(log.lines())
+        .containsExactly(
+            new MessageLine("A", 1, MessageKind.ADVICE, ""),
+            new MessageLine("B", 1, MessageKind.ADVICE, ""));
   }
 
   @Test
@@ -37,7 +44,8 @@ class MessageLogTest {
     log.append(BULLDOZE_MESSAGE);
     log.append(BULLDOZE_MESSAGE);
     log.append(BULLDOZE_MESSAGE);
-    assertThat(log.lines()).containsExactly(new MessageLine(BULLDOZE_MESSAGE, 3));
+    assertThat(log.lines())
+        .containsExactly(new MessageLine(BULLDOZE_MESSAGE, 3, MessageKind.ADVICE, ""));
   }
 
   @Test
@@ -46,7 +54,10 @@ class MessageLogTest {
     log.append("A");
     log.append("A");
     log.append("B");
-    assertThat(log.lines()).containsExactly(new MessageLine("A", 2), new MessageLine("B", 1));
+    assertThat(log.lines())
+        .containsExactly(
+            new MessageLine("A", 2, MessageKind.ADVICE, ""),
+            new MessageLine("B", 1, MessageKind.ADVICE, ""));
   }
 
   @Test
@@ -55,7 +66,7 @@ class MessageLogTest {
     log.append("A");
     log.append("B");
     log.append("B");
-    assertThat(log.lines()).last().isEqualTo(new MessageLine("B", 2));
+    assertThat(log.lines()).last().isEqualTo(new MessageLine("B", 2, MessageKind.ADVICE, ""));
   }
 
   @Test
@@ -73,7 +84,7 @@ class MessageLogTest {
     log.append("A");
     log.clear();
     log.append("A");
-    assertThat(log.lines()).containsExactly(new MessageLine("A", 1));
+    assertThat(log.lines()).containsExactly(new MessageLine("A", 1, MessageKind.ADVICE, ""));
   }
 
   @Test

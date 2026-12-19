@@ -13,15 +13,12 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
 
-/** Everything a budget form shows and changes: the rates, the options and the balance table. */
-public record BudgetForm(BudgetModel model, BudgetOptionsModel options, BalanceTable balance) {
+/** Everything a budget form shows and changes: the rates with the balance, and the options. */
+public record BudgetForm(BudgetModel model, BudgetOptionsModel options) {
 
   /** The form of the budget of a city; showing it changes nothing in the city. */
   public static BudgetForm from(
       BudgetControl budget, Supplier<BudgetNumbers> forecast, CitySettings settings) {
-    return new BudgetForm(
-        new BudgetModel(budget, forecast),
-        new BudgetOptionsModel(settings),
-        BalanceTable.from(budget));
+    return new BudgetForm(new BudgetModel(budget, forecast), new BudgetOptionsModel(settings));
   }
 }
