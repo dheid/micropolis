@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -70,11 +68,7 @@ public fun DialogButtons(
   LaunchedEffect(primary.label) { focus.requestFocus() }
   DialogBody(
     content = {
-      Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(MicropolisTheme.spacing.l),
-        verticalArrangement,
-        content = content,
-      )
+      ScrollingForm(verticalArrangement, MicropolisTheme.spacing.l, content)
     },
     footer = { Footer(primary, cancel, secondary, focus, footerStart) },
     modifier =

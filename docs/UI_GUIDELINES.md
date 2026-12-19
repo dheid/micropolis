@@ -369,6 +369,9 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
   left, and the action that cancels, leaves or destroys (*Cancel*, *Quit*, *Don't Save*) at the far left, set apart
   by a gap so it is not hit by accident.
 - Show input errors next to the field, not in a second dialog; never stack dialogs.
+- At 200 % on 1280 × 800 the buttons stay in place and every other part is reachable: `DialogButtons` keeps its row
+  below the content, which scrolls in a `ScrollingForm` with a scroll bar where the window is too low
+  (`DialogSizeTest` checks every dialog).
 
 ### Dialog layout and visual hierarchy
 
