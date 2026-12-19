@@ -159,7 +159,8 @@ private fun SecondaryButton(action: DialogAction) {
     Modifier.focusRing(),
     colors =
       if (action.destructive) ButtonDefaults.outlinedButtonColors(contentColor = error)
-      else ButtonDefaults.outlinedButtonColors(),
+      // the full text color, because the muted one made the button look disabled
+      else ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     border =
       if (action.destructive) BorderStroke(MicropolisTheme.sizes.divider, error)
       else ButtonDefaults.outlinedButtonBorder(),
