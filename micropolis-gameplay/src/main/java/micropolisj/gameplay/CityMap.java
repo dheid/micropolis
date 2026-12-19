@@ -14,9 +14,11 @@ import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
 import lombok.Getter;
+import micropolisj.foundation.map.TileLoops;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.Tiles;
+import micropolisj.foundation.view.MapListener;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
 public final class CityMap implements TileView {
@@ -76,16 +78,31 @@ public final class CityMap implements TileView {
     tiles[ypos][xpos] = (char) ((tiles[ypos][xpos] & ~PWRBIT) | (power ? PWRBIT : 0));
   }
 
-  /** Shows the next image of every animated tile. */
+  /**
+   * Advances the tiles that turn into another one, such as an explosion. Those that loop stay as
+   * they are, because their images are only shown: the listeners are told to show the next ones.
+   */
   void animate() {
+    boolean looping = false;
     for (int y = 0; y < tiles.length; y++) {
       for (int x = 0; x < tiles[y].length; x++) {
-        TileSpec spec = Tiles.get(tiles[y][x] & LOMASK);
-        TileSpec next = spec != null ? spec.getAnimNext() : null;
-        if (next != null) {
-          replaceTileKeepingFlags(x, y, next.getTileNumber());
+        if (TileLoops.isLooping(tiles[y][x] & LOMASK)) {
+          looping = true;
+        } else {
+          advance(x, y);
         }
       }
+    }
+    if (looping) {
+      events.report(MapListener::tilesAnimated);
+    }
+  }
+
+  private void advance(int xpos, int ypos) {
+    TileSpec spec = Tiles.get(tiles[ypos][xpos] & LOMASK);
+    TileSpec next = spec != null ? spec.getAnimNext() : null;
+    if (next != null) {
+      replaceTileKeepingFlags(xpos, ypos, next.getTileNumber());
     }
   }
 

@@ -32,6 +32,11 @@ final class RecordingListener implements MapListener, CityListener {
   }
 
   @Override
+  public void tilesAnimated() {
+    events.add("animation");
+  }
+
+  @Override
   public void wholeMapChanged() {
     events.add("map");
   }

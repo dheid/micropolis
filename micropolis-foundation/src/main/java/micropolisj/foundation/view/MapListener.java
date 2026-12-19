@@ -19,7 +19,14 @@ public interface MapListener {
   /** Called when a sprite moves. */
   void spriteMoved(SpriteView sprite);
 
-  /** Called when a map tile changes, including for animations. */
+  /**
+   * Called when every tile that loops shows its next image ({@link
+   * micropolisj.foundation.map.TileLoops}). The map itself stays as it is, so a view counts the
+   * frames.
+   */
+  void tilesAnimated();
+
+  /** Called when a map tile changes. */
   void tileChanged(int xpos, int ypos);
 
   /** Called when the entire map should be reread and rendered. */

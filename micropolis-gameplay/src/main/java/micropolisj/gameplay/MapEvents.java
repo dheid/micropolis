@@ -2,9 +2,9 @@ package micropolisj.gameplay;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.function.Consumer;
 import micropolisj.foundation.view.MapEventSource;
 import micropolisj.foundation.view.MapListener;
-import micropolisj.foundation.view.SpriteView;
 
 /** Tells the listeners of the map what moves and changes on it. */
 public final class MapEvents implements MapEventSource {
@@ -54,9 +54,10 @@ public final class MapEvents implements MapEventSource {
     }
   }
 
-  void spriteMoved(SpriteView sprite) {
+  /** Reports an event of a frame, such as a moved sprite, to every listener. */
+  void report(Consumer<MapListener> event) {
     for (MapListener l : listeners) {
-      l.spriteMoved(sprite);
+      event.accept(l);
     }
   }
 

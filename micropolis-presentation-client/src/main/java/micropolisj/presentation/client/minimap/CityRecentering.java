@@ -25,6 +25,11 @@ final class CityRecentering implements MapListener {
   }
 
   @Override
+  public void tilesAnimated() {
+    // a front end redraws from the city's own events
+  }
+
+  @Override
   public void tileChanged(int xpos, int ypos) {
     // a front end redraws from the city's own events
   }

@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapSource
+import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.notification.Excerpt
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTiles
@@ -29,11 +30,11 @@ private val TILE_EDGE = 16.dp
  */
 @Composable
 public fun MapExcerpt(city: MapSource, place: CityLocation) {
-  val tiles = city.tiles()
+  val tiles = remember(city) { AnimatedTiles(city.tiles()) }
   val frames = remember { TileFrames.load() }
   val sheets = remember { TileSheets() }
   val sprites = remember { SpriteImages() }
-  val changes = remember(city) { CityChanges() }
+  val changes = remember(city) { CityChanges(tiles) }
   DisposableEffect(city) {
     city.events().subscribe(changes)
     onDispose { city.events().unsubscribe(changes) }

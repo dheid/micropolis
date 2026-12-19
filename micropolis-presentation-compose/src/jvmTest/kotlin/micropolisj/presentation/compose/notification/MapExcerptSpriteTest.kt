@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.notification
 import androidx.compose.ui.ImageComposeScene
 import java.util.Random
 import micropolisj.foundation.map.CityLocation
+import micropolisj.foundation.map.TileConstants.FOUNTAIN
 import micropolisj.foundation.view.MapEventSource
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -60,8 +61,10 @@ private class MonsterAt(private val place: CityLocation) : SpriteView {
 class MapExcerptSpriteTest {
   private val events = FakeMapEvents()
   private var sprites = emptyArray<SpriteView>()
+  private val shown = City(Random(SEED))
+  private val tiles = shown.cityMap
   private val city =
-    City(Random(SEED)).mapSource.let { MapSource(it.tiles(), it.overlays(), { sprites }, events) }
+    shown.mapSource.let { MapSource(it.tiles(), it.overlays(), { sprites }, events) }
 
   private fun <R> inScene(use: (ImageComposeScene) -> R): R {
     val scene = ImageComposeScene(width = EDGE, height = EDGE) { MapExcerpt(city, PLACE) }
@@ -92,6 +95,17 @@ class MapExcerptSpriteTest {
       val before = pixels(scene.render())
       appearMonster()
       events.listeners.forEach { it.spriteMoved(sprites[0]) }
+
+      assertThat(pixels(scene.render(FRAME))).isNotEqualTo(before)
+    }
+  }
+
+  @Test
+  fun `draws the next image of a loop`() {
+    tiles.setTile(PLACE.x, PLACE.y, FOUNTAIN)
+    inScene { scene ->
+      val before = pixels(scene.render())
+      events.listeners.forEach { it.tilesAnimated() }
 
       assertThat(pixels(scene.render(FRAME))).isNotEqualTo(before)
     }

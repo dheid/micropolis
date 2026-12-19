@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.ZoneFilter
+import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.minimap.MiniMapScene
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -19,18 +20,20 @@ private const val GREEN_SHIFT = 8
 private const val BYTE = 0xFF
 
 /**
- * The tiles of [city] on the small map, three pixels each, with those the zone filter map rejects
- * under [filter] as bare ground, kept as pixels so that a changed tile is drawn again alone instead
- * of the whole map. [image] makes the picture of them, once for all that changed since the last
- * one.
+ * The tiles of [city], as [tiles] animates them, on the small map, three pixels each, with those
+ * the zone filter map rejects under [filter] as bare ground, kept as pixels so that a changed tile
+ * is drawn again alone instead of the whole map. [image] makes the picture of them, once for all
+ * that changed since the last one.
  */
 internal class MiniMapBitmap(
-  private val city: MapSource,
+  city: MapSource,
+  private val tiles: AnimatedTiles,
   private val images: MiniMapTileImages,
   private val filter: ZoneFilter,
 ) {
-  private val width = city.tiles().width
-  private val height = city.tiles().height
+  private val shown = MapSource(tiles, city.overlays(), city.sprites(), city.events())
+  private val width = tiles.width
+  private val height = tiles.height
   private val pixels = IntArray(width * TILE * height * TILE)
   private var cached: ImageBitmap? = null
 
@@ -52,11 +55,23 @@ internal class MiniMapBitmap(
     }
   }
 
+  /** Draws the tiles that loop again, with the image of the current frame. */
+  fun drawLoops(state: MapState) {
+    for (y in 0 until height) {
+      for (x in 0 until width) {
+        if (tiles.isLooping(x, y)) {
+          drawCell(state, x, y)
+        }
+      }
+    }
+    cached = null
+  }
+
   /** The picture of the map as it is drawn now. */
   fun image(): ImageBitmap = cached ?: makeImage().also { cached = it }
 
   private fun drawCell(state: MapState, x: Int, y: Int) {
-    val cell = MiniMapScene.cellAt(city, state, filter, x, y)
+    val cell = MiniMapScene.cellAt(shown, state, filter, x, y)
     val tilePixels = if (cell.isColor) null else images.of(cell.tile())
     for (row in 0 until TILE) {
       for (column in 0 until TILE) {
