@@ -19,35 +19,46 @@ private const val WHITE = 0xFFFFFFFF.toInt()
 
 /** The large map must look as the classic map did. */
 class CityMapRenderingTest {
-  private val city = builtCity()
+  private lateinit var layer: MapLayer
+
+  // the map follows the city from the start, as in the game, so that its smoke is as far as it was
+  // in the classic pictures
+  private val city = builtCity {
+    layer = layerOf(it)
+    it.mapSource.events().subscribe(layer)
+  }
+
+  init {
+    // the blinking bolt draws a zone again that got power, but its timer never fires here
+    layer.drawAll()
+  }
 
   private fun mark(blocked: Set<CityLocation> = setOf()) =
     ToolMark(CursorArea(5, 10, 3, 3), ToolCursorColors(GREEN, 0x6000FF00), blocked)
 
   @Test
   fun drawsTheTilesAndSpritesAsTheClassicMapDid() {
-    val drawn = drawn(layerOf(city), WIDTH, HEIGHT)
+    val drawn = drawn(layer, WIDTH, HEIGHT)
 
     assertThat(GoldenImage("city-map").mismatch(drawn)).isEmpty()
   }
 
   @Test
   fun framesTheTilesOfTheToolInItsColor() {
-    val drawn = drawn(layerOf(city), WIDTH, HEIGHT, mark())
+    val drawn = drawn(layer, WIDTH, HEIGHT, mark())
 
     assertThat(drawn.getRGB(5 * TILE - 3, 10 * TILE + TILE)).isEqualTo(GREEN)
   }
 
   @Test
   fun crossesOutTheTilesTheToolCannotBuildOn() {
-    val drawn = drawn(layerOf(city), WIDTH, HEIGHT, mark(setOf(CityLocation(6, 11))))
+    val drawn = drawn(layer, WIDTH, HEIGHT, mark(setOf(CityLocation(6, 11))))
 
     assertThat(drawn.getRGB(6 * TILE + TILE / 2 - 1, 11 * TILE + TILE / 2 - 1)).isEqualTo(WHITE)
   }
 
   @Test
   fun drawsTheSameOnAnotherThread() {
-    val layer = layerOf(city)
     val here = pixels(drawn(layer, WIDTH, HEIGHT))
 
     assertThat(OtherThread.call { pixels(drawn(layer, WIDTH, HEIGHT)) }).isEqualTo(here)
@@ -58,10 +69,7 @@ class CityMapRenderingTest {
 
   @Test
   fun drawsAChangedTileAgain() {
-    val layer = layerOf(city)
     city.cityMap.setTile(1, 1, 0.toChar())
-
-    layer.tileChanged(1, 1)
 
     assertThat(GoldenImage("city-map-changed").mismatch(drawn(layer, WIDTH, HEIGHT))).isEmpty()
   }
@@ -71,7 +79,7 @@ class CityMapRenderingTest {
     city.disasters.monster()
     city.disasters.tornado()
 
-    val drawn = drawn(layerOf(city), WIDTH * 3, HEIGHT * 3)
+    val drawn = drawn(layer, WIDTH * 3, HEIGHT * 3)
 
     assertThat(GoldenImage("city-map-sprites").mismatch(drawn)).isEmpty()
   }

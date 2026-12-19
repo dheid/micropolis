@@ -163,7 +163,7 @@ The file is named after seed, simulation time (week), finding, view and the numb
 `seed42-week125-F1-map-3.png`. With a report folder, every new finding also gets a picture by itself, taken while the
 city still shows the defect and named in the member `picture`. The same input gives the same picture on a machine, and nothing is scaled by its settings. Panels are written in
 the default font of Skia (maintainer decision, [LIBRARIES.md](LIBRARIES.md)), so they can differ between machines and
-need an installed font. Maps need none of that. Panels
+need an installed font. Maps need none of that. Smoke, cars and other loops show the image they were placed with. Panels
 show the state of the city, not of a window of the game, and are in English unless `locale` asks otherwise.
 
 The painter (module `micropolis-presentation-painter`) draws with the composables of the game (`ImageComposeScene`, no display needed) and is found as a service (`CityPainter`), so

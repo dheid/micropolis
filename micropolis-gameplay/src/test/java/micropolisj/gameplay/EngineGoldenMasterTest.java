@@ -37,7 +37,7 @@ class EngineGoldenMasterTest {
     City city = TownFixture.town(7);
     TownFixture.tick(city, 20_000);
 
-    assertThat(digest(city, dir)).isEqualTo(867_039_185L);
+    assertThat(digest(city, dir)).isEqualTo(3_976_991_790L);
   }
 
   @Test
@@ -52,7 +52,7 @@ class EngineGoldenMasterTest {
     city.getDisasters().earthquake();
     TownFixture.tick(city, 5_000);
 
-    assertThat(digest(city, dir)).isEqualTo(1_283_481_918L);
+    assertThat(digest(city, dir)).isEqualTo(2_778_324_704L);
   }
 
   @Test
@@ -60,7 +60,7 @@ class EngineGoldenMasterTest {
     City city = TownFixture.town(7);
     TownFixture.tick(city, 2_000);
 
-    assertThat(Arrays.deepHashCode(city.getCityMap().getTiles())).isEqualTo(1_017_129_699);
+    assertThat(Arrays.deepHashCode(city.getCityMap().getTiles())).isEqualTo(1_574_315_747);
   }
 
   @Test

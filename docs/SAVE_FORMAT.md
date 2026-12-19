@@ -27,6 +27,15 @@ the original, so that the format stays as it is and notes never change a shared 
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 | 0x69F0 | Sections (format version 1 and later)                    |
 
+### Animated tiles
+
+A tile that repeats its images without an end (fire, cars, smoke, radar, fountain, football game, nuclear plant) is
+stored as the simulation placed it: as the first image of its loop, except for fire, which starts at a random image.
+Which image a map shows at the moment is not part of the city (`TileLoops`, `AnimatedTiles`). Files written by version
+3.0.0 and earlier, and by the classic game, hold the image that was shown when the city was saved; they load as before,
+and the loop goes on from that image. The explosion after bulldozing ends in rubble and is therefore no loop: the
+simulation advances it, and the file holds how far it is.
+
 ## Miscellaneous values
 
 The block at 0x0B40 holds 120 big-endian 16-bit values; value `i` lies at offset 0x0B40 + 2 × `i`. Values marked

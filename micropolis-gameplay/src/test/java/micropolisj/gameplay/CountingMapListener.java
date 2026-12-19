@@ -26,6 +26,11 @@ final class CountingMapListener implements MapListener {
   }
 
   @Override
+  public void tilesAnimated() {
+    // nothing to do
+  }
+
+  @Override
   public void wholeMapChanged() {
     // nothing to do
   }

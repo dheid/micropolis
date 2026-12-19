@@ -162,7 +162,7 @@ public abstract class Sprite implements SpriteView {
     lastX = x;
     lastY = y;
     moveImpl();
-    mapEvents.spriteMoved(this);
+    mapEvents.report(listener -> listener.spriteMoved(this));
   }
 
   /** Tells whether this sprite is visible. */

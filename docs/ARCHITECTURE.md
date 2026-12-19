@@ -167,7 +167,7 @@ since API 35, which is why `minSdk` is 35: older devices would need `java.util.R
 micropolisj
 ├── Micropolis            entry point, starts the Compose application `GameApplication` (micropolis-presentation-window)
 ├── foundation            micropolis-foundation: below the engine and the subsystems of the front end, knows neither
-│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, CityLocation)
+│   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, TileLoops, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
@@ -210,7 +210,7 @@ micropolisj
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions, NewCityChooser: the maps of the new-city window and what its buttons do; RecentCityOffer, RecentCity, RecentCityPreview, CityFileTimes, DiskCityFileTimes, SavedTimeText: the recent cities it offers to continue
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
     │   ├── chalk         ChalkBoard, ChalkPen, ChalkLine, ChalkPoint: the notes drawn on the map, which the city knows nothing of
-    │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
+    │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer, AnimatedTiles (the current image of the tiles that loop, for every map): what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── layout        FoldingPart, WindowLayout: how the tools, graphs and side panel fold and resize, the window's smallest size
     │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes

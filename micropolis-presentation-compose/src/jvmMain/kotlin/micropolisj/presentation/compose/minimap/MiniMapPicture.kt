@@ -23,6 +23,7 @@ import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import micropolisj.foundation.view.ZoneFilter
+import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.presentation.client.minimap.ViewFrame
 
@@ -50,7 +51,8 @@ internal fun MiniMapPicture(
 ) {
   val frames = remember { TileFrames.load() }
   val images = remember { MiniMapTileImages(frames) }
-  val map = remember(city, filter) { MiniMapBitmap(city, images, filter) }
+  val tiles = remember(city) { AnimatedTiles(city.tiles()) }
+  val map = remember(city, filter) { MiniMapBitmap(city, tiles, images, filter) }
   var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
   // read by the canvas, so that it draws again when the bitmap changed
   var version by remember(map, state) { mutableIntStateOf(0) }
@@ -60,7 +62,14 @@ internal fun MiniMapPicture(
     val listener =
       object : MapListener {
         override fun tileChanged(xpos: Int, ypos: Int) {
+          tiles.restart(xpos, ypos)
           map.draw(state, xpos, ypos)
+          version++
+        }
+
+        override fun tilesAnimated() {
+          tiles.showNextFrame()
+          map.drawLoops(state)
           version++
         }
 
@@ -73,6 +82,7 @@ internal fun MiniMapPicture(
         }
 
         override fun wholeMapChanged() {
+          tiles.restartAll()
           map.draw(state)
           shades = MiniMapScene.shades(city, state)
           version++

@@ -27,9 +27,13 @@ internal object StoppedTimer : Scheduler {
   override fun repeat(delayMillis: Int, action: Runnable): ScheduledTask = ScheduledTask {}
 }
 
-/** A city with a power plant and a zone without power, the same on every run. */
-internal fun builtCity(): City {
+/**
+ * A city with a power plant and a zone without power, the same on every run; [watch] gets it before
+ * anything is built, so that a map can follow it from the start.
+ */
+internal fun builtCity(watch: (City) -> Unit = {}): City {
   val city = City(Random(7))
+  watch(city)
   city.budget.totalFunds = 1_000_000
   MicropolisTool.POWERPLANT.beginStroke(city.toolTarget, 20, 24).apply()
   MicropolisTool.RESIDENTIAL.beginStroke(city.toolTarget, 30, 24).apply()
