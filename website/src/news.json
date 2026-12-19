@@ -12,15 +12,6 @@
     "version": "3.1.0",
     "title": "Draw, point and play your way",
     "points": [
-  {
-    "version": "3.2.0",
-    "title": "Smarter, calmer and easier on your battery",
-    "points": [
-      { "benefit": "Know why a place struggles", "text": "ask about a spot on the map and the game explains why it is polluted or does not grow." },
-      { "benefit": "Save your battery", "text": "the game notices battery power and power saver mode and pauses while the screen is locked." },
-      { "benefit": "Stay up to date", "text": "Help → Check for Updates tells you when a newer version is out." }
-    ]
-  },
       { "benefit": "Pick tools faster", "text": "press the right mouse button to open a pie menu of tools." },
       { "benefit": "Plan on the map", "text": "write notes with chalk and wipe them away with the eraser." },
       { "benefit": "Play in your language", "text": "the interface switches at once, and numbers and money look the way you expect." }
@@ -30,15 +21,6 @@
     "version": "3.0.0",
     "title": "A fresh look for your city hall",
     "points": [
-  {
-    "version": "3.2.0",
-    "title": "Smarter, calmer and easier on your battery",
-    "points": [
-      { "benefit": "Know why a place struggles", "text": "ask about a spot on the map and the game explains why it is polluted or does not grow." },
-      { "benefit": "Save your battery", "text": "the game notices battery power and power saver mode and pauses while the screen is locked." },
-      { "benefit": "Stay up to date", "text": "Help → Check for Updates tells you when a newer version is out." }
-    ]
-  },
       { "benefit": "Clearer at a glance", "text": "tidier panels, buttons and dialogs around the map you know." },
       { "benefit": "Easier to read", "text": "larger text, and dialogs that keep their buttons in view at 200 % size." },
       { "benefit": "Learn the keys as you play", "text": "point at a tool to see its keyboard shortcut." }
@@ -56,15 +38,6 @@
     "version": "2.5.0",
     "title": "Pick up where you left off",
     "points": [
-  {
-    "version": "3.2.0",
-    "title": "Smarter, calmer and easier on your battery",
-    "points": [
-      { "benefit": "Know why a place struggles", "text": "ask about a spot on the map and the game explains why it is polluted or does not grow." },
-      { "benefit": "Save your battery", "text": "the game notices battery power and power saver mode and pauses while the screen is locked." },
-      { "benefit": "Stay up to date", "text": "Help → Check for Updates tells you when a newer version is out." }
-    ]
-  },
       { "benefit": "Back to your city", "text": "the welcome window offers the cities you played last." },
       { "benefit": "Take back a mistake", "text": "switch on Allow Undo in the settings and build without worry." },
       { "benefit": "Know why people leave", "text": "the game explains why the population suddenly drops." }
