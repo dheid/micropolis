@@ -55,6 +55,13 @@ public final class CityEvents implements CityEventSource {
     }
   }
 
+  /** Tells the listeners that a disaster is about to change the city. */
+  public void disasterStarting() {
+    for (CityListener l : listeners) {
+      l.disasterStarting();
+    }
+  }
+
   void fundsChanged() {
     for (CityListener l : listeners) {
       l.fundsChanged();
