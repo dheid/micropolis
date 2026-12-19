@@ -10,6 +10,7 @@ package micropolisj.gameplay;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.building.LoadedBudgetCensus;
 import micropolisj.gameplay.census.Advisor;
 import micropolisj.gameplay.census.Census;
@@ -116,9 +117,15 @@ final class HistoryRecorder {
   /**
    * Tells the advisor and the budget the population of a loaded city, so that it is known before
    * the first step. A file saved during a map scan holds only a part of the zone populations, so
-   * the latest values of the history count where they are higher.
+   * the latest values of the history count where they are higher. A map without zones has no
+   * inhabitants, whatever its file says, as with some of the sample maps.
    */
   void restorePopulation(Advisor advisor) {
+    if (!hasZones()) {
+      advisor.restorePopulation(0, 0, 0);
+      census.setBudgetCensus(LoadedBudgetCensus.count(map, 0));
+      return;
+    }
     int residents =
         Math.max(
             census.get(CensusCounter.RESIDENTIAL_POPULATION),
@@ -128,5 +135,16 @@ final class HistoryRecorder {
     advisor.restorePopulation(residents, commerce, industry);
     census.setBudgetCensus(
         LoadedBudgetCensus.count(map, Demand.countPopulation(residents, commerce, industry)));
+  }
+
+  private boolean hasZones() {
+    for (int y = 0; y < map.getHeight(); y++) {
+      for (int x = 0; x < map.getWidth(); x++) {
+        if (TileConstants.isZoneCenter(map.getTile(x, y))) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 }
