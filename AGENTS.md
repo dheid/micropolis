@@ -1079,4 +1079,6 @@ once they turn into a general rule; delete them once fixed.
   waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
   channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
   `energy.sh` and the number of frames ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)), not only the time of the step.
+- 2026-12-19 – PMD `DoNotUseThreads` flags every `Thread` in the source, `Thread.ofPlatform()` included – give work that
+  blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
 
