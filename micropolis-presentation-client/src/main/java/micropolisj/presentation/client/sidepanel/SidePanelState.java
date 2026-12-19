@@ -20,10 +20,12 @@ public final class SidePanelState {
   private boolean messagesFolded;
   private boolean evaluationFolded;
   private boolean notificationShown;
+  private int evaluationCalls;
 
   /** What the panel draws now. */
   public SidePanelView view() {
-    return new SidePanelView(miniMapFolded, messagesFolded, evaluationFolded, notificationShown);
+    return new SidePanelView(
+        miniMapFolded, messagesFolded, evaluationFolded, notificationShown, evaluationCalls);
   }
 
   /** Folds the mini map away, or gives it its place back. */
@@ -44,11 +46,11 @@ public final class SidePanelState {
     notifyListeners();
   }
 
-  /** Unfolds the evaluation, if it is folded. */
+  /** Unfolds the evaluation, if it is folded, and has the views point at it. */
   public void showEvaluation() {
-    if (evaluationFolded) {
-      toggleEvaluation();
-    }
+    evaluationFolded = false;
+    evaluationCalls++;
+    notifyListeners();
   }
 
   /**

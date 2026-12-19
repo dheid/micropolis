@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.sidepanel
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,11 +22,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
@@ -39,6 +47,9 @@ import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val CARD_SHAPE = RoundedCornerShape(10.dp)
+
+// how long the evaluation stays marked after the demand gauge called for it
+private const val POINTED_AT_MILLIS = 1_500L
 
 /**
  * The side panel: cards on the panel color with the mini map on top, below it the messages, and the
@@ -63,6 +74,18 @@ internal fun SidePanelScreen(
     onDispose { detach.run() }
   }
   val scroll = rememberScrollState()
+  val evaluationPlace = remember { BringIntoViewRequester() }
+  var pointedAt by remember { mutableStateOf(false) }
+  // the demand gauge calls for the evaluation: the panel shows it and marks it for a moment, so
+  // that the click has a visible answer even when the evaluation is open already
+  LaunchedEffect(view.evaluationCalls) {
+    if (view.evaluationCalls > 0) {
+      evaluationPlace.bringIntoView()
+      pointedAt = true
+      delay(POINTED_AT_MILLIS)
+      pointedAt = false
+    }
+  }
   Box(Modifier.fillMaxSize()) {
     Column(
       Modifier.fillMaxSize()
@@ -93,7 +116,7 @@ internal fun SidePanelScreen(
           }
         }
       }
-      Card {
+      Card(Modifier.bringIntoViewRequester(evaluationPlace), pointedAt) {
         SectionHeader("side.evaluation", view.evaluationFolded, state::toggleEvaluation) {
           evaluation?.let { EvaluationScore(it.model, it.events) }
         }
@@ -109,14 +132,22 @@ internal fun SidePanelScreen(
   }
 }
 
-/** A part of the panel on a card of its own. */
+/** A part of the panel on a card of its own, outlined in the accent color while [pointedAt]. */
 @Composable
-private fun Card(content: @Composable ColumnScope.() -> Unit) {
+private fun Card(
+  modifier: Modifier = Modifier,
+  pointedAt: Boolean = false,
+  content: @Composable ColumnScope.() -> Unit,
+) {
   val scheme = MaterialTheme.colorScheme
+  val outline =
+    if (pointedAt) BorderStroke(MicropolisTheme.sizes.focusRing, scheme.primary)
+    else BorderStroke(MicropolisTheme.sizes.divider, scheme.outlineVariant)
   Column(
-    Modifier.fillMaxWidth()
+    modifier
+      .fillMaxWidth()
       .background(scheme.surfaceContainerLowest, CARD_SHAPE)
-      .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, CARD_SHAPE)
+      .border(outline, CARD_SHAPE)
       .padding(MicropolisTheme.spacing.s),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     content = content,
