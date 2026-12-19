@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.budget
+package micropolisj.presentation.compose.slider
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,21 +29,29 @@ private val THUMB_BORDER = 2.dp
 private val THUMB_SLOT = 44.dp
 
 /**
- * A slider in whole units from 0 to [max], named [name] for screen readers; [steps] discrete
- * positions between the ends (0: all values). It is drawn as a thin track with a round thumb,
- * without the dots of Material's steps, which looked like a dotted line.
+ * A slider in whole units over [range], named [name] for screen readers, which read [valueText] as
+ * its value; [steps] discrete positions between the ends (0: all values). It is drawn as a thin
+ * track with a round thumb, without the dots of Material's steps, which looked like a dotted line.
  */
 @Composable
-internal fun PercentSlider(
+internal fun ValueSlider(
   name: String,
   value: Int,
-  max: Int,
+  range: IntRange,
+  valueText: String,
   steps: Int,
   onChange: (Int) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val state = remember(max, steps) { SliderState(0f, steps, trackRange = 0f..max.toFloat()) }
-  // the form owns the value: the slider only reports where the player moved it
+  val state =
+    remember(range, steps) {
+      SliderState(
+        range.first.toFloat(),
+        steps,
+        trackRange = range.first.toFloat()..range.last.toFloat(),
+      )
+    }
+  // the caller owns the value: the slider only reports where the player moved it
   SideEffect { state.value = value.toFloat() }
   val scheme = MaterialTheme.colorScheme
   val colors =
@@ -59,7 +67,7 @@ internal fun PercentSlider(
     modifier =
       modifier.focusRing().semantics {
         contentDescription = name
-        stateDescription = "$value%"
+        stateDescription = valueText
       },
     colors = colors,
     thumb = {

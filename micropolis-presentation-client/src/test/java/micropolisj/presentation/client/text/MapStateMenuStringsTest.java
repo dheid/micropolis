@@ -26,7 +26,7 @@ class MapStateMenuStringsTest {
   }
 
   @Test
-  void mapStateListsAllFourteenOverlays() {
-    assertThat(MapState.values()).hasSize(14);
+  void mapStateListsAllFifteenMaps() {
+    assertThat(MapState.values()).hasSize(15);
   }
 }

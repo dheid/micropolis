@@ -71,6 +71,7 @@ internal enum class MapGroup(val key: String, val states: List<MapState>) {
       MapState.POWER_OVERLAY,
       MapState.FIRE_OVERLAY,
       MapState.POLICE_OVERLAY,
+      MapState.FILTER_OVERLAY,
     ),
   );
 

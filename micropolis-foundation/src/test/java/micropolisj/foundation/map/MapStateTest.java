@@ -28,6 +28,7 @@ class MapStateTest {
             "TRAFFIC_OVERLAY",
             "POWER_OVERLAY",
             "FIRE_OVERLAY",
-            "POLICE_OVERLAY");
+            "POLICE_OVERLAY",
+            "FILTER_OVERLAY");
   }
 }

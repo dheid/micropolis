@@ -27,7 +27,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
   complain about.
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
-- **Read the city:** overlays such as population density, and graphs of the history of the city.
+- **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
+  ranges you choose, and graphs of the history of the city.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable.

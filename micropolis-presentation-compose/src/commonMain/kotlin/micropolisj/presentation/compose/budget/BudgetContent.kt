@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.slider.ValueSlider
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 internal val NAME_WIDTH = 168.dp
@@ -157,7 +158,7 @@ private fun RowScope.LevelSlider(
   steps: Int,
   onChange: (Int) -> Unit,
 ) {
-  PercentSlider(name, value, max, steps, onChange, Modifier.weight(1f))
+  ValueSlider(name, value, 0..max, "$value%", steps, onChange, Modifier.weight(1f))
 }
 
 @Composable
