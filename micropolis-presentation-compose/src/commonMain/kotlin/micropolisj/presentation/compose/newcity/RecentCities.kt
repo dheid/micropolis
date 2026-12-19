@@ -90,7 +90,7 @@ internal fun RecentCities(
       }
       step != 0
     },
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     recent.forEachIndexed { index, city ->
       RecentCity(
@@ -137,8 +137,9 @@ private fun RecentCity(
       }
       .semantics { this.selected = selected }
       .combinedClickable(role = Role.Button, onDoubleClick = onContinue, onClick = onSelect)
-      .padding(MicropolisTheme.spacing.xs),
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+      .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.s),
+    horizontalArrangement =
+      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Box(
@@ -148,17 +149,24 @@ private fun RecentCity(
     ) {
       thumbnail()
     }
-    Column {
+    // the date of the city beside the name, so that the time of saving keeps a line of its own
+    Column(Modifier.weight(1f)) {
+      Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+          city.name,
+          Modifier.weight(1f),
+          style = MicropolisTheme.type.label,
+          fontWeight = FontWeight.SemiBold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(city.cityDate, style = MicropolisTheme.type.caption, maxLines = 1)
+      }
       Text(
-        city.name,
-        style = MicropolisTheme.type.label,
-        fontWeight = FontWeight.SemiBold,
+        city.saved,
+        style = MicropolisTheme.type.caption,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-      )
-      Text(
-        listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · "),
-        style = MicropolisTheme.type.caption,
       )
     }
   }
