@@ -97,7 +97,8 @@ integers:
 | Police and fire effect       | Strength of the stations after the latest funding, 0 to 1,000 each |
 
 A file without the section starts with nothing booked, full effects and the tax effect of the tax rate, as the
-classic game loads a city. The loader clamps values out of range and ignores values that a newer game appends to the
+classic game loads a city. The numbers the budget expects for the running year (population, road and rail tiles,
+stations) are never stored: the loader counts them from the map and the history. The loader clamps values out of range and ignores values that a newer game appends to the
 section.
 
 ### `SCEN`: the running scenario

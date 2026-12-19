@@ -19,7 +19,8 @@ public final class Census implements CensusView {
 
   @Getter @Setter private int needChurch;
 
-  @Getter private BudgetCensus budgetCensus = new BudgetCensus(0, 0, 0, 0, 0);
+  /** Set by the weekly collection and by loading a city. */
+  @Getter @Setter private BudgetCensus budgetCensus = new BudgetCensus(0, 0, 0, 0, 0);
 
   @Override
   public int get(CensusCounter counter) {

@@ -44,9 +44,15 @@ public final class Demand implements DemandView {
   @Getter private boolean indCap;
 
   static int countPopulation(CensusView census) {
-    return DemandForecast.normalizedResidents(census)
-        + census.get(CensusCounter.COMMERCIAL_POPULATION)
-        + census.get(CensusCounter.INDUSTRIAL_POPULATION);
+    return countPopulation(
+        census.get(CensusCounter.RESIDENTIAL_POPULATION),
+        census.get(CensusCounter.COMMERCIAL_POPULATION),
+        census.get(CensusCounter.INDUSTRIAL_POPULATION));
+  }
+
+  /** The population that pays taxes, from the populations of the three kinds of zones. */
+  public static int countPopulation(int residents, int commerce, int industry) {
+    return DemandForecast.normalizedResidents(residents) + commerce + industry;
   }
 
   /** Moves the valves towards the population the job and housing market would support. */

@@ -10,8 +10,10 @@ package micropolisj.gameplay;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.gameplay.building.LoadedBudgetCensus;
 import micropolisj.gameplay.census.Advisor;
 import micropolisj.gameplay.census.Census;
+import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.statistics.History;
@@ -43,6 +45,7 @@ final class HistoryRecorder {
   private final CityBudget budget;
   private final OverlayScans scans;
   private final SimulationClock clock;
+  private final CityMap map;
 
   /** Crime and pollution as the history shows them, following the averages slowly. */
   @Getter(AccessLevel.PACKAGE)
@@ -57,6 +60,7 @@ final class HistoryRecorder {
     budget = parts.getFinances().getBudget();
     scans = parts.getScans();
     clock = parts.getClock();
+    map = parts.getMap();
   }
 
   /** Records the census collected in this cycle in the short-term history. */
@@ -110,16 +114,19 @@ final class HistoryRecorder {
   }
 
   /**
-   * Tells the advisor the population of a loaded city, so that it is known before the first step. A
-   * file saved during a map scan holds only a part of the zone populations, so the latest values of
-   * the history count where they are higher.
+   * Tells the advisor and the budget the population of a loaded city, so that it is known before
+   * the first step. A file saved during a map scan holds only a part of the zone populations, so
+   * the latest values of the history count where they are higher.
    */
   void restorePopulation(Advisor advisor) {
-    advisor.restorePopulation(
+    int residents =
         Math.max(
             census.get(CensusCounter.RESIDENTIAL_POPULATION),
-            history.getRes()[0] * RESIDENTS_PER_UNIT),
-        Math.max(census.get(CensusCounter.COMMERCIAL_POPULATION), history.getCom()[0]),
-        Math.max(census.get(CensusCounter.INDUSTRIAL_POPULATION), history.getInd()[0]));
+            history.getRes()[0] * RESIDENTS_PER_UNIT);
+    int commerce = Math.max(census.get(CensusCounter.COMMERCIAL_POPULATION), history.getCom()[0]);
+    int industry = Math.max(census.get(CensusCounter.INDUSTRIAL_POPULATION), history.getInd()[0]);
+    advisor.restorePopulation(residents, commerce, industry);
+    census.setBudgetCensus(
+        LoadedBudgetCensus.count(map, Demand.countPopulation(residents, commerce, industry)));
   }
 }

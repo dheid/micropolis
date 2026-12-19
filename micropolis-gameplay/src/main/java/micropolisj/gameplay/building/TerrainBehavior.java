@@ -80,7 +80,7 @@ public class TerrainBehavior extends TileBehavior {
 
     if (!isCombustible(getTile())) // bridge
     {
-      census.add(CensusCounter.ROAD, 4);
+      census.add(CensusCounter.ROAD, LoadedBudgetCensus.BRIDGE_SURCHARGE);
       if (drawbridge.operate(getXpos(), getYpos(), getTile())) {
         return;
       }
