@@ -38,7 +38,9 @@ State today: **Paused** stops the simulation timer and the blink timer of the ma
 is out of sight or another application is in front (`IdlePause`). While the game runs at Normal speed or faster, the
 blinking follows the tick of the simulation loop (`MotionTickListener`) and has no timer of its own, so the processor wakes
 once per tick; at Slow and Super Slow the loop ticks less often than the bolt blinks (every 500 ms), so the blinker keeps
-its own timer there and the blink rate stays the same.
+its own timer there and the blink rate stays the same. The loop can also tick less often with more steps per tick
+(`SimulationLoop.minimumTickMillis`, `LoopTick`): the simulation keeps its speed and results, but every view draws
+fewer frames, which is the largest saving left at Fast and Super Fast; nothing sets it yet (battery saver, #924).
 
 What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
