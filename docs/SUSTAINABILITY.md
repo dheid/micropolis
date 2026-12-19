@@ -119,6 +119,9 @@ with `-Dskiko.gpu.priority=discrete`. Not yet verified on a machine with two GPU
 rate and power. On macOS the system may also need `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`, which the
 jpackage template lacks.
 
+The game logs `Renderer: <API>, <details>` after its first frames and shows the API in the "Display" line of a problem
+report; a name that starts with `SOFTWARE` means the CPU draws.
+
 ## Measuring
 
 Measure the same way before and after a change and put both tables into the PR. CPU time says what the game costs; the

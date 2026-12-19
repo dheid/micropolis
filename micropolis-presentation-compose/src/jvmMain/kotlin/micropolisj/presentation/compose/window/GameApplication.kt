@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -40,6 +41,9 @@ import micropolisj.presentation.compose.loadGameImage
 
 private const val APP_ICON = "/micropolism-128.png"
 
+private val LOG: System.Logger =
+  System.getLogger("micropolisj.presentation.compose.window.GameApplication")
+
 /**
  * The game as a Compose application: its main window with all parts in one composition, in the
  * colors of the theme at the interface size, and the [dialogs] on top of it. The Space key goes to
@@ -60,6 +64,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   private val systemMenuBar = isMacOs()
   private val focusedWindows = mutableStateMapOf<Any, Boolean>()
   private val state = WindowState()
+  private var drawn: java.awt.Container? = null
 
   /** The dialogs on top of the window. */
   public val dialogs: DialogHost = DialogHost()
@@ -120,7 +125,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
     val area = bounds()
     val size = "${area.width()} x ${area.height()}"
     return "${state.placement} window $size, interface size ${currentZoom.value}, screens " +
-      describeScreens()
+      describeScreens() +
+      ", renderer " +
+      (drawn?.let(::renderApiOf) ?: "UNKNOWN")
   }
 
   /** Whether the window fills the screen. */
@@ -156,6 +163,17 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       MinimumSize(windowLayout(menuBar = !systemMenuBar), currentZoom.value)
       ActiveWindow(listener)
       LaunchedEffect(Unit) { listener.shown() }
+      LaunchedEffect(Unit) {
+        // Skiko chooses the API, and may fall back, while it draws the first frame
+        withFrameNanos {}
+        withFrameNanos {}
+        val frame: java.awt.Container = window
+        drawn = frame
+        LOG.log(
+          System.Logger.Level.INFO,
+          "Renderer: " + renderApiOf(frame) + ", " + renderInfoOf(frame),
+        )
+      }
       if (systemMenuBar) {
         NativeMenuBar(shown.menu)
       }
