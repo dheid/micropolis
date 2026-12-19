@@ -20,7 +20,7 @@ import micropolisj.gameplay.statistics.History;
 record DemandForecast(double residential, double commercial, double industrial) {
 
   static DemandForecast forecast(CensusView census, History history, int gameLevel) {
-    double residents = normalizedResidents(census);
+    double residents = normalizedResidents(census.get(CensusCounter.RESIDENTIAL_POPULATION));
     int commerce = census.get(CensusCounter.COMMERCIAL_POPULATION);
     int industry = census.get(CensusCounter.INDUSTRIAL_POPULATION);
     double laborBase = laborBase(history);
@@ -40,8 +40,8 @@ record DemandForecast(double residential, double commercial, double industrial) 
    * A house counts an eighth of what a commercial or industrial zone counts per person. Whole
    * numbers as in the original, so fewer than eight residents count as none.
    */
-  static int normalizedResidents(CensusView census) {
-    return census.get(CensusCounter.RESIDENTIAL_POPULATION) / 8;
+  static int normalizedResidents(int residents) {
+    return residents / 8;
   }
 
   private static double residentialRatio(double residents, History history) {
