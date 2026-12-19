@@ -18,8 +18,8 @@ public enum MenuRole {
   static MenuRole ofKey(String key) {
     return switch (key) {
       case "menu.help.about" -> ABOUT;
-      case "menu.options.settings" -> SETTINGS;
-      case "menu.game.exit" -> QUIT;
+      case "menu.game.settings" -> SETTINGS;
+      case "menu.game.quit" -> QUIT;
       default -> ORDINARY;
     };
   }

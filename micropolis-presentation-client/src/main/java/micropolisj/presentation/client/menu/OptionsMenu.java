@@ -5,36 +5,29 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.presentation.client.map.MapZoom;
-import micropolisj.presentation.client.setting.DisplaySwitch;
 
-/** The Options menu: the difficulty, what the city does on its own and how the game shows it. */
+/**
+ * The Options menu: how the game plays. The difficulty comes first, then what the city does on its
+ * own, then the switches of the game and its input; what the game shows is in {@link ViewMenu}.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class OptionsMenu {
   private final MenuCommands commands;
   private final MenuState state;
   private final MenuActions actions;
-  private final MapZoom zoom;
 
   MenuGroup build() {
     List<MenuEntry> entries = new ArrayList<>();
     entries.add(difficultyMenu());
+    entries.add(new MenuSeparator());
     entries.add(check("auto_budget", state.getOptions().autoBudget()));
     entries.add(check("auto_bulldoze", state.getOptions().autoBulldoze()));
     entries.add(check("auto_goto", state.getOptions().autoGo()));
-    entries.add(check("disasters", !state.getOptions().noDisasters()));
-    entries.add(check("sound", state.isSoundOn()));
-    entries.add(check("announce_scenario", state.isAnnouncesScenario()));
-    entries.add(check("pie_menu", state.isPieMenu()));
-    for (DisplaySwitch part : DisplaySwitch.values()) {
-      entries.add(check(part.getKey(), !state.getSwitchedOff().contains(part)));
-    }
-    entries.add(check("chalk_overlay", state.isChalkShown()));
     entries.add(new MenuSeparator());
-    entries.add(commands.plain("menu.options.settings", actions.get("menu.options.settings")));
-    entries.add(check("smooth_scaling", state.isSmoothScaling()));
-    entries.add(commands.plain("menu.options.zoom_in", () -> zoom.step(1)));
-    entries.add(commands.plain("menu.options.zoom_out", () -> zoom.step(-1)));
+    entries.add(check("disasters", !state.getOptions().noDisasters()));
+    entries.add(check("announce_scenario", state.isAnnouncesScenario()));
+    entries.add(check("sound", state.isSoundOn()));
+    entries.add(check("pie_menu", state.isPieMenu()));
     return MenuCommands.group("menu.options", entries);
   }
 

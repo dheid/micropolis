@@ -199,7 +199,7 @@ private fun newCityTexts(): NewCityTexts {
     manual = manual,
     manualOpensBrowser = guiText("about.opens_browser", manual),
     noBrowser = guiText("about.no_browser"),
-    settings = guiText("menu.options.settings"),
+    settings = guiText("menu.game.settings"),
     cancel = guiText("welcome.cancel"),
     continuePlaying = guiText("welcome.continue_playing"),
     newMap = guiText("welcome.new_map"),

@@ -4,7 +4,7 @@ Currently available: English (default), Bengali (`bn`), German (`de`), Spanish (
 Japanese (`ja`), Brazilian Portuguese (`pt_BR`), Swedish (`sv`) and Simplified Chinese (`zh_CN`). Spanish, Portuguese,
 Chinese, Hindi and Bengali were translated by an AI and still need the review of a native speaker.
 The game picks the language of the operating system, falls back to English, and can be switched in
-**Options → Settings**.
+**Game → Settings**.
 
 Adding a language needs no Java knowledge – only a text editor and a pull request.
 
