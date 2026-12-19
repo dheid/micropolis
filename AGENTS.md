@@ -1016,4 +1016,6 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – A new `MicropolisTool` value needs icons (`FlatToolIconsTest`), a sound (`ToolSoundFilesTest`), texts in
   all locales and a place in the palette, the pie menu and `ToolKeys`; one that builds nothing is excluded in
   `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
+- 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
+  one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
 

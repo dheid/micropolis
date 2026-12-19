@@ -4,18 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.menu.CommandKind
 import micropolisj.presentation.client.menu.MainMenu
@@ -230,10 +234,10 @@ private fun Entries(entries: List<MenuEntry>, close: () -> Unit) {
 private fun Submenu(group: MenuGroup, close: () -> Unit) {
   var open by remember { mutableStateOf(false) }
   Box {
-    DropdownMenuItem(
-      text = { Text(group.label) },
+    MenuItem(
+      group.label,
       onClick = { open = true },
-      modifier = compactItem().opensBy(Key.DirectionRight) { open = true },
+      modifier = Modifier.opensBy(Key.DirectionRight) { open = true },
       trailingIcon = { Text(SUBMENU_MARK) },
     )
     if (open) {
@@ -255,13 +259,12 @@ private fun Submenu(group: MenuGroup, close: () -> Unit) {
 @Composable
 private fun Command(command: MenuCommand, close: () -> Unit) {
   val shortcut = command.shortcut?.let { shortcutText(it) }
-  DropdownMenuItem(
-    text = { Text(command.label) },
+  MenuItem(
+    command.label,
     onClick = {
       close()
       command.action.run()
     },
-    modifier = compactItem(),
     enabled = command.enabled,
     leadingIcon =
       when (command.kind) {
@@ -274,10 +277,44 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
 }
 
 /**
- * One control high, as the items of desktop menus are, instead of the 48 dp rows of touch screens;
- * the item stays a target of more than 24 dp (WCAG 2.5.8) and its text keeps its size.
+ * An item of a menu: one control high, as the items of desktop menus are, instead of the 48 dp rows
+ * of touch screens (the item stays a target of more than 24 dp, WCAG 2.5.8), and as wide as its
+ * text, because Material's items stop at 280 dp and clip the longer texts of some languages.
  */
-@Composable private fun compactItem(): Modifier = Modifier.height(MicropolisTheme.sizes.control)
+@Composable
+private fun MenuItem(
+  label: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  leadingIcon: (@Composable () -> Unit)? = null,
+  trailingIcon: (@Composable () -> Unit)? = null,
+) {
+  val colors = MaterialTheme.colorScheme
+  val content = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = DISABLED_ALPHA)
+  Row(
+    modifier
+      .widthIn(min = ITEM_MIN_WIDTH)
+      .clickable(enabled = enabled, onClick = onClick)
+      .fillMaxWidth()
+      .height(MicropolisTheme.sizes.control)
+      .padding(horizontal = MicropolisTheme.spacing.m),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    CompositionLocalProvider(LocalContentColor provides content) {
+      leadingIcon?.invoke()
+      Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+      trailingIcon?.invoke()
+    }
+  }
+}
+
+// the narrowest item, as Material's menus have
+private val ITEM_MIN_WIDTH = 112.dp
+
+// the opacity of a disabled item of Material 3
+private const val DISABLED_ALPHA = 0.38f
 
 // the opacity of the hover layer of Material 3, because surfaceVariant is the surface itself here
 private const val HOVER_ALPHA = 0.08f
