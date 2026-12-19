@@ -815,6 +815,8 @@ Rules for edits:
 - Keep section numbers stable, because code, other documents and `.coderabbit.yaml` refer to them.
 - Include changes to this file in the same commit as the change that motivated them, or in a
   separate commit `docs: update AGENTS.md: <topic>`.
+- Append a learning to section 12 only after the last merge of `main` into the branch, because every session appends
+  there and the merge conflicts at the end of the file otherwise.
 
 ---
 
@@ -1008,8 +1010,9 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – Material3's `DropdownMenu` keeps 48 dp from the top of the window (`MenuVerticalMargin`), so a menu of
   the 32 dp menu bar opened 16 dp below it, and it cannot place a submenu beside its item – the menus use `MenuPopup`
   (`compose.window`) with a `PopupPositionProvider` of their own.
-- 2026-12-19 – Every build reformats the `*.kt` files with Spotless, so an `sd` replacement written against the text
-  before a build may miss it afterwards – run `./gradlew spotlessApply` first, or check with `sd --preview`.
+- 2026-12-19 – Every build reformats the `*.kt` and `*.java` files with Spotless (also a failed one, at compile), so an
+  `sd` replacement written against the text before a build may miss it afterwards, and `sd` does not report a miss –
+  run `./gradlew spotlessApply` first, check with `sd --preview`, and look at the result with `rg` or `git diff`.
 - 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
   modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
   `FrameWindowScope`; give every new window or native dialog an owner.
@@ -1059,5 +1062,5 @@ once they turn into a general rule; delete them once fixed.
   changed is not one of that module.
 - 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
   clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
-  reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and tick about 1000 steps.
+  reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and call `scanLand()` of the parts once, no ticks.
 

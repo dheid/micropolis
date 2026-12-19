@@ -18,7 +18,8 @@ class ZoneCausesTest {
   /** The pollution from which on the query explains a place. */
   private static final int MIN_POLLUTION = 10;
 
-  private final City city = TownFixture.flatCity(1);
+  private final CityParts parts = TownFixture.flatParts(1);
+  private final City city = new City(parts);
 
   @Test
   void namesNothingForEmptyGround() {
@@ -53,7 +54,7 @@ class ZoneCausesTest {
     Factories.place(city, X + 3, Y);
     Factories.place(city, X + 3, Y + 3);
     TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, X, Y);
-    TownFixture.tick(city, 1_000);
+    parts.getScans().scanLand();
 
     assertThat(city.getZoneQuery().statusAt(X, Y).getCauses()).contains(ZoneCause.INDUSTRY_NEARBY);
   }
@@ -62,7 +63,7 @@ class ZoneCausesTest {
   void everyPollutedPlaceHasACause() {
     Factories.place(city, X + 4, Y);
     Factories.place(city, X + 4, Y + 3);
-    TownFixture.tick(city, 1_000);
+    parts.getScans().scanLand();
 
     assertThat(pollutedPlacesWithoutCause()).isEmpty();
   }
