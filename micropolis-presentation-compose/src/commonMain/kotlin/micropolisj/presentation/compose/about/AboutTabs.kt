@@ -39,8 +39,9 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// of one height for every tab, so that the dialog keeps its size when another one is chosen
-private val TAB_BODY_HEIGHT = 280.dp
+// of one height for every tab, so that the dialog keeps its size when another one is chosen,
+// and tall enough for the credits in every language (AboutCreditsFitTest)
+private val TAB_BODY_HEIGHT = 344.dp
 private val UNDERLINE = 2.dp
 private val ROLE_WIDTH = 200.dp
 private val LICENSE_SHAPE = RoundedCornerShape(6.dp)

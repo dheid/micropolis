@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.prompt
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
@@ -114,10 +116,18 @@ private fun DetailsToggle(details: String, label: String, expanded: String, coll
           DETAILS_SHAPE,
         )
     ) {
+      // a stack trace reads as a terminal shows it: in fixed-width letters, a line for each frame
       Text(
         details,
-        Modifier.verticalScroll(rememberScrollState()).padding(MicropolisTheme.spacing.s),
-        style = MicropolisTheme.type.caption.copy(color = MaterialTheme.colorScheme.onSurface),
+        Modifier.verticalScroll(rememberScrollState())
+          .horizontalScroll(rememberScrollState())
+          .padding(MicropolisTheme.spacing.s),
+        style =
+          MicropolisTheme.type.caption.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            fontFamily = FontFamily.Monospace,
+          ),
+        softWrap = false,
       )
     }
   }
