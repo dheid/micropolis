@@ -37,16 +37,16 @@ State today: **Paused** stops the simulation timer and the blink timer of the ma
 (minimized, or the screen locked or off) stops the blink timer, and by default the game halts the simulation while it
 is out of sight or another application is in front (`IdlePause`).
 
-What the game notices, by system:
+What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
-|           State           |               macOS               |             Windows              |    Linux     |
-|---------------------------|-----------------------------------|----------------------------------|--------------|
-| Minimized, another window | window                            | window                           | window       |
-| Locked screen             | window loses the focus (measured) | session event (`ScreenPresence`) | not verified |
-| Another user's session    | session event (`ScreenPresence`)  | session event (`ScreenPresence`) | not verified |
-| Display off, not locked   | screen event (`ScreenPresence`)   | not reported by the JDK          | not verified |
-| Screen saver, other desk  | not verified                      | not verified                     | not verified |
-| Covered, keeps the focus  | not noticed (Skiko stops drawing) | not noticed                      | not noticed  |
+|              State               |            macOS            |           Windows           |        Linux        |
+|----------------------------------|-----------------------------|-----------------------------|---------------------|
+| Minimized, another application   | window state, focus         | window state, focus         | window state, focus |
+| Locked screen                    | focus (measured)            | session event, not verified | focus, not verified |
+| Another user's session           | session event, not verified | session event, not verified | not verified        |
+| Display off, not locked          | screen event (measured)     | not reported                | not reported        |
+| Screen saver, virtual desktop    | not verified                | not verified                | not verified        |
+| Covered without losing the focus | not noticed                 | not noticed                 | not noticed         |
 
 `ScreenPresence` uses the JDK only, which reports no session or screen events on Linux; a lock there counts only if it
 takes the focus of the window.
