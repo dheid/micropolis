@@ -20,7 +20,7 @@ private const val INDUSTRIAL_X = 37
 private const val TOP_Y = 2
 private const val BOTTOM_Y = 22
 
-/** A bar grows up for demand and down for surplus, drawn on the theme instead of a white box. */
+/** A bar grows up for demand and down for surplus, drawn on the chrome instead of a white box. */
 class DemandPictureTest {
   private val theme = InterfaceTheme.DARK
   private val colors = DemandColors.forTheme(theme)
@@ -50,7 +50,8 @@ class DemandPictureTest {
   }
 
   @Test
-  fun leavesTheThemeVisibleAroundTheBars() {
-    assertThat(pixel(INDUSTRIAL_X, TOP_Y)).isEqualTo(micropolisColorScheme(theme).surface.toArgb())
+  fun drawsTheChromeAroundTheBars() {
+    assertThat(pixel(INDUSTRIAL_X, TOP_Y))
+      .isEqualTo(micropolisColorScheme(theme).surfaceContainer.toArgb())
   }
 }

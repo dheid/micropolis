@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.demand
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -135,10 +136,17 @@ internal fun DemandGauge(shown: ShownDemand, colors: DemandColors, onClick: () -
   }
 }
 
-/** Draws a bar for each of the [levels] of the zones, each with the letter of its zone below. */
+/**
+ * Draws a bar for each of the [levels] of the zones, each with the letter of its zone below, on the
+ * chrome.
+ */
 @Composable
 internal fun DemandPicture(levels: List<Int>, colors: DemandColors, modifier: Modifier = Modifier) {
-  Row(modifier, horizontalArrangement = Arrangement.spacedBy(DEMAND_BAR_GAP)) {
+  // on the chrome of the status bar, whatever surface the panel of the gauge lies on
+  Row(
+    modifier.background(MaterialTheme.colorScheme.surfaceContainer),
+    horizontalArrangement = Arrangement.spacedBy(DEMAND_BAR_GAP),
+  ) {
     DemandZone.entries.zip(levels) { zone, level ->
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val color = colors.of(zone)
