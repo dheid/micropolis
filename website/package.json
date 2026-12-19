@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@fontsource/press-start-2p": "5.3.1",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "marked": "18.4.2",
     "sharp": "0.35.6"
   },
