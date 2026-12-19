@@ -211,7 +211,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getSettings().getOptions().simSpeed(),
             status::showSpeed);
     secrets = new Secrets(settings, this::announceSecret);
-    secretFinder = new SecretFinder(secrets::found);
+    secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
     sounds =
         new CitySounds(
             new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);

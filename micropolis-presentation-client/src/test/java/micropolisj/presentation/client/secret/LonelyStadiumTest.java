@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class LonelyStadiumTest {
   private final List<Secret> found = new ArrayList<>();
-  private final SecretFinder finder = new SecretFinder(found::add);
+  private final SecretFinder finder = new SecretFinder(found::add, () -> {});
   private final City city = new City(new Random(1));
 
   @Test

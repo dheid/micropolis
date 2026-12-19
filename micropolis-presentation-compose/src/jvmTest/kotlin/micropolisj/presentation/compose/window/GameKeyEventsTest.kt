@@ -36,7 +36,7 @@ class GameKeyEventsTest {
     GameKeys(
       ToolKeys(tools),
       ContentKeys({ zoomed.add(it) }, {}, {}, {}),
-      SecretFinder { found.add(it) },
+      SecretFinder({ found.add(it) }, {}),
     )
 
   private fun press(code: Int, character: Char = ' ', meta: Boolean = false): Boolean =

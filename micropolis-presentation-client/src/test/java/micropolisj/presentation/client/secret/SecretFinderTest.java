@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class SecretFinderTest {
   private final List<Secret> found = new ArrayList<>();
-  private final SecretFinder finder = new SecretFinder(found::add);
+  private final AtomicInteger fundWords = new AtomicInteger();
+  private final SecretFinder finder = new SecretFinder(found::add, fundWords::incrementAndGet);
 
   private void type(String text) {
     text.chars().forEach(c -> finder.typed((char) c));
@@ -38,6 +40,13 @@ class SecretFinderTest {
     type("fundfund");
 
     assertThat(found).hasSize(2);
+  }
+
+  @Test
+  void callsTheTreasuryEveryTimeTheWordIsTyped() {
+    type("fundfund");
+
+    assertThat(fundWords).hasValue(2);
   }
 
   @Test

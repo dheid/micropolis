@@ -13,7 +13,7 @@ import micropolisj.foundation.map.TileView;
 
 /**
  * Notices when the player has stumbled over a secret. It only watches what the player does and
- * reads the city, so the simulation never notices anything.
+ * reads the city; what the word of the treasury does to the city is the caller's business.
  */
 @RequiredArgsConstructor
 public final class SecretFinder {
@@ -21,6 +21,7 @@ public final class SecretFinder {
   private static final int QUERIES_OF_A_STARE = 7;
 
   private final Consumer<Secret> found;
+  private final Runnable fundWord;
   private String recentCharacters = "";
   private int queriedX;
   private int queriedY;
@@ -32,6 +33,7 @@ public final class SecretFinder {
     recentCharacters = all.substring(Math.max(0, all.length() - WORD.length()));
     if (WORD.equals(recentCharacters)) {
       recentCharacters = "";
+      fundWord.run();
       found.accept(Secret.FUND_WORD);
     }
   }
