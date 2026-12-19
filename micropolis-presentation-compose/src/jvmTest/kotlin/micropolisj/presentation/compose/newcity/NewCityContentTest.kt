@@ -38,6 +38,8 @@ internal val TEXTS =
     cancel = "Cancel",
     continuePlaying = "Continue Playing",
     continueCity = { "Continue “$it”" },
+    newMap = "New Map",
+    newMapHint = "Found a city on fresh land",
   )
 
 @OptIn(ExperimentalTestApi::class)

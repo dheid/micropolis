@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -28,6 +29,14 @@ public fun MapPreview(tiles: TileView) {
   Canvas(Modifier.size(width, height)) {
     drawTiles(tiles, frames, sheets, PREVIEW_TILE, 0 until tiles.width, 0 until tiles.height)
   }
+}
+
+/** The room [MapPreview] takes for [tiles], empty, for a map that is still being read. */
+@Composable
+public fun MapPreviewRoom(tiles: TileView) {
+  val width = with(LocalDensity.current) { (tiles.width * PREVIEW_TILE).toDp() }
+  val height = with(LocalDensity.current) { (tiles.height * PREVIEW_TILE).toDp() }
+  Spacer(Modifier.size(width, height))
 }
 
 /** The map [tiles] scaled down to the room it is given, for a thumbnail. */

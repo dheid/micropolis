@@ -28,6 +28,7 @@ import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.ManualAddress
 import micropolisj.presentation.compose.MapPreview
+import micropolisj.presentation.compose.MapPreviewRoom
 import micropolisj.presentation.compose.MapThumbnail
 import micropolisj.presentation.compose.Themed
 import micropolisj.presentation.compose.dialog.DialogHost
@@ -139,15 +140,15 @@ private fun NewCityScreen(parts: NewCityParts) {
         level = chooser.getLevel()
       },
       onFound = chooser::found,
-      onContinue = {
-        val chosen = recent[selectedRecent]
-        parts.resume.apply(chosen.path()).thenAccept { opened ->
-          if (!opened) {
-            recent = recent - chosen
-            selectedRecent = 0
+      onContinue = continued@{
+          val chosen = recent.getOrNull(selectedRecent) ?: return@continued
+          parts.resume.apply(chosen.path()).thenAccept { opened ->
+            if (!opened) {
+              recent = recent - chosen
+              selectedRecent = 0
+            }
           }
-        }
-      },
+        },
       onLoad = parts.actions.onLoad()::run,
       onSamples = parts.actions.onSamples()::run,
       onScenarios = parts.actions.onScenarios()::run,
@@ -167,6 +168,11 @@ private fun NewCityScreen(parts: NewCityParts) {
     newCityTexts(),
     handlers,
     thumbnail = { index -> previews.getOrNull(index)?.let { MapThumbnail(it.tiles()) } },
+    cityPreview = { index ->
+      // the room of the map while the city is read, so that the dialog keeps its size
+      val city = previews.getOrNull(index)
+      if (city == null) MapPreviewRoom(shown.map().tiles()) else MapPreview(city.tiles())
+    },
   ) {
     val tiles = remember(shown) { shown.map().tiles() }
     MapPreview(tiles)
@@ -196,6 +202,8 @@ private fun newCityTexts(): NewCityTexts {
     settings = guiText("menu.options.settings"),
     cancel = guiText("welcome.cancel"),
     continuePlaying = guiText("welcome.continue_playing"),
+    newMap = guiText("welcome.new_map"),
+    newMapHint = guiText("welcome.new_map_hint"),
     continueCity = { name ->
       formatGuiText(Locale.getDefault(), "welcome.continue_city", arrayOf(name))
     },

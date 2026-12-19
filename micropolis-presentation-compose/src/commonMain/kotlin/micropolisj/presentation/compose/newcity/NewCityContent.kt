@@ -35,14 +35,14 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val OPEN_WIDTH = 220.dp
-
 // wide enough for the name and the time a recent city was saved beside its thumbnail
-private val RECENT_WIDTH = 300.dp
+private val CHOICE_WIDTH = 300.dp
+
+// the selection of the new map instead of a recent city
+private const val NEW_MAP = -1
 private val PREVIEW_SHAPE = RoundedCornerShape(8.dp)
 
 /** The texts of the "new city" dialog. */
@@ -65,13 +65,16 @@ public data class NewCityTexts(
   val cancel: String,
   val continuePlaying: String,
   val continueCity: (String) -> String,
+  val newMap: String,
+  val newMapHint: String,
 )
 
 /**
  * What the dialog shows of the state it does not keep: the selected difficulty [level], whether a
  * map [canGoPrevious], whether a map is being generated ([busy]), the [manualAddress] shown where
  * no browser starts, whether a cancel button is offered ([showCancel]), the [recent] cities to
- * continue, newest first, and which of them is selected ([selectedRecent]).
+ * continue, newest first, and which of them is selected ([selectedRecent]; none, as -1: the new
+ * map).
  */
 public data class NewCityView(
   val level: Int,
@@ -101,10 +104,11 @@ public data class NewCityHandlers(
 )
 
 /**
- * The "new city" dialog: founding a city on the map drawn by [preview] with a difficulty on the
- * left, continuing or opening one on the right, the actions in the row below. The default button
- * continues the selected recent city if there is one and founds otherwise; [thumbnail] draws the
- * small map of a recent city by its index. Escape calls [NewCityHandlers.onDismiss].
+ * The "new city" dialog: what to play is chosen in the list on the left (a new map, a recent city
+ * or a city to open), and the right side shows what is chosen: the map drawn by [preview] with its
+ * difficulty, or the recent city drawn by [cityPreview] by its index. The one default button below
+ * founds the city or continues the chosen one; [thumbnail] draws the small map of a recent city by
+ * its index. Escape calls [NewCityHandlers.onDismiss].
  */
 @Composable
 public fun NewCityContent(
@@ -112,16 +116,15 @@ public fun NewCityContent(
   texts: NewCityTexts,
   handlers: NewCityHandlers,
   thumbnail: @Composable (Int) -> Unit = {},
+  cityPreview: @Composable (Int) -> Unit = {},
   preview: @Composable () -> Unit,
 ) {
-  val found = DialogAction(texts.play, handlers.onFound)
   val selected = view.recent.getOrNull(view.selectedRecent)
-  val continueOffered = selected != null
-  val continued = DialogAction(texts.continueCity(selected?.name.orEmpty()), handlers.onContinue)
   DialogButtons(
-    primary = if (continueOffered) continued else found,
+    primary =
+      if (selected == null) DialogAction(texts.play, handlers.onFound)
+      else DialogAction(texts.continueCity(selected.name), handlers.onContinue),
     cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
-    secondary = listOfNotNull(found.takeIf { continueOffered }),
     onEscape = handlers.onDismiss,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
@@ -129,9 +132,13 @@ public fun NewCityContent(
       Modifier.height(IntrinsicSize.Min),
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
     ) {
-      FoundColumn(view, texts, handlers, preview)
+      ChoiceColumn(view, texts, handlers, thumbnail)
       VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
-      OpenColumn(view, texts, handlers, thumbnail)
+      if (selected == null) {
+        NewMapSide(view, texts, handlers, preview)
+      } else {
+        CitySide(selected) { cityPreview(view.selectedRecent) }
+      }
     }
   }
 }
@@ -142,7 +149,7 @@ private fun Heading(text: String) {
 }
 
 @Composable
-private fun FoundColumn(
+private fun NewMapSide(
   view: NewCityView,
   texts: NewCityTexts,
   handlers: NewCityHandlers,
@@ -152,20 +159,10 @@ private fun FoundColumn(
     verticalArrangement =
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
   ) {
-    Heading(texts.newCity)
+    Heading(texts.newMap)
     // at least as wide as both arrows, so that they never cover each other
     Box(Modifier.widthIn(min = ARROW_ROOM * 2), contentAlignment = Alignment.Center) {
-      Box(
-        Modifier.clip(PREVIEW_SHAPE)
-          .border(
-            MicropolisTheme.sizes.divider,
-            MaterialTheme.colorScheme.outlineVariant,
-            PREVIEW_SHAPE,
-          )
-          .semantics { contentDescription = texts.preview }
-      ) {
-        preview()
-      }
+      Framed(Modifier.semantics { contentDescription = texts.preview }) { preview() }
       ArrowButton(
         ArrowDirection.PREVIOUS,
         texts.previous,
@@ -197,8 +194,41 @@ private fun FoundColumn(
   }
 }
 
+/** The recent [city] that is chosen: its name, its map drawn by [preview], when it was saved. */
 @Composable
-private fun OpenColumn(
+private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
+  Column(
+    verticalArrangement =
+      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
+  ) {
+    Heading(city.name)
+    Framed(Modifier) { preview() }
+    Text(
+      listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · "),
+      style = MicropolisTheme.type.caption,
+    )
+  }
+}
+
+/** A map in a frame with rounded corners. */
+@Composable
+private fun Framed(modifier: Modifier, content: @Composable () -> Unit) {
+  Box(
+    modifier
+      .clip(PREVIEW_SHAPE)
+      .border(
+        MicropolisTheme.sizes.divider,
+        MaterialTheme.colorScheme.outlineVariant,
+        PREVIEW_SHAPE,
+      )
+  ) {
+    content()
+  }
+}
+
+/** The list to choose from: the new map, the recent cities, the cities to open, and the links. */
+@Composable
+private fun ChoiceColumn(
   view: NewCityView,
   texts: NewCityTexts,
   handlers: NewCityHandlers,
@@ -206,14 +236,23 @@ private fun OpenColumn(
 ) {
   var noBrowser by remember { mutableStateOf(false) }
   Column(
-    Modifier.width(if (view.recent.isEmpty()) OPEN_WIDTH else RECENT_WIDTH),
+    Modifier.width(CHOICE_WIDTH),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
+    Heading(texts.newCity)
+    NewMapRow(
+      texts.newMap,
+      texts.newMapHint,
+      view.recent.getOrNull(view.selectedRecent) == null,
+      onSelect = { handlers.onSelectRecent(NEW_MAP) },
+      onFound = handlers.onFound,
+    )
     if (view.recent.isNotEmpty()) {
+      Spacer(Modifier.height(MicropolisTheme.spacing.xs))
       Heading(texts.continuePlaying)
       RecentCities(view.recent, view.selectedRecent, handlers, thumbnail)
-      Spacer(Modifier.height(MicropolisTheme.spacing.xs))
     }
+    Spacer(Modifier.height(MicropolisTheme.spacing.xs))
     Heading(texts.openCity)
     OpenButton(OpenIcon.FOLDER, texts.load, handlers.onLoad)
     OpenButton(OpenIcon.CITIES, texts.samples, handlers.onSamples)
@@ -237,7 +276,8 @@ private fun OpenColumn(
 private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
   OutlinedButton(
     onClick,
-    Modifier.fillMaxWidth().buttonFocusRing(),
+    // a ring on the edge, as the rows of the list have it, so that the buttons line up with them
+    Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
     shape = MicropolisTheme.shapes.button,
     colors =
       ButtonDefaults.outlinedButtonColors(

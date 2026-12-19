@@ -26,7 +26,8 @@ class NewCityRecentRowsTest {
   private fun ComposeUiTest.show() = setContent {
     MicropolisTheme(InterfaceTheme.LIGHT) {
       NewCityContent(
-        NewCityView(0, false, false, "", false, LONG_RECENT, 0),
+        // another city chosen, so that the time of saving shows only in its row
+        NewCityView(0, false, false, "", false, LONG_RECENT, 1),
         TEXTS,
         NewCityHandlers(
           onPrevious = {},

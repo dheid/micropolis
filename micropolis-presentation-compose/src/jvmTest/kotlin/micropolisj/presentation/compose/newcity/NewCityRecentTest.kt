@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,9 +18,9 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val DOUBLE_CLICK_WAIT = 1_000L
+internal const val DOUBLE_CLICK_WAIT = 1_000L
 
-private val RECENT =
+internal val RECENT =
   listOf(
     RecentCityRow("Kobe", "Saved Today, 14:32", "Mar 3338"),
     RecentCityRow("Riverside", "Saved Yesterday, 21:05", "Jun 1957"),
@@ -73,7 +74,7 @@ class NewCityRecentTest {
   fun marksTheSelectedCity() = runComposeUiTest {
     show(selected = 1)
 
-    onNode(hasText("Riverside")).assertIsSelected()
+    onNode(hasText("Riverside") and hasClickAction()).assertIsSelected()
   }
 
   @Test
@@ -86,19 +87,10 @@ class NewCityRecentTest {
   }
 
   @Test
-  fun foundingStaysOffered() = runComposeUiTest {
-    show()
-
-    onNodeWithText("Found City on This Map").performClick()
-
-    assertThat(calls).containsExactly("found")
-  }
-
-  @Test
   fun clickingACitySelectsIt() = runComposeUiTest {
     show()
 
-    onNode(hasText("Riverside")).performClick()
+    onNode(hasText("Riverside") and hasClickAction()).performClick()
     // a click waits whether a second one makes it a double click
     mainClock.advanceTimeBy(DOUBLE_CLICK_WAIT)
 
@@ -109,7 +101,7 @@ class NewCityRecentTest {
   fun theDownArrowSelectsTheNextCity() = runComposeUiTest {
     show()
 
-    onNode(hasText("Kobe")).requestFocus().performKeyInput {
+    onNode(hasText("Kobe") and hasClickAction()).requestFocus().performKeyInput {
       pressKey(Key.DirectionDown)
     }
 
@@ -120,7 +112,7 @@ class NewCityRecentTest {
   fun aDoubleClickContinuesACity() = runComposeUiTest {
     show()
 
-    onNode(hasText("Riverside")).performTouchInput { doubleClick() }
+    onNode(hasText("Riverside") and hasClickAction()).performTouchInput { doubleClick() }
 
     assertThat(calls).contains("continue")
   }
@@ -129,7 +121,7 @@ class NewCityRecentTest {
   fun enterOnACityContinuesIt() = runComposeUiTest {
     show()
 
-    onNode(hasText("Kobe")).requestFocus().performKeyInput {
+    onNode(hasText("Kobe") and hasClickAction()).requestFocus().performKeyInput {
       pressKey(Key.Enter)
     }
 

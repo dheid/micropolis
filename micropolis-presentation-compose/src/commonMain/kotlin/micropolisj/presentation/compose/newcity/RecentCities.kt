@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -116,36 +117,11 @@ private fun RecentCity(
   onContinue: () -> Unit,
   thumbnail: @Composable () -> Unit,
 ) {
-  val scheme = MaterialTheme.colorScheme
-  Row(
-    modifier
-      .fillMaxWidth()
-      .focusRing()
-      .background(
-        if (selected) scheme.primary.copy(alpha = SELECTED_TINT) else Color.Transparent,
-        ROW_SHAPE,
-      )
-      .border(
-        MicropolisTheme.sizes.divider,
-        if (selected) scheme.primary else Color.Transparent,
-        ROW_SHAPE,
-      )
-      .onPreviewKeyEvent { event ->
-        val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
-        if (enter && event.type == KeyEventType.KeyUp) onContinue()
-        enter
-      }
-      .semantics { this.selected = selected }
-      .combinedClickable(role = Role.Button, onDoubleClick = onContinue, onClick = onSelect)
-      .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.s),
-    horizontalArrangement =
-      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
+  SelectableRow(selected, modifier, onSelect, onContinue) {
     Box(
       Modifier.size(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
         .clip(ROW_SHAPE)
-        .background(scheme.surfaceContainer)
+        .background(MaterialTheme.colorScheme.surfaceContainer)
     ) {
       thumbnail()
     }
@@ -170,4 +146,74 @@ private fun RecentCity(
       )
     }
   }
+}
+
+/**
+ * The new map as the first entry of the list, named [title] and described by [hint]: a click
+ * selects it, a double click and Enter found the city.
+ */
+@Composable
+internal fun NewMapRow(
+  title: String,
+  hint: String,
+  selected: Boolean,
+  onSelect: () -> Unit,
+  onFound: () -> Unit,
+) {
+  val scheme = MaterialTheme.colorScheme
+  SelectableRow(selected, Modifier, onSelect, onFound) {
+    Box(
+      Modifier.size(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
+        .border(MicropolisTheme.sizes.divider, scheme.outline, ROW_SHAPE),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text("+", color = scheme.onSurfaceVariant)
+    }
+    Column(Modifier.weight(1f)) {
+      Text(title, style = MicropolisTheme.type.label, fontWeight = FontWeight.SemiBold)
+      Text(hint, style = MicropolisTheme.type.caption)
+    }
+  }
+}
+
+/**
+ * An entry of the list, marked by the accent while [selected]: a click calls [onSelect], a double
+ * click and Enter [onActivate].
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SelectableRow(
+  selected: Boolean,
+  modifier: Modifier,
+  onSelect: () -> Unit,
+  onActivate: () -> Unit,
+  content: @Composable RowScope.() -> Unit,
+) {
+  val scheme = MaterialTheme.colorScheme
+  Row(
+    modifier
+      .fillMaxWidth()
+      .focusRing()
+      .background(
+        if (selected) scheme.primary.copy(alpha = SELECTED_TINT) else Color.Transparent,
+        ROW_SHAPE,
+      )
+      .border(
+        MicropolisTheme.sizes.divider,
+        if (selected) scheme.primary else Color.Transparent,
+        ROW_SHAPE,
+      )
+      .onPreviewKeyEvent { event ->
+        val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        if (enter && event.type == KeyEventType.KeyUp) onActivate()
+        enter
+      }
+      .semantics { this.selected = selected }
+      .combinedClickable(role = Role.Button, onDoubleClick = onActivate, onClick = onSelect)
+      .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.s),
+    horizontalArrangement =
+      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+    content = content,
+  )
 }
