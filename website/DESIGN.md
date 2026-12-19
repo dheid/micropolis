@@ -19,6 +19,8 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   to GitHub instead of copying.
 - **Downloads** come from the latest release, read from the GitHub API during the build (`src/lib/release.mjs`); the
   build fails if a file is missing, so no button is dead. `release.yml` starts the site workflow after publishing.
+- **News** are written by hand for players in `src/news.json`, because the release notes are commit titles for developers. The site
+  shows the newest entry with points up to the released version (`src/lib/news.mjs`) and links the release notes as the technical list.
 - **Pictures** are drawn during the build, without Gradle, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
   the sample cities, scenarios and the panels of the game), so they always match the release and none is committed.
   Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
@@ -103,7 +105,7 @@ list, and the cards have text labels.
 2. **Hero**: full-width city picture (crop for narrow screens), a solid box at the lower left with the pitch, the
    primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
 3. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
-4. **Spotlight blocks**: *What's new* from the release notes and *Ten languages*, alternating, in a framed picture.
+4. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
 5. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
 6. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
