@@ -1000,6 +1000,9 @@ once they turn into a general rule; delete them once fixed.
   `lightColorScheme().primary`, so it only sees the ring of content that is not wrapped in `MicropolisTheme`.
 - 2026-12-19 – A size test of a composable must measure it inside `MicropolisTheme`, because the theme raises the
   small text styles to 16 sp; without it `SettingsContentSizeTest` measured the settings too small.
+- 2026-12-19 – Material3's `DropdownMenu` keeps 48 dp from the top of the window (`MenuVerticalMargin`), so a menu of
+  the 32 dp menu bar opened 16 dp below it, and it cannot place a submenu beside its item – the menus use `MenuPopup`
+  (`compose.window`) with a `PopupPositionProvider` of their own.
 - 2026-12-19 – Every build reformats the `*.kt` files with Spotless, so an `sd` replacement written against the text
   before a build may miss it afterwards – run `./gradlew spotlessApply` first, or check with `sd --preview`.
 

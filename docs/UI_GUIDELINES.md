@@ -451,15 +451,15 @@ rounded corners (about 8 px) and at most a faint shadow (`MapFrame` in `compose.
 bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
 inside keeps its classic look and is never smoothed.
 
-**Worked example: the start dialog.** The welcome dialog is grouped by task, each with a heading. Left: found a new
-city, with the preview in a rounded frame under round arrow buttons at its edges and the difficulty as a segmented
-control. A vertical line sets the two parts apart. Right: *Continue Playing*, a list of up to five recently played
-cities whose files still exist (`RecentCityOffer`), each with a thumbnail, its name, when it was saved and its date in
-the game, newest first and the newest selected (only if there is one); below it the ways to open a city as equally
-wide buttons with icons and, at the bottom, *Manual ↗* and *Settings…* as links side by side, so that a new player
-finds help and can set language, size and theme before the first city. The footer holds the primary button
-*Continue “<name>”* for the selected city, with *Found City on This Map* beside it; without a recent city, founding
-is the primary button. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
+**Worked example: the start dialog.** The welcome dialog is a list to choose from on the left and what is chosen on
+the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry; *Continue
+Playing*, up to five recently played cities whose files still exist (`RecentCityOffer`), each with a thumbnail, its
+name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
+ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
+side, so that a new player finds help and can set language, size and theme before the first city. A click selects an
+entry, a double click or Enter plays it. Right: the new map with the preview in a rounded frame under round arrow
+buttons at its edges and the difficulty as a segmented control, or the map of the chosen city with when it was saved.
+The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
 is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
 there would lose the choice by accident.
 The dialog is a composable (`NewCityContent`, hosted by `showNewCityDialog`); its logic is `NewCityChooser`. A map is generated off the UI thread.
