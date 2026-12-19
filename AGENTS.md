@@ -1042,4 +1042,7 @@ once they turn into a general rule; delete them once fixed.
   pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
   lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
   `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
+- 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
+  (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
+  (`ScreenPresenceTest`).
 
