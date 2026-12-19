@@ -1045,4 +1045,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
   (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
   (`ScreenPresenceTest`).
+- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
+  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
+  changed is not one of that module.
 

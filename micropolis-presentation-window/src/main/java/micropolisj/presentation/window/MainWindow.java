@@ -16,6 +16,7 @@ import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetD
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
+import java.awt.EventQueue;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +29,7 @@ import java.util.function.Supplier;
 import kotlin.Unit;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.foundation.timing.Scheduler;
 import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
@@ -70,6 +72,7 @@ import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
+import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.report.GameState;
@@ -106,6 +109,7 @@ import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
 import micropolisj.subsystem.platform.LogRecorder;
+import micropolisj.subsystem.platform.PowerProbes;
 import micropolisj.subsystem.platform.ScreenPresence;
 import org.jspecify.annotations.Nullable;
 
@@ -222,7 +226,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new Autosave(
             () -> AutosaveFolder.ofPlayer(System.getProperties()),
             InstantSource.system(),
-            backgroundWriter(),
+            backgroundThread(),
             () -> getPlayed().getStorage(),
             () -> settings.getOptions().autosave());
     simulation =
@@ -333,7 +337,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     reloadOptions();
     simulation.start();
     files.markSaved();
-    buildLayout(errors);
+    buildLayout(errors, timers);
   }
 
   /** Used by controls that are built before the actions, and clicked only afterwards. */
@@ -356,13 +360,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   // a daemon, so that it never keeps the game running; an interrupted write damages nothing
-  @SuppressWarnings("PMD.DoNotUseThreads") // file access must stay off the event dispatch thread
-  private static Executor backgroundWriter() {
+  @SuppressWarnings("PMD.DoNotUseThreads") // files and programs must stay off the event thread
+  private static Executor backgroundThread() {
     return Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
   }
 
   /** Lays out the parts in the window, which then shows. */
-  private void buildLayout(ErrorReporter errors) {
+  private void buildLayout(ErrorReporter errors, Scheduler timers) {
     GameKeys keys = gameKeys(errors);
     MapDragKey drag = new MapDragKey(map.getState()::isPointerInside);
     controls.connect(drag::isHeld, errors::guard);
@@ -370,8 +374,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new GameWindowParts(
             demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
         windowEvents(keys, drag));
-    new ScreenPresence(idle::followSession, idle::followScreen).listen();
+    followSystem(timers);
     PlayerViewReport.start(map.getState().getView(), playerView);
+  }
+
+  /** Follows what the system tells about the screen and the power. */
+  private void followSystem(Scheduler timers) {
+    new ScreenPresence(idle::followSession, idle::followScreen).listen();
+    new PolledPowerSource(
+            PowerProbes.forSystem(System.getProperty("os.name")),
+            InstantSource.system(),
+            backgroundThread(),
+            EventQueue::invokeLater)
+        .start(timers);
   }
 
   private WindowReactions windowEvents(GameKeys keys, MapDragKey drag) {
