@@ -35,7 +35,7 @@ class MenuBarShotTest {
   /** Draws the bar in [theme] and returns the number of colors in its picture. */
   private fun shoot(theme: InterfaceTheme): Int {
     val state = MenuBarState()
-    state.opened = 1
+    state.open(1)
     state.track(KeyEvent(Key.AltLeft, KeyEventType.KeyDown, isAltPressed = true))
     val scene =
       ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {

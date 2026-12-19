@@ -1063,4 +1063,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
   clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
   reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and call `scanLand()` of the parts once, no ticks.
+- 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
+  the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
+  every open menu itself; and `sd -F` replaces nothing without a message when the text changed (Spotless reformats), so
+  look for the result with `rg` or `git diff --stat` after each replacement.
 

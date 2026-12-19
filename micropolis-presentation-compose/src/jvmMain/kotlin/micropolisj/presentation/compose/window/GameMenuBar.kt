@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.window
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -19,13 +20,16 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
@@ -38,12 +42,18 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.roundToIntRect
+import kotlin.math.roundToInt
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.menu.CommandKind
 import micropolisj.presentation.client.menu.MainMenu
@@ -65,6 +75,17 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 internal class MenuBarState {
   /** The position of the open menu in the bar, or `null` while all are closed. */
   var opened: Int? by mutableStateOf(null)
+    private set
+
+  /** The position of the open submenu in each open menu, from the menu of the bar inwards. */
+  var path: List<Int> by mutableStateOf(emptyList())
+    private set
+
+  /** Where the titles of the bar are in the window, so that the pointer over one can be told. */
+  val titleBounds: MutableMap<Int, IntRect> = mutableStateMapOf()
+
+  /** Where the items of open submenus are in the window, by their position in the menus. */
+  val itemBounds: MutableMap<List<Int>, IntRect> = mutableStateMapOf()
 
   /** Whether the mnemonic letters of the menus are underlined, as while Alt is held. */
   var mnemonicsShown: Boolean by mutableStateOf(false)
@@ -77,6 +98,39 @@ internal class MenuBarState {
   fun track(event: KeyEvent) {
     mnemonicsShown = event.isAltPressed && !event.isCtrlPressed
   }
+
+  /** Opens the menu at [index] of the bar, in place of the open one, with none of its submenus. */
+  fun open(index: Int) {
+    opened = index
+    path = emptyList()
+  }
+
+  /** Closes all menus. */
+  fun close() {
+    opened = null
+    path = emptyList()
+  }
+
+  /** Opens the submenu at [index] of the menu at [depth], and closes those of other items. */
+  fun openSubmenu(depth: Int, index: Int) {
+    path = path.take(depth) + index
+  }
+
+  /** Closes the submenu of the menu at [depth] and all below it, or the menu itself at depth 0. */
+  fun closeFrom(depth: Int) {
+    if (depth == 0) close() else path = path.take(depth - 1)
+  }
+
+  /** Closes the submenus of the menu at [depth], while the pointer is over another of its items. */
+  fun closeSubmenus(depth: Int) {
+    path = path.take(depth)
+  }
+
+  /** The position of the title at [point] of the window, or `null` where none is. */
+  fun titleAt(point: Offset): Int? =
+    titleBounds.entries
+      .firstOrNull { it.value.contains(IntOffset(point.x.roundToInt(), point.y.roundToInt())) }
+      ?.key
 
   /** Hides the mnemonics, when the window loses the keys and so never sees Alt released. */
   fun hideMnemonics() {
@@ -110,33 +164,39 @@ internal fun rememberMenus(menu: MainMenu): State<List<MenuGroup>> =
 /** The bar of the [menus], each opening below its title. */
 @Composable
 internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
-  Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
-    menus.forEachIndexed { index, group ->
-      Box {
-        MenuTitle(group, open = state.opened == index, state.mnemonicsShown) {
-          state.opened = index
-        }
-        if (state.opened == index) {
-          MenuPopup(
-            MenuPlace.BELOW,
-            onDismissRequest = { state.opened = null },
-            modifier = Modifier.closedByEscape { state.opened = null },
-          ) {
-            Entries(group.entries) { state.opened = null }
-          }
+  Box {
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
+      menus.forEachIndexed { index, group ->
+        MenuTitle(
+          group,
+          open = state.opened == index,
+          state.mnemonicsShown,
+          Modifier.onGloballyPositioned {
+            state.titleBounds[index] = it.boundsInWindow().roundToIntRect()
+          },
+        ) {
+          state.open(index)
         }
       }
     }
+    MenuOverlay(menus, state)
   }
 }
 
 /**
  * The title of a menu in the bar: in the text color, filled while the pointer is over it and while
  * its menu is open, with a ring while it has the keyboard focus, and its mnemonic underlined while
- * [mnemonics] are shown.
+ * [mnemonics] are shown. While a menu is open, the pointer over a title opens its menu instead
+ * ([MenuOverlay]).
  */
 @Composable
-private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpen: () -> Unit) {
+private fun MenuTitle(
+  group: MenuGroup,
+  open: Boolean,
+  mnemonics: Boolean,
+  modifier: Modifier,
+  onOpen: () -> Unit,
+) {
   val interactions = remember { MutableInteractionSource() }
   val hovered by interactions.collectIsHoveredAsState()
   val colors = MaterialTheme.colorScheme
@@ -147,7 +207,8 @@ private fun MenuTitle(group: MenuGroup, open: Boolean, mnemonics: Boolean, onOpe
       else -> Color.Transparent
     }
   Box(
-    Modifier.height(MicropolisTheme.sizes.control)
+    modifier
+      .height(MicropolisTheme.sizes.control)
       .background(fill)
       .focusRing()
       .clickable(interactions, indication = null, role = Role.Button, onClick = onOpen)
@@ -177,14 +238,14 @@ private fun mnemonicLabel(label: String, mnemonic: Char?): AnnotatedString {
  * Closes a menu by Escape before a focused item sees it, which otherwise only gives up its focus
  * and leaves the menu open.
  */
-private fun Modifier.closedByEscape(close: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+internal fun Modifier.closedByEscape(close: () -> Unit): Modifier = onPreviewKeyEvent { event ->
   val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
   if (escape) close()
   escape
 }
 
 /** Runs [action] on [key], as the arrows open and close submenus on the desktop. */
-private fun Modifier.opensBy(key: Key, action: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+internal fun Modifier.opensBy(key: Key, action: () -> Unit): Modifier = onPreviewKeyEvent { event ->
   val pressed = event.type == KeyEventType.KeyDown && event.key == key
   if (pressed) action()
   pressed
@@ -215,56 +276,51 @@ internal fun MenuBarState.handle(event: KeyEvent, menus: List<MenuGroup>): Boole
   if (menu < 0 || menus.isEmpty()) {
     return false
   }
-  opened = menu
+  open(menu)
   return true
 }
 
+/**
+ * The items of the menu at [depth] of the overlay; the pointer over an item opens or closes
+ * submenus.
+ */
 @Composable
-private fun Entries(entries: List<MenuEntry>, close: () -> Unit) {
-  entries.forEach { entry ->
+internal fun Entries(entries: List<MenuEntry>, depth: Int, state: MenuBarState) {
+  entries.forEachIndexed { index, entry ->
     when (entry) {
       is MenuSeparator -> HorizontalDivider()
-      is MenuGroup -> Submenu(entry, close)
-      is MenuCommand -> Command(entry, close)
+      is MenuGroup -> Submenu(entry, depth, index, state)
+      is MenuCommand -> Command(entry, state) { state.closeSubmenus(depth) }
     }
   }
 }
 
 @Composable
-private fun Submenu(group: MenuGroup, close: () -> Unit) {
-  var open by remember { mutableStateOf(false) }
-  Box {
-    MenuItem(
-      group.label,
-      onClick = { open = true },
-      modifier = Modifier.opensBy(Key.DirectionRight) { open = true },
-      trailingIcon = { Text(SUBMENU_MARK) },
-    )
-    if (open) {
-      MenuPopup(
-        MenuPlace.BESIDE,
-        onDismissRequest = { open = false },
-        modifier =
-          Modifier.closedByEscape { open = false }.opensBy(Key.DirectionLeft) { open = false },
-      ) {
-        Entries(group.entries) {
-          open = false
-          close()
+private fun Submenu(group: MenuGroup, depth: Int, index: Int, state: MenuBarState) {
+  val open = { state.openSubmenu(depth, index) }
+  MenuItem(
+    group.label,
+    onClick = open,
+    onHover = open,
+    modifier =
+      Modifier.onGloballyPositioned {
+          state.itemBounds[state.path.take(depth) + index] = it.boundsInWindow().roundToIntRect()
         }
-      }
-    }
-  }
+        .opensBy(Key.DirectionRight, open),
+    trailingIcon = { Text(SUBMENU_MARK) },
+  )
 }
 
 @Composable
-private fun Command(command: MenuCommand, close: () -> Unit) {
+private fun Command(command: MenuCommand, state: MenuBarState, onHover: () -> Unit) {
   val shortcut = command.shortcut?.let { shortcutText(it) }
   MenuItem(
     command.label,
     onClick = {
-      close()
+      state.close()
       command.action.run()
     },
+    onHover = onHover,
     enabled = command.enabled,
     leadingIcon =
       when (command.kind) {
@@ -285,17 +341,21 @@ private fun Command(command: MenuCommand, close: () -> Unit) {
 private fun MenuItem(
   label: String,
   onClick: () -> Unit,
+  onHover: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
   leadingIcon: (@Composable () -> Unit)? = null,
   trailingIcon: (@Composable () -> Unit)? = null,
 ) {
+  val interactions = remember { MutableInteractionSource() }
+  val hovered by interactions.collectIsHoveredAsState()
+  LaunchedEffect(hovered) { if (hovered) onHover() }
   val colors = MaterialTheme.colorScheme
   val content = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = DISABLED_ALPHA)
   Row(
     modifier
       .widthIn(min = ITEM_MIN_WIDTH)
-      .clickable(enabled = enabled, onClick = onClick)
+      .clickable(interactions, LocalIndication.current, enabled = enabled, onClick = onClick)
       .fillMaxWidth()
       .height(MicropolisTheme.sizes.control)
       .padding(horizontal = MicropolisTheme.spacing.m),
