@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.1.0",
+    "title": "Draw, point and play your way",
+    "points": [
+      { "benefit": "Pick tools faster", "text": "press the right mouse button to open a pie menu of tools." },
+      { "benefit": "Plan on the map", "text": "write notes with chalk and wipe them away with the eraser." },
+      { "benefit": "Play in your language", "text": "the interface switches at once, and numbers and money look the way you expect." }
+    ]
+  },
+  {
     "version": "3.0.0",
     "title": "A fresh look for your city hall",
     "points": [

@@ -1,5 +1,36 @@
 # Changelog
 
+## [3.1.0](https://github.com/dheid/micropolis/compare/v3.0.0...v3.1.0) (2026-12-19)
+
+
+### Features
+
+* add the animation, messages and notices options ([#1001](https://github.com/dheid/micropolis/issues/1001)) ([cc71a3d](https://github.com/dheid/micropolis/commit/cc71a3d25b2fb63ad3857bd88711704a2fa1140a))
+* add the dynamic zone filter of the original ([#992](https://github.com/dheid/micropolis/issues/992)) ([d160e21](https://github.com/dheid/micropolis/commit/d160e21eb569fd5e0e5dab79637bfb4654f2ea87))
+* add the fund cheat of the original ([#994](https://github.com/dheid/micropolis/issues/994)) ([52cd614](https://github.com/dheid/micropolis/commit/52cd614293bbd2ab92373f25e661b9b3b9a15283))
+* choose tools with a pie menu on the right mouse button ([#995](https://github.com/dheid/micropolis/issues/995)) ([382afa3](https://github.com/dheid/micropolis/commit/382afa3bfc9c9866bb546bd87e7877cda19a3137))
+* format numbers and money the way the selected language expects ([#1012](https://github.com/dheid/micropolis/issues/1012)) ([2be91f3](https://github.com/dheid/micropolis/commit/2be91f3a0d7f7860244aa55535bf9cecd45ff379))
+* keep the map crisp with smooth scaling ([#1010](https://github.com/dheid/micropolis/issues/1010)) ([855daef](https://github.com/dheid/micropolis/commit/855daeffff8fdf59b7b60df538820c2a0d9f457a))
+* open the manual from the Help menu with F1 ([#1006](https://github.com/dheid/micropolis/issues/1006)) ([c071442](https://github.com/dheid/micropolis/commit/c0714427b2e230b4367a9526b96278fe5de909ad))
+* report a problem from within the game ([#1009](https://github.com/dheid/micropolis/issues/1009)) ([72d1cba](https://github.com/dheid/micropolis/commit/72d1cba5e7a15bfed8237640317ff5ee8ad34886))
+* switch the interface language when the settings are applied ([#1014](https://github.com/dheid/micropolis/issues/1014)) ([7bf8f0f](https://github.com/dheid/micropolis/commit/7bf8f0fbbb11d492a2bee4725d00c017af434932))
+* write notes on the map with chalk and eraser ([#999](https://github.com/dheid/micropolis/issues/999)) ([0b4fc87](https://github.com/dheid/micropolis/commit/0b4fc87c36020f350d4291fa86ba54f9edbaed74))
+
+
+### Bug Fixes
+
+* drop the colons from the statistics labels of the evaluation ([#1005](https://github.com/dheid/micropolis/issues/1005)) ([7c19f4d](https://github.com/dheid/micropolis/commit/7c19f4d7090f28be651e4876338433fe9d049bfd))
+* keep long menu entries on one line ([#1002](https://github.com/dheid/micropolis/issues/1002)) ([43d11f5](https://github.com/dheid/micropolis/commit/43d11f5cf1e0c241bd9895b8469620b71680ade6))
+* keep side panel titles from breaking inside a word ([#1003](https://github.com/dheid/micropolis/issues/1003)) ([aa0b675](https://github.com/dheid/micropolis/commit/aa0b675bb1d4664f360f6ab1f4375d9ca976959f))
+* keep tile animation out of the simulation state ([#1000](https://github.com/dheid/micropolis/issues/1000)) ([3a6f043](https://github.com/dheid/micropolis/commit/3a6f0438d10c231fb8c521618c701fd4ca56823b))
+* name the same keys in the French manual ([#998](https://github.com/dheid/micropolis/issues/998)) ([88322b0](https://github.com/dheid/micropolis/commit/88322b04c168bce02dd566c60b32739b9a896cf9))
+* size dialog windows from the measured content ([#1011](https://github.com/dheid/micropolis/issues/1011)) ([8d8722a](https://github.com/dheid/micropolis/commit/8d8722ad9e9651966f0415274986634f66aa4595))
+
+
+### Performance Improvements
+
+* draw with the integrated GPU on notebooks with two GPUs ([#1016](https://github.com/dheid/micropolis/issues/1016)) ([37b9fc5](https://github.com/dheid/micropolis/commit/37b9fc54012ff5418ef864c2ed95a256e3fc5e9a))
+
 ## [3.0.0](https://github.com/dheid/micropolis/compare/v2.7.0...v3.0.0) (2026-12-19)
 
 
