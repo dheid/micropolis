@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.picture
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.remember
@@ -26,7 +27,7 @@ import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.notification.MessageLog
-import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.budget.BudgetScreen
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
@@ -36,12 +37,13 @@ import micropolisj.presentation.compose.map.GhostTiles
 import micropolisj.presentation.compose.map.MapLayer
 import micropolisj.presentation.compose.map.MapPictures
 import micropolisj.presentation.compose.map.MapScene
+import micropolisj.presentation.compose.map.QueryOverlay
 import micropolisj.presentation.compose.map.SHEET_TILE
 import micropolisj.presentation.compose.map.SpriteImages
+import micropolisj.presentation.compose.map.ViewSnapshot
 import micropolisj.presentation.compose.map.drawMap
 import micropolisj.presentation.compose.messages.MessageText
 import micropolisj.presentation.compose.minimap.MiniMapPicture
-import micropolisj.presentation.compose.notification.NotificationScreen
 
 private const val MARK_WIDTH = 2f
 private val MARK = Color.Magenta
@@ -51,8 +53,9 @@ private const val BUDGET_WIDTH = 720
 private const val EVALUATION_WIDTH = 280
 private const val GRAPHS_WIDTH = 480
 private const val GRAPHS_HEIGHT = 300
-private const val ZONE_WIDTH = 400
-private const val ZONE_HEIGHT = 230
+private const val ZONE_TILE = 16
+private const val ZONE_COLUMNS = 40
+private const val ZONE_ROWS = 18
 private const val MESSAGES_WIDTH = 400
 private const val MESSAGES_HEIGHT = 32
 
@@ -123,10 +126,46 @@ public object PlaytestPictures {
       GraphChart(board.view(), GraphColors.forTheme(THEME), Modifier.fillMaxSize())
     }
 
-  /** The notification that [board] shows, with the excerpt of the map around its place. */
+  /**
+   * The map around [place] with the card of the answer in [board] beside it, as the game shows a
+   * query.
+   */
   @JvmStatic
-  public fun zone(board: NotificationBoard, locale: Locale): ByteArray =
-    renderFixedPanel(ZONE_WIDTH, ZONE_HEIGHT, locale) { NotificationScreen(board) { THEME } }
+  public fun zone(
+    city: MapSource,
+    board: ZoneQueryBoard,
+    place: CityLocation,
+    locale: Locale,
+  ): ByteArray {
+    val columns = minOf(ZONE_COLUMNS, city.tiles().width)
+    val rows = minOf(ZONE_ROWS, city.tiles().height)
+    val section =
+      MapSection(
+        (place.x - columns / 2).coerceIn(0, city.tiles().width - columns),
+        (place.y - rows / 2).coerceIn(0, city.tiles().height - rows),
+        columns,
+        rows,
+        ZONE_TILE,
+      )
+    val view =
+      ViewSnapshot(
+        section.x * ZONE_TILE,
+        section.y * ZONE_TILE,
+        ZONE_TILE,
+        columns * ZONE_TILE,
+        rows * ZONE_TILE,
+        columns,
+        rows,
+      )
+    return renderFixedPanel(view.width, view.height, locale) {
+      val scene = remember { sceneOf(city, section) }
+      val pictures = remember { MapPictures(SpriteImages(), GhostTiles(frames(), TileSheets())) }
+      Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
+        QueryOverlay(board, view, 1f)
+      }
+    }
+  }
 
   /** The lines of [log], at least a line high. */
   @JvmStatic

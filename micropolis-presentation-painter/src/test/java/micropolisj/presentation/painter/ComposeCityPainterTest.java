@@ -75,6 +75,14 @@ class ComposeCityPainterTest {
     assertThat(image.getRGB(2 * 8, 3 * 8)).isEqualTo(0xffff00ff);
   }
 
+  @Test
+  void drawsAQueryAsTheCardBesideTheMapTile() throws IOException {
+    BufferedImage image = image(city(), request(PictureView.ZONE, new Tile(12, 13)));
+
+    assertThat(new Dimension(image.getWidth(), image.getHeight()))
+        .isEqualTo(new Dimension(40 * 16, 18 * 16));
+  }
+
   @ParameterizedTest
   @EnumSource(PictureView.class)
   void paintsEveryView(PictureView view) throws IOException {
