@@ -9,3 +9,6 @@ To retake them, run `/play-check` in Claude Code (`.claude/skills/play-check/`):
 main window 1280 × 720 pixels, `city.png` right after opening Kowloon, `overlay.png` with the traffic density overlay
 after a simulated year, and `budget.png` with the budget window over the city after a few simulated years. Keep the
 names, because the URLs in the metadata and in the stores point to them, and each picture below 500 KB.
+
+The Snap Store (and so the Ubuntu App Center) does not read these files: after retaking them, upload the three pictures
+again on the *Media* tab of the listing page on snapcraft.io ([CONTRIBUTING.md](../../CONTRIBUTING.md), releases).
