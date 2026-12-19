@@ -172,7 +172,12 @@ hundred samples at most, GPU work not included):
    large map drew every looping tile of the whole map for each step, five times a frame at `SUPER_FAST`. Since
    [#928](https://github.com/dheid/micropolis/issues/928) it draws the loops of the chunks in view once a frame, and a
    step fell from 7.2 ms to 0.2 ms on the event thread (Linux desktop, virtual display, `haight.cty`); the engine
-   itself takes 20 µs of that ([PERFORMANCE.md](PERFORMANCE.md)). The table above is older than this change.
+   itself takes 20 µs of that ([PERFORMANCE.md](PERFORMANCE.md)). The listeners of both maps now only note a changed
+   tile and the next images of the loops, and the frame draws them once, the large map only in the chunks in view: a
+   step takes 0.05 ms instead of 0.19 ms. Most of that work moved into the frame, which does it once: the event thread
+   needs 3.8 ms instead of 4.1 ms for a tick with its frame, and the whole game 43.5 instead of 44.8 CPU seconds per
+   minute, little more than the runs differ. Drawing the frame, 3 ms without a GPU, is what a running city costs. The
+   table above is older than these changes.
 3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
    [#927](https://github.com/dheid/micropolis/issues/927).
 
