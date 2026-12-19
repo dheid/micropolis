@@ -18,7 +18,7 @@ gh pr list -R dheid/micropolis --head "$(git branch --show-current)" --json url,
 
 ## 2. Write the body
 
-Copy `.github/PULL_REQUEST_TEMPLATE.md` to the scratchpad, fill in every section, delete the HTML hints and tick only what is true. Say honestly what was not run
+Copy `.github/PULL_REQUEST_TEMPLATE.md` to the scratchpad, fill in every section, delete the HTML hints and tick only what is true. Without an issue write `None` in the `Closes #` line (the PR number is not known yet, never guess it). Say honestly what was not run
 or not tested. The title is `<type>: <subject>` with a type from `feat fix perf refactor docs test build ci chore
 revert`, at most 72 characters.
 
@@ -35,8 +35,9 @@ gh pr create -R dheid/micropolis --base main --title '<type>: <subject>' --body-
 ## 4. Bind and switch on the automation
 
 1. `mcp__ccd_pr__get_status`; if it does not report the pull request, `mcp__ccd_pr__bind_pr` with its URL.
-2. `mcp__ccd_pr__set_monitor` with `auto_fix` and `address_comments` both `true`.
-3. `mcp__ccd_pr__set_auto_merge` with `enabled: true`, `merge_method: squash`; it merges only once the checks are green.
+2. `mcp__ccd_pr__set_monitor` and `mcp__ccd_pr__set_auto_merge` in one message (both need the `url` of the pull request):
+   `set_monitor` with `auto_fix: true` and `url`, and `set_auto_merge` with `enabled: true`, `merge_method: squash` and `url`; it merges only once the checks are green.
+3. Do the whole sequence (commit, push, `gh pr create`, bind, switch on) in one go without reporting in between.
 4. Never approve or merge the pull request yourself (AGENTS.md 8.1). Do not poll CI: the app wakes the session.
 
 Report the URL in a `<pr-created>` tag on its own line.

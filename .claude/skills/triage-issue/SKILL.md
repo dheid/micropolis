@@ -82,3 +82,5 @@ Read the labels back and confirm that each required group has exactly one entry 
 gh api repos/dheid/micropolis/issues/<n> --jq '[.labels[].name], .milestone.title'
 ```
 
+To triage a whole milestone against the code, download the open issues once, list the files and classes they name that the code
+lacks, edit the bodies as files and send back only the changed ones (`.claude/scripts/issues-sync.sh`, usage in its header).
