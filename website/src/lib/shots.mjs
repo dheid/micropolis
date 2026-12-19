@@ -71,3 +71,16 @@ export const CAPTIONS = {
     scenario: '七个剧本及其目标。',
   },
 };
+
+// What the numbers on the picture of the main window stand for, in the order of MARKERS (windowMarkers.mjs). A language
+// without an entry here shows the English legend.
+export const LEGENDS = {
+  en: ['Menus', 'Date, funds, last year’s result and population', 'Demand for residential, commercial and industrial zones', 'Pause and speed', 'Tools', 'The city map', 'The mini map', 'Messages'],
+  de: ['Menüs', 'Datum, Kasse, Ergebnis des letzten Jahres und Einwohner', 'Nachfrage nach Wohn-, Gewerbe- und Industriegebieten', 'Pause und Geschwindigkeit', 'Werkzeuge', 'Die Stadtkarte', 'Die Minikarte', 'Meldungen'],
+  es: ['Menús', 'Fecha, fondos, resultado del año pasado y población', 'Demanda de zonas residenciales, comerciales e industriales', 'Pausa y velocidad', 'Herramientas', 'El mapa de la ciudad', 'El minimapa', 'Mensajes'],
+  fr: ['Menus', 'Date, fonds, résultat de l’an dernier et population', 'Demande de zones résidentielles, commerciales et industrielles', 'Pause et vitesse', 'Outils', 'La carte de la ville', 'La mini-carte', 'Messages'],
+  ja: ['メニュー', '日付、資金、昨年の収支、人口', '住宅・商業・工業ゾーンの需要', '一時停止と速度', 'ツール', '街のマップ', 'ミニマップ', 'メッセージ'],
+  'pt-br': ['Menus', 'Data, fundos, resultado do ano passado e população', 'Demanda por zonas residenciais, comerciais e industriais', 'Pausa e velocidade', 'Ferramentas', 'O mapa da cidade', 'O minimapa', 'Mensagens'],
+  sv: ['Menyer', 'Datum, kassa, förra årets resultat och befolkning', 'Efterfrågan på bostads-, handels- och industrizoner', 'Paus och hastighet', 'Verktyg', 'Stadskartan', 'Minikartan', 'Meddelanden'],
+  'zh-cn': ['菜单', '日期、资金、去年结余和人口', '住宅、商业和工业区的需求', '暂停和速度', '工具', '城市地图', '小地图', '消息'],
+};

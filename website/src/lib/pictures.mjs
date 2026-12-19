@@ -16,7 +16,7 @@ export { default as galleryTraffic } from '../generated/pictures/gallery-traffic
 export { default as galleryGraphs } from '../screenshots/graphs.webp';
 export { default as footerStrip } from '../generated/pictures/footer-strip.png';
 export { default as newCity } from '../screenshots/new-city.webp';
-export { default as window } from '../screenshots/window.webp';
+export { default as window } from '../generated/pictures/window-annotated.png';
 export { default as sampleCities } from '../screenshots/sample-cities.webp';
 export { default as settings } from '../screenshots/settings.webp';
 export { default as scenario } from '../screenshots/scenario.webp';
