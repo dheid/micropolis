@@ -11,6 +11,11 @@ if [ "${1:-}" = "--arch" ]; then
   architecture=true
   shift
 fi
+# the Kotlin module has no PMD, SpotBugs or test task: build runs all it has
+if [ "$module" = micropolis-presentation-compose ]; then
+  ./gradlew -p "$module" build 2>&1 | grep -E '^e:|^w:|FAILED|Rule violated|BUILD' | head -20
+  exit "${PIPESTATUS[0]}"
+fi
 ./gradlew -p "$module" pmdMain pmdTest spotbugsMain --continue -q 2>&1 \
   | grep -E 'error:|warning:|SpotBugs rule violations|FAILED' | head -20
 # the SpotBugs findings themselves: $module/build/reports/spotbugs/main.html (HTML only)
