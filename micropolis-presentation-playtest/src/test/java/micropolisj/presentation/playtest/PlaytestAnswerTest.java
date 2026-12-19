@@ -23,6 +23,25 @@ class PlaytestAnswerTest {
   }
 
   @Test
+  void namesWhyAZoneWithoutPowerDoesNotWork() throws CommandException {
+    run(session, NEW_CITY);
+
+    assertThat(
+            run(
+                session,
+                "{'command':'tool','tool':'RESIDENTIAL','x':10,'y':10}",
+                "{'command':'query','x':10,'y':10}"))
+        .contains("\"causes\":[\"NO_POWER\"");
+  }
+
+  @Test
+  void leavesOutTheCausesWhereNothingIsWrong() throws CommandException {
+    run(session, NEW_CITY);
+
+    assertThat(run(session, "{'command':'query','x':10,'y':10}")).doesNotContain("causes");
+  }
+
+  @Test
   void theOverviewOfTheWholeMapIsSmall() throws CommandException {
     assertThat(run(session, NEW_CITY, "{'command':'map'}"))
         .contains("\"scale\":4")

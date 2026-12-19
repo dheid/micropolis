@@ -95,7 +95,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none) |
 | `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                               |
 | `forecast`   | as `tool`, plus `steps`          | What a tool would change: the city after `steps` (1-10000), once with and once without it; see [Forecasts](#forecasts)           |
-| `query`      | `x`, `y`                         | One tile: building, population density, land value, crime, pollution, growth, power                                              |
+| `query`      | `x`, `y`                         | One tile: building, density, land value, crime, pollution, growth, power, `causes` if any                                        |
 | `tax`        | `percent` (0-20)                 | Set the tax rate                                                                                                                 |
 | `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                    |
 | `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE` or `DISASTERS`                                                                               |
