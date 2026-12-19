@@ -5,10 +5,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -41,6 +43,7 @@ private const val SHARP_BILINEAR =
   """
   uniform shader image;
   uniform float2 scale;
+  uniform float2 origin;
 
   half4 main(float2 position) {
     float2 factor = max(scale, float2(1.0));
@@ -48,14 +51,32 @@ private const val SHARP_BILINEAR =
     float2 pixel = floor(position);
     float2 fromMiddle = position - pixel - 0.5;
     float2 blend = (fromMiddle - clamp(fromMiddle, -inside, inside)) * factor + 0.5;
-    return image.eval(pixel + blend);
+    return image.eval(pixel + blend - origin);
   }
   """
 
-// compiled once; the effect holds no state of a drawing
+/**
+ * The pixel of the picture that holds [position], counted in the pixels of a larger picture that
+ * starts at [origin] of it: the nearest neighbor of the screen pixel, as an image drawn without
+ * smoothing gives it.
+ */
+private const val NEAREST_PIXEL =
+  """
+  uniform shader image;
+  uniform float2 origin;
+
+  half4 main(float2 position) {
+    // a screen pixel exactly on the border of two takes the one above and left, as Skia does
+    return image.eval(floor(position - 0.0001) + 0.5 - origin);
+  }
+  """
+
+// compiled once; the effects hold no state of a drawing
 private val sharpBilinear: RuntimeEffect = RuntimeEffect.makeForShader(SHARP_BILINEAR)
+private val nearestPixel: RuntimeEffect = RuntimeEffect.makeForShader(NEAREST_PIXEL)
 
 private val linear = FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE)
+private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
 
 /** Draws the part [srcOffset], [srcSize] of [image] into [dstOffset], [dstSize] by [scaling]. */
 internal fun DrawScope.drawPixels(
@@ -80,16 +101,21 @@ internal fun DrawScope.drawPixels(
     return
   }
   drawRect(
-    ShaderBrush(sharpShader(image, srcOffset, srcSize, dstOffset, dstSize).asComposeShader()),
+    ShaderBrush(
+      sharpShader(image, IntOffset.Zero, srcOffset, srcSize, dstOffset, dstSize).asComposeShader()
+    ),
     topLeft = Offset(dstOffset.x.toFloat(), dstOffset.y.toFloat()),
     size = Size(dstSize.width.toFloat(), dstSize.height.toFloat()),
     colorFilter = colorFilter,
   )
 }
 
-// the picture in its own pixels, placed so that its part fills the target
+// the picture placed so that its part fills the target; [origin] is where the picture starts in
+// the pixels that [srcOffset] counts, so that a part of a larger picture is placed by the same
+// numbers as that picture, and is mixed exactly as it
 private fun DrawScope.sharpShader(
   image: ImageBitmap,
+  origin: IntOffset,
   srcOffset: IntOffset,
   srcSize: IntSize,
   dstOffset: IntOffset,
@@ -100,16 +126,53 @@ private fun DrawScope.sharpShader(
   // the display and the zoom of the map scale the canvas before it reaches the screen
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   val builder = RuntimeShaderBuilder(sharpBilinear)
-  builder.child(
-    "image",
-    image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, linear, null),
-  )
   builder.uniform(
     "scale",
     scaleX * hypot(device[0], device[3]),
     scaleY * hypot(device[1], device[4]),
   )
-  val placed =
+  return placed(builder, image, linear, origin, srcOffset, srcSize, dstOffset, dstSize)
+}
+
+// the nearest pixel, found in the pixels of the larger picture as [sharpShader] finds it
+private fun nearestShader(
+  image: ImageBitmap,
+  origin: IntOffset,
+  srcOffset: IntOffset,
+  srcSize: IntSize,
+  dstOffset: IntOffset,
+  dstSize: IntSize,
+): org.jetbrains.skia.Shader =
+  placed(
+    RuntimeShaderBuilder(nearestPixel),
+    image,
+    nearest,
+    origin,
+    srcOffset,
+    srcSize,
+    dstOffset,
+    dstSize,
+  )
+
+// [builder] with [image] as its child, placed by the part of the picture and its target
+private fun placed(
+  builder: RuntimeShaderBuilder,
+  image: ImageBitmap,
+  sampling: FilterMipmap,
+  origin: IntOffset,
+  srcOffset: IntOffset,
+  srcSize: IntSize,
+  dstOffset: IntOffset,
+  dstSize: IntSize,
+): org.jetbrains.skia.Shader {
+  val scaleX = dstSize.width.toFloat() / srcSize.width
+  val scaleY = dstSize.height.toFloat() / srcSize.height
+  builder.child(
+    "image",
+    image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, sampling, null),
+  )
+  builder.uniform("origin", origin.x.toFloat(), origin.y.toFloat())
+  val placement =
     Matrix33(
       scaleX,
       0f,
@@ -121,5 +184,42 @@ private fun DrawScope.sharpShader(
       0f,
       1f,
     )
-  return builder.makeShader(placed)
+  return builder.makeShader(placement)
+}
+
+/**
+ * Draws as [drawPixels] does, but gives every pixel of the screen wholly to one picture, so that
+ * pictures side by side leave no seam where their border falls inside a pixel of the screen.
+ * [image] is a part of a larger picture that starts at [origin] of it, and [srcOffset] counts the
+ * pixels of the larger picture; the pixels come out as if the larger picture were drawn.
+ */
+internal fun DrawScope.drawSeamless(
+  image: ImageBitmap,
+  origin: IntOffset,
+  scaling: MapScaling,
+  srcOffset: IntOffset,
+  srcSize: IntSize,
+  dstOffset: IntOffset,
+  dstSize: IntSize,
+) {
+  val shader =
+    if (scaling == MapScaling.PIXELATED) {
+      nearestShader(image, origin, srcOffset, srcSize, dstOffset, dstSize)
+    } else {
+      sharpShader(image, origin, srcOffset, srcSize, dstOffset, dstSize)
+    }
+  val paint =
+    Paint().apply {
+      isAntiAlias = false
+      this.shader = shader.asComposeShader()
+    }
+  drawIntoCanvas {
+    it.drawRect(
+      dstOffset.x.toFloat(),
+      dstOffset.y.toFloat(),
+      (dstOffset.x + dstSize.width).toFloat(),
+      (dstOffset.y + dstSize.height).toFloat(),
+      paint,
+    )
+  }
 }

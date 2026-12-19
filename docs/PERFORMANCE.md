@@ -36,7 +36,9 @@ Rules:
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable.
 - Rendering: draw only what changed (the large map keeps its tiles in one picture and draws a tile
-  again only when the city reports it changed, and the tiles that loop once a frame; scrolling and zooming draw that picture elsewhere),
+  again only when the city reports it changed, and the tiles that loop once a frame; scrolling and zooming draw that picture elsewhere;
+  it draws the picture in chunks of 16 × 16 tiles, only those in view, each from an unchangeable copy that is made anew only
+  after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`),
   cache tile images, never decode or scale images while drawing a frame, never allocate large
   objects per frame.
 - Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after

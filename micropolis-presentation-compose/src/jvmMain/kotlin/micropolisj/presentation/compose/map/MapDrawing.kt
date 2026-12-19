@@ -11,7 +11,10 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
+import kotlin.math.floor
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
@@ -34,9 +37,10 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
  * the tiles, the planned tiles over them, the sprites, the chalk and the cursor of the tool on top.
  */
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
+  val shown = shownPart(scene, size.width / pixelScale, size.height / pixelScale)
   scale(pixelScale, pivot = Offset.Zero) {
     translate(-scene.originX.toFloat(), -scene.originY.toFloat()) {
-      drawTiles(scene)
+      drawTiles(scene, shown)
       scene.preview?.let { drawPlanned(it, scene, pictures) }
       drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
       drawChalk(scene.chalk, scene.tileSize)
@@ -45,27 +49,50 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
   }
 }
 
-private fun DrawScope.drawTiles(scene: MapScene) {
-  val image = scene.layer.image
+// the part of the map picture that a view of [width] by [height] pixels of the map shows
+private fun shownPart(scene: MapScene, width: Float, height: Float): IntRect {
+  val toPicture = SHEET_TILE.toFloat() / scene.tileSize
+  return IntRect(
+    floor(scene.originX * toPicture).toInt(),
+    floor(scene.originY * toPicture).toInt(),
+    ceil((scene.originX + width) * toPicture).toInt(),
+    ceil((scene.originY + height) * toPicture).toInt(),
+  )
+}
+
+// only the chunks in view, so that no other chunk is copied or reaches the GPU
+private fun DrawScope.drawTiles(scene: MapScene, shown: IntRect) {
   val tile = scene.tileSize
-  val columns = image.width / SHEET_TILE
   if (scene.rowOffset(0) == 0 && scene.rowOffset(1) == 0) {
-    drawPixels(
-      image,
-      scene.scaling,
-      dstSize = IntSize(columns * tile, image.height / SHEET_TILE * tile),
-    )
+    scene.layer.forEachChunkIn(shown) { chunk, picture ->
+      val area = chunk.area
+      drawSeamless(
+        picture,
+        chunk.pictureOrigin,
+        scene.scaling,
+        srcOffset = IntOffset(area.left, area.top),
+        srcSize = IntSize(area.width, area.height),
+        dstOffset = IntOffset(area.left / SHEET_TILE * tile, area.top / SHEET_TILE * tile),
+        dstSize = IntSize(area.width / SHEET_TILE * tile, area.height / SHEET_TILE * tile),
+      )
+    }
     return
   }
-  for (row in 0 until image.height / SHEET_TILE) {
-    drawPixels(
-      image,
-      scene.scaling,
-      srcOffset = IntOffset(0, row * SHEET_TILE),
-      srcSize = IntSize(image.width, SHEET_TILE),
-      dstOffset = IntOffset(scene.rowOffset(row), row * tile),
-      dstSize = IntSize(columns * tile, tile),
-    )
+  // the shake moves a row by less than a tile, so a chunk beside the view may come into it
+  val widened = IntRect(shown.left - SHEET_TILE, shown.top, shown.right + SHEET_TILE, shown.bottom)
+  scene.layer.forEachChunkIn(widened) { chunk, picture ->
+    val area = chunk.area
+    for (row in area.top / SHEET_TILE until area.bottom / SHEET_TILE) {
+      drawSeamless(
+        picture,
+        chunk.pictureOrigin,
+        scene.scaling,
+        srcOffset = IntOffset(area.left, row * SHEET_TILE),
+        srcSize = IntSize(area.width, SHEET_TILE),
+        dstOffset = IntOffset(area.left / SHEET_TILE * tile + scene.rowOffset(row), row * tile),
+        dstSize = IntSize(area.width / SHEET_TILE * tile, tile),
+      )
+    }
   }
 }
 
