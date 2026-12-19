@@ -12,9 +12,11 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.MicropolisTheme
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -35,17 +37,20 @@ class SettingsContentSizeTest {
     var size = IntSize.Zero
     runComposeUiTest {
       setContent {
-        InterfaceScale(zoom) {
-          // unbounded, so that the content shows its own size and not that of the test window,
-          // but finite, as in a window, for the content scrolls
-          Box(
-            Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
-              .sizeIn(maxWidth = UNBOUNDED, maxHeight = UNBOUNDED)
-              .onSizeChanged { size = it }
-          ) {
-            // the locale of the texts only, as the default locale would change other tests
-            CompositionLocalProvider(LocalGuiLocale provides Locale.FRENCH) {
-              SettingsContent(GameOptions.defaults(), onSave = {}, onCancel = {})
+        // the type roles of the game, whose texts are larger than those of Material
+        MicropolisTheme(InterfaceTheme.LIGHT) {
+          InterfaceScale(zoom) {
+            // unbounded, so that the content shows its own size and not that of the test window,
+            // but finite, as in a window, for the content scrolls
+            Box(
+              Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
+                .sizeIn(maxWidth = UNBOUNDED, maxHeight = UNBOUNDED)
+                .onSizeChanged { size = it }
+            ) {
+              // the locale of the texts only, as the default locale would change other tests
+              CompositionLocalProvider(LocalGuiLocale provides Locale.FRENCH) {
+                SettingsContent(GameOptions.defaults(), onSave = {}, onCancel = {})
+              }
             }
           }
         }

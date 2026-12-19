@@ -38,8 +38,9 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 // the smallest width of a drop-down button, so that the buttons of a section line up
 private val DROPDOWN_MIN_WIDTH = 150.dp
 
-// the height of a row with one line of text, which leaves the controls room above and below
-private val ROW_MIN_HEIGHT = 40.dp
+// the height of a row with one line of text, as tall as its control, so that the longest section
+// still fits 760 pixels at twice the interface size
+private val ROW_MIN_HEIGHT = 32.dp
 
 /** An option that is on or off: its label at the left, a switch at the right. */
 @Composable
