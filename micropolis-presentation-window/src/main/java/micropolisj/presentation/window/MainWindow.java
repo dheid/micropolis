@@ -50,6 +50,7 @@ import micropolisj.presentation.client.keys.GameKeys;
 import micropolisj.presentation.client.keys.MapDragKey;
 import micropolisj.presentation.client.keys.ToolKeys;
 import micropolisj.presentation.client.loop.IdlePause;
+import micropolisj.presentation.client.loop.MotionTickListener;
 import micropolisj.presentation.client.loop.PlayedCity;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
@@ -234,7 +235,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             timers,
             () -> getPlayed().getSimulation(),
             () -> getPlayed().getSettings(),
-            loopListener(changes));
+            new MotionTickListener(map.getState().getMotion(), loopListener(changes)));
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     idle =
         new IdlePause(

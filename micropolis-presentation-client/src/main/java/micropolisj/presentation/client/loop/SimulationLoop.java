@@ -41,12 +41,10 @@ public final class SimulationLoop implements GameSimulation {
       return;
     }
     if (quaking) {
-      task = scheduler.repeat(EARTHQUAKE_MILLIS / EarthquakeShake.STEPS, this::advanceEarthquake);
+      repeat(EARTHQUAKE_MILLIS / EarthquakeShake.STEPS, this::advanceEarthquake);
     } else {
-      task =
-          scheduler.repeat(
-              speed.getAnimationDelay(),
-              () -> tick(simulated, chosen, speed.getSimStepsPerUpdate()));
+      repeat(
+          speed.getAnimationDelay(), () -> tick(simulated, chosen, speed.getSimStepsPerUpdate()));
     }
   }
 
@@ -55,7 +53,19 @@ public final class SimulationLoop implements GameSimulation {
     if (task != null) {
       task.cancel();
       task = null;
+      listener.tickPeriod(0);
     }
+  }
+
+  private void repeat(int periodMillis, Runnable action) {
+    task =
+        scheduler.repeat(
+            periodMillis,
+            () -> {
+              listener.ticked();
+              action.run();
+            });
+    listener.tickPeriod(periodMillis);
   }
 
   /** Runs {@code action} with the simulation halted, for example while a dialog is open. */
