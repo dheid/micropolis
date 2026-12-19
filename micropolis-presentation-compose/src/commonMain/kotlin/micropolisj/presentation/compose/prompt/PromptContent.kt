@@ -15,29 +15,19 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.dialog.FoldedPart
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // low enough that the buttons stay in view on a small screen at a large interface size
 private val DETAILS_HEIGHT = 140.dp
 private val DETAILS_SHAPE = RoundedCornerShape(6.dp)
-private const val EXPANDED = "  ▾"
-private const val COLLAPSED = "  ▸"
 
 /**
  * The contents of a prompt: the [icon] of its kind beside the [message], whose question is bold and
@@ -93,19 +83,7 @@ private fun Message(icon: PromptIcon, message: PromptMessage) {
 
 @Composable
 private fun DetailsToggle(details: String, label: String, expanded: String, collapsed: String) {
-  var shown by remember { mutableStateOf(false) }
-  TextButton(
-    onClick = { shown = !shown },
-    // the desktop hands no state description to screen readers
-    Modifier.focusRing().semantics {
-      contentDescription = "$label, ${if (shown) expanded else collapsed}"
-    },
-  ) {
-    Text(label)
-    // the state is in the description already
-    Text(if (shown) EXPANDED else COLLAPSED, Modifier.clearAndSetSemantics {})
-  }
-  if (shown) {
+  FoldedPart(label, expanded, collapsed) {
     SelectionContainer(
       Modifier.fillMaxWidth()
         .heightIn(max = DETAILS_HEIGHT)

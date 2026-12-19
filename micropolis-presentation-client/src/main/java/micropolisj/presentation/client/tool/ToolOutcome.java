@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.tool;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.PlacementProblem;
 import micropolisj.gameplay.tool.ToolHistory;
 import micropolisj.gameplay.tool.ToolPreview;
+import micropolisj.gameplay.tool.ToolResult;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.gameplay.tool.ToolTarget;
 
@@ -27,6 +29,10 @@ public final class ToolOutcome {
   private final Supplier<ToolTarget> target;
   private final Supplier<CityMap> map;
   private final ToolFeedback effects;
+
+  /** Gets a line for each stroke, for the report of a problem. */
+  private final Consumer<String> journal;
+
   private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
 
   public void query(CityLocation location) {
@@ -53,7 +59,10 @@ public final class ToolOutcome {
   private void applyNow(ToolStroke stroke) {
     CityLocation location = stroke.getLocation();
     ToolPreview plan = stroke.getPreview();
-    switch (history.apply(stroke)) {
+    ToolResult result = history.apply(stroke);
+    journal.accept(
+        stroke.getTool() + " at " + location.getX() + "," + location.getY() + ": " + result);
+    switch (result) {
       case SUCCESS -> {
         effects.sound(
             stroke.getTool() == MicropolisTool.BULLDOZER ? Sound.BULLDOZE : Sound.BUILD, location);

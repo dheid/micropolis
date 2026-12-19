@@ -5,6 +5,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -47,7 +48,7 @@ class ReportContentTest {
 
     onNodeWithText("Send").performClick()
 
-    assertThat(sent).containsExactly(ReportInput("no power", withPicture = true, withCity = true))
+    assertThat(sent).containsExactly(ReportInput("no power", withPicture = true, withCity = false))
   }
 
   @Test
@@ -70,8 +71,23 @@ class ReportContentTest {
   }
 
   @Test
+  fun foldsAwayWhatIsSent() = runComposeUiTest {
+    show()
+
+    onNodeWithText("sent: ").assertDoesNotExist()
+  }
+
+  @Test
+  fun asksForWhatWasExpectedInTheEmptyField() = runComposeUiTest {
+    show()
+
+    onNodeWithText("Hint", substring = true, useUnmergedTree = true).assertExists()
+  }
+
+  @Test
   fun showsWhatIsSentAsThePlayerTypes() = runComposeUiTest {
     show()
+    onNodeWithContentDescription("Details, folded").performClick()
 
     onNodeWithText("Happened").performTextInput("no water")
 
@@ -93,7 +109,7 @@ class ReportContentTest {
 
     onNodeWithText("Happened").performKeyInput { pressKey(Key.Tab) }
 
-    onNodeWithText("Expected").assertIsFocused()
+    onNodeWithText("Reply").assertIsFocused()
   }
 
   @Test
@@ -103,7 +119,7 @@ class ReportContentTest {
 
     onNodeWithText("Form").performClick()
 
-    assertThat(opened).containsExactly(ReportInput("no power"))
+    assertThat(opened).containsExactly(ReportInput("no power", withCity = true))
   }
 
   @Test
@@ -138,17 +154,17 @@ class ReportContentTest {
   private companion object {
     val TEXTS =
       ReportTexts(
-        notice = "Public",
+        happened = "Happened",
+        hint = "Hint",
         reply = "Reply",
         replyInvalid = "Invalid",
-        formNotice = "Form notice",
-        happened = "Happened",
-        expected = "Expected",
-        steps = "Steps",
         picture = "Picture",
         pictureDescription = "Picture of the window",
         city = "City",
-        preview = "Preview",
+        details = "Details",
+        unfolded = "unfolded",
+        folded = "folded",
+        notice = "Notice",
         cancel = "Cancel",
         form = "Form",
         send = "Send",

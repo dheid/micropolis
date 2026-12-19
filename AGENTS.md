@@ -1024,3 +1024,9 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
   `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
 
+- 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
+  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – put a third action into the
+  content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
+- 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
+  is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
+  `ReportEvidence` and the list in `website/src/pages/privacy.astro`.

@@ -79,6 +79,12 @@ body:
     validations:
       required: true
   - type: textarea
+    id: details
+    attributes:
+      label: Technical details
+      description: The game fills this in when you report a problem from its Help menu.
+      render: text
+  - type: textarea
     id: logs
     attributes:
       label: Error output

@@ -5,6 +5,8 @@ import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import micropolisj.presentation.client.setting.ScreenArea
 
+private const val PERCENT = 100
+
 /**
  * The usable area of every screen, without the taskbar or the Dock, in the units of the window
  * positions; none without a display. Compose has no list of the screens, so AWT gives it.
@@ -27,4 +29,18 @@ internal fun usableArea(config: GraphicsConfiguration): ScreenArea {
     bounds.width - insets.left - insets.right,
     bounds.height - insets.top - insets.bottom,
   )
+}
+
+/**
+ * The usable size and the scale of every screen, for a problem report; "none" without a display.
+ */
+internal fun describeScreens(): String {
+  if (GraphicsEnvironment.isHeadless()) {
+    return "none"
+  }
+  return GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.joinToString(" and ") {
+    val config = it.defaultConfiguration
+    val area = usableArea(config)
+    "${area.width()} x ${area.height()} at ${(config.defaultTransform.scaleX * PERCENT).toInt()} %"
+  }
 }

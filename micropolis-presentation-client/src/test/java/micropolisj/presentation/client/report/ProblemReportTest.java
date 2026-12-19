@@ -17,8 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ProblemReportTest {
 
-  private static final ProblemDraft DRAFT =
-      new ProblemDraft("jdoe lost /home/jdoe/a.cty", "jdoe wins", "ask jdoe");
+  private static final String HAPPENED = "jdoe lost /home/jdoe/a.cty";
 
   private final List<ReportParcel> delivered = new ArrayList<>();
   private final List<URI> opened = new ArrayList<>();
@@ -29,7 +28,8 @@ class ProblemReportTest {
     return new ProblemReport(
         ENVIRONMENT,
         new Anonymizer("jdoe", "/home/jdoe"),
-        "at /home/jdoe/x.jar",
+        new ReportEvidence(
+            "jdoe failed\nat /home/jdoe/x.jar", "jdoe builds", "jdoe plays", "jdoe warns"),
         () -> new byte[] {7},
         new ReportStore(directory, InstantSource.fixed(Instant.EPOCH)),
         delivered::add,
@@ -37,23 +37,30 @@ class ProblemReportTest {
   }
 
   private ReportParcel parcel(boolean withCity) {
-    return report(home).pack(DRAFT, " a@example.org ", Optional.empty(), withCity);
+    return report(home).pack(HAPPENED, " a@example.org ", Optional.empty(), withCity);
   }
 
   @Test
   void removesPersonalDataFromEveryText() {
-    assertThat(report(home).prepare(DRAFT))
+    assertThat(report(home).prepare(HAPPENED))
         .isEqualTo(
             new IssueReport(
-                new ProblemDraft("<user> lost <path>", "<user> wins", "ask <user>"),
+                "<user> lost <path>",
+                "<user> builds",
                 ENVIRONMENT,
-                "at <path>"));
+                "<user> plays",
+                "<user> failed\nat <path>\n<user> warns"));
+  }
+
+  @Test
+  void namesTheErrorWhenThePlayerWroteNothing() {
+    assertThat(report(home).prepare(" ").happened()).isEqualTo("<user> failed");
   }
 
   @Test
   void packsTheReplyAddressBesideTheText() {
     assertThat(parcel(/* withCity= */ false))
-        .isEqualTo(new ReportParcel(report(home).prepare(DRAFT), "a@example.org", List.of()));
+        .isEqualTo(new ReportParcel(report(home).prepare(HAPPENED), "a@example.org", List.of()));
   }
 
   @Test
@@ -88,7 +95,7 @@ class ProblemReportTest {
     Path folder = report(home).save(parcel).orElseThrow();
 
     assertThat(Files.readString(folder.resolve("report.md")))
-        .contains("<user> wins", IssueAddress.uriFor(parcel.report()).toString());
+        .contains("<user> builds", IssueAddress.uriFor(parcel.report()).toString());
   }
 
   @Test

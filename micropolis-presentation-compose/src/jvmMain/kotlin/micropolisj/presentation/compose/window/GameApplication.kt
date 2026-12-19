@@ -107,6 +107,14 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
     return ScreenArea(x, y, state.size.width.value.toInt(), state.size.height.value.toInt())
   }
 
+  /** The window, its interface size and the screens in words, for a problem report. */
+  public fun describeDisplay(): String {
+    val area = bounds()
+    val size = "${area.width()} x ${area.height()}"
+    return "${state.placement} window $size, interface size ${currentZoom.value}, screens " +
+      describeScreens()
+  }
+
   /** Whether the window fills the screen. */
   public fun isMaximized(): Boolean = state.placement == WindowPlacement.Maximized
 

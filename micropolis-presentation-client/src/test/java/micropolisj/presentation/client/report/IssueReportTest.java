@@ -15,8 +15,8 @@ class IssueReportTest {
             What happened?
             no power
 
-            What did you expect instead?
-            power
+            Last steps in the game
+            ROADS at 1,2: SUCCESS
 
             Micropolis version
             2.2.0 (build abc1234)
@@ -26,6 +26,9 @@ class IssueReportTest {
 
             Game language
             German
+
+            Technical details
+            City: week 3
             """);
   }
 }

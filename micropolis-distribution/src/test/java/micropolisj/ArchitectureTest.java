@@ -85,9 +85,14 @@ class ArchitectureTest {
           .should(ACCESS_STANDARD_STREAMS)
           .because("output on standard streams gets lost in a desktop game");
 
-  /** One logging API keeps log configuration and output in one place. */
+  /**
+   * One logging API keeps log configuration and output in one place. Only {@code LogRecorder} knows
+   * what is behind it: it logs nothing, but reads the log for the report of a problem.
+   */
   private static final ArchRule NO_JAVA_UTIL_LOGGING =
       noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName("micropolisj.subsystem.platform.LogRecorder")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("java.util.logging..")

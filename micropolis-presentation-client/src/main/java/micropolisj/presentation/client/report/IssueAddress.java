@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.net.URI;
 import java.net.URLEncoder;
+import java.util.stream.Stream;
 
 /**
  * The address that opens the bug report form of the repository with a report filled in. A file
@@ -17,8 +18,8 @@ public final class IssueAddress {
 
   private static final String FORM =
       "https://github.com/dheid/micropolis/issues/new?template=bug_report.yml";
-  // what stays of a stack trace before the text of the player is shortened
-  private static final int LOGS_KEPT = 600;
+  // what stays of each text the game recorded before the text of the player is shortened
+  private static final int RECORD_KEPT = 600;
   private static final String OMITTED = "\n[…]\n";
 
   private IssueAddress() {}
@@ -50,24 +51,27 @@ public final class IssueAddress {
     address.append('&').append(name).append('=').append(URLEncoder.encode(value, UTF_8));
   }
 
-  /** The stack trace first, then whichever text is the longest. */
+  /** The log first, then what the game recorded, then whichever text is the longest. */
   private static IssueReport shortened(IssueReport report) {
-    ProblemDraft draft = report.draft();
-    String happened = draft.happened();
-    String expected = draft.expected();
-    String steps = draft.steps();
-    String logs = report.logs();
-    int longest = Math.max(happened.length(), Math.max(expected.length(), steps.length()));
-    if (logs.length() > LOGS_KEPT || logs.length() >= longest) {
-      logs = cut(logs);
-    } else if (happened.length() == longest) {
-      happened = cut(happened);
-    } else if (expected.length() == longest) {
-      expected = cut(expected);
-    } else {
-      steps = cut(steps);
+    int longest =
+        Stream.of(report.happened(), report.steps(), report.details(), report.logs())
+            .mapToInt(String::length)
+            .max()
+            .orElse(0);
+    if (givesWay(report.logs(), longest)) {
+      return report.withLogs(cut(report.logs()));
     }
-    return new IssueReport(new ProblemDraft(happened, expected, steps), report.environment(), logs);
+    if (givesWay(report.details(), longest)) {
+      return report.withDetails(cut(report.details()));
+    }
+    if (givesWay(report.steps(), longest)) {
+      return report.withSteps(cut(report.steps()));
+    }
+    return report.withHappened(cut(report.happened()));
+  }
+
+  private static boolean givesWay(String text, int longest) {
+    return text.length() > RECORD_KEPT || text.length() == longest;
   }
 
   /** Four fifths of the text: its start and its end, which names the cause of a stack trace. */

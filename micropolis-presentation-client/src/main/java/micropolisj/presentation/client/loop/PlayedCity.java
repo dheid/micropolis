@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.EarthquakeListener;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.persistence.CityHost;
 
 /** The city being played: playing another one moves the listeners of the front end to it. */
@@ -38,6 +39,20 @@ public final class PlayedCity implements CityHost {
   /** Starts listening to the first city. */
   public void start() {
     listen();
+  }
+
+  /** The numbers and options of the city for a problem report, without its name. */
+  public String describe() {
+    return "week "
+        + current.getSimulation().time().getCityTime()
+        + ", funds "
+        + current.getBudget().getTotalFunds()
+        + ", population "
+        + current.getPopulation().getAsInt()
+        + ", scenario "
+        + current.getEvaluation().getScenario().getScenario().map(Scenario::name).orElse("NONE")
+        + ", "
+        + current.getSettings().getOptions();
   }
 
   @Override

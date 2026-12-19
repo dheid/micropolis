@@ -27,12 +27,13 @@ class IssueAddressTest {
   @Test
   void fillsTheFieldsOfTheForm() {
     assertThat(decodedQuery(report("no power & no water", "")))
-        .contains("&what=no power & no water&expected=power&version=2.2.0 (build abc1234)");
+        .contains(
+            "&what=no power & no water&steps=ROADS at 1,2: SUCCESS&version=2.2.0 (build abc1234)");
   }
 
   @Test
   void leavesOutEmptyFields() {
-    assertThat(decodedQuery(report("no power", ""))).doesNotContain("steps=", "logs=");
+    assertThat(decodedQuery(report("no power", ""))).doesNotContain("logs=");
   }
 
   @Test
@@ -55,6 +56,15 @@ class IssueAddressTest {
   @Test
   void keepsWhatThePlayerWroteWhenTheStackTraceIsShortened() {
     assertThat(decodedQuery(report("crash ".repeat(100), TRACE))).contains("crash ".repeat(100));
+  }
+
+  @Test
+  void keepsWhatThePlayerWroteWhenTheRecordedTextsAreShortened() {
+    String happened = "no power ".repeat(100);
+    IssueReport full =
+        report(happened, TRACE).withSteps("ROADS\n".repeat(400)).withDetails("week\n".repeat(500));
+
+    assertThat(decodedQuery(full)).contains(happened);
   }
 
   @Test

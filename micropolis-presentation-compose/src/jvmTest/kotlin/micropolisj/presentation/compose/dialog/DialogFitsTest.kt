@@ -11,6 +11,7 @@ import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.report.Anonymizer
 import micropolisj.presentation.client.report.ProblemReport
 import micropolisj.presentation.client.report.ReportEnvironment
+import micropolisj.presentation.client.report.ReportEvidence
 import micropolisj.presentation.client.report.ReportStore
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.text.GuiStrings
@@ -87,7 +88,7 @@ class DialogFitsTest {
       ProblemReport(
         ReportEnvironment("1", "Linux", "German"),
         Anonymizer("", ""),
-        "java.io.IOException\n".repeat(40),
+        ReportEvidence("java.io.IOException\n".repeat(40), "", "", ""),
         { ByteArray(0) },
         ReportStore(Path.of("unused"), InstantSource.system()),
         { false },

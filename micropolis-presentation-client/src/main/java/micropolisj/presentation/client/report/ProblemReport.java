@@ -20,9 +20,8 @@ import org.slf4j.LoggerFactory;
  * A report of a problem from the game: removes personal data, saves the report and, when the player
  * says so, sends it or opens the public bug report form of the repository.
  *
- * <p>The logs are the stack trace of an unexpected error, empty if there was none; the city gives
- * the bytes of a city file of the current city; the browser opens an address and tells whether it
- * started.
+ * <p>The evidence is what the game itself knows about the problem; the city gives the bytes of a
+ * city file of the current city; the browser opens an address and tells whether it started.
  */
 @RequiredArgsConstructor
 public final class ProblemReport {
@@ -31,33 +30,44 @@ public final class ProblemReport {
 
   private final ReportEnvironment environment;
   private final Anonymizer anonymizer;
-  private final String logs;
+  private final ReportEvidence evidence;
   private final Supplier<byte[]> city;
   private final ReportStore store;
   private final ReportService service;
   private final Predicate<URI> browser;
 
-  /** A report of the running game for the player who is logged in. */
-  public static ProblemReport ofPlayer(String logs, Supplier<byte[]> city, Predicate<URI> browser) {
+  /**
+   * A report of the running game for the player who is logged in.
+   *
+   * @param trace the stack trace of an unexpected error, empty if there was none
+   */
+  public static ProblemReport ofPlayer(
+      String trace,
+      SessionRecord session,
+      GameState state,
+      Supplier<byte[]> city,
+      Predicate<URI> browser) {
     Properties system = System.getProperties();
     return new ProblemReport(
         ReportEnvironment.describe(BuildInfo.current(), RuntimeInfo.current(), Locale.getDefault()),
         new Anonymizer(system.getProperty("user.name", ""), system.getProperty("user.home", "")),
-        logs,
+        ReportEvidence.gather(
+            trace, session, state, SystemFacts.read(system, System::getenv, Runtime.getRuntime())),
         city,
         ReportStore.ofPlayer(system),
         HttpReportService.ofGame(system),
         browser);
   }
 
-  /** What is sent if the player sends the draft now. */
-  public IssueReport prepare(ProblemDraft draft) {
-    ProblemDraft cleaned =
-        new ProblemDraft(
-            anonymizer.clean(draft.happened()),
-            anonymizer.clean(draft.expected()),
-            anonymizer.clean(draft.steps()));
-    return new IssueReport(cleaned, environment, anonymizer.clean(logs));
+  /** What is sent if the player has written that; the first line of an error stands for nothing. */
+  public IssueReport prepare(String happened) {
+    String told = happened.isBlank() ? evidence.trace().lines().findFirst().orElse("") : happened;
+    return new IssueReport(
+        anonymizer.clean(told),
+        anonymizer.clean(evidence.actions()),
+        environment,
+        anonymizer.clean(evidence.details()),
+        anonymizer.clean(evidence.logs()));
   }
 
   /**
@@ -66,13 +76,13 @@ public final class ProblemReport {
    * @param picture the picture of the game window as PNG, empty if the player leaves it out
    */
   public ReportParcel pack(
-      ProblemDraft draft, String replyTo, Optional<byte[]> picture, boolean withCity) {
+      String happened, String replyTo, Optional<byte[]> picture, boolean withCity) {
     List<ReportFile> files = new ArrayList<>();
     picture.map(ReportFile::picture).ifPresent(files::add);
     if (withCity) {
       files.add(ReportFile.city(city.get()));
     }
-    return new ReportParcel(prepare(draft), replyTo.strip(), files);
+    return new ReportParcel(prepare(happened), replyTo.strip(), files);
   }
 
   /** Saves the report on this computer and returns the folder, empty if that failed. */

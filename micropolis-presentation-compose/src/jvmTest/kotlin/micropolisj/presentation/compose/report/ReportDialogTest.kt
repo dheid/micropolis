@@ -3,12 +3,15 @@ package micropolisj.presentation.compose.report
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilExactlyOneExists
+import androidx.compose.ui.unit.dp
 import java.net.URI
 import java.nio.file.Path
 import java.time.InstantSource
@@ -18,6 +21,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.report.Anonymizer
 import micropolisj.presentation.client.report.ProblemReport
 import micropolisj.presentation.client.report.ReportEnvironment
+import micropolisj.presentation.client.report.ReportEvidence
 import micropolisj.presentation.client.report.ReportParcel
 import micropolisj.presentation.client.report.ReportStore
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -35,12 +39,12 @@ class ReportDialogTest {
   private val opened = CopyOnWriteArrayList<URI>()
   @Volatile private var serverAnswers = true
 
-  private fun ComposeUiTest.show() {
+  private fun ComposeUiTest.show(locale: Locale = Locale.ENGLISH) {
     val report =
       ProblemReport(
         ReportEnvironment("1", "Linux", "English"),
         Anonymizer("", ""),
-        "",
+        ReportEvidence("", "", "", ""),
         { ByteArray(1) },
         ReportStore(home, InstantSource.system()),
         {
@@ -51,11 +55,11 @@ class ReportDialogTest {
       )
     askProblemReport(host, InterfaceTheme.LIGHT, 1f, report, picture = null)
     setContent {
-      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
+      CompositionLocalProvider(LocalGuiLocale provides locale) {
         host.dialogs().forEach { it.Content() }
       }
     }
-    onNodeWithText("What happened?").performTextInput("no power")
+    onAllNodes(hasSetTextAction())[0].performTextInput("no power")
   }
 
   private fun ComposeUiTest.await(text: String) =
@@ -68,6 +72,13 @@ class ReportDialogTest {
     onNodeWithText("Send").performClick()
 
     await("Your report was sent.")
+  }
+
+  @Test
+  fun hasRoomForTheSendButtonBesideLongLabels() = runComposeUiTest {
+    show(Locale.GERMAN)
+
+    onNodeWithText("Senden").assertWidthIsAtLeast(80.dp)
   }
 
   @Test
@@ -102,7 +113,7 @@ class ReportDialogTest {
   fun sendsNothingToTheServerThroughTheForm() = runComposeUiTest {
     show()
 
-    onNodeWithText("Open GitHub Form").performClick()
+    onNodeWithText("Publish on GitHub").performClick()
     await("The form is opening in your browser.")
     await("open this link later")
 

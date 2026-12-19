@@ -22,9 +22,19 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
   <p>The game works offline and transfers no information to other systems unless you ask it to, see the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.</p>
   <h2>Problem reports from the game</h2>
   <p>
-    <em>Help → Report a Problem</em> sends something only when you press <em>Send</em>, and shows it before: your text, the versions of
-    the game, the operating system and Java, the language, the error output if there was an error and, if you choose so, a picture of the
-    game window, the city and an email address for questions. File paths and the name of your user account are removed.
+    <em>Help → Report a Problem</em> sends something only when you press <em>Send</em>, and shows it before under <em>What Is Sent</em>:
+  </p>
+  <ul>
+    <li>your text and, if you enter one, an email address for questions;</li>
+    <li>a picture of the game window and the city, unless you leave them out;</li>
+    <li>the versions of the game, the operating system and Java, the kind of package, the language, the desktop, the size and scale of the
+      window and the screens, the memory of the game, the number of processors and how long the game has been running;</li>
+    <li>the settings of the game, the numbers and last messages of the city, your last 40 steps in the game (tools with their tile and menu
+      items, no file names) and the last warnings and errors of the game.</li>
+  </ul>
+  <p>
+    File paths, email addresses in these texts and the name of your user account are removed. The game remembers your steps and the
+    warnings only in memory, until it ends; a copy of a report you send stays in a folder on your computer.
   </p>
   <p>
     The report goes over an encrypted connection to the web server of the operator, which mails it to the developer. It is used only to

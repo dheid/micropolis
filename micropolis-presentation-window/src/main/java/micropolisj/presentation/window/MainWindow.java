@@ -56,6 +56,7 @@ import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.menu.MainMenu;
+import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -70,7 +71,9 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.report.GameState;
 import micropolisj.presentation.client.report.ProblemReport;
+import micropolisj.presentation.client.report.SessionRecord;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
@@ -100,6 +103,7 @@ import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
+import micropolisj.subsystem.platform.LogRecorder;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -148,6 +152,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final NewCityDialog newCity;
   private final TileAnimation tileAnimation = new TileAnimation();
   private final ShownSwitches switches;
+  private final SessionRecord session = new SessionRecord(InstantSource.system());
 
   /**
    * @param interfaceZoom how much text and controls are enlarged on top of what Java2D scales
@@ -164,6 +169,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     this.settings = settings;
     this.interfaceZoom = interfaceZoom;
     this.application = application;
+    LogRecorder.install(session.getLog()::note);
     DialogHost dialogs = application.getDialogs();
     promptDialog = new ComposePromptDialog(dialogs, STRINGS, this::currentTheme, interfaceZoom);
     prompts = new ComposeUserPrompts(dialogs, promptDialog, this::currentTheme, interfaceZoom);
@@ -234,7 +240,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
-            toolFeedback(changes));
+            toolFeedback(changes),
+            session.getActions()::note);
     tools =
         new ToolController(
             map.getState().getTools(),
@@ -295,7 +302,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             windows,
             strokes,
             menuState,
-            errors);
+            new MenuCommands(errors, session.getActions()::note));
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     menuState.showRecentCities(settings.getRecentCities());
@@ -501,7 +508,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private CompletionStage<Unit> reportProblem(String stackTrace) {
     Supplier<byte[]> city = () -> getPlayed().getStorage().toBytes();
-    ProblemReport report = ProblemReport.ofPlayer(stackTrace, city, new DesktopBrowser()::open);
+    GameState state =
+        new GameState(
+            application.describeDisplay(),
+            settings.getOptions(),
+            played.describe(),
+            messages.lines());
+    ProblemReport report =
+        ProblemReport.ofPlayer(stackTrace, session, state, city, new DesktopBrowser()::open);
     return simulation.pausedUntil(
         () -> showProblemReport(application, currentTheme(), interfaceZoom, report));
   }

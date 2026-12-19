@@ -15,7 +15,6 @@ import java.util.concurrent.CompletionStage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.presentation.client.report.ProblemDraft
 import micropolisj.presentation.client.report.ProblemReport
 import micropolisj.presentation.client.report.ReplyAddress
 import micropolisj.presentation.client.report.ReportParcel
@@ -25,9 +24,8 @@ import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.window.GameApplication
 
-private val DIALOG_WIDTH = 640.dp
+private val DIALOG_WIDTH = 480.dp
 
-private const val SECURITY_POLICY = "https://github.com/dheid/micropolis/security/policy"
 private const val PRIVACY = "https://micropolis.daniel-heid.de/privacy/"
 
 /**
@@ -70,7 +68,7 @@ private fun Report(
     val shown = picture?.takeIf { input.withPicture }
     val parcel =
       report.pack(
-        draftOf(input),
+        input.happened,
         input.reply,
         Optional.ofNullable(shown?.let(::pngOf)),
         input.withCity,
@@ -193,28 +191,25 @@ private fun savedText(done: ReportStep.Done): String =
   if (done.folder == null) guiText("report.not_saved")
   else guiText("report.saved", done.folder.toString())
 
-private fun draftOf(input: ReportInput) = ProblemDraft(input.happened, input.expected, input.steps)
-
 private fun previewOf(report: ProblemReport, input: ReportInput): String {
-  val text = report.prepare(draftOf(input)).text()
+  val text = report.prepare(input.happened).text()
   return if (input.reply.isBlank()) text else "$text\nReply to\n${input.reply.trim()}\n"
 }
 
 @Composable
 private fun reportTexts(): ReportTexts =
   ReportTexts(
-    notice = guiText("report.notice", PRIVACY),
     happened = guiText("report.happened"),
-    expected = guiText("report.expected"),
-    steps = guiText("report.steps"),
+    hint = guiText("report.expected"),
     reply = guiText("report.reply"),
     replyInvalid = guiText("report.reply_invalid"),
     picture = guiText("report.picture"),
     pictureDescription = guiText("report.picture_of"),
     city = guiText("report.city"),
-    preview = guiText("report.preview"),
-    formNotice =
-      guiText("report.github_public") + " " + guiText("report.security", SECURITY_POLICY),
+    details = guiText("report.details"),
+    unfolded = guiText("prompt.details_expanded"),
+    folded = guiText("prompt.details_collapsed"),
+    notice = guiText("report.notice", PRIVACY),
     cancel = guiText("report.cancel"),
     form = guiText("report.open"),
     send = guiText("report.send"),

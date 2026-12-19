@@ -7,6 +7,6 @@ final class IssueFixture {
   private IssueFixture() {}
 
   static IssueReport report(String happened, String logs) {
-    return new IssueReport(new ProblemDraft(happened, "power", ""), ENVIRONMENT, logs);
+    return new IssueReport(happened, "ROADS at 1,2: SUCCESS", ENVIRONMENT, "City: week 3", logs);
   }
 }
