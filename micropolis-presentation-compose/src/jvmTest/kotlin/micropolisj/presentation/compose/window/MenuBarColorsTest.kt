@@ -21,7 +21,7 @@ class MenuBarColorsTest {
   /** The color of the bar's pixel at [x], [y] in [theme] while the first menu is [open]. */
   private fun pixel(theme: InterfaceTheme, open: Boolean, x: Int, y: Int): Int {
     val state = MenuBarState()
-    state.opened = if (open) 0 else null
+    if (open) state.open(0) else state.close()
     val scene =
       ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
         MicropolisTheme(theme) { MenuBarContent(menus, state) }
