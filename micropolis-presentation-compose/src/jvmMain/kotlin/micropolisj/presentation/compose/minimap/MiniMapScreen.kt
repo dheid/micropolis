@@ -23,7 +23,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import micropolisj.foundation.map.MapState
@@ -120,7 +122,10 @@ private fun MiniMapView(model: MiniMapModel, shown: Shown) {
           }
         }
         .then(ring)
-        .semantics { contentDescription = name },
+        .semantics {
+          role = Role.Image
+          contentDescription = name
+        },
   )
 }
 

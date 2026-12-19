@@ -79,6 +79,7 @@ import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.DialogReleasePrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.query.ZoneAnswer;
 import micropolisj.presentation.client.report.GameState;
 import micropolisj.presentation.client.report.ProblemReport;
 import micropolisj.presentation.client.report.SessionRecord;
@@ -590,14 +591,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     };
   }
 
+  private ZoneAnswer zoneAnswerAt(int x, int y) {
+    return forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y), settings.getOptions());
+  }
+
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
+    // the map tells a screen reader what a query would find under the keyboard cursor
+    map.getState().setZoneAnswers(this::zoneAnswerAt);
     return new ToolReactions(
         () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {
-          map.getState()
-              .getQuery()
-              .show(
-                  forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y), settings.getOptions()));
+          map.getState().getQuery().show(zoneAnswerAt(x, y));
           secretFinder.queried(x, y);
         },
         () -> {
