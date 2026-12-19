@@ -24,3 +24,16 @@ export function missingNews(releaseTitle, news = NEWS) {
   }
   return `website/src/news.json has no entry for ${version}.`;
 }
+
+/**
+ * The commit status of a release pull request for its news: pending, not failed, while they are missing, so that the
+ * wait neither turns the pull request red nor sends a failure mail with every push to main, but still blocks the merge
+ * once the status is a required check.
+ */
+export function newsStatus(releaseTitle, news = NEWS) {
+  const problem = missingNews(releaseTitle, news);
+  if (problem) {
+    return { state: 'pending', description: problem.slice(0, 140) };
+  }
+  return { state: 'success', description: 'The news for players are written.' };
+}

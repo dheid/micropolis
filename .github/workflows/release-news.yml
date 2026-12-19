@@ -1,0 +1,63 @@
+name: Release news
+
+# A release waits until its news for players are written (CONTRIBUTING.md, section 6). The wait is the commit status
+# `release-news` of the release pull request: pending while the entry in website/src/news.json is missing, so that the
+# pull request stays green and nobody gets a failure mail with every push to main, and successful afterwards. Add
+# `release-news` to the required checks of main to make the merge wait for it.
+# - pull request events: the status of that pull request
+# - pushes to main that change the news: the status of every open release pull request, because the entry is merged to
+#   main after the pull request was last updated
+# The workflow reads website/ of main only and never checks out code of a pull request.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+    paths:
+      - 'website/src/news.json'
+      - 'website/src/lib/news.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  release-news:
+    name: Release news
+    # Not a required check by its own job, so a job-level condition is fine; only release pull requests are of interest.
+    if: github.event_name == 'push' || startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Check out main for the news
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: website
+      - name: Report the news of the release pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PULL_REQUEST" ]; then
+            numbers="$PULL_REQUEST"
+          else
+            numbers="$(gh pr list -R "$REPOSITORY" --state open --json number,headRefName \
+              --jq '.[] | select(.headRefName | startswith("release-please--")) | .number')"
+          fi
+          for number in $numbers; do
+            pull="$(gh pr view "$number" -R "$REPOSITORY" --json title,headRefOid)"
+            title="$(jq -r .title <<<"$pull")"
+            sha="$(jq -r .headRefOid <<<"$pull")"
+            status="$(node website/scripts/release-news-status.mjs "$title")"
+            gh api "repos/$REPOSITORY/statuses/$sha" \
+              -f context=release-news \
+              -f state="$(jq -r .state <<<"$status")" \
+              -f description="$(jq -r .description <<<"$status")"
+          done
