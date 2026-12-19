@@ -1054,4 +1054,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
   smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
   the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
+- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
+  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
+  changed is not one of that module.
 

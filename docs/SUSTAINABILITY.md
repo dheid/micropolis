@@ -54,6 +54,27 @@ takes the focus of the window.
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.
 
+## Power state
+
+`PowerSource` (client) tells whether the device drains its battery and whether the power saver of the system is on;
+what the game does with it is [#924](https://github.com/dheid/micropolis/issues/924). The desktop asks about once a
+minute in the background (`PolledPowerSource`), and not at all while `IdlePause` halts the game. A change is logged.
+An Android app implements `PowerSource` with `BatteryManager` and `PowerManager`.
+
+| System  |          On battery          |                   Power saver                    |             Checked             |
+|---------|------------------------------|--------------------------------------------------|---------------------------------|
+| Linux   | `/sys/class/power_supply`    | power profiles daemon or tuned, through `busctl` | with test files only            |
+| macOS   | `pmset -g batt`              | `lowpowermode` or `powermode` of `pmset -g`      | unplugging noticed after 55 s   |
+| Windows | `GetSystemPowerStatus` (JNA) | its battery saver flag                           | the call in CI; no notebook yet |
+
+Where the system says nothing, the game assumes mains power without saving. In the snap, the confinement lets the game
+read the `uevent` files of the batteries, but not ask the power profiles daemon, so the power saver is not seen there
+(both read from the rules of snapd, not verified in a snap).
+
+On macOS a question costs about 20 ms of CPU time (two runs of `pmset`, M1, 2026-12-19), against 0.3 s per minute of a
+paused game in the [baseline](#baseline). The timer behind it looks at the clock every 10 s, also while the game is
+paused.
+
 ## GPU
 
 On notebooks with two GPUs the game asks for the integrated one, because waking the discrete GPU for a 2D tile map costs
