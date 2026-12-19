@@ -57,6 +57,8 @@ internal fun MiniMapPicture(
   val tiles = remember(city) { AnimatedTiles(city.tiles()) }
   val map = remember(city, filter) { MiniMapBitmap(city, tiles, images, filter) }
   var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
+  val overlay = remember(shades) { overlayPicture(shades) }
+  val section = shades.firstOrNull()?.size() ?: 1
   // read by the canvas, so that it draws again when the bitmap changed
   var version by remember(map, state) { mutableIntStateOf(0) }
   remember(map, state) { map.draw(state) }
@@ -123,11 +125,16 @@ internal fun MiniMapPicture(
       dstSize = IntSize(size.width.toInt(), size.height.toInt()),
       filterQuality = FilterQuality.None,
     )
-    for (shade in shades) {
-      drawRect(
-        Color(shade.argb()),
-        Offset(shade.x() * TILE * scale, shade.y() * TILE * scale),
-        Size(shade.size() * TILE * scale, shade.size() * TILE * scale),
+    if (overlay != null) {
+      drawImage(
+        overlay,
+        dstOffset = IntOffset.Zero,
+        dstSize =
+          IntSize(
+            (overlay.width * section * TILE * scale).toInt(),
+            (overlay.height * section * TILE * scale).toInt(),
+          ),
+        filterQuality = FilterQuality.None,
       )
     }
     frame?.let { outline(it, scale) }
