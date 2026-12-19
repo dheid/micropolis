@@ -81,6 +81,9 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
   val text = role("@foreground")
   val error = opaque(if (theme == InterfaceTheme.LIGHT) LIGHT_ERROR else DARK_ERROR)
   val onError = if (theme == InterfaceTheme.LIGHT) Color.White else Color.Black
+  // the chosen segment of a segmented control, inverted in high contrast (WCAG 2.2, 1.4.11)
+  val card = role("Micropolis.card.background")
+  val inverted = theme == InterfaceTheme.HIGH_CONTRAST
   val base = if (theme == InterfaceTheme.LIGHT) lightColorScheme() else darkColorScheme()
   return base.copy(
     primary = primary,
@@ -93,7 +96,9 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
     onSurface = text,
     surfaceVariant = panel,
     onSurfaceVariant = role("Micropolis.muted.foreground"),
-    surfaceContainerLowest = role("Micropolis.card.background"),
+    surfaceContainerLowest = card,
+    secondaryContainer = if (inverted) text else card,
+    onSecondaryContainer = if (inverted) panel else text,
     surfaceContainerLow = panel,
     surfaceContainer = chrome,
     surfaceContainerHigh = chrome,

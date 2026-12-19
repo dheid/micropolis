@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -39,14 +40,15 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val TRACK_PADDING = 3.dp
+private val FOCUS_GAP = 2.dp
 private val TRACK_SHAPE = RoundedCornerShape(8.dp)
 private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
 
 /**
  * A segmented control for two to four exclusive [choices], named by [name], of which [chosen] is
- * shown as a raised card with bold text and an outline, so that the choice shows without color too.
- * It is one stop of the Tab key and the arrow keys move the choice, as in a group of radio buttons;
- * [label] names the group for screen readers.
+ * shown as a raised card with bold text and an outline, so that the choice shows without color too;
+ * high contrast inverts that card. It is one stop of the Tab key and the arrow keys move the
+ * choice, as in a group of radio buttons; [label] names the group for screen readers.
  */
 @Composable
 public fun <T> SegmentedChoice(
@@ -110,7 +112,7 @@ private fun arrowStep(key: Key): Int =
 @Composable
 private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
   val scheme = MaterialTheme.colorScheme
-  val fill = if (selected) scheme.surfaceContainerLowest else Color.Transparent
+  val fill = if (selected) scheme.secondaryContainer else Color.Transparent
   val edge = if (selected) scheme.onSurfaceVariant else Color.Transparent
   Box(
     modifier
@@ -118,6 +120,7 @@ private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelec
       .focusRing()
       .background(fill, SEGMENT_SHAPE)
       .border(MicropolisTheme.sizes.divider, edge, SEGMENT_SHAPE)
+      .invertedChoiceGap(selected, SEGMENT_SHAPE)
       .selectable(selected, role = Role.RadioButton, onClick = onSelect)
       .padding(horizontal = MicropolisTheme.spacing.m - MicropolisTheme.spacing.xs),
     contentAlignment = Alignment.Center,
@@ -135,9 +138,25 @@ private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelec
       text,
       style = MicropolisTheme.type.label,
       fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-      color = scheme.onSurface,
+      color = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
       maxLines = 1,
     )
+  }
+}
+
+/**
+ * High contrast fills the chosen segment of a segmented control with the text color
+ * (`secondaryContainer`); this draws a gap of the ground inside its edge, so that the focus ring,
+ * which is of the same color, stays apart from the fill (WCAG 2.2, 1.4.11). It goes after the
+ * [focusRing].
+ */
+@Composable
+public fun Modifier.invertedChoiceGap(selected: Boolean, shape: Shape): Modifier {
+  val scheme = MaterialTheme.colorScheme
+  return if (selected && scheme.secondaryContainer == scheme.onSurface) {
+    border(MicropolisTheme.sizes.focusRing + FOCUS_GAP, scheme.surface, shape)
+  } else {
+    this
   }
 }
 

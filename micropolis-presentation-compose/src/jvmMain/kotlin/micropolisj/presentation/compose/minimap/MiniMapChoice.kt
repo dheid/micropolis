@@ -41,6 +41,7 @@ import kotlin.jvm.optionals.getOrNull
 import micropolisj.foundation.map.MapState
 import micropolisj.presentation.client.minimap.MiniMapLegend
 import micropolisj.presentation.client.minimap.MiniMapModel
+import micropolisj.presentation.compose.choice.invertedChoiceGap
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -110,8 +111,11 @@ private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
       Text(
         guiText(group.key),
         Modifier.clip(SEGMENT_SHAPE)
-          .background(if (selected) card else card.copy(alpha = 0f))
+          .background(
+            if (selected) scheme.secondaryContainer else scheme.secondaryContainer.copy(alpha = 0f)
+          )
           .focusRing()
+          .invertedChoiceGap(selected, SEGMENT_SHAPE)
           .selectable(selected, role = Role.Tab) {
             if (!selected) {
               choose(group.states.first())
@@ -119,7 +123,7 @@ private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
           }
           .heightIn(min = MicropolisTheme.sizes.target)
           .padding(horizontal = MicropolisTheme.spacing.s),
-        color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+        color = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
       )
     }
   }
