@@ -236,7 +236,7 @@ private fun OpenColumn(
 private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
   OutlinedButton(
     onClick,
-    Modifier.fillMaxWidth().focusRing(),
+    Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
     shape = MicropolisTheme.shapes.button,
     colors =
       ButtonDefaults.outlinedButtonColors(

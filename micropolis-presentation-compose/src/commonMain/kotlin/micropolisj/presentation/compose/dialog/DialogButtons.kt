@@ -135,7 +135,9 @@ private fun Footer(
       // the button is filled with the color of the ring, which therefore stands apart from it
       Button(
         primary.onClick,
-        Modifier.focusRing().insideFocusRing().focusRequester(focus),
+        Modifier.focusRing(MicropolisTheme.shapes.buttonRing)
+          .insideFocusRing()
+          .focusRequester(focus),
         shape = MicropolisTheme.shapes.button,
         colors =
           if (primary.destructive)
@@ -161,7 +163,7 @@ private fun SecondaryButton(action: DialogAction) {
   val card = MaterialTheme.colorScheme.surfaceContainerLowest
   OutlinedButton(
     action.onClick,
-    Modifier.focusRing(),
+    Modifier.focusRing(MicropolisTheme.shapes.button),
     shape = MicropolisTheme.shapes.button,
     colors =
       if (action.destructive)

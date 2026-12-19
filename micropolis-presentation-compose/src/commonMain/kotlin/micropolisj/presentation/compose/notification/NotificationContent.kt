@@ -83,7 +83,7 @@ public fun NotificationContent(
     }
     OutlinedButton(
       onDismiss,
-      Modifier.fillMaxWidth().focusRing(),
+      Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
       shape = MicropolisTheme.shapes.button,
     ) {
       Text(dismiss)

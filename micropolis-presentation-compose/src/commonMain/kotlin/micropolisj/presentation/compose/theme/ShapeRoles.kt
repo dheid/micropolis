@@ -15,6 +15,11 @@ public class ShapeRoles(
    * The buttons of dialogs and panels, slightly rounded as in the mockups instead of round ends.
    */
   public val button: Shape,
+  /**
+   * The focus ring around a filled button that `insideFocusRing` sets in: rounder than [button] by
+   * the ring and its gap, so that it runs parallel to the corners.
+   */
+  public val buttonRing: Shape,
   /** Panels and bars, flat like the original. */
   public val surface: Shape,
 )
@@ -24,5 +29,6 @@ public val DEFAULT_SHAPES: ShapeRoles =
   ShapeRoles(
     control = RoundedCornerShape(4.dp),
     button = RoundedCornerShape(8.dp),
+    buttonRing = RoundedCornerShape(11.dp),
     surface = RectangleShape,
   )
