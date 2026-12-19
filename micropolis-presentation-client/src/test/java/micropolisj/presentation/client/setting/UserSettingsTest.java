@@ -24,7 +24,8 @@ class UserSettingsTest {
           /* praise= */ false,
           /* explanations= */ false,
           /* undo= */ true,
-          /* announceScenario= */ true);
+          /* announceScenario= */ true,
+          /* pieMenu= */ false);
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

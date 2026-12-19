@@ -6,6 +6,8 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.presentation.client.pie.PieMenu;
 import org.junit.jupiter.api.Test;
 
 class MapPointerTest {
@@ -18,9 +20,10 @@ class MapPointerTest {
   private final MapCursor cursor = new MapCursor(view, tools);
   private boolean spaceHeld;
   private boolean cursorHidden;
+  private final PieMenu pie = new PieMenu(view, new FakeScheduler(), () -> false, tool -> {});
   private final MapPointer pointer =
       new MapPointer(
-          view, tools, cursor, new DragPan(view, () -> spaceHeld), () -> cursorHidden = true);
+          view, tools, cursor, new DragPan(view, () -> spaceHeld), () -> cursorHidden = true, pie);
 
   private List<String> callsAfter(Consumer<MapPointer> mouse) {
     mouse.accept(pointer);

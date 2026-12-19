@@ -2,6 +2,8 @@ package micropolisj.presentation.client.map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.presentation.client.pie.PieMenu;
 import org.junit.jupiter.api.Test;
 
 /** A map of 4 by 4 tiles in a larger view, which shows space beside the map. */
@@ -17,7 +19,8 @@ class MapPointerBesideTest {
           tools,
           new MapCursor(view, tools),
           new DragPan(view, () -> false),
-          () -> cursorHidden = true);
+          () -> cursorHidden = true,
+          new PieMenu(view, new FakeScheduler(), () -> false, tool -> {}));
 
   @Test
   void usesNoToolBesideTheMap() {

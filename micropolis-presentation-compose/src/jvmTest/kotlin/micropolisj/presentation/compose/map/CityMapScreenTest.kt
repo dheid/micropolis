@@ -21,6 +21,7 @@ import micropolisj.presentation.client.map.MapCursor
 import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
+import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
@@ -38,9 +39,11 @@ class CityMapScreenTest {
   init {
     val view = state.view
     val cursor = MapCursor(view, tools)
-    val pointer = MapPointer(view, tools, cursor, DragPan(view) { false }, state.tools::hideCursor)
+    val pie = PieMenu(view, StoppedTimer, { false }, {})
+    val pointer =
+      MapPointer(view, tools, cursor, DragPan(view) { false }, state.tools::hideCursor, pie)
     val wheel = MapWheel({ WheelMode.ZOOM }, { direction, _, _ -> zooms.add(direction) }, view)
-    state.input = MapInput(pointer, wheel, cursor, cursor::show, Consumer { it.run() })
+    state.input = MapInput(pointer, wheel, cursor, pie, cursor::show, Consumer { it.run() })
   }
 
   private fun ComposeUiTest.show() = setContent {

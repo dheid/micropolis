@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.pie.PieMenu
+import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.guiText
@@ -91,6 +95,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       },
     )
   val pixelScale = LocalDensity.current.density
+  val pie = state.input?.pie
+  val openPie = pie?.let { pieViewOf(it) }
+  SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f)) {
@@ -110,6 +117,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           drawMap(sceneOf(state, layer, view, tools), state.pictures, pixelScale)
         }
         QueryOverlay(state.query, view.value, pixelScale)
+        if (pie != null) {
+          InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale) }
+        }
       }
       // the scroll bars take the thin style of the theme (LocalScrollbarStyle)
       InterfaceScale(zoom) {
@@ -151,6 +161,7 @@ private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
   val input = state.input ?: return Modifier
   val locale = LocalGuiLocale.current
   val keys = remember(locale) { MapKeys(locale) }
+  val pieKeys = remember(locale, input) { PieMenuKeys(locale, input.pie) }
   val focus = remember { FocusRequester() }
   val focusManager = LocalFocusManager.current
   val name = guiText("main.map")
@@ -170,13 +181,33 @@ private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
         return@onKeyEvent true
       }
       var used = false
-      input.guard.accept { used = keys.handle(event, input.cursor, focusManager) }
+      input.guard.accept {
+        used = pieKeys.handle(event, state.view) || keys.handle(event, input.cursor, focusManager)
+      }
       used
     }
-    .onFocusChanged { if (it.isFocused) input.guard.accept(input.focused) }
+    .onFocusChanged {
+      if (it.isFocused) input.guard.accept(input.focused)
+      else input.guard.accept { input.pie.cancel() }
+    }
     .focusRequester(focus)
     .focusable()
     .semantics { contentDescription = name }
+}
+
+@Composable
+private fun pieViewOf(menu: PieMenu): PieView? {
+  val open by
+    rememberModelState(
+      menu,
+      read = { it.view().orElse(null) },
+      attach = { model, changed ->
+        val stop = model.subscribe(changed)
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
+  return open
 }
 
 private fun sceneOf(

@@ -18,6 +18,7 @@ public final class MenuState {
   private boolean soundOn;
   private boolean announcesScenario;
   private boolean smoothScaling;
+  private boolean pieMenu;
   private boolean undoOffered;
   private boolean secretsOffered;
   private boolean autosavesAvailable;
@@ -34,12 +35,14 @@ public final class MenuState {
       boolean sound,
       boolean announceScenario,
       InterpolationMode interpolation,
-      boolean undo) {
+      boolean undo,
+      boolean pieMenuOn) {
     options = cityOptions;
     soundOn = sound;
     announcesScenario = announceScenario;
     smoothScaling = interpolation == InterpolationMode.BILINEAR;
     undoOffered = undo;
+    pieMenu = pieMenuOn;
     changed();
   }
 

@@ -3,12 +3,14 @@ package micropolisj.presentation.client.map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.presentation.client.pie.PieMenu;
 import micropolisj.presentation.client.tool.PointerTools;
 
 /**
  * Hands what the mouse does on the map to the panning and to the tools: the primary button uses the
- * selected tool, the secondary one asks what is at a tile, and the keyboard cursor carries on where
- * the mouse last acted.
+ * selected tool, the secondary one opens the pie menu or, where that is switched off, asks what is
+ * at a tile, an open pie menu takes all the buttons, and the keyboard cursor carries on where the
+ * mouse last acted.
  */
 @RequiredArgsConstructor
 public final class MapPointer {
@@ -17,10 +19,11 @@ public final class MapPointer {
   private final MapCursor cursor;
   private final DragPan pan;
   private final Runnable hideCursor;
+  private final PieMenu pie;
 
   /** A button was pressed; where the view shows no map, nothing happens. */
   public void press(PointerButton button, PointerAt at) {
-    if (!onMap(at) || pan.press(button, at.x(), at.y())) {
+    if (pressPie(button, at) || !onMap(at) || pan.press(button, at.x(), at.y())) {
       return;
     }
     CityLocation tile = follow(at);
@@ -34,6 +37,10 @@ public final class MapPointer {
 
   /** The pointer moved while the buttons are held. */
   public void drag(Set<PointerButton> held, PointerAt at) {
+    if (pie.view().isPresent()) {
+      pie.move(at.x(), at.y());
+      return;
+    }
     if (pan.drag(at.x(), at.y())) {
       return;
     }
@@ -49,6 +56,10 @@ public final class MapPointer {
 
   /** A button was released; a query neither ends the stroke nor moves the cursor of the tool. */
   public void release(PointerButton button, PointerAt at) {
+    if (pie.view().isPresent()) {
+      pie.release(at.x(), at.y());
+      return;
+    }
     if (pan.release(button) || button == PointerButton.SECONDARY) {
       return;
     }
@@ -58,6 +69,10 @@ public final class MapPointer {
 
   /** Shows where the tool would be used, or no cursor where the view shows no map. */
   public void move(PointerAt at) {
+    if (pie.view().isPresent()) {
+      pie.move(at.x(), at.y());
+      return;
+    }
     if (!onMap(at)) {
       hideCursor.run();
       return;
@@ -69,6 +84,20 @@ public final class MapPointer {
   /** The pointer left the map, so the cursor of the tool goes. */
   public void exit() {
     hideCursor.run();
+  }
+
+  // the middle button closes an open menu and drags the map as always
+  private boolean pressPie(PointerButton button, PointerAt at) {
+    if (button == PointerButton.MIDDLE) {
+      pie.cancel();
+      return false;
+    }
+    boolean opens = button == PointerButton.SECONDARY && pie.isEnabled() && onMap(at);
+    if (pie.view().isEmpty() && !opens) {
+      return false;
+    }
+    pie.press(at.x(), at.y());
+    return true;
   }
 
   // a map smaller than the view leaves space right of it and below it

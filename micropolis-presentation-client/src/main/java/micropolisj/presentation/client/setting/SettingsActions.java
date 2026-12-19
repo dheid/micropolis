@@ -24,6 +24,12 @@ public final class SettingsActions {
     optionsChanged.run();
   }
 
+  public void togglePieMenu() {
+    settings.setOptions(settings.getOptions().withPieMenu(!settings.getOptions().pieMenu()));
+    settings.store();
+    optionsChanged.run();
+  }
+
   public void setSmoothScaling(boolean smooth) {
     InterpolationMode mode =
         smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR;

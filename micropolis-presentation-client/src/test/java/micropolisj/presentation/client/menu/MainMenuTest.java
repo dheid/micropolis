@@ -37,7 +37,8 @@ class MainMenuTest {
             /* sound= */ true,
             /* announceScenario= */ false,
             InterpolationMode.BILINEAR,
-            /* undo= */ true);
+            /* undo= */ true,
+            /* pieMenuOn= */ true);
 
     assertThat(game.getMenu().menus())
         .extracting(MenuGroup::label)
