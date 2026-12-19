@@ -30,7 +30,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   public val view: MapView = MapView(city.tiles().width, city.tiles().height, tileSize)
 
   /** The bolt of zones without power and the shake of an earthquake. */
-  public val motion: MapMotion = MapMotion(scheduler) { zone -> layer?.draw(zone.x, zone.y) }
+  public val motion: MapMotion = MapMotion(scheduler) { zone -> layer?.redraw(zone.x, zone.y) }
 
   /** The answer of the last query, shown on the map beside its place. */
   public val query: ZoneQueryBoard = ZoneQueryBoard()
