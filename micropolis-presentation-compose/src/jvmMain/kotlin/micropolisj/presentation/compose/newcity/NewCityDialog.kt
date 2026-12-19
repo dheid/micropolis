@@ -4,41 +4,50 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import java.nio.file.Path
+import java.time.Clock
 import java.util.Locale
 import java.util.concurrent.CompletionStage
 import java.util.function.Function
 import java.util.function.IntSupplier
 import java.util.function.Predicate
-import java.util.function.Supplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
+import micropolisj.presentation.client.newcity.RecentCity
+import micropolisj.presentation.client.newcity.RecentCityPreview
+import micropolisj.presentation.client.newcity.SavedTimeText
+import micropolisj.presentation.client.text.GameFormats
+import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.ManualAddress
 import micropolisj.presentation.compose.MapPreview
+import micropolisj.presentation.compose.MapThumbnail
 import micropolisj.presentation.compose.Themed
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialogTitle
+import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 
 /**
  * What the "new city" dialog needs from the game: the [chooser] with the maps, whether the window
- * was opened from a running game ([showCancelOption]), what the buttons do ([actions]), the name of
- * the city to continue and how to [resume] it (null name: none; false from [resume]: it cannot be
- * opened, so the offer is withdrawn), whether [openManual] could start a browser for an address,
- * and the difficulty to show again after the settings.
+ * was opened from a running game ([showCancelOption]), what the buttons do ([actions]), the
+ * [recent] cities to continue, newest first, and how to [resume] one by its path (false: it cannot
+ * be opened, so it is no longer offered), whether [openManual] could start a browser for an
+ * address, and the difficulty to show again after the settings.
  */
 public class NewCityParts(
   public val chooser: NewCityChooser,
   public val showCancelOption: Boolean,
   public val actions: NewCityActions,
-  public val continueName: String?,
-  public val resume: Supplier<CompletionStage<Boolean>>,
+  public val recent: List<RecentCity>,
+  public val resume: Function<String, CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
   public val difficulty: IntSupplier,
 )
@@ -73,7 +82,20 @@ private fun NewCityScreen(parts: NewCityParts) {
   var canGoPrevious by remember { mutableStateOf(chooser.hasPrevious()) }
   var level by remember { mutableIntStateOf(chooser.getLevel()) }
   var busy by remember { mutableStateOf(false) }
-  var continueName by remember { mutableStateOf(parts.continueName) }
+  var recent by remember { mutableStateOf(parts.recent) }
+  var selectedRecent by remember { mutableIntStateOf(0) }
+  val previews = recent.map { city -> recentPreview(city.path) }
+  val savedText = remember {
+    SavedTimeText(GuiStrings.STRINGS, Locale.getDefault(), Clock.systemDefaultZone())
+  }
+  val rows = recent.mapIndexed { index, city ->
+    val cityTime = previews[index]?.cityTime()
+    RecentCityRow(
+      city.name(),
+      savedText.describe(city.saved()),
+      cityTime?.let(GameFormats::date).orEmpty(),
+    )
+  }
   val scope = rememberCoroutineScope()
 
   fun refresh() {
@@ -82,7 +104,15 @@ private fun NewCityScreen(parts: NewCityParts) {
   }
 
   val view =
-    NewCityView(level, canGoPrevious, busy, continueName, manualAddress(), parts.showCancelOption)
+    NewCityView(
+      level,
+      canGoPrevious,
+      busy,
+      manualAddress(),
+      parts.showCancelOption,
+      rows,
+      selectedRecent,
+    )
   val handlers =
     NewCityHandlers(
       onPrevious = {
@@ -110,7 +140,13 @@ private fun NewCityScreen(parts: NewCityParts) {
       },
       onFound = chooser::found,
       onContinue = {
-        parts.resume.get().thenAccept { opened -> if (!opened) continueName = null }
+        val chosen = recent[selectedRecent]
+        parts.resume.apply(chosen.path()).thenAccept { opened ->
+          if (!opened) {
+            recent = recent - chosen
+            selectedRecent = 0
+          }
+        }
       },
       onLoad = parts.actions.onLoad()::run,
       onSamples = parts.actions.onSamples()::run,
@@ -124,8 +160,14 @@ private fun NewCityScreen(parts: NewCityParts) {
       onOpenManual = { parts.openManual.test(manualAddress()) },
       onCancel = parts.actions.onLeave()::run,
       onDismiss = chooser::dismiss,
+      onSelectRecent = { selectedRecent = it },
     )
-  NewCityContent(view, newCityTexts(), handlers) {
+  NewCityContent(
+    view,
+    newCityTexts(),
+    handlers,
+    thumbnail = { index -> previews.getOrNull(index)?.let { MapThumbnail(it.tiles()) } },
+  ) {
     val tiles = remember(shown) { shown.map().tiles() }
     MapPreview(tiles)
   }
@@ -153,6 +195,19 @@ private fun newCityTexts(): NewCityTexts {
     noBrowser = guiText("about.no_browser"),
     settings = guiText("menu.options.settings"),
     cancel = guiText("welcome.cancel"),
-    continueTitle = guiText("welcome.continue"),
+    continuePlaying = guiText("welcome.continue_playing"),
+    continueCity = { name ->
+      formatGuiText(Locale.getDefault(), "welcome.continue_city", arrayOf(name))
+    },
   )
+}
+
+/** The preview of the city in the file at [path], read off the UI thread; null until it is read. */
+@Composable
+private fun recentPreview(path: String): RecentCityPreview? {
+  val preview by
+    produceState<RecentCityPreview?>(null, path) {
+      value = withContext(Dispatchers.IO) { RecentCityPreview.read(Path.of(path)).orElse(null) }
+    }
+  return preview
 }

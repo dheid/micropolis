@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.game;
 
+import java.io.File;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 import lombok.AccessLevel;
@@ -44,6 +45,16 @@ public final class NewCityChoice {
    */
   public CompletionStage<Boolean> resume() {
     return closedIf(new LastCity(settings, files::openRecent).open());
+  }
+
+  /**
+   * Continues the recent city whose file is at {@code path}; one that cannot be opened is
+   * forgotten.
+   *
+   * @return whether it was opened, once that is decided
+   */
+  public CompletionStage<Boolean> continueCity(String path) {
+    return closedIf(files.openRecent(new File(path)));
   }
 
   public CompletionStage<Boolean> load() {

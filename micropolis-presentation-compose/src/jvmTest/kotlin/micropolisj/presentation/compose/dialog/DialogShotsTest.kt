@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import java.io.File
+import java.time.Instant
 import java.util.Locale
 import java.util.Random
 import java.util.concurrent.CompletableFuture
@@ -17,19 +18,20 @@ import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.newcity.GeneratedMaps
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
+import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.client.prompt.PromptSpec
 import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.askPrompt
+import micropolisj.presentation.compose.about.showAboutDialog
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.chooseSampleCity
 import micropolisj.presentation.compose.chooseScenario
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.showNewCityDialog
-import micropolisj.presentation.compose.showAboutDialog
-import micropolisj.presentation.compose.showSettingsDialog
+import micropolisj.presentation.compose.prompt.askPrompt
+import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
@@ -86,13 +88,8 @@ class DialogShotsTest {
   private fun prompt(spec: PromptSpec) {
     askPrompt(
       host,
-      spec.title(),
-      spec.message(),
-      spec.details(),
+      spec,
       GuiStrings.STRINGS.getString("main.error_show_stacktrace"),
-      spec.buttons(),
-      spec.defaultButton(),
-      spec.cancelButton(),
       THEME,
       1f,
     )
@@ -161,7 +158,16 @@ class DialogShotsTest {
     val actions = NewCityActions({}, {}, {}, { done }, {})
 
     showNewCityDialog(host, THEME, 1f) {
-      NewCityParts(chooser, true, actions, "My City", { done }, { false }) { 0 }
+      NewCityParts(
+        chooser,
+        true,
+        actions,
+        listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
+        { done },
+        { false },
+      ) {
+        0
+      }
     }
 
     assertThat(shoot("new-city")).isGreaterThan(1)

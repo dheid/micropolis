@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.dialog
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import java.time.Instant
 import java.util.Random
 import java.util.concurrent.CompletableFuture
 import micropolisj.foundation.setting.InterfaceTheme
@@ -10,6 +11,7 @@ import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.newcity.GeneratedMaps
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
+import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.showNewCityDialog
@@ -37,7 +39,16 @@ class GameDialogFitsTest {
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
     showNewCityDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE) {
-      NewCityParts(chooser, true, actions, "My City", { done }, { false }) { 0 }
+      NewCityParts(
+        chooser,
+        true,
+        actions,
+        listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
+        { done },
+        { false },
+      ) {
+        0
+      }
     }
     showOnASmallScreen(host)
 

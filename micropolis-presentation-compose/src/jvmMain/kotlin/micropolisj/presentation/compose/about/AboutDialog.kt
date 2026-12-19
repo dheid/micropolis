@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -13,7 +13,10 @@ import java.util.function.Predicate
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.text.AboutText
 import micropolisj.presentation.client.text.LicenseText
+import micropolisj.presentation.compose.askThemed
 import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.loadGameImage
 
 private const val APP_ICON = "/micropolism-128.png"
 // wide enough for the links of the first tab in two rows
@@ -64,7 +67,9 @@ private fun aboutTexts(about: AboutText): AboutTexts =
         val label = guiText(it.labelKey())
         AboutLinkItem(label, guiText("about.opens_browser", label), it.address())
       },
-    credits = guiText("about.credits") + "\n\n" + guiText("about.trademark"),
-    licenses = guiText("about.license_notice") + "\n\n" + remember { LicenseText.read() },
+    credits = guiText("about.credits"),
+    trademark = guiText("about.trademark"),
+    licenseNotice = guiText("about.license_notice"),
+    licenses = remember { LicenseText.read() },
     noBrowser = guiText("about.no_browser"),
   )

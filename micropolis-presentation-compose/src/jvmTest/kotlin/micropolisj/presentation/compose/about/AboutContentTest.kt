@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -104,7 +104,7 @@ class AboutContentTest {
 
     onNodeWithText("Credits").performClick()
 
-    onNodeWithText("Maintainer: Somebody").assertIsDisplayed()
+    onNodeWithText("Somebody").assertIsDisplayed()
   }
 
   @Test

@@ -41,6 +41,6 @@ private fun ScenarioChooser(onDone: (Scenario?) -> Unit) {
     onCancel = { onDone(null) },
   ) { index ->
     val tiles = remember(index) { ShippedScenario.previewTiles(details[index].scenario()) }
-    MapPreview(tiles)
+    MapThumbnail(tiles)
   }
 }

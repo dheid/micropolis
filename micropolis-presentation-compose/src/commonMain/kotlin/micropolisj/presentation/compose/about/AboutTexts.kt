@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose
+package micropolisj.presentation.compose.about
 
 /**
  * A link of the About dialog: its [label], the [description] screen readers say, and its [address].
@@ -23,6 +23,8 @@ public class AboutTexts(
   public val info: List<String>,
   public val links: List<AboutLinkItem>,
   public val credits: String,
+  public val trademark: String,
+  public val licenseNotice: String,
   public val licenses: String,
   public val noBrowser: String,
 )
