@@ -1048,4 +1048,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
   configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
   changed is not one of that module.
+- 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
+  the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
+  every open menu itself; and `sd -F` replaces nothing without a message when the text changed (Spotless reformats), so
+  look for the result with `rg` or `git diff --stat` after each replacement.
 
