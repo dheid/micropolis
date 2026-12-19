@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.DialogWindow
+import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.rememberDialogState
 import java.awt.EventQueue
 
@@ -26,13 +27,19 @@ import java.awt.EventQueue
 private val TITLE_BAR = 32.dp
 
 /**
- * Draws every open dialog of [host] as a modal window of its own on top of the game; each window
- * cannot be resized by the player and takes the size of its content, no larger than [screen], and
- * follows it when the content grows or shrinks. [focused] learns which of them have the focus. The
- * content is drawn at the interface size by the dialog itself.
+ * Draws every open dialog of [host] as a modal window of its own on top of the game. It is called
+ * in the content of the game window, which so owns the dialogs, because a modal dialog without an
+ * owner blocks no window. Each window cannot be resized by the player and takes the size of its
+ * content, no larger than [screen], and follows it when the content grows or shrinks. [focused]
+ * learns which of them have the focus. The content is drawn at the interface size by the dialog
+ * itself.
  */
 @Composable
-public fun Dialogs(host: DialogHost, screen: DpSize, focused: @Composable (key: Any) -> Unit) {
+public fun FrameWindowScope.Dialogs(
+  host: DialogHost,
+  screen: DpSize,
+  focused: @Composable (key: Any) -> Unit,
+) {
   host.dialogs().forEach { dialog ->
     key(dialog) {
       // unspecified: Compose packs the window to the preferred size of its content

@@ -7,6 +7,8 @@ import java.util.Random
 import javax.imageio.ImageIO
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.TileView
+import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.City
 import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
@@ -60,7 +62,7 @@ class MapExcerptTest {
   }
 
   private fun composed(place: CityLocation): BufferedImage {
-    val scene = ImageComposeScene(width = EDGE, height = EDGE) { MapExcerpt(tiles, place) }
+    val scene = ImageComposeScene(width = EDGE, height = EDGE) { MapExcerpt(mapOf(tiles), place) }
     val png =
       try {
         checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
@@ -70,3 +72,9 @@ class MapExcerptTest {
     return ImageIO.read(ByteArrayInputStream(png.bytes))
   }
 }
+
+/** A city that has only these tiles, with no sprites and no changes. */
+private fun mapOf(shown: TileView): MapSource =
+  City(Random(SEED)).mapSource.let {
+    MapSource(shown, it.overlays(), { emptyArray() }, it.events())
+  }

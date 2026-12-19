@@ -45,7 +45,7 @@ public fun NotificationScreen(board: NotificationBoard, theme: () -> InterfaceTh
       dismiss = guiText("notification.dismiss"),
       colors = colors,
       onDismiss = board::dismiss,
-      excerpt = place?.let { { MapExcerpt(open.tiles(), it) } },
+      excerpt = place?.let { { MapExcerpt(open.city(), it) } },
     )
   }
 }

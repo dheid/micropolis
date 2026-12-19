@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.IntSize
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
+import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
 
 /** The planned tile where nothing is planned. */
@@ -37,7 +39,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     translate(-scene.originX.toFloat(), -scene.originY.toFloat()) {
       drawTiles(scene)
       scene.preview?.let { drawPlanned(it, scene, pictures) }
-      drawSprites(scene, pictures)
+      drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.filter)
       scene.cursor?.let { drawCursor(it, scene.tileSize) }
     }
   }
@@ -120,11 +122,16 @@ private fun DrawScope.drawOpenSides(
   if (preview.getTile(x + 1, y) == CLEAR) fill(color, left + size - 1, top, 1, size)
 }
 
-private fun DrawScope.drawSprites(scene: MapScene, pictures: MapPictures) {
-  val tile = scene.tileSize
-  for (sprite in scene.sprites) {
+/** Draws the visible [sprites] on a map of tiles [tile] pixels large. */
+internal fun DrawScope.drawSprites(
+  sprites: Array<SpriteView>,
+  images: SpriteImages,
+  tile: Int,
+  filter: FilterQuality,
+) {
+  for (sprite in sprites) {
     if (!sprite.isVisible) continue
-    val image = pictures.sprites.frame(sprite.kind, sprite.frame - 1) ?: continue
+    val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
     drawImage(
       image,
       dstOffset =
@@ -137,7 +144,7 @@ private fun DrawScope.drawSprites(scene: MapScene, pictures: MapPictures) {
           image.width * tile / SPRITE_UNITS_PER_TILE,
           image.height * tile / SPRITE_UNITS_PER_TILE,
         ),
-      filterQuality = scene.filter,
+      filterQuality = filter,
     )
   }
 }

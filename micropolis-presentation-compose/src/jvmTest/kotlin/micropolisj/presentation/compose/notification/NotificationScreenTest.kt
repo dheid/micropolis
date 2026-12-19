@@ -92,7 +92,7 @@ class NotificationScreenTest {
     show()
     board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
     waitForIdle()
-    val probe = ReleaseProbe(checkNotNull(board.getView()).tiles())
+    val probe = ReleaseProbe(checkNotNull(board.getView()).city())
 
     board.showCity(mapOf(2))
     waitForIdle()
