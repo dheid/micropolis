@@ -102,11 +102,15 @@ private fun Footer(
   focus: FocusRequester,
   start: (@Composable RowScope.() -> Unit)?,
 ) {
+  val scheme = MaterialTheme.colorScheme
   Column {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    // the color of the chrome sets the footer apart; a line does where both colors are one
+    if (scheme.surfaceContainer == scheme.surface) {
+      HorizontalDivider(color = scheme.outlineVariant)
+    }
     Row(
       Modifier.fillMaxWidth()
-        .background(MaterialTheme.colorScheme.surface)
+        .background(scheme.surfaceContainer)
         .padding(horizontal = MicropolisTheme.spacing.l, vertical = FOOTER_PADDING),
       verticalAlignment = Alignment.CenterVertically,
     ) {

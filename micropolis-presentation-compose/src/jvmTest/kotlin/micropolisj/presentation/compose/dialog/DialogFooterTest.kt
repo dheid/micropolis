@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.dialog
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Modifier
@@ -15,7 +16,10 @@ import androidx.compose.ui.unit.dp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** The content of a dialog has a margin of 24 dp, its buttons a footer bar below a divider. */
+/**
+ * The content of a dialog has a margin of 24 dp, its buttons a footer bar, below a divider where
+ * the footer has the color of the content, as in high contrast.
+ */
 @OptIn(ExperimentalTestApi::class)
 class DialogFooterTest {
   private fun ComposeUiTest.show() = setContent {
@@ -46,8 +50,13 @@ class DialogFooterTest {
   }
 
   @Test
-  fun drawsADividerBetweenTheContentAndTheButtons() = runComposeUiTest {
-    show()
+  fun drawsADividerWhereTheFooterHasTheColorOfTheContent() = runComposeUiTest {
+    val plain = lightColorScheme()
+    setContent {
+      MaterialTheme(plain.copy(surfaceContainer = plain.surface)) {
+        DialogButtons(DialogAction("Save") {}, Modifier.width(600.dp)) { Text("Content") }
+      }
+    }
     val top = onNodeWithText("Content").fetchSemanticsNode().boundsInRoot.bottom.toInt()
     val bottom = onNodeWithText("Save").fetchSemanticsNode().boundsInRoot.top.toInt()
     val pixels = onAllNodes(SemanticsMatcher("root") { it.isRoot })[0].captureToImage().toPixelMap()

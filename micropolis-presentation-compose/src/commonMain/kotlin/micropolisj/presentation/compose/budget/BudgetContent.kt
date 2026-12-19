@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -60,16 +59,15 @@ public fun BudgetContent(
     modifier = modifier,
     cancel = DialogAction(texts.cancel, onCancel),
     secondary = listOf(DialogAction(texts.reset, onReset)),
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    // the sections stand apart by room alone, the same between all of them
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
     footerStart = {
       CheckOption(texts.autoBudget, autoBudget, onAutoBudget)
       CheckOption(texts.pauseGame, paused, onPaused)
     },
   ) {
     TaxSection(texts, taxRate, taxRevenue, onTaxRate)
-    HorizontalDivider()
     FundingSection(texts, funds, onFund)
-    HorizontalDivider()
     CashFlowSection(texts.cashFlowSection, balance)
   }
 }
@@ -81,16 +79,19 @@ private fun TaxSection(
   taxRevenue: String,
   onTaxRate: (Int) -> Unit,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
     SectionHeader(texts.taxesSection)
+    // the columns of the funding table, so that the rates and the amounts line up below each other
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Spacer(Modifier.weight(1f))
+      ColumnHeader(texts.levelHeader, Modifier.width(LEVEL_WIDTH))
+      ColumnHeader(texts.annualReceiptsHeader, Modifier.width(AMOUNT_WIDTH * 2))
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(texts.taxRateHeader, Modifier.width(NAME_WIDTH))
       LevelSlider(texts.taxRateHeader, taxRate, MAX_TAX_RATE, MAX_TAX_RATE - 1, onTaxRate)
       Amount("$taxRate%", Modifier.width(LEVEL_WIDTH))
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(texts.annualReceiptsHeader, Modifier.weight(1f), style = MicropolisTheme.type.caption)
-      Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH))
+      Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH * 2))
     }
   }
 }
@@ -164,6 +165,7 @@ private fun CheckOption(label: String, checked: Boolean, onChange: (Boolean) -> 
   Row(
     Modifier.focusRing()
       .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked, null)
