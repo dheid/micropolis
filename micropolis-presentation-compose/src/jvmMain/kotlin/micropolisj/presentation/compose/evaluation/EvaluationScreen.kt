@@ -110,7 +110,7 @@ private fun Heading(text: String) {
   // a level below the header of the section: small capitals, read out as written
   Text(
     text.uppercase(LocalGuiLocale.current),
-    Modifier.padding(top = MicropolisTheme.spacing.s).clearAndSetSemantics {
+    Modifier.padding(top = MicropolisTheme.spacing.xs).clearAndSetSemantics {
       this.text = AnnotatedString(text)
       heading()
     },

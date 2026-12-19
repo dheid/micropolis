@@ -118,7 +118,7 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
       .background(scheme.surfaceContainerLowest, CARD_SHAPE)
       .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, CARD_SHAPE)
       .padding(MicropolisTheme.spacing.s),
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     content = content,
   )
 }
