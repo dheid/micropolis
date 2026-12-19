@@ -563,7 +563,7 @@ For every interface that programs or models talk to (maintainer requirement):
 - **Separation of simulation and presentation**: the simulation advances in discrete steps
   (`Speed` defines delay and steps per frame). Rendering reads state; it never mutates it.
   Animation must not influence simulation outcomes: the map keeps a looping tile (`TileLoops`: smoke, cars, fire) as the
-  simulation placed it, and each view counts the frames itself (`AnimatedTiles`, `MapListener.tilesAnimated`). Only a
+  simulation placed it, and each view counts the frames itself (`AnimatedTiles`, `MapListener.tilesAnimated`), so `TileAnimation.showEvery` can draw them at a lower rate. Only a
   sequence that ends in another tile, the explosion, advances on the map.
 - **Faithfulness**: behavior of the classic game is the default; gameplay changes belong to the modern mode (6.9).
 - **Balancing values** live in named constants or data files, never scattered literals.
