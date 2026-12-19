@@ -17,7 +17,6 @@ public final class IssueAddress {
 
   private static final String FORM =
       "https://github.com/dheid/micropolis/issues/new?template=bug_report.yml";
-  private static final int TITLE_LENGTH = 70;
   // what stays of a stack trace before the text of the player is shortened
   private static final int LOGS_KEPT = 600;
   private static final String OMITTED = "\n[…]\n";
@@ -25,7 +24,7 @@ public final class IssueAddress {
   private IssueAddress() {}
 
   /** The report as it is sent: long texts lose their middle until the address is short enough. */
-  public static IssueReport fitting(IssueReport report) {
+  private static IssueReport fitting(IssueReport report) {
     IssueReport fitted = report;
     while (address(fitted).length() > MAX_LENGTH) {
       fitted = shortened(fitted);
@@ -39,7 +38,7 @@ public final class IssueAddress {
 
   private static String address(IssueReport report) {
     StringBuilder address = new StringBuilder(FORM);
-    String title = titleOf(report.draft().happened());
+    String title = report.title();
     if (!title.isEmpty()) {
       append(address, "title", title);
     }
@@ -49,12 +48,6 @@ public final class IssueAddress {
 
   private static void append(StringBuilder address, String name, String value) {
     address.append('&').append(name).append('=').append(URLEncoder.encode(value, UTF_8));
-  }
-
-  private static String titleOf(String happened) {
-    String line = happened.strip().lines().findFirst().orElse("");
-    int length = Math.min(TITLE_LENGTH, line.codePointCount(0, line.length()));
-    return line.substring(0, line.offsetByCodePoints(0, length));
   }
 
   /** The stack trace first, then whichever text is the longest. */

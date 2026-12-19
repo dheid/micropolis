@@ -17,14 +17,17 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class ReportContentTest {
   private val sent = mutableListOf<ReportInput>()
+  private val opened = mutableListOf<ReportInput>()
   private var cancelled = false
 
   private fun ComposeUiTest.show(picture: ImageBitmap? = ImageBitmap(4, 3)) = setContent {
     ReportContent(
       TEXTS,
       picture,
-      preview = { happened, _, _ -> "sent: $happened" },
+      preview = { "sent: ${it.happened}" },
+      acceptsReply = { it != "nobody" },
       onSend = { sent.add(it) },
+      onForm = { opened.add(it) },
       onCancel = { cancelled = true },
     )
   }
@@ -42,10 +45,9 @@ class ReportContentTest {
     onNodeWithText("Happened").performTextInput("no power")
     onNodeWithText("City").performClick()
 
-    onNodeWithText("Open").performClick()
+    onNodeWithText("Send").performClick()
 
-    assertThat(sent)
-      .containsExactly(ReportInput("no power", "", "", withPicture = true, withCity = true))
+    assertThat(sent).containsExactly(ReportInput("no power", withPicture = true, withCity = true))
   }
 
   @Test
@@ -53,7 +55,7 @@ class ReportContentTest {
     show()
     onNodeWithText("Picture").performClick()
 
-    onNodeWithText("Open").performClick()
+    onNodeWithText("Send").performClick()
 
     assertThat(sent.single().withPicture).isFalse()
   }
@@ -62,7 +64,7 @@ class ReportContentTest {
   fun offersNoPictureWithoutOne() = runComposeUiTest {
     show(picture = null)
 
-    onNodeWithText("Open").performClick()
+    onNodeWithText("Send").performClick()
 
     assertThat(sent.single().withPicture).isFalse()
   }
@@ -95,6 +97,36 @@ class ReportContentTest {
   }
 
   @Test
+  fun handsTheInputToTheForm() = runComposeUiTest {
+    show(picture = null)
+    onNodeWithText("Happened").performTextInput("no power")
+
+    onNodeWithText("Form").performClick()
+
+    assertThat(opened).containsExactly(ReportInput("no power"))
+  }
+
+  @Test
+  fun sendsNothingWithAnInvalidReplyAddress() = runComposeUiTest {
+    show()
+    onNodeWithText("Reply").performTextInput("nobody")
+
+    onNodeWithText("Send").performClick()
+
+    assertThat(sent).isEmpty()
+  }
+
+  @Test
+  fun tellsThatTheReplyAddressIsInvalid() = runComposeUiTest {
+    show()
+    onNodeWithText("Reply").performTextInput("nobody")
+
+    onNodeWithText("Send").performClick()
+
+    onNodeWithText("Invalid").assertExists()
+  }
+
+  @Test
   fun escapeCancels() = runComposeUiTest {
     show()
 
@@ -107,16 +139,19 @@ class ReportContentTest {
     val TEXTS =
       ReportTexts(
         notice = "Public",
-        security = "Security",
+        reply = "Reply",
+        replyInvalid = "Invalid",
+        formNotice = "Form notice",
         happened = "Happened",
         expected = "Expected",
         steps = "Steps",
         picture = "Picture",
         pictureDescription = "Picture of the window",
         city = "City",
-        preview = "Sent",
+        preview = "Preview",
         cancel = "Cancel",
-        open = "Open",
+        form = "Form",
+        send = "Send",
       )
   }
 }

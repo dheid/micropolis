@@ -48,6 +48,8 @@ safer or faster – never worse in any of these dimensions.
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
   [website/DESIGN.md](website/DESIGN.md)
+- **Report server**: `report-server/` (PHP, outside the Gradle modules) mails the problem reports players send; released
+  games depend on its address and request format ([report-server/README.md](report-server/README.md))
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
@@ -670,7 +672,8 @@ treated as **untrusted input**.
   (`~/.micropolis` or platform equivalents for settings/autosaves); normalize paths, no path
   traversal from data inside files.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
-  an opt-in for players.
+  an opt-in for players. The only network access is `HttpReportService` (maintainer decision, #176): it sends a problem
+  report to `report-server/` when the player presses Send, after showing what is sent.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or

@@ -220,7 +220,7 @@ micropolisj
     │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
     │   ├── keys          Shortcut, ToolKeys, ContentKeys, GameKeys (what the keys of the main window do, for any toolkit to feed; `MapDragKey` is the Space key that drags the map)
     │   ├── menu          MainMenu, MenuState, MenuCommand, MenuGroup (the menu bar as data: items, mnemonics, shortcuts, state), ApplicationMenu (about, settings, quit for the application menu of macOS)
-    │   ├── report        ProblemReport, IssueAddress, Anonymizer, ReportStore: a problem the player reports with the bug report form
+    │   ├── report        ProblemReport, Anonymizer, ReportStore, HttpReportService (sends to report-server/), IssueAddress (the public form): a problem the player reports
     │   ├── secret        Secret, Secrets, SecretFinder (surprises the player finds; their texts are the GuiStrings keys)
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it

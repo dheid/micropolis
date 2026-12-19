@@ -1,0 +1,37 @@
+name: Report server
+
+# Tests the PHP script that takes problem reports of players (report-server/README.md). Not a required check, so a paths
+# filter is fine; it runs only when the script changes. PHP and Composer are part of the runner image.
+
+on:
+  pull_request:
+    paths:
+      - 'report-server/**'
+      - '.github/workflows/report-server.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Report server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the script
+        run: shellcheck report-server/test.sh
+      - name: Install the mail library as locked
+        working-directory: report-server
+        run: composer install --no-interaction --no-progress
+      - name: Look for known vulnerabilities
+        working-directory: report-server
+        run: composer audit --locked
+      - name: Run the test
+        run: report-server/test.sh

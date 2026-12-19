@@ -39,3 +39,9 @@ updates:
           npm-all:
               patterns:
                   - "*"
+
+    - package-ecosystem: "composer"
+      directory: "/report-server"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10

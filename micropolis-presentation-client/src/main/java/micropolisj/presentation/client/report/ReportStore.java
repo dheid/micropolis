@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.time.temporal.ChronoUnit;
-import java.util.Optional;
+import java.util.List;
 import java.util.Properties;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.AtomicFile;
@@ -25,15 +25,11 @@ public final class ReportStore {
   }
 
   /** Writes the report and the files the player chose, and returns the folder they are in. */
-  public Path save(String text, Optional<byte[]> picture, Optional<byte[]> city)
-      throws IOException {
+  public Path save(String text, List<ReportFile> files) throws IOException {
     Path folder = newFolder();
     write(folder.resolve("report.md"), text.getBytes(UTF_8));
-    if (picture.isPresent()) {
-      write(folder.resolve("screenshot.png"), picture.get());
-    }
-    if (city.isPresent()) {
-      write(folder.resolve("city.cty"), city.get());
+    for (ReportFile file : files) {
+      write(folder.resolve(file.name()), file.content().read());
     }
     return folder;
   }

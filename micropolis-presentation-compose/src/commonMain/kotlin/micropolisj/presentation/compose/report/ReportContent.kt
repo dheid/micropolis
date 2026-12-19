@@ -37,47 +37,65 @@ import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val PICTURE_HEIGHT = 160.dp
+private val PICTURE_HEIGHT = 120.dp
 
 private const val FIELD_LINES = 2
 
 /**
- * The form that reports a problem: what [texts] say, three fields, the [picture] of the game window
- * that can be left out (none if null), the choice to save the city and, below, what [preview] says
- * is sent for what happened, what was expected and the steps. [onSend] gets the input, [onCancel]
- * closes the form, also on Escape. Enter starts a new line in a field and Tab leaves it.
+ * The form that reports a problem: what [texts] say, three fields, a reply address, the [picture]
+ * of the game window that can be left out (none if null), the choice to add the city and, below,
+ * what [preview] says is sent for the input. [onSend] gets the input, unless [acceptsReply] refuses
+ * the reply address, which the field then tells; [onForm] gets it for the public form, which takes
+ * no reply address. [onCancel] closes the form, also on Escape. Enter starts a new line in a field
+ * of several lines and Tab leaves it.
  */
 @Composable
 public fun ReportContent(
   texts: ReportTexts,
   picture: ImageBitmap?,
-  preview: (String, String, String) -> String,
+  preview: (ReportInput) -> String,
+  acceptsReply: (String) -> Boolean,
   onSend: (ReportInput) -> Unit,
+  onForm: (ReportInput) -> Unit,
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var happened by remember { mutableStateOf("") }
-  var expected by remember { mutableStateOf("") }
-  var steps by remember { mutableStateOf("") }
-  var withPicture by remember { mutableStateOf(picture != null) }
-  var withCity by remember { mutableStateOf(false) }
+  var input by remember { mutableStateOf(ReportInput(withPicture = picture != null)) }
+  var refused by remember { mutableStateOf(false) }
   val first = remember { FocusRequester() }
+  val replyField = remember { FocusRequester() }
   DialogButtons(
     primary =
-      DialogAction(texts.open) {
-        onSend(ReportInput(happened, expected, steps, withPicture, withCity))
+      DialogAction(texts.send) {
+        refused = !acceptsReply(input.reply)
+        if (refused) replyField.requestFocus() else onSend(input)
       },
+    secondary = listOf(DialogAction(texts.form) { onForm(input) }),
     cancel = DialogAction(texts.cancel, onCancel),
     modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     Text(texts.notice, style = MicropolisTheme.type.body)
-    Field(texts.happened, happened, Modifier.focusRequester(first)) { happened = it }
-    Field(texts.expected, expected) { expected = it }
-    Field(texts.steps, steps) { steps = it }
+    Field(texts.happened, input.happened, Modifier.focusRequester(first)) {
+      input = input.copy(happened = it)
+    }
+    Field(texts.expected, input.expected) { input = input.copy(expected = it) }
+    Field(texts.steps, input.steps) { input = input.copy(steps = it) }
+    OutlinedTextField(
+      input.reply,
+      {
+        input = input.copy(reply = it)
+        refused = false
+      },
+      Modifier.fillMaxWidth().focusRequester(replyField),
+      label = { Text(texts.reply) },
+      isError = refused,
+      supportingText = if (refused) ({ Text(texts.replyInvalid) }) else null,
+      singleLine = true,
+    )
     if (picture != null) {
-      Choice(texts.picture, withPicture) { withPicture = it }
-      if (withPicture) {
+      Choice(texts.picture, input.withPicture) { input = input.copy(withPicture = it) }
+      if (input.withPicture) {
         Image(
           picture,
           texts.pictureDescription,
@@ -86,15 +104,16 @@ public fun ReportContent(
         )
       }
     }
-    Choice(texts.city, withCity) { withCity = it }
+    Choice(texts.city, input.withCity) { input = input.copy(withCity = it) }
     Text(texts.preview, style = MicropolisTheme.type.label)
-    SentPreview(preview(happened, expected, steps))
-    Text(texts.security, style = MicropolisTheme.type.caption)
+    SentPreview(preview(input))
+    Text(texts.formNotice, style = MicropolisTheme.type.caption)
   }
   // after the button of the dialog took the focus
   LaunchedEffect(Unit) { first.requestFocus() }
 }
 
+/** A field of several lines. */
 @Composable
 private fun Field(
   label: String,

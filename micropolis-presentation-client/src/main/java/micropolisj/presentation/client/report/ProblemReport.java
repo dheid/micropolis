@@ -3,6 +3,8 @@ package micropolisj.presentation.client.report;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Properties;
@@ -15,8 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A report of a problem from the game: removes personal data, saves the report and opens the bug
- * report form of the repository. Nothing is sent by the game itself.
+ * A report of a problem from the game: removes personal data, saves the report and, when the player
+ * says so, sends it or opens the public bug report form of the repository.
  *
  * <p>The logs are the stack trace of an unexpected error, empty if there was none; the city gives
  * the bytes of a city file of the current city; the browser opens an address and tells whether it
@@ -32,6 +34,7 @@ public final class ProblemReport {
   private final String logs;
   private final Supplier<byte[]> city;
   private final ReportStore store;
+  private final ReportService service;
   private final Predicate<URI> browser;
 
   /** A report of the running game for the player who is logged in. */
@@ -43,6 +46,7 @@ public final class ProblemReport {
         logs,
         city,
         ReportStore.ofPlayer(system),
+        HttpReportService.ofGame(system),
         browser);
   }
 
@@ -53,28 +57,42 @@ public final class ProblemReport {
             anonymizer.clean(draft.happened()),
             anonymizer.clean(draft.expected()),
             anonymizer.clean(draft.steps()));
-    return IssueAddress.fitting(new IssueReport(cleaned, environment, anonymizer.clean(logs)));
+    return new IssueReport(cleaned, environment, anonymizer.clean(logs));
   }
 
   /**
-   * Saves the report and opens the form in the browser.
+   * Packs a report; it reads the city, so it is called where the city may be read.
    *
    * @param picture the picture of the game window as PNG, empty if the player leaves it out
    */
-  public SentReport send(ProblemDraft draft, Optional<byte[]> picture, boolean withCity) {
-    IssueReport report = prepare(draft);
-    URI address = IssueAddress.uriFor(report);
-    Optional<Path> folder = save(report.text() + "\n" + address + "\n", picture, withCity);
-    return new SentReport(address, folder, browser.test(address));
+  public ReportParcel pack(
+      ProblemDraft draft, String replyTo, Optional<byte[]> picture, boolean withCity) {
+    List<ReportFile> files = new ArrayList<>();
+    picture.map(ReportFile::picture).ifPresent(files::add);
+    if (withCity) {
+      files.add(ReportFile.city(city.get()));
+    }
+    return new ReportParcel(prepare(draft), replyTo.strip(), files);
   }
 
-  private Optional<Path> save(String text, Optional<byte[]> picture, boolean withCity) {
+  /** Saves the report on this computer and returns the folder, empty if that failed. */
+  public Optional<Path> save(ReportParcel parcel) {
+    String text = parcel.report().text() + "\n" + parcel.formAddress() + "\n";
     try {
-      Optional<byte[]> saved = withCity ? Optional.of(city.get()) : Optional.empty();
-      return Optional.of(store.save(text, picture, saved));
+      return Optional.of(store.save(text, parcel.files()));
     } catch (IOException e) {
       LOG.warn("Cannot save the report", e);
       return Optional.empty();
     }
+  }
+
+  /** Sends the report over the network, which takes a while, and tells whether it arrived. */
+  public boolean deliver(ReportParcel parcel) {
+    return service.deliver(parcel);
+  }
+
+  /** Opens the public form with the report filled in and tells whether a browser started. */
+  public boolean openForm(ReportParcel parcel) {
+    return browser.test(parcel.formAddress());
   }
 }

@@ -91,6 +91,7 @@ class DialogFitsTest {
         { ByteArray(0) },
         ReportStore(Path.of("unused"), InstantSource.system()),
         { false },
+        { false },
       )
 
     askProblemReport(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, report, ImageBitmap(16, 9))

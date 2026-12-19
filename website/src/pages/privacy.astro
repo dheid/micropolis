@@ -20,6 +20,19 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
   </p>
   <h2>The game</h2>
   <p>The game works offline and transfers no information to other systems unless you ask it to, see the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.</p>
+  <h2>Problem reports from the game</h2>
+  <p>
+    <em>Help → Report a Problem</em> sends something only when you press <em>Send</em>, and shows it before: your text, the versions of
+    the game, the operating system and Java, the language, the error output if there was an error and, if you choose so, a picture of the
+    game window, the city and an email address for questions. File paths and the name of your user account are removed.
+  </p>
+  <p>
+    The report goes over an encrypted connection to the web server of the operator, which mails it to the developer. It is used only to
+    find and solve problems of the game and to answer you; it is not published. To prevent abuse, the server counts reports by a
+    keyed hash of your IP address, which the first report after an hour removes; the web server may log the request with your IP
+    address. To have a report deleted, write to the operator.
+  </p>
+  <p>The GitHub form, the other way to report a problem, is public and belongs to GitHub.</p>
   <h2>Operator</h2>
   <p>The privacy policy of the operator is at <a href={`${OPERATOR_URL}/datenschutzerklaerung/`}>www.daniel-heid.de/datenschutzerklaerung</a>.</p>
 </Page>

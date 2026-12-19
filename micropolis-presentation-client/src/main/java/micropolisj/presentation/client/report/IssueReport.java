@@ -11,6 +11,15 @@ import java.util.stream.Stream;
  */
 public record IssueReport(ProblemDraft draft, ReportEnvironment environment, String logs) {
 
+  private static final int TITLE_LENGTH = 70;
+
+  /** The first line of what happened, shortened, empty if the player wrote nothing. */
+  public String title() {
+    String line = draft.happened().strip().lines().findFirst().orElse("");
+    int length = Math.min(TITLE_LENGTH, line.codePointCount(0, line.length()));
+    return line.substring(0, line.offsetByCodePoints(0, length));
+  }
+
   /** The fields of the bug report form that have a value, in the order of the form. */
   public List<IssueField> fields() {
     return Stream.of(

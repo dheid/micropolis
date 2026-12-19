@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val PREVIEW_HEIGHT = 120.dp
+private val PREVIEW_HEIGHT = 100.dp
 private val PREVIEW_SHAPE = RoundedCornerShape(6.dp)
 
 /** A text the player can read, scroll and copy, such as what is sent. */

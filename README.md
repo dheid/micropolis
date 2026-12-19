@@ -109,8 +109,8 @@ gear there when it is started from the JAR or the portable archive without the `
 AppImage, unless a tool such as AppImageLauncher added it to the menu.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
-evaluation. It works offline and collects no data; only when you report a problem does it open your browser, with a
-report you have read before. Curious mayors may stumble over
+evaluation. It works offline and collects no data; only a problem report that you read and send yourself
+leaves your computer. Curious mayors may stumble over
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
@@ -245,12 +245,15 @@ keyboard alone, screen reader support, color-blind palettes, scaling the text al
 
 ## 🐛 Something wrong with your city?
 
-Choose **Help → Report a Problem** in the game, also offered when an unexpected error occurs: it shows what will be
+Choose **Help → Report a Problem** in the game, also offered when an unexpected error occurs. It shows what will be
 sent (your text, the game version, operating system, Java version, language and the stack trace of the error, without
-file paths and user names), copies a picture of the game window to the clipboard, saves both in `.micropolis/reports` in
-your home folder, optionally with a copy of the city, and opens the filled-in form in your browser. Paste the picture
-there and submit it with your GitHub account; reports are public. You can also
-[open an issue](https://github.com/dheid/micropolis/issues/new/choose) yourself. The most helpful reports contain
+file paths and user names) and, if you like, adds a picture of the game window and the city. **Send** mails it to the
+developer; you need no account, and nothing is published ([privacy](https://micropolis.daniel-heid.de/privacy/)). A copy
+stays in `.micropolis/reports` in your home folder.
+
+If you have a GitHub account and want to follow what happens, choose **Open GitHub Form** instead or
+[open an issue](https://github.com/dheid/micropolis/issues/new/choose) yourself; reports there are public. The most
+helpful ones contain
 
 - your Micropolis version and operating system (**Help → About → Copy Version Info** copies both),
 - how you installed it (installer, portable archive, JAR),

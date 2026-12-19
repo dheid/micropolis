@@ -20,8 +20,8 @@ class ProblemReportTest {
   private static final ProblemDraft DRAFT =
       new ProblemDraft("jdoe lost /home/jdoe/a.cty", "jdoe wins", "ask jdoe");
 
+  private final List<ReportParcel> delivered = new ArrayList<>();
   private final List<URI> opened = new ArrayList<>();
-  private boolean browserStarts = true;
 
   @TempDir private Path home;
 
@@ -32,10 +32,12 @@ class ProblemReportTest {
         "at /home/jdoe/x.jar",
         () -> new byte[] {7},
         new ReportStore(directory, InstantSource.fixed(Instant.EPOCH)),
-        address -> {
-          opened.add(address);
-          return browserStarts;
-        });
+        delivered::add,
+        opened::add);
+  }
+
+  private ReportParcel parcel(boolean withCity) {
+    return report(home).pack(DRAFT, " a@example.org ", Optional.empty(), withCity);
   }
 
   @Test
@@ -49,40 +51,50 @@ class ProblemReportTest {
   }
 
   @Test
-  void opensTheFormWithThePreparedReport() {
-    report(home).send(DRAFT, Optional.empty(), /* withCity= */ false);
-
-    assertThat(opened).containsExactly(IssueAddress.uriFor(report(home).prepare(DRAFT)));
+  void packsTheReplyAddressBesideTheText() {
+    assertThat(parcel(/* withCity= */ false))
+        .isEqualTo(new ReportParcel(report(home).prepare(DRAFT), "a@example.org", List.of()));
   }
 
   @Test
-  void tellsWhetherABrowserStarted() {
-    browserStarts = false;
-
-    assertThat(report(home).send(DRAFT, Optional.empty(), /* withCity= */ false).browserOpened())
-        .isFalse();
+  void packsTheCityOnlyWhenThePlayerWantsIt() {
+    assertThat(parcel(/* withCity= */ true).files())
+        .extracting(ReportFile::name)
+        .containsExactly("city.cty");
   }
 
   @Test
-  void savesTheReportWithItsAddress() throws IOException {
-    SentReport sent = report(home).send(DRAFT, Optional.empty(), /* withCity= */ false);
+  void deliversTheParcel() {
+    ReportParcel parcel = parcel(/* withCity= */ false);
 
-    assertThat(Files.readString(sent.folder().orElseThrow().resolve("report.md")))
-        .contains("<user> wins", sent.address().toString());
+    report(home).deliver(parcel);
+
+    assertThat(delivered).containsExactly(parcel);
   }
 
   @Test
-  void savesTheCityOnlyWhenThePlayerWantsIt() {
-    SentReport sent = report(home).send(DRAFT, Optional.empty(), /* withCity= */ true);
+  void opensTheFormWithTheReport() {
+    ReportParcel parcel = parcel(/* withCity= */ false);
 
-    assertThat(sent.folder().orElseThrow().resolve("city.cty")).hasBinaryContent(new byte[] {7});
+    report(home).openForm(parcel);
+
+    assertThat(opened).containsExactly(IssueAddress.uriFor(parcel.report()));
   }
 
   @Test
-  void opensTheFormEvenIfNothingCanBeSaved() throws IOException {
+  void savesTheReportWithTheAddressOfTheForm() throws IOException {
+    ReportParcel parcel = parcel(/* withCity= */ false);
+
+    Path folder = report(home).save(parcel).orElseThrow();
+
+    assertThat(Files.readString(folder.resolve("report.md")))
+        .contains("<user> wins", IssueAddress.uriFor(parcel.report()).toString());
+  }
+
+  @Test
+  void tellsThatNothingCouldBeSaved() throws IOException {
     Path file = Files.createFile(home.resolve("taken"));
 
-    assertThat(report(file).send(DRAFT, Optional.empty(), /* withCity= */ false).folder())
-        .isEmpty();
+    assertThat(report(file).save(parcel(/* withCity= */ false))).isEmpty();
   }
 }
