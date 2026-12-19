@@ -10,6 +10,7 @@ plugins {
 dependencies {
   api(libs.guava)
   api(libs.slf4j.api)
+  implementation(libs.jackson.databind)
   api(project(":micropolis-gameplay"))
   testImplementation(libs.slf4j.jdk14)
   testImplementation(project(":micropolis-testing"))

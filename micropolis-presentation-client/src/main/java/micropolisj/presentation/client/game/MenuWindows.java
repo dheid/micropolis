@@ -8,6 +8,8 @@ public interface MenuWindows {
 
   void about();
 
+  void checkForUpdates();
+
   void manual();
 
   void reportProblem();
