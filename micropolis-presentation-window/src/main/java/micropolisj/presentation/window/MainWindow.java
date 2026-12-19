@@ -382,7 +382,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new GameWindowParts(
             demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
         windowEvents(keys, drag));
-    new ScreenPresence(idle::followSession, idle::followScreen).listen();
+    new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
     PlayerViewReport.start(map.getState().getView(), playerView);
   }
 
