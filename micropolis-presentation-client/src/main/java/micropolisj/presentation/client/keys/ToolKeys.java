@@ -5,6 +5,7 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.tool.ToolSelection;
 import org.jspecify.annotations.Nullable;
@@ -50,6 +51,12 @@ public final class ToolKeys {
         holdKeys.put(keyName("main.hold." + tool.name()), tool);
       }
     }
+  }
+
+  /** The key that takes up {@code tool} while it is held, if the tool has one. */
+  public static Optional<String> keyOf(MicropolisTool tool) {
+    String name = "main.hold." + tool.name();
+    return STRINGS.containsKey(name + ".shortcut") ? Optional.of(keyName(name)) : Optional.empty();
   }
 
   private static String keyName(String name) {
