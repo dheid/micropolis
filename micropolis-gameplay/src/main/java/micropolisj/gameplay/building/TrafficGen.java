@@ -13,10 +13,7 @@ import static micropolisj.foundation.map.TileConstants.POWERBASE;
 import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.random.RandomGenerator;
-import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
@@ -34,13 +31,23 @@ final class TrafficGen {
   private final RandomGenerator random;
   private final TrafficMap traffic;
   private final Sprites sprites;
-  private final Deque<CityLocation> positions = new ArrayDeque<>();
+
+  /**
+   * The saved positions of the route as {@code y * width + x}, the last one saved at the end. A
+   * position is saved for every odd step and each dead end removes one but adds 4 steps, so at most
+   * half of the maximum distance is saved at once.
+   */
+  private final int[] positions = new int[MAX_TRAFFIC_DISTANCE];
+
+  private final int width;
+  private int positionCount;
   private int mapX;
   private int mapY;
   private int lastdir;
 
   TrafficGen(CityParts parts) {
     map = parts.getMap();
+    width = map.getWidth();
     random = parts.getRandom();
     traffic = parts.getScans().getTraffic();
     sprites = parts.getSprites();
@@ -64,10 +71,11 @@ final class TrafficGen {
   }
 
   private void setTrafficMem() {
-    while (!positions.isEmpty()) {
-      CityLocation pos = positions.pop();
-      mapX = pos.getX();
-      mapY = pos.getY();
+    while (positionCount > 0) {
+      positionCount--;
+      int position = positions[positionCount];
+      mapX = position % width;
+      mapY = position / width;
       assert map.testBounds(mapX, mapY);
 
       // check for road/rail
@@ -120,7 +128,7 @@ final class TrafficGen {
 
   private boolean tryDrive(ZoneType sourceZone) {
     lastdir = 5;
-    positions.clear();
+    positionCount = 0;
 
     int z = 0;
     while (z < MAX_TRAFFIC_DISTANCE) { // maximum distance to try
@@ -133,10 +141,10 @@ final class TrafficGen {
         z++;
       } else {
         // deadend, try backing up
-        if (positions.isEmpty()) {
+        if (positionCount == 0) {
           return false;
         } else {
-          positions.pop();
+          positionCount--;
           z += 4; // backing up costs extra distance
         }
       }
@@ -163,7 +171,8 @@ final class TrafficGen {
 
         if (z % 2 != 0) {
           // save pos every other move
-          positions.push(new CityLocation(mapX, mapY));
+          positions[positionCount] = mapY * width + mapX;
+          positionCount++;
         }
 
         return true;
