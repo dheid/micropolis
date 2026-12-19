@@ -63,8 +63,12 @@ behavior. It does not affect determinism: a paused game takes no simulation step
 ## Power state
 
 `PowerSource` (client) tells whether the device drains its battery and whether the power saver of the system is on;
-what the game does with it is [#924](https://github.com/dheid/micropolis/issues/924). The desktop asks about once a
-minute in the background (`PolledPowerSource`), and not at all while `IdlePause` halts the game. A change is logged.
+what the game does with it is [#924](https://github.com/dheid/micropolis/issues/924). The desktop asks in the
+background (`PolledPowerSource`), at most once a minute and without a timer of its own: the simulation loop looks at
+the clock when it starts and on each tick (`PowerTickListener`), so the answer is asked for right away when the game
+goes on and the last one is out of date (after a halt in the background, with the first tick). Nothing is asked while
+the game is paused, or while nobody watches it (`IdlePause`), even if the player lets it go on simulating then; so the
+state may be out of date until the game goes on. A change is logged.
 An Android app implements `PowerSource` with `BatteryManager` and `PowerManager`.
 
 | System  |          On battery          |                   Power saver                    |             Checked             |
@@ -78,8 +82,7 @@ read the `uevent` files of the batteries, but not ask the power profiles daemon,
 (both read from the rules of snapd, not verified in a snap).
 
 On macOS a question costs about 20 ms of CPU time (two runs of `pmset`, M1, 2026-12-19), against 0.3 s per minute of a
-paused game in the [baseline](#baseline). The timer behind it looks at the clock every 10 s, also while the game is
-paused.
+paused game in the [baseline](#baseline).
 
 ## GPU
 

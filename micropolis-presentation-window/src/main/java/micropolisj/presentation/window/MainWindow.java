@@ -31,7 +31,6 @@ import java.util.function.Supplier;
 import kotlin.Unit;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
-import micropolisj.foundation.timing.Scheduler;
 import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
@@ -54,6 +53,7 @@ import micropolisj.presentation.client.keys.ToolKeys;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.MotionTickListener;
 import micropolisj.presentation.client.loop.PlayedCity;
+import micropolisj.presentation.client.loop.PowerTickListener;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.loop.WindowReactions;
@@ -234,13 +234,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             backgroundThread(),
             () -> getPlayed().getStorage(),
             () -> settings.getOptions().autosave());
-    simulation =
-        new SimulationLoop(
-            timers,
-            () -> getPlayed().getSimulation(),
-            () -> getPlayed().getSettings(),
-            new MotionTickListener(map.getState().getMotion(), loopListener(changes)));
-    played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     idle =
         new IdlePause(
             timers,
@@ -248,6 +241,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> settings.getOptions().pauseInBackground(),
             () -> getPlayed().getSettings().getOptions().simSpeed(),
             status::showSpeed);
+    simulation =
+        new SimulationLoop(
+            timers,
+            () -> getPlayed().getSimulation(),
+            () -> getPlayed().getSettings(),
+            new PowerTickListener(
+                powerSource()::askIfDue,
+                idle::isWatched,
+                new MotionTickListener(map.getState().getMotion(), loopListener(changes))));
+    played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
     sounds =
@@ -342,7 +345,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     reloadOptions();
     simulation.start();
     files.markSaved();
-    buildLayout(errors, timers);
+    buildLayout(errors);
   }
 
   /** Used by controls that are built before the actions, and clicked only afterwards. */
@@ -371,7 +374,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   /** Lays out the parts in the window, which then shows. */
-  private void buildLayout(ErrorReporter errors, Scheduler timers) {
+  private void buildLayout(ErrorReporter errors) {
     GameKeys keys = gameKeys(errors);
     MapDragKey drag = new MapDragKey(map.getState()::isPointerInside);
     controls.connect(drag::isHeld, errors::guard);
@@ -379,19 +382,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new GameWindowParts(
             demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
         windowEvents(keys, drag));
-    followSystem(timers);
+    new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
     PlayerViewReport.start(map.getState().getView(), playerView);
   }
 
-  /** Follows what the system tells about the screen and the power. */
-  private void followSystem(Scheduler timers) {
-    new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
-    new PolledPowerSource(
-            PowerProbes.forSystem(System.getProperty("os.name")),
-            InstantSource.system(),
-            backgroundThread(),
-            EventQueue::invokeLater)
-        .start(timers);
+  private static PolledPowerSource powerSource() {
+    return new PolledPowerSource(
+        PowerProbes.forSystem(System.getProperty("os.name")),
+        InstantSource.system(),
+        backgroundThread(),
+        EventQueue::invokeLater);
   }
 
   private WindowReactions windowEvents(GameKeys keys, MapDragKey drag) {
