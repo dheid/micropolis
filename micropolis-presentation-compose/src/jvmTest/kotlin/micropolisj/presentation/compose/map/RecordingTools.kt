@@ -40,4 +40,8 @@ internal class RecordingTools : PointerTools {
   override fun setStraightLine(straightLine: Boolean) {
     // a straight line changes nothing that these tests look at
   }
+
+  override fun setBulldozing(bulldozing: Boolean) {
+    // bulldozing changes nothing that these tests look at
+  }
 }

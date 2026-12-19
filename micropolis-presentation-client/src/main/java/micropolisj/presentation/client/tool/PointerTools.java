@@ -20,4 +20,7 @@ public interface PointerTools extends CursorTools {
 
   /** Whether the player asks for a straight line. */
   void setStraightLine(boolean straightLine);
+
+  /** Whether the player asks to bulldoze with the selected tool kept, which Shift does. */
+  void setBulldozing(boolean bulldozing);
 }

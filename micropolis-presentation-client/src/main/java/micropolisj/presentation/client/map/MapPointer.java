@@ -29,11 +29,12 @@ public final class MapPointer {
     CityLocation tile = follow(at);
     if (button == PointerButton.SECONDARY) {
       tools.query(tile);
-    } else if (button == PointerButton.PRIMARY && tools.getPen().isInHand()) {
+    } else if (button == PointerButton.PRIMARY && !at.shift() && tools.getPen().isInHand()) {
       tools.getPen().down(view.chalkPointAt(at.x(), at.y()));
       tools.showAt(tile.getX(), tile.getY());
     } else if (button == PointerButton.PRIMARY) {
       tools.setStraightLine(at.control());
+      tools.setBulldozing(at.shift());
       tools.beginAt(tile.getX(), tile.getY());
     }
   }

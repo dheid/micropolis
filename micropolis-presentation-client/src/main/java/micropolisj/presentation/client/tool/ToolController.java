@@ -40,6 +40,10 @@ public final class ToolController implements PointerTools {
   @Setter(AccessLevel.PUBLIC)
   private boolean straightLine;
 
+  /** Whether the player asks to bulldoze instead of using the selected tool, by holding Shift. */
+  @Setter(AccessLevel.PUBLIC)
+  private boolean bulldozing;
+
   private @Nullable ToolStroke stroke;
   private @Nullable Runnable afterStroke;
   // the tile the tool was last used on, which the cursor returns to after a stroke
@@ -66,6 +70,7 @@ public final class ToolController implements PointerTools {
     pen.discard();
     stroke = null;
     straightLine = false;
+    bulldozing = false;
     map.hidePreview();
     map.hideCursor();
     return true;
@@ -114,11 +119,11 @@ public final class ToolController implements PointerTools {
 
   @Override
   public void beginAt(int x, int y) {
-    MicropolisTool current = tool;
+    MicropolisTool current = bulldozing ? MicropolisTool.BULLDOZER : tool;
     if (current == null) {
       return;
     }
-    if (pen.isInHand()) {
+    if (!bulldozing && pen.isInHand()) {
       pen.down(ChalkPoint.centreOf(x, y));
     } else if (current == MicropolisTool.QUERY) {
       outcome.query(new CityLocation(x, y));
@@ -166,6 +171,7 @@ public final class ToolController implements PointerTools {
       stroke = null;
       straightLine = false;
     }
+    bulldozing = false;
     showAt(lastX, lastY);
     if (afterStroke != null) {
       Runnable action = afterStroke;
