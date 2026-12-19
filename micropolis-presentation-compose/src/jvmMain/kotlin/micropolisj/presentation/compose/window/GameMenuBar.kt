@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -113,12 +112,14 @@ internal fun MenuBarContent(menus: List<MenuGroup>, state: MenuBarState) {
         MenuTitle(group, open = state.opened == index, state.mnemonicsShown) {
           state.opened = index
         }
-        DropdownMenu(
-          expanded = state.opened == index,
-          onDismissRequest = { state.opened = null },
-          modifier = Modifier.closedByEscape { state.opened = null },
-        ) {
-          Entries(group.entries) { state.opened = null }
+        if (state.opened == index) {
+          MenuPopup(
+            MenuPlace.BELOW,
+            onDismissRequest = { state.opened = null },
+            modifier = Modifier.closedByEscape { state.opened = null },
+          ) {
+            Entries(group.entries) { state.opened = null }
+          }
         }
       }
     }
@@ -178,6 +179,13 @@ private fun Modifier.closedByEscape(close: () -> Unit): Modifier = onPreviewKeyE
   escape
 }
 
+/** Runs [action] on [key], as the arrows open and close submenus on the desktop. */
+private fun Modifier.opensBy(key: Key, action: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+  val pressed = event.type == KeyEventType.KeyDown && event.key == key
+  if (pressed) action()
+  pressed
+}
+
 /**
  * Runs the command of a shortcut, or opens a menu by Alt and its mnemonic, or the first by F10, as
  * menu bars do; whether it used the key. Keys with the Meta key held down belong to the system.
@@ -225,17 +233,20 @@ private fun Submenu(group: MenuGroup, close: () -> Unit) {
     DropdownMenuItem(
       text = { Text(group.label) },
       onClick = { open = true },
-      modifier = compactItem(),
+      modifier = compactItem().opensBy(Key.DirectionRight) { open = true },
       trailingIcon = { Text(SUBMENU_MARK) },
     )
-    DropdownMenu(
-      expanded = open,
-      onDismissRequest = { open = false },
-      modifier = Modifier.closedByEscape { open = false },
-    ) {
-      Entries(group.entries) {
-        open = false
-        close()
+    if (open) {
+      MenuPopup(
+        MenuPlace.BESIDE,
+        onDismissRequest = { open = false },
+        modifier =
+          Modifier.closedByEscape { open = false }.opensBy(Key.DirectionLeft) { open = false },
+      ) {
+        Entries(group.entries) {
+          open = false
+          close()
+        }
       }
     }
   }
