@@ -224,8 +224,9 @@ can pay. The last 50 strokes can be taken back; another city starts without them
 it is off by default.
 
 The first start opens a maximized window; afterwards the game remembers the size, position and
-maximized state of its window. Tiles are drawn with smooth (bilinear) scaling by default; turn off
-**Options → Smooth scaling** for the blocky pixel-art look.
+maximized state of its window. Tiles are drawn with smooth scaling by default, which keeps the pixels
+crisp and smooths only the borders between them at zoom levels and display scales that are no whole
+multiple of the tile size; turn off **Options → Smooth scaling** for the blocky pixel-art look.
 
 On high-resolution screens, Windows and macOS enlarge the game as the system is set up. On Linux the automatic
 **interface size** follows the font scaling of the desktop or, without one, the resolution of the screen (200 % on
