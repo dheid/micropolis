@@ -55,6 +55,16 @@ the CPU seconds per minute that `energy.sh` prints, and time the frames with
 `org.jetbrains.skiko.SkiaLayer::update$org_jetbrains_skiko_skiko`, which runs once for each frame of the window: their
 number should stay that of `SimulationLoop::tick`.
 
+**Skiko settings for measuring** (Skiko 0.156.1; a system property is passed as `-D<name>=<value>`):
+
+|                        Setting                        |                                                    What it does                                                     |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `SKIKO_RENDER_API` (environment) or `skiko.renderApi` | Forces the API: `SOFTWARE`, `OPENGL`, `METAL`, `DIRECT3D`                                                           |
+| `skiko.fps.enabled=true`                              | Logs the frames per second (`skiko.fps.periodSeconds` sets how often)                                               |
+| `skiko.vsync.enabled=false`                           | Draws without waiting for the display; only to find the cost of a frame, never as a default                         |
+| `skiko.gpu.priority`                                  | `integrated` or `discrete` on Metal and Direct3D (`IntegratedGraphics`, [SUSTAINABILITY.md](SUSTAINABILITY.md#gpu)) |
+| `skiko.gpu.resourceCacheLimit`                        | The bytes of textures Skia keeps on the GPU                                                                         |
+
 Rules:
 
 - **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),

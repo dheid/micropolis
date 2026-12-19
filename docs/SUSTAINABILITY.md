@@ -147,6 +147,9 @@ column "In state" says how much of the time the game really was in the state; re
 machine during a run, keep it on battery and close other programs. Numbers of different machines cannot be compared,
 and two runs on one machine differ by some percent, more while the just-in-time compiler still works.
 
+With a real display the script measures the renderer of that display and prints it after the table;
+`SKIKO_RENDER_API=SOFTWARE` in front measures the CPU renderer.
+
 ### Linux
 
 Needs a JDK and, without a display, `xvfb-run`. A virtual display has no window manager, so `MINIMIZED` needs a real
@@ -196,6 +199,27 @@ because it needs root.
 Idle states cost almost nothing; a running city is what drains the battery. With the pause in the background switched off,
 a minimized game still costs most of what a visible one does.
 
+#### Drawn by a GPU and by the CPU
+
+2026-12-20, commit `77fbb7f3`, MacBook Pro (M1, 8 GB, GPU Apple M1 with 8 cores, built-in display), macOS 27.3, on AC
+power, two runs of `energy.sh PAUSED NORMAL SUPER_FAST` with `METAL` and two with `SKIKO_RENDER_API=SOFTWARE`
+(logged as `SOFTWARE_COMPAT`). Every row was 100 % in its state. Not comparable with the table above, which was
+measured on battery and at an older commit.
+
+|   State    | Renderer | CPU s per minute (run 1, 2) | % of one core | Context switches/s | Energy impact |
+|------------|----------|----------------------------:|--------------:|-------------------:|--------------:|
+| PAUSED     | GPU      |                    0.3, 0.3 |      0.6, 0.6 |           110, 107 |      0.6, 0.6 |
+| NORMAL     | GPU      |                    7.3, 9.3 |    12.2, 15.4 |           419, 360 |    12.1, 15.5 |
+| SUPER_FAST | GPU      |                  23.5, 24.8 |    39.1, 41.4 |         1315, 1185 |    39.0, 41.4 |
+| PAUSED     | CPU      |                    0.2, 0.2 |      0.3, 0.4 |             26, 26 |      0.3, 0.3 |
+| NORMAL     | CPU      |                  62.3, 62.1 |  103.8, 103.6 |         1042, 1030 |  103.4, 103.4 |
+| SUPER_FAST | CPU      |                  63.5, 62.4 |  105.8, 103.9 |         1039, 1030 |  105.5, 103.6 |
+
+Against software rendering the GPU saves about 54 CPU seconds per minute at `NORMAL` and 39 at `SUPER_FAST` on this
+machine. The CPU renderer keeps a core busy at both speeds, so it may draw fewer frames than the GPU does. With the
+GPU, `MapChunk.copyOf` and `MapLayer.renew` together take 4 % of the event thread's time at `NORMAL` and 10 % at
+`SUPER_FAST` (their total time ÷ 40 s).
+
 ### Largest consumers
 
 From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
@@ -215,6 +239,18 @@ hundred samples at most, GPU work not included):
    table above is older than these changes.
 3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
    [#927](https://github.com/dheid/micropolis/issues/927).
+4. **Uploading the changed chunks of the large map** (GPU only, `haight.cty`, same machine and day as the table
+   [above](#drawn-by-a-gpu-and-by-the-cpu), `method-timing` over 40 s). Every `copyOf` makes a new picture of
+   266,256 bytes (a full chunk; those at the edge are smaller, so the megabytes are an upper bound), which Skia uploads as a new texture:
+
+   |   Speed    | `copyOf` per s |  average | `renew` per s |  average | uploaded |
+   |------------|---------------:|---------:|--------------:|---------:|---------:|
+   | NORMAL     |            130 | 0.101 ms |           131 | 0.222 ms |  35 MB/s |
+   | SUPER_FAST |            574 | 0.049 ms |           627 | 0.122 ms | 153 MB/s |
+
+   `renew` counts the calls that find nothing to draw, too. The times do not hold the upload itself, which happens
+   when the frame is drawn. The load average of the machine rose to 34 by the end of these recordings, so other work
+   may have lengthened the times; the counts of the two recordings of a speed fit each other.
 
 ## Project footprint
 
