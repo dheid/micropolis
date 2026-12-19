@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.testing.OtherThread
@@ -21,7 +20,7 @@ class MessagesScreenTest {
     val scene =
       ImageComposeScene(width = 300, height = 100) {
         CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-          MessagesScreen(log) { InterfaceTheme.LIGHT }
+          MessagesScreen(log)
         }
       }
     return try {
@@ -47,7 +46,7 @@ class MessagesScreenTest {
     log.append("Area must be bulldozed first.")
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        MessagesScreen(log) { InterfaceTheme.LIGHT }
+        MessagesScreen(log)
       }
     }
     onNodeWithText("Area must be bulldozed first.").assertIsDisplayed()
@@ -60,7 +59,7 @@ class MessagesScreenTest {
     log.append("Area must be bulldozed first.")
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        MessagesScreen(log) { InterfaceTheme.LIGHT }
+        MessagesScreen(log)
       }
     }
     onNodeWithText("Area must be bulldozed first. (x2)").assertIsDisplayed()
@@ -71,7 +70,7 @@ class MessagesScreenTest {
     val log = MessageLog()
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        MessagesScreen(log) { InterfaceTheme.LIGHT }
+        MessagesScreen(log)
       }
     }
     log.append("Power lines are needed.")
@@ -84,7 +83,7 @@ class MessagesScreenTest {
     val log = MessageLog()
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        MessagesScreen(log) { InterfaceTheme.LIGHT }
+        MessagesScreen(log)
       }
     }
     repeat(MANY_MESSAGES) { log.append("Message $it") }

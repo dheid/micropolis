@@ -36,6 +36,11 @@ public final class EvaluationModel {
     return percent(evaluation.getCityYes());
   }
 
+  /** The share of the citizens who think the mayor does a good job, in percent. */
+  public int getYesShare() {
+    return evaluation.getCityYes();
+  }
+
   public String getNoText() {
     return percent(evaluation.getCityNo());
   }
@@ -47,7 +52,8 @@ public final class EvaluationModel {
       int votes = evaluation.getProblemVotes().getOrDefault(problem, 0);
       if (votes > 0) {
         rows.add(
-            new ProblemRow(CITY_STRINGS.getString("problem." + problem.name()), percent(votes)));
+            new ProblemRow(
+                CITY_STRINGS.getString("problem." + problem.name()), percent(votes), votes));
       }
     }
     return rows;

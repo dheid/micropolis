@@ -16,7 +16,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.loadGameImage
 import micropolisj.testing.ReleaseProbe
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -32,7 +31,6 @@ class DemandGaugeTest {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
       DemandGauge(
         ShownDemand(model, model),
-        loadGameImage("/game-images/icons/demandg.png"),
         DemandColors.forTheme(InterfaceTheme.LIGHT),
       ) {
         clicks.add("open")
@@ -112,7 +110,6 @@ class DemandGaugeTest {
       if (visible.value) {
         DemandGauge(
           ShownDemand(demand, demand),
-          loadGameImage("/game-images/icons/demandg.png"),
           DemandColors.forTheme(InterfaceTheme.LIGHT),
         ) {}
       }
@@ -131,7 +128,6 @@ class DemandGaugeTest {
       owner.value?.let {
         DemandGauge(
           ShownDemand(it, it),
-          loadGameImage("/game-images/icons/demandg.png"),
           DemandColors.forTheme(InterfaceTheme.LIGHT),
         ) {}
       }

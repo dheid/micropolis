@@ -19,7 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,9 +28,13 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
 /**
- * A button of the status bar around [content]: it fills under the pointer and while pressed, rings
- * while focused and explains itself with [tip]. [outline] makes a value look like a button.
+ * A button of the status bar around [content] on a card: it fills under the pointer and while
+ * pressed, rings while focused and explains itself with [tip]. [outline] makes a value look like a
+ * button.
  */
+// how much of the accent tints a pressed control
+private const val PRESSED_TINT = 0.16f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BarControl(
@@ -46,9 +50,10 @@ internal fun BarControl(
   val scheme = MaterialTheme.colorScheme
   val fill =
     when {
-      pressed -> scheme.secondaryContainer
+      pressed ->
+        scheme.primary.copy(alpha = PRESSED_TINT).compositeOver(scheme.surfaceContainerLowest)
       hovered -> scheme.surfaceVariant
-      else -> Color.Transparent
+      else -> scheme.surfaceContainerLowest
     }
   val shape = MicropolisTheme.shapes.control
   val border = if (outline == null) Modifier else Modifier.border(outline, shape)
@@ -65,8 +70,8 @@ internal fun BarControl(
         )
         .background(fill, shape)
         .then(border)
-        .padding(horizontal = MicropolisTheme.spacing.xs),
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+        .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.xs),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
       verticalAlignment = Alignment.CenterVertically,
       content = content,
     )

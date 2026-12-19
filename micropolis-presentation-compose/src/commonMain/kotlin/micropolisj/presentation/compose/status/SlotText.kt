@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -21,7 +22,7 @@ internal fun SlotText(
   align: TextAlign,
   modifier: Modifier = Modifier,
 ) {
-  val style = MicropolisTheme.type.value
+  val style = MicropolisTheme.type.value.copy(fontWeight = FontWeight.SemiBold)
   val measurer = rememberTextMeasurer()
   val density = LocalDensity.current
   val width =

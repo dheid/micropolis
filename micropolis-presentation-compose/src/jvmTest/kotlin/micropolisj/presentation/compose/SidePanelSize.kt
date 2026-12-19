@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.dp
-import micropolisj.presentation.client.minimap.MiniMapLayout
+import micropolisj.presentation.compose.sidepanel.SIDE_PANEL_WIDTH
 
 private const val PANEL_HEIGHT = 900
 
@@ -17,5 +17,5 @@ private const val PANEL_HEIGHT = 900
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.setContentInSidePanelSize(content: @Composable () -> Unit) = setContent {
-  Box(Modifier.size(MiniMapLayout.WIDTH.dp, PANEL_HEIGHT.dp)) { content() }
+  Box(Modifier.size(SIDE_PANEL_WIDTH.dp, PANEL_HEIGHT.dp)) { content() }
 }
