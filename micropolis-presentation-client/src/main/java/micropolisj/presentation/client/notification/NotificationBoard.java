@@ -56,7 +56,7 @@ public final class NotificationBoard {
   }
 
   private void open(Notice notice) {
-    view = new NotificationView(notice, city.tiles());
+    view = new NotificationView(notice, city);
     notifyListeners();
   }
 

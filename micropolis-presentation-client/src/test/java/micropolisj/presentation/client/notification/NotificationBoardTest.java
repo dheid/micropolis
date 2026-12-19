@@ -43,7 +43,7 @@ class NotificationBoardTest {
   void showsTheMapOfTheCityAroundTheNotice() {
     board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
 
-    assertThat(shown().tiles()).isSameAs(city.tiles());
+    assertThat(shown().city()).isSameAs(city);
   }
 
   @Test

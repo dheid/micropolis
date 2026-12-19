@@ -49,7 +49,7 @@ class NotificationBoardChangesTest {
 
     board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
 
-    assertThat(board.getView()).extracting(NotificationView::tiles).isSameAs(other.tiles());
+    assertThat(board.getView()).extracting(NotificationView::city).isSameAs(other);
   }
 
   @Test
