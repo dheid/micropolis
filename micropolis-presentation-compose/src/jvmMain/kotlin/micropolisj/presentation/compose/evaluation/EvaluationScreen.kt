@@ -51,7 +51,7 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
   ) {
     Heading(guiText("public-opinion"))
     Text(guiText("public-opinion-1"))
-    OpinionBar(reading.yesShare)
+    OpinionBar(reading.yesShare, reading.hasOpinion)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
       Text("${guiText("public-opinion-yes")} ${reading.yes}", style = MicropolisTheme.type.value)
       Text("${guiText("public-opinion-no")} ${reading.no}", style = MicropolisTheme.type.value)
@@ -88,6 +88,7 @@ internal fun EvaluationScore(model: EvaluationModel, events: CityEventSource) {
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    Text(guiText("evaluation.score"), style = MicropolisTheme.type.caption)
     Text(reading.score, style = MicropolisTheme.type.value, fontWeight = FontWeight.SemiBold)
     Text(reading.scoreChange, style = MicropolisTheme.type.caption)
   }
@@ -133,6 +134,7 @@ private fun Entry(label: String, value: String) {
 private data class EvaluationReading(
   val yes: String,
   val yesShare: Int,
+  val hasOpinion: Boolean,
   val no: String,
   val problems: List<ProblemRow>,
   val population: String,
@@ -148,6 +150,7 @@ private data class EvaluationReading(
       EvaluationReading(
         yes = model.yesText,
         yesShare = model.yesShare,
+        hasOpinion = model.hasOpinion(),
         no = model.noText,
         problems = model.problems,
         population = model.populationText,

@@ -23,6 +23,10 @@ class EvaluationLayoutTest {
       override fun getProblemOrder() = arrayOf(CityProblem.CRIME)
 
       override fun getProblemVotes() = mapOf(CityProblem.CRIME to 30)
+
+      override fun getCityYes() = 70
+
+      override fun getCityNo() = 30
     }
 
   private fun ComposeUiTest.show() = setContent {

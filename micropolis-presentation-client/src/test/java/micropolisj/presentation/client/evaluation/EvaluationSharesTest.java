@@ -23,4 +23,16 @@ class EvaluationSharesTest {
 
     assertThat(model.getProblems().get(0).votes()).isEqualTo(30);
   }
+
+  @Test
+  void knowsNoOpinionWhileNobodyVoted() {
+    assertThat(model.hasOpinion()).isFalse();
+  }
+
+  @Test
+  void knowsTheOpinionOnceSomebodyVoted() {
+    evaluation.setCityNo(10);
+
+    assertThat(model.hasOpinion()).isTrue();
+  }
 }

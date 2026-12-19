@@ -36,20 +36,26 @@ private val PROBLEM_BAR_WIDTH = 96.dp
 private val SHARE_WIDTH = 44.dp
 
 /**
- * The share of the yes votes as a bar: the accent for yes, a faint red for no. The numbers follow
+ * The share of the yes votes as a bar: the accent for yes, a faint red for no, and a neutral track
+ * while nobody voted ([known] false), so that a new city does not look disliked. The numbers follow
  * as text, so the bar itself says nothing to a screen reader.
  */
 @Composable
-internal fun OpinionBar(yesShare: Int) {
+internal fun OpinionBar(yesShare: Int, known: Boolean) {
   val scheme = MaterialTheme.colorScheme
   val yes = scheme.primary
   val no = scheme.error.copy(alpha = NO_ALPHA).compositeOver(scheme.surfaceContainerLowest)
+  val track = scheme.outlineVariant
   Canvas(
     Modifier.fillMaxWidth()
       .height(OPINION_HEIGHT)
       .clip(RoundedCornerShape(OPINION_HEIGHT / 2))
-      .testTag("opinion.bar")
+      .testTag(if (known) "opinion.bar" else "opinion.none")
   ) {
+    if (!known) {
+      drawRect(track)
+      return@Canvas
+    }
     val split = size.width * yesShare.coerceIn(0, PERCENT.toInt()) / PERCENT
     drawRect(no)
     drawRect(yes, size = Size(split, size.height))

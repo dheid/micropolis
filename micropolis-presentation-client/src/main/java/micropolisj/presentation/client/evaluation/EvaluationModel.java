@@ -32,6 +32,11 @@ public final class EvaluationModel {
   private final EvaluationView evaluation;
   private final IntSupplier gameLevel;
 
+  /** Whether any citizen voted on the mayor yet; a new city has no opinion. */
+  public boolean hasOpinion() {
+    return evaluation.getCityYes() + evaluation.getCityNo() > 0;
+  }
+
   public String getYesText() {
     return percent(evaluation.getCityYes());
   }
@@ -83,8 +88,10 @@ public final class EvaluationModel {
     return number(evaluation.getCityScore());
   }
 
+  /** The annual change of the score, a rise marked with a plus sign. */
   public String getScoreChangeText() {
-    return number(evaluation.getDeltaCityScore());
+    int change = evaluation.getDeltaCityScore();
+    return change > 0 ? "+" + number(change) : number(change);
   }
 
   private static String percent(int whole) {
