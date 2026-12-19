@@ -103,6 +103,11 @@ compare themes and interface sizes (a window wider than the virtual screen cuts 
 `.claude/skills/play-check/menu-shot.sh <jar> <menu x> "Up Return" <out.png>` starts the jar in Xvfb, opens the menu at
 that x position (Help is at 311) and takes the screenshot (the Help menu holds Manual and About).
 
+## Shortcut: energy use per state
+
+`.claude/skills/play-check/energy/energy.sh <jar> [state ...]` prints what the game costs running, paused, minimized,
+covered and so on ([docs/SUSTAINABILITY.md](../../../docs/SUSTAINABILITY.md#measuring)).
+
 ## 6. Finish
 
 Read the log of the game for `Exception|Error` (`grep -E "Exception|Error" | grep -v "Linux GL context"`;

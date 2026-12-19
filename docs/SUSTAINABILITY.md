@@ -42,8 +42,88 @@ behavior. It does not affect determinism: a paused game takes no simulation step
 
 ## Measuring
 
-Compare the same city, speed and window size before and after a change, with JDK Flight Recorder (CPU load) or the
-operating system's power tools, in three states: running, paused and minimized. Put the numbers into the PR.
+Measure the same way before and after a change and put both tables into the PR. CPU time says what the game costs; the
+power tools of the system add what the whole machine draws.
+
+### The script
+
+[`energy.sh`](../.claude/skills/play-check/energy/energy.sh) starts the player JAR once per state with the sample city
+`haight.cty`, in the default window at 100 %, English, without sound and autosave, with settings of its own, so that
+the player's settings stay untouched. After 15 s to settle it measures 60 s (`SETTLE` and `MEASURE` change that) and
+prints one row per state; all states take about 18 minutes, single states can be named.
+
+```bash
+./gradlew shadowJar
+.claude/skills/play-check/energy/energy.sh build/libs/micropolis-<version>.jar
+```
+
+The states are the six speeds in front (`SUPER_SLOW` to `SUPER_FAST`, `PAUSED`), `MINIMIZED`, `BACKGROUND` (another
+window has the focus), `COVERED` (another window lies over the game), each of the last three also with "Pause in the
+Background and When Minimized" switched off (`_NO_PAUSE`), and `DIALOG` (the yearly budget dialog stays open). The
+column "In state" says how much of the time the game really was in the state; repeat a row below 100 %. Do not use the
+machine during a run, keep it on battery and close other programs. Numbers of different machines cannot be compared,
+and two runs on one machine differ by some percent, more while the just-in-time compiler still works.
+
+### Linux
+
+Needs a JDK and, without a display, `xvfb-run`. A virtual display has no window manager, so `MINIMIZED` needs a real
+desktop session. The column "Package W" is filled where `/sys/class/powercap/intel-rapl:0/energy_uj` is readable;
+otherwise measure the whole machine next to a run with `sudo powerstat -R 1 60`, or one state with
+`sudo perf stat -a -e power/energy-pkg/ -- sleep 60`. The CPU time of a game started by hand is in the fields 14 and 15
+of `/proc/<pid>/stat`.
+
+### macOS
+
+The script keeps the display awake and reads context switches and "Energy Impact" from `top`, as Activity Monitor
+shows them. Package and GPU power need root; run this next to a state:
+
+```bash
+sudo powermetrics --samplers tasks,cpu_power,gpu_power -i 60000 -n 1
+```
+
+### Windows
+
+Run the script in Git Bash with the classpath separator `;` in its two `-cp` arguments, or compile
+`.claude/skills/play-check/energy/*.java` against the JAR and run `EnergyProbe <state> 15 60` with the properties the
+script sets. For the energy of the process use `powercfg /srumutil /output srum.csv /csv` (as administrator), or record
+a trace with Windows Performance Recorder (profile "Power usage").
+
+## Baseline
+
+2026-12-19, commit `855daeff`, MacBook Pro (M1, 8 GB, built-in 2880 × 1800 display), macOS 27.3, on battery without
+low power mode, JDK 25.0.5.1, `energy.sh` with 15 s settling and 60 s measuring. Package power was not measured,
+because it needs root.
+
+|        State        | CPU s per minute | % of one core | Context switches/s | Energy impact |
+|---------------------|-----------------:|--------------:|-------------------:|--------------:|
+| SUPER_SLOW          |              1.4 |           2.3 |                179 |           2.3 |
+| SLOW                |              2.8 |           4.6 |                183 |           4.6 |
+| NORMAL              |             10.4 |          17.4 |                384 |          17.3 |
+| FAST                |             23.9 |          39.8 |               1200 |          39.7 |
+| SUPER_FAST          |             37.3 |          62.2 |                856 |          61.8 |
+| PAUSED              |              0.3 |           0.4 |                 88 |           0.4 |
+| MINIMIZED           |              0.3 |           0.4 |                 87 |           0.4 |
+| MINIMIZED_NO_PAUSE  |              7.8 |          12.9 |                260 |          12.9 |
+| BACKGROUND          |              0.3 |           0.6 |                108 |           0.6 |
+| BACKGROUND_NO_PAUSE |             12.3 |          20.5 |                334 |          20.5 |
+| COVERED             |              0.3 |           0.5 |                 86 |           0.5 |
+| COVERED_NO_PAUSE    |              9.8 |          16.4 |                351 |          16.4 |
+| DIALOG              |              0.4 |           0.7 |                174 |           0.6 |
+
+Idle states cost almost nothing; a running city is what drains the battery. With the pause in the background switched off,
+a minimized game still costs most of what a visible one does.
+
+### Largest consumers
+
+From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
+hundred samples at most, GPU work not included):
+
+1. **Redrawing the mini map** (`MiniMapBitmap.makeImage`, `MiniMapScene.cellAt`): the most frequent methods in both
+   profiles – [#920](https://github.com/dheid/micropolis/issues/920).
+2. **The simulation and the work of each step on the event thread** (`CityMap`, traffic, smoothing), which grows with
+   the speed – [#928](https://github.com/dheid/micropolis/issues/928).
+3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
+   [#927](https://github.com/dheid/micropolis/issues/927).
 
 ## Project footprint
 
