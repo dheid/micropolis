@@ -1018,4 +1018,8 @@ once they turn into a general rule; delete them once fixed.
   `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
 - 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
   one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
+- 2026-12-19 – A new class with its test class first showed `TooManyMethods` (10 per class, test classes too) only in the
+  full `-p <module> build` – run `.claude/scripts/quick-check.sh <module>` right after writing them, and put the money,
+  number and percent formats in `LocalizedNumbers` rather than in `GameFormats`; `sd` also turns `$` in a replacement into a
+  capture reference, so edit Java strings that contain `$` (money) with `Edit`.
 
