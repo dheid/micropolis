@@ -1,8 +1,6 @@
 package micropolisj.presentation.client.status;
 
-import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
@@ -11,6 +9,7 @@ import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.LocalizedNumbers;
 
 /**
  * What the status bar shows: name, category and game level, date, funds, change of the funds,
@@ -43,8 +42,7 @@ public final class StatusBarModel {
 
   public void showCensus(SimulationTime time, int cityPopulation) {
     date = GameFormats.date(time.getCityTime());
-    population =
-        NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT)).format(cityPopulation);
+    population = LocalizedNumbers.number(cityPopulation);
     changed();
   }
 

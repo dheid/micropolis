@@ -1,10 +1,9 @@
 package micropolisj.presentation.client.status;
 
-import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.LocalizedNumbers;
 
 /**
  * The longest forms of the values of the status bar in the player's locale, so that a front end can
@@ -41,8 +40,6 @@ public record LongestValues(
         List.of(
             GameFormats.fundsChange(Integer.MAX_VALUE),
             GameFormats.fundsChange(-Integer.MAX_VALUE)),
-        List.of(
-            NumberFormat.getInstance(Locale.getDefault(Locale.Category.FORMAT))
-                .format(WIDE_POPULATION)));
+        List.of(LocalizedNumbers.number(WIDE_POPULATION)));
   }
 }

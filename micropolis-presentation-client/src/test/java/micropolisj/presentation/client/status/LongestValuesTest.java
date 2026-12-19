@@ -30,7 +30,7 @@ class LongestValuesTest {
 
   @Test
   void holdsTheLongestFunds() {
-    assertThat(LongestValues.ofDefaultLocale().funds()).containsExactly("$-2,147,483,648");
+    assertThat(LongestValues.ofDefaultLocale().funds()).containsExactly("-$2,147,483,648");
   }
 
   @Test
