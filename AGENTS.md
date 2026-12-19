@@ -1074,4 +1074,9 @@ once they turn into a general rule; delete them once fixed.
   game, not only the engine, and time a step with Flight Recorder's `method-timing`
   ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)); `jdk.CPUTimeSample` blames the wrong methods (safepoint bias), and wall
   clock times of a benchmark vary with the builds of other sessions, so compare thread CPU time (`tools/StepProbe.java`).
+- 2026-12-19 – Moving the drawing of the small map from the step into a frame callback (`withFrameNanos`, woken by a
+  conflated `Channel`) cut the step to a quarter but raised the CPU time of the game by 40 %: of five reports a tick the
+  waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
+  channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
+  `energy.sh` and the number of frames ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)), not only the time of the step.
 

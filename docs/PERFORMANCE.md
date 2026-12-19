@@ -50,13 +50,20 @@ For the methods that take the time, record `settings=profile,jdk.ExecutionSample
 next safepoint, so they blame loops and allocations for the code before them: use them for the share of a phase, not of
 a method.
 
+A step that got cheaper may only have moved its work into the frame, or made the game draw more frames. So also compare
+the CPU seconds per minute that `energy.sh` prints, and time the frames with
+`org.jetbrains.skiko.SkiaLayer::update$org_jetbrains_skiko_skiko`, which runs once for each frame of the window: their
+number should stay that of `SimulationLoop::tick`.
+
 Rules:
 
 - **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
   `jcmd`, or a JMH benchmark in a dedicated source set. Put numbers before/after into the PR.
 - **A listener of the city pays for every step.** The fastest speed takes five steps for one frame, so a `MapListener`
   only notes what changed (`tilesAnimated`, `tileChanged`) and leaves the drawing to the frame, and to the part in view
-  (`MapLayer` draws the next image of the loops when the map draws their chunk).
+  (`MapLayer` draws a changed tile and the next image of the loops when the map draws their chunk; `MiniMapPicture`
+  draws the loops of the small map in the frame after the report, with `withFrameNanos`, and only counts a change
+  when a pixel differs).
 - What the engine asks for every tile (the successor of a tile, whether it loops, its behavior, its pollution) comes
   from a table by tile number that is filled once (`TileLoops`, `MapScan`, `TileSpec`), never from the attributes of
   `tiles.rc`, which are texts.
@@ -66,7 +73,7 @@ Rules:
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable.
 - Rendering: draw only what changed (the large map keeps its tiles in one picture and draws a tile
-  again only when the city reports it changed, and the tiles that loop once a frame, in the chunks in view; scrolling and zooming draw that picture elsewhere;
+  again only after the city reported it changed, and the tiles that loop, both once a frame and in the chunks in view; scrolling and zooming draw that picture elsewhere;
   it draws the picture in chunks of 16 × 16 tiles, only those in view, each from an unchangeable copy that is made anew only
   after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`),
   cache tile images, never decode or scale images while drawing a frame, never allocate large

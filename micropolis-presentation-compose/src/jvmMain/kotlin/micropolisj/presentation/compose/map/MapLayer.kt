@@ -30,9 +30,9 @@ private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
  * The tiles of [city] in one picture, a tile [SHEET_TILE] pixels large, as [motion] shows them. It
  * draws a tile again only when the city reports that it changed, so the map is not drawn tile by
  * tile for every frame; scrolling and zooming only draw this picture elsewhere. The map draws the
- * picture in [chunks], so that a change renews only the chunks it touches. The tiles that loop get
- * their next image when the map draws their chunk, not when the city reports it: a fast city
- * reports several next images for one frame, and most loops are outside the view.
+ * picture in [chunks], so that a change renews only the chunks it touches. A changed tile and the
+ * tiles that loop are drawn when the map draws their chunk, not when the city reports them: a fast
+ * city reports several changes and next images for one frame, and most of them outside the view.
  */
 internal class MapLayer(
   val city: MapSource,
@@ -45,7 +45,7 @@ internal class MapLayer(
   private val rows = tiles.height
   private val scope = CanvasDrawScope()
   /**
-   * The picture of all tiles, which the chunks copy. A loop shows the image it had when
+   * The picture of all tiles, which the chunks copy. A tile shows what it showed when
    * [forEachChunkIn] last reached its chunk.
    */
   val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
@@ -84,6 +84,12 @@ internal class MapLayer(
   /** The [loopFrame] whose images the loops of each chunk show in the picture, row by row. */
   private val shownLoopFrames = IntArray(chunks.size)
 
+  /** Whether the tile at each place shows another image than the picture, row by row. */
+  private val stale = BooleanArray(columns * rows)
+
+  /** Whether a tile of each chunk is [stale], row by row. */
+  private val staleChunks = BooleanArray(chunks.size)
+
   init {
     drawAll()
   }
@@ -99,20 +105,23 @@ internal class MapLayer(
     }
     chunks.forEach(MapChunk::changed)
     shownLoopFrames.fill(loopFrame)
+    stale.fill(false)
+    staleChunks.fill(false)
   }
 
-  /** Draws the tile at [x] and [y] anew. */
-  fun draw(x: Int, y: Int) {
+  /** Draws the tile at [x] and [y] anew when the map next draws its chunk. */
+  fun redraw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
-      paint { drawTile(motion.shownTile(tiles, x, y), frames, sheets, SHEET_TILE, x, y) }
-      changedTile(x, y)
+      stale[y * columns + x] = true
+      staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
+      tilesVersion++
     }
   }
 
   /** Calls [action] with the picture of each chunk that has pixels in [area] of the picture. */
   fun forEachChunkIn(area: IntRect, action: (MapChunk, ImageBitmap) -> Unit) {
-    // all of them before the first picture is made, because a loop also changes its neighbor chunk
-    showLoopsAround(area)
+    // all of them before the first picture is made, because a tile also changes its neighbor chunk
+    renewAround(area)
     val first = chunkColumnOf(area.left)
     val last = chunkColumnOf(area.right - 1)
     for (row in chunkRowOf(area.top)..chunkRowOf(area.bottom - 1)) {
@@ -134,7 +143,7 @@ internal class MapLayer(
 
   override fun tileChanged(xpos: Int, ypos: Int) {
     tiles.restart(xpos, ypos)
-    draw(xpos, ypos)
+    redraw(xpos, ypos)
   }
 
   override fun tilesAnimated() {
@@ -144,26 +153,34 @@ internal class MapLayer(
   }
 
   // the chunks with pixels in the area, and those beside it, of which a chunk copies a pixel
-  private fun showLoopsAround(area: IntRect) {
+  private fun renewAround(area: IntRect) {
     val first = chunkColumnOf(area.left - 1)
     val last = chunkColumnOf(area.right)
     for (row in chunkRowOf(area.top - 1)..chunkRowOf(area.bottom)) {
       for (column in first..last) {
-        val index = row * chunkColumns + column
-        if (shownLoopFrames[index] != loopFrame) {
-          shownLoopFrames[index] = loopFrame
-          showLoopsIn(chunks[index].area)
-        }
+        renew(row * chunkColumns + column)
       }
     }
   }
 
   // called while the map is drawn, so it must not count a change that would draw the map again
-  private fun showLoopsIn(area: IntRect) {
+  private fun renew(chunk: Int) {
+    val showsNextImages = shownLoopFrames[chunk] != loopFrame
+    if (!showsNextImages && !staleChunks[chunk]) {
+      return
+    }
+    shownLoopFrames[chunk] = loopFrame
+    staleChunks[chunk] = false
+    val area = chunks[chunk].area
     onPicture {
       for (y in area.top / SHEET_TILE until area.bottom / SHEET_TILE) {
         for (x in area.left / SHEET_TILE until area.right / SHEET_TILE) {
-          if (tiles.isLooping(x, y)) {
+          val place = y * columns + x
+          if (stale[place]) {
+            stale[place] = false
+            drawTile(motion.shownTile(tiles, x, y), frames, sheets, SHEET_TILE, x, y)
+            changedTile(x, y)
+          } else if (showsNextImages && tiles.isLooping(x, y)) {
             drawTile(tiles.getTile(x, y).code, frames, sheets, SHEET_TILE, x, y)
             changedTile(x, y)
           }
