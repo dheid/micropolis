@@ -63,6 +63,7 @@ dependencies {
   // Gradle picks guava-android here through Guava's module metadata
   api(libs.guava)
   api(libs.slf4j.api)
+  api(libs.jackson.databind)
   compileOnly(libs.jspecify)
   compileOnly(libs.lombok)
   annotationProcessor(libs.lombok)
