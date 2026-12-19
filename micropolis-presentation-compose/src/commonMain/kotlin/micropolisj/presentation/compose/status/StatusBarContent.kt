@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.focus.insideFocusRing
@@ -54,6 +56,10 @@ private val TRACK_PADDING = 3.dp
 private val SEGMENT_GAP = 2.dp
 private val TRACK_SHAPE = RoundedCornerShape(8.dp)
 private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
+
+// a narrower bar leaves out the cash flow, which the budget shows, and moves its parts closer, so
+// that the rest stays whole, with the wider fonts of some systems too
+private val FULL_WIDTH = 1000.dp
 
 // how much of the text color tints the track of the speeds, so that it sets off from the bar
 private const val TRACK_TINT = 0.07f
@@ -117,26 +123,31 @@ public fun StatusBarContent(
   demand: @Composable () -> Unit = {},
   onOpenBudget: () -> Unit,
 ) {
-  Row(
-    modifier
-      .fillMaxWidth()
-      .fillMaxHeight()
-      .background(MaterialTheme.colorScheme.surfaceContainer)
-      .padding(horizontal = MicropolisTheme.spacing.m),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    // measured after the speeds, so that a bar that is too narrow cuts values and not buttons
-    Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
-      Values(texts, onOpenBudget)
-      GroupDivider()
-      demand()
+  BoxWithConstraints(modifier.fillMaxWidth().fillMaxHeight()) {
+    val full = maxWidth >= FULL_WIDTH
+    val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
+    Row(
+      Modifier.fillMaxWidth()
+        .fillMaxHeight()
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .padding(horizontal = edge),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      // measured after the speeds, so that a bar that is too narrow cuts values and not buttons
+      Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
+        Values(texts, full, onOpenBudget)
+        GroupDivider(edge)
+        demand()
+      }
+      Speeds(texts.speedLabel, speeds)
     }
-    Speeds(texts.speedLabel, speeds)
   }
 }
 
 @Composable
-private fun RowScope.Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
+private fun RowScope.Values(texts: StatusTexts, full: Boolean, onOpenBudget: () -> Unit) {
+  val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
+  val gap = if (full) MicropolisTheme.spacing.l else MicropolisTheme.spacing.m
   if (texts.cityName.isNotEmpty()) {
     // the window title has the name too, so it gives way before a value is cut
     Column(Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) {}) {
@@ -153,21 +164,28 @@ private fun RowScope.Values(texts: StatusTexts, onOpenBudget: () -> Unit) {
         maxLines = 1,
       )
     }
-    GroupDivider()
+    GroupDivider(edge)
   }
   Captioned(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
-  Gap()
+  Gap(gap)
   Funds(texts, onOpenBudget)
-  Gap()
+  Gap(gap)
+  if (full) {
+    CashFlow(texts)
+    Gap(gap)
+  }
+  Captioned(texts.populationLabel) {
+    SlotText(texts.population, texts.slots.populations, TextAlign.End)
+  }
+}
+
+@Composable
+private fun CashFlow(texts: StatusTexts) {
   Captioned(
     texts.cashFlowLabel,
     Modifier.semantics { contentDescription = texts.cashFlowDescription },
   ) {
     SlotText(texts.cashFlow, texts.slots.cashFlows, TextAlign.End)
-  }
-  Gap()
-  Captioned(texts.populationLabel) {
-    SlotText(texts.population, texts.slots.populations, TextAlign.End)
   }
 }
 
@@ -194,14 +212,14 @@ private fun Funds(texts: StatusTexts, onOpenBudget: () -> Unit) {
 }
 
 @Composable
-private fun Gap() {
-  Box(Modifier.size(MicropolisTheme.spacing.l, MicropolisTheme.spacing.xs))
+private fun Gap(width: Dp) {
+  Box(Modifier.size(width, MicropolisTheme.spacing.xs))
 }
 
 @Composable
-private fun GroupDivider() {
+private fun GroupDivider(padding: Dp) {
   VerticalDivider(
-    Modifier.padding(horizontal = MicropolisTheme.spacing.m).height(MicropolisTheme.sizes.control),
+    Modifier.padding(horizontal = padding).height(MicropolisTheme.sizes.control),
     thickness = MicropolisTheme.sizes.divider,
     color = MaterialTheme.colorScheme.outlineVariant,
   )

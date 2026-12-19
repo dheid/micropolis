@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -60,7 +62,9 @@ class StatusBarWidthTest {
                   statusSlots(LongestValues.ofDefaultLocale()),
                 ),
                 List(6) { SpeedChoice("speed $it", it, false) {} },
-                demand = { Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT)) },
+                demand = {
+                  Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT).testTag("demand"))
+                },
                 onOpenBudget = {},
               )
             }
@@ -70,8 +74,25 @@ class StatusBarWidthTest {
       widths =
         onNodeWithText("100,000").getUnclippedBoundsInRoot().width.value to
           onNodeWithContentDescription("speed 5").getUnclippedBoundsInRoot().width.value
+      demandWidth = onNodeWithTag("demand").getUnclippedBoundsInRoot().width.value
     }
     return widths
+  }
+
+  // how wide the demand gauge came out, the first part a narrow bar squeezes
+  private var demandWidth = 0f
+
+  private fun isWhole(language: String, barWidth: Int): Boolean {
+    val population = widths(language, barWidth, cityName = "").first
+    val squeezed = demandWidth
+    return squeezed == DEMAND_WIDTH.value &&
+      population == widths(language, AMPLE_WIDTH, cityName = "").first
+  }
+
+  // a window of 1600 pixels at an interface size of 200 %
+  @Test
+  fun aNarrowBarShowsDateFundsPopulationAndDemandWholeInEveryLanguage() {
+    assertThat(LANGUAGES.filterNot { isWhole(it, NARROW_WIDTH) }).isEmpty()
   }
 
   @Test

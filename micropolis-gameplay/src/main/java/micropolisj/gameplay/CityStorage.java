@@ -18,6 +18,7 @@ import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.evaluation.CityEval;
+import micropolisj.gameplay.evaluation.SizeClass;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.persistence.CityFile;
 import micropolisj.gameplay.persistence.CityRecord;
@@ -69,6 +70,9 @@ public final class CityStorage {
     CityRecord started = startingScenario(read(source), toPlay, parts.getSettings().getOptions());
     restore(started);
     opened();
+    // the files of the scenarios store a class that does not fit their population
+    evaluation.setCityClass(SizeClass.forPopulation(evaluation.getCityPop()));
+    parts.getCityEvents().evaluationChanged();
   }
 
   /** Tells the parts and the listeners that the city has been replaced by a loaded one. */

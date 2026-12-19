@@ -53,6 +53,6 @@ class SettingsFocusTest {
     show()
     onNodeWithText("Display").performClick()
 
-    assertThat(onNodeWithContentDescription("Language").showsFocusRing()).isTrue()
+    assertThat(onNodeWithContentDescription("Language (After Restart)").showsFocusRing()).isTrue()
   }
 }

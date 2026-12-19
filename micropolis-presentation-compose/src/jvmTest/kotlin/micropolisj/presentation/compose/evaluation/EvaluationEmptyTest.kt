@@ -56,6 +56,6 @@ class EvaluationEmptyTest {
   }
 
   private companion object {
-    const val HINT = "No problems named yet. They appear once people live in the city."
+    const val HINT = "No problems named yet. Residents name them at the yearly evaluation."
   }
 }

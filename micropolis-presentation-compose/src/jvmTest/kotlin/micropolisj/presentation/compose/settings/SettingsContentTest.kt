@@ -200,7 +200,7 @@ class SettingsContentTest {
     show()
     section("Display")
 
-    onNode(hasContentDescription("Language")).performClick()
+    onNode(hasContentDescription("Language (After Restart)")).performClick()
     onNodeWithText("Deutsch").performClick()
 
     assertThat(save().language()).isEqualTo("de")

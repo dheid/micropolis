@@ -38,6 +38,9 @@ class SettingsAlignmentTest {
   fun linesUpTheChoicesAndTheDropDowns() = runComposeUiTest {
     showDisplay()
 
-    assertThat(listOf(edges("Color Theme"), edges("Language"), edges("Zoom")).distinct()).hasSize(1)
+    assertThat(
+        listOf(edges("Color Theme"), edges("Language (After Restart)"), edges("Zoom")).distinct()
+      )
+      .hasSize(1)
   }
 }
