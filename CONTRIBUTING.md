@@ -235,7 +235,7 @@ in the package of the class under test. Practical help:
 | `Quick check`                      | Formatting and compilation with Error Prone and NullAway only, reusing the compiled code of `main`, so most mistakes show up within about a minute. Not a required check; `Static analysis` repeats it. When it fails, the run is cancelled, so fix that finding first.                                                                                                                                                       |
 | `Android check`                    | Lint and D8 of foundation, gameplay and client against Android (`minSdk` 35, API 37), next to the builds                                                                                                                                                                                                                                                                                                                      |
 | `Shell scripts` (ShellCheck)       | Runs only when a shell script in `packaging/` (or `.shellcheckrc`) changes; every ShellCheck finding, warnings included, fails it. Run `shellcheck packaging/*.sh packaging/icons/generate.sh` locally. Not a required check.                                                                                                                                                                                                 |
-| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above)                                                                                                                                                                                                                                                                                                                                                        |
+| `semantic-title`                   | PR title follows Conventional Commits with an allowed type (see above); a major or minor release has its news for players (section 6)                                                                                                                                                                                                                                                                                         |
 | `Analyze (java-kotlin / actions)`  | Static security analysis of Java code and workflows                                                                                                                                                                                                                                                                                                                                                                           |
 | `dependency-review`                | New dependencies have no known vulnerabilities                                                                                                                                                                                                                                                                                                                                                                                |
 | `Package (…)`                      | Installers still build, install and start – only runs if you touch `packaging/` or the Package workflow                                                                                                                                                                                                                                                                                                                       |
@@ -260,13 +260,18 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 1. Merged PRs with `fix:` / `feat:` titles land on `main`. The **Release** workflow keeps a pull request
    *"chore(main): release x.y.z"* up to date. It contains the new version in `gradle.properties` and the generated `CHANGELOG.md`.
-2. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
+2. **Write the news for players** before merging it: an entry for the version in `website/src/news.json`, merged to `main` in a pull
+   request of its own, because release-please overwrites the release PR. Give it a title and at most three points that start with the
+   benefit, without technical terms, or `"points": []` if nothing changes for players (the site then keeps showing the
+   previous news). `semantic-title` keeps the PR of a major or minor release red until the entry exists; use
+   *Re-run failed jobs* after adding it, and reread the text if more features landed since.
+3. **Merging that PR is the release:** a tag `vx.y.z` and a **draft** GitHub release are created, the JAR and its
    CycloneDX SBOM are attached, contributors other than the maintainer and bots are thanked in the
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
    Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget.
-3. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
+4. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to a Maven repository (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
    [dheid/homebrew-micropolis](https://github.com/dheid/homebrew-micropolis) takes the release up by itself within a
@@ -413,7 +418,7 @@ npm run build           # writes dist/
                         # without network, with the made-up release of tests/fixtures/release.json:
                         #   MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build
 npm run check-links     # internal links and fragments, and no word glued to a link or code element
-npm test                # the manual translations match, the release fixture has a file for every download
+npm test                # the manual translations match, the release fixture has a file for every download, the news are short
                         # and the check for glued words finds them
 npm run preview         # serves dist/ at http://localhost:4321
 ```

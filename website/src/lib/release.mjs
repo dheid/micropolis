@@ -67,22 +67,6 @@ async function readLatestRelease() {
   return response.json();
 }
 
-/** One bullet of the release notes, without the links of release-please. */
-function plainBullets(notes) {
-  return (notes ?? '')
-    .split('\n')
-    .filter((line) => line.startsWith('* '))
-    .map((line) =>
-      line
-        .slice(2)
-        .replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, '')
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-        .trim(),
-    )
-    .filter(Boolean)
-    .map((note) => note.charAt(0).toUpperCase() + note.slice(1));
-}
-
 /** The latest release as the site shows it. Fails the build if a download is missing, so no button is dead. */
 export async function latestRelease() {
   const release = await readLatestRelease();
@@ -105,7 +89,6 @@ export async function latestRelease() {
     tag: release.tag_name,
     url: release.html_url,
     publishedAt: release.published_at,
-    notes: plainBullets(release.body),
     systems,
   };
 }

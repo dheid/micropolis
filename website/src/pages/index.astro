@@ -3,10 +3,12 @@ import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { REPOSITORY_URL, SITE_URL, sitePath } from '../../site.config.mjs';
 import { readmeSection } from '../lib/readme.mjs';
+import { latestNews } from '../lib/news.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import * as pictures from '../lib/pictures.mjs';
 
 const release = await latestRelease();
+const news = latestNews(release.version);
 const signingPolicy = readmeSection('Code signing policy');
 // The hero is cropped for narrow screens, where only a slice of the wide picture would show anyway.
 const HERO_FORMATS = ['avif', 'webp'];
@@ -162,18 +164,18 @@ const structuredData = {
         quality={90}
       />
       <div>
-        <p class="eyebrow">New in {release.version}</p>
-        <h2 id="spotlight-release-title" class="display">What's new</h2>
+        <p class="eyebrow">{news ? `New in ${news.version}` : "What's new"}</p>
+        <h2 id="spotlight-release-title" class="display">{news?.title ?? `Version ${release.version}`}</h2>
         {
-          release.notes.length > 0 ? (
+          news ? (
             <ul class="notes">
-              {release.notes.slice(0, 3).map((note) => <li>{note}</li>)}
+              {news.points.map(({ benefit, text }) => <li><strong>{benefit}:</strong> {text}</li>)}
             </ul>
           ) : (
             <p>Every release comes with its notes on GitHub.</p>
           )
         }
-        <p><a class="button button-accent" href={release.url}>Release notes <span aria-hidden="true">›</span></a></p>
+        <p><a class="button button-accent" href={release.url}>All changes (technical) <span aria-hidden="true">›</span></a></p>
       </div>
     </div>
   </section>
