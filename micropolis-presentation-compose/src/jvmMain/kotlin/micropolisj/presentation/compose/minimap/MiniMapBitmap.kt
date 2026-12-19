@@ -21,9 +21,9 @@ private const val BYTE = 0xFF
 
 /**
  * The tiles of [city], as [tiles] animates them, on the small map, three pixels each, with those
- * the zone filter map rejects under [filter] as bare ground, kept as pixels so that a changed tile
- * is drawn again alone instead of the whole map. [image] makes the picture of them, once for all
- * that changed since the last one.
+ * the zone filter map rejects under [filter] as bare ground, kept as pixels, and as the bytes of
+ * the picture, so that a changed tile is drawn again alone instead of the whole map. [image] makes
+ * the picture of them, once for all that changed since the last one.
  */
 internal class MiniMapBitmap(
   city: MapSource,
@@ -35,6 +35,7 @@ internal class MiniMapBitmap(
   private val width = tiles.width
   private val height = tiles.height
   private val pixels = IntArray(width * TILE * height * TILE)
+  private val bytes = ByteArray(pixels.size * BYTES_PER_PIXEL)
   private var cached: ImageBitmap? = null
 
   /** Draws every tile as the map [state] shows it; true if a pixel changed. */
@@ -88,6 +89,7 @@ internal class MiniMapBitmap(
         val pixel = tilePixels?.get(row * TILE + column) ?: cell.argb()
         if (pixels[index] != pixel) {
           pixels[index] = pixel
+          storeBytes(index, pixel)
           changed = true
         }
       }
@@ -97,17 +99,18 @@ internal class MiniMapBitmap(
 
   private fun makeImage(): ImageBitmap {
     val rowBytes = width * TILE * BYTES_PER_PIXEL
-    val bytes = ByteArray(pixels.size * BYTES_PER_PIXEL)
-    for ((index, pixel) in pixels.withIndex()) {
-      // the order of the bytes of N32, which Skia premultiplies
-      val alpha = pixel ushr ALPHA_SHIFT
-      bytes[index * BYTES_PER_PIXEL] = premultiplied(pixel, 0, alpha)
-      bytes[index * BYTES_PER_PIXEL + 1] = premultiplied(pixel, GREEN_SHIFT, alpha)
-      bytes[index * BYTES_PER_PIXEL + 2] = premultiplied(pixel, RED_SHIFT, alpha)
-      bytes[index * BYTES_PER_PIXEL + BYTES_PER_PIXEL - 1] = alpha.toByte()
-    }
     val info = ImageInfo(width * TILE, height * TILE, ColorType.BGRA_8888, ColorAlphaType.PREMUL)
     return Image.makeRaster(info, bytes, rowBytes).toComposeImageBitmap()
+  }
+
+  private fun storeBytes(index: Int, pixel: Int) {
+    // the order of the bytes of N32, which Skia premultiplies
+    val alpha = pixel ushr ALPHA_SHIFT
+    val offset = index * BYTES_PER_PIXEL
+    bytes[offset] = premultiplied(pixel, 0, alpha)
+    bytes[offset + 1] = premultiplied(pixel, GREEN_SHIFT, alpha)
+    bytes[offset + 2] = premultiplied(pixel, RED_SHIFT, alpha)
+    bytes[offset + BYTES_PER_PIXEL - 1] = alpha.toByte()
   }
 
   private fun premultiplied(pixel: Int, shift: Int, alpha: Int): Byte =

@@ -202,7 +202,7 @@ From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORM
 hundred samples at most, GPU work not included):
 
 1. **Redrawing the mini map** (`MiniMapBitmap.makeImage`, `MiniMapScene.cellAt`): the most frequent methods in both
-   profiles – [#920](https://github.com/dheid/micropolis/issues/920).
+   profiles – [#920](https://github.com/dheid/micropolis/issues/920). Since [#1038](https://github.com/dheid/micropolis/issues/1038) the bytes of the picture are kept next to the pixels, and `makeImage` fell from 0.45 ms to 0.15 ms on average.
 2. **The work of each simulation step on the event thread**, which grows with the speed. It was not the simulation: the
    large map drew every looping tile of the whole map for each step, five times a frame at `SUPER_FAST`. Since
    [#928](https://github.com/dheid/micropolis/issues/928) it draws the loops of the chunks in view once a frame, and a
