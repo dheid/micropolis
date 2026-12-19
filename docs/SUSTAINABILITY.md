@@ -64,7 +64,7 @@ An Android app implements `PowerSource` with `BatteryManager` and `PowerManager`
 | System  |          On battery          |                   Power saver                    |             Checked             |
 |---------|------------------------------|--------------------------------------------------|---------------------------------|
 | Linux   | `/sys/class/power_supply`    | power profiles daemon or tuned, through `busctl` | with test files only            |
-| macOS   | `pmset -g batt`              | `lowpowermode` or `powermode` of `pmset -g`      | on mains; unplugging not yet    |
+| macOS   | `pmset -g batt`              | `lowpowermode` or `powermode` of `pmset -g`      | unplugging noticed after 55 s   |
 | Windows | `GetSystemPowerStatus` (JNA) | its battery saver flag                           | the call in CI; no notebook yet |
 
 Where the system says nothing, the game assumes mains power without saving. In the snap, the confinement lets the game
