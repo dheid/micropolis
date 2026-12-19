@@ -37,7 +37,8 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
     warnings only in memory, until it ends; a copy of a report you send stays in a folder on your computer.
   </p>
   <p>
-    The report goes over an encrypted connection to the web server of the operator, which mails it to the developer. It is used only to
+    The report goes over an encrypted connection to the web server of the operator, which stores it as an issue of a private GitHub
+    repository that only the developer can open; GitHub, Inc. in the USA processes it for that. It is used only to
     find and solve problems of the game and to answer you; it is not published. To prevent abuse, the server counts reports by a
     keyed hash of your IP address, which the first report after an hour removes; the web server may log the request with your IP
     address. To have a report deleted, write to the operator.

@@ -1,17 +1,20 @@
 <?php
 
-// Takes the problem reports that players send from the game (ReportPost of the client) and mails
-// them to the address in config.php. It answers with a status only and shows nothing.
+// Takes the problem reports that players send from the game (ReportPost of the client) and files
+// them as issues of the private repository in config.php. It answers with a status only and shows nothing.
 
 declare(strict_types=1);
 
+use Micropolis\Report\GitHub;
+use Micropolis\Report\GitHubFailure;
 use Micropolis\Report\RateLimit;
 use Micropolis\Report\Refusal;
 use Micropolis\Report\Report;
-use Micropolis\Report\ReportMail;
-use PHPMailer\PHPMailer\Exception as MailFailure;
+use Micropolis\Report\ReportIssue;
 
-require __DIR__ . '/../vendor/autoload.php';
+foreach (['GitHub', 'GitHubFailure', 'RateLimit', 'Refusal', 'Report', 'ReportIssue'] as $type) {
+    require __DIR__ . "/../src/$type.php";
+}
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -31,12 +34,13 @@ try {
     $report = Report::from($_POST);
     (new RateLimit($config['state'], $config['perSender'], $config['perDay']))
         ->count($_SERVER['REMOTE_ADDR'], time());
-    (new ReportMail($config['from'], $config['to']))->send($report);
+    $github = new GitHub($config['api'] ?? 'https://api.github.com', $config['repository'], $config['token']);
+    (new ReportIssue($github))->file($report);
     http_response_code(204);
 } catch (Refusal $refusal) {
     http_response_code($refusal->getCode());
-} catch (MailFailure $failure) {
-    error_log('Cannot mail a report: ' . $failure->getMessage());
+} catch (GitHubFailure $failure) {
+    error_log('Cannot file a report: ' . $failure->getMessage());
     http_response_code(502);
 } catch (\Throwable $failure) {
     error_log('Cannot take a report: ' . $failure->getMessage());

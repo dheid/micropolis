@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Sends reports to the report server of the project ({@code report-server/}), which mails them to
+ * Sends reports to the report server of the project ({@code report-server/}), which files them for
  * the maintainer. This is the only network access of the game, and only a report the player sends
  * causes it. The class uses {@link HttpURLConnection}, because Android has no {@code
  * java.net.http}.

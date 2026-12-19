@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,9 +48,8 @@ private const val FIELD_LINES = 3
  * the choices to leave out the [picture] of the game window (none if null) and the city. What
  * [preview] says is sent for the input is folded away with the picture, because the game fills it
  * in itself. [onSend] gets the input, unless [acceptsReply] refuses the reply address, which the
- * field then tells; [onForm] gets it for the public form, which takes no reply address. [onCancel]
- * closes the form, also on Escape. Enter starts a new line in the field of the problem and Tab
- * leaves it.
+ * field then tells. [onCancel] closes the form, also on Escape. Enter starts a new line in the
+ * field of the problem and Tab leaves it.
  */
 @Composable
 public fun ReportContent(
@@ -60,7 +58,6 @@ public fun ReportContent(
   preview: (ReportInput) -> String,
   acceptsReply: (String) -> Boolean,
   onSend: (ReportInput) -> Unit,
-  onForm: (ReportInput) -> Unit,
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -111,8 +108,6 @@ public fun ReportContent(
       }
     }
     Text(texts.notice, style = MicropolisTheme.type.caption)
-    // in the content, because the footer has no room for a third button with a long label
-    TextButton(onClick = { onForm(input) }, Modifier.focusRing()) { Text(texts.form) }
   }
   // after the button of the dialog took the focus
   LaunchedEffect(Unit) { first.requestFocus() }

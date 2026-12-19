@@ -1,11 +1,11 @@
 <?php
 
-// Copy to config.php, which Git ignores, and fill in the addresses.
+// Copy to config.php, which Git ignores, and fill in the repository and the token.
 return [
-    // who receives the reports
-    'to' => 'reports@example.org',
-    // an address of the web space's own domain, or mail servers refuse the mail as forged
-    'from' => 'micropolis-report@example.org',
+    // the repository that gets the issues; it must be private, or the script files nothing
+    'repository' => 'owner/reports',
+    // a fine-grained token for this repository alone: Contents and Issues, read and write
+    'token' => 'github_pat_…',
     // a folder the script may write to, outside of public/
     'state' => __DIR__ . '/state',
     // accepted reports of one sender per hour and of all senders per day

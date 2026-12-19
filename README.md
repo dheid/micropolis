@@ -249,11 +249,11 @@ keyboard alone, screen reader support, color-blind palettes, scaling the text al
 Choose **Help → Report a Problem** in the game, also offered when an unexpected error occurs. It shows what will be
 sent under **What Is Sent**: your text, a picture of the game window and the city, which you can leave out, and what the
 game fills in itself, without file paths and user names: versions, language, desktop, screens, memory, settings, the
-numbers and last messages of the city, your last steps in the game and the last warnings. **Send** mails it to the
-developer; you need no account, and nothing is published ([privacy](https://micropolis.daniel-heid.de/privacy/)). A copy
+numbers and last messages of the city, your last steps in the game and the last warnings. **Send** files it for
+the developer in a private place; you need no account, and nothing is published ([privacy](https://micropolis.daniel-heid.de/privacy/)). A copy
 stays in `.micropolis/reports` in your home folder.
 
-If you have a GitHub account and want to follow what happens, choose **Publish on GitHub** instead or
+If you have a GitHub account and want to follow what happens, you can also
 [open an issue](https://github.com/dheid/micropolis/issues/new/choose) yourself; reports there are public. The most
 helpful ones contain
 

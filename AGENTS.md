@@ -48,7 +48,7 @@ safer or faster – never worse in any of these dimensions.
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
   built without Gradle and deployed when it changes and after each release by `.github/workflows/website.yml`; commands in [CONTRIBUTING.md](CONTRIBUTING.md#the-website), design in
   [website/DESIGN.md](website/DESIGN.md)
-- **Report server**: `report-server/` (PHP, outside the Gradle modules) mails the problem reports players send; released
+- **Report server**: `report-server/` (PHP, outside the Gradle modules) files the problem reports players send as issues of a private repository; released
   games depend on its address and request format ([report-server/README.md](report-server/README.md))
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
@@ -1023,10 +1023,10 @@ once they turn into a general rule; delete them once fixed.
   one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
 - 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
   `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
-
 - 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
-  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – put a third action into the
-  content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
+  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – leave a third action out or put it into
+  the content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
 - 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
   is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
   `ReportEvidence` and the list in `website/src/pages/privacy.astro`.
+

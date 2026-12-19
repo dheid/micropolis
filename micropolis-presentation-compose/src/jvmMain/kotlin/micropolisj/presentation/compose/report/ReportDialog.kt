@@ -64,7 +64,7 @@ private fun Report(
 ) {
   var step by remember { mutableStateOf<ReportStep>(ReportStep.Writing) }
   // packs at once, because the city is read on this thread
-  val start = { input: ReportInput, way: ReportWay ->
+  val start = { input: ReportInput ->
     val shown = picture?.takeIf { input.withPicture }
     val parcel =
       report.pack(
@@ -73,7 +73,7 @@ private fun Report(
         Optional.ofNullable(shown?.let(::pngOf)),
         input.withCity,
       )
-    step = sending(parcel, way, picture)
+    step = sending(parcel, ReportWay.SERVER, picture)
   }
   val close = DialogAction(guiText("report.close"), onClose)
   when (val current = step) {
@@ -83,8 +83,7 @@ private fun Report(
         picture,
         preview = { previewOf(report, it) },
         acceptsReply = ReplyAddress::isAcceptable,
-        onSend = { start(it, ReportWay.SERVER) },
-        onForm = { start(it, ReportWay.FORM) },
+        onSend = start,
         onCancel = onClose,
         modifier = modifier,
       )
@@ -211,6 +210,5 @@ private fun reportTexts(): ReportTexts =
     folded = guiText("prompt.details_collapsed"),
     notice = guiText("report.notice", PRIVACY),
     cancel = guiText("report.cancel"),
-    form = guiText("report.open"),
     send = guiText("report.send"),
   )

@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class ReportContentTest {
   private val sent = mutableListOf<ReportInput>()
-  private val opened = mutableListOf<ReportInput>()
   private var cancelled = false
 
   private fun ComposeUiTest.show(picture: ImageBitmap? = ImageBitmap(4, 3)) = setContent {
@@ -28,7 +27,6 @@ class ReportContentTest {
       preview = { "sent: ${it.happened}" },
       acceptsReply = { it != "nobody" },
       onSend = { sent.add(it) },
-      onForm = { opened.add(it) },
       onCancel = { cancelled = true },
     )
   }
@@ -113,16 +111,6 @@ class ReportContentTest {
   }
 
   @Test
-  fun handsTheInputToTheForm() = runComposeUiTest {
-    show(picture = null)
-    onNodeWithText("Happened").performTextInput("no power")
-
-    onNodeWithText("Form").performClick()
-
-    assertThat(opened).containsExactly(ReportInput("no power", withCity = true))
-  }
-
-  @Test
   fun sendsNothingWithAnInvalidReplyAddress() = runComposeUiTest {
     show()
     onNodeWithText("Reply").performTextInput("nobody")
@@ -166,7 +154,6 @@ class ReportContentTest {
         folded = "folded",
         notice = "Notice",
         cancel = "Cancel",
-        form = "Form",
         send = "Send",
       )
   }

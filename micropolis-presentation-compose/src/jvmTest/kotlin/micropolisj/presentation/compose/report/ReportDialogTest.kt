@@ -110,14 +110,16 @@ class ReportDialogTest {
   }
 
   @Test
-  fun sendsNothingToTheServerThroughTheForm() = runComposeUiTest {
+  fun opensTheFormAfterAFailure() = runComposeUiTest {
+    serverAnswers = false
     show()
+    onNodeWithText("Send").performClick()
+    await("could not be sent")
 
-    onNodeWithText("Publish on GitHub").performClick()
-    await("The form is opening in your browser.")
+    onNodeWithText("Open GitHub Form").performClick()
     await("open this link later")
 
-    assertThat(delivered).isEmpty()
+    assertThat(opened).hasSize(1)
   }
 
   @Test

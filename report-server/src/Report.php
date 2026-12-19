@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Micropolis\Report;
 
-/** A checked report. Everything in it was written by a stranger, so it is only mailed, never run or shown. */
+/** A checked report. Everything in it was written by a stranger, so it is only passed on, never run or shown. */
 final class Report
 {
     private const MAX_TITLE = 400;

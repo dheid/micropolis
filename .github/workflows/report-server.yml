@@ -1,7 +1,7 @@
 name: Report server
 
 # Tests the PHP script that takes problem reports of players (report-server/README.md). Not a required check, so a paths
-# filter is fine; it runs only when the script changes. PHP and Composer are part of the runner image.
+# filter is fine; it runs only when the script changes. PHP is part of the runner image.
 
 on:
   pull_request:
@@ -27,11 +27,5 @@ jobs:
           persist-credentials: false
       - name: Check the script
         run: shellcheck report-server/test.sh
-      - name: Install the mail library as locked
-        working-directory: report-server
-        run: composer install --no-interaction --no-progress
-      - name: Look for known vulnerabilities
-        working-directory: report-server
-        run: composer audit --locked
       - name: Run the test
         run: report-server/test.sh

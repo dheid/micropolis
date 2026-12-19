@@ -17,6 +17,5 @@ public class ReportTexts(
   public val folded: String,
   public val notice: String,
   public val cancel: String,
-  public val form: String,
   public val send: String,
 )
