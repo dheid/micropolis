@@ -17,6 +17,7 @@ import static micropolisj.presentation.compose.report.ReportDialogKt.showProblem
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.time.InstantSource;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
@@ -85,6 +86,7 @@ import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowPlacement;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.text.ShownLanguage;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -153,6 +155,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final TileAnimation tileAnimation = new TileAnimation();
   private final ShownSwitches switches;
   private final SessionRecord session = new SessionRecord(InstantSource.system());
+  private final ShownLanguage language;
 
   /**
    * @param interfaceZoom how much text and controls are enlarged on top of what Java2D scales
@@ -208,6 +211,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             messages,
             status,
             tileAnimation);
+    language =
+        new ShownLanguage(
+            application::showLanguage,
+            List.of(messages::languageChanged, notificationBoard::languageChanged, this::retext));
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -476,6 +483,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private void reloadOptions() {
+    language.update();
     menuState.showAutosaves(autosave.hasSaves());
     switches.show(settings.getOptions());
     menuState.showOptions(
@@ -525,6 +533,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     strokes.forgetStrokes();
     views.show(city);
     reloadOptions();
+  }
+
+  /** Formats the texts of the status bar and the title anew, for another language. */
+  private void retext() {
+    views.showStatus(getPlayed());
+    showName(Optional.of(status.getCityName()).filter(name -> !name.isEmpty()));
   }
 
   private void showName(Optional<String> cityName) {

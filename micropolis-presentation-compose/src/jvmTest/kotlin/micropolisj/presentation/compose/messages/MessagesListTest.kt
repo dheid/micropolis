@@ -12,16 +12,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.presentation.client.notification.MessageLog
+import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val MANY_MESSAGES = 40
+// the city time of the third month, in weeks of four to the month
+private const val MARCH = 8
 
 /** The messages are a list of their own: newest first, dated, and no higher than its limit. */
 @OptIn(ExperimentalTestApi::class)
 class MessagesListTest {
-  private val log = MessageLog().apply { startCity { "Mar 1900" } }
+  private val log = MessageLog().apply { startCity { MARCH } }
 
   private fun ComposeUiTest.show() = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
@@ -44,7 +47,7 @@ class MessagesListTest {
     log.append("Power lines are needed.")
     show()
 
-    onNodeWithText("Mar 1900").assertExists()
+    onNodeWithText(GameFormats.date(MARCH)).assertExists()
   }
 
   @Test

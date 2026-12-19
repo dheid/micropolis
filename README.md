@@ -203,7 +203,8 @@ queries a tile with any tool selected, and dragging queries every tile you pass.
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
-interface size and language (the interface size and the language apply after a restart). These choices and the recently used cities
+interface size (which applies after a restart) and language (which the whole interface follows at
+once, without losing the city you play). These choices and the recently used cities
 (**Game → Recent Cities**) are remembered between sessions. At the start, the new city window lists up to five of these
 cities, with when each was saved and its date in the game; **Continue** with the name of the selected city (or just
 Enter) resumes it, and the setting **Open the Last City at Start** skips the window for the city played last.

@@ -1033,6 +1033,11 @@ once they turn into a general rule; delete them once fixed.
   full `-p <module> build` – run `.claude/scripts/quick-check.sh <module>` right after writing them, and put the money,
   number and percent formats in `LocalizedNumbers` rather than in `GameFormats`; `sd` also turns `$` in a replacement into a
   capture reference, so edit Java strings that contain `$` (money) with `Edit`.
+- 2026-12-19 – The language switches while the game runs (#409): `SettingsActions.apply` sets the default locale, then
+  `ShownLanguage` (called first in `MainWindow.reloadOptions`) gives the window `GuiLanguage`, which provides
+  `LocalGuiLocale` and makes every `rememberModelState` read again (`LocalModelReading`). A model that keeps a formatted
+  text must format it when it is read (`MessageEntry`) or get a `languageChanged()` in `ShownLanguage`'s list; a
+  new `remember` of something locale-dependent in a composable takes `LocalGuiLocale.current` as its key.
 - 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
   pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
   lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the

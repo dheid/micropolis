@@ -9,8 +9,8 @@ import micropolisj.presentation.compose.dialog.DialogHost
 /**
  * Shows the settings dialog of [host] in the colors of the theme of [current] at the interface size
  * [zoom]: the [SettingsContent], closed by Save, Cancel and Escape. Save hands the edited options
- * to [onSave]. The language is applied on the next start, because the resource bundles are loaded
- * when the main window class is initialized. Completes once the dialog is closed.
+ * to [onSave], which also applies a language that was chosen: the game shows it at once. Completes
+ * once the dialog is closed.
  */
 public fun showSettingsDialog(
   host: DialogHost,

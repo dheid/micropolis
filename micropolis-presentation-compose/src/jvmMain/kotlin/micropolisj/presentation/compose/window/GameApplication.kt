@@ -22,6 +22,7 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import java.awt.Dimension
 import java.awt.EventQueue
+import java.util.Locale
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.function.Consumer
@@ -32,6 +33,7 @@ import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.client.loop.WindowEvents
 import micropolisj.presentation.client.setting.ScreenArea
 import micropolisj.presentation.compose.Appearance
+import micropolisj.presentation.compose.GuiLanguage
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.Dialogs
 import micropolisj.presentation.compose.loadGameImage
@@ -51,6 +53,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   private val currentZoom = mutableStateOf(zoom)
   private val shownParts = mutableStateOf<GameWindowParts?>(null)
   private val title = mutableStateOf("")
+  private val language = mutableStateOf(Locale.getDefault())
   private var events: WindowEvents? = null
   private var scope: ApplicationScope? = null
   private val menuBar = MenuBarState()
@@ -81,6 +84,11 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   public fun layOut(parts: GameWindowParts, events: WindowEvents) {
     this.events = events
     shownParts.value = parts
+  }
+
+  /** Shows the texts of the window and its dialogs in the language of [locale]. */
+  public fun showLanguage(locale: Locale) {
+    language.value = locale
   }
 
   /** Shows [title] in the title bar of the window. */
@@ -151,16 +159,18 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       if (systemMenuBar) {
         NativeMenuBar(shown.menu)
       }
-      GameWindowContent(
-        shown,
-        { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
-        windowLayout(menuBar = !systemMenuBar),
-        currentTheme.value,
-        currentZoom.value,
-        windowPicture,
-      )
-      // inside the window, which owns the dialogs, so that they are modal
-      Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
+      GuiLanguage(language.value) {
+        GameWindowContent(
+          shown,
+          { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
+          windowLayout(menuBar = !systemMenuBar),
+          currentTheme.value,
+          currentZoom.value,
+          windowPicture,
+        )
+        // inside the window, which owns the dialogs, so that they are modal
+        Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
+      }
     }
     WindowChanges(listener)
   }
