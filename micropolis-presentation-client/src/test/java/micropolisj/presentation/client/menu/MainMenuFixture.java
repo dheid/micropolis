@@ -89,6 +89,8 @@ final class MainMenuFixture {
                 prompts,
                 simulation,
                 changes),
+            CheckpointFixtures.restore(
+                files, autosaves, city::getStorage, prompts, simulation, changes),
             recent,
             new MapZoom(new MapView(120, 100, 16), settings),
             windows,

@@ -63,6 +63,21 @@ class MenuStateTest {
   }
 
   @Test
+  void offersTheReturnToTheCheckpointOnlyWithOne() {
+    MainMenuFixture game = new MainMenuFixture(autosaves);
+
+    assertThat(game.command(GAME, "menu.game.restore_checkpoint").enabled()).isFalse();
+  }
+
+  @Test
+  void offersTheReturnToTheCheckpointOnceThereIsOne() {
+    MainMenuFixture game = new MainMenuFixture(autosaves);
+    game.getState().showCheckpoint(true);
+
+    assertThat(game.command(GAME, "menu.game.restore_checkpoint").enabled()).isTrue();
+  }
+
+  @Test
   void stopsCallingBackAfterUnsubscribing() {
     MainMenuFixture game = new MainMenuFixture(autosaves);
     int[] calls = new int[1];

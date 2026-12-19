@@ -10,6 +10,7 @@ import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
+import micropolisj.presentation.client.persistence.CheckpointRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
@@ -36,6 +37,7 @@ public final class MainMenu {
 
   private final CityFiles files;
   private final AutosaveRestore autosaves;
+  private final CheckpointRestore checkpoints;
   private final MapZoom zoom;
   private final ToolOutcome strokes;
   private final MenuState state;
@@ -47,6 +49,7 @@ public final class MainMenu {
       SettingsActions preferences,
       CityFiles files,
       AutosaveRestore autosaves,
+      CheckpointRestore checkpoints,
       RecentCities recent,
       MapZoom zoom,
       MenuWindows windows,
@@ -56,6 +59,7 @@ public final class MainMenu {
     this.disasters = game::invoke;
     this.files = files;
     this.autosaves = autosaves;
+    this.checkpoints = checkpoints;
     this.zoom = zoom;
     this.strokes = strokes;
     this.state = state;
@@ -109,6 +113,10 @@ public final class MainMenu {
             commands.asking("menu.game.save_as", files::saveAs, /* enabled= */ true),
             commands.asking(
                 "menu.game.restore_autosave", autosaves::choose, state.isAutosavesAvailable()),
+            commands.asking(
+                "menu.game.restore_checkpoint",
+                checkpoints::restore,
+                state.isCheckpointAvailable()),
             new MenuSeparator(),
             commands.plain("menu.game.settings", actions.get("menu.game.settings")),
             new MenuSeparator(),

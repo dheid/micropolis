@@ -119,7 +119,7 @@ public final class PromptSpecs {
    * The action first and Cancel last; Cancel is the default, because the action destroys, which its
    * button shows.
    */
-  private PromptSpec confirmation(String title, String question, String action) {
+  PromptSpec confirmation(String title, String question, String action) {
     return new PromptSpec(
         title,
         question,

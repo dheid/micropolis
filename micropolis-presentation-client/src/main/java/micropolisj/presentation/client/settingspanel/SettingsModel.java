@@ -51,6 +51,10 @@ public final class SettingsModel {
     options = options.withAutosave(on);
   }
 
+  public void setCheckpoint(boolean on) {
+    options = options.withCheckpoint(on);
+  }
+
   public void setPauseInBackground(boolean on) {
     options = options.withPauseInBackground(on);
   }

@@ -31,7 +31,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
   ranges you choose, and graphs of the history of the city.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
-- **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable.
+- **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and a checkpoint
+  before each disaster that you can return to.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
 
 ## 🎮 Play
@@ -138,6 +139,12 @@ Missing yours? [Translating is easy](docs/TRANSLATING.md).
 While the city changes, the game saves it automatically every 5 minutes and keeps the last three of these
 autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
+
+Before a disaster starts, whether you ordered it from the Disasters menu or chance brought it, the game keeps the city
+as it is in `.micropolis/checkpoint`, apart from your saves and the autosaves. **Game → Return to Checkpoint…** brings
+it back after you confirm; what you did since is lost, and your saved cities stay as they are. Disasters that follow
+within three minutes keep the first checkpoint. The checkpoint can be switched off in the settings, under Comfort and
+Access.
 
 **Sample Cities…** in the Game menu and in the start window opens one of 23 cities of the original, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as

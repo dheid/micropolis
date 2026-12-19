@@ -16,6 +16,12 @@ class DialogDestructionPromptsTest {
   }
 
   @Test
+  void confirmsTheReturnToTheCheckpoint() {
+    assertThat(new DialogDestructionPrompts(spec -> completedStage(0)).confirmCheckpointRestore())
+        .isCompletedWithValue(true);
+  }
+
+  @Test
   void cancelsADemolition() {
     assertThat(new DialogDestructionPrompts(spec -> completedStage(1)).confirmDemolition())
         .isCompletedWithValue(false);

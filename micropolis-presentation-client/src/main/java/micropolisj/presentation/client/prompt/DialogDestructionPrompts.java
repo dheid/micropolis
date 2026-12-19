@@ -10,6 +10,7 @@ import micropolisj.presentation.client.text.GuiStrings;
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class DialogDestructionPrompts implements DestructionPrompts {
   private static final PromptSpecs SPECS = new PromptSpecs(GuiStrings.STRINGS);
+  private static final CheckpointSpecs CHECKPOINT = new CheckpointSpecs(SPECS, GuiStrings.STRINGS);
 
   private final PromptDialog dialog;
 
@@ -21,6 +22,11 @@ public final class DialogDestructionPrompts implements DestructionPrompts {
   @Override
   public CompletionStage<Boolean> confirmDemolition() {
     return confirm(SPECS.demolition());
+  }
+
+  @Override
+  public CompletionStage<Boolean> confirmCheckpointRestore() {
+    return confirm(CHECKPOINT.restore());
   }
 
   private CompletionStage<Boolean> confirm(PromptSpec spec) {
