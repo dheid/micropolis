@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.sidepanel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,10 +42,11 @@ internal fun SectionHeader(
   onClick: () -> Unit,
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
-  Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+  // controls that would squeeze the name move below it, so that no word of it is broken
+  FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
     // the bar is only as wide as its arrow and name, so that its hover tint stays off the controls
     Box(Modifier.weight(1f).padding(end = CONTROLS_ROOM)) { FoldBar(key, folded, onClick) }
-    trailing()
+    Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
   }
 }
 
