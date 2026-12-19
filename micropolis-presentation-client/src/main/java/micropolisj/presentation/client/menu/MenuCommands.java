@@ -52,11 +52,15 @@ public final class MenuCommands {
    * A command that asks the player, with a text that is not in the bundle, such as a file name,
    * which the journal does not get.
    */
-  MenuCommand named(String key, String label, Supplier<? extends CompletionStage<?>> question) {
+  MenuCommand named(
+      String key,
+      String label,
+      @Nullable Shortcut shortcut,
+      Supplier<? extends CompletionStage<?>> question) {
     return new MenuCommand(
         label,
         null,
-        null,
+        shortcut,
         CommandKind.PLAIN,
         MenuRole.ORDINARY,
         /* selected= */ false,
@@ -100,7 +104,7 @@ public final class MenuCommands {
     return STRINGS.containsKey(key + ".key") ? STRINGS.getString(key + ".key").charAt(0) : null;
   }
 
-  private static @Nullable Shortcut shortcut(String key) {
+  static @Nullable Shortcut shortcut(String key) {
     return STRINGS.containsKey(key + ".shortcut")
         ? Shortcut.parse(STRINGS.getString(key + ".shortcut"))
         : null;
