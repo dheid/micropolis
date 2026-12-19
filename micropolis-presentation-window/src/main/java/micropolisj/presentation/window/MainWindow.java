@@ -8,6 +8,7 @@
 
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.client.game.ManualOpening.openManual;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
@@ -16,6 +17,7 @@ import static micropolisj.presentation.compose.report.ReportDialogKt.showProblem
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.time.InstantSource;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
@@ -568,6 +570,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 preferences.currentOptions(),
                 interfaceZoom,
                 preferences::apply));
+      }
+
+      @Override
+      public void manual() {
+        simulation.pausedUntil(
+            () -> openManual(new DesktopBrowser()::open, prompts, Locale.getDefault()));
       }
 
       @Override

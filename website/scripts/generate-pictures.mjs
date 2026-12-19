@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { MARKERS } from '../src/lib/windowMarkers.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outputFolder = path.join(repository, 'website', 'src', 'generated', 'pictures');
@@ -92,6 +93,21 @@ async function enlarge(picture) {
   await sharp(enlarged).toFile(file);
 }
 
+/** The committed screenshot of the main window with the numbered markers of src/lib/windowMarkers.mjs, shared by all languages. */
+async function annotateWindow() {
+  const radius = 22;
+  const circles = MARKERS.map(
+    ({ number, x, y }) =>
+      `<circle cx="${x}" cy="${y}" r="${radius}" fill="#c0392b" stroke="#fff" stroke-width="4"/>` +
+      `<text x="${x}" y="${y + 9}" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle">${number}</text>`,
+  ).join('');
+  const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1600">${circles}</svg>`);
+  await sharp(path.join(repository, 'website', 'src', 'screenshots', 'window.webp'))
+    .composite([{ input: overlay }])
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(outputFolder, 'window-annotated.png'));
+}
+
 mkdirSync(outputFolder, { recursive: true });
 mkdirSync(path.join(repository, 'website', 'public'), { recursive: true }); // empty in a fresh checkout: its files are generated
 // The logo is the editable master of the game; the site only shows a copy of it.
@@ -126,5 +142,6 @@ if (placeholders) {
   await sharp(path.join(outputFolder, 'og-source.png')).extract({ left: 0, top: 0, width: 1200, height: 630 }).toFile(previewFile);
 }
 rmSync(path.join(outputFolder, 'og-source.png'));
+await annotateWindow();
 await Promise.all(PICTURES.filter((picture) => !UNSCALED.includes(picture.name)).map(enlarge));
 console.log(`done: ${readdirSync(outputFolder).length} pictures in ${path.relative(repository, outputFolder)}`);

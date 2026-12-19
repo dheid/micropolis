@@ -45,7 +45,10 @@ class MainMenuTest {
 
   @Test
   void hidesTheSecretsBeforeTheFirstIsFound() {
-    assertThat(fixture().group(HELP).entries()).hasSize(2);
+    assertThat(fixture().group(HELP).entries())
+        .extracting(entry -> ((MenuCommand) entry).label())
+        .containsExactly(
+            text("menu.help.manual"), text("menu.help.report"), text("menu.help.about"));
   }
 
   @Test
