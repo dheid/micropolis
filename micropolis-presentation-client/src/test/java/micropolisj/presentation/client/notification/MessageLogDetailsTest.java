@@ -3,6 +3,7 @@ package micropolisj.presentation.client.notification;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.text.GameFormats;
 import org.junit.jupiter.api.Test;
 
 /** Each line of the log knows what kind of message it is and when in the city it came. */
@@ -31,18 +32,18 @@ class MessageLogDetailsTest {
 
   @Test
   void datesALineWithTheDateOfTheCity() {
-    log.startCity(() -> "Mar 1900");
+    log.startCity(() -> 0);
 
     log.append("A");
 
-    assertThat(log.lines().get(0).date()).isEqualTo("Mar 1900");
+    assertThat(log.lines().get(0).date()).isEqualTo(GameFormats.date(0));
   }
 
   @Test
   void startingACityClearsTheLines() {
     log.append("A");
 
-    log.startCity(() -> "Jan 1900");
+    log.startCity(() -> 0);
 
     assertThat(log.lines()).isEmpty();
   }

@@ -18,6 +18,9 @@ public class UserSettings {
   private final RecentCityList recentCities;
   private final FoundSecretList foundSecrets;
 
+  // the language "System" returns to, after the player chose another and the default changed
+  private final Locale systemLocale = Locale.getDefault();
+
   @Getter @Setter private GameOptions options;
 
   @Getter @Setter private @Nullable WindowBounds windowBounds;
@@ -31,11 +34,12 @@ public class UserSettings {
   }
 
   /**
-   * Makes the chosen language the default locale. Must be called before the first window class is
-   * loaded, because the resource bundles are read at that time.
+   * Makes the chosen language the default locale, or the language the system had when these
+   * settings were made if none is chosen. The texts follow at once, because they are looked up in
+   * the default locale each time ({@code LocalizedBundle}).
    */
   public void applyLanguage() {
-    Locale.setDefault(locale(Locale.getDefault()));
+    Locale.setDefault(locale(systemLocale));
   }
 
   Locale locale(Locale system) {

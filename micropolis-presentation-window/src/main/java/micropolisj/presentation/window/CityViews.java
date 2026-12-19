@@ -14,7 +14,6 @@ import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
-import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -49,7 +48,7 @@ record CityViews(
     graphs.showCity(city.getHistory(), city.getCityEvents());
     notification.showCity(shown);
     SimulationTime time = city.getSimulation().time();
-    messages.startCity(() -> GameFormats.date(time.getCityTime()));
+    messages.startCity(time::getCityTime);
     showStatus(city);
   }
 
