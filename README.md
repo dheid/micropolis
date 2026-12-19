@@ -166,8 +166,8 @@ The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and 
 another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
-is minimized or another application is in front, the game waits with the pause button pressed; this can be switched off
-in the settings.
+is minimized or another application is in front, the game waits with the pause button pressed, and on Windows and macOS
+also while the screen is locked; this can be switched off in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
@@ -175,7 +175,7 @@ tool to plant a straight line.
 
 With the chalk you write notes and plans over the map, as in the original, and the eraser takes away each line it
 touches. Both are free, change nothing in the city and are chosen in the palette or the pie menu; on the keyboard,
-Enter puts them down, the arrows draw and Enter lifts them (Esc drops the line). **Options → Chalk Overlay** hides the
+Enter puts them down, the arrows draw and Enter lifts them (Esc drops the line). **View → Chalk Overlay** hides the
 chalk without losing it. It is not saved: a new or loaded city starts without any.
 
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
@@ -200,7 +200,7 @@ move and release. Without the mouse, the menu key or Shift+F10 opens it at the m
 Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
 queries a tile with any tool selected, and dragging queries every tile you pass.
 
-**Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+**Game → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at
@@ -209,7 +209,7 @@ once, without losing the city you play). These choices and the recently used cit
 cities, with when each was saved and its date in the game; **Continue** with the name of the selected city (or just
 Enter) resumes it, and the setting **Open the Last City at Start** skips the window for the city played last.
 
-As in the original, the Options menu also switches **Animation** (the moving tiles, such as smoke, traffic and fire),
+As in the original, the View menu also switches **Animation** (the moving tiles, such as smoke, traffic and fire),
 **Messages** (the lines of the message list) and **Notices** (the pictures with important news, whose text still appears
 in the message list). All three are on at first and remembered between sessions.
 
@@ -228,7 +228,7 @@ it is off by default.
 The first start opens a maximized window; afterwards the game remembers the size, position and
 maximized state of its window. Tiles are drawn with smooth scaling by default, which keeps the pixels
 crisp and smooths only the borders between them at zoom levels and display scales that are no whole
-multiple of the tile size; turn off **Options → Smooth scaling** for the blocky pixel-art look.
+multiple of the tile size; turn off **View → Smooth Scaling** for the blocky pixel-art look.
 
 On high-resolution screens, Windows and macOS enlarge the game as the system is set up. On Linux the automatic
 **interface size** follows the font scaling of the desktop or, without one, the resolution of the screen (200 % on

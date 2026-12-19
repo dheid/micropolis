@@ -106,6 +106,7 @@ import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
 import micropolisj.subsystem.platform.LogRecorder;
+import micropolisj.subsystem.platform.ScreenPresence;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -369,6 +370,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new GameWindowParts(
             demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
         windowEvents(keys, drag));
+    new ScreenPresence(idle::followSession, idle::followScreen).listen();
     PlayerViewReport.start(map.getState().getView(), playerView);
   }
 

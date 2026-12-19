@@ -35,21 +35,20 @@ final class MenuActions {
     }
     actions.put("menu.options.sound", preferences::toggleSound);
     for (DisplaySwitch part : DisplaySwitch.values()) {
-      actions.put("menu.options." + part.getKey(), () -> preferences.toggle(part));
+      actions.put("menu.view." + part.getKey(), () -> preferences.toggle(part));
     }
     actions.put("menu.options.announce_scenario", preferences::toggleAnnounceScenario);
     actions.put(
-        "menu.options.smooth_scaling",
-        () -> preferences.setSmoothScaling(!state.isSmoothScaling()));
+        "menu.view.smooth_scaling", () -> preferences.setSmoothScaling(!state.isSmoothScaling()));
     actions.put("menu.game.new", windows::newCity);
-    actions.put("menu.game.exit", windows::exit);
-    actions.put("menu.options.settings", windows::settings);
+    actions.put("menu.game.quit", windows::exit);
+    actions.put("menu.game.settings", windows::settings);
     actions.put("menu.help.manual", windows::manual);
     actions.put("menu.help.report", windows::reportProblem);
     actions.put("menu.help.about", windows::about);
     actions.put("menu.help.secrets", windows::secrets);
     actions.put("menu.game.recent_cities_clear", recent::clear);
-    actions.put("menu.options.chalk_overlay", state.getFlipChalk());
+    actions.put("menu.view.chalk_overlay", state.getFlipChalk());
   }
 
   Runnable get(String key) {

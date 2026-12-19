@@ -10,10 +10,10 @@ import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.gameplay.setting.Speed;
 
 /**
- * Saves energy while nobody watches: stops the blinking of the map while the game is paused or the
- * window is minimized and, if the player wants it, halts the simulation while the window is
- * minimized or another application is in front. The chosen speed stays, so the game goes on as
- * before when the player comes back.
+ * Saves energy while nobody watches: stops the blinking of the map while the game is paused or out
+ * of sight (window minimized, screen locked or off) and, if the player wants it, halts the
+ * simulation while it is out of sight or another application is in front. The chosen speed stays,
+ * so the game goes on as before when the player comes back.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class IdlePause {
@@ -24,6 +24,8 @@ public final class IdlePause {
   private final BiConsumer<Speed, Boolean> shown;
   private boolean minimized;
   private boolean inForeground = true;
+  private boolean sessionActive = true;
+  private boolean screenAwake = true;
 
   public void setMinimized(boolean minimized) {
     this.minimized = minimized;
@@ -35,15 +37,28 @@ public final class IdlePause {
     update();
   }
 
+  /** Follows the lock of the screen and a switch to another user. */
+  public void followSession(boolean active) {
+    sessionActive = active;
+    update();
+  }
+
+  /** Follows the display, which the system turns off when nobody uses it. */
+  public void followScreen(boolean awake) {
+    screenAwake = awake;
+    update();
+  }
+
   /** Applies a changed speed or option. */
   public void update() {
-    boolean suspended = pauseInBackground.getAsBoolean() && (minimized || !inForeground);
+    boolean outOfSight = minimized || !sessionActive || !screenAwake;
+    boolean suspended = pauseInBackground.getAsBoolean() && (outOfSight || !inForeground);
     if (suspended) {
       simulation.suspend();
     } else {
       simulation.resume();
     }
     shown.accept(speed.get(), suspended);
-    blinking.accept(!suspended && !minimized && speed.get() != Speed.PAUSED);
+    blinking.accept(!suspended && !outOfSight && speed.get() != Speed.PAUSED);
   }
 }

@@ -16,9 +16,9 @@ import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.tool.ToolOutcome;
 
 /**
- * The menu bar of the main window: its menus, in the order of the original game, with the state
- * that {@link MenuState} holds. A front end draws {@link #menus()} again when {@link #subscribe}
- * calls back.
+ * The menu bar of the main window: its menus, ordered by the usual conventions of games
+ * (docs/UI_GUIDELINES.md), with the state that {@link MenuState} holds. A front end draws {@link
+ * #menus()} again when {@link #subscribe} calls back.
  */
 public final class MainMenu {
   static final List<Disaster> DISASTERS =
@@ -71,7 +71,8 @@ public final class MainMenu {
     if (state.isUndoOffered()) {
       menus.add(editMenu());
     }
-    menus.add(new OptionsMenu(commands, state, actions, zoom).build());
+    menus.add(new ViewMenu(commands, state, actions, zoom).build());
+    menus.add(new OptionsMenu(commands, state, actions).build());
     menus.add(disastersMenu());
     menus.add(helpMenu());
     return menus;
@@ -102,13 +103,16 @@ public final class MainMenu {
                 "menu.game.samples", () -> files.getSamples().load(), /* enabled= */ true),
             commands.asking(
                 "menu.game.scenarios", () -> files.getScenarios().load(), /* enabled= */ true),
+            recentCitiesMenu(),
+            new MenuSeparator(),
             commands.asking("menu.game.save", files::save, /* enabled= */ true),
             commands.asking("menu.game.save_as", files::saveAs, /* enabled= */ true),
             commands.asking(
                 "menu.game.restore_autosave", autosaves::choose, state.isAutosavesAvailable()),
             new MenuSeparator(),
-            recentCitiesMenu(),
-            commands.plain("menu.game.exit", actions.get("menu.game.exit"))));
+            commands.plain("menu.game.settings", actions.get("menu.game.settings")),
+            new MenuSeparator(),
+            commands.plain("menu.game.quit", actions.get("menu.game.quit"))));
   }
 
   private MenuGroup recentCitiesMenu() {
@@ -154,10 +158,10 @@ public final class MainMenu {
     List<MenuEntry> entries = new ArrayList<>();
     entries.add(commands.plain("menu.help.manual", actions.get("menu.help.manual")));
     entries.add(commands.plain("menu.help.report", actions.get("menu.help.report")));
-    entries.add(commands.plain("menu.help.about", actions.get("menu.help.about")));
     if (state.isSecretsOffered()) {
       entries.add(commands.plain("menu.help.secrets", actions.get("menu.help.secrets")));
     }
+    entries.add(commands.plain("menu.help.about", actions.get("menu.help.about")));
     return MenuCommands.group("menu.help", entries);
   }
 }

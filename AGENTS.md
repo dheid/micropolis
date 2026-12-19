@@ -1046,4 +1046,8 @@ once they turn into a general rule; delete them once fixed.
   every draw, so the renderer uploads it as a new texture each frame – draw large pictures that rarely change from a
   bitmap made with `setImmutable()` (`MapChunk`), which keeps its texture; a part of a picture keeps the shader placement of
   the whole picture (`origin` in `MapScaling`), or smooth scaling rounds differently.
+||||||| 7a1df96f
+- 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
+  (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
+  (`ScreenPresenceTest`).
 
