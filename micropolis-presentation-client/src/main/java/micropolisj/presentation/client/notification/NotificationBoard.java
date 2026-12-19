@@ -6,7 +6,6 @@ import java.util.List;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
-import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gameplay.event.MicropolisMessage;
 import org.jspecify.annotations.Nullable;
 
@@ -40,13 +39,8 @@ public final class NotificationBoard {
   /** Opens the notice of a message that has one, without a map if it has no place. */
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation place) {
     if (NotificationModel.opensNotice(message)) {
-      open(NotificationModel.ofMessage(message, place), List.of());
+      open(NotificationModel.ofMessage(message, place));
     }
-  }
-
-  /** Opens the answer of a query about the place at {@code x}, {@code y}. */
-  public void showZoneStatus(int x, int y, ZoneStatus zone) {
-    open(NotificationModel.ofQuery(new CityLocation(x, y)), ZoneStatusRows.forZone(zone));
   }
 
   /** Closes the notification, if one is open. */
@@ -61,8 +55,8 @@ public final class NotificationBoard {
     return () -> listeners.remove(listener);
   }
 
-  private void open(Notice notice, List<ZoneRow> rows) {
-    view = new NotificationView(notice, rows, city.tiles());
+  private void open(Notice notice) {
+    view = new NotificationView(notice, city.tiles());
     notifyListeners();
   }
 

@@ -146,14 +146,14 @@ steps asked for, so ask for the long horizons (100, 1000 steps) when the questio
 the file path, never with image data. It draws with the code of the game, needs no display and leaves the city as it
 is. All members may be left out:
 
-|           Member            |           Default           |                                                                     Meaning                                                                     |
-|-----------------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
-| `view`                      | `MAP`                       | `MAP` (with sprites), `MINIMAP`, `BUDGET`, `EVALUATION`, `GRAPHS`, `ZONE` (the query window of a tile) or `MESSAGES` (the last 30 of this city) |
-| `x`, `y`, `width`, `height` | whole map                   | The section of a `MAP`, all four together; `ZONE` takes `x` and `y`                                                                             |
-| `zoom`                      | at most 640 px wide or high | Pixels per tile of a `MAP`, 2 to 16; 16 is the full resolution                                                                                  |
-| `overlay`                   | `ALL`                       | Overlay of the `MINIMAP`, such as `POWER_OVERLAY` or `CRIME_OVERLAY`                                                                            |
-| `finding`                   |                             | The id of a finding, such as `F1`: its tile is framed, and without a section the 20 × 20 tiles around it are shown                              |
-| `locale`                    | `en-US`                     | Language tag of the texts and number formats of the panels, such as `de` or `fr-CH`; an unknown language gives English                          |
+|           Member            |           Default           |                                                                                  Meaning                                                                                  |
+|-----------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `view`                      | `MAP`                       | `MAP` (with sprites), `MINIMAP`, `BUDGET`, `EVALUATION`, `GRAPHS`, `ZONE` (the query card of a tile, beside the tile on its map) or `MESSAGES` (the last 30 of this city) |
+| `x`, `y`, `width`, `height` | whole map                   | The section of a `MAP`, all four together; `ZONE` takes `x` and `y`                                                                                                       |
+| `zoom`                      | at most 640 px wide or high | Pixels per tile of a `MAP`, 2 to 16; 16 is the full resolution                                                                                                            |
+| `overlay`                   | `ALL`                       | Overlay of the `MINIMAP`, such as `POWER_OVERLAY` or `CRIME_OVERLAY`                                                                                                      |
+| `finding`                   |                             | The id of a finding, such as `F1`: its tile is framed, and without a section the 20 × 20 tiles around it are shown                                                        |
+| `locale`                    | `en-US`                     | Language tag of the texts and number formats of the panels, such as `de` or `fr-CH`; an unknown language gives English                                                    |
 
 ```json
 {"command":"screenshot","x":20,"y":22,"width":30,"height":20,"zoom":16}

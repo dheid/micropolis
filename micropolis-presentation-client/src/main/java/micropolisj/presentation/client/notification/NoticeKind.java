@@ -13,7 +13,5 @@ public enum NoticeKind {
   /** Something went wrong in the city. */
   ALERT,
   /** Something to celebrate. */
-  MILESTONE,
-  /** The answer to a query of the player. */
-  QUERY
+  MILESTONE
 }

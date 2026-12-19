@@ -10,7 +10,8 @@ import micropolisj.presentation.client.budget.BudgetOptionsModel;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.notification.MessageLog;
-import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.query.ZoneAnswer;
+import micropolisj.presentation.client.query.ZoneQueryBoard;
 import micropolisj.presentation.compose.picture.MapSection;
 import micropolisj.presentation.compose.picture.PlaytestPictures;
 import micropolisj.presentation.playtest.picture.CityPainter;
@@ -82,9 +83,11 @@ public final class ComposeCityPainter implements CityPainter {
 
   private static byte[] zone(City city, PictureRequest request, Locale locale) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
-    NotificationBoard board = new NotificationBoard(city.getMapSource());
-    board.showZoneStatus(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y()));
-    return PlaytestPictures.zone(board, locale);
+    ZoneQueryBoard board = new ZoneQueryBoard();
+    board.show(
+        ZoneAnswer.forZone(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y())));
+    return PlaytestPictures.zone(
+        city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale);
   }
 
   private static byte[] messages(PictureRequest request, Locale locale) {

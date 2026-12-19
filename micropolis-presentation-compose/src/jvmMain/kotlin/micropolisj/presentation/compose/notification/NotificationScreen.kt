@@ -41,7 +41,7 @@ public fun NotificationScreen(board: NotificationBoard, theme: () -> InterfaceTh
     NotificationContent(
       title = notice.title(),
       detail = notice.detail(),
-      rows = open.rows().map { NotificationRow(it.label(), it.value()) },
+      rows = emptyList(),
       dismiss = guiText("notification.dismiss"),
       colors = colors,
       onDismiss = board::dismiss,

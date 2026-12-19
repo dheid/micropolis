@@ -11,7 +11,6 @@ package micropolisj.presentation.client.notification;
 import java.util.ResourceBundle;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
@@ -34,12 +33,6 @@ public final class NotificationModel {
     String detail = MESSAGE_STRINGS.getString(message.name() + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
         MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place);
-  }
-
-  /** The notice of a queried zone, whose table the front end adds. */
-  public static Notice ofQuery(CityLocation zone) {
-    return new Notice(
-        GuiStrings.STRINGS.getString("notification.query_hdr"), "", NoticeKind.QUERY, zone);
   }
 
   static NoticeKind kindOf(MicropolisMessage message) {

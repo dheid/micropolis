@@ -11,7 +11,6 @@ import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
-import micropolisj.gameplay.ZoneStatus
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.compose.InterfaceScale
@@ -65,17 +64,6 @@ class NotificationRenderingTest {
   private fun alert(board: NotificationBoard) =
     board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
 
-  private fun query(board: NotificationBoard) {
-    val zone = ZoneStatus()
-    zone.building = 10
-    zone.popDensity = 2
-    zone.landValue = 6
-    zone.crimeLevel = 10
-    zone.pollution = 15
-    zone.growthRate = 18
-    board.showZoneStatus(PLACE.x, PLACE.y, zone)
-  }
-
   @Test
   fun paintsTheHeadingOfAnAlertInTheAlertColorOfEachTheme() {
     val headings =
@@ -92,19 +80,8 @@ class NotificationRenderingTest {
   }
 
   @Test
-  fun paintsTheHeadingOfAQueryInTheQueryColor() {
-    val heading = render(InterfaceTheme.LIGHT, 1f, "query", ::query).getRGB(2, 2) and 0xFFFFFF
-
-    assertThat(heading)
-      .isEqualTo(
-        InterfaceColors.forTheme(InterfaceTheme.LIGHT)
-          .getValue("Micropolis.notification.query.background")
-      )
-  }
-
-  @Test
   fun drawsTheSameOnAnotherThread() {
-    val board = board(::query)
+    val board = board(::alert)
     val here = draw(InterfaceTheme.LIGHT, 1f, board)
 
     assertThat(OtherThread.call { draw(InterfaceTheme.LIGHT, 1f, board) }).isEqualTo(here)
