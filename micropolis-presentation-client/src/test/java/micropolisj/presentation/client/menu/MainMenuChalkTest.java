@@ -9,21 +9,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class MainMenuChalkTest {
-  private static final String OPTIONS = "menu.options";
-  private static final String OVERLAY = "menu.options.chalk_overlay";
+  private static final String VIEW = "menu.view";
+  private static final String OVERLAY = "menu.view.chalk_overlay";
 
   @TempDir private Path autosaves;
 
   @Test
   void showsTheChalkOverlayTicked() {
-    assertThat(new MainMenuFixture(autosaves).command(OPTIONS, OVERLAY).selected()).isTrue();
+    assertThat(new MainMenuFixture(autosaves).command(VIEW, OVERLAY).selected()).isTrue();
   }
 
   @Test
   void hidesTheChalkOnAChoiceOfTheTickedItem() {
     MainMenuFixture game = new MainMenuFixture(autosaves);
 
-    game.command(OPTIONS, OVERLAY).action().run();
+    game.command(VIEW, OVERLAY).action().run();
 
     assertThat(game.getChalk().isShown()).isFalse();
   }

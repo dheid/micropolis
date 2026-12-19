@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class MainMenuActionsTest {
   private static final String OPTIONS = "menu.options";
+  private static final String VIEW = "menu.view";
   private static final int FUNDS = 10_000;
 
   @TempDir private Path autosaves;
@@ -47,7 +48,7 @@ class MainMenuActionsTest {
   void quitsFromTheMenu() {
     MainMenuFixture game = game();
 
-    game.command("menu.game", "menu.game.exit").action().run();
+    game.command("menu.game", "menu.game.quit").action().run();
 
     assertThat(game.getWindows().getOpened()).containsExactly("exit");
   }
@@ -61,7 +62,7 @@ class MainMenuActionsTest {
             GameOptions.defaults(),
             InterpolationMode.BILINEAR);
 
-    game.command(OPTIONS, "menu.options.smooth_scaling").action().run();
+    game.command(VIEW, "menu.view.smooth_scaling").action().run();
 
     assertThat(game.getSettings().getOptions().interpolation())
         .isEqualTo(InterpolationMode.NEAREST_NEIGHBOR);

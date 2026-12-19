@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class MenuEntriesTest {
   private static final String GAME = "menu.game";
   private static final String OPTIONS = "menu.options";
+  private static final String VIEW = "menu.view";
 
   @TempDir private Path autosaves;
 
@@ -37,9 +38,9 @@ class MenuEntriesTest {
 
   @ParameterizedTest
   @CsvSource({
-    "menu.game, menu.game.exit, ctrl Q",
-    "menu.options, menu.options.settings, ctrl COMMA",
-    "menu.options, menu.options.zoom_in, PLUS"
+    "menu.game, menu.game.quit, ctrl Q",
+    "menu.game, menu.game.settings, ctrl COMMA",
+    "menu.view, menu.view.zoom_in, PLUS"
   })
   void hasTheStandardShortcut(String menu, String entry, String keys) {
     assertThat(fixture().command(menu, entry).shortcut()).isEqualTo(Shortcut.parse(keys));
@@ -80,6 +81,6 @@ class MenuEntriesTest {
     MainMenuFixture game = fixture();
     show(game, /* sound= */ true, InterpolationMode.BILINEAR);
 
-    assertThat(game.command(OPTIONS, "menu.options.smooth_scaling").selected()).isTrue();
+    assertThat(game.command(VIEW, "menu.view.smooth_scaling").selected()).isTrue();
   }
 }

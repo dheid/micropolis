@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class MenuSwitchesTest {
-  private static final String OPTIONS = "menu.options";
+  private static final String VIEW = "menu.view";
 
   @TempDir private Path autosaves;
 
@@ -18,14 +18,14 @@ class MenuSwitchesTest {
 
   @Test
   void ticksTheSwitchesOfTheOriginalAtFirst() {
-    assertThat(fixture().command(OPTIONS, "menu.options.animation").selected()).isTrue();
+    assertThat(fixture().command(VIEW, "menu.view.animation").selected()).isTrue();
   }
 
   @Test
   void switchesTheNoticesOffFromTheMenu() {
     MainMenuFixture game = fixture();
 
-    game.command(OPTIONS, "menu.options.notices").action().run();
+    game.command(VIEW, "menu.view.notices").action().run();
 
     assertThat(game.getSettings().getOptions().switchedOff())
         .containsExactly(DisplaySwitch.NOTICES);
