@@ -31,8 +31,17 @@ private fun showFileDialog(titleKey: String, saving: Boolean, directory: File?):
   val mode = if (saving) FileDialog.SAVE else FileDialog.LOAD
   val dialog = FileDialog(Frame.getFrames().firstOrNull { it.isShowing }, title, mode)
   dialog.setFilenameFilter { _, name -> CityFileNames.isCityFile(name) }
-  directory?.let { dialog.directory = it.path }
+  startDirectory(directory, System.getProperty("os.name"), System.getProperty("user.home"))?.let {
+    dialog.directory = it.path
+  }
   dialog.isVisible = true
   val name = dialog.file ?: return null
   return File(dialog.directory, name)
 }
+
+/**
+ * Where the dialog starts: [requested] if given. Otherwise Windows and macOS keep the folder they
+ * remember, while the dialog of Linux would show the working directory, so it gets [home].
+ */
+internal fun startDirectory(requested: File?, os: String, home: String): File? =
+  requested ?: if (os.startsWith("Windows") || os.startsWith("Mac")) null else File(home)
