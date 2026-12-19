@@ -1051,4 +1051,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
   (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
   (`ScreenPresenceTest`).
+- 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
+  smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
+  the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
 
