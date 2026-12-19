@@ -2,7 +2,7 @@
 // Run with `npm test`; it needs no build.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NEWS, latestNews, missingNews } from '../src/lib/news.mjs';
+import { NEWS, latestNews, missingNews, newsStatus } from '../src/lib/news.mjs';
 
 const POINT = { benefit: 'Undo', text: 'take back a mistake.' };
 const ENTRIES = [
@@ -56,3 +56,11 @@ for (const entry of NEWS) {
     assert.ok(/^\d+\.\d+\.\d+$/.test(entry.version) && (entry.points.length === 0 || entry.title));
   });
 }
+
+test('keeps a release without an entry pending instead of failed', () => {
+  assert.equal(newsStatus('chore(main): release 3.0.0', ENTRIES).state, 'pending');
+});
+
+test('marks a release with an entry as successful', () => {
+  assert.equal(newsStatus('chore(main): release 2.10.0', ENTRIES).state, 'success');
+});
