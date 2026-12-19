@@ -9,6 +9,7 @@ import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
@@ -27,7 +28,8 @@ record CityViews(
     GraphBoard graphs,
     NotificationBoard notification,
     MessageLog messages,
-    StatusBarModel status) {
+    StatusBarModel status,
+    TileAnimation animation) {
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
@@ -36,7 +38,7 @@ record CityViews(
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
-    MapSource shown = city.getMapSource();
+    MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
     sidePanel.setCity(

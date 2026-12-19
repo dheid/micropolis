@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Function;
 import micropolisj.gameplay.Disaster;
-import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.map.MapZoom;
@@ -73,7 +72,7 @@ public final class MainMenu {
     if (state.isUndoOffered()) {
       menus.add(editMenu());
     }
-    menus.add(optionsMenu());
+    menus.add(new OptionsMenu(commands, state, actions, zoom).build());
     menus.add(disastersMenu());
     menus.add(helpMenu());
     return menus;
@@ -138,62 +137,6 @@ public final class MainMenu {
         List.of(
             commands.plain("menu.edit.undo", strokes::undo),
             commands.plain("menu.edit.redo", strokes::redo)));
-  }
-
-  private MenuGroup optionsMenu() {
-    return MenuCommands.group(
-        "menu.options",
-        List.of(
-            difficultyMenu(),
-            commands.check(
-                "menu.options.auto_budget",
-                state.getOptions().autoBudget(),
-                actions.get("menu.options.auto_budget")),
-            commands.check(
-                "menu.options.auto_bulldoze",
-                state.getOptions().autoBulldoze(),
-                actions.get("menu.options.auto_bulldoze")),
-            commands.check(
-                "menu.options.auto_goto",
-                state.getOptions().autoGo(),
-                actions.get("menu.options.auto_goto")),
-            commands.check(
-                "menu.options.disasters",
-                !state.getOptions().noDisasters(),
-                actions.get("menu.options.disasters")),
-            commands.check(
-                "menu.options.sound", state.isSoundOn(), actions.get("menu.options.sound")),
-            commands.check(
-                "menu.options.announce_scenario",
-                state.isAnnouncesScenario(),
-                actions.get("menu.options.announce_scenario")),
-            commands.check(
-                "menu.options.pie_menu", state.isPieMenu(), actions.get("menu.options.pie_menu")),
-            commands.check(
-                "menu.options.chalk_overlay",
-                state.isChalkShown(),
-                actions.get("menu.options.chalk_overlay")),
-            new MenuSeparator(),
-            commands.plain("menu.options.settings", actions.get("menu.options.settings")),
-            commands.check(
-                "menu.options.smooth_scaling",
-                state.isSmoothScaling(),
-                actions.get("menu.options.smooth_scaling")),
-            commands.plain("menu.options.zoom_in", () -> zoom.step(1)),
-            commands.plain("menu.options.zoom_out", () -> zoom.step(-1))));
-  }
-
-  private MenuGroup difficultyMenu() {
-    List<MenuEntry> levels = new ArrayList<>();
-    for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
-      int chosen = level;
-      levels.add(
-          commands.radio(
-              "menu.difficulty." + level,
-              state.getOptions().gameLevel() == level,
-              actions.get("menu.difficulty." + chosen)));
-    }
-    return MenuCommands.group("menu.difficulty", levels);
   }
 
   private MenuGroup disastersMenu() {

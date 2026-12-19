@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,11 +35,8 @@ class MainMenuTest {
     game.getState()
         .showOptions(
             game.getCity().getSettings().getOptions(),
-            /* sound= */ true,
-            /* announceScenario= */ false,
-            InterpolationMode.BILINEAR,
-            /* undo= */ true,
-            /* pieMenuOn= */ true);
+            GameOptions.defaults().withUndo(true),
+            InterpolationMode.BILINEAR);
 
     assertThat(game.getMenu().menus())
         .extracting(MenuGroup::label)

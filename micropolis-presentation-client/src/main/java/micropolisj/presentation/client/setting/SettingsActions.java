@@ -30,6 +30,12 @@ public final class SettingsActions {
     optionsChanged.run();
   }
 
+  public void toggle(DisplaySwitch part) {
+    settings.setOptions(settings.getOptions().flipped(part));
+    settings.store();
+    optionsChanged.run();
+  }
+
   public void setSmoothScaling(boolean smooth) {
     InterpolationMode mode =
         smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR;

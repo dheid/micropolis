@@ -2,6 +2,8 @@ package micropolisj.presentation.client.setting;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.With;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
@@ -31,7 +33,8 @@ public record GameOptions(
     @With boolean explanations,
     @With boolean undo,
     @With boolean announceScenario,
-    @With boolean pieMenu) {
+    @With boolean pieMenu,
+    @With Set<DisplaySwitch> switchedOff) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -43,6 +46,7 @@ public record GameOptions(
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
+    switchedOff = Set.copyOf(switchedOff);
   }
 
   public static GameOptions defaults() {
@@ -63,7 +67,8 @@ public record GameOptions(
         /* explanations= */ true,
         /* undo= */ false,
         /* announceScenario= */ false,
-        /* pieMenu= */ true);
+        /* pieMenu= */ true,
+        /* switchedOff= */ Set.of());
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -84,7 +89,22 @@ public record GameOptions(
         explanations,
         undo,
         announceScenario,
-        pieMenu);
+        pieMenu,
+        switchedOff);
+  }
+
+  public boolean isOn(DisplaySwitch part) {
+    return !switchedOff.contains(part);
+  }
+
+  /** These options with that switch the other way round. */
+  public GameOptions flipped(DisplaySwitch part) {
+    Set<DisplaySwitch> off = EnumSet.noneOf(DisplaySwitch.class);
+    off.addAll(switchedOff);
+    if (!off.remove(part)) {
+      off.add(part);
+    }
+    return withSwitchedOff(off);
   }
 
   /**

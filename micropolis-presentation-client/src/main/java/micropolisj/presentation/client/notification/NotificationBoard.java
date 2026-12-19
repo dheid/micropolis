@@ -20,6 +20,7 @@ public final class NotificationBoard {
   @Getter private @Nullable NotificationView view;
 
   private final List<Runnable> listeners = new ArrayList<>();
+  private boolean opening = true;
 
   public NotificationBoard(MapSource city) {
     this.city = Preconditions.checkNotNull(city);
@@ -38,8 +39,16 @@ public final class NotificationBoard {
 
   /** Opens the notice of a message that has one, without a map if it has no place. */
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation place) {
-    if (NotificationModel.opensNotice(message)) {
+    if (opening && NotificationModel.opensNotice(message)) {
       open(NotificationModel.ofMessage(message, place));
+    }
+  }
+
+  /** Whether messages open notices; switching it off closes the open one. */
+  public void setOpening(boolean opening) {
+    this.opening = opening;
+    if (!opening && isShown()) {
+      dismiss();
     }
   }
 

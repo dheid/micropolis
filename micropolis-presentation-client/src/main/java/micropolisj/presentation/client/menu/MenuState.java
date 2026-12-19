@@ -2,11 +2,14 @@ package micropolisj.presentation.client.menu;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.presentation.client.chalk.ChalkBoard;
+import micropolisj.presentation.client.setting.DisplaySwitch;
+import micropolisj.presentation.client.setting.GameOptions;
 
 /**
  * What the menus show of the game: the ticked options, the recent cities and which items are on
@@ -20,6 +23,7 @@ public final class MenuState {
   private boolean announcesScenario;
   private boolean smoothScaling;
   private boolean pieMenu;
+  private Set<DisplaySwitch> switchedOff = Set.of();
   private boolean undoOffered;
   private boolean secretsOffered;
   private boolean autosavesAvailable;
@@ -43,18 +47,14 @@ public final class MenuState {
 
   /** Takes over the state of the city and the settings. */
   public void showOptions(
-      CityOptions cityOptions,
-      boolean sound,
-      boolean announceScenario,
-      InterpolationMode interpolation,
-      boolean undo,
-      boolean pieMenuOn) {
+      CityOptions cityOptions, GameOptions stored, InterpolationMode interpolation) {
     options = cityOptions;
-    soundOn = sound;
-    announcesScenario = announceScenario;
+    soundOn = stored.sound();
+    announcesScenario = stored.announceScenario();
     smoothScaling = interpolation == InterpolationMode.BILINEAR;
-    undoOffered = undo;
-    pieMenu = pieMenuOn;
+    undoOffered = stored.undo();
+    pieMenu = stored.pieMenu();
+    switchedOff = stored.switchedOff();
     changed();
   }
 

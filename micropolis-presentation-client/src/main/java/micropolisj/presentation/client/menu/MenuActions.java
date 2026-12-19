@@ -7,6 +7,7 @@ import java.util.Map;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.setting.DisplaySwitch;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 
@@ -33,6 +34,9 @@ final class MenuActions {
       actions.put("menu.difficulty." + level, () -> game.setDifficulty(chosen));
     }
     actions.put("menu.options.sound", preferences::toggleSound);
+    for (DisplaySwitch part : DisplaySwitch.values()) {
+      actions.put("menu.options." + part.getKey(), () -> preferences.toggle(part));
+    }
     actions.put("menu.options.announce_scenario", preferences::toggleAnnounceScenario);
     actions.put(
         "menu.options.smooth_scaling",
