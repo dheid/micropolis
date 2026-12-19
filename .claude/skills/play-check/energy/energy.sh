@@ -2,6 +2,7 @@
 # Prints what the player JAR costs in each state a player leaves it in, as a Markdown table (see
 # docs/SUSTAINABILITY.md#measuring). Usage: energy.sh <jar> [state ...]
 # SETTLE and MEASURE set the seconds to wait before and to measure in each state (15 and 60).
+# JAVA_FLAGS adds options for the JVM of the game, a Flight Recorder for example.
 # On Linux without a display it runs in a virtual one (xvfb-run).
 set -euo pipefail
 jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -17,6 +18,7 @@ if [ ${#states[@]} -eq 0 ]; then
 fi
 
 javac -d "$work/classes" -cp "$jar" "$here"/*.java
+read -r -a flags <<<"${JAVA_FLAGS:-}"
 
 # a virtual display where there is none, and no sleeping display where there is one
 wrapper=()
@@ -30,7 +32,7 @@ fi
 echo "| State | CPU s per minute | % of one core | Context switches/s | Energy impact | Package W | In state |"
 echo "|---|---:|---:|---:|---:|---:|---:|"
 for state in "${states[@]}"; do
-  ${wrapper[@]+"${wrapper[@]}"} java -cp "$work/classes:$jar" \
+  ${wrapper[@]+"${wrapper[@]}"} java ${flags[@]+"${flags[@]}"} -cp "$work/classes:$jar" \
     -Djava.util.prefs.PreferencesFactory="MemoryPreferences\$Factory" -Duser.home="$work/home" \
     -Duser.language=en -Duser.country=US \
     EnergyProbe "$state" "${SETTLE:-15}" "${MEASURE:-60}" 2>"$work/$state.log" | grep '^|' ||
