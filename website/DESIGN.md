@@ -22,14 +22,19 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
 - **News** are written by hand for players in `src/news.json`, because the release notes are commit titles for developers. The site
   shows the newest entry with points up to the released version (`src/lib/news.mjs`) and links the release notes as the technical list.
 - **Pictures** are drawn during the build, without Gradle, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
-  the sample cities, scenarios and the panels of the game), so they always match the release and none is committed.
+  the sample cities and scenarios), so they always match the release and none is committed.
   Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
+- **Screenshots** of the main window and its dialogs are committed in `src/screenshots/`, because the playtest cannot
+  draw them and a player should see the real interface. Take them from the running game (`/play-check`) at twice the
+  resolution (`-Dsun.java2d.uiScale=2`), in English (the language pictures of the start page in German and Japanese),
+  and save them as lossless WebP after a change to the interface. The captions of the manual are in `src/lib/shots.mjs`
+  and `src/components/Shot.astro` shows them.
 - **Manual**: a hub and five chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
   is the Astro file `src/manual/<language>/<chapter>.astro`; `src/pages/` only holds the routes, and `src/lib/manual.mjs` the chapter and
   language lists. English is the source and the fallback, and `npm test` fails when a language lacks a chapter or changes a heading,
   table, link or picture. The chapters are written from the engine code and reached from the *Guide* link of the header. The tool icons are the
   flat icons of the game, imported from `micropolis-presentation-views` at build time (`src/lib/toolIcons.mjs`), so they are
-  neither copied nor shipped with the game; the pictures are the generated ones. Astro's HTML compression drops a line
+  neither copied nor shipped with the game. Astro's HTML compression drops a line
   break between text and an inline element (`<a>`, `<em>`, `<kbd>`) and glues the words together, so such an element stays
   on the line of the word before it.
 - **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs`, and every internal link goes through `sitePath()`. Section 4 of the
@@ -92,7 +97,7 @@ list, and the cards have text labels.
   pressed), upper case with a chevron, at least 44 px high; the focus ring is a 3 px white outline.
 - Cards are square pictures with a title, one line and a row of labels; they lift by 4 px on hover (not under
   `prefers-reduced-motion`).
-- The screenshots are generated at twice the resolution of the game (whole pixels) and shrunk smoothly by the browser,
+- The pictures and screenshots come at twice the resolution of the game (whole pixels) and shrunk smoothly by the browser,
   because `image-rendering: pixelated` drops pixels unevenly at other sizes; only the footer strip and the tool icons
   use it. The frames of the spotlight pictures glow in the blue of the commercial zones.
 - Nothing moves on its own: no carousel, no parallax, no animation. The gallery is a CSS scroll-snap strip that works

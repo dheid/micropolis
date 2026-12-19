@@ -421,7 +421,8 @@ h2.display {
 }
 
 .framed-pair .framed {
-  max-width: 100%;
+  max-width: min(100%, 28rem);
+  height: auto;
 }
 
 .notes {

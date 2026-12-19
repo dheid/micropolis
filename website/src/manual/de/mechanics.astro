@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -203,6 +204,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">Das Ziel und die Szenarien</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     Das klassische Spiel hat kein Endziel: Du lässt die Stadt auf eine Größe und Qualität wachsen, die dir gefällt, und die Klasse und die Bewertung
     zeigen, wie weit du gekommen bist. Die sieben <em>Szenarien</em> haben eines. Jedes beginnt in einem bestimmten Jahr mit einem Problem und einer Frist;

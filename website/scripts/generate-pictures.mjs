@@ -47,15 +47,10 @@ const PICTURES = [
   { name: 'card-disasters', city: `${SAMPLE_CITIES}/kobe.cty`, steps: 5, before: [{ command: 'disaster', disaster: 'EARTHQUAKE' }, { command: 'step', steps: 40, stops: [] }], shot: { x: 50, y: 34, width: 24, height: 24, zoom: 16 } },
   { name: 'card-scenarios', city: `${SCENARIOS}/dullsville.cty`, steps: 5, shot: { x: 30, y: 30, width: 24, height: 24, zoom: 16 } },
   { name: 'card-overlays', city: `${SAMPLE_CITIES}/yokohama.cty`, steps: 40, shot: { view: 'MINIMAP', overlay: 'POPDEN_OVERLAY' } },
-  { name: 'panel-budget-de', city: `${SAMPLE_CITIES}/haight.cty`, steps: 40, shot: { view: 'BUDGET', locale: 'de' } },
-  { name: 'panel-evaluation-ja', city: `${SAMPLE_CITIES}/haight.cty`, steps: 40, shot: { view: 'EVALUATION', locale: 'ja' } },
   { name: 'gallery-fire', city: `${SAMPLE_CITIES}/kobe.cty`, steps: 5, before: [{ command: 'disaster', disaster: 'EARTHQUAKE' }, { command: 'step', steps: 60, stops: [] }], shot: { x: 40, y: 30, width: 28, height: 28, zoom: 16 } },
-  { name: 'gallery-budget', city: `${SAMPLE_CITIES}/haight.cty`, steps: 40, shot: { view: 'BUDGET' } },
   { name: 'gallery-power', city: `${SAMPLE_CITIES}/yokohama.cty`, steps: 40, shot: { view: 'MINIMAP', overlay: 'POWER_OVERLAY' } },
-  { name: 'gallery-evaluation', city: `${SAMPLE_CITIES}/haight.cty`, steps: 40, shot: { view: 'EVALUATION' } },
   { name: 'gallery-traffic', city: `${SAMPLE_CITIES}/kowloon.cty`, steps: 40, shot: { view: 'MINIMAP', overlay: 'TRAFFIC_OVERLAY' } },
   { name: 'footer-strip', city: `${SAMPLE_CITIES}/haight.cty`, steps: 20, shot: { x: 40, y: 30, width: 60, height: 2, zoom: 16 } },
-  { name: 'gallery-graphs', city: `${SAMPLE_CITIES}/haight.cty`, steps: 800, shot: { view: 'GRAPHS' } },
 ];
 
 function commandsFor(picture) {

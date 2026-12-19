@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">Fonder une ville</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     Au démarrage, la fenêtre d'accueil propose <em>Fonder une nouvelle ville</em>, <em>Ouvrir une ville</em> et, une fois que vous avez joué, <em>Continuer</em> avec la dernière ville jouée. Une nouvelle ville commence par un aperçu de la carte, un terrain généré (rivières, lacs et arbres) ; <em>Carte précédente</em> et <em>Carte suivante</em> font défiler d'autres cartes, et <em>Fonder une ville sur cette carte</em> lance la partie ; fermer la fenêtre au démarrage fait la même chose. <em>Manuel</em>, en bas à droite, ouvre ce manuel dans votre navigateur, et <em>Paramètres…</em> en dessous ouvre les <a href="#settings">paramètres</a> avant de jouer.
     Plus tard, <kbd>Ctrl</kbd>+<kbd>N</kbd> ou <em>Jeu → Nouvelle ville…</em> fait la même chose.
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">Premiers pas : vos dix premières minutes</h2>
+  <Shot name="window" lang={lang} />
   <p>
     Une ville grandit là où trois choses se rencontrent : de l'électricité, une route et de la place pour construire. Les outils sont à gauche de la carte ; le prix d'un
     outil s'affiche quand vous le sélectionnez, et le <a href={manual('/mechanics/#tools')}>tableau de tous les outils</a> les énumère.
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">Charger et sauvegarder</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> charge une ville, <kbd>Ctrl</kbd>+<kbd>S</kbd> la sauvegarde, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> la sauvegarde sous un autre nom. <em>Jeu → Villes récentes</em> liste les villes que vous avez ouvertes récemment.
     La sauvegarde n'abîme jamais le fichier précédent, même si elle échoue à mi-chemin. Une ville sauvegardée est un seul fichier que vous pouvez copier sur un autre
@@ -111,6 +115,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">Paramètres</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>Options → Paramètres…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) regroupe le son, la mise à l'échelle lissée, la désactivation des secousses et du clignotement,
     la difficulté, le thème de couleurs (clair, sombre ou contraste élevé), le zoom, la taille de l'interface et la langue. Le menu Options active et désactive aussi <em>Budget automatique</em>, <em>Bulldozer automatique</em>, <em>Aller automatiquement aux événements</em> et <em>Désastres</em>. Le jeu retient vos choix.

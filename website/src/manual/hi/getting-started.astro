@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">शहर बसाएँ</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     शुरू में स्वागत विंडो <em>नया शहर बसाएँ</em>, <em>शहर खोलें</em> और, खेल चुकने के बाद, <em>जारी रखें</em> देती है, जिससे आपका पिछला शहर खुलता है। नया शहर बने हुए भूभाग (नदियाँ, झीलें और पेड़) के नक्शे के पूर्वावलोकन से शुरू होता है; <em>पिछला नक्शा</em> और <em>अगला नक्शा</em> दूसरे नक्शे दिखाते हैं, और <em>इस नक्शे पर शहर बसाएँ</em> खेल शुरू करता है; शुरू में विंडो बंद करने से भी यही होता है। नीचे दाईं ओर <em>मैनुअल</em> यह मैनुअल आपके ब्राउज़र में खोलता है, और उसके नीचे <em>सेटिंग्स…</em> खेलने से पहले <a href="#settings">सेटिंग्स</a> खोलता है।
     बाद में <kbd>Ctrl</kbd>+<kbd>N</kbd> या <em>खेल → नया शहर…</em> से भी यही होता है।
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">पहले कदम: आपके पहले दस मिनट</h2>
+  <Shot name="window" lang={lang} />
   <p>
     शहर वहाँ बढ़ता है जहाँ तीन चीज़ें मिलती हैं: बिजली, सड़क और बनाने की जगह। औज़ार नक्शे के बाईं ओर हैं; औज़ार चुनने पर उसकी कीमत
     दिखती है, और <a href={manual('/mechanics/#tools')}>सभी औज़ारों की तालिका</a> उन्हें सूचीबद्ध करती है।
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">खोलना और सहेजना</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> शहर खोलता है, <kbd>Ctrl</kbd>+<kbd>S</kbd> सहेजता है, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> दूसरे नाम से सहेजता है। <em>खेल → हाल के शहर</em> में वे शहर हैं जो आपने हाल में खोले।
     सहेजने से पिछली फ़ाइल कभी खराब नहीं होती, भले ही सहेजना बीच में विफल हो जाए। सहेजा हुआ शहर एक ही फ़ाइल होता है जिसे आप दूसरे
@@ -110,6 +114,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">सेटिंग्स</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>विकल्प → सेटिंग्स…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) में ध्वनि, चिकनी स्केलिंग, हिलना और टिमटिमाना बंद करना,
     कठिनाई, रंग थीम (हल्की, गहरी या उच्च कंट्रास्ट), ज़ूम, इंटरफ़ेस का आकार और भाषा हैं। विकल्प मेनू <em>स्वतः बजट</em>, <em>स्वतः बुलडोज़</em>, <em>स्वतः घटनास्थल पर जाएँ</em> और <em>आपदाएँ</em> को भी चालू और बंद करता है। खेल आपकी पसंद याद रखता है।

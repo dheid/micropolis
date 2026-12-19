@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">Fundar una ciudad</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     Al empezar, la ventana de bienvenida ofrece <em>Fundar una nueva ciudad</em>, <em>Abrir una ciudad</em> y, cuando ya has jugado, <em>Continuar</em> con la última ciudad que jugaste. Una ciudad nueva empieza con una vista previa del mapa de un terreno generado (ríos, lagos y árboles); <em>Mapa anterior</em> y <em>Mapa siguiente</em> recorren otros mapas, y <em>Fundar ciudad en este mapa</em> inicia la partida; cerrar la ventana al principio hace lo mismo. <em>Manual</em>, abajo a la derecha, abre este manual en tu navegador, y <em>Ajustes…</em>, debajo, abre los <a href="#settings">ajustes</a> antes de jugar.
     Más adelante, <kbd>Ctrl</kbd>+<kbd>N</kbd> o <em>Juego → Nueva ciudad…</em> hacen lo mismo.
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">Primeros pasos: tus primeros diez minutos</h2>
+  <Shot name="window" lang={lang} />
   <p>
     Una ciudad crece donde coinciden tres cosas: electricidad, una carretera y espacio para construir. Las herramientas están a la izquierda del mapa; el precio de
     una herramienta aparece al seleccionarla, y la <a href={manual('/mechanics/#tools')}>tabla de todas las herramientas</a> las enumera.
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">Cargar y guardar</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> carga una ciudad, <kbd>Ctrl</kbd>+<kbd>S</kbd> la guarda y <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> la guarda con otro nombre. <em>Juego → Ciudades recientes</em> enumera las ciudades que abriste hace poco.
     Guardar nunca daña el archivo anterior, ni siquiera si falla a medias. Una ciudad guardada es un único archivo que puedes copiar a otro
@@ -111,6 +115,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">Ajustes</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>Opciones → Ajustes…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) reúne el sonido, el escalado suave, desactivar los temblores y parpadeos,
     la dificultad, el tema de color (claro, oscuro o alto contraste), el zoom, el tamaño de la interfaz y el idioma. El menú Opciones también activa y desactiva <em>Presupuesto automático</em>, <em>Demolición automática</em>, <em>Ir al suceso automáticamente</em> y <em>Catástrofes</em>. El juego recuerda tus elecciones.

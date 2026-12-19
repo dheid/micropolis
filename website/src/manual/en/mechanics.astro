@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -203,6 +204,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">The goal and the scenarios</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     The classic game has no final goal: you grow the city to a size and a quality that please you, and the class and the score
     show how far you have come. The seven <em>scenarios</em> have one. Each starts in a given year with a problem and a deadline;
