@@ -7,14 +7,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import micropolisj.foundation.power.PowerState;
-import micropolisj.foundation.timing.FakeScheduler;
 import org.junit.jupiter.api.Test;
 
 class PolledPowerSourceTest {
   private static final PowerState BATTERY =
       new PowerState(/* onBattery= */ true, /* powerSaver= */ false);
 
-  private final FakeScheduler timers = new FakeScheduler();
   private final List<Runnable> background = new ArrayList<>();
   private final List<PowerState> told = new ArrayList<>();
   private PowerState system = BATTERY;
@@ -30,13 +28,13 @@ class PolledPowerSourceTest {
 
   private void start() {
     power.subscribe(told::add);
-    power.start(timers);
+    power.askIfDue();
     runBackground();
   }
 
   private void pass(Duration time) {
     now = now.plus(time);
-    timers.elapse();
+    power.askIfDue();
     runBackground();
   }
 
@@ -54,7 +52,7 @@ class PolledPowerSourceTest {
 
   @Test
   void asksTheSystemInTheBackground() {
-    power.start(timers);
+    power.askIfDue();
 
     assertThat(reads).isZero();
   }
@@ -85,12 +83,5 @@ class PolledPowerSourceTest {
     pass(Duration.ofSeconds(50));
 
     assertThat(reads).isOne();
-  }
-
-  @Test
-  void looksAtTheClockOften() {
-    start();
-
-    assertThat(timers.getRequestedDelay()).isEqualTo(10_000);
   }
 }
