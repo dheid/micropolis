@@ -2,9 +2,7 @@ package micropolisj.presentation.compose.choice
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -29,11 +27,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -65,7 +65,7 @@ public fun <T> SegmentedChoice(
     if (movedByKey) requesters[chosenIndex].requestFocus()
     movedByKey = false
   }
-  Row(
+  SegmentRow(
     modifier
       .semantics { contentDescription = label }
       .selectableGroup()
@@ -82,8 +82,7 @@ public fun <T> SegmentedChoice(
           }
         }
         step != 0
-      },
-    horizontalArrangement = Arrangement.spacedBy(TRACK_PADDING),
+      }
   ) {
     choices.forEachIndexed { index, choice ->
       Segment(
@@ -139,5 +138,33 @@ private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelec
       color = scheme.onSurface,
       maxLines = 1,
     )
+  }
+}
+
+/**
+ * The segments side by side, [TRACK_PADDING] apart; where the row is given more room than they
+ * need, each grows by the same amount, so that controls of one width line up in a form.
+ */
+@Composable
+private fun SegmentRow(modifier: Modifier, content: @Composable () -> Unit) {
+  Layout(content, modifier) { segments, constraints ->
+    val gap = TRACK_PADDING.roundToPx()
+    val natural = segments.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+    val needed = natural.sum() + gap * (segments.size - 1)
+    val extra = (constraints.minWidth - needed).coerceAtLeast(0) / segments.size.coerceAtLeast(1)
+    val placeables = segments.mapIndexed { index, segment ->
+      segment.measure(
+        Constraints.fixedWidth(natural[index] + extra).copy(maxHeight = constraints.maxHeight)
+      )
+    }
+    val height = placeables.maxOfOrNull { it.height } ?: 0
+    val width = placeables.sumOf { it.width } + gap * (placeables.size - 1)
+    layout(width.coerceIn(constraints.minWidth, constraints.maxWidth), height) {
+      var x = 0
+      placeables.forEach {
+        it.place(x, (height - it.height) / 2)
+        x += it.width + gap
+      }
+    }
   }
 }

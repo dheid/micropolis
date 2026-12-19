@@ -122,7 +122,9 @@ private fun DisplayRows(
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
   val locale = Locale.getDefault(Locale.Category.FORMAT)
-  SegmentedRow(
+  // a drop-down like the others of the section, because the names of the themes are too long for a
+  // segmented control in the column of the controls
+  DropdownRow(
     "settings.theme",
     options.theme(),
     SettingsChoices.THEMES,

@@ -178,7 +178,8 @@ class SettingsContentTest {
     show()
 
     section("Display")
-    onNodeWithText("Dark").performClick()
+    onNode(hasContentDescription("Color Theme")).performClick()
+    onNode(hasText("Dark") and hasClickAction()).performClick()
 
     assertThat(save().theme()).isEqualTo(InterfaceTheme.DARK)
   }

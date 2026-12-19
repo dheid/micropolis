@@ -1,9 +1,6 @@
 package micropolisj.presentation.compose.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,12 +33,12 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// the smallest width of a drop-down button, so that the buttons of a section line up
-private val DROPDOWN_MIN_WIDTH = 150.dp
+// the smallest width of every control, so that the controls of a section line up in one column
+private val CONTROL_WIDTH = 200.dp
 
-// the height of a row with one line of text, as tall as its control, so that the longest section
-// still fits 760 pixels at twice the interface size
-private val ROW_MIN_HEIGHT = 32.dp
+// the height of a row with one line of text, with room around its control, so that the longest
+// section still fits 760 pixels at twice the interface size
+private val ROW_MIN_HEIGHT = 40.dp
 
 /** An option that is on or off: its label at the left, a switch at the right. */
 @Composable
@@ -59,8 +57,7 @@ internal fun SwitchRow(key: String, checked: Boolean, onChange: (Boolean) -> Uni
 }
 
 /**
- * A choice among two to four [choices]: its label at the left, a segmented control at the right, or
- * below the label where the row is too narrow for both.
+ * A choice among two to four [choices]: its label at the left, a segmented control at the right.
  */
 @Composable
 internal fun <T> SegmentedRow(
@@ -71,7 +68,9 @@ internal fun <T> SegmentedRow(
   onChoose: (T) -> Unit,
 ) {
   val label = guiText(key)
-  LabeledRow(label) { SegmentedChoice(choices, current, name, label, onChoose = onChoose) }
+  LabeledRow(label) {
+    SegmentedChoice(choices, current, name, label, Modifier.widthIn(min = CONTROL_WIDTH), onChoose)
+  }
 }
 
 /** A choice among many [choices]: its label at the left, a drop-down button at the right. */
@@ -90,7 +89,7 @@ internal fun <T> DropdownRow(
     Box {
       OutlinedButton(
         onClick = { expanded = true },
-        Modifier.defaultMinSize(minWidth = DROPDOWN_MIN_WIDTH)
+        Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
           .heightIn(min = MicropolisTheme.sizes.control)
           .focusRing()
           .semantics { contentDescription = label },
@@ -119,18 +118,16 @@ internal fun <T> DropdownRow(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** A label at the left, which wraps where it is long, and its control at the right. */
 @Composable
 private fun LabeledRow(label: String, control: @Composable () -> Unit) {
-  FlowRow(
+  Row(
     Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
-    itemVerticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
       label,
-      Modifier.padding(end = MicropolisTheme.spacing.m),
+      Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m),
       style = MicropolisTheme.type.label,
     )
     control()

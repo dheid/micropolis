@@ -2,9 +2,11 @@ package micropolisj.presentation.compose.settings
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -74,11 +76,11 @@ class SettingsSectionsTest {
   }
 
   @Test
-  fun showsTheThemeAsASegmentedChoice() = runComposeUiTest {
+  fun showsTheChosenThemeOnItsDropDown() = runComposeUiTest {
     show()
 
     onNodeWithText("Display").performClick()
 
-    onNodeWithText("Light").assertIsSelected()
+    onNodeWithContentDescription("Color Theme").assert(hasText("Light"))
   }
 }
