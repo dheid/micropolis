@@ -27,9 +27,9 @@ private val TITLE_BAR = 32.dp
 
 /**
  * Draws every open dialog of [host] as a modal window of its own on top of the game; each window
- * takes the size of its content, no larger than [screen], and follows it when the content grows or
- * shrinks. [focused] learns which of them have the focus. The content is drawn at the interface
- * size by the dialog itself.
+ * cannot be resized by the player and takes the size of its content, no larger than [screen], and
+ * follows it when the content grows or shrinks. [focused] learns which of them have the focus. The
+ * content is drawn at the interface size by the dialog itself.
  */
 @Composable
 public fun Dialogs(host: DialogHost, screen: DpSize, focused: @Composable (key: Any) -> Unit) {
@@ -40,6 +40,9 @@ public fun Dialogs(host: DialogHost, screen: DpSize, focused: @Composable (key: 
         onCloseRequest = dialog::closeRequested,
         state = rememberDialogState(size = DpSize.Unspecified),
         title = dialog.title,
+        // the window follows its content (pack); a size the player drags it to would leave the
+        // content half drawn
+        resizable = false,
       ) {
         focused(dialog)
         // the window as an AWT window, because no class depends on the AWT host of Compose
