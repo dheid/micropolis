@@ -7,7 +7,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.CityLocation
@@ -17,6 +16,7 @@ import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.notification.Excerpt
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTiles
+import micropolisj.presentation.compose.map.MapScaling
 import micropolisj.presentation.compose.map.SpriteImages
 import micropolisj.presentation.compose.map.drawSprites
 
@@ -56,7 +56,7 @@ public fun MapExcerpt(city: MapSource, place: CityLocation) {
         columns = left / tileSize..(left + width) / tileSize,
         rows = top / tileSize..(top + height) / tileSize,
       )
-      drawSprites(city.sprites().get(), sprites, tileSize, FilterQuality.None)
+      drawSprites(city.sprites().get(), sprites, tileSize, MapScaling.PIXELATED)
     }
   }
 }

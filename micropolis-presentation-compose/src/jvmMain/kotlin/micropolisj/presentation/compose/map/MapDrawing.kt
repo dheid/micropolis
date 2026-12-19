@@ -3,7 +3,6 @@ package micropolisj.presentation.compose.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
@@ -39,7 +38,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     translate(-scene.originX.toFloat(), -scene.originY.toFloat()) {
       drawTiles(scene)
       scene.preview?.let { drawPlanned(it, scene, pictures) }
-      drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.filter)
+      drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
       drawChalk(scene.chalk, scene.tileSize)
       scene.cursor?.let { drawCursor(it, scene.tileSize) }
     }
@@ -51,21 +50,21 @@ private fun DrawScope.drawTiles(scene: MapScene) {
   val tile = scene.tileSize
   val columns = image.width / SHEET_TILE
   if (scene.rowOffset(0) == 0 && scene.rowOffset(1) == 0) {
-    drawImage(
+    drawPixels(
       image,
+      scene.scaling,
       dstSize = IntSize(columns * tile, image.height / SHEET_TILE * tile),
-      filterQuality = scene.filter,
     )
     return
   }
   for (row in 0 until image.height / SHEET_TILE) {
-    drawImage(
+    drawPixels(
       image,
+      scene.scaling,
       srcOffset = IntOffset(0, row * SHEET_TILE),
       srcSize = IntSize(image.width, SHEET_TILE),
       dstOffset = IntOffset(scene.rowOffset(row), row * tile),
       dstSize = IntSize(columns * tile, tile),
-      filterQuality = scene.filter,
     )
   }
 }
@@ -98,11 +97,11 @@ private fun DrawScope.drawGhost(
   tile: Int,
   scene: MapScene,
 ) {
-  drawImage(
+  drawPixels(
     image,
+    scene.scaling,
     dstOffset = IntOffset(left, top),
     dstSize = IntSize(tile, tile),
-    filterQuality = scene.filter,
     colorFilter = GHOST,
   )
 }
@@ -128,13 +127,14 @@ internal fun DrawScope.drawSprites(
   sprites: Array<SpriteView>,
   images: SpriteImages,
   tile: Int,
-  filter: FilterQuality,
+  scaling: MapScaling,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
-    drawImage(
+    drawPixels(
       image,
+      scaling,
       dstOffset =
         IntOffset(
           (sprite.x + sprite.offx) * tile / SPRITE_UNITS_PER_TILE,
@@ -145,7 +145,6 @@ internal fun DrawScope.drawSprites(
           image.width * tile / SPRITE_UNITS_PER_TILE,
           image.height * tile / SPRITE_UNITS_PER_TILE,
         ),
-      filterQuality = filter,
     )
   }
 }

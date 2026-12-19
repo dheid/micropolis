@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import java.util.Locale
@@ -36,6 +35,7 @@ import micropolisj.presentation.compose.graph.GraphColors
 import micropolisj.presentation.compose.map.GhostTiles
 import micropolisj.presentation.compose.map.MapLayer
 import micropolisj.presentation.compose.map.MapPictures
+import micropolisj.presentation.compose.map.MapScaling
 import micropolisj.presentation.compose.map.MapScene
 import micropolisj.presentation.compose.map.QueryOverlay
 import micropolisj.presentation.compose.map.SHEET_TILE
@@ -190,7 +190,7 @@ private fun sceneOf(city: MapSource, section: MapSection): MapScene {
     cursor = null,
     preview = null,
     chalk = emptyList(),
-    filter = if (tile == SHEET_TILE) FilterQuality.None else FilterQuality.Low,
+    scaling = if (tile == SHEET_TILE) MapScaling.PIXELATED else MapScaling.SMOOTH,
   )
 }
 

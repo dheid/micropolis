@@ -3,7 +3,6 @@ package micropolisj.presentation.compose.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.FilterQuality
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
@@ -81,11 +80,15 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     }
   }
 
-  /** How the pictures are scaled to tiles [tileSize] pixels large. */
-  internal fun filterFor(tileSize: Int): FilterQuality =
-    if (interpolationMode == InterpolationMode.BILINEAR && tileSize != SHEET_TILE) {
-      FilterQuality.Low
-    } else {
-      FilterQuality.None
-    }
+  /**
+   * How the pictures are scaled to the tiles on the screen, at every zoom level: the display may
+   * scale tiles of the size of the pictures too.
+   */
+  internal val scaling: MapScaling
+    get() =
+      if (interpolationMode == InterpolationMode.BILINEAR) {
+        MapScaling.SMOOTH
+      } else {
+        MapScaling.PIXELATED
+      }
 }
