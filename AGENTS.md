@@ -1027,4 +1027,8 @@ once they turn into a general rule; delete them once fixed.
   `LocalGuiLocale` and makes every `rememberModelState` read again (`LocalModelReading`). A model that keeps a formatted
   text must format it when it is read (`MessageEntry`) or get a `languageChanged()` in `ShownLanguage`'s list; a
   new `remember` of something locale-dependent in a composable takes `LocalGuiLocale.current` as its key.
+- 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
+  pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
+  lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
+  `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
 
