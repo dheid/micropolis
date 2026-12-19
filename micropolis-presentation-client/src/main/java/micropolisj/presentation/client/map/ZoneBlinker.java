@@ -33,6 +33,8 @@ final class ZoneBlinker {
   private @Nullable ScheduledTask task;
   private boolean shown;
   private boolean paused;
+  private int loopPeriod;
+  private int elapsed;
 
   @Getter(AccessLevel.PACKAGE)
   private boolean on;
@@ -54,6 +56,32 @@ final class ZoneBlinker {
     cancelTask();
   }
 
+  /**
+   * The simulation loop ticks every {@code periodMillis} (0: it does not). A loop that ticks at
+   * least as often as the bolt blinks drives it, and the blinker needs no timer of its own.
+   */
+  void driveBy(int periodMillis) {
+    loopPeriod = periodMillis;
+    elapsed = 0;
+    if (isDriven()) {
+      cancelTask();
+    } else {
+      schedule();
+    }
+  }
+
+  /** The loop ticked: the bolt switches when half a second of ticks has passed. */
+  void tick() {
+    if (!isDriven() || !shown || paused) {
+      return;
+    }
+    elapsed += loopPeriod;
+    if (elapsed >= BLINK_MILLIS) {
+      elapsed -= BLINK_MILLIS;
+      blink();
+    }
+  }
+
   /** Shows the bolt steadily without a timer. */
   void pause() {
     paused = true;
@@ -71,9 +99,13 @@ final class ZoneBlinker {
   }
 
   private void schedule() {
-    if (shown && !paused && task == null) {
+    if (shown && !paused && !isDriven() && task == null) {
       task = scheduler.repeat(BLINK_MILLIS, this::blink);
     }
+  }
+
+  private boolean isDriven() {
+    return loopPeriod > 0 && loopPeriod <= BLINK_MILLIS;
   }
 
   private void cancelTask() {

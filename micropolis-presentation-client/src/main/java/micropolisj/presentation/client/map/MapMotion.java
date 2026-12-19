@@ -37,6 +37,16 @@ public final class MapMotion {
     blinker.stop();
   }
 
+  /** The simulation loop ticks every {@code millis} milliseconds, or not at all (0). */
+  public void tickPeriod(int millis) {
+    blinker.driveBy(millis);
+  }
+
+  /** The simulation loop ticked. */
+  public void ticked() {
+    blinker.tick();
+  }
+
   /** Lets the bolt blink, or shows it steadily without a timer while the game idles. */
   public void setBlinking(boolean blinking) {
     if (blinking) {
