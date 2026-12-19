@@ -3,11 +3,13 @@ package micropolisj.presentation.compose.minimap
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.channels.Channel
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
@@ -57,6 +60,21 @@ internal fun MiniMapPicture(
   // read by the canvas, so that it draws again when the bitmap changed
   var version by remember(map, state) { mutableIntStateOf(0) }
   remember(map, state) { map.draw(state) }
+  // tells the next frame that the loops show another image; a fast city reports several for one
+  val nextImages = remember(map, state) { Channel<Unit>(Channel.CONFLATED) }
+
+  LaunchedEffect(map, state) {
+    while (true) {
+      nextImages.receive()
+      withFrameNanos {
+        // this frame also shows what was reported while it was awaited, so those ask for no frame
+        nextImages.tryReceive()
+        if (map.drawLoops(state)) {
+          version++
+        }
+      }
+    }
+  }
 
   DisposableEffect(map, state) {
     val listener =
@@ -70,9 +88,7 @@ internal fun MiniMapPicture(
 
         override fun tilesAnimated() {
           tiles.showNextFrame()
-          if (map.drawLoops(state)) {
-            version++
-          }
+          nextImages.trySend(Unit)
         }
 
         override fun mapOverlayDataChanged() {
