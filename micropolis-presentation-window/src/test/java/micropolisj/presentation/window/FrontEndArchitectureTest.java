@@ -54,12 +54,16 @@ class FrontEndArchitectureTest {
           "micropolisj.presentation.window.JavaPreferenceStore",
           "micropolisj.Micropolis");
 
-  /** Tests must not open a browser; logic opens links through {@code Browser}. */
-  private static final ArchRule ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP =
+  /**
+   * Tests must not open a browser or depend on the session of the machine; logic opens links
+   * through {@code Browser} and gets the session and the screen as calls of {@code ScreenPresence}.
+   */
+  private static final ArchRule ONLY_THE_DESKTOP_ADAPTERS_USE_THE_DESKTOP =
       onlyAdaptersUse(
           "the desktop",
           equivalentTo(Desktop.class),
-          "micropolisj.subsystem.platform.DesktopBrowser");
+          "micropolisj.subsystem.platform.DesktopBrowser",
+          "micropolisj.subsystem.platform.ScreenPresence");
 
   /**
    * Logic that reads the clock itself cannot be tested without waiting; {@link MainWindow} wires
@@ -126,9 +130,9 @@ class FrontEndArchitectureTest {
   }
 
   @Test
-  void onlyTheBrowserAdapterUsesTheDesktop() {
-    assertThat(violationsOf(ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP))
-        .as(ONLY_THE_BROWSER_ADAPTER_USES_THE_DESKTOP.getDescription())
+  void onlyTheDesktopAdaptersUseTheDesktop() {
+    assertThat(violationsOf(ONLY_THE_DESKTOP_ADAPTERS_USE_THE_DESKTOP))
+        .as(ONLY_THE_DESKTOP_ADAPTERS_USE_THE_DESKTOP.getDescription())
         .isEmpty();
   }
 

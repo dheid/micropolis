@@ -33,9 +33,23 @@ needs to change on screen:
 - A paused game should be close to 0 % CPU.
 - Faster simulation speeds are the player's choice; the default stays moderate.
 
-State today: **Paused** stops the simulation timer and the blink timer of the map, a minimized window stops the blink
-timer, and by default the game halts the simulation while it is minimized or another application is in front
-(`IdlePause`).
+State today: **Paused** stops the simulation timer and the blink timer of the map. A window that is out of sight
+(minimized, or the screen locked or off) stops the blink timer, and by default the game halts the simulation while it
+is out of sight or another application is in front (`IdlePause`).
+
+What the game notices, by system:
+
+|           State           |               macOS               |             Windows              |    Linux     |
+|---------------------------|-----------------------------------|----------------------------------|--------------|
+| Minimized, another window | window                            | window                           | window       |
+| Locked screen             | window loses the focus (measured) | session event (`ScreenPresence`) | not verified |
+| Another user's session    | session event (`ScreenPresence`)  | session event (`ScreenPresence`) | not verified |
+| Display off, not locked   | screen event (`ScreenPresence`)   | not reported by the JDK          | not verified |
+| Screen saver, other desk  | not verified                      | not verified                     | not verified |
+| Covered, keeps the focus  | not noticed (Skiko stops drawing) | not noticed                      | not noticed  |
+
+`ScreenPresence` uses the JDK only, which reports no session or screen events on Linux; a lock there counts only if it
+takes the focus of the window.
 
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.

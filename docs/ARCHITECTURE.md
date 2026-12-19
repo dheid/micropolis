@@ -113,7 +113,8 @@ packages with the code under test. Players get one JAR with all modules (Shadow 
 Compose draws every window and dialog, so no class uses Swing or the AWT hosts of Compose (`ComposeArchitectureTest`).
 A few `java.desktop` APIs remain, because Compose Desktop offers nothing of its own for them or builds on them:
 `javax.sound` for the sound output (`ClipSoundOutput`), the native file dialog (`FileDialog` in `CityFileDialog`), the
-Dock icon and the browser (`Taskbar` in `AppIcon`, `Desktop` in `DesktopBrowser`), the screens and their insets
+Dock icon, the browser and the session and screen events (`Taskbar` in `AppIcon`, `Desktop` in `DesktopBrowser` and
+`ScreenPresence`), the screens and their insets
 (`Screens.kt`), the clipboard (`AboutDialog`), the AWT event thread on which Compose runs (`EventQueue` in
 `GameApplication`, `EventThreadScheduler`, `CityFileDialog`), the AWT key and wheel events behind Compose's
 (`KeyNames`, `MapPointerInput`), the resize cursor of the dividers (`FoldingSplit`) and the headless check at the start
@@ -198,7 +199,7 @@ micropolisj
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
 │   ├── audio             ClipSoundOutput
-│   └── platform          Browser, DisplayScaling, icon
+│   └── platform          Browser, DisplayScaling, icon, ScreenPresence
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
