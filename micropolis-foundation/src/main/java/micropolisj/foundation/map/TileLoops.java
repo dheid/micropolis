@@ -19,7 +19,19 @@ public final class TileLoops {
   private static final int[][] IMAGES =
       IntStream.rangeClosed(0, LOMASK).mapToObj(TileLoops::loopFrom).toArray(int[][]::new);
 
+  /**
+   * For each tile the one that takes its place on the map with the next frame, itself for most. A
+   * table, because the city asks for every tile of the map in every simulation step.
+   */
+  private static final int[] SUCCESSORS =
+      IntStream.rangeClosed(0, LOMASK).map(TileLoops::successorOnMap).toArray();
+
   private TileLoops() {}
+
+  private static int successorOnMap(int tile) {
+    int next = next(tile);
+    return next < 0 || IMAGES[tile].length > 0 ? tile : next;
+  }
 
   private static int[] loopFrom(int tile) {
     int length = lengthOfLoop(tile);
@@ -58,5 +70,13 @@ public final class TileLoops {
   public static int imageAfter(int tile, int frames) {
     int[] images = IMAGES[tile];
     return images.length == 0 ? tile : images[Math.floorMod(frames, images.length)];
+  }
+
+  /**
+   * The tile that takes the place of the given one on the map with the next frame: the next one of
+   * a sequence that ends, as that of an explosion; a still tile and the image of a loop stay.
+   */
+  public static int successorOf(int tile) {
+    return SUCCESSORS[tile];
   }
 }
