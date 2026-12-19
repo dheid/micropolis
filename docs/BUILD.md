@@ -123,6 +123,12 @@ and static analysis stay in separate jobs.
   `cache-disabled` now, so only `cache-warm.yml` writes caches; it restores the Gradle home of `cache-warm.yml` through
   `setup-java-gradle` instead, so the Kotlin plugins no longer come from Maven Central on every run (HTTP 429). Check with `gh cache list -R dheid/micropolis` and
   `gh api repos/dheid/micropolis/actions/cache/usage`.
+- `cache-warm.yml` starts with an empty Gradle home, so it downloads everything from Maven Central, and a 429 there
+  fails the job, saves no new Gradle home and leaves the pull requests with a stale one that downloads what is new
+  (2026-12-19: three failed runs on `main`, then a pull request failed on `jna`). `setup-java-gradle` therefore writes
+  `org.gradle.internal.repository.max.retries=6` and `initial.backoff=1000` into the Gradle home of every job (Gradle's
+  default of three retries after 125 ms did not outlast the limit). Check after a 429 that the newest run of
+  `cache-warm.yml` on `main` succeeded: `gh run list -w cache-warm.yml -b main -L 3`.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
   remains.
 - What a job still downloads with full caches: the Gradle home, checkout and the actions. The JDK comes from the

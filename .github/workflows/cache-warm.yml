@@ -114,4 +114,7 @@ jobs:
             exit 0
           fi
           jq -r --arg key "$KEEP_KEY" '.[] | select(.key != $key) | .id' <<< "$caches" |
-            while read -r id; do gh cache delete "$id"; done
+            while read -r id; do
+              # A concurrent run may have deleted it already; that is no reason to fail the job.
+              gh cache delete "$id" || echo "Cache $id is already gone."
+            done
