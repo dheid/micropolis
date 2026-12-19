@@ -38,9 +38,9 @@ import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRingRoom
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// the footer of the mockups is 14 dp high above and below its buttons; the filled one is inset by
-// its focus ring, so 12 dp keep both kinds of button close to that
-private val FOOTER_PADDING = 12.dp
+// the footer of the mockups is 14 dp high above and below its buttons, which are inset by the room
+// of their focus ring
+private val FOOTER_PADDING = 14.dp
 
 /**
  * The body of a dialog: its [content], set in by the margin of a dialog and arranged by
@@ -114,7 +114,7 @@ private fun Footer(
         // the buttons, not their rings, keep the margin of the dialog
         .padding(
           horizontal = MicropolisTheme.spacing.l - focusRingRoom(),
-          vertical = FOOTER_PADDING,
+          vertical = FOOTER_PADDING - focusRingRoom(),
         ),
       verticalAlignment = Alignment.CenterVertically,
     ) {
