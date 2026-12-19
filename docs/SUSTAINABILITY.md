@@ -68,20 +68,26 @@ fewer frames, which is the largest saving left at Fast and Super Fast; nothing s
 
 What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
-|              State               |            macOS            |           Windows           |        Linux         |
-|----------------------------------|-----------------------------|-----------------------------|----------------------|
-| Minimized, another application   | window state, focus         | window state, focus         | window state, focus  |
-| Locked screen                    | focus (measured)            | session event, not verified | logind, not verified |
-| Another user's session           | session event, not verified | session event, not verified | not verified         |
-| Display off, not locked          | screen event (measured)     | not reported                | not reported         |
-| Screen saver, virtual desktop    | not verified                | not verified                | not verified         |
-| Covered without losing the focus | not noticed                 | not noticed                 | not noticed          |
+|              State               |            macOS            |           Windows           |         Linux         |
+|----------------------------------|-----------------------------|-----------------------------|-----------------------|
+| Minimized, another application   | window state, focus         | window state, focus         | window state, focus   |
+| Locked screen                    | focus (measured)            | session event, not verified | logind, hint measured |
+| Another user's session           | session event, not verified | session event, not verified | not verified          |
+| Display off, not locked          | screen event (measured)     | not reported                | not reported          |
+| Screen saver, virtual desktop    | not verified                | not verified                | not verified          |
+| Covered without losing the focus | not noticed                 | not noticed                 | not noticed           |
 
 `ScreenPresence` listens to the JDK, which reports no session or screen events on Linux. There `LinuxScreenLock` follows
 the `LockedHint` of logind, which GNOME and KDE set when they lock: `gdbus monitor` waits for the signals of logind, so
 nothing asks again and again, and `busctl` then reads the state of the own session. A system without one of the two
 programs, a locker that does not tell logind, and the snap (no `gdbus`, and confinement keeps logind away) notice a lock
 only if it takes the focus of the window.
+
+Checked on GNOME 50 (Wayland, 2026-12-20): `session/auto` resolves to the own session, `gdbus monitor` delivers a
+`PropertiesChanged` signal with `LockedHint` for each change, and `busctl` reads the new value (the hint was set by
+hand with `SetLockedHint`, the screen was not locked). Not checked: a real lock on X11 or Wayland, KDE, whether a lock
+takes the focus there, Windows. No signal is known for a screen saver that does not lock, for a virtual desktop or for
+a covered window: neither the JDK nor Compose reports them, so the game counts the window as watched.
 
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.
