@@ -68,7 +68,10 @@ class ApplicationMenuGameMenusTest {
         .extracting(MenuCommand.class::cast)
         .extracting(MenuCommand::label)
         .containsExactly(
-            text("menu.help.manual"), text("menu.help.report"), text("menu.help.secrets"));
+            text("menu.help.manual"),
+            text("menu.help.updates"),
+            text("menu.help.report"),
+            text("menu.help.secrets"));
   }
 
   @Test

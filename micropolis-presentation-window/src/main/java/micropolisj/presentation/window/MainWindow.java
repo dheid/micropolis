@@ -9,6 +9,8 @@
 package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.game.ManualOpening.openManual;
+import static micropolisj.presentation.client.game.UpdateAnnouncement.announce;
+import static micropolisj.presentation.client.game.UpdateAnnouncement.check;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
@@ -75,6 +77,7 @@ import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
+import micropolisj.presentation.client.prompt.DialogReleasePrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.report.GameState;
 import micropolisj.presentation.client.report.ProblemReport;
@@ -95,6 +98,7 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
+import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.dialog.DialogHost;
@@ -625,6 +629,21 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       public void manual() {
         simulation.pausedUntil(
             () -> openManual(new DesktopBrowser()::open, prompts, Locale.getDefault()));
+      }
+
+      @Override
+      public void checkForUpdates() {
+        check(
+            UpdateCheck.ofGame(),
+            backgroundThread(),
+            EventQueue::invokeLater,
+            result ->
+                simulation.pausedUntil(() ->
+                    announce(
+                        result,
+                        new DialogReleasePrompts(promptDialog),
+                        prompts,
+                        new DesktopBrowser()::open)));
       }
 
       @Override

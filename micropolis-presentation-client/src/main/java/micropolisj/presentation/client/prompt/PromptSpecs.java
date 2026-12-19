@@ -10,6 +10,8 @@ import micropolisj.gameplay.Disaster;
 @RequiredArgsConstructor
 public final class PromptSpecs {
 
+  private static final String CLOSE = "main.error_close";
+
   private final ResourceBundle strings;
 
   public PromptSpec plainError(String message) {
@@ -17,7 +19,7 @@ public final class PromptSpecs {
         strings.getString("main.error_caption"),
         message,
         "",
-        List.of(strings.getString("main.error_close")),
+        List.of(strings.getString(CLOSE)),
         0,
         0,
         PromptKind.ERROR,
@@ -30,7 +32,7 @@ public final class PromptSpecs {
         title,
         text,
         "",
-        List.of(strings.getString("main.error_close")),
+        List.of(strings.getString(CLOSE)),
         0,
         0,
         PromptKind.INFORMATION,
@@ -49,7 +51,7 @@ public final class PromptSpecs {
         List.of(
             strings.getString("main.error_shutdown"),
             strings.getString("main.error_report"),
-            strings.getString("main.error_close")),
+            strings.getString(CLOSE)),
         2,
         2,
         PromptKind.ERROR,
@@ -77,6 +79,19 @@ public final class PromptSpecs {
         strings.getString("main.replace_title"),
         MessageFormat.format(strings.getString("main.replace_query"), fileName),
         strings.getString("main.replace"));
+  }
+
+  /** Open Release Page and Close; opening is the default and harmless. */
+  public PromptSpec newRelease(String version) {
+    return new PromptSpec(
+        strings.getString("menu.help.updates"),
+        MessageFormat.format(strings.getString("update.newer"), version),
+        "",
+        List.of(strings.getString("update.open"), strings.getString(CLOSE)),
+        0,
+        1,
+        PromptKind.INFORMATION,
+        PromptSpec.NONE);
   }
 
   public PromptSpec disaster(Disaster disaster) {

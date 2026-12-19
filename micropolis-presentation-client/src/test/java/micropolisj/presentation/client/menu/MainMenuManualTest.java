@@ -29,4 +29,13 @@ class MainMenuManualTest {
 
     assertThat(game.getWindows().getOpened()).containsExactly("manual");
   }
+
+  @Test
+  void checksForUpdatesFromTheHelpMenu() {
+    MainMenuFixture game = new MainMenuFixture(autosaves);
+
+    game.command(HELP, "menu.help.updates").action().run();
+
+    assertThat(game.getWindows().getOpened()).containsExactly("updates");
+  }
 }
