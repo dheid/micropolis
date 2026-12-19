@@ -49,9 +49,14 @@ public final class IdlePause {
     update();
   }
 
+  /** Whether the window is in front, visible and on a screen that shows it. */
+  public boolean isWatched() {
+    return inForeground && !isOutOfSight();
+  }
+
   /** Applies a changed speed or option. */
   public void update() {
-    boolean outOfSight = minimized || !sessionActive || !screenAwake;
+    boolean outOfSight = isOutOfSight();
     boolean suspended = pauseInBackground.getAsBoolean() && (outOfSight || !inForeground);
     if (suspended) {
       simulation.suspend();
@@ -60,5 +65,9 @@ public final class IdlePause {
     }
     shown.accept(speed.get(), suspended);
     blinking.accept(!suspended && !outOfSight && speed.get() != Speed.PAUSED);
+  }
+
+  private boolean isOutOfSight() {
+    return minimized || !sessionActive || !screenAwake;
   }
 }
