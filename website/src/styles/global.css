@@ -143,10 +143,11 @@ h2.display {
   color: var(--yellow);
 }
 
+/* Pushed to the right edge, so it sits directly before the Download button on narrow screens */
 .menu {
-  flex: 1;
+  flex: 0 0 auto;
+  margin-left: auto;
   position: relative;
-  text-align: right;
 }
 
 .menu-button {
