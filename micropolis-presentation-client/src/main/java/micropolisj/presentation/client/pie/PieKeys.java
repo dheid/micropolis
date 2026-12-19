@@ -27,9 +27,7 @@ public final class PieKeys {
           if (next < 0) {
             next = PieLayout.slotAt(open.kind(), 0, UP);
           } else {
-            do {
-              next = Math.floorMod(next + step, slots.size());
-            } while (slots.get(next).isEmpty());
+            next = Math.floorMod(next + step, slots.size());
           }
           menu.highlight(next);
         });

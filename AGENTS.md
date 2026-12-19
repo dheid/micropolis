@@ -1011,4 +1011,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – CI draws with DejaVu, which is wider than the fonts of a desktop, so a width test of a composable can
   pass locally and fail in CI – point `FONTCONFIG_FILE` to a `fonts.conf` whose only `<dir>` is
   `/usr/share/fonts/truetype/dejavu` and run the test with `--rerun`.
+- 2026-12-19 – A new `MicropolisTool` value needs icons (`FlatToolIconsTest`), a sound (`ToolSoundFilesTest`), texts in
+  all locales and a place in the palette, the pie menu and `ToolKeys`; one that builds nothing is excluded in
+  `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
 

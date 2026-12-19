@@ -16,5 +16,7 @@ import powerplant from '../../../micropolis-foundation/src/main/resources/game-i
 import nuclear from '../../../micropolis-foundation/src/main/resources/game-images/icons/icnucflat.png';
 import airport from '../../../micropolis-foundation/src/main/resources/game-images/icons/icairpflat.png';
 import query from '../../../micropolis-foundation/src/main/resources/game-images/icons/icqryflat.png';
+import chalk from '../../../micropolis-foundation/src/main/resources/game-images/icons/icchlkflat.png';
+import eraser from '../../../micropolis-foundation/src/main/resources/game-images/icons/icersrflat.png';
 
-export const TOOL_ICONS = { bulldozer, wire, roads, rail, residential, commercial, industrial, fire, police, stadium, park, seaport, powerplant, nuclear, airport, query };
+export const TOOL_ICONS = { bulldozer, wire, roads, rail, residential, commercial, industrial, fire, police, stadium, park, seaport, powerplant, nuclear, airport, query, chalk, eraser };

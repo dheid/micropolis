@@ -172,6 +172,11 @@ As in the original, holding a letter takes up a tool until you let go: B bulldoz
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line.
 
+With the chalk you write notes and plans over the map, as in the original, and the eraser takes away each line it
+touches. Both are free, change nothing in the city and are chosen in the palette or the pie menu; on the keyboard,
+Enter puts them down, the arrows draw and Enter lifts them (Esc drops the line). **Options → Chalk Overlay** hides the
+chalk without losing it. It is not saved: a new or loaded city starts without any.
+
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.
 

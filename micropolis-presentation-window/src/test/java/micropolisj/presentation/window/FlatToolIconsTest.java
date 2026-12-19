@@ -1,6 +1,7 @@
 package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE;
 
 import java.awt.Dimension;
 import java.io.IOException;
@@ -35,8 +36,13 @@ class FlatToolIconsTest {
     assertThat(IconPixels.wronglyChanged(ToolIconPair.forTool(tool))).isZero();
   }
 
+  // not for the chalk and the eraser: their art of the original is light gray itself, so that its
+  // outlines have no more contrast on the flat gray than on the checkerboard
   @ParameterizedTest
-  @EnumSource(MicropolisTool.class)
+  @EnumSource(
+      value = MicropolisTool.class,
+      mode = EXCLUDE,
+      names = {"CHALK", "ERASER"})
   void makesMoreOutlinePixelsStandOutFromTheBackground(MicropolisTool tool) throws IOException {
     ToolIconPair pair = ToolIconPair.forTool(tool);
 

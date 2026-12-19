@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
@@ -12,6 +13,8 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.gameplay.tool.ToolTarget;
+import micropolisj.presentation.client.chalk.ChalkPen;
+import micropolisj.presentation.client.chalk.ChalkPoint;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,7 +31,9 @@ public final class ToolController implements PointerTools {
   private final Supplier<ToolTarget> target;
   private final ToolOutcome outcome;
 
-  @Setter(AccessLevel.PUBLIC)
+  @Getter(onMethod_ = @Override)
+  private final ChalkPen pen;
+
   private @Nullable MicropolisTool tool;
 
   /** Whether the player asks for a straight line; only the mouse does, by holding Ctrl. */
@@ -43,15 +48,22 @@ public final class ToolController implements PointerTools {
   // the tile asked about last, so that resting on it does not ask again
   private @Nullable CityLocation queried;
 
+  /** Takes up the tool that the player chose, or none. */
+  public void setTool(@Nullable MicropolisTool chosen) {
+    tool = chosen;
+    pen.take(chosen);
+  }
+
   /**
    * Aborts the stroke being drawn.
    *
    * @return whether there was one
    */
   public boolean cancelStroke() {
-    if (stroke == null) {
+    if (!isDrawing()) {
       return false;
     }
+    pen.discard();
     stroke = null;
     straightLine = false;
     map.hidePreview();
@@ -61,10 +73,10 @@ public final class ToolController implements PointerTools {
 
   /** Runs {@code action} now, or once the player has finished the stroke being drawn. */
   public void whenIdle(Runnable action) {
-    if (stroke == null) {
-      action.run();
-    } else {
+    if (isDrawing()) {
       afterStroke = action;
+    } else {
+      action.run();
     }
   }
 
@@ -91,16 +103,13 @@ public final class ToolController implements PointerTools {
     if (current == null) {
       map.showCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE), null, Set.of());
     } else {
-      map.showCursor(current.areaAt(x, y), current, blockedAt(current, x, y));
+      // the tiles that would keep the tool from building if it were used here
+      Set<CityLocation> blocked =
+          current.changesCity()
+              ? current.beginStroke(target.get(), x, y).getPreview().getBlocked().keySet()
+              : Set.of();
+      map.showCursor(current.areaAt(x, y), current, blocked);
     }
-  }
-
-  /** The tiles that would keep the tool from building if it were used here. */
-  private Set<CityLocation> blockedAt(MicropolisTool current, int x, int y) {
-    if (current == MicropolisTool.QUERY) {
-      return Set.of();
-    }
-    return current.beginStroke(target.get(), x, y).getPreview().getBlocked().keySet();
   }
 
   @Override
@@ -109,7 +118,9 @@ public final class ToolController implements PointerTools {
     if (current == null) {
       return;
     }
-    if (current == MicropolisTool.QUERY) {
+    if (pen.isInHand()) {
+      pen.down(ChalkPoint.centreOf(x, y));
+    } else if (current == MicropolisTool.QUERY) {
       outcome.query(new CityLocation(x, y));
       stroke = null;
     } else {
@@ -129,7 +140,9 @@ public final class ToolController implements PointerTools {
     if (x == lastX && y == lastY && !turned) {
       return;
     }
-    if (drawn != null) {
+    if (pen.isDown()) {
+      pen.moveTo(ChalkPoint.centreOf(x, y));
+    } else if (drawn != null) {
       drawn.setStraight(straightLine);
       drawn.dragTo(x, y);
       preview(drawn);
@@ -142,6 +155,7 @@ public final class ToolController implements PointerTools {
 
   @Override
   public void finishDrawing() {
+    pen.lift();
     ToolStroke drawn = stroke;
     if (drawn != null) {
       // a line is straightened by the key that is held when it ends, as the original does
@@ -162,7 +176,7 @@ public final class ToolController implements PointerTools {
 
   @Override
   public boolean isDrawing() {
-    return stroke != null;
+    return stroke != null || pen.isDown();
   }
 
   // the stroke keeps its tool, even if a key selects another one in the meantime

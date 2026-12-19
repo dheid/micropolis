@@ -43,6 +43,7 @@ final class MenuActions {
     actions.put("menu.help.about", windows::about);
     actions.put("menu.help.secrets", windows::secrets);
     actions.put("menu.game.recent_cities_clear", recent::clear);
+    actions.put("menu.options.chalk_overlay", state.getFlipChalk());
   }
 
   Runnable get(String key) {

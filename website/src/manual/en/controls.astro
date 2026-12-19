@@ -44,6 +44,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Hold a tool while the key is down</td><td></td><td><kbd>B</kbd> bulldozer, <kbd>R</kbd> road, <kbd>P</kbd> power line, <kbd>T</kbd> rail, <kbd>Q</kbd> query</td></tr>
       <tr><td>Next or previous tool</td><td>Click it in the palette</td><td><kbd>X</kbd> and <kbd>Z</kbd></td></tr>
       <tr><td>Draw a straight line with the park tool</td><td>Hold <kbd>Ctrl</kbd> while dragging</td><td></td></tr>
+      <tr><td>Write notes on the map</td><td>Drag with the chalk, or with the eraser to remove lines; <b>Options → Chalk Overlay</b> hides them</td><td><kbd>Enter</kbd> puts chalk or eraser down, the arrow keys draw, <kbd>Enter</kbd> lifts it</td></tr>
       <tr><td>Move the map</td><td>Drag with the middle button, or hold <kbd>Space</kbd> and drag with the left one</td><td>Arrow keys (<kbd>Shift</kbd> moves a whole screen)</td></tr>
       <tr><td>Zoom</td><td><kbd>Ctrl</kbd> and the wheel, at the pointer</td><td><kbd>+</kbd> and <kbd>-</kbd></td></tr>
       <tr><td>Speed</td><td>The speed buttons at the right end of the status bar</td><td><kbd>1</kbd> Super Slow, <kbd>2</kbd> Slow, <kbd>3</kbd> Normal, <kbd>4</kbd> Fast, <kbd>5</kbd> Super Fast</td></tr>
@@ -72,7 +73,7 @@ const manual = (path) => manualPath(lang, path);
     map; <kbd>Esc</kbd>, its close button or the next click on the map closes it.
   </p>
   <p>
-    The tools: <ToolIcon tool="bulldozer" />bulldozer, <ToolIcon tool="wire" />power line, <ToolIcon tool="roads" />road, <ToolIcon tool="rail" />rail, <ToolIcon tool="park" />park, <ToolIcon tool="residential" />residential, <ToolIcon tool="commercial" />commercial, <ToolIcon tool="industrial" />industrial, <ToolIcon tool="fire" />fire station, <ToolIcon tool="police" />police station, <ToolIcon tool="stadium" />stadium, <ToolIcon tool="seaport" />seaport, <ToolIcon tool="airport" />airport, <ToolIcon tool="powerplant" />coal power plant, <ToolIcon tool="nuclear" />nuclear
+    The tools: <ToolIcon tool="bulldozer" />bulldozer, <ToolIcon tool="wire" />power line, <ToolIcon tool="roads" />road, <ToolIcon tool="rail" />rail, <ToolIcon tool="chalk" />chalk, <ToolIcon tool="eraser" />eraser, <ToolIcon tool="park" />park, <ToolIcon tool="residential" />residential, <ToolIcon tool="commercial" />commercial, <ToolIcon tool="industrial" />industrial, <ToolIcon tool="fire" />fire station, <ToolIcon tool="police" />police station, <ToolIcon tool="stadium" />stadium, <ToolIcon tool="seaport" />seaport, <ToolIcon tool="airport" />airport, <ToolIcon tool="powerplant" />coal power plant, <ToolIcon tool="nuclear" />nuclear
     power plant and <ToolIcon tool="query" />query. Costs and rules are in <a href={manual('/mechanics/#tools')}>the table of tools</a>.
   </p>
 

@@ -29,6 +29,9 @@ public final class MapPointer {
     CityLocation tile = follow(at);
     if (button == PointerButton.SECONDARY) {
       tools.query(tile);
+    } else if (button == PointerButton.PRIMARY && tools.getPen().isInHand()) {
+      tools.getPen().down(view.chalkPointAt(at.x(), at.y()));
+      tools.showAt(tile.getX(), tile.getY());
     } else if (button == PointerButton.PRIMARY) {
       tools.setStraightLine(at.control());
       tools.beginAt(tile.getX(), tile.getY());
@@ -48,7 +51,10 @@ public final class MapPointer {
     if (held.contains(PointerButton.SECONDARY)) {
       tools.queryNext(tile);
     }
-    if (held.contains(PointerButton.PRIMARY)) {
+    if (held.contains(PointerButton.PRIMARY) && tools.getPen().isDown()) {
+      tools.getPen().moveTo(view.chalkPointAt(at.x(), at.y()));
+      tools.showAt(tile.getX(), tile.getY());
+    } else if (held.contains(PointerButton.PRIMARY)) {
       tools.setStraightLine(at.control());
       tools.drawTo(tile.getX(), tile.getY());
     }

@@ -76,7 +76,7 @@ class ToolGoldenMasterTest {
         city.getSettings().toggleAutoBulldoze();
       }
       for (MicropolisTool tool : MicropolisTool.values()) {
-        if (tool != MicropolisTool.QUERY) {
+        if (tool.changesCity()) {
           recordOnEveryTile(tool);
           recordOnWaterNextToEveryTile(tool);
         }

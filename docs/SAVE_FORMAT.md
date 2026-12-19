@@ -12,6 +12,9 @@ the classic layout followed by a map overlay of 24,000 bytes. The overlay is scr
 saving writes the format described here. A file of that length that has the signature of the [sections](#sections) after
 the classic layout is read as a sectioned file.
 
+The lines that the player draws with chalk are not part of a city file: they last as long as the city is shown, as in
+the original, so that the format stays as it is and notes never change a shared city.
+
 | Offset |                         Content                          |
 |--------|----------------------------------------------------------|
 | 0x0000 | History of residential levels (240 values)               |

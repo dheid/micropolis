@@ -14,7 +14,7 @@ class PieLayoutTest {
                 .map(slot ->
                     slot.tool() != null ? slot.tool().name() : String.valueOf(slot.submenu()))
                 .toList())
-        .containsExactly("ROADS", "BULLDOZER", "ZONE", "WIRE", "RAIL", "null", "BUILD", "null");
+        .containsExactly("ROADS", "BULLDOZER", "ZONE", "WIRE", "RAIL", "CHALK", "BUILD", "ERASER");
   }
 
   @Test
@@ -23,15 +23,15 @@ class PieLayoutTest {
   }
 
   @Test
-  void pointsAtNothingWhereTheOriginalHasChalk() {
-    assertThat(PieLayout.slotAt(PieKind.TOOL, -30, 30)).isEqualTo(-1);
+  void pointsAtTheChalkWhereTheOriginalHasIt() {
+    assertThat(PieLayout.slotAt(PieKind.TOOL, -30, 30)).isEqualTo(5);
   }
 
   @Test
-  void drawsNoBoxForAnEmptySlot() {
+  void drawsABoxForEveryTool() {
     assertThat(PieLayout.boxes(PieKind.TOOL))
         .extracting(PieBox::index)
-        .containsExactly(0, 1, 2, 3, 4, 6);
+        .containsExactly(0, 1, 2, 3, 4, 5, 6, 7);
   }
 
   @Test

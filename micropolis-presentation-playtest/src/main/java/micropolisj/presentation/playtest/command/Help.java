@@ -34,7 +34,10 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                     + " MILESTONE"),
             new HelpEntry(
                 new ToolCommand(MicropolisTool.ROADS, 1, 7, 14, 7),
-                names(MicropolisTool.values())
+                names(
+                        Arrays.stream(MicropolisTool.values())
+                            .filter(MicropolisTool::changesCity)
+                            .toArray(MicropolisTool[]::new))
                     + "; toX toY drag a line or rectangle, default none"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),

@@ -29,6 +29,8 @@ public final class ToolKeys {
           MicropolisTool.BULLDOZER,
           MicropolisTool.RAIL,
           MicropolisTool.ROADS,
+          MicropolisTool.CHALK,
+          MicropolisTool.ERASER,
           MicropolisTool.STADIUM,
           MicropolisTool.PARK,
           MicropolisTool.SEAPORT,

@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.CityOptions;
+import micropolisj.presentation.client.chalk.ChalkBoard;
 
 /**
  * What the menus show of the game: the ticked options, the recent cities and which items are on
@@ -23,10 +24,21 @@ public final class MenuState {
   private boolean secretsOffered;
   private boolean autosavesAvailable;
   private List<String> recentCities = List.of();
+  private boolean chalkShown;
+  private final Runnable flipChalk;
 
-  /** A state that shows the options of the city that is played first. */
-  public MenuState(CityOptions initialOptions) {
+  /** A state that shows the options of the city that is played first and the chalk overlay. */
+  public MenuState(CityOptions initialOptions, ChalkBoard chalk) {
     options = initialOptions;
+    chalkShown = chalk.isShown();
+    flipChalk = () -> chalk.showOverlay(!chalk.isShown());
+    // drawing on a hidden overlay shows it again; a stroke itself changes nothing in the menus
+    chalk.subscribe(() -> {
+      if (chalkShown != chalk.isShown()) {
+        chalkShown = chalk.isShown();
+        changed();
+      }
+    });
   }
 
   /** Takes over the state of the city and the settings. */

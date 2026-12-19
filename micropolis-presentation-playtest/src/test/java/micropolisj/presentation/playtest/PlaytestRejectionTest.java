@@ -30,6 +30,8 @@ class PlaytestRejectionTest {
         "{'command':'step','steps':1,'stops':['RAIN']}",
         "{'command':'tool','tool':'SWORD','x':1,'y':1}",
         "{'command':'tool','tool':'QUERY','x':1,'y':1}",
+        "{'command':'tool','tool':'CHALK','x':1,'y':1}",
+        "{'command':'tool','tool':'ERASER','x':1,'y':1}",
         "{'command':'tool','tool':'ROADS','x':500,'y':1}",
         "{'command':'tool','tool':'ROADS','x':1}",
         "{'command':'tool','tool':'ROADS','x':1,'y':1,'toX':5}",

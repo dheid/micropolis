@@ -2,7 +2,9 @@ package micropolisj.presentation.client.pie;
 
 import static micropolisj.gameplay.tool.MicropolisTool.AIRPORT;
 import static micropolisj.gameplay.tool.MicropolisTool.BULLDOZER;
+import static micropolisj.gameplay.tool.MicropolisTool.CHALK;
 import static micropolisj.gameplay.tool.MicropolisTool.COMMERCIAL;
+import static micropolisj.gameplay.tool.MicropolisTool.ERASER;
 import static micropolisj.gameplay.tool.MicropolisTool.FIRE;
 import static micropolisj.gameplay.tool.MicropolisTool.INDUSTRIAL;
 import static micropolisj.gameplay.tool.MicropolisTool.NUCLEAR;
@@ -67,9 +69,9 @@ public enum PieKind {
               PieSlot.submenu(ZONE),
               PieSlot.tool(WIRE, 34, 34, -4, 17),
               PieSlot.tool(RAIL, 56, 24, 4, 0),
-              PieSlot.empty(),
+              PieSlot.tool(CHALK, 34, 34, -4, -17),
               PieSlot.submenu(BUILD),
-              PieSlot.empty());
+              PieSlot.tool(ERASER, 34, 34, 4, -17));
     };
   }
 }

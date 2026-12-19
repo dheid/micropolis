@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.PlannedTilesView
+import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.pie.PieMenu
@@ -94,6 +95,16 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         detach
       },
     )
+  val chalk =
+    rememberModelState(
+      state.chalk,
+      read = { if (it.isShown) it.lines() else emptyList() },
+      attach = { model, changed ->
+        val stop = model.subscribe(changed)
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
   val pixelScale = LocalDensity.current.density
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
@@ -114,7 +125,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.tilesVersion
           layer.spritesVersion
           shake.value
-          drawMap(sceneOf(state, layer, view, tools), state.pictures, pixelScale)
+          drawMap(sceneOf(state, layer, view, tools, chalk), state.pictures, pixelScale)
         }
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
@@ -215,6 +226,7 @@ private fun sceneOf(
   layer: MapLayer,
   view: State<ViewSnapshot>,
   tools: State<ToolSnapshot>,
+  chalk: State<List<ChalkLine>>,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -226,6 +238,7 @@ private fun sceneOf(
     rowOffset = state.motion::rowOffset,
     cursor = tools.value.cursor,
     preview = tools.value.preview,
+    chalk = chalk.value,
     filter = state.filterFor(shown.tileSize),
   )
 }

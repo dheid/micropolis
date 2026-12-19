@@ -5,6 +5,8 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.presentation.client.chalk.ChalkBoard;
+import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.tool.PointerTools;
 
 /** Writes down what the keys and the mouse ask of the tools, and pretends to draw when told to. */
@@ -14,6 +16,9 @@ final class RecordingCursorTools implements PointerTools {
   private final List<String> calls = new ArrayList<>();
 
   @Setter private boolean drawing;
+
+  private final ChalkBoard chalk = new ChalkBoard();
+  private final ChalkPen pen = new ChalkPen(chalk);
 
   @Override
   public void showAt(int x, int y) {

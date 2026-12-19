@@ -4,9 +4,9 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One direction of a pie menu: a tool, a submenu or nothing. {@code width} and {@code height} are
- * the size of the box of the entry in dp; {@code shiftX} and {@code shiftY} move it from its
- * direction, upwards being positive, as in {@code weditor.tcl} of the original.
+ * One direction of a pie menu: a tool or a submenu. {@code width} and {@code height} are the size
+ * of the box of the entry in dp; {@code shiftX} and {@code shiftY} move it from its direction,
+ * upwards being positive, as in {@code weditor.tcl} of the original.
  */
 public record PieSlot(
     @Nullable MicropolisTool tool,
@@ -27,15 +27,5 @@ public record PieSlot(
 
   static PieSlot submenu(PieKind submenu) {
     return new PieSlot(null, submenu, SUBMENU_WIDTH, SUBMENU_HEIGHT, 0, 0);
-  }
-
-  // the place of a tool that does not exist yet (chalk and eraser), so that directions never move
-  static PieSlot empty() {
-    return new PieSlot(null, null, 0, 0, 0, 0);
-  }
-
-  /** Whether there is nothing to choose in this direction. */
-  public boolean isEmpty() {
-    return tool == null && submenu == null;
   }
 }

@@ -1,6 +1,8 @@
 package micropolisj.presentation.compose.map
 
 import micropolisj.foundation.map.CityLocation
+import micropolisj.presentation.client.chalk.ChalkBoard
+import micropolisj.presentation.client.chalk.ChalkPen
 import micropolisj.presentation.client.tool.PointerTools
 
 /** Tools that write down what the map asks of them. */
@@ -32,6 +34,8 @@ internal class RecordingTools : PointerTools {
   override fun queryNext(at: CityLocation) {
     calls.add("query next ${at.x},${at.y}")
   }
+
+  override fun getPen(): ChalkPen = ChalkPen(ChalkBoard())
 
   override fun setStraightLine(straightLine: Boolean) {
     // a straight line changes nothing that these tests look at

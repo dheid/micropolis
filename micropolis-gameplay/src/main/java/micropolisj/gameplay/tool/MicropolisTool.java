@@ -114,6 +114,20 @@ public enum MicropolisTool {
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new ToolStroke(target, this, xpos, ypos);
     }
+  },
+  /** Writes notes over the map; like the query it changes neither the city nor the funds. */
+  CHALK(1, 0) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ToolStroke(target, this, xpos, ypos);
+    }
+  },
+  /** Removes notes written with the chalk. */
+  ERASER(1, 0) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new ToolStroke(target, this, xpos, ypos);
+    }
   };
 
   /** Tools at least this wide build around the pointed tile instead of starting at it. */
@@ -127,6 +141,11 @@ public enum MicropolisTool {
    * building over or through water.
    */
   @Getter private final int cost;
+
+  /** Whether using this tool can change the city; the query and the chalk tools never do. */
+  public boolean changesCity() {
+    return this != QUERY && this != CHALK && this != ERASER;
+  }
 
   /** The tiles this tool covers when used at that place; the wider ones build around it. */
   public CityRect areaAt(int x, int y) {

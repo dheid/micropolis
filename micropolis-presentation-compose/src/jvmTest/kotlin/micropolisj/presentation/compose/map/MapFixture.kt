@@ -14,6 +14,7 @@ import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
+import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.compose.TileSheets
@@ -51,6 +52,7 @@ internal fun drawn(
   width: Int,
   height: Int,
   cursor: ToolMark? = null,
+  chalk: List<ChalkLine> = emptyList(),
 ): BufferedImage {
   val pictures = MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), TileSheets()))
   val scene =
@@ -63,6 +65,7 @@ internal fun drawn(
       rowOffset = { 0 },
       cursor = cursor,
       preview = null,
+      chalk = chalk,
       filter = FilterQuality.None,
     )
   val composed =
