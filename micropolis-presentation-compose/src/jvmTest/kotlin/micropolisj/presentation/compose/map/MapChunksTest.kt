@@ -11,11 +11,7 @@ import org.junit.jupiter.api.Test
 class MapChunksTest {
   private val layer = layerOf(City(Random(1)))
 
-  private fun changedBy(change: () -> Unit): Int {
-    val before = layer.chunks.map { it.version }
-    change()
-    return layer.chunks.map { it.version }.zip(before).count { (after, was) -> after != was }
-  }
+  private fun changedBy(change: () -> Unit): Int = layer.chunksChangedBy(change)
 
   @Test
   fun `one tile change marks exactly one chunk as changed`() {
