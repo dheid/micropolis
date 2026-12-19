@@ -1005,4 +1005,7 @@ once they turn into a general rule; delete them once fixed.
   (`compose.window`) with a `PopupPositionProvider` of their own.
 - 2026-12-19 – Every build reformats the `*.kt` files with Spotless, so an `sd` replacement written against the text
   before a build may miss it afterwards – run `./gradlew spotlessApply` first, or check with `sd --preview`.
+- 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
+  modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
+  `FrameWindowScope`; give every new window or native dialog an owner.
 

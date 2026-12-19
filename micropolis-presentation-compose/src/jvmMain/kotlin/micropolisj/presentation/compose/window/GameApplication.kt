@@ -140,8 +140,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         currentTheme.value,
         currentZoom.value,
       )
+      // inside the window, which owns the dialogs, so that they are modal
+      Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
     }
-    Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
     WindowChanges(listener)
   }
 
