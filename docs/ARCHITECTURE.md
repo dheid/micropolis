@@ -205,9 +205,9 @@ micropolisj
     │   ├── sample        SampleCity: the shipped cities of the original
     │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
     │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity, WindowPlacement, WindowScreens and ScreenArea (where the main window was and whether a screen still shows it)
-    │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter and the choices of the player
+    │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter, PromptSpec, PromptKind (what a question shows: its kind and its destructive button) and the choices of the player
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea: the state, data, periods and plot geometry of the graphs
-    │   ├── newcity       GeneratedMaps, NewMap, NewCityActions: the maps of the new-city window and what its buttons do
+    │   ├── newcity       GeneratedMaps, NewMap, NewCityActions, NewCityChooser: the maps of the new-city window and what its buttons do; RecentCityOffer, RecentCity, RecentCityPreview, CityFileTimes, DiskCityFileTimes, SavedTimeText: the recent cities it offers to continue
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
@@ -223,6 +223,10 @@ micropolisj
     │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
+    ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,
+    │                     minimap, newcity, notification, prompt, settings, sidepanel, status, tools, window …) and the shared parts: dialog
+    │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
+    │                     selection, theme (the tokens of MicropolisTheme), tooltip
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
@@ -237,7 +241,7 @@ micropolisj
     └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
 micropolis-foundation/src/main/resources
 ├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
-└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, demand, legends); the directory name is no Java package, so that the module path does not hide it from other modules
+└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends); the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources

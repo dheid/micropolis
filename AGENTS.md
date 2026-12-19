@@ -855,8 +855,9 @@ once they turn into a general rule; delete them once fixed.
   line with `sd -f m` (search-replace skill); Spotless then sorts it.
 - 2026-12-19 – Dialogs have no fixed size any more: the window packs to its content, capped at the screen, and
   `DialogButtons` scrolls the content, so `DialogFitsTest` and `GameDialogFitsTest` (compose module) check that every
-  dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` only checks the
-  width. A scroll inside the scrolling content needs a maximum height, or it throws.
+  dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` keeps the
+  settings within 1280 x 760 at 175 % and 200 %. A scroll inside the scrolling content needs a maximum height, or it
+  throws.
 - 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
   the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
   of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
@@ -995,4 +996,10 @@ once they turn into a general rule; delete them once fixed.
   `MicropolisTheme.type.label`, and do not compare pixel sizes measured on macOS with a tight limit.
 - 2026-12-18 – A tooltip that shows on focus is a popup with a second Compose root, so `onRoot()` fails with "found 2
   nodes" in a test that focuses such a control – capture `onAllNodes(SemanticsMatcher("root") { it.isRoot })[0]`.
+- 2026-12-19 – `FocusRingPixels.showsFocusRing` (compose tests) compares a pixel with Material's default
+  `lightColorScheme().primary`, so it only sees the ring of content that is not wrapped in `MicropolisTheme`.
+- 2026-12-19 – A size test of a composable must measure it inside `MicropolisTheme`, because the theme raises the
+  small text styles to 16 sp; without it `SettingsContentSizeTest` measured the settings too small.
+- 2026-12-19 – Every build reformats the `*.kt` files with Spotless, so an `sd` replacement written against the text
+  before a build may miss it afterwards – run `./gradlew spotlessApply` first, or check with `sd --preview`.
 
