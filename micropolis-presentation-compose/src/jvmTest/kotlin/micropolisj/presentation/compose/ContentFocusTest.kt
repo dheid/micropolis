@@ -72,6 +72,6 @@ class ContentFocusTest {
   fun ringsTheCopyButton() = runComposeUiTest {
     showAbout()
 
-    assertThat(onNodeWithText("Copy Version Info").showsFocusRing()).isTrue()
+    assertThat(showsFocusRingAround(onNodeWithText("Copy Version Info"))).isTrue()
   }
 }

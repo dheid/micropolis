@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.presentation.compose.showsFocusRing
+import micropolisj.presentation.compose.showsFocusRingAround
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -37,6 +38,6 @@ class NewCityFocusTest {
   fun ringsAnOpenButton() = runComposeUiTest {
     show()
 
-    assertThat(onNodeWithText("Load City").showsFocusRing()).isTrue()
+    assertThat(showsFocusRingAround(onNodeWithText("Load City"))).isTrue()
   }
 }

@@ -34,8 +34,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
-import micropolisj.presentation.compose.focus.focusRing
-import micropolisj.presentation.compose.focus.insideFocusRing
+import micropolisj.presentation.compose.focus.buttonFocusRing
+import micropolisj.presentation.compose.focus.focusRingRoom
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the footer of the mockups is 14 dp high above and below its buttons; the filled one is inset by
@@ -111,13 +111,17 @@ private fun Footer(
     Row(
       Modifier.fillMaxWidth()
         .background(scheme.surfaceContainer)
-        .padding(horizontal = MicropolisTheme.spacing.l, vertical = FOOTER_PADDING),
+        // the buttons, not their rings, keep the margin of the dialog
+        .padding(
+          horizontal = MicropolisTheme.spacing.l - focusRingRoom(),
+          vertical = FOOTER_PADDING,
+        ),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       if (start != null) {
         // the options wrap below each other where the buttons leave them too little room
         FlowRow(
-          Modifier.weight(1f),
+          Modifier.weight(1f).padding(start = focusRingRoom()),
           horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
           verticalArrangement = Arrangement.Center,
         ) {
@@ -139,9 +143,7 @@ private fun Footer(
       // the button is filled with the color of the ring, which therefore stands apart from it
       Button(
         primary.onClick,
-        Modifier.focusRing(MicropolisTheme.shapes.buttonRing)
-          .insideFocusRing()
-          .focusRequester(focus),
+        Modifier.buttonFocusRing().focusRequester(focus),
         shape = MicropolisTheme.shapes.button,
         colors =
           if (primary.destructive)
@@ -167,7 +169,7 @@ private fun SecondaryButton(action: DialogAction) {
   val card = MaterialTheme.colorScheme.surfaceContainerLowest
   OutlinedButton(
     action.onClick,
-    Modifier.focusRing(MicropolisTheme.shapes.button),
+    Modifier.buttonFocusRing(),
     shape = MicropolisTheme.shapes.button,
     colors =
       if (action.destructive)

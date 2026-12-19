@@ -42,7 +42,8 @@ fun ComposeUiTest.showsFocusRingAround(node: SemanticsNodeInteraction): Boolean 
 fun ComposeUiTest.hasFocusRingAround(node: SemanticsNodeInteraction): Boolean {
   val bounds = node.fetchSemanticsNode().boundsInRoot
   val pixels = onAllNodes(SemanticsMatcher("root") { it.isRoot })[0].captureToImage().toPixelMap()
-  val x = bounds.left - with(density) { 2.dp.toPx() }
+  // the middle of the ring, which keeps a gap of 2 dp to the control and is 2 dp wide
+  val x = bounds.left - with(density) { 3.dp.toPx() }
   return pixels[x.toInt(), bounds.center.y.toInt()] == lightColorScheme().primary
 }
 

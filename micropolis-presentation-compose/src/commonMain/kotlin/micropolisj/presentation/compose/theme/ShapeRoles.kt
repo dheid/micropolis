@@ -29,6 +29,6 @@ public val DEFAULT_SHAPES: ShapeRoles =
   ShapeRoles(
     control = RoundedCornerShape(4.dp),
     button = RoundedCornerShape(8.dp),
-    buttonRing = RoundedCornerShape(11.dp),
+    buttonRing = RoundedCornerShape(12.dp),
     surface = RectangleShape,
   )

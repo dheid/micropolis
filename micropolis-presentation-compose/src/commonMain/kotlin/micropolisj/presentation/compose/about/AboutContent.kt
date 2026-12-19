@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ICON_SIZE = 64.dp
@@ -82,7 +82,7 @@ private fun AboutHeader(
           onCopy(report)
           copied = true
         },
-        modifier = Modifier.focusRing(MicropolisTheme.shapes.button),
+        modifier = Modifier.buttonFocusRing(),
         shape = MicropolisTheme.shapes.button,
       ) {
         Text(texts.copy)

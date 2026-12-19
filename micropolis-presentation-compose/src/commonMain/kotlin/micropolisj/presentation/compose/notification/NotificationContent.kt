@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val EXCERPT_EDGE = 160.dp
@@ -83,7 +83,7 @@ public fun NotificationContent(
     }
     OutlinedButton(
       onDismiss,
-      Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
+      Modifier.fillMaxWidth().buttonFocusRing(),
       shape = MicropolisTheme.shapes.button,
     ) {
       Text(dismiss)

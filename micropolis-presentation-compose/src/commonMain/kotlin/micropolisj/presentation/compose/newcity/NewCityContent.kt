@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -236,7 +237,7 @@ private fun OpenColumn(
 private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
   OutlinedButton(
     onClick,
-    Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
+    Modifier.fillMaxWidth().buttonFocusRing(),
     shape = MicropolisTheme.shapes.button,
     colors =
       ButtonDefaults.outlinedButtonColors(
