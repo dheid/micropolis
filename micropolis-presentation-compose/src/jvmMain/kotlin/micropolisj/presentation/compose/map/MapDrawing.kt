@@ -32,7 +32,7 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
 
 /**
  * Draws [scene] as the Swing map did, a pixel of the map [pixelScale] pixels of the screen large:
- * the tiles, the planned tiles over them, the sprites and the cursor of the tool on top.
+ * the tiles, the planned tiles over them, the sprites, the chalk and the cursor of the tool on top.
  */
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   scale(pixelScale, pivot = Offset.Zero) {
@@ -40,6 +40,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
       drawTiles(scene)
       scene.preview?.let { drawPlanned(it, scene, pictures) }
       drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.filter)
+      drawChalk(scene.chalk, scene.tileSize)
       scene.cursor?.let { drawCursor(it, scene.tileSize) }
     }
   }

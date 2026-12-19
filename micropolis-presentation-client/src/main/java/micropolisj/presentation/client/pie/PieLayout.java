@@ -13,14 +13,11 @@ public final class PieLayout {
 
   private PieLayout() {}
 
-  /** The boxes of the entries of {@code kind}; empty slots have none. */
+  /** The boxes of the entries of {@code kind}. */
   public static List<PieBox> boxes(PieKind kind) {
     List<PieBox> boxes = new ArrayList<>();
     for (int index = 0; index < kind.slots().size(); index++) {
-      PieSlot slot = kind.slots().get(index);
-      if (!slot.isEmpty()) {
-        boxes.add(box(kind, slot, index));
-      }
+      boxes.add(box(kind, kind.slots().get(index), index));
     }
     return List.copyOf(boxes);
   }
@@ -40,15 +37,11 @@ public final class PieLayout {
     return new PieExtent(left, top + PLATE_ROOM, right, bottom);
   }
 
-  /**
-   * The slot in the direction of ({@code dx}, {@code dy}), {@code dy} pointing down, or -1 if that
-   * slot is empty.
-   */
+  /** The slot in the direction of ({@code dx}, {@code dy}), {@code dy} pointing down. */
   public static int slotAt(PieKind kind, double dx, double dy) {
     int count = kind.slots().size();
     double degrees = Math.toDegrees(Math.atan2(-dy, dx)) - kind.startAngle();
-    int index = Math.floorMod((int) Math.round(degrees * count / 360), count);
-    return kind.slots().get(index).isEmpty() ? -1 : index;
+    return Math.floorMod((int) Math.round(degrees * count / 360), count);
   }
 
   private static PieBox box(PieKind kind, PieSlot slot, int index) {

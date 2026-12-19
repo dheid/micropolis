@@ -209,6 +209,7 @@ micropolisj
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions, NewCityChooser: the maps of the new-city window and what its buttons do; RecentCityOffer, RecentCity, RecentCityPreview, CityFileTimes, DiskCityFileTimes, SavedTimeText: the recent cities it offers to continue
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
+    │   ├── chalk         ChalkBoard, ChalkPen, ChalkLine, ChalkPoint: the notes drawn on the map, which the city knows nothing of
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer: what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
     │   ├── layout        FoldingPart, WindowLayout: how the tools, graphs and side panel fold and resize, the window's smallest size
@@ -247,7 +248,7 @@ micropolis-presentation-playtest/src/main/resources
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
-├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected)
+├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
 └── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-presentation-window/src/main/resources
 └── (the game icon `micropolism*.png` in the root)

@@ -22,8 +22,8 @@ final class PlayCommands implements PlayerActions {
     Integer toX = command.toX();
     Integer toY = command.toY();
     PlayedParts city = played.current();
-    if (tool == MicropolisTool.QUERY) {
-      throw new CommandException("use the command \"query\"");
+    if (!tool.changesCity()) {
+      throw new CommandException(tool + " changes nothing; to ask about a tile use \"query\"");
     }
     ToolStroke stroke =
         tool.beginStroke(city.toolTarget(), column(city, command.x()), row(city, command.y()));

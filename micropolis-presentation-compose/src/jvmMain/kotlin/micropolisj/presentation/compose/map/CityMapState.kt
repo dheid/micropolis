@@ -8,6 +8,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.presentation.client.chalk.ChalkBoard
 import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
@@ -45,6 +46,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
 
+  /** The notes drawn on the map with chalk; they last as long as the city is shown. */
+  public val chalk: ChalkBoard = ChalkBoard()
+
   /** What the mouse, the wheel and the keys on the map are handed to, once the window has it. */
   public var input: MapInput? by mutableStateOf(null)
 
@@ -56,6 +60,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   public fun showCity(newCity: MapSource) {
     view.showMap(newCity.tiles().width, newCity.tiles().height)
     query.dismiss()
+    chalk.wipe()
     city = newCity
   }
 

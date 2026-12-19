@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.presentation.client.chalk.ChalkPoint;
 import org.junit.jupiter.api.Test;
 
 class MapViewPlacesTest {
@@ -21,6 +22,11 @@ class MapViewPlacesTest {
 
     // 24 px tiles instead of 16: the map point (350, 260) is now at (525, 390), 50/60 from the edge
     assertThat(origin()).containsExactly(475, 330);
+  }
+
+  @Test
+  void keepsTheChalkOnTheMap() {
+    assertThat(view.chalkPointAt(-5, 10_000)).isEqualTo(new ChalkPoint(0, 100 * 16 - 1));
   }
 
   @Test

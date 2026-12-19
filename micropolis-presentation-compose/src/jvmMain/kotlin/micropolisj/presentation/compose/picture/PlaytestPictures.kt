@@ -189,6 +189,7 @@ private fun sceneOf(city: MapSource, section: MapSection): MapScene {
     rowOffset = { 0 },
     cursor = null,
     preview = null,
+    chalk = emptyList(),
     filter = if (tile == SHEET_TILE) FilterQuality.None else FilterQuality.Low,
   )
 }

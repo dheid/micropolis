@@ -169,6 +169,10 @@ public final class MainMenu {
                 actions.get("menu.options.announce_scenario")),
             commands.check(
                 "menu.options.pie_menu", state.isPieMenu(), actions.get("menu.options.pie_menu")),
+            commands.check(
+                "menu.options.chalk_overlay",
+                state.isChalkShown(),
+                actions.get("menu.options.chalk_overlay")),
             new MenuSeparator(),
             commands.plain("menu.options.settings", actions.get("menu.options.settings")),
             commands.check(

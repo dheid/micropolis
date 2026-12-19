@@ -6,6 +6,8 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.chalk.ChalkBoard;
+import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.map.DragPan;
 import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapPointer;
@@ -30,7 +32,8 @@ class ToolFixture {
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolOutcome outcome =
       new ToolOutcome(city::getToolTarget, city::getCityMap, feedback);
-  private final ToolController tools = new ToolController(layer, city::getToolTarget, outcome);
+  private final ToolController tools =
+      new ToolController(layer, city::getToolTarget, outcome, new ChalkPen(new ChalkBoard()));
   private final MapPointer strokes =
       new MapPointer(
           view,

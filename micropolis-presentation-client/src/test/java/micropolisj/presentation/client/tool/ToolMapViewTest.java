@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.chalk.ChalkBoard;
+import micropolisj.presentation.client.chalk.ChalkPen;
 import org.junit.jupiter.api.Test;
 
 class ToolMapViewTest {
@@ -13,7 +15,11 @@ class ToolMapViewTest {
   private final ToolOutcomeFixture fixture = new ToolOutcomeFixture();
   private final RecordingToolMapView view = new RecordingToolMapView();
   private final ToolController tools =
-      new ToolController(view, fixture.getCity()::getToolTarget, fixture.getOutcome());
+      new ToolController(
+          view,
+          fixture.getCity()::getToolTarget,
+          fixture.getOutcome(),
+          new ChalkPen(new ChalkBoard()));
 
   @Test
   void cancellingRemovesCursorAndPreview() {

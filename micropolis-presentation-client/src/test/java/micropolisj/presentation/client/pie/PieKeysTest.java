@@ -17,16 +17,15 @@ class PieKeysTest {
   }
 
   @Test
-  void walksOverTheEmptySlots() {
+  void walksPastTheFirstEntryToTheLast() {
     keys.open(400, 300);
     keys.turn(1);
     keys.turn(-1);
     keys.turn(-1);
     keys.turn(-1);
-    keys.turn(-1);
     keys.take();
 
-    assertThat(fixture.chosen()).containsExactly(MicropolisTool.RAIL);
+    assertThat(fixture.chosen()).containsExactly(MicropolisTool.ERASER);
   }
 
   @Test

@@ -32,6 +32,7 @@ import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.budget.BudgetForm;
+import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
@@ -221,7 +222,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getCityMap(),
             toolFeedback(changes));
     tools =
-        new ToolController(map.getState().getTools(), () -> getPlayed().getToolTarget(), strokes);
+        new ToolController(
+            map.getState().getTools(),
+            () -> getPlayed().getToolTarget(),
+            strokes,
+            new ChalkPen(map.getState().getChalk()));
     controls =
         new MapControls(
             map.getState(),
@@ -264,7 +269,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     AutosaveRestore restore =
         new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
     MenuWindows windows = openedWindows();
-    menuState = new MenuState(getPlayed().getSettings().getOptions());
+    menuState = new MenuState(getPlayed().getSettings().getOptions(), map.getState().getChalk());
     menu =
         new MainMenu(
             actions,

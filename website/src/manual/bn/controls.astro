@@ -44,6 +44,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>কী চেপে রাখার সময় একটি সরঞ্জাম ধরা</td><td></td><td><kbd>B</kbd> বুলডোজার, <kbd>R</kbd> রাস্তা, <kbd>P</kbd> বিদ্যুৎ লাইন, <kbd>T</kbd> রেললাইন, <kbd>Q</kbd> অনুসন্ধান</td></tr>
       <tr><td>পরের বা আগের সরঞ্জাম</td><td>প্যালেটে ক্লিক করুন</td><td><kbd>X</kbd> ও <kbd>Z</kbd></td></tr>
       <tr><td>পার্ক সরঞ্জাম দিয়ে সোজা লাইন আঁকা</td><td>টানার সময় <kbd>Ctrl</kbd> চেপে ধরুন</td><td></td></tr>
+      <tr><td>মানচিত্রে নোট লিখুন</td><td>চক দিয়ে টানুন, দাগ মুছতে ইরেজার দিয়ে; <b>বিকল্প → চকের স্তর</b> এগুলো লুকায়</td><td><kbd>Enter</kbd> চক বা ইরেজার বসায়, তীর কী আঁকে, <kbd>Enter</kbd> তোলে</td></tr>
       <tr><td>মানচিত্র সরানো</td><td>মাঝের বোতাম দিয়ে টানুন, বা <kbd>Space</kbd> চেপে ধরে বাঁ বোতাম দিয়ে টানুন</td><td>তীরচিহ্নের কী (<kbd>Shift</kbd> পুরো পর্দা সরায়)</td></tr>
       <tr><td>জুম</td><td><kbd>Ctrl</kbd> ও চাকা, পয়েন্টারের জায়গায়</td><td><kbd>+</kbd> ও <kbd>-</kbd></td></tr>
       <tr><td>গতি</td><td>স্ট্যাটাস বারের ডান প্রান্তের গতির বোতাম</td><td><kbd>1</kbd> অতি ধীর, <kbd>2</kbd> ধীর, <kbd>3</kbd> স্বাভাবিক, <kbd>4</kbd> দ্রুত, <kbd>5</kbd> অতি দ্রুত</td></tr>
@@ -70,7 +71,7 @@ const manual = (path) => manualPath(lang, path);
     <kbd>F8</kbd> কিবোর্ড দিয়ে বিভাজকের কাছে পৌঁছে দেয়। শহরের কোনো জায়গা নিয়ে একটি বিজ্ঞপ্তি বার্তার জায়গা নেয় যতক্ষণ না আপনি <kbd>Esc</kbd> দিয়ে বন্ধ করেন। অনুসন্ধান সরঞ্জামের উত্তর মানচিত্রে সেই জায়গার পাশে একটি কার্ড হিসেবে দেখা যায়; <kbd>Esc</kbd>, এর বন্ধ বোতাম বা মানচিত্রে পরের ক্লিক এটি বন্ধ করে।
   </p>
   <p>
-    সরঞ্জামগুলো: <ToolIcon tool="bulldozer" />বুলডোজার, <ToolIcon tool="wire" />বিদ্যুৎ লাইন, <ToolIcon tool="roads" />রাস্তা, <ToolIcon tool="rail" />রেললাইন, <ToolIcon tool="park" />পার্ক, <ToolIcon tool="residential" />আবাসিক, <ToolIcon tool="commercial" />বাণিজ্যিক, <ToolIcon tool="industrial" />শিল্প, <ToolIcon tool="fire" />দমকল কেন্দ্র, <ToolIcon tool="police" />থানা, <ToolIcon tool="stadium" />স্টেডিয়াম, <ToolIcon tool="seaport" />বন্দর, <ToolIcon tool="airport" />বিমানবন্দর, <ToolIcon tool="powerplant" />কয়লা বিদ্যুৎকেন্দ্র, <ToolIcon tool="nuclear" />পারমাণবিক
+    সরঞ্জামগুলো: <ToolIcon tool="bulldozer" />বুলডোজার, <ToolIcon tool="wire" />বিদ্যুৎ লাইন, <ToolIcon tool="roads" />রাস্তা, <ToolIcon tool="rail" />রেললাইন, <ToolIcon tool="chalk" />চক, <ToolIcon tool="eraser" />ইরেজার, <ToolIcon tool="park" />পার্ক, <ToolIcon tool="residential" />আবাসিক, <ToolIcon tool="commercial" />বাণিজ্যিক, <ToolIcon tool="industrial" />শিল্প, <ToolIcon tool="fire" />দমকল কেন্দ্র, <ToolIcon tool="police" />থানা, <ToolIcon tool="stadium" />স্টেডিয়াম, <ToolIcon tool="seaport" />বন্দর, <ToolIcon tool="airport" />বিমানবন্দর, <ToolIcon tool="powerplant" />কয়লা বিদ্যুৎকেন্দ্র, <ToolIcon tool="nuclear" />পারমাণবিক
     বিদ্যুৎকেন্দ্র এবং <ToolIcon tool="query" />অনুসন্ধান। দাম ও নিয়ম আছে <a href={manual('/mechanics/#tools')}>সরঞ্জামের তালিকায়</a>।
   </p>
 

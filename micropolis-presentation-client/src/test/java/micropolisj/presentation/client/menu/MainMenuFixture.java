@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.chalk.ChalkBoard;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.map.MapView;
 import micropolisj.presentation.client.map.MapZoom;
@@ -37,7 +38,8 @@ final class MainMenuFixture {
   private final FakePrompts prompts = new FakePrompts();
   private final RecordingMenuWindows windows = new RecordingMenuWindows();
   private final UserSettings settings = new UserSettings(new FakePreferenceStore());
-  private final MenuState state = new MenuState(city.getSettings().getOptions());
+  private final ChalkBoard chalk = new ChalkBoard();
+  private final MenuState state = new MenuState(city.getSettings().getOptions(), chalk);
   private final ToolOutcome strokes;
   private final SingleCityHost host = new SingleCityHost(city);
   private final MainMenu menu;
