@@ -1008,4 +1008,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
   modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
   `FrameWindowScope`; give every new window or native dialog an owner.
+- 2026-12-19 – CI draws with DejaVu, which is wider than the fonts of a desktop, so a width test of a composable can
+  pass locally and fail in CI – point `FONTCONFIG_FILE` to a `fonts.conf` whose only `<dir>` is
+  `/usr/share/fonts/truetype/dejavu` and run the test with `--rerun`.
 
