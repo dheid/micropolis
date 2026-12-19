@@ -50,7 +50,10 @@ final class SimulationSchedule implements SimulationStep {
     phases =
         new SimulationPhase[] {
           this::beginWeek,
-          () -> mapScan.scan(0, band),
+          () -> {
+            forgetLastScan();
+            mapScan.scan(0, band);
+          },
           () -> mapScan.scan(band, 2 * band),
           () -> mapScan.scan(2 * band, 3 * band),
           () -> mapScan.scan(3 * band, 4 * band),
@@ -93,6 +96,14 @@ final class SimulationSchedule implements SimulationStep {
               parts.getSettings().getOptions().gameLevel());
       parts.getCityEvents().demandChanged();
     }
+    forgetLastScan();
+  }
+
+  /**
+   * Forgets what the scan of the last week found. The first scan of a week does it again, because a
+   * loaded city starts with that step and would count its zones twice.
+   */
+  private void forgetLastScan() {
     parts.getCensus().clear();
     parts.getPowerGrid().getPlants().clear();
     parts.getScans().clearStations();
