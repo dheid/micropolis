@@ -239,7 +239,7 @@ private fun sceneOf(
     cursor = tools.value.cursor,
     preview = tools.value.preview,
     chalk = chalk.value,
-    filter = state.filterFor(shown.tileSize),
+    scaling = state.scaling,
   )
 }
 

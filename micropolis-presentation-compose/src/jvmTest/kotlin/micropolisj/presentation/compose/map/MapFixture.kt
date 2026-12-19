@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.FilterQuality
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.util.Random
@@ -70,7 +69,7 @@ internal fun drawn(
       cursor = cursor,
       preview = null,
       chalk = chalk,
-      filter = FilterQuality.None,
+      scaling = MapScaling.PIXELATED,
     )
   val composed =
     ImageComposeScene(width = width, height = height) {
