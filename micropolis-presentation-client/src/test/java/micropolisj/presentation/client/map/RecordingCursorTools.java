@@ -56,4 +56,11 @@ final class RecordingCursorTools implements PointerTools {
       calls.add("straight");
     }
   }
+
+  @Override
+  public void setBulldozing(boolean bulldozing) {
+    if (bulldozing) {
+      calls.add("bulldoze");
+    }
+  }
 }
