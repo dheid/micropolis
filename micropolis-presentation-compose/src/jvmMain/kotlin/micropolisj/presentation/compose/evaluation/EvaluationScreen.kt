@@ -68,7 +68,6 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
     Entry(guiText("stats-net-migration"), reading.migration)
     Entry(guiText("stats-assessed-value"), reading.assessedValue)
     Entry(guiText("stats-category"), reading.cityClass)
-    Entry(guiText("stats-game-level"), reading.gameLevel)
   }
 }
 
@@ -141,7 +140,6 @@ private data class EvaluationReading(
   val migration: String,
   val assessedValue: String,
   val cityClass: String,
-  val gameLevel: String,
   val score: String,
   val scoreChange: String,
 ) {
@@ -157,7 +155,6 @@ private data class EvaluationReading(
         migration = model.migrationText,
         assessedValue = model.assessedValueText,
         cityClass = model.cityClassText,
-        gameLevel = model.gameLevelText,
         score = model.scoreText,
         scoreChange = model.scoreChangeText,
       )
