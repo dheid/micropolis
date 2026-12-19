@@ -1069,4 +1069,9 @@ once they turn into a general rule; delete them once fixed.
   the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
   every open menu itself; and `sd -F` replaces nothing without a message when the text changed (Spotless reformats), so
   look for the result with `rg` or `git diff --stat` after each replacement.
+- 2026-12-19 – A step of the engine takes 20 µs, but took 7 ms in the game, because a `MapListener` runs for every step
+  (five a frame at the fastest speed) and the large map drew all looping tiles each time (#928) – profile the running
+  game, not only the engine, and time a step with Flight Recorder's `method-timing`
+  ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)); `jdk.CPUTimeSample` blames the wrong methods (safepoint bias), and wall
+  clock times of a benchmark vary with the builds of other sessions, so compare thread CPU time (`tools/StepProbe.java`).
 

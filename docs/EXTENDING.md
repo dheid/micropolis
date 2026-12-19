@@ -102,8 +102,8 @@ Places that cost the most work for a new feature, in the order a contributor mee
 
 - A new tool touches five modules (gameplay, views, client, strings, sounds) with its name repeated in lists. The
   tool bar, key order and sounds could come from one definition of the tool ([#182](https://github.com/dheid/micropolis/issues/182)).
-- A new building type needs a behavior name in `tiles.rc` that `MapScan` resolves by string, so a typo fails at run
-  time, not at compile time.
+- A new building type needs a behavior name in `tiles.rc` that `MapScan` resolves by string, so a typo fails when
+  a city is made, not at compile time.
 - The `MapScan` behavior table and the `RandomDisasters` outcomes are lists to edit, not registrations.
 
 File an issue for any other place that made a feature hard and link it here.

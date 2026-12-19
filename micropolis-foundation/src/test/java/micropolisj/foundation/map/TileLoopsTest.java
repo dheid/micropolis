@@ -75,6 +75,17 @@ class TileLoopsTest {
     assertThat(TileLoops.imageAfter(tile, 3)).isEqualTo(tile);
   }
 
+  @Test
+  void turnsATileOfASequenceThatEndsIntoTheNextOne() {
+    assertThat(TileLoops.successorOf(TINYEXP)).isEqualTo(TINYEXP + 1);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {ROADS, FIRE, LTRFBASE, UNKNOWN_TILE})
+  void leavesStillTilesAndLoopsOnTheMap(int tile) {
+    assertThat(TileLoops.successorOf(tile)).isEqualTo(tile);
+  }
+
   /** The simulation may not behave differently for another image of the same loop. */
   @Test
   void allImagesOfALoopHaveTheSameProperties() {

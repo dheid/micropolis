@@ -29,9 +29,10 @@ private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
 /**
  * The tiles of [city] in one picture, a tile [SHEET_TILE] pixels large, as [motion] shows them. It
  * draws a tile again only when the city reports that it changed, so the map is not drawn tile by
- * tile for every frame, and the tiles that loop when their next image is due; scrolling and zooming
- * only draw this picture elsewhere. The map draws the picture in [chunks], so that a change renews
- * only the chunks it touches.
+ * tile for every frame; scrolling and zooming only draw this picture elsewhere. The map draws the
+ * picture in [chunks], so that a change renews only the chunks it touches. The tiles that loop get
+ * their next image when the map draws their chunk, not when the city reports it: a fast city
+ * reports several next images for one frame, and most loops are outside the view.
  */
 internal class MapLayer(
   val city: MapSource,
@@ -43,7 +44,10 @@ internal class MapLayer(
   private val columns = tiles.width
   private val rows = tiles.height
   private val scope = CanvasDrawScope()
-  /** The picture of all tiles, which the chunks copy. */
+  /**
+   * The picture of all tiles, which the chunks copy. A loop shows the image it had when
+   * [forEachChunkIn] last reached its chunk.
+   */
   val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
   private val canvas = Canvas(image)
   private val chunkColumns = (columns + CHUNK_TILES - 1) / CHUNK_TILES
@@ -74,6 +78,12 @@ internal class MapLayer(
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
 
+  /** Counts the next images of the loops. */
+  private var loopFrame = 0
+
+  /** The [loopFrame] whose images the loops of each chunk show in the picture, row by row. */
+  private val shownLoopFrames = IntArray(chunks.size)
+
   init {
     drawAll()
   }
@@ -88,6 +98,7 @@ internal class MapLayer(
       }
     }
     chunks.forEach(MapChunk::changed)
+    shownLoopFrames.fill(loopFrame)
   }
 
   /** Draws the tile at [x] and [y] anew. */
@@ -100,6 +111,8 @@ internal class MapLayer(
 
   /** Calls [action] with the picture of each chunk that has pixels in [area] of the picture. */
   fun forEachChunkIn(area: IntRect, action: (MapChunk, ImageBitmap) -> Unit) {
+    // all of them before the first picture is made, because a loop also changes its neighbor chunk
+    showLoopsAround(area)
     val first = chunkColumnOf(area.left)
     val last = chunkColumnOf(area.right - 1)
     for (row in chunkRowOf(area.top)..chunkRowOf(area.bottom - 1)) {
@@ -126,9 +139,30 @@ internal class MapLayer(
 
   override fun tilesAnimated() {
     tiles.showNextFrame()
-    paint {
-      for (y in 0 until rows) {
-        for (x in 0 until columns) {
+    loopFrame++
+    tilesVersion++
+  }
+
+  // the chunks with pixels in the area, and those beside it, of which a chunk copies a pixel
+  private fun showLoopsAround(area: IntRect) {
+    val first = chunkColumnOf(area.left - 1)
+    val last = chunkColumnOf(area.right)
+    for (row in chunkRowOf(area.top - 1)..chunkRowOf(area.bottom)) {
+      for (column in first..last) {
+        val index = row * chunkColumns + column
+        if (shownLoopFrames[index] != loopFrame) {
+          shownLoopFrames[index] = loopFrame
+          showLoopsIn(chunks[index].area)
+        }
+      }
+    }
+  }
+
+  // called while the map is drawn, so it must not count a change that would draw the map again
+  private fun showLoopsIn(area: IntRect) {
+    onPicture {
+      for (y in area.top / SHEET_TILE until area.bottom / SHEET_TILE) {
+        for (x in area.left / SHEET_TILE until area.right / SHEET_TILE) {
           if (tiles.isLooping(x, y)) {
             drawTile(tiles.getTile(x, y).code, frames, sheets, SHEET_TILE, x, y)
             changedTile(x, y)
@@ -163,6 +197,11 @@ internal class MapLayer(
   }
 
   private fun paint(block: DrawScope.() -> Unit) {
+    onPicture(block)
+    tilesVersion++
+  }
+
+  private fun onPicture(block: DrawScope.() -> Unit) {
     scope.draw(
       Density(1f),
       LayoutDirection.Ltr,
@@ -170,6 +209,5 @@ internal class MapLayer(
       Size(image.width.toFloat(), image.height.toFloat()),
       block,
     )
-    tilesVersion++
   }
 }

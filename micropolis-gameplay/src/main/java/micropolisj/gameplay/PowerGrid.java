@@ -45,11 +45,22 @@ public final class PowerGrid {
 
   @Getter private final List<CityLocation> plants = new ArrayList<>();
 
+  /**
+   * The places where a line branched off and that still have a neighbor to follow, as {@code y *
+   * width + x}, the last one first. Numbers in an array made once, because the scan finds hundreds
+   * of them every week. A tile gets power after every branch that is remembered, so there are never
+   * more branches than tiles.
+   */
+  private final int[] branches;
+
+  private int branchCount;
+
   PowerGrid(CityMap map, Census census, CityEvents events) {
     this.map = map;
     this.census = census;
     this.events = events;
     powered = new boolean[map.getHeight()][map.getWidth()];
+    branches = new int[map.getHeight() * map.getWidth() + 1];
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
@@ -99,21 +110,35 @@ public final class PowerGrid {
     // Note: brownouts are based on total number of power plants, not the number
     // of powerplants connected to your map.
     int left = capacity;
+    branchCount = 0;
 
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
-    while (left >= 0 && !plants.isEmpty()) {
-      left = follow(plants.removeLast(), left);
+    while (left >= 0 && (branchCount > 0 || !plants.isEmpty())) {
+      left = followNext(left);
     }
     return left >= 0;
   }
 
+  /** Follows the branch found last, or the plant found last once no branch is left. */
+  private int followNext(int capacity) {
+    if (branchCount == 0) {
+      CityLocation plant = plants.removeLast();
+      return follow(plant.getX(), plant.getY(), capacity);
+    }
+    branchCount--;
+    int place = branches[branchCount];
+    return follow(place % map.getWidth(), place / map.getWidth(), capacity);
+  }
+
   /**
-   * Powers one line from {@code loc} to its end, queueing the branches.
+   * Powers one line from the given place to its end, remembering the branches.
    *
    * @return the capacity left, negative if it ran out
    */
-  private int follow(CityLocation loc, int capacity) {
+  private int follow(int startX, int startY, int capacity) {
+    int x = startX;
+    int y = startY;
     int left = capacity;
     int direction = STAY;
     int connections;
@@ -122,52 +147,32 @@ public final class PowerGrid {
       if (left < 0) {
         return left;
       }
-      move(loc, direction);
-      powered[loc.getY()][loc.getX()] = true;
+      // the neighbor that needs power lies on the map, as the place of a plant does
+      x += DX[direction];
+      y += DY[direction];
+      powered[y][x] = true;
 
       connections = 0;
       for (int dir = NORTH; dir < STAY && connections < BRANCHING; dir++) {
-        if (needsPower(loc, dir)) {
+        if (needsPower(x + DX[dir], y + DY[dir])) {
           connections++;
           direction = dir;
         }
       }
       if (connections == BRANCHING) {
-        plants.add(new CityLocation(loc.getX(), loc.getY()));
+        branches[branchCount] = y * map.getWidth() + x;
+        branchCount++;
       }
     } while (connections != 0);
     return left;
   }
 
-  /** Whether the neighbor in the given direction conducts and has not been reached yet. */
-  private boolean needsPower(CityLocation loc, int direction) {
-    int x = loc.getX();
-    int y = loc.getY();
-
-    boolean needed = false;
-    if (move(loc, direction)) {
-      char tile = map.getTile(loc.getX(), loc.getY());
-      needed =
-          isConductive(tile)
-              && tile != NUCLEAR
-              && tile != POWERPLANT
-              && !isPowered(loc.getX(), loc.getY());
-    }
-
-    loc.setX(x);
-    loc.setY(y);
-    return needed;
-  }
-
-  /** Moves north, east, south, west or not at all, unless that would leave the map. */
-  private boolean move(CityLocation loc, int direction) {
-    int x = loc.getX() + DX[direction];
-    int y = loc.getY() + DY[direction];
+  /** Whether the tile there conducts and has not been reached yet. */
+  private boolean needsPower(int x, int y) {
     if (!map.testBounds(x, y)) {
       return false;
     }
-    loc.setX(x);
-    loc.setY(y);
-    return true;
+    char tile = map.getTile(x, y);
+    return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
   }
 }

@@ -38,6 +38,11 @@ class TileAttributesTest {
   }
 
   @Test
+  void aTilePollutesAsItsOwnValueSays() {
+    assertThat(TileConstants.getPollutionValue(FIRE)).isEqualTo(90);
+  }
+
+  @Test
   void dirtDoesNotPollute() {
     assertThat(TileConstants.getPollutionValue(DIRT)).isZero();
   }

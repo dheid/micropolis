@@ -19,7 +19,30 @@ public final class TileLoops {
   private static final int[][] IMAGES =
       IntStream.rangeClosed(0, LOMASK).mapToObj(TileLoops::loopFrom).toArray(int[][]::new);
 
+  /**
+   * For each tile the one that takes its place on the map with the next frame, itself for most. A
+   * table, because the city asks for every tile of the map in every simulation step.
+   */
+  private static final int[] SUCCESSORS =
+      IntStream.rangeClosed(0, LOMASK).map(TileLoops::successorOnMap).toArray();
+
+  /** Whether each tile is an image of a loop, which every map asks for every tile and frame. */
+  private static final boolean[] LOOPING = loops();
+
   private TileLoops() {}
+
+  private static boolean[] loops() {
+    boolean[] loops = new boolean[IMAGES.length];
+    for (int tile = 0; tile < loops.length; tile++) {
+      loops[tile] = IMAGES[tile].length > 0;
+    }
+    return loops;
+  }
+
+  private static int successorOnMap(int tile) {
+    int next = next(tile);
+    return next < 0 || IMAGES[tile].length > 0 ? tile : next;
+  }
 
   private static int[] loopFrom(int tile) {
     int length = lengthOfLoop(tile);
@@ -51,12 +74,20 @@ public final class TileLoops {
 
   /** Checks whether the tile is an image of a loop. */
   public static boolean isLooping(int tile) {
-    return IMAGES[tile].length > 0;
+    return LOOPING[tile];
   }
 
   /** The image that a tile shows after the given number of frames; a still tile shows itself. */
   public static int imageAfter(int tile, int frames) {
     int[] images = IMAGES[tile];
     return images.length == 0 ? tile : images[Math.floorMod(frames, images.length)];
+  }
+
+  /**
+   * The tile that takes the place of the given one on the map with the next frame: the next one of
+   * a sequence that ends, as that of an explosion; a still tile and the image of a loop stay.
+   */
+  public static int successorOf(int tile) {
+    return SUCCESSORS[tile];
   }
 }

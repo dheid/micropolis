@@ -15,9 +15,7 @@ import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
 import lombok.Getter;
 import micropolisj.foundation.map.TileLoops;
-import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.TileView;
-import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.view.MapListener;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
@@ -85,24 +83,19 @@ public final class CityMap implements TileView {
   void animate() {
     boolean looping = false;
     for (int y = 0; y < tiles.length; y++) {
-      for (int x = 0; x < tiles[y].length; x++) {
-        if (TileLoops.isLooping(tiles[y][x] & LOMASK)) {
-          looping = true;
+      char[] row = tiles[y];
+      for (int x = 0; x < row.length; x++) {
+        int tile = row[x] & LOMASK;
+        int successor = TileLoops.successorOf(tile);
+        if (successor == tile) {
+          looping |= TileLoops.isLooping(tile);
         } else {
-          advance(x, y);
+          replaceTileKeepingFlags(x, y, successor);
         }
       }
     }
     if (looping) {
       events.report(MapListener::tilesAnimated);
-    }
-  }
-
-  private void advance(int xpos, int ypos) {
-    TileSpec spec = Tiles.get(tiles[ypos][xpos] & LOMASK);
-    TileSpec next = spec != null ? spec.getAnimNext() : null;
-    if (next != null) {
-      replaceTileKeepingFlags(xpos, ypos, next.getTileNumber());
     }
   }
 

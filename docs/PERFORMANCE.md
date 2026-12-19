@@ -26,17 +26,47 @@ xvfb-run -a java -cp build/libs/micropolis-*.jar tools/GameProbe.java build/prob
 Compare several runs of both versions on the same machine. `-Dsun.java2d.uiScale=2` shows 200 %. The settings of the
 player stay untouched on Linux only, because Java stores preferences elsewhere on Windows and macOS.
 
+**Measuring a simulation step:** `tools/StepProbe.java` plays the sample city `haight.cty` without a window and prints
+the CPU time of one step of the engine (about 20 µs on a desktop of 2024):
+
+```bash
+./gradlew shadowJar
+java -cp build/libs/micropolis-*.jar tools/StepProbe.java
+```
+
+In the running game a step also costs what the listeners of the city do with it on the event thread, which was 200 times
+the engine before [#928](https://github.com/dheid/micropolis/issues/928). JDK Flight Recorder times the methods that
+`JAVA_FLAGS` names, in the game as [`energy.sh`](SUSTAINABILITY.md#the-script) starts it; `jfr view method-timing` then
+prints how often each was called and how long a call took:
+
+```bash
+JAVA_FLAGS='-XX:StartFlightRecording=filename=build/step.jfr,method-timing=micropolisj.gameplay.SimulationSchedule::animate;micropolisj.presentation.client.loop.SimulationLoop::tick' \
+  .claude/skills/play-check/energy/energy.sh build/libs/micropolis-<version>.jar SUPER_FAST
+jfr view method-timing build/step.jfr
+```
+
+For the methods that take the time, record `settings=profile,jdk.ExecutionSample#period=1ms` with
+`-XX:+UnlockDiagnosticVMOptions -XX:+DebugNonSafepoints`. The samples of `jdk.CPUTimeSample` (JDK 25) are taken at the
+next safepoint, so they blame loops and allocations for the code before them: use them for the share of a phase, not of
+a method.
+
 Rules:
 
 - **Measure first.** Optimize only with evidence: JDK Flight Recorder (`-XX:StartFlightRecording`),
   `jcmd`, or a JMH benchmark in a dedicated source set. Put numbers before/after into the PR.
+- **A listener of the city pays for every step.** The fastest speed takes five steps for one frame, so a `MapListener`
+  only notes what changed (`tilesAnimated`, `tileChanged`) and leaves the drawing to the frame, and to the part in view
+  (`MapLayer` draws the next image of the loops when the map draws their chunk).
+- What the engine asks for every tile (the successor of a tile, whether it loops, its behavior, its pollution) comes
+  from a table by tile number that is filled once (`TileLoops`, `MapScan`, `TileSpec`), never from the attributes of
+  `tiles.rc`, which are texts.
 - Hot paths (map scan, `TileBehavior` and its subclasses, power scan, traffic generation, `animate()`, tile
   painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
   string concatenation, no logging, no exceptions for control flow.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable.
 - Rendering: draw only what changed (the large map keeps its tiles in one picture and draws a tile
-  again only when the city reports it changed, and the tiles that loop once a frame; scrolling and zooming draw that picture elsewhere;
+  again only when the city reports it changed, and the tiles that loop once a frame, in the chunks in view; scrolling and zooming draw that picture elsewhere;
   it draws the picture in chunks of 16 × 16 tiles, only those in view, each from an unchangeable copy that is made anew only
   after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`),
   cache tile images, never decode or scale images while drawing a frame, never allocate large

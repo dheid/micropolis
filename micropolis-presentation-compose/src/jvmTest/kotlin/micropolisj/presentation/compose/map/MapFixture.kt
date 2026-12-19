@@ -52,6 +52,13 @@ internal fun layerOf(city: City): MapLayer {
   return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets())
 }
 
+/** How many chunks of the layer hold other tiles after [change] than before. */
+internal fun MapLayer.chunksChangedBy(change: () -> Unit): Int {
+  val before = chunks.map { it.version }
+  change()
+  return chunks.map { it.version }.zip(before).count { (after, was) -> after != was }
+}
+
 /** The part of [layer] that a view of [width] by [height] pixels at its origin shows. */
 internal fun drawn(
   layer: MapLayer,

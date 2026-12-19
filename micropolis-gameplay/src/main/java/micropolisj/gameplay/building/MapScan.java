@@ -9,23 +9,30 @@
 package micropolisj.gameplay.building;
 
 import static java.util.Map.entry;
+import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.getTileBehavior;
 
 import java.util.Map;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
+import org.jspecify.annotations.Nullable;
 
 /** Lets the tile behaviors act on the map, one band of columns at a time. */
 public final class MapScan {
 
   private final CityMap map;
 
-  /** The behaviors by the names that the tile definitions use; only looked up, never iterated. */
-  private final Map<String, TileBehavior> behaviors;
+  /**
+   * The behavior of each tile by its number, none for a tile that does nothing. A table, because
+   * the scan asks for every tile of the map once a week, and the tile definitions name the behavior
+   * as a text.
+   */
+  private final @Nullable TileBehavior[] behaviors = new TileBehavior[LOMASK + 1];
 
   public MapScan(CityParts parts) {
     map = parts.getMap();
-    behaviors =
+    // by the names that the tile definitions use; only looked up, never iterated
+    Map<String, TileBehavior> named =
         Map.ofEntries(
             entry("FIRE", new TerrainBehavior(parts, TerrainKind.FIRE)),
             entry("FLOOD", new TerrainBehavior(parts, TerrainKind.FLOOD)),
@@ -45,6 +52,9 @@ public final class MapScan {
             entry("STADIUM_FULL", new FullStadium(parts)),
             entry("AIRPORT", new Airport(parts)),
             entry("SEAPORT", new Seaport(parts)));
+    for (int tile = 0; tile < behaviors.length; tile++) {
+      behaviors[tile] = behaviorOf(tile, named);
+    }
   }
 
   /** Scans the columns from {@code firstColumn} up to, but not including, {@code endColumn}. */
@@ -57,14 +67,21 @@ public final class MapScan {
   }
 
   private void scanTile(int xpos, int ypos) {
-    String name = getTileBehavior(map.getTile(xpos, ypos));
-    if (name == null) {
-      return; // nothing to do
+    TileBehavior behavior = behaviors[map.getTile(xpos, ypos)];
+    if (behavior != null) {
+      behavior.processTile(xpos, ypos);
     }
-    TileBehavior behavior = behaviors.get(name);
+  }
+
+  private static @Nullable TileBehavior behaviorOf(int tile, Map<String, TileBehavior> named) {
+    String name = getTileBehavior(tile);
+    if (name == null) {
+      return null; // nothing to do
+    }
+    TileBehavior behavior = named.get(name);
     if (behavior == null) {
       throw new IllegalStateException("Unknown behavior: " + name);
     }
-    behavior.processTile(xpos, ypos);
+    return behavior;
   }
 }

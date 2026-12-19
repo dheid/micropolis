@@ -97,7 +97,8 @@ power tools of the system add what the whole machine draws.
 [`energy.sh`](../.claude/skills/play-check/energy/energy.sh) starts the player JAR once per state with the sample city
 `haight.cty`, in the default window at 100 %, English, without sound and autosave, with settings of its own, so that
 the player's settings stay untouched. After 15 s to settle it measures 60 s (`SETTLE` and `MEASURE` change that) and
-prints one row per state; all states take about 18 minutes, single states can be named.
+prints one row per state; all states take about 18 minutes, single states can be named. `JAVA_FLAGS` adds options for
+the JVM of the game, a Flight Recorder for example ([PERFORMANCE.md](PERFORMANCE.md)).
 
 ```bash
 ./gradlew shadowJar
@@ -167,8 +168,11 @@ hundred samples at most, GPU work not included):
 
 1. **Redrawing the mini map** (`MiniMapBitmap.makeImage`, `MiniMapScene.cellAt`): the most frequent methods in both
    profiles – [#920](https://github.com/dheid/micropolis/issues/920).
-2. **The simulation and the work of each step on the event thread** (`CityMap`, traffic, smoothing), which grows with
-   the speed – [#928](https://github.com/dheid/micropolis/issues/928).
+2. **The work of each simulation step on the event thread**, which grows with the speed. It was not the simulation: the
+   large map drew every looping tile of the whole map for each step, five times a frame at `SUPER_FAST`. Since
+   [#928](https://github.com/dheid/micropolis/issues/928) it draws the loops of the chunks in view once a frame, and a
+   step fell from 7.2 ms to 0.2 ms on the event thread (Linux desktop, virtual display, `haight.cty`); the engine
+   itself takes 20 µs of that ([PERFORMANCE.md](PERFORMANCE.md)). The table above is older than this change.
 3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
    [#927](https://github.com/dheid/micropolis/issues/927).
 
