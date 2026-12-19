@@ -1,16 +1,17 @@
 package micropolisj.presentation.compose.minimap
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -26,21 +27,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.jvm.optionals.getOrNull
 import micropolisj.foundation.map.MapState
+import micropolisj.presentation.client.minimap.MiniMapLegend
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
-import micropolisj.presentation.compose.guiTextOrNull
-import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -84,8 +86,11 @@ private val TRACK_SHAPE = RoundedCornerShape(6.dp)
 private val SEGMENT_SHAPE = RoundedCornerShape(4.dp)
 private val CHIP_SHAPE = RoundedCornerShape(16.dp)
 private val TRACK_PADDING = 2.dp
-private val LEGEND_HEIGHT = 14.dp
-private val LEGEND_WIDTH = 93.dp
+// the swatches of the legend, as in the mockups
+private val SWATCH_WIDTH = 22.dp
+private val SWATCH_HEIGHT = 10.dp
+private val SWATCH_GAP = 2.dp
+private val SWATCH_SHAPE = RoundedCornerShape(2.dp)
 
 /**
  * Zones or overlays as a segmented control: a segment switches to the first map of its group, so
@@ -184,21 +189,45 @@ private fun ChoiceItem(name: String, selected: Boolean, onClick: () -> Unit) {
   )
 }
 
-// some maps have a legend of colors, which the description names for who cannot see them
+/**
+ * The legend of the maps of values: the words for both ends with the colors of the levels between
+ * them; the description names the colors for who cannot see them.
+ */
 @Composable
 private fun Legend(state: MapState) {
-  val legend = guiTextOrNull("legend_image.$state")
-  val image = remember(legend) { legend?.let { loadGameImage(it) } }
+  val legend = MiniMapLegend.forMap(state).getOrNull() ?: return
   val description =
     guiText(if (state == MapState.GROWTHRATE_OVERLAY) "legend_text.change" else "legend_text.level")
-  image?.let {
-    Image(
-      it,
-      contentDescription = description,
-      modifier = Modifier.size(LEGEND_WIDTH, LEGEND_HEIGHT),
-      filterQuality = FilterQuality.None,
-    )
+  val scheme = MaterialTheme.colorScheme
+  Row(
+    Modifier.testTag("minimap.legend").semantics(mergeDescendants = true) {
+      contentDescription = description
+    },
+    horizontalArrangement = Arrangement.spacedBy(SWATCH_GAP),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    LegendWord(guiText(legend.startKey()))
+    Spacer(Modifier.width(SWATCH_GAP))
+    for (color in legend.colors()) {
+      Box(
+        Modifier.size(SWATCH_WIDTH, SWATCH_HEIGHT)
+          .background(Color(color), SWATCH_SHAPE)
+          .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, SWATCH_SHAPE)
+      )
+    }
+    Spacer(Modifier.width(SWATCH_GAP))
+    LegendWord(guiText(legend.endKey()))
   }
+}
+
+@Composable
+private fun LegendWord(text: String) {
+  Text(
+    text,
+    style = MicropolisTheme.type.caption,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 1,
+  )
 }
 
 /** The segmented control of [model] for zones or overlays, for the header of the mini map. */

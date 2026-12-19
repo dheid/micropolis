@@ -28,8 +28,7 @@ class TextStyleTest {
 
   private static final Pattern NOT_A_TEXT =
       Pattern.compile(
-          ".*\\.(key|shortcut|icon|selected_icon|flat_icon|border|bgcolor)"
-              + "|(graph_button|legend_image)\\..*");
+          ".*\\.(key|shortcut|icon|selected_icon|flat_icon|border|bgcolor)" + "|graph_button\\..*");
 
   /** Legal notices and proper names keep their own writing. */
   private static final Set<String> OWN_WRITING =
