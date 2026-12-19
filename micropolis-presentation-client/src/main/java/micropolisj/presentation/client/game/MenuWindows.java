@@ -8,6 +8,8 @@ public interface MenuWindows {
 
   void about();
 
+  void manual();
+
   void secrets();
 
   void exit();

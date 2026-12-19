@@ -36,6 +36,7 @@ public class FakePrompts implements UserPrompts {
   private final List<String> details = new ArrayList<>();
   private final List<String> shown = new ArrayList<>();
   private final List<String> errors = new ArrayList<>();
+  private final List<String> information = new ArrayList<>();
 
   @Override
   public CompletionStage<SaveChoice> askSaveChanges() {
@@ -78,6 +79,7 @@ public class FakePrompts implements UserPrompts {
 
   @Override
   public CompletionStage<@Nullable Void> showInformation(String title, String text) {
+    information.add(text);
     return answered.thenApply(ignored -> null);
   }
 

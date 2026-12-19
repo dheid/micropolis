@@ -13,7 +13,7 @@ trap 'kill $game $xvfb 2>/dev/null || true' EXIT
 sleep 14
 xdotool mousemove 700 400 click 1 key Escape
 sleep 2
-xdotool mousemove "$menu_x" 15 click 1
+xdotool mousemove "$menu_x" 66 click 1
 sleep 1
 # shellcheck disable=SC2086 # $keys is a list of key names
 xdotool key $keys
