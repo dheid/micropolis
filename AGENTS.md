@@ -1042,10 +1042,22 @@ once they turn into a general rule; delete them once fixed.
   pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
   lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
   `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
+- 2026-12-19 – Compose Desktop draws an `ImageBitmap` through `Image.makeFromBitmap`, which gives a mutable bitmap a new
+  image on every draw (without copying it on the CPU), so a GPU renderer uploads it as a new texture each frame – draw
+  large pictures that rarely change from a bitmap made with `setImmutable()` (`MapChunk`), which keeps its texture; a part
+  of a picture keeps the shader placement of the whole picture (`origin` in `MapScaling`), or scaling rounds differently.
+  On the CPU (software rendering) a runtime shader is interpreted and costs several times a plain image draw (pixelated map
+  at 1280 × 800: 0.3 ms as an image, 6.5 ms as the exact shader), which was accepted for exact pixels (#919).
 - 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
   (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
   (`ScreenPresenceTest`).
+- 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
+  smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
+  the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
+- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
+  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
+  changed is not one of that module.
+
 - 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
   clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
   reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and tick about 1000 steps.
-

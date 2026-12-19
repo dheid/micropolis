@@ -54,6 +54,7 @@ private fun handle(
       (change.position.x / pixelScale).toInt(),
       (change.position.y / pixelScale).toInt(),
       event.keyboardModifiers.isCtrlPressed,
+      event.keyboardModifiers.isShiftPressed,
     )
   when (event.type) {
     PointerEventType.Press -> {
