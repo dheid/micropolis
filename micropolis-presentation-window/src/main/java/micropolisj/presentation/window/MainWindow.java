@@ -8,6 +8,7 @@
 
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
@@ -509,7 +510,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return new ToolReactions(
         () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {
-          notificationBoard.showZoneStatus(x, y, getPlayed().getZoneQuery().statusAt(x, y));
+          map.getState().getQuery().show(forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y)));
           secretFinder.queried(x, y);
         },
         () -> {

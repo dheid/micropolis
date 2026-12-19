@@ -25,7 +25,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -90,21 +94,22 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f)) {
-      Canvas(
-        Modifier.weight(1f)
-          .fillMaxHeight()
-          .clipToBounds()
-          .testTag("map")
-          .onSizeChanged {
-            state.view.resize((it.width / pixelScale).toInt(), (it.height / pixelScale).toInt())
-          }
-          .then(inputOf(state, pixelScale))
-      ) {
-        // read here, so that a change draws the map again without composing it again
-        layer.tilesVersion
-        layer.spritesVersion
-        shake.value
-        drawMap(sceneOf(state, layer, view, tools), state.pictures, pixelScale)
+      Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
+        Canvas(
+          Modifier.fillMaxSize()
+            .testTag("map")
+            .onSizeChanged {
+              state.view.resize((it.width / pixelScale).toInt(), (it.height / pixelScale).toInt())
+            }
+            .then(inputOf(state, pixelScale))
+        ) {
+          // read here, so that a change draws the map again without composing it again
+          layer.tilesVersion
+          layer.spritesVersion
+          shake.value
+          drawMap(sceneOf(state, layer, view, tools), state.pictures, pixelScale)
+        }
+        QueryOverlay(state.query, view.value, pixelScale)
       }
       // the scroll bars take the thin style of the theme (LocalScrollbarStyle)
       InterfaceScale(zoom) {
@@ -149,9 +154,21 @@ private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
   val focus = remember { FocusRequester() }
   val focusManager = LocalFocusManager.current
   val name = guiText("main.map")
-  return Modifier.mapPointer(state, input, pixelScale) { focus.requestFocus() }
+  return Modifier.mapPointer(state, input, pixelScale) {
+      // the next click on the map closes the answer of a query; a query opens the next one
+      state.query.dismiss()
+      focus.requestFocus()
+    }
     // the key handler and the focus observer wrap the focusable node, so they see its events
     .onKeyEvent { event ->
+      if (
+        event.key == Key.Escape &&
+          event.type == KeyEventType.KeyDown &&
+          state.query.answer().isPresent
+      ) {
+        state.query.dismiss()
+        return@onKeyEvent true
+      }
       var used = false
       input.guard.accept { used = keys.handle(event, input.cursor, focusManager) }
       used

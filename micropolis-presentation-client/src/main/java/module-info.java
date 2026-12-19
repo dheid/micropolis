@@ -23,6 +23,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.notification;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;
+  exports micropolisj.presentation.client.query;
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
   exports micropolisj.presentation.client.secret;

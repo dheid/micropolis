@@ -12,6 +12,7 @@ import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 
 /**
@@ -30,6 +31,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The bolt of zones without power and the shake of an earthquake. */
   public val motion: MapMotion = MapMotion(scheduler) { zone -> layer?.draw(zone.x, zone.y) }
+
+  /** The answer of the last query, shown on the map beside its place. */
+  public val query: ZoneQueryBoard = ZoneQueryBoard()
 
   /** The cursor and the preview of the tools, which the tools show through it. */
   public val tools: MapToolLayer = MapToolLayer()
@@ -51,6 +55,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Shows the map of another city; the map stops listening to the previous one. */
   public fun showCity(newCity: MapSource) {
     view.showMap(newCity.tiles().width, newCity.tiles().height)
+    query.dismiss()
     city = newCity
   }
 
