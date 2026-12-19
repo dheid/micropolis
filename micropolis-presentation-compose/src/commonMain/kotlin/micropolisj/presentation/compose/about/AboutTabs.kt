@@ -80,7 +80,14 @@ private fun UnderlineTab(title: String, selected: Boolean, onSelect: () -> Unit)
   Column(
     Modifier.width(IntrinsicSize.Max)
       .focusRing()
-      .selectable(selected, role = Role.Tab, onClick = onSelect),
+      // the underline shows the press, so no ripple covers the tab
+      .selectable(
+        selected,
+        interactionSource = null,
+        indication = null,
+        role = Role.Tab,
+        onClick = onSelect,
+      ),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Text(

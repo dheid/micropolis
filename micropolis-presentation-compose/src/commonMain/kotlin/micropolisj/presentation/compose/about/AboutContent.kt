@@ -16,8 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import micropolisj.presentation.compose.GameTitle
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
@@ -73,7 +73,7 @@ private fun AboutHeader(
       )
     }
     Column(Modifier.weight(1f)) {
-      GameTitle(texts.title)
+      Text(texts.title, style = MicropolisTheme.type.heading, fontWeight = FontWeight.Bold)
       Text(texts.version, style = MicropolisTheme.type.caption)
     }
     Column(horizontalAlignment = Alignment.End) {

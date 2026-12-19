@@ -30,7 +30,8 @@ public fun askPrompt(
 ): CompletionStage<Int> {
   return host.ask(spec.title(), spec.cancelButton()) { answer ->
     Themed(theme, zoom) {
-      Box(Modifier.width(WIDTH)) {
+      // the footer spans the whole width, also under a short message
+      Box(Modifier.width(WIDTH), propagateMinConstraints = true) {
         PromptContent(
           spec.message(),
           spec.details(),
