@@ -63,14 +63,16 @@ internal fun MiniMapPicture(
       object : MapListener {
         override fun tileChanged(xpos: Int, ypos: Int) {
           tiles.restart(xpos, ypos)
-          map.draw(state, xpos, ypos)
-          version++
+          if (map.draw(state, xpos, ypos)) {
+            version++
+          }
         }
 
         override fun tilesAnimated() {
           tiles.showNextFrame()
-          map.drawLoops(state)
-          version++
+          if (map.drawLoops(state)) {
+            version++
+          }
         }
 
         override fun mapOverlayDataChanged() {
