@@ -66,11 +66,11 @@ internal enum class MapGroup(val key: String, val states: List<MapState>) {
       MapState.GROWTHRATE_OVERLAY,
       MapState.LANDVALUE_OVERLAY,
       MapState.CRIME_OVERLAY,
+      MapState.POLICE_OVERLAY,
+      MapState.FIRE_OVERLAY,
       MapState.POLLUTE_OVERLAY,
       MapState.TRAFFIC_OVERLAY,
       MapState.POWER_OVERLAY,
-      MapState.FIRE_OVERLAY,
-      MapState.POLICE_OVERLAY,
       MapState.FILTER_OVERLAY,
     ),
   );

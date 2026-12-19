@@ -352,6 +352,11 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 - A label ends in an ellipsis (…) only if the command needs more input before it acts: *Save City As…*, *Settings…*
   and *Budget…* (their dialogs wait for a decision), but not *About* or *Graph* (GNOME).
 - A toggle shows its state with a check mark or changes its label.
+- Order of the menu bar: Game, Edit (only with undo), View, Options, Disasters, Help, so Help is last and About is its last
+  item. Game: files (new, load, samples, scenarios, recent), saving, Settings, Quit last; View: what the player sees
+  (zoom, scaling, panels); Options: how the game plays, Difficulty first (it is rarely changed). Related items are
+  grouped by separators, submenus go from least to most (Difficulty), most recent first (Recent Cities), and
+  `MenuOrderTest` pins it.
 - The menu bar in the window (Windows, Linux) is flat and in the text color, and underlines the mnemonic letters
   (`menu.*.key`) while Alt is held, as desktop programs do.
 

@@ -22,11 +22,11 @@ class MainMenuTest {
   }
 
   @Test
-  void hasTheMenusOfTheOriginalOrderWithoutUndo() {
+  void hasTheMenusInTheUsualOrderWithoutUndo() {
     // no windows menu: the panels unfold in the window and the budget opens from the status bar
     assertThat(fixture().getMenu().menus())
         .extracting(MenuGroup::label)
-        .containsExactly(text(GAME), text(OPTIONS), text(DISASTERS), text(HELP));
+        .containsExactly(text(GAME), text("menu.view"), text(OPTIONS), text(DISASTERS), text(HELP));
   }
 
   @Test
@@ -40,7 +40,13 @@ class MainMenuTest {
 
     assertThat(game.getMenu().menus())
         .extracting(MenuGroup::label)
-        .containsExactly(text(GAME), text("menu.edit"), text(OPTIONS), text(DISASTERS), text(HELP));
+        .containsExactly(
+            text(GAME),
+            text("menu.edit"),
+            text("menu.view"),
+            text(OPTIONS),
+            text(DISASTERS),
+            text(HELP));
   }
 
   @Test

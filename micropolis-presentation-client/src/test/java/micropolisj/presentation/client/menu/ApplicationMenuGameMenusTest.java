@@ -52,7 +52,11 @@ class ApplicationMenuGameMenusTest {
     assertThat(ApplicationMenu.gameMenus(fixture().getMenu().menus()))
         .extracting(MenuGroup::label)
         .containsExactly(
-            text("menu.game"), text("menu.options"), text("menu.disasters"), text("menu.help"));
+            text("menu.game"),
+            text("menu.view"),
+            text("menu.options"),
+            text("menu.disasters"),
+            text("menu.help"));
   }
 
   @Test
@@ -72,7 +76,7 @@ class ApplicationMenuGameMenusTest {
     List<MenuGroup> menus = ApplicationMenu.gameMenus(fixture().getMenu().menus());
 
     assertThat(menus.stream().flatMap(group -> labels(group.entries()).stream()))
-        .doesNotContain(text("menu.game.exit"), text("menu.options.settings"));
+        .doesNotContain(text("menu.game.quit"), text("menu.game.settings"));
   }
 
   @Test
