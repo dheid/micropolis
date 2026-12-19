@@ -101,7 +101,7 @@ compare themes and interface sizes (a window wider than the virtual screen cuts 
 ## Shortcut: a dialog from the menu bar
 
 `.claude/skills/play-check/menu-shot.sh <jar> <menu x> "Up Return" <out.png>` starts the jar in Xvfb, opens the menu at
-that x position (Help is at 423) and takes the screenshot (the Help menu holds only About).
+that x position (Help is at 311) and takes the screenshot (the Help menu holds Manual and About).
 
 ## 6. Finish
 
