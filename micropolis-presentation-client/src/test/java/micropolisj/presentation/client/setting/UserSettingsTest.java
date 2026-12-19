@@ -2,6 +2,7 @@ package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,8 @@ class UserSettingsTest {
           /* explanations= */ false,
           /* undo= */ true,
           /* announceScenario= */ true,
-          /* pieMenu= */ false);
+          /* pieMenu= */ false,
+          /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES));
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

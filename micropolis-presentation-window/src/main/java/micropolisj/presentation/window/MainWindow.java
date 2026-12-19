@@ -23,6 +23,7 @@ import java.util.function.Supplier;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
+import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.EarthquakeListener;
@@ -48,11 +49,13 @@ import micropolisj.presentation.client.loop.WindowReactions;
 import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
+import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuState;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.notification.ShownSwitches;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
@@ -137,6 +140,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final Autosave autosave;
   private final PlayedCity played;
   private final NewCityDialog newCity;
+  private final TileAnimation tileAnimation = new TileAnimation();
+  private final ShownSwitches switches;
 
   /**
    * @param interfaceZoom how much text and controls are enlarged on top of what Java2D scales
@@ -160,17 +165,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     City first = cities.get();
     ErrorReporter errors = new ErrorReporter(prompts, () -> exit.accept(1));
     SuspendableScheduler timers = new SuspendableScheduler(new EventThreadScheduler(errors::guard));
+    MapSource shown = tileAnimation.gate(first.getMapSource());
     map =
         new CityMapPanel(
-            first.getMapSource(),
+            shown,
             settings.getOptions().zoom(),
             timers,
             settings.getOptions().theme(),
             interfaceZoom);
     graphs = CityViews.graphs(first, settings.getOptions().theme(), interfaceZoom);
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
-    notificationBoard = new NotificationBoard(first.getMapSource());
-    MiniMapModel miniMap = MiniMaps.forMap(first.getMapSource(), map.getState());
+    notificationBoard = new NotificationBoard(shown);
+    switches = new ShownSwitches(tileAnimation, messages, notificationBoard);
+    MiniMapModel miniMap = MiniMaps.forMap(shown, map.getState());
     sidePanel =
         new SidePanel(
             miniMap, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
@@ -187,7 +194,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             graphs.getBoard(),
             notificationBoard,
             messages,
-            status);
+            status,
+            tileAnimation);
 
     UnsavedChanges changes = new UnsavedChanges();
     autosave =
@@ -456,13 +464,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private void reloadOptions() {
     menuState.showAutosaves(autosave.hasSaves());
+    switches.show(settings.getOptions());
     menuState.showOptions(
         getPlayed().getSettings().getOptions(),
-        settings.getOptions().sound(),
-        settings.getOptions().announceScenario(),
-        map.getState().getInterpolationMode(),
-        settings.getOptions().undo(),
-        settings.getOptions().pieMenu());
+        settings.getOptions(),
+        map.getState().getInterpolationMode());
     menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),

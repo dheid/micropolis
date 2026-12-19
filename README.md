@@ -207,6 +207,10 @@ interface size and language (the interface size and the language apply after a r
 cities, with when each was saved and its date in the game; **Continue** with the name of the selected city (or just
 Enter) resumes it, and the setting **Open the Last City at Start** skips the window for the city played last.
 
+As in the original, the Options menu also switches **Animation** (the moving tiles, such as smoke, traffic and fire),
+**Messages** (the lines of the message list) and **Notices** (the pictures with important news, whose text still appears
+in the message list). All three are on at first and remembered between sessions.
+
 When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
 helped. **Praise for Solved Problems** in the settings switches this off.
 

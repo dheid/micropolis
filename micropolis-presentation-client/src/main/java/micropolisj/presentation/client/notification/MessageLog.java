@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.function.Supplier;
+import lombok.Setter;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.text.LocalizedBundle;
 
@@ -23,6 +24,9 @@ public final class MessageLog {
   private final List<Runnable> listeners = new ArrayList<>();
   private Supplier<String> cityDate = () -> "";
 
+  /** Whether new messages are written; the lines that are there stay. */
+  @Setter private boolean written = true;
+
   /** The lines, oldest first. */
   public List<MessageLine> lines() {
     return List.copyOf(entries);
@@ -40,6 +44,9 @@ public final class MessageLog {
 
   private void append(String text, MessageKind kind) {
     Preconditions.checkNotNull(text);
+    if (!written) {
+      return;
+    }
     int last = entries.size() - 1;
     if (last >= 0 && entries.get(last).text().equals(text)) {
       entries.set(last, new MessageLine(text, entries.get(last).count() + 1, kind, cityDate.get()));

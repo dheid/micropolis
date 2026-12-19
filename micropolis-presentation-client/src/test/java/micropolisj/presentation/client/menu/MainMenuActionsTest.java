@@ -10,6 +10,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.sample.SampleCity;
+import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -57,11 +58,8 @@ class MainMenuActionsTest {
     game.getState()
         .showOptions(
             game.getCity().getSettings().getOptions(),
-            /* sound= */ true,
-            /* announceScenario= */ false,
-            InterpolationMode.BILINEAR,
-            /* undo= */ false,
-            /* pieMenuOn= */ true);
+            GameOptions.defaults(),
+            InterpolationMode.BILINEAR);
 
     game.command(OPTIONS, "menu.options.smooth_scaling").action().run();
 
@@ -89,11 +87,8 @@ class MainMenuActionsTest {
     game.getState()
         .showOptions(
             city.getSettings().getOptions(),
-            /* sound= */ true,
-            /* announceScenario= */ false,
-            InterpolationMode.BILINEAR,
-            /* undo= */ true,
-            /* pieMenuOn= */ true);
+            GameOptions.defaults().withUndo(true),
+            InterpolationMode.BILINEAR);
 
     game.command("menu.edit", "menu.edit.undo").action().run();
 

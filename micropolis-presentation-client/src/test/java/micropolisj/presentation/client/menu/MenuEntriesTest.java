@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.presentation.client.keys.Shortcut;
+import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,11 +25,8 @@ class MenuEntriesTest {
     game.getState()
         .showOptions(
             game.getCity().getSettings().getOptions(),
-            sound,
-            /* announceScenario= */ false,
-            interpolation,
-            /* undo= */ false,
-            /* pieMenuOn= */ true);
+            GameOptions.defaults().withSound(sound),
+            interpolation);
   }
 
   @Test
@@ -53,11 +51,8 @@ class MenuEntriesTest {
     game.getState()
         .showOptions(
             game.getCity().getSettings().getOptions(),
-            /* sound= */ true,
-            /* announceScenario= */ true,
-            InterpolationMode.NEAREST_NEIGHBOR,
-            /* undo= */ false,
-            /* pieMenuOn= */ true);
+            GameOptions.defaults().withAnnounceScenario(true),
+            InterpolationMode.NEAREST_NEIGHBOR);
 
     assertThat(game.command(OPTIONS, "menu.options.announce_scenario").selected()).isTrue();
   }

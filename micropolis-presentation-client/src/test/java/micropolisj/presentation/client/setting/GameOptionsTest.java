@@ -2,6 +2,7 @@ package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -30,7 +31,8 @@ class GameOptionsTest {
                 /* explanations= */ true,
                 /* undo= */ false,
                 /* announceScenario= */ false,
-                /* pieMenu= */ true));
+                /* pieMenu= */ true,
+                /* switchedOff= */ Set.of()));
   }
 
   @Test
@@ -54,7 +56,8 @@ class GameOptionsTest {
                 /* explanations= */ true,
                 /* undo= */ false,
                 /* announceScenario= */ false,
-                /* pieMenu= */ true));
+                /* pieMenu= */ true,
+                /* switchedOff= */ Set.of()));
   }
 
   @Test
@@ -78,7 +81,8 @@ class GameOptionsTest {
                 /* explanations= */ true,
                 /* undo= */ false,
                 /* announceScenario= */ false,
-                /* pieMenu= */ true));
+                /* pieMenu= */ true,
+                /* switchedOff= */ Set.of()));
   }
 
   @Test

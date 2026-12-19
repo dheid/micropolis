@@ -1,5 +1,8 @@
 package micropolisj.presentation.client.setting;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 
@@ -51,7 +54,14 @@ public final class StoredOptions {
         preferences.getBoolean(EXPLANATIONS_KEY, defaults.explanations()),
         preferences.getBoolean(UNDO_KEY, defaults.undo()),
         preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
-        preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()));
+        preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
+        readSwitchedOff(preferences));
+  }
+
+  private static Set<DisplaySwitch> readSwitchedOff(PreferenceStore preferences) {
+    return Arrays.stream(DisplaySwitch.values())
+        .filter(part -> !preferences.getBoolean(part.getKey(), true))
+        .collect(Collectors.toSet());
   }
 
   private static <E extends Enum<E>> E readEnum(
@@ -80,6 +90,9 @@ public final class StoredOptions {
     preferences.storeBoolean(UNDO_KEY, options.undo());
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
+    for (DisplaySwitch part : DisplaySwitch.values()) {
+      preferences.storeBoolean(part.getKey(), options.isOn(part));
+    }
     if (options.language().isEmpty()) {
       preferences.forget(LANGUAGE_KEY);
     } else {

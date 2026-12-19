@@ -3,6 +3,7 @@ package micropolisj.presentation.window;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
@@ -29,7 +30,8 @@ final class CityViewsFixture {
             new GraphBoard(city.getHistory(), city.getCityEvents()),
             board,
             new MessageLog(),
-            new StatusBarModel());
+            new StatusBarModel(),
+            new TileAnimation());
     views.show(city);
     return views;
   }
