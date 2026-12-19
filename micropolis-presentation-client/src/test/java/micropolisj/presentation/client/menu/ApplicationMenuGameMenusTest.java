@@ -48,10 +48,11 @@ class ApplicationMenuGameMenusTest {
   }
 
   @Test
-  void leaveOutTheHelpMenuThatHoldsOnlyAbout() {
+  void keepTheHelpMenuWithTheManualBesideAbout() {
     assertThat(ApplicationMenu.gameMenus(fixture().getMenu().menus()))
         .extracting(MenuGroup::label)
-        .containsExactly(text("menu.game"), text("menu.options"), text("menu.disasters"));
+        .containsExactly(
+            text("menu.game"), text("menu.options"), text("menu.disasters"), text("menu.help"));
   }
 
   @Test
@@ -62,7 +63,7 @@ class ApplicationMenuGameMenusTest {
     assertThat(ApplicationMenu.gameMenus(game.getMenu().menus()).getLast().entries())
         .extracting(MenuCommand.class::cast)
         .extracting(MenuCommand::label)
-        .containsExactly(text("menu.help.secrets"));
+        .containsExactly(text("menu.help.manual"), text("menu.help.secrets"));
   }
 
   @Test
