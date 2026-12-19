@@ -22,6 +22,9 @@ public final class NotificationBoard {
   private final List<Runnable> listeners = new ArrayList<>();
   private boolean opening = true;
 
+  // the message of the open notice, to word it again in another language
+  private @Nullable MicropolisMessage openMessage;
+
   public NotificationBoard(MapSource city) {
     this.city = Preconditions.checkNotNull(city);
   }
@@ -40,7 +43,17 @@ public final class NotificationBoard {
   /** Opens the notice of a message that has one, without a map if it has no place. */
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation place) {
     if (opening && NotificationModel.opensNotice(message)) {
+      openMessage = message;
       open(NotificationModel.ofMessage(message, place));
+    }
+  }
+
+  /** Words the open notice in the new language, and tells the views. */
+  public void languageChanged() {
+    if (openMessage != null && view != null) {
+      open(NotificationModel.ofMessage(openMessage, view.notice().location()));
+    } else {
+      notifyListeners();
     }
   }
 

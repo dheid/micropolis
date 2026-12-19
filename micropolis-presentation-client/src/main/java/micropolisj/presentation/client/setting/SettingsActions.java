@@ -58,6 +58,8 @@ public final class SettingsActions {
   public void apply(GameOptions options) {
     settings.setOptions(options);
     settings.store();
+    // before the listener, which formats the texts of the interface anew
+    settings.applyLanguage();
     surface.showDifficulty(options.difficulty());
     surface.showZoom(options.zoom());
     surface.showInterpolation(options.interpolation());

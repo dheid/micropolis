@@ -107,7 +107,7 @@ class DialogModeShotsTest {
   fun drawsTheOpenListsOfTheSettings() {
     val opened =
       listOf(
-        "Display" to "Language (After Restart)",
+        "Display" to "Language",
         "Display" to "Interface Size (After Restart)",
         "Display" to "Zoom",
         "Sound and Input" to "Scroll Wheel and Two Fingers",

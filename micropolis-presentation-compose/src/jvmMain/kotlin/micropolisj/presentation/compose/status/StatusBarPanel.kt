@@ -18,6 +18,7 @@ import micropolisj.presentation.client.status.LongestValues
 import micropolisj.presentation.client.status.StatusBarModel
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -144,7 +145,7 @@ internal fun StatusBarScreen(
       population = reading.population,
       openBudget = guiText("main.funds_tooltip"),
       speedLabel = guiText("speed"),
-      slots = remember { statusSlots(LongestValues.ofDefaultLocale()) },
+      slots = remember(LocalGuiLocale.current) { statusSlots(LongestValues.ofDefaultLocale()) },
     )
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
