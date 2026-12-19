@@ -37,48 +37,62 @@ internal class MiniMapBitmap(
   private val pixels = IntArray(width * TILE * height * TILE)
   private var cached: ImageBitmap? = null
 
-  /** Draws every tile as the map [state] shows it. */
-  fun draw(state: MapState) {
+  /** Draws every tile as the map [state] shows it; true if a pixel changed. */
+  fun draw(state: MapState): Boolean {
+    var changed = false
     for (y in 0 until height) {
       for (x in 0 until width) {
-        drawCell(state, x, y)
+        changed = drawCell(state, x, y) || changed
       }
     }
-    cached = null
+    return remember(changed)
   }
 
-  /** Draws the tile at [x] and [y] again. */
-  fun draw(state: MapState, x: Int, y: Int) {
-    if (x in 0 until width && y in 0 until height) {
-      drawCell(state, x, y)
-      cached = null
-    }
-  }
+  /** Draws the tile at [x] and [y] again; true if a pixel changed. */
+  fun draw(state: MapState, x: Int, y: Int): Boolean =
+    x in 0 until width && y in 0 until height && remember(drawCell(state, x, y))
 
-  /** Draws the tiles that loop again, with the image of the current frame. */
-  fun drawLoops(state: MapState) {
+  /**
+   * Draws the tiles that loop again, with the image of the current frame; true if a pixel changed.
+   */
+  fun drawLoops(state: MapState): Boolean {
+    var changed = false
     for (y in 0 until height) {
       for (x in 0 until width) {
         if (tiles.isLooping(x, y)) {
-          drawCell(state, x, y)
+          changed = drawCell(state, x, y) || changed
         }
       }
     }
-    cached = null
+    return remember(changed)
   }
 
   /** The picture of the map as it is drawn now. */
   fun image(): ImageBitmap = cached ?: makeImage().also { cached = it }
 
-  private fun drawCell(state: MapState, x: Int, y: Int) {
+  // a picture made before a changed pixel is outdated
+  private fun remember(changed: Boolean): Boolean {
+    if (changed) {
+      cached = null
+    }
+    return changed
+  }
+
+  private fun drawCell(state: MapState, x: Int, y: Int): Boolean {
     val cell = MiniMapScene.cellAt(shown, state, filter, x, y)
     val tilePixels = if (cell.isColor) null else images.of(cell.tile())
+    var changed = false
     for (row in 0 until TILE) {
       for (column in 0 until TILE) {
-        pixels[(y * TILE + row) * width * TILE + x * TILE + column] =
-          tilePixels?.get(row * TILE + column) ?: cell.argb()
+        val index = (y * TILE + row) * width * TILE + x * TILE + column
+        val pixel = tilePixels?.get(row * TILE + column) ?: cell.argb()
+        if (pixels[index] != pixel) {
+          pixels[index] = pixel
+          changed = true
+        }
       }
     }
+    return changed
   }
 
   private fun makeImage(): ImageBitmap {
