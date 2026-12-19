@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.statistics.FinancialHistory;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -23,25 +22,24 @@ class BalanceTableTest {
     return city;
   }
 
-  @Test
-  void aCityWithoutHistoryShowsOnlyTheRowNames() {
-    BudgetControl budget = new City(new Random(5)).getBudget();
-
-    assertThat(BalanceTable.from(budget).columns()).hasSize(1);
+  private static BalanceTable table(City city) {
+    return BalanceTable.from(city.getBudget(), city.getBudgetNumbers().get());
   }
 
   @Test
-  void theFirstColumnNamesTheRows() {
-    BalanceColumn names = BalanceTable.from(cityWithHistory().getBudget()).columns().get(0);
+  void aCityWithoutHistoryShowsTheExpectedYear() {
+    assertThat(table(new City(new Random(5))).years()).hasSize(1);
+  }
 
-    assertThat(names.header()).isEqualTo(GuiStrings.STRINGS.getString("budgetdlg.period_ending"));
+  @Test
+  void theRowsAreTitledByThePeriod() {
+    assertThat(table(new City(new Random(5))).title())
+        .isEqualTo(GuiStrings.STRINGS.getString("budgetdlg.period_ending"));
   }
 
   @Test
   void theRowNamesComeInOrder() {
-    BalanceColumn names = BalanceTable.from(cityWithHistory().getBudget()).columns().get(0);
-
-    assertThat(names.cells())
+    assertThat(table(new City(new Random(5))).rows())
         .containsExactly(
             GuiStrings.STRINGS.getString("budgetdlg.cash_begin"),
             GuiStrings.STRINGS.getString("budgetdlg.taxes_collected"),
@@ -51,54 +49,43 @@ class BalanceTableTest {
   }
 
   @Test
-  void showsTheLastTwoYears() {
-    assertThat(BalanceTable.from(cityWithHistory().getBudget()).columns()).hasSize(3);
+  void showsTheExpectedAndTheLastTwoYears() {
+    assertThat(table(cityWithHistory()).years()).hasSize(3);
   }
 
   @Test
   void aYearIsHeadedByTheEndOfItsPeriod() {
-    BudgetControl budget = cityWithHistory().getBudget();
-    FinancialHistory latest = budget.getHistory().get(0);
+    City city = cityWithHistory();
+    FinancialHistory latest = city.getBudget().getHistory().get(0);
 
-    assertThat(BalanceTable.from(budget).columns().get(1).header())
+    assertThat(table(city).years().get(1).header())
         .isEqualTo(GameFormats.date(latest.getCityTime() - 1));
   }
 
   @Test
-  void aYearHoldsTheOpeningTheTaxesAndTheClosingCash() {
-    BudgetControl budget = cityWithHistory().getBudget();
-    FinancialHistory year = budget.getHistory().get(0);
-    FinancialHistory prior = budget.getHistory().get(1);
+  void aYearHoldsTheOpeningTheTaxesTheExpensesAndTheClosingCash() {
+    City city = cityWithHistory();
+    FinancialHistory year = city.getBudget().getHistory().get(0);
+    FinancialHistory prior = city.getBudget().getHistory().get(1);
 
-    BalanceColumn column = BalanceTable.from(budget).columns().get(1);
-
-    assertThat(column.cells())
+    assertThat(table(city).years().get(1).cells())
         .hasSize(ROWS)
-        .containsSequence(
-            GameFormats.funds(prior.getTotalFunds()), GameFormats.funds(year.getTaxIncome()))
-        .endsWith(GameFormats.funds(year.getTotalFunds()));
-  }
-
-  @Test
-  void aYearHoldsTheOperatingExpensesBeforeTheClosingCash() {
-    BudgetControl budget = cityWithHistory().getBudget();
-    FinancialHistory year = budget.getHistory().get(0);
-
-    BalanceColumn column = BalanceTable.from(budget).columns().get(1);
-
-    assertThat(column.cells().get(ROWS - 2))
-        .isEqualTo(GameFormats.funds(year.getOperatingExpenses()));
+        .startsWith(
+            BalanceAmount.cash(prior.getTotalFunds()), BalanceAmount.income(year.getTaxIncome()))
+        .endsWith(
+            BalanceAmount.expense(year.getOperatingExpenses()),
+            BalanceAmount.cash(year.getTotalFunds()));
   }
 
   @Test
   void capitalExpensesBalanceTheYear() {
-    BudgetControl budget = cityWithHistory().getBudget();
-    FinancialHistory year = budget.getHistory().get(0);
-    FinancialHistory prior = budget.getHistory().get(1);
+    City city = cityWithHistory();
+    FinancialHistory year = city.getBudget().getHistory().get(0);
+    FinancialHistory prior = city.getBudget().getHistory().get(1);
     int cashFlow = year.getTotalFunds() - prior.getTotalFunds();
 
-    assertThat(BalanceTable.from(budget).columns().get(1).cells().get(2))
+    assertThat(table(city).years().get(1).cells().get(2))
         .isEqualTo(
-            GameFormats.funds(-(cashFlow - year.getTaxIncome() + year.getOperatingExpenses())));
+            BalanceAmount.expense(-(cashFlow - year.getTaxIncome() + year.getOperatingExpenses())));
   }
 }

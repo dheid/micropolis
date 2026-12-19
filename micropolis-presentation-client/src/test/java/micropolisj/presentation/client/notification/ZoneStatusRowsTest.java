@@ -38,7 +38,7 @@ class ZoneStatusRowsTest {
 
     assertThat(rows)
         .extracting(ZoneRow::label)
-        .containsExactly("Zone:", "Density:", "Value:", "Crime:", "Pollution:", "Growth:");
+        .containsExactly("Zone", "Density", "Value", "Crime", "Pollution", "Growth");
   }
 
   @Test

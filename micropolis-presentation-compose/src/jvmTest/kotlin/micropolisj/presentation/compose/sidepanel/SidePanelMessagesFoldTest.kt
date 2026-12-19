@@ -30,6 +30,9 @@ import micropolisj.presentation.compose.setContentInSidePanelSize
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
+// the edges of two cards and the room between them, but no messages
+private val FOLDED_GAP = 32.dp
+
 @OptIn(ExperimentalTestApi::class)
 class SidePanelMessagesFoldTest {
   private val city = City(Random(1))
@@ -58,21 +61,13 @@ class SidePanelMessagesFoldTest {
   }
 
   @Test
-  fun theEvaluationTakesTheRoomOfFoldedMessages() = runComposeUiTest {
+  fun theEvaluationFollowsFoldedMessagesDirectly() = runComposeUiTest {
     show()
     onNodeWithTag("fold.side.messages").performClick()
     val messagesEnd = onNodeWithTag("fold.side.messages").getUnclippedBoundsInRoot().bottom
     val evaluationStart = onNodeWithTag("fold.side.evaluation").getUnclippedBoundsInRoot().top
 
-    assertThat((evaluationStart - messagesEnd).value).isLessThan(4.dp.value)
-  }
-
-  @Test
-  fun hasNoDividerWhileTheMessagesAreFolded() = runComposeUiTest {
-    show()
-    onNodeWithTag("fold.side.messages").performClick()
-
-    onNodeWithTag("divider.side").assertDoesNotExist()
+    assertThat((evaluationStart - messagesEnd).value).isLessThan(FOLDED_GAP.value)
   }
 
   @Test

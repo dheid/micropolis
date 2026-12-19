@@ -77,6 +77,11 @@ public final class BudgetModel {
     showChosenRates();
   }
 
+  /** The balance with the year that runs as the rates chosen now let it close. */
+  public BalanceTable getBalance() {
+    return BalanceTable.from(budget, numbers);
+  }
+
   public String getTaxRevenueText() {
     return GameFormats.funds(numbers.getTaxIncome());
   }

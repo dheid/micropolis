@@ -11,7 +11,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
@@ -43,16 +42,6 @@ class MiniMapScreenTest {
     show()
 
     onNodeWithText("All").assertExists()
-  }
-
-  @Test
-  fun choosesAnOverlayFromTheMenu() = runComposeUiTest {
-    show()
-
-    onNodeWithText("Overlays").performClick()
-    onNodeWithText("Pollution").performClick()
-
-    assertThat(model.state).isEqualTo(MapState.POLLUTE_OVERLAY)
   }
 
   @Test

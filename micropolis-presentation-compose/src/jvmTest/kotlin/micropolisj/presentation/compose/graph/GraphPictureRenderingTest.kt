@@ -72,10 +72,11 @@ class GraphPictureRenderingTest {
   }
 
   @Test
-  fun paintsTheBackgroundOfTheDarkTheme() {
+  fun paintsThePlotInTheBackgroundOfTheDarkTheme() {
     val drawn = render(viewOf(TimePeriod.TEN_YEARS), InterfaceTheme.DARK, "ten-years")
 
-    assertThat(drawn.getRGB(WIDTH - 1, 0) and 0xFFFFFF).isEqualTo(0x1e1e1e)
+    assertThat(drawn.getRGB(AREA.left().toInt() + 2, AREA.top().toInt() + 2) and 0xFFFFFF)
+      .isEqualTo(0x1e1e1e)
   }
 
   @Test

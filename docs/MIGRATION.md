@@ -203,8 +203,9 @@ AssertJ, one assertion per test, no suppressions); these are the differences:
 - **Keys of dialogs and menus** (#859): a window without a focused control hands a key to no `onPreviewKeyEvent`, so
   every dialog focuses a control when it opens; and Escape on a focused menu item only takes its focus, so the menu
   closes it in its own preview handler.
-- **Dialog sizes**: a list that scrolls in a dialog of fixed size needs `Modifier.weight(1f, fill = false)`, or it
-  pushes the buttons out of the window; test the content at the size of its `DialogSize`.
+- **Dialog sizes**: a dialog window packs to its content and `DialogButtons` scrolls that content, so a part of it
+  that scrolls itself needs a maximum height (a scroll inside a scroll with no bound throws) and no vertical weight;
+  test it with `DialogFitsTest`.
 - **Logging in the player JAR**: without `mergeServiceFiles()` SLF4J loses its backend and the game logs nothing,
   without any error.
 - **Security checks**: GitHub's dependency graph cannot read Gradle build scripts, and the OSV-Scanner may not read

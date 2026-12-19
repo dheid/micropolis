@@ -16,7 +16,8 @@ class SidePanelStateTest {
                 /* miniMapFolded= */ false,
                 /* messagesFolded= */ false,
                 /* evaluationFolded= */ false,
-                /* notificationShown= */ false));
+                /* notificationShown= */ false,
+                /* evaluationCalls= */ 0));
   }
 
   @Test

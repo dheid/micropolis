@@ -13,6 +13,16 @@ class BudgetModelTextTest {
   }
 
   @Test
+  void theExpectedYearCollectsTheTaxesOfTheChosenRate() {
+    BudgetModel model = model();
+
+    model.chooseTaxRate(12);
+
+    assertThat(model.getBalance().years().get(0).cells().get(1))
+        .isEqualTo(BalanceAmount.income(1200));
+  }
+
+  @Test
   void showsTheRevenueOfTheChosenTaxRate() {
     BudgetModel model = model();
 

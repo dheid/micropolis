@@ -5,12 +5,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import micropolisj.presentation.compose.showsFocusRing
 import micropolisj.presentation.compose.showsFocusRingAround
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** Every button of a dialog shows where the focus is (WCAG 2.2, 2.4.7 and 1.4.11). */
+/**
+ * Every button of a dialog shows where the focus is (WCAG 2.2, 2.4.7 and 1.4.11), by a ring that
+ * stands apart from it, whether it is filled or outlined.
+ */
 @OptIn(ExperimentalTestApi::class)
 class DialogButtonsFocusTest {
   private fun ComposeUiTest.show() = setContent {
@@ -27,14 +29,14 @@ class DialogButtonsFocusTest {
   fun ringsTheCancelButton() = runComposeUiTest {
     show()
 
-    assertThat(onNodeWithText("Cancel").showsFocusRing()).isTrue()
+    assertThat(showsFocusRingAround(onNodeWithText("Cancel"))).isTrue()
   }
 
   @Test
   fun ringsASecondaryButton() = runComposeUiTest {
     show()
 
-    assertThat(onNodeWithText("Reset").showsFocusRing()).isTrue()
+    assertThat(showsFocusRingAround(onNodeWithText("Reset"))).isTrue()
   }
 
   @Test

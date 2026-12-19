@@ -6,6 +6,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.presentation.compose.about.AboutContent
+import micropolisj.presentation.compose.about.SAMPLE_TEXTS
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -70,6 +72,6 @@ class ContentFocusTest {
   fun ringsTheCopyButton() = runComposeUiTest {
     showAbout()
 
-    assertThat(onNodeWithText("Copy Version Info").showsFocusRing()).isTrue()
+    assertThat(showsFocusRingAround(onNodeWithText("Copy Version Info"))).isTrue()
   }
 }

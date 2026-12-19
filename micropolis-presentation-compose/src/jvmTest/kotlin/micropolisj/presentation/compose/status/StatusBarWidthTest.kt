@@ -2,9 +2,9 @@ package micropolisj.presentation.compose.status
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,6 +22,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val AMPLE_WIDTH = 2000
+private val DEMAND_WIDTH = 42.dp
+private val DEMAND_HEIGHT = 44.dp
 private const val NARROW_WIDTH = 800
 private val LANGUAGES = listOf("en", "bn", "de", "es", "fr", "hi", "ja", "pt-BR", "sv", "zh-CN")
 
@@ -42,11 +44,13 @@ class StatusBarWidthTest {
               StatusBarContent(
                 StatusTexts(
                   cityName,
+                  "Megalopolis · Medium",
                   guiText("main.date_label"),
                   "Sep 1900",
                   guiText("main.funds_label"),
                   "$20,000",
                   "",
+                  guiText("main.cash_flow_label"),
                   "+$1,000/yr",
                   "",
                   guiText("main.population_label"),
@@ -56,7 +60,7 @@ class StatusBarWidthTest {
                   statusSlots(LongestValues.ofDefaultLocale()),
                 ),
                 List(6) { SpeedChoice("speed $it", it, false) {} },
-                ImageBitmap(30, 30),
+                demand = { Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT)) },
                 onOpenBudget = {},
               )
             }

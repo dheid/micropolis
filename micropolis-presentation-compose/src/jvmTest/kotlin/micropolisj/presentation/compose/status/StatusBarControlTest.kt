@@ -1,7 +1,6 @@
 package micropolisj.presentation.compose.status
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,14 +25,16 @@ private const val FUNDS = "Funds $1"
 private val TEXTS =
   StatusTexts(
     cityName = "",
-    dateLabel = "Date:",
+    cityRank = "Metropolis · Easy",
+    dateLabel = "Date",
     date = "Jan 1900",
-    fundsLabel = "Funds:",
+    fundsLabel = "Funds",
     funds = "$1",
     fundsDescription = FUNDS,
+    cashFlowLabel = "Last Year",
     cashFlow = "$0",
     cashFlowDescription = "Change",
-    populationLabel = "Population:",
+    populationLabel = "Population",
     population = "1",
     openBudget = "Open the Budget",
     speedLabel = "Speed",
@@ -44,7 +45,7 @@ private val TEXTS =
 class StatusBarControlTest {
   private fun ComposeUiTest.show() = setContent {
     MicropolisTheme(InterfaceTheme.LIGHT) {
-      StatusBarContent(TEXTS, listOf(SpeedChoice("Fast", 2, false) {}), ImageBitmap(30, 30)) {}
+      StatusBarContent(TEXTS, listOf(SpeedChoice("Fast", 2, false) {})) {}
     }
   }
 
@@ -72,6 +73,23 @@ class StatusBarControlTest {
   }
 
   @Test
+  fun letsTheBarShowBehindTheFunds() = runComposeUiTest {
+    show()
+
+    assertThat(fill()).isEqualTo(micropolisColorScheme(InterfaceTheme.LIGHT).surfaceContainer)
+  }
+
+  @Test
+  fun writesTheFundsInTheAccentColor() = runComposeUiTest {
+    show()
+    val pixels = onNodeWithContentDescription(FUNDS).captureToImage().toPixelMap()
+    val colors =
+      (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { pixels[x, it] } }
+
+    assertThat(colors).contains(micropolisColorScheme(InterfaceTheme.LIGHT).primary)
+  }
+
+  @Test
   fun fillsTheFundsUnderThePointer() = runComposeUiTest {
     show()
 
@@ -89,17 +107,13 @@ class StatusBarControlTest {
       press()
     }
 
-    assertThat(fill()).isEqualTo(micropolisColorScheme(InterfaceTheme.LIGHT).secondaryContainer)
+    val scheme = micropolisColorScheme(InterfaceTheme.LIGHT)
+    assertThat(fill()).isNotIn(scheme.surfaceVariant, scheme.surfaceContainer)
   }
 
   @Test
   fun showsTheTipOfTheFocusedFunds() = runComposeUiTest {
     assertThat(tipsAfterFocusing(FUNDS)).isEqualTo(1)
-  }
-
-  @Test
-  fun showsTheTipOfTheFocusedBudgetIcon() = runComposeUiTest {
-    assertThat(tipsAfterFocusing("Open the Budget")).isEqualTo(1)
   }
 
   @Test

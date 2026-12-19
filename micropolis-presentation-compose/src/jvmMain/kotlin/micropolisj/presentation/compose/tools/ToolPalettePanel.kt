@@ -6,9 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
+import java.text.MessageFormat
 import java.util.function.Consumer
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.tool.MicropolisTool
+import micropolisj.presentation.client.keys.Shortcut
+import micropolisj.presentation.client.keys.ToolKeys
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.client.tool.ToolSelection
 import micropolisj.presentation.compose.Appearance
@@ -17,12 +20,14 @@ import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.shortcutText
 
 /**
- * The width of the tool palette at an interface size of 100 %: three buttons of 34 pixels and the
- * name of the longest tool.
+ * The width of the tool palette at an interface size of 100 %: the road and the rail button of 56
+ * pixels with their gap and the ring of the chosen tool, and the card of the chosen tool beside
+ * them.
  */
-internal const val PALETTE_WIDTH: Int = 140
+internal const val PALETTE_WIDTH: Int = 156
 
 /**
  * The tool palette of the main window, which is the tool selection of the game as well; [onSelect]
@@ -88,7 +93,10 @@ internal fun ToolPaletteScreen(model: ToolPaletteModel) {
 private fun tipOf(tool: MicropolisTool): String {
   val tip = guiText("tool.${tool.name}.tip")
   val cost = ToolPaletteModel.costOf(tool)
-  return if (cost.isEmpty()) tip else "$tip ($cost)"
+  val priced = if (cost.isEmpty()) tip else "$tip ($cost)"
+  val key = ToolKeys.keyOf(tool).orElse(null) ?: return priced
+  val keyText = shortcutText(Shortcut.withoutModifiers(key)) ?: key
+  return "$priced · ${MessageFormat.format(guiText("tool.hold_key"), keyText)}"
 }
 
 @Composable

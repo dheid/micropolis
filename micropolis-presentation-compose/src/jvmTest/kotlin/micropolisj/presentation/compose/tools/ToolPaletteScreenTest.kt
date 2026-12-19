@@ -1,7 +1,10 @@
 package micropolisj.presentation.compose.tools
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -38,5 +41,35 @@ class ToolPaletteScreenTest {
     waitForIdle()
 
     onNodeWithContentDescription("Roads").assertIsSelected()
+  }
+
+  @Test
+  fun theDescriptionOfAToolWithAKeyNamesTheKeyLast() = runComposeUiTest {
+    setContent {
+      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { ToolPaletteScreen(model) }
+    }
+
+    onNodeWithContentDescription("Roads")
+      .assert(
+        SemanticsMatcher.expectValue(
+          SemanticsProperties.StateDescription,
+          "Build Roads ($10) · Hold R",
+        )
+      )
+  }
+
+  @Test
+  fun theDescriptionOfAToolWithoutAKeyHasNoKey() = runComposeUiTest {
+    setContent {
+      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { ToolPaletteScreen(model) }
+    }
+
+    onNodeWithContentDescription("Residential")
+      .assert(
+        SemanticsMatcher.expectValue(
+          SemanticsProperties.StateDescription,
+          "Zone Residential ($100)",
+        )
+      )
   }
 }

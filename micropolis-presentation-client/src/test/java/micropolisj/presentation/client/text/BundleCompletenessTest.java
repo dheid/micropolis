@@ -26,8 +26,7 @@ class BundleCompletenessTest {
    */
   private static final Pattern NOT_A_TEXT =
       Pattern.compile(
-          ".*\\.(key|shortcut|icon|selected_icon|flat_icon|border|bgcolor)"
-              + "|(graph_button|legend_image)\\..*");
+          ".*\\.(key|shortcut|icon|selected_icon|flat_icon|border|bgcolor)" + "|graph_button\\..*");
 
   private static final List<String> BUNDLES =
       List.of("CityMessages", "CityStrings", "GuiStrings", "StatusMessages");

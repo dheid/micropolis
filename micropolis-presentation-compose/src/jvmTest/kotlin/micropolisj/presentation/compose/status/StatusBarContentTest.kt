@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.status
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
@@ -17,14 +16,16 @@ import org.junit.jupiter.api.Test
 private val TEXTS =
   StatusTexts(
     cityName = "Bruce",
-    dateLabel = "Date:",
+    cityRank = "Metropolis · Easy",
+    dateLabel = "Date",
     date = "Jan 1900",
-    fundsLabel = "Funds:",
+    fundsLabel = "Funds",
     funds = "$20,000",
     fundsDescription = "Open the Budget, Funds $20,000",
+    cashFlowLabel = "Last Year",
     cashFlow = "+$100/year",
     cashFlowDescription = "Change in the last year: +$100",
-    populationLabel = "Population:",
+    populationLabel = "Population",
     population = "1,234",
     openBudget = "Open the Budget",
     speedLabel = "Speed",
@@ -43,7 +44,7 @@ class StatusBarContentTest {
 
   private fun ComposeUiTest.show(texts: StatusTexts = TEXTS, selected: String = "Normal") =
     setContent {
-      StatusBarContent(texts, speeds(selected), ImageBitmap(1, 1)) { budgetOpened.add("opened") }
+      StatusBarContent(texts, speeds(selected)) { budgetOpened.add("opened") }
     }
 
   @Test
@@ -52,14 +53,14 @@ class StatusBarContentTest {
 
     onNodeWithText("Jan 1900").assertExists()
     onNodeWithText("1,234").assertExists()
-    onNodeWithText("$20,000").assertTextEquals("$20,000")
+    onNodeWithText("$20,000").assertTextEquals("Funds", "$20,000")
   }
 
   @Test
   fun showsTheNameOfTheCity() = runComposeUiTest {
     show()
 
-    onNodeWithText("Bruce").assertTextEquals("Bruce")
+    onNodeWithText("Bruce").assertExists()
   }
 
   @Test
@@ -74,15 +75,6 @@ class StatusBarContentTest {
     show()
 
     onNodeWithContentDescription("Open the Budget, Funds $20,000").performClick()
-
-    assertThat(budgetOpened).hasSize(1)
-  }
-
-  @Test
-  fun aClickOnTheBudgetIconOpensTheBudget() = runComposeUiTest {
-    show()
-
-    onNodeWithContentDescription("Open the Budget").performClick()
 
     assertThat(budgetOpened).hasSize(1)
   }

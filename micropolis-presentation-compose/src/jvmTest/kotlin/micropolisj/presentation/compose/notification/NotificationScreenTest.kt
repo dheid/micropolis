@@ -84,7 +84,7 @@ class NotificationScreenTest {
     board.showZoneStatus(PLACE.x, PLACE.y, residential())
     waitForIdle()
 
-    onNodeWithContentDescription("Zone: Residential").assertIsDisplayed()
+    onNodeWithContentDescription("Zone Residential").assertIsDisplayed()
   }
 
   @Test

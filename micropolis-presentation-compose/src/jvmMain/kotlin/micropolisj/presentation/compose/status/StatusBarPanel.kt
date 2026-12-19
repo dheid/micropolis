@@ -20,12 +20,13 @@ import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
-import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.rememberModelState
 
-private const val BUDGET_ICON = "/game-images/icons/grmony.png"
+// between the category of the city and the game level
+private const val RANK_SEPARATOR = " · "
+
 /** The height of the status bar at an interface size of 100 %. */
-internal const val STATUS_BAR_HEIGHT: Int = 32
+internal const val STATUS_BAR_HEIGHT: Int = 56
 
 /**
  * The width the status bar needs at an interface size of 100 % to show the labels of every language
@@ -68,12 +69,12 @@ public class StatusBar(
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
-  /** The bar, as the window lays it out. */
+  /** The bar with the [demand] in it, as the window lays it out. */
   @Composable
-  internal fun Content() {
+  internal fun Content(demand: @Composable () -> Unit) {
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        StatusBarScreen(model, { onOpenBudget.run() }, { onChoose.accept(it) })
+        StatusBarScreen(model, { onOpenBudget.run() }, { onChoose.accept(it) }, demand)
       }
     }
   }
@@ -90,6 +91,8 @@ private data class StatusReading(
   val funds: String,
   val cashFlow: String,
   val trend: Int,
+  val cityClass: String,
+  val gameLevel: String,
   val population: String,
   val speed: Speed,
 )
@@ -99,6 +102,7 @@ internal fun StatusBarScreen(
   model: StatusBarModel,
   onOpenBudget: () -> Unit,
   onChoose: (Speed) -> Unit,
+  demand: @Composable () -> Unit = {},
 ) {
   val reading by
     rememberModelState(
@@ -110,6 +114,8 @@ internal fun StatusBarScreen(
           it.funds,
           it.cashFlow,
           it.cashFlowTrend,
+          it.cityClass,
+          it.gameLevel,
           it.population,
           it.speed,
         )
@@ -122,11 +128,16 @@ internal fun StatusBarScreen(
   val texts =
     StatusTexts(
       cityName = reading.cityName,
+      cityRank =
+        listOf(reading.cityClass, reading.gameLevel)
+          .filter { it.isNotEmpty() }
+          .joinToString(RANK_SEPARATOR),
       dateLabel = guiText("main.date_label"),
       date = reading.date,
       fundsLabel = guiText("main.funds_label"),
       funds = reading.funds,
       fundsDescription = guiText("main.funds_accessible", reading.funds),
+      cashFlowLabel = guiText("main.cash_flow_label"),
       cashFlow = arrow(reading.trend) + reading.cashFlow,
       cashFlowDescription = guiText("main.cash_flow_accessible", reading.trend, reading.cashFlow),
       populationLabel = guiText("main.population_label"),
@@ -138,8 +149,7 @@ internal fun StatusBarScreen(
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
   }
-  val icon = remember { loadGameImage(BUDGET_ICON) }
-  StatusBarContent(texts, speeds, icon, Modifier.speedKeys(onChoose), onOpenBudget)
+  StatusBarContent(texts, speeds, Modifier.speedKeys(onChoose), demand, onOpenBudget)
 }
 
 // gain and loss are told apart by the direction of the arrow, not by color

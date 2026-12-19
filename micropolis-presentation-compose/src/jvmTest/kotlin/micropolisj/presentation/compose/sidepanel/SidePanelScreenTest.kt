@@ -1,15 +1,11 @@
 package micropolisj.presentation.compose.sidepanel
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
@@ -26,10 +22,7 @@ import micropolisj.presentation.client.text.GuiStrings.STRINGS
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.minimap.FakeViewport
 import micropolisj.presentation.compose.setContentInSidePanelSize
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-
-private const val ROOM = 1000
 
 @OptIn(ExperimentalTestApi::class)
 class SidePanelScreenTest {
@@ -125,14 +118,5 @@ class SidePanelScreenTest {
     runOnIdle { board.dismiss() }
 
     onNodeWithText("Power lines are needed.").assertExists()
-  }
-
-  @Test
-  fun movesTheDividerWithTheArrowKeys() = runComposeUiTest {
-    show()
-    onNodeWithTag("divider.side").requestFocus()
-    onNodeWithTag("divider.side").performKeyInput { pressKey(Key.DirectionDown) }
-
-    assertThat(state.messagesHeight(ROOM)).isGreaterThan(SidePanelState.MESSAGES_HEIGHT)
   }
 }

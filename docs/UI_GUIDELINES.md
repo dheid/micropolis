@@ -101,7 +101,7 @@ visual styles, icons and fonts are not copied (AGENTS.md section 8). These rules
 - **Labels**: a label is linked to its field (merged semantics, so that a screen reader reads both, and a mnemonic), and combo boxes show the current value.
 - **Controls**: check boxes name the state they switch, without double negation; radio buttons always form a group
   for exactly one of several options, phrased in parallel, with a sensible preselection; radio buttons (2–5 options)
-  left-aligned under their label, or a segmented control; compact arrow
+  left-aligned under their label, or a segmented control (2–4 options); switches for settings that are on or off; arrow
   buttons with tooltip and accessible name for stepping through items; generous button padding; previews in a
   hairline frame with slightly rounded corners instead of bevel borders.
 - **Wording**: in English, title case for all UI elements and sentence case for full sentences; labels short and
@@ -148,15 +148,19 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 | macOS          | set by the system                    | the whole chosen size, on top of the scaling of the screen |
 
 - The map, its tiles and sprites are enlarged by the display scale only, so they stay sharp; players zoom them on their own.
-- The pixel art around the map (demand indicator, mini map with its overlays and legend, tool icons) follows both
+- The pixel art around the map (mini map with its overlays and legend, tool icons) follows both
   parts (`PixelImage`): nearest neighbor, never redrawn. At a size that is no whole number of device pixels, for example
   150 %, some pixels are one device pixel wider than others.
 - All tools fit on 1280 × 800 up to 175 %; larger sizes need a larger screen, as the rest of the
   window does.
-- The side panel right of the map is 260 pixels wide, enlarged with the interface (the Compose `SidePanel` with its own folding and
-  divider, `SidePanelState`), so that the map keeps most of the window. Each of its parts (mini map, messages,
-  evaluation) starts with the same `SectionHeader`, which names it, is a heading for screen readers and folds it. Whatever
-  shows in it fits that width in every language: tables keep a label and a value column, and longer texts wrap.
+- The side panel right of the map is 340 dp wide (`SIDE_PANEL_WIDTH`), enlarged with the interface, so that the map
+  keeps most of the window and the whole panel fits a window of 1920 × 1080 without scrolling. Its parts (mini map,
+  messages, evaluation) sit on cards one below the other (`SidePanelScreen`, folding state in `SidePanelState`), and
+  the panel scrolls as a whole where the window is lower; the messages are a list of their own, at most 150 dp high
+  with their own scroll bar (`MESSAGES_MAX_HEIGHT`). Each card starts with the same `SectionHeader`, which names it,
+  is a heading for screen readers and folds it, and may hold controls or values at its end (the map groups of the
+  mini map, the score of the evaluation). Whatever shows in it fits that width in every language: tables keep a label
+  and a value column, and longer texts wrap.
 - Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
   the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPart.fixedSize`), because their icons are drawn for it; dragging
@@ -179,16 +183,21 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 
 The colors of the interface are defined once per theme (`InterfaceColors` in the foundation) and reach the composables
 through the color scheme of `MicropolisTheme`, so that a theme switched at runtime reaches them, and no translation holds
-a color. `ThemeContrastTest` (compose module) checks the contrast of the color pairs of each scheme; a new pair of colors
+a color. The surfaces have one role each, mapped onto the Material 3 roles: the window chrome
+(`surfaceContainer`), panels and dialogs (`surface`), cards and tables (`surfaceContainerLowest`), dividers
+(`outlineVariant`), text (`onSurface`) and muted text (`onSurfaceVariant`); use the role, not a color of your own.
+`ThemeContrastTest` (compose module) checks the contrast of the color pairs of each scheme; a new pair of colors
 is added there. The colors of the map, its overlays and the tool cursor are not part of a theme. The text
 is in the system font.
 
 Style the controls through the Material 3 components and the typography of `MicropolisTheme` instead of by hand. A control that is no
-Material button, or shows the focus too faintly, takes `Modifier.focusRing()`. The arrow of a folding divider takes the focus and the
+Material button, or shows the focus too faintly, takes `Modifier.focusRing()`; the ring shows only while the keyboard
+is used, from a key press to the next click (`KeyboardFocusIndication` in `MicropolisTheme`), so that mouse users see no
+double frame. The arrow of a folding divider takes the focus and the
 arrow keys resize the part. A selected state differs from the unselected one by at least 3:1 and by shape, so that it
 shows in grayscale: a fill in the accent color, a check mark or a `SelectionBar` (`compose.selection`), with a test in
 `ThemeContrastTest` or on the drawn pixels. A control filled with the accent color insets its fill with
-`Modifier.insideFocusRing()`, because the ring of the same color would not show on it. The scroll bars of the large map are opaque and sit beside it (`mapScrollbarStyle`). "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
+`Modifier.insideFocusRing()`, because the ring of the same color would not show on it. Scroll bars are 6 dp thin, rounded and translucent, but keep 3:1 against their track (`micropolisScrollbarStyle`, provided by `MicropolisTheme`); those of the map sit beside it. "Turn Off Shaking and Blinking" stops the motion of the map (`MapMotion`). On the map, `MapWheel` pans with two fingers and
 zooms with the wheel; the setting decides where the system cannot tell them apart. Java delivers no pinch gestures,
 except where the system reports them as the wheel with Control. `DragPan` drags the map with the middle button, or
 with the left one while Space is held; `MapDragKey` (client) takes Space from the focused control only while the
@@ -351,12 +360,17 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
   undone, the confirmation rule in AGENTS.md section 6.3 applies.
 - Buttons name the action (*Save*, *Don't Save*, *Demolish*), not *Yes*, *No* or *OK*.
 - Every dialog has a safe way out; Esc takes it. Enter never triggers a destructive action.
+- A question to the player (`PromptSpec`) names its kind (`PromptKind`: information, question, warning, error), which
+  an icon shows, and the button that destroys something, which is drawn in the error color and is never the default
+  button. The question stands in bold above a muted explanation.
+- Options that hold for the whole dialog (check boxes such as *Auto Budget*) stand at the start of the footer
+  (`DialogButtons(footerStart = …)`), and *Cancel* then joins the other buttons.
 - Button order is the same everywhere, as in the HIG: the primary action at the far right, secondary actions to its
   left, and the action that cancels, leaves or destroys (*Cancel*, *Quit*, *Don't Save*) at the far left, set apart
   by a gap so it is not hit by accident.
 - Show input errors next to the field, not in a second dialog; never stack dialogs.
 - At 200 % on 1280 × 800 the buttons stay in place and every other part is reachable: `DialogButtons` keeps its row
-  below the content, and content that can get higher than the window goes into a `ScrollingForm`
+  below the content, which scrolls in a `ScrollingForm` with a scroll bar where the window is too low
   (`DialogSizeTest` checks every dialog).
 
 ### Dialog layout and visual hierarchy
@@ -375,8 +389,9 @@ and look alike. Navigation inside the dialog (previous or next item) is never st
 destructive primary action gets no default button (see [Dialogs](#dialogs)).
 
 **Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
-units) at 100 % scaling, scaled with the UI. Inside, 8 px between related controls, 16 px between groups and 24 px
-above the button row. These values are the tokens of `MicropolisTheme` (package `compose.theme`), so that all
+units) at 100 % scaling, scaled with the UI; dialogs set their content in by 24 px and put their buttons into a
+footer bar of the panel color below a divider (`DialogButtons`). Inside, 8 px between related controls and 16 px
+between groups. These values are the tokens of `MicropolisTheme` (package `compose.theme`), so that all
 dialogs share the same rhythm and a change of the design is made in one place; a composable reads them instead of
 defining its own constant for a role the theme names:
 
@@ -385,10 +400,10 @@ defining its own constant for a role the theme names:
 | `spacing.xs`              | 4 dp            | between a label and its value, an icon and its text   |
 | `spacing.s`               | 8 dp            | between related controls, rows of a table             |
 | `spacing.m`               | 16 dp           | window margin, between groups                         |
-| `spacing.l`               | 24 dp           | between sections                                      |
+| `spacing.l`               | 24 dp           | between sections, the margin of a dialog              |
 | `spacing.apart`           | 32 dp           | the cancel slot of a dialog's button row              |
 | `sizes.target`            | 24 dp           | smallest pointer target (WCAG 2.5.8), dividers        |
-| `sizes.control`           | 32 dp           | height of compact controls                            |
+| `sizes.control`           | 32 dp           | height of compact controls and of menu items          |
 | `sizes.smallIcon`, `icon` | 16 dp, 24 dp    | icons beside text and on their own                    |
 | `sizes.divider`           | 1 dp            | the line of a divider, inside a target                |
 | `sizes.focusRing`         | 2 dp            | the ring around the control that has the focus        |
@@ -402,7 +417,10 @@ defining its own constant for a role the theme names:
 | `type.caption`            | variant color   | hints and empty states                                |
 
 Every spacing token is a multiple of 4 dp, those from `spacing.s` on of 8 dp (`SpacingTest`), and no type role is
-smaller than 16 sp (`TypeRolesTest`). Choose the size of the dialog (`DialogSize`) to fit its content; the dominant
+smaller than 16 sp (`TypeRolesTest`). A dialog window takes the size of its content (`Dialogs` packs it, no larger
+than the screen) and `DialogButtons` scrolls the content where the screen is too small, so a dialog has no fixed size;
+its content takes no vertical weights, and a part that scrolls itself gets a maximum height. `DialogFitsTest` checks
+every dialog at 200 % on a screen of 1280 x 800 in French. The dominant
 element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
 large empty area beside them.
 
@@ -418,29 +436,35 @@ large empty area beside them.
 
 - Radio buttons for two to five mutually exclusive options: always with a group label, stacked and left-aligned
   under it, top-aligned with the content next to them – never floating vertically centered in free space.
-- A segmented control (a row of adjacent buttons of which one is selected, such as Material 3's
-  `SingleChoiceSegmentedButtonRow`, with the group label) suits two to
-  five short options next to the content they change, and takes less room than radio buttons. Every segment stays
-  reachable by keyboard and has a mnemonic or arrow-key navigation.
-- Compact arrow buttons (‹ and ›) instead of wide text buttons for stepping through items next to a preview; as
+- A segmented control (a row of adjacent buttons of which one is selected, with the group label) suits two to
+  four short options next to the content they change, and takes less room than radio buttons. Use the shared
+  `SegmentedChoice` (`compose.choice`): a track in a faint tint with the chosen segment raised, bold and outlined, so
+  that the choice shows without color; it is one stop of the Tab key, and the arrow keys move the choice.
+- A list of items to choose from (scenarios, sample cities) is the shared `ChoiceList`
+  under a heading, whose chosen item is tinted and bold.
+- Round arrow buttons over the edges of a preview instead of wide text buttons for stepping through items (a disabled
+  one keeps its outline, so it stays in view); as
   icon-only controls they need a tooltip and a localized accessible name (*Previous map*, *Next map*) and the
   minimum target size ([Targets, spacing and icons](#targets-spacing-and-icons)).
 - Buttons get enough padding that their label never looks squeezed: at least 16 px left and right and 8 px above
   and below at 100 % scaling; buttons in one row share the same height.
 
 **Image wells.** A preview (map, graph, picture) sits in a calm frame: a 1 px hairline border in a neutral color,
-slightly rounded corners (about 4 px) and at most a faint shadow, drawn by one shared modifier of ours. No lowered
+rounded corners (about 8 px) and at most a faint shadow (`MapFrame` in `compose.choice` for maps). No lowered
 bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
 inside keeps its classic look and is never smoothed.
 
-**Worked example: the start dialog.** The welcome dialog is grouped by task, each with a heading. Left: found a new
-city, with the preview in a hairline frame between compact ‹ › buttons, the difficulties side by side and the button
-that founds the city on the shown map. A vertical line sets the two parts apart. Right: continue the last city in a
-highlighted block (only if there is one, then with the accent-colored default button), below it the ways to open a
-city as equally wide buttons and, at the bottom, *Manual ↗* and *Settings…* one below the other, so that a new player
-finds help and can set language, size and theme before the first city. Opened from the game, *Cancel* sits below them
-at the bottom right, set apart by a wider gap (maintainer decision). There is no *Quit* button: at the first start, Esc
-and closing the window found the city on the shown map, because quitting there would lose the choice by accident.
+**Worked example: the start dialog.** The welcome dialog is a list to choose from on the left and what is chosen on
+the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry; *Continue
+Playing*, up to five recently played cities whose files still exist (`RecentCityOffer`), each with a thumbnail, its
+name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
+ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
+side, so that a new player finds help and can set language, size and theme before the first city. A click selects an
+entry, a double click or Enter plays it. Right: the new map with the preview in a rounded frame under round arrow
+buttons at its edges and the difficulty as a segmented control, or the map of the chosen city with when it was saved.
+The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
+is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
+there would lose the choice by accident.
 The dialog is a composable (`NewCityContent`, hosted by `showNewCityDialog`); its logic is `NewCityChooser`. A map is generated off the UI thread.
 
 ### Writing

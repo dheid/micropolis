@@ -1,18 +1,9 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,27 +11,22 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.choice.ChoiceList
+import micropolisj.presentation.compose.choice.MapFrame
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val LIST_WIDTH = 160.dp
 private val TEXT_WIDTH = 320.dp
+// a long list scrolls inside this height instead of making the dialog taller
+private val LIST_HEIGHT = 400.dp
 
 /** What the dialog shows of one sample city: [title] in the list, [description] beside the map. */
 public data class SampleCityItem(val title: String, val description: String)
@@ -72,7 +58,7 @@ public fun SampleCityContent(
     primary = DialogAction(texts.open) { onOpen(chosen) },
     cancel = DialogAction(texts.cancel, onCancel),
     modifier =
-      Modifier.padding(MicropolisTheme.spacing.m).onPreviewKeyEvent { event ->
+      Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
           Key.DirectionDown -> chosen = (chosen + 1).coerceAtMost(items.lastIndex)
@@ -83,45 +69,22 @@ public fun SampleCityContent(
       },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    // the list takes only the room the buttons leave, or a long one pushes them out of the dialog
-    Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
-      Column(
-        Modifier.width(LIST_WIDTH)
-          .verticalScroll(rememberScrollState())
-          .focusRing()
-          .focusable()
-          .selectableGroup()
-          .semantics { contentDescription = texts.list }
-      ) {
-        items.forEachIndexed { index, item ->
-          val selected = index == chosen
-          Text(
-            item.title,
-            Modifier.fillMaxWidth()
-              .semantics {
-                role = Role.RadioButton
-                this.selected = selected
-                onClick {
-                  chosen = index
-                  true
-                }
-              }
-              // chosen on press, because a click that waits for a double click feels slow
-              .pointerInput(index) {
-                detectTapGestures(onPress = { chosen = index }, onDoubleTap = { onOpen(index) })
-              }
-              .padding(MicropolisTheme.spacing.s),
-            color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
-            style = MicropolisTheme.type.body,
-          )
-        }
-      }
+    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l)) {
+      ChoiceList(
+        items.map { it.title },
+        chosen,
+        texts.list,
+        LIST_HEIGHT,
+        onChoose = { chosen = it },
+        onActivate = onOpen,
+        modifier = Modifier.width(LIST_WIDTH),
+      )
       Column(
         Modifier.width(TEXT_WIDTH),
         verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
       ) {
-        Box(Modifier.semantics { contentDescription = texts.preview }) { preview(chosen) }
-        Text(items[chosen].description)
+        MapFrame(texts.preview) { preview(chosen) }
+        Text(items[chosen].description, style = MicropolisTheme.type.body)
       }
     }
   }

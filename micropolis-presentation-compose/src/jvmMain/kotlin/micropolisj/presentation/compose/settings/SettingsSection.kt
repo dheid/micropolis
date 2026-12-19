@@ -1,0 +1,176 @@
+package micropolisj.presentation.compose.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.client.settingspanel.SettingsChoices
+import micropolisj.presentation.client.settingspanel.SettingsModel
+import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.theme.MicropolisTheme
+
+// the list of sections takes no more than this, so that the rows keep their room in every language
+private val SECTION_LIST_MAX_WIDTH = 200.dp
+private val ITEM_SHAPE = RoundedCornerShape(6.dp)
+
+// the tint of the chosen section, light enough that its accent text keeps 4.5 : 1
+private const val CHOSEN_TINT = 0.12f
+
+/** The groups of the settings, each shown on its own beside the list of them. */
+internal enum class SettingsSection(val key: String) {
+  GAME("settings.section.game"),
+  DISPLAY("settings.section.display"),
+  COMFORT("settings.section.comfort"),
+  SOUND_AND_INPUT("settings.section.sound_input");
+
+  /** The rows of this section for [options], which [change] edits. */
+  @Composable
+  fun Rows(options: GameOptions, smooth: Boolean, change: (SettingsModel.() -> Unit) -> Unit) {
+    when (this) {
+      GAME -> GameRows(options, change)
+      DISPLAY -> DisplayRows(options, smooth, change)
+      COMFORT -> ComfortRows(options, change)
+      SOUND_AND_INPUT -> SoundAndInputRows(options, change)
+    }
+  }
+}
+
+/** The list of the sections, [chosen] marked by a tint, bold text and the accent color. */
+@Composable
+internal fun SectionList(chosen: SettingsSection, onChoose: (SettingsSection) -> Unit) {
+  val label = guiText("settings.sections")
+  Column(
+    Modifier.widthIn(max = SECTION_LIST_MAX_WIDTH)
+      .padding(end = MicropolisTheme.spacing.m)
+      .semantics { contentDescription = label }
+      .selectableGroup(),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+  ) {
+    SettingsSection.entries.forEach { section ->
+      SectionItem(guiText(section.key), section == chosen) { onChoose(section) }
+    }
+  }
+}
+
+@Composable
+private fun SectionItem(text: String, chosen: Boolean, onChoose: () -> Unit) {
+  val scheme = MaterialTheme.colorScheme
+  Box(
+    Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.control)
+      .focusRing()
+      .background(
+        if (chosen) scheme.primary.copy(alpha = CHOSEN_TINT) else Color.Transparent,
+        ITEM_SHAPE,
+      )
+      .selectable(chosen, role = Role.Tab, onClick = onChoose)
+      .padding(horizontal = MicropolisTheme.spacing.s),
+    contentAlignment = Alignment.CenterStart,
+  ) {
+    Text(
+      text,
+      style = MicropolisTheme.type.label,
+      fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+      color = if (chosen) scheme.primary else scheme.onSurface,
+    )
+  }
+}
+
+@Composable
+private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+  SegmentedRow(
+    "settings.difficulty",
+    options.difficulty(),
+    SettingsChoices.DIFFICULTIES,
+    SettingsChoices::difficultyName,
+  ) {
+    change { setDifficulty(it) }
+  }
+  SwitchRow("settings.undo", options.undo()) { change { setUndo(it) } }
+  SwitchRow("settings.autosave", options.autosave()) { change { setAutosave(it) } }
+  SwitchRow("settings.resume_last_city", options.resumeLastCity()) {
+    change { setResumeLastCity(it) }
+  }
+  SwitchRow("settings.pause_in_background", options.pauseInBackground()) {
+    change { setPauseInBackground(it) }
+  }
+}
+
+@Composable
+private fun DisplayRows(
+  options: GameOptions,
+  smooth: Boolean,
+  change: (SettingsModel.() -> Unit) -> Unit,
+) {
+  val locale = Locale.getDefault(Locale.Category.FORMAT)
+  // a drop-down like the others of the section, because the names of the themes are too long for a
+  // segmented control in the column of the controls
+  DropdownRow(
+    "settings.theme",
+    options.theme(),
+    SettingsChoices.THEMES,
+    SettingsChoices::themeName,
+  ) {
+    change { setTheme(it) }
+  }
+  DropdownRow(
+    "settings.language",
+    options.language(),
+    SettingsChoices.LANGUAGES,
+    SettingsChoices::languageName,
+  ) {
+    change { setLanguage(it) }
+  }
+  DropdownRow(
+    "settings.ui_scale",
+    options.uiScale(),
+    SettingsChoices.UI_SCALES,
+    { SettingsChoices.uiScaleName(it, locale) },
+    enabled = SettingsChoices.UI_SCALES.size > 1,
+  ) {
+    change { setUiScale(it) }
+  }
+  DropdownRow("settings.zoom", options.zoom(), SettingsChoices.ZOOM_LEVELS, Int::toString) {
+    change { setZoom(it) }
+  }
+  SwitchRow("settings.smooth_scaling", smooth) { change { setSmoothScaling(it) } }
+}
+
+@Composable
+private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+  SwitchRow("settings.reduce_motion", options.reducedMotion()) { change { setReducedMotion(it) } }
+  SwitchRow("settings.explanations", options.explanations()) { change { setExplanations(it) } }
+  SwitchRow("settings.praise", options.praise()) { change { setPraise(it) } }
+}
+
+@Composable
+private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+  SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
+  DropdownRow(
+    "settings.wheel",
+    options.wheel(),
+    SettingsChoices.WHEEL_MODES,
+    SettingsChoices::wheelName,
+  ) {
+    change { setWheel(it) }
+  }
+}

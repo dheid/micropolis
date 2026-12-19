@@ -2,14 +2,16 @@ package micropolisj.presentation.compose.status
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.setting.InterfaceTheme
@@ -22,11 +24,13 @@ import org.junit.jupiter.api.Test
 private val TEXTS =
   StatusTexts(
     "",
-    "Date:",
+    "",
+    "Date",
     "Jan 1900",
     "Funds:",
     "$1",
     "Funds $1",
+    "Last Year",
     "+$1",
     "+$1",
     "P:",
@@ -46,7 +50,6 @@ class SpeedIndicatorTest {
       StatusBarContent(
         TEXTS,
         listOf(SpeedChoice("Slow", 1, false) {}, SpeedChoice("Normal", 2, true) {}),
-        ImageBitmap(1, 1),
       ) {}
     }
   }
@@ -105,13 +108,15 @@ class SpeedIndicatorTest {
     show()
 
     assertThat(pixels().below(bounds("Slow")))
-      .isEqualTo(micropolisColorScheme(InterfaceTheme.LIGHT).surface)
+      .isEqualTo(speedTrack(micropolisColorScheme(InterfaceTheme.LIGHT)))
   }
 
   @Test
   fun keepsAGapBetweenTheFocusRingAndTheFill() = runComposeUiTest {
     show()
     onNodeWithContentDescription("Normal").requestFocus()
+    // the ring shows for keyboard focus only
+    onNodeWithContentDescription("Normal").performKeyInput { pressKey(Key.ShiftLeft) }
 
     val button = bounds("Normal")
     val y = button.center.y.toInt()
