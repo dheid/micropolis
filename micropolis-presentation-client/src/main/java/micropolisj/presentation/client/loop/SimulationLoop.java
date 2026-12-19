@@ -5,6 +5,8 @@ import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import micropolisj.foundation.timing.ScheduledTask;
 import micropolisj.foundation.timing.Scheduler;
 import micropolisj.foundation.view.EarthquakeShake;
@@ -25,6 +27,16 @@ public final class SimulationLoop implements GameSimulation {
   private @Nullable ScheduledTask task;
   private boolean quaking;
   private int shakeStep;
+
+  /**
+   * The shortest time between two ticks in milliseconds; 0, the default, lets every speed tick at
+   * its own delay. A change takes effect when the loop is started next ({@link #stop()}, then
+   * {@link #start()}, as {@code GameActions.setSpeed} does it).
+   */
+  @Setter
+  @Accessors(fluent = true)
+  private int minimumTickMillis;
+
   private static final int EARTHQUAKE_MILLIS = 3000;
 
   public boolean isRunning() {
@@ -43,8 +55,8 @@ public final class SimulationLoop implements GameSimulation {
     if (quaking) {
       repeat(EARTHQUAKE_MILLIS / EarthquakeShake.STEPS, this::advanceEarthquake);
     } else {
-      repeat(
-          speed.getAnimationDelay(), () -> tick(simulated, chosen, speed.getSimStepsPerUpdate()));
+      LoopTick tick = LoopTick.forSpeed(speed, minimumTickMillis);
+      repeat(tick.periodMillis(), () -> tick(simulated, chosen, tick.steps()));
     }
   }
 
