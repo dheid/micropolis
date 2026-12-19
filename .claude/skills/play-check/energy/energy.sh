@@ -4,6 +4,7 @@
 # SETTLE and MEASURE set the seconds to wait before and to measure in each state (15 and 60).
 # JAVA_FLAGS adds options for the JVM of the game, a Flight Recorder for example.
 # On Linux without a display it runs in a virtual one (xvfb-run).
+# After the table it prints which renderer drew, as the game logged it.
 set -euo pipefail
 jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 shift
@@ -41,3 +42,4 @@ for state in "${states[@]}"; do
       cat "$work/$state.log" >&2
     }
 done
+grep -h 'Renderer: ' "$work"/*.log | sort -u || true
