@@ -122,6 +122,22 @@ jpackage template lacks.
 The game logs `Renderer: <API>, <details>` after its first frames and shows the API in the "Display" line of a problem
 report; a name that starts with `SOFTWARE` means the CPU draws.
 
+### The snap
+
+Checked on 2026-12-20 with the snap built from `main` (`packaging/package.sh snap`, snapcraft in a container, `snap pack`,
+`snap install --dangerous`; only the plugs of `snap connections` were connected, no `gpu-2404`), Ubuntu 26.04, a Wayland
+session, NVIDIA GeForce RTX 4060 Ti with the proprietary driver:
+
+|               Observation               |                                                Result                                                |
+|-----------------------------------------|------------------------------------------------------------------------------------------------------|
+| `Renderer: ` line                       | `OPENGL`, `Vendor: NVIDIA Corporation`, `Model: NVIDIA GeForce RTX 4060 Ti/PCIe/SSE2`, 16380 MB VRAM |
+| Open render devices of the game process | `/dev/dri/renderD128`, `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-modeset`                       |
+| Meaning                                 | the GPU draws; neither Mesa's llvmpipe nor Skiko's software renderer is in use                       |
+
+The plug `opengl` is enough on this system, so the snap needs no `gpu-2404` interface. Not checked: a system with Mesa
+drivers (AMD, Intel), where the snap's own `libgl1` could meet a driver it cannot use; whoever has one repeats the
+steps (`micropolis-java 2>&1 | grep 'Renderer: '`, `ls -l /proc/<pid>/fd | grep -E '/dev/dri/renderD|/dev/nvidia'`).
+
 ## Measuring
 
 Measure the same way before and after a change and put both tables into the PR. CPU time says what the game costs; the
