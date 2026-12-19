@@ -64,11 +64,10 @@ Tracked in [#648](https://github.com/dheid/micropolis/issues/648).
 The Compose tests (`runComposeUiTest`) check names, roles and descriptions, but not what reaches the system. A person has
 to listen to the running game with each screen reader: the tools, the speeds, funds, date and population, the demand,
 the graphs (newest value and course of each shown curve), the map with its role and the tile under the keyboard cursor
-(arrow keys), the mini map and the budget sliders. Record the result here and file an issue for every failure.
+(arrow keys), the mini map and the budget sliders. Compose Desktop has no screen reader support on Linux ([MIGRATION.md](MIGRATION.md)), so only Windows and macOS are checked. Record the result here and file an issue for every failure.
 
 |       Screen reader        | Result |                       Tracked in                       |
 |----------------------------|--------|--------------------------------------------------------|
 | NVDA or Narrator (Windows) | open   | [#145](https://github.com/dheid/micropolis/issues/145) |
 | VoiceOver (macOS)          | open   | [#145](https://github.com/dheid/micropolis/issues/145) |
-| Orca (Linux)               | open   | [#145](https://github.com/dheid/micropolis/issues/145) |
 
