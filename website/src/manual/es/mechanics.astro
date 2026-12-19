@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -203,6 +204,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">El objetivo y los escenarios</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     El juego clásico no tiene un objetivo final: haces crecer la ciudad hasta un tamaño y una calidad que te satisfagan, y la categoría y la puntuación
     muestran lo lejos que has llegado. Los siete <em>escenarios</em> sí tienen uno. Cada uno empieza en un año dado con un problema y un plazo;

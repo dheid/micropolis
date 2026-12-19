@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -203,6 +204,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">Målet och scenarierna</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     Det klassiska spelet har inget slutmål: du låter staden växa till en storlek och en kvalitet som du är nöjd med, och klassen och poängen
     visar hur långt du har kommit. De sju <em>scenarierna</em> har ett. Vart och ett börjar ett givet år med ett problem och en tidsgräns;

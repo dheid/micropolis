@@ -1,0 +1,29 @@
+---
+// A screenshot of the manual with its caption in the language of the page.
+import { Picture } from 'astro:assets';
+import * as pictures from '../lib/pictures.mjs';
+import { CAPTIONS } from '../lib/shots.mjs';
+import { SOURCE_LANGUAGE } from '../lib/manual.mjs';
+
+interface Props {
+  name: 'newCity' | 'window' | 'sampleCities' | 'settings' | 'scenario';
+  lang: string;
+}
+
+const { name, lang } = Astro.props;
+const caption = (CAPTIONS[lang] ?? CAPTIONS[SOURCE_LANGUAGE])[name];
+const picture = pictures[name];
+---
+
+<figure>
+  <Picture
+    src={picture}
+    alt={caption}
+    formats={['webp']}
+    widths={[640, 1280, picture.width]}
+    sizes="(min-width: 60rem) 40rem, 90vw"
+    loading="lazy"
+    quality={90}
+  />
+  <figcaption>{caption}</figcaption>
+</figure>

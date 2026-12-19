@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">Grunda en stad</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     Vid starten erbjuder välkomstfönstret <em>Grunda en ny stad</em>, <em>Öppna en stad</em> och, när du har spelat, <em>Fortsätt</em> med staden du spelade senast. En ny stad börjar med en kartförhandsvisning av genererad terräng (floder, sjöar och träd); <em>Föreg. karta</em> och <em>Nästa karta</em> bläddrar bland andra kartor, och <em>Grunda stad på den här kartan</em> startar spelet; att stänga fönstret vid starten gör samma sak. <em>Handbok</em> längst ner till höger öppnar den här handboken i webbläsaren, och <em>Inställningar…</em> under den öppnar <a href="#settings">inställningarna</a> innan du spelar.
     Senare gör <kbd>Ctrl</kbd>+<kbd>N</kbd> eller <em>Spel → Ny stad…</em> detsamma.
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">Första stegen: dina första tio minuter</h2>
+  <Shot name="window" lang={lang} />
   <p>
     En stad växer där tre saker möts: ström, en väg och plats att bygga på. Verktygen finns till vänster om kartan; priset på ett
     verktyg visas när du väljer det, och <a href={manual('/mechanics/#tools')}>tabellen över alla verktyg</a> listar dem.
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">Ladda och spara</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> laddar en stad, <kbd>Ctrl</kbd>+<kbd>S</kbd> sparar den, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> sparar under ett annat namn. <em>Spel → Senaste städer</em> listar städerna du nyligen öppnat.
     Att spara skadar aldrig den tidigare filen, inte ens om det misslyckas halvvägs. En sparad stad är en enda fil som du kan kopiera till en annan
@@ -111,6 +115,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">Inställningar</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>Alternativ → Inställningar…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) rymmer ljud, mjuk skalning, att stänga av skakningar och blinkningar,
     svårighetsgrad, färgtema (ljust, mörkt eller hög kontrast), zoom, gränssnittets storlek och språk. Menyn Alternativ slår också på och av <em>Autobudget</em>, <em>Autoschaktning</em>, <em>Gå automatiskt till händelser</em> och <em>Katastrofer</em>. Spelet kommer ihåg dina val.

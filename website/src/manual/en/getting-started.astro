@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">Found a city</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     At the start the welcome window lists what you can play on the left: a <em>New Map</em>, once you have played the cities you played last under <em>Continue Playing</em>, and the ways to <em>Open a City</em>; the right side shows what you chose. A new map is a preview of generated terrain (rivers, lakes and trees); <em>Previous Map</em> and <em>Next Map</em> step through other maps, and <em>Found City on This Map</em> starts the game; closing the window at the start does the same. <em>Manual</em> at the bottom right opens this manual in your browser, and <em>Settings…</em> below it opens the <a href="#settings">settings</a> before you play.
     Later, <kbd>Ctrl</kbd>+<kbd>N</kbd> or <em>Game → New City…</em> does the same.
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">First steps: your first ten minutes</h2>
+  <Shot name="window" lang={lang} />
   <p>
     A city grows where three things meet: power, a road and room to build. The tools are on the left of the map; the price of a
     tool is shown when you select it, the <a href={manual('/mechanics/#tools')}>table of all tools</a> lists them.
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">Load and save</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> loads a city, <kbd>Ctrl</kbd>+<kbd>S</kbd> saves it, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves under another name. <em>Game → Recent Cities</em> lists the cities you opened lately.
     Saving never damages the previous file, even if it fails half way. A saved city is a single file that you can copy to another
@@ -111,6 +115,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">Settings</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>Options → Settings…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds sound, smooth scaling, turning off shaking and blinking,
     difficulty, the color theme (light, dark or high contrast), zoom, interface size and language. The Options menu also switches <em>Auto Budget</em>, <em>Auto Bulldoze</em>, <em>Auto Goto</em> and <em>Disasters</em> on and off. The game remembers your choices.

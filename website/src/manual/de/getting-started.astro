@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -30,6 +31,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">Eine Stadt gründen</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     Beim Start bietet das Willkommensfenster <em>Neue Stadt gründen</em>, <em>Stadt öffnen</em> und, sobald du gespielt hast, <em>Weiterspielen</em> mit der Stadt, die du zuletzt gespielt hast. Eine neue Stadt beginnt mit einer Kartenvorschau aus erzeugtem Gelände (Flüsse, Seen und Bäume); mit <em>Vorherige Karte</em> und <em>Nächste Karte</em> blätterst du durch andere Karten, und <em>Auf dieser Karte gründen</em> startet das Spiel; das Fenster beim Start zu schließen, tut dasselbe. <em>Anleitung</em> unten rechts öffnet diese Anleitung in deinem Browser, und <em>Einstellungen…</em> darunter öffnet die <a href="#settings">Einstellungen</a>, bevor du spielst.
     Später tut <kbd>Ctrl</kbd>+<kbd>N</kbd> oder <em>Spiel → Neue Stadt…</em> dasselbe.
@@ -55,6 +57,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">Erste Schritte: deine ersten zehn Minuten</h2>
+  <Shot name="window" lang={lang} />
   <p>
     Eine Stadt wächst dort, wo drei Dinge zusammenkommen: Strom, eine Straße und Platz zum Bauen. Die Werkzeuge liegen links neben der Karte; der Preis eines
     Werkzeugs erscheint, wenn du es auswählst, die <a href={manual('/mechanics/#tools')}>Tabelle aller Werkzeuge</a> listet sie auf.
@@ -97,6 +100,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">Laden und Speichern</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> lädt eine Stadt, <kbd>Ctrl</kbd>+<kbd>S</kbd> speichert sie, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> speichert sie unter einem anderen Namen. <em>Spiel → Letzte Städte</em> listet die Städte, die du zuletzt geöffnet hast.
     Das Speichern beschädigt nie die vorherige Datei, auch wenn es auf halbem Weg scheitert. Eine gespeicherte Stadt ist eine einzelne Datei, die du auf einen anderen
@@ -111,6 +115,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">Einstellungen</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>Optionen → Einstellungen…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) enthält Ton, weiche Skalierung, das Abschalten von Wackeln und Blinken,
     Schwierigkeitsgrad, Farbthema (hell, dunkel oder hoher Kontrast), Zoom, Größe der Oberfläche und Sprache. Das Menü Optionen schaltet außerdem <em>Automatischer Haushalt</em>, <em>Automatisch planieren</em>, <em>Automatisch zum Ereignis springen</em> und <em>Katastrophen</em> ein und aus. Das Spiel merkt sich deine Auswahl.

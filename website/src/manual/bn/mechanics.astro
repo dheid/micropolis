@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -202,6 +203,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">লক্ষ্য ও পরিস্থিতি</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     ক্লাসিক গেমে কোনো চূড়ান্ত লক্ষ্য নেই: আপনি শহরকে নিজের পছন্দের আকার ও মানে বাড়ান, আর শ্রেণি ও স্কোর
     দেখায় আপনি কতদূর এসেছেন। সাতটি <em>পরিস্থিতির</em> একটি লক্ষ্য আছে। প্রতিটি নির্দিষ্ট একটি বছরে একটি সমস্যা ও একটি সময়সীমা নিয়ে শুরু হয়;

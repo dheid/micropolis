@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -194,6 +195,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">目標とシナリオ</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     クラシックのゲームに最終目標はありません。気に入る規模と質まで都市を育て、区分とスコアが、
     どこまで来たかを教えてくれます。7つの<em>シナリオ</em>には目標があります。それぞれ決まった年に、問題と期限を抱えて始まります。

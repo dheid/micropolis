@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -29,6 +30,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">শহর গড়ুন</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     শুরুতে স্বাগত উইন্ডোতে থাকে <em>নতুন শহর গড়ুন</em>, <em>শহর খুলুন</em> এবং, একবার খেলার পর, <em>চালিয়ে যান</em>, যা সর্বশেষ খেলা শহরটি খোলে। নতুন শহর শুরু হয় তৈরি করা ভূখণ্ডের (নদী, হ্রদ ও গাছ) মানচিত্র-পূর্বরূপ দিয়ে; <em>আগের মানচিত্র</em> ও <em>পরের মানচিত্র</em> দিয়ে অন্য মানচিত্রে যাওয়া যায়, আর <em>এই মানচিত্রে শহর গড়ুন</em> খেলা শুরু করে; শুরুতে উইন্ডো বন্ধ করলেও একই হয়। নিচের ডানদিকের <em>ম্যানুয়াল</em> এই ম্যানুয়ালটি আপনার ব্রাউজারে খোলে, আর তার নিচের <em>সেটিংস…</em> খেলার আগে <a href="#settings">সেটিংস</a> খোলে।
     পরে <kbd>Ctrl</kbd>+<kbd>N</kbd> বা <em>গেম → নতুন শহর…</em> একই কাজ করে।
@@ -54,6 +56,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">প্রথম পদক্ষেপ: আপনার প্রথম দশ মিনিট</h2>
+  <Shot name="window" lang={lang} />
   <p>
     শহর বাড়ে সেখানে, যেখানে তিনটি জিনিস মেলে: বিদ্যুৎ, একটি রাস্তা এবং বানানোর জায়গা। সরঞ্জামগুলো মানচিত্রের বাঁ দিকে থাকে; সরঞ্জাম বাছলে
     তার দাম দেখা যায়, আর <a href={manual('/mechanics/#tools')}>সব সরঞ্জামের তালিকা</a> সেগুলো দেখায়।
@@ -96,6 +99,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">লোড ও সংরক্ষণ</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd> শহর লোড করে, <kbd>Ctrl</kbd>+<kbd>S</kbd> সংরক্ষণ করে, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> অন্য নামে সংরক্ষণ করে। <em>গেম → সাম্প্রতিক শহর</em> সম্প্রতি খোলা শহরগুলোর তালিকা দেয়।
     সংরক্ষণ কখনো আগের ফাইল নষ্ট করে না, মাঝপথে ব্যর্থ হলেও না। সংরক্ষিত শহর একটিমাত্র ফাইল, যা আপনি অন্য কম্পিউটারে
@@ -109,6 +113,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">সেটিংস</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>বিকল্প → সেটিংস…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) এ আছে শব্দ, মসৃণ স্কেলিং, কাঁপুনি ও মিটমিট বন্ধ করা,
     কাঠিন্য, রঙের থিম (হালকা, গাঢ় বা উচ্চ কনট্রাস্ট), জুম, ইন্টারফেসের আকার ও ভাষা। বিকল্প মেনু থেকে <em>স্বয়ংক্রিয় বাজেট</em>, <em>স্বয়ংক্রিয় বুলডোজ</em>, <em>স্বয়ংক্রিয়ভাবে ঘটনাস্থলে যান</em> ও <em>দুর্যোগ</em> চালু-বন্ধও করা যায়। গেম আপনার বাছাই মনে রাখে।

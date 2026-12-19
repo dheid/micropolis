@@ -2,6 +2,7 @@
 import { manualPath } from '../../lib/manual.mjs';
 import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -28,6 +29,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="found-a-city">都市を建設する</h2>
+  <Shot name="newCity" lang={lang} />
   <p>
     起動すると、ようこそ画面に<em>新しい市を建設</em>、<em>市を開く</em>、そして一度遊んだ後は最後に遊んだ都市を開く<em>続ける</em>が表示されます。新しい都市では、川、湖、木々を含む自動生成された地形のマッププレビューから始まります。<em>前のマップ</em>と<em>次のマップ</em>で別のマップに切り替え、<em>このマップに市を建設</em>でゲームを始めます。開始時にウィンドウを閉じても同じです。右下の<em>マニュアル</em>はこのマニュアルをブラウザーで開き、その下の<em>設定…</em>は、遊ぶ前に<a href="#settings">設定</a>を開きます。
     ゲーム中は、<kbd>Ctrl</kbd>+<kbd>N</kbd>または<em>ゲーム → 新しい都市…</em>でも同じことができます。
@@ -52,6 +54,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="first-steps">はじめの一歩：最初の10分</h2>
+  <Shot name="window" lang={lang} />
   <p>
     都市は、電力、道路、そして建てる余地の3つがそろった場所で成長します。ツールはマップの左側にあります。ツールを選ぶと価格が表示され、<a href={manual('/mechanics/#tools')}>全ツールの表</a>にも一覧があります。
   </p>
@@ -89,6 +92,7 @@ const manual = (path) => manualPath(lang, path);
   </div>
 
   <h2 id="load-and-save">読み込みと保存</h2>
+  <Shot name="sampleCities" lang={lang} />
   <p>
     <kbd>Ctrl</kbd>+<kbd>O</kbd>で都市を読み込み、<kbd>Ctrl</kbd>+<kbd>S</kbd>で保存し、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>で名前を付けて保存します。<em>ゲーム → 最近使った都市</em>には、最近開いた都市が並びます。
     保存が途中で失敗しても、以前のファイルが壊れることはありません。保存した都市は1つのファイルで、別のコンピューターにコピーできます。
@@ -101,6 +105,7 @@ const manual = (path) => manualPath(lang, path);
   </p>
 
   <h2 id="settings">設定</h2>
+  <Shot name="settings" lang={lang} />
   <p>
     <em>オプション → 設定…</em>（<kbd>Ctrl</kbd>+<kbd>,</kbd>）では、サウンド、なめらかな拡大縮小、揺れと点滅の無効化、
     難易度、配色テーマ（ライト、ダーク、ハイコントラスト）、ズーム、画面の表示サイズ、言語を設定できます。オプションメニューでは、<em>予算の自動編成</em>、<em>自動整地</em>、<em>出来事の場所へ自動移動</em>、<em>災害</em>のオン・オフも切り替えられます。選んだ内容はゲームが覚えています。

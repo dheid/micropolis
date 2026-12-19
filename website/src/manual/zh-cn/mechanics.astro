@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -179,6 +180,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">目标与情景</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     经典游戏没有最终目标：你把城市发展到自己满意的规模和品质，等级和评分会显示你走了多远。七个<em>情景</em>则有目标。每个情景从指定的年份开始，带着一个难题和一个期限；
     期限一到，城市就会受到评判，你要么获胜，要么被罢免。

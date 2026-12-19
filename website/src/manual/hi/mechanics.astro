@@ -1,6 +1,7 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
+import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
 const manual = (path) => manualPath(lang, path);
 ---
@@ -201,6 +202,7 @@ const manual = (path) => manualPath(lang, path);
   </table>
 
   <h2 id="the-goal">लक्ष्य और परिदृश्य</h2>
+  <Shot name="scenario" lang={lang} />
   <p>
     क्लासिक खेल का कोई अंतिम लक्ष्य नहीं है: आप शहर को ऐसे आकार और गुणवत्ता तक बढ़ाते हैं जो आपको अच्छा लगे, और श्रेणी और स्कोर
     बताते हैं कि आप कितना आगे आए हैं। सात <em>परिदृश्यों</em> में लक्ष्य होता है। हर एक किसी दिए हुए साल में एक समस्या और एक समय-सीमा के साथ शुरू होता है;
