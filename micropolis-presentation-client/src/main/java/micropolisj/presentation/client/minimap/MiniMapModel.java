@@ -8,6 +8,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
+import micropolisj.foundation.view.ZoneFilter;
 
 /**
  * The small map: the city it shows, the map state chosen, and the frame of the main map that a
@@ -22,6 +23,9 @@ public final class MiniMapModel {
   private final MapListener recentering = new CityRecentering(this::centerOnCityCenter);
   @Getter private MapSource city;
   @Getter private MapState state = MapState.ALL;
+
+  /** What the zone filter map lets through; it is not saved. */
+  @Getter private ZoneFilter filter = ZoneFilter.open();
 
   public MiniMapModel(MapSource city, MiniMapViewport viewport) {
     this.city = checkNotNull(city);
@@ -50,6 +54,15 @@ public final class MiniMapModel {
     checkNotNull(newState);
     if (state != newState) {
       state = newState;
+      changed();
+    }
+  }
+
+  /** Shows on the zone filter map what the new filter lets through. */
+  public void setFilter(ZoneFilter newFilter) {
+    checkNotNull(newFilter);
+    if (!filter.equals(newFilter)) {
+      filter = newFilter;
       changed();
     }
   }

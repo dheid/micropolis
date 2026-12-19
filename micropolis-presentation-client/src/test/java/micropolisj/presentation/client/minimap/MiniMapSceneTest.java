@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapSource;
+import micropolisj.foundation.view.ZoneFilter;
 import org.junit.jupiter.api.Test;
 
 class MiniMapSceneTest {
@@ -16,7 +17,7 @@ class MiniMapSceneTest {
   private static final int YELLOW = 0xffffff00;
 
   private static MiniMapCell cell(MapSource city, MapState state) {
-    return MiniMapScene.cellAt(city, state, 1, 1);
+    return MiniMapScene.cellAt(city, state, ZoneFilter.open(), 1, 1);
   }
 
   @Test

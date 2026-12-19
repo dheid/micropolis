@@ -23,5 +23,6 @@ public enum MapState {
   TRAFFIC_OVERLAY, // TDMAP
   POWER_OVERLAY, // PRMAP
   FIRE_OVERLAY, // FIMAP
-  POLICE_OVERLAY // POMAP
+  POLICE_OVERLAY, // POMAP
+  FILTER_OVERLAY // the dynamic zone filter of the Unix version
 }

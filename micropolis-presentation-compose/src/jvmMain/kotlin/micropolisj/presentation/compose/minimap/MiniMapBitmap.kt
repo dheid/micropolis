@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
+import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.minimap.MiniMapScene
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -18,11 +19,16 @@ private const val GREEN_SHIFT = 8
 private const val BYTE = 0xFF
 
 /**
- * The tiles of [city] on the small map, three pixels each, kept as pixels so that a changed tile is
- * drawn again alone instead of the whole map. [image] makes the picture of them, once for all that
- * changed since the last one.
+ * The tiles of [city] on the small map, three pixels each, with those the zone filter map rejects
+ * under [filter] as bare ground, kept as pixels so that a changed tile is drawn again alone instead
+ * of the whole map. [image] makes the picture of them, once for all that changed since the last
+ * one.
  */
-internal class MiniMapBitmap(private val city: MapSource, private val images: MiniMapTileImages) {
+internal class MiniMapBitmap(
+  private val city: MapSource,
+  private val images: MiniMapTileImages,
+  private val filter: ZoneFilter,
+) {
   private val width = city.tiles().width
   private val height = city.tiles().height
   private val pixels = IntArray(width * TILE * height * TILE)
@@ -50,7 +56,7 @@ internal class MiniMapBitmap(private val city: MapSource, private val images: Mi
   fun image(): ImageBitmap = cached ?: makeImage().also { cached = it }
 
   private fun drawCell(state: MapState, x: Int, y: Int) {
-    val cell = MiniMapScene.cellAt(city, state, x, y)
+    val cell = MiniMapScene.cellAt(city, state, filter, x, y)
     val tilePixels = if (cell.isColor) null else images.of(cell.tile())
     for (row in 0 until TILE) {
       for (column in 0 until TILE) {

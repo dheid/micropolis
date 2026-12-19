@@ -22,6 +22,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
+import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.presentation.client.minimap.ViewFrame
 
@@ -31,11 +32,13 @@ private val BLACK = Color.Black
 private val YELLOW = Color.Yellow
 
 // the map states whose tiles depend on the overlays, which change without a changed tile
-private val FOLLOWING_OVERLAYS = setOf(MapState.TRAFFIC_OVERLAY, MapState.LANDVALUE_OVERLAY)
+private val FOLLOWING_OVERLAYS =
+  setOf(MapState.TRAFFIC_OVERLAY, MapState.LANDVALUE_OVERLAY, MapState.FILTER_OVERLAY)
 
 /**
  * The whole [city] in the map [state], as large as the box it is in, with the [frame] of the main
- * map outlined. A changed tile is drawn again alone; the overlay sections are drawn over it.
+ * map outlined; the zone filter map shows what [filter] lets through. A changed tile is drawn again
+ * alone; the overlay sections are drawn over it.
  */
 @Composable
 internal fun MiniMapPicture(
@@ -43,16 +46,17 @@ internal fun MiniMapPicture(
   state: MapState,
   frame: ViewFrame?,
   modifier: Modifier = Modifier,
+  filter: ZoneFilter = ZoneFilter.open(),
 ) {
   val frames = remember { TileFrames.load() }
   val images = remember { MiniMapTileImages(frames) }
-  val map = remember(city) { MiniMapBitmap(city, images) }
-  var shades by remember(city, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
+  val map = remember(city, filter) { MiniMapBitmap(city, images, filter) }
+  var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
   // read by the canvas, so that it draws again when the bitmap changed
-  var version by remember(city, state) { mutableIntStateOf(0) }
-  remember(city, state) { map.draw(state) }
+  var version by remember(map, state) { mutableIntStateOf(0) }
+  remember(map, state) { map.draw(state) }
 
-  DisposableEffect(city, state) {
+  DisposableEffect(map, state) {
     val listener =
       object : MapListener {
         override fun tileChanged(xpos: Int, ypos: Int) {

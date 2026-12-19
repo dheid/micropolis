@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
+import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.minimap.ViewFrame
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -35,21 +36,29 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-/** What the small map shows right now; it changes with the state, the city and the frame. */
-private data class Shown(val city: MapSource, val state: MapState, val frame: ViewFrame)
+/**
+ * What the small map shows right now; it changes with the state, the filter, the city and the
+ * frame.
+ */
+private data class Shown(
+  val city: MapSource,
+  val state: MapState,
+  val filter: ZoneFilter,
+  val frame: ViewFrame,
+)
 
 /**
  * The small map of [model]: a chip with the name of the map that opens the maps of its group (the
  * group is chosen with [MiniMapGroups]), the legend, and the whole city with the frame of the main
  * map. A click or a drag moves the main map there, the arrow keys move it while the small map has
- * the focus.
+ * the focus. The zone filter map has its sliders below it.
  */
 @Composable
 public fun MiniMapScreen(model: MiniMapModel) {
   val shown by
     rememberModelState(
       model,
-      read = { Shown(it.city, it.state, it.frame()) },
+      read = { Shown(it.city, it.state, it.filter, it.frame()) },
       attach = { source, changed ->
         val stop = source.subscribe { changed() }
         val detach: () -> Unit = { stop.run() }
@@ -62,6 +71,9 @@ public fun MiniMapScreen(model: MiniMapModel) {
   ) {
     MapChoice(shown.state, model::select)
     MiniMapView(model, shown)
+    if (shown.state == MapState.FILTER_OVERLAY) {
+      ZoneFilterPanel(shown.filter) { model.filter = it }
+    }
   }
 }
 
@@ -81,6 +93,7 @@ private fun MiniMapView(model: MiniMapModel, shown: Shown) {
     city = shown.city,
     state = shown.state,
     frame = shown.frame,
+    filter = shown.filter,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)

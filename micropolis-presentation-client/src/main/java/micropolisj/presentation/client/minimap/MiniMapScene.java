@@ -21,6 +21,7 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.foundation.view.OverlayView;
+import micropolisj.foundation.view.ZoneFilter;
 
 /**
  * What the small map shows of a city in a map state: for each tile an image or a color, and the
@@ -71,8 +72,12 @@ public final class MiniMapScene {
   private MiniMapScene() {}
 
   /** What the tile at the place shows in the map state. */
-  public static MiniMapCell cellAt(MapSource city, MapState state, int x, int y) {
+  public static MiniMapCell cellAt(
+      MapSource city, MapState state, ZoneFilter filter, int x, int y) {
     char tile = city.tiles().getTile(x, y);
+    if (state == MapState.FILTER_OVERLAY) {
+      return filteredCell(city, filter, x, y, tile);
+    }
     TileRule rule = RULES.get(state);
     return rule == null ? MiniMapCell.ofTile(tile) : rule.cell(city, x, y, tile);
   }
@@ -104,6 +109,13 @@ public final class MiniMapScene {
     }
     int offset = state == MapState.POLLUTE_OVERLAY ? POLLUTION_OFFSET : 0;
     return value -> MiniMapLevels.level(offset + value);
+  }
+
+  // as in the original, each built tile is judged by the values at its own place
+  private static MiniMapCell filteredCell(
+      MapSource city, ZoneFilter filter, int x, int y, char tile) {
+    boolean built = (tile & LOMASK) > LAST_UNDEVELOPED_TILE;
+    return MiniMapCell.ofTile(built && !filter.accepts(city.overlays(), x, y) ? DIRT : tile);
   }
 
   private static TileRule zonesOnly(IntPredicate shown) {

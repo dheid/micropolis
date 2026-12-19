@@ -25,6 +25,10 @@ final class FixedMap {
     return new FixedMap((char) 0, /* powered= */ false, value).source();
   }
 
+  static MapSource measured(char tile, int value) {
+    return new FixedMap(tile, /* powered= */ false, value).source();
+  }
+
   static MapSource poweredOrNot(char tile, boolean powered) {
     return new FixedMap(tile, powered, 0).source();
   }
