@@ -56,6 +56,14 @@ public final class TileSpec {
 
   @Getter private final boolean zone;
 
+  /**
+   * Whether the tile has a pollution value of its own, read once because the land scan asks every
+   * tile of the map for it.
+   */
+  private final boolean pollutionGiven;
+
+  private final int pollution;
+
   @Getter
   @Setter(AccessLevel.PACKAGE)
   private @Nullable BuildingInfo buildingInfo;
@@ -70,6 +78,9 @@ public final class TileSpec {
     canConduct = getBooleanAttribute("conducts");
     overWater = getBooleanAttribute("overwater");
     zone = getBooleanAttribute("zone");
+    String ownPollution = getAttribute("pollution");
+    pollutionGiven = ownPollution != null;
+    pollution = ownPollution == null ? 0 : Integer.parseInt(ownPollution);
   }
 
   public static TileSpec parse(int tileNumber, String tileName, String inStr, Properties tilesRc) {
@@ -134,9 +145,8 @@ public final class TileSpec {
   }
 
   public int getPollutionValue() {
-    String v = getAttribute("pollution");
-    if (v != null) {
-      return Integer.parseInt(v);
+    if (pollutionGiven) {
+      return pollution;
     } else if (owner != null) {
       // pollution inherits from building tile
       return owner.getPollutionValue();
