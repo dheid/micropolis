@@ -29,6 +29,13 @@ class SettingsActionsTest {
   }
 
   @Test
+  void togglePieMenuSwitchesItOffAndStoresThat() {
+    actions.togglePieMenu();
+
+    assertThat(new UserSettings(store).getOptions().pieMenu()).isFalse();
+  }
+
+  @Test
   void toggleSoundNotifiesTheListener() {
     actions.toggleSound();
 

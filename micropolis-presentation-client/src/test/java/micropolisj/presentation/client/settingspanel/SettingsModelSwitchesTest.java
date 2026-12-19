@@ -23,10 +23,15 @@ class SettingsModelSwitchesTest {
   void takesTheSwitchesThatAreOnByDefault() {
     model.setAutosave(false);
     model.setPauseInBackground(false);
+    model.setPieMenu(false);
     model.setZoom(32);
 
     assertThat(model.getOptions())
         .isEqualTo(
-            GameOptions.defaults().withAutosave(false).withPauseInBackground(false).withZoom(32));
+            GameOptions.defaults()
+                .withAutosave(false)
+                .withPauseInBackground(false)
+                .withPieMenu(false)
+                .withZoom(32));
   }
 }

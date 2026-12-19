@@ -189,8 +189,10 @@ With **Options → Auto Goto**, as in the original, the view jumps to the place 
 that has one; it stays put while you are drawing with a tool. The city file stores the choice.
 
 Ctrl and the mouse wheel zoom the map at the pointer. Drag it with the middle mouse button, or hold Space and drag with
-the left one. A right click queries a tile with any tool selected; hold the button and drag to query every tile you
-pass.
+the left one. A right click opens a pie menu of the tools at the pointer, with names and prices; click a tool, or hold the button,
+move and release. Without the mouse, the menu key or Shift+F10 opens it at the middle of the map, the arrow keys turn,
+Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
+queries a tile with any tool selected, and dragging queries every tile you pass.
 
 **Options → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether

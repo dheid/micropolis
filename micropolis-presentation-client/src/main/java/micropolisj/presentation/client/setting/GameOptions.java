@@ -30,7 +30,8 @@ public record GameOptions(
     @With boolean praise,
     @With boolean explanations,
     @With boolean undo,
-    @With boolean announceScenario) {
+    @With boolean announceScenario,
+    @With boolean pieMenu) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -61,7 +62,8 @@ public record GameOptions(
         /* praise= */ true,
         /* explanations= */ true,
         /* undo= */ false,
-        /* announceScenario= */ false);
+        /* announceScenario= */ false,
+        /* pieMenu= */ true);
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -81,7 +83,8 @@ public record GameOptions(
         praise,
         explanations,
         undo,
-        announceScenario);
+        announceScenario,
+        pieMenu);
   }
 
   /**

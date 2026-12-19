@@ -35,6 +35,10 @@ public final class SettingsModel {
             smooth ? InterpolationMode.BILINEAR : InterpolationMode.NEAREST_NEIGHBOR);
   }
 
+  public void setPieMenu(boolean on) {
+    options = options.withPieMenu(on);
+  }
+
   public void setSound(boolean on) {
     options = options.withSound(on);
   }

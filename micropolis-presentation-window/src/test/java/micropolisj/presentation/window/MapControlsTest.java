@@ -20,7 +20,13 @@ class MapControlsTest {
   private final UserSettings settings = InMemorySettings.create();
   private boolean autoGo = true;
   private final MapControls controls =
-      new MapControls(map, new ToolFixture().getTools(), settings, () -> autoGo);
+      new MapControls(
+          map,
+          new ToolFixture().getTools(),
+          settings,
+          () -> autoGo,
+          new FakeScheduler(),
+          tool -> {});
 
   private void showTenTiles() {
     map.getView().resize(10 * TILE, 10 * TILE);

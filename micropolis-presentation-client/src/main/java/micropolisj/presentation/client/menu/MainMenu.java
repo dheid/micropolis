@@ -167,6 +167,8 @@ public final class MainMenu {
                 "menu.options.announce_scenario",
                 state.isAnnouncesScenario(),
                 actions.get("menu.options.announce_scenario")),
+            commands.check(
+                "menu.options.pie_menu", state.isPieMenu(), actions.get("menu.options.pie_menu")),
             new MenuSeparator(),
             commands.plain("menu.options.settings", actions.get("menu.options.settings")),
             commands.check(

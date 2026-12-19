@@ -26,6 +26,7 @@ final class MenuActions {
     actions.put("menu.options.auto_budget", game::toggleAutoBudget);
     actions.put("menu.options.auto_bulldoze", game::toggleAutoBulldoze);
     actions.put("menu.options.auto_goto", game::toggleAutoGo);
+    actions.put("menu.options.pie_menu", preferences::togglePieMenu);
     actions.put("menu.options.disasters", game::toggleDisasters);
     for (int level = GameLevel.MIN_LEVEL; level <= GameLevel.MAX_LEVEL; level++) {
       int chosen = level;

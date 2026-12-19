@@ -60,7 +60,8 @@ class MainMenuActionsTest {
             /* sound= */ true,
             /* announceScenario= */ false,
             InterpolationMode.BILINEAR,
-            /* undo= */ false);
+            /* undo= */ false,
+            /* pieMenuOn= */ true);
 
     game.command(OPTIONS, "menu.options.smooth_scaling").action().run();
 
@@ -91,7 +92,8 @@ class MainMenuActionsTest {
             /* sound= */ true,
             /* announceScenario= */ false,
             InterpolationMode.BILINEAR,
-            /* undo= */ true);
+            /* undo= */ true,
+            /* pieMenuOn= */ true);
 
     game.command("menu.edit", "menu.edit.undo").action().run();
 

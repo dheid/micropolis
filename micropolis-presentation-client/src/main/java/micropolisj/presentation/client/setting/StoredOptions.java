@@ -27,6 +27,7 @@ public final class StoredOptions {
   private static final String ANNOUNCE_SCENARIO_KEY = "announceScenario";
 
   private static final String UNDO_KEY = "undo";
+  private static final String PIE_MENU_KEY = "pie_menu";
 
   private StoredOptions() {}
 
@@ -49,7 +50,8 @@ public final class StoredOptions {
         preferences.getBoolean(PRAISE_KEY, defaults.praise()),
         preferences.getBoolean(EXPLANATIONS_KEY, defaults.explanations()),
         preferences.getBoolean(UNDO_KEY, defaults.undo()),
-        preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()));
+        preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
+        preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()));
   }
 
   private static <E extends Enum<E>> E readEnum(
@@ -77,6 +79,7 @@ public final class StoredOptions {
     preferences.storeBoolean(EXPLANATIONS_KEY, options.explanations());
     preferences.storeBoolean(UNDO_KEY, options.undo());
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
+    preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
     if (options.language().isEmpty()) {
       preferences.forget(LANGUAGE_KEY);
     } else {

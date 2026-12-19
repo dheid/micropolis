@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.timing.Scheduler;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.map.AutoFollow;
 import micropolisj.presentation.client.map.DragPan;
 import micropolisj.presentation.client.map.MapCursor;
@@ -13,6 +15,7 @@ import micropolisj.presentation.client.map.MapPointer;
 import micropolisj.presentation.client.map.MapView;
 import micropolisj.presentation.client.map.MapWheel;
 import micropolisj.presentation.client.map.MapZoom;
+import micropolisj.presentation.client.pie.PieMenu;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.tool.PointerTools;
 import micropolisj.presentation.compose.map.CityMapState;
@@ -24,6 +27,7 @@ final class MapControls {
   private final PointerTools tools;
   private final UserSettings settings;
   private final AutoFollow autoFollow;
+  private final PieMenu pie;
 
   @Getter(AccessLevel.PACKAGE)
   private final MapZoom zoom;
@@ -34,12 +38,19 @@ final class MapControls {
   /**
    * @param autoGo whether the city wants the view to follow its events
    */
-  MapControls(CityMapState map, PointerTools tools, UserSettings settings, BooleanSupplier autoGo) {
+  MapControls(
+      CityMapState map,
+      PointerTools tools,
+      UserSettings settings,
+      BooleanSupplier autoGo,
+      Scheduler timers,
+      Consumer<MicropolisTool> choose) {
     this.map = map;
     this.tools = tools;
     this.settings = settings;
     zoom = new MapZoom(map.getView(), settings);
     cursor = new MapCursor(map.getView(), tools);
+    pie = new PieMenu(map.getView(), timers, () -> settings.getOptions().pieMenu(), choose);
     autoFollow = new AutoFollow(autoGo, tools::isDrawing, map.getView());
   }
 
@@ -53,9 +64,9 @@ final class MapControls {
     MapView view = map.getView();
     MapPointer pointer =
         new MapPointer(
-            view, tools, cursor, new DragPan(view, spaceHeld), map.getTools()::hideCursor);
+            view, tools, cursor, new DragPan(view, spaceHeld), map.getTools()::hideCursor, pie);
     MapWheel wheel = new MapWheel(() -> settings.getOptions().wheel(), zoom::step, view);
-    map.setInput(new MapInput(pointer, wheel, cursor, cursor::show, guard));
+    map.setInput(new MapInput(pointer, wheel, cursor, pie, cursor::show, guard));
   }
 
   /** Draws the map with the motion and the smoothing that the stored options ask for. */

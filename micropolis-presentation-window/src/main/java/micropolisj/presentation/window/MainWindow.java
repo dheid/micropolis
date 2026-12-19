@@ -224,7 +224,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new ToolController(map.getState().getTools(), () -> getPlayed().getToolTarget(), strokes);
     controls =
         new MapControls(
-            map.getState(), tools, settings, () -> getPlayed().getSettings().getOptions().autoGo());
+            map.getState(),
+            tools,
+            settings,
+            () -> getPlayed().getSettings().getOptions().autoGo(),
+            timers,
+            this::choosePieTool);
     controls.showOptions();
     cursor = controls.getCursor();
     zoom = controls.getZoom();
@@ -364,6 +369,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return new GameKeys(new ToolKeys(palette), content, secretFinder);
   }
 
+  private void choosePieTool(MicropolisTool tool) {
+    palette.select(tool);
+  }
+
   private void useTool(@Nullable MicropolisTool tool) {
     tools.setTool(tool);
     sounds.playTool(tool);
@@ -447,7 +456,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         settings.getOptions().sound(),
         settings.getOptions().announceScenario(),
         map.getState().getInterpolationMode(),
-        settings.getOptions().undo());
+        settings.getOptions().undo(),
+        settings.getOptions().pieMenu());
     menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),

@@ -6,13 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.presentation.client.pie.PieArea;
 
 /**
  * The part of the large map that is shown: the size of a tile in pixels and the pixel of the map at
  * the top left corner of the view. It never shows space beyond the edges of the map; a map smaller
  * than the view is shown from its top left corner.
  */
-public final class MapView {
+public final class MapView implements PieArea {
   private final List<Runnable> listeners = new ArrayList<>();
   @Getter private int columns;
   @Getter private int rows;

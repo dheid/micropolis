@@ -29,7 +29,8 @@ class GameOptionsTest {
                 /* praise= */ true,
                 /* explanations= */ true,
                 /* undo= */ false,
-                /* announceScenario= */ false));
+                /* announceScenario= */ false,
+                /* pieMenu= */ true));
   }
 
   @Test
@@ -52,7 +53,8 @@ class GameOptionsTest {
                 /* praise= */ true,
                 /* explanations= */ true,
                 /* undo= */ false,
-                /* announceScenario= */ false));
+                /* announceScenario= */ false,
+                /* pieMenu= */ true));
   }
 
   @Test
@@ -75,7 +77,8 @@ class GameOptionsTest {
                 /* praise= */ true,
                 /* explanations= */ true,
                 /* undo= */ false,
-                /* announceScenario= */ false));
+                /* announceScenario= */ false,
+                /* pieMenu= */ true));
   }
 
   @Test

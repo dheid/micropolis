@@ -4,6 +4,7 @@ import java.util.Random;
 import java.util.Set;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.map.DragPan;
 import micropolisj.presentation.client.map.MapCursor;
@@ -13,6 +14,7 @@ import micropolisj.presentation.client.map.MapView;
 import micropolisj.presentation.client.map.PointerAt;
 import micropolisj.presentation.client.map.PointerButton;
 import micropolisj.presentation.client.map.ToolMark;
+import micropolisj.presentation.client.pie.PieMenu;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolOutcome;
 
@@ -35,7 +37,8 @@ class ToolFixture {
           tools,
           new MapCursor(view, tools),
           new DragPan(view, () -> false),
-          layer::hideCursor);
+          layer::hideCursor,
+          new PieMenu(view, new FakeScheduler(), () -> false, tool -> {}));
 
   /** The pointer over the middle of the tile in column and row {@code x}. */
   static PointerAt pointerAt(int x, boolean control) {

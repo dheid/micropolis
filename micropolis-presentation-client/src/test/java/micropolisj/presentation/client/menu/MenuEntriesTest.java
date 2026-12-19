@@ -27,7 +27,8 @@ class MenuEntriesTest {
             sound,
             /* announceScenario= */ false,
             interpolation,
-            /* undo= */ false);
+            /* undo= */ false,
+            /* pieMenuOn= */ true);
   }
 
   @Test
@@ -55,7 +56,8 @@ class MenuEntriesTest {
             /* sound= */ true,
             /* announceScenario= */ true,
             InterpolationMode.NEAREST_NEIGHBOR,
-            /* undo= */ false);
+            /* undo= */ false,
+            /* pieMenuOn= */ true);
 
     assertThat(game.command(OPTIONS, "menu.options.announce_scenario").selected()).isTrue();
   }
