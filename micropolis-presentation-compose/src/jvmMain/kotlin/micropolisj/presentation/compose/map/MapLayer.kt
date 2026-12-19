@@ -43,7 +43,8 @@ internal class MapLayer(
   private val columns = tiles.width
   private val rows = tiles.height
   private val scope = CanvasDrawScope()
-  private val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
+  /** The picture of all tiles, which the chunks copy. */
+  val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
   private val canvas = Canvas(image)
   private val chunkColumns = (columns + CHUNK_TILES - 1) / CHUNK_TILES
   private val chunkRows = (rows + CHUNK_TILES - 1) / CHUNK_TILES

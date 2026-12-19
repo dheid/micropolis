@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
@@ -12,6 +13,7 @@ import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
+import micropolisj.foundation.view.SpriteView
 import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkLine
@@ -68,10 +70,11 @@ internal fun sceneOf(
   rowOffset: (Int) -> Int = { 0 },
   cursor: ToolMark? = null,
   chalk: List<ChalkLine> = emptyList(),
+  sprites: Array<SpriteView> = layer.city.sprites().get(),
 ): MapScene =
   MapScene(
     layer = layer,
-    sprites = layer.city.sprites().get(),
+    sprites = sprites,
     originX = origin.x,
     originY = origin.y,
     tileSize = tileSize,
@@ -93,10 +96,13 @@ internal fun rendered(
   pixelScale: Float = 1f,
 ): BufferedImage {
   val pictures = MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), TileSheets()))
+  return picture(width, height) { drawMap(scene, pictures, pixelScale) }
+}
+
+/** What [draw] draws on a canvas of [width] by [height] pixels. */
+internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): BufferedImage {
   val composed =
-    ImageComposeScene(width = width, height = height) {
-      Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, pixelScale) }
-    }
+    ImageComposeScene(width = width, height = height) { Canvas(Modifier.fillMaxSize(), draw) }
   val png =
     try {
       checkNotNull(composed.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
