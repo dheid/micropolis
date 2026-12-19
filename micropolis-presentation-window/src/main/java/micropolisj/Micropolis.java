@@ -20,6 +20,7 @@ import micropolisj.presentation.window.JavaPreferenceStore;
 import micropolisj.presentation.window.MainWindow;
 import micropolisj.subsystem.platform.AppIcon;
 import micropolisj.subsystem.platform.DisplayScaling;
+import micropolisj.subsystem.platform.IntegratedGraphics;
 
 /** Entry point of the game: runs the Compose application with the main window until it closes. */
 public final class Micropolis {
@@ -32,6 +33,7 @@ public final class Micropolis {
   private Micropolis() {}
 
   public static void main(String[] args) {
+    IntegratedGraphics.prefer(System.getProperties());
     new DisplayRequirement(GraphicsEnvironment.isHeadless(), GuiStrings.STRINGS)
         .exitUnlessMet(System::exit);
     UserSettings settings =
