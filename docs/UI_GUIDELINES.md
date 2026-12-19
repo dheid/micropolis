@@ -439,7 +439,7 @@ large empty area beside them.
 - A segmented control (a row of adjacent buttons of which one is selected, with the group label) suits two to
   four short options next to the content they change, and takes less room than radio buttons. Use the shared
   `SegmentedChoice` (`compose.choice`): a track in a faint tint with the chosen segment raised, bold and outlined, so
-  that the choice shows without color; it is one stop of the Tab key, and the arrow keys move the choice.
+  that the choice shows without color (high contrast inverts the chosen segment, `invertedChoiceGap`); it is one stop of the Tab key, and the arrow keys move the choice.
 - A list of items to choose from (scenarios, sample cities) is the shared `ChoiceList`
   under a heading, whose chosen item is tinted and bold.
 - Round arrow buttons over the edges of a preview instead of wide text buttons for stepping through items (a disabled
