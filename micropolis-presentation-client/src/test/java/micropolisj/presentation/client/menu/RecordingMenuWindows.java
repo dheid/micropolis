@@ -31,6 +31,11 @@ final class RecordingMenuWindows implements MenuWindows {
   }
 
   @Override
+  public void checkForUpdates() {
+    opened.add("updates");
+  }
+
+  @Override
   public void reportProblem() {
     opened.add("report");
   }

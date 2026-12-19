@@ -157,6 +157,7 @@ public final class MainMenu {
   private MenuGroup helpMenu() {
     List<MenuEntry> entries = new ArrayList<>();
     entries.add(commands.plain("menu.help.manual", actions.get("menu.help.manual")));
+    entries.add(commands.plain("menu.help.updates", actions.get("menu.help.updates")));
     entries.add(commands.plain("menu.help.report", actions.get("menu.help.report")));
     if (state.isSecretsOffered()) {
       entries.add(commands.plain("menu.help.secrets", actions.get("menu.help.secrets")));

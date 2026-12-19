@@ -54,7 +54,10 @@ class MainMenuTest {
     assertThat(fixture().group(HELP).entries())
         .extracting(entry -> ((MenuCommand) entry).label())
         .containsExactly(
-            text("menu.help.manual"), text("menu.help.report"), text("menu.help.about"));
+            text("menu.help.manual"),
+            text("menu.help.updates"),
+            text("menu.help.report"),
+            text("menu.help.about"));
   }
 
   @Test

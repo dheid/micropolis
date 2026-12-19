@@ -2,7 +2,9 @@
 // whatever draws it. ClientArchitectureTest keeps every UI toolkit out of it.
 module micropolis.presentation.client {
   requires com.google.common;
+  requires com.fasterxml.jackson.annotation;
   requires org.slf4j;
+  requires tools.jackson.databind;
   requires micropolis.gameplay;
   requires static lombok;
   requires static org.jspecify;
@@ -36,4 +38,9 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.settingspanel;
   exports micropolisj.presentation.client.text;
   exports micropolisj.presentation.client.tool;
+  exports micropolisj.presentation.client.update;
+
+  // Jackson reads the answer of GitHub into the records of the check
+  opens micropolisj.presentation.client.update to
+      tools.jackson.databind;
 }

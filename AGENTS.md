@@ -673,7 +673,9 @@ treated as **untrusted input**.
   traversal from data inside files.
 - No network access, telemetry or update checks without the maintainer's explicit decision and
   an opt-in for players. The only network access is `HttpReportService` (maintainer decision, #176): it sends a problem
-  report to `report-server/` when the player presses Send, after showing what is sent.
+  report to `report-server/` when the player presses Send, after showing what is sent; and `HttpReleaseSource`
+  (#178): **Help → Check for Updates** asks the GitHub releases API when the player chooses it, sends only a generic
+  user agent, reads at most 64 KiB and passes on only links into the releases of this repository.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or

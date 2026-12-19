@@ -136,8 +136,15 @@ runs:
         # The file outlives the job on the own runner, so the line is replaced instead of appended again.
         touch "$GRADLE_HOME_DIR/gradle.properties"
         # A backup suffix after -i, because the sed of macOS (BSD) requires one.
-        sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d' "$GRADLE_HOME_DIR/gradle.properties"
+        sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d;/^systemProp\.org\.gradle\.internal\.repository\./d' "$GRADLE_HOME_DIR/gradle.properties"
         rm -f "$GRADLE_HOME_DIR/gradle.properties.bak"
+        # Maven Central answers bursts of requests from the shared runner addresses with HTTP 429. Gradle
+        # retries such answers three times after 125 ms, which is too short to help, so it waits 1, 2, 4 ...
+        # seconds and tries six times (about a minute in all) before the build fails.
+        {
+          echo "systemProp.org.gradle.internal.repository.max.retries=6"
+          echo "systemProp.org.gradle.internal.repository.initial.backoff=1000"
+        } >> "$GRADLE_HOME_DIR/gradle.properties"
         if [ "$GAME_CACHE" != off ]; then
           echo "The build cache holds every task (game cache: $GAME_CACHE)."
         elif [ "$BUILD_LOGIC_CACHE" = true ]; then

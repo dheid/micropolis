@@ -110,7 +110,7 @@ AppImage, unless a tool such as AppImageLauncher added it to the menu.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
 evaluation. It works offline and collects no data; only a problem report that you read and send yourself
-leaves your computer. Curious mayors may stumble over
+and **Help → Check for Updates** (a request to GitHub that sends nothing but the name of the game) leave your computer. Curious mayors may stumble over
 secrets; once you have found one, the Help menu counts how many are still hidden.
 
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the

@@ -44,6 +44,7 @@ final class MenuActions {
     actions.put("menu.game.quit", windows::exit);
     actions.put("menu.game.settings", windows::settings);
     actions.put("menu.help.manual", windows::manual);
+    actions.put("menu.help.updates", windows::checkForUpdates);
     actions.put("menu.help.report", windows::reportProblem);
     actions.put("menu.help.about", windows::about);
     actions.put("menu.help.secrets", windows::secrets);
