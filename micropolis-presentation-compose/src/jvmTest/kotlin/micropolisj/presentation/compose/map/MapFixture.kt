@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.util.Random
@@ -56,24 +57,45 @@ internal fun drawn(
   height: Int,
   cursor: ToolMark? = null,
   chalk: List<ChalkLine> = emptyList(),
+): BufferedImage = rendered(sceneOf(layer, cursor = cursor, chalk = chalk), width, height)
+
+/** What the map shows of [layer] from [origin] in pixels of tiles [tileSize] large. */
+internal fun sceneOf(
+  layer: MapLayer,
+  origin: IntOffset = IntOffset.Zero,
+  tileSize: Int = TILE,
+  scaling: MapScaling = MapScaling.PIXELATED,
+  rowOffset: (Int) -> Int = { 0 },
+  cursor: ToolMark? = null,
+  chalk: List<ChalkLine> = emptyList(),
+): MapScene =
+  MapScene(
+    layer = layer,
+    sprites = layer.city.sprites().get(),
+    originX = origin.x,
+    originY = origin.y,
+    tileSize = tileSize,
+    rowOffset = rowOffset,
+    cursor = cursor,
+    preview = null,
+    chalk = chalk,
+    scaling = scaling,
+  )
+
+/**
+ * [scene] in a view of [width] by [height] pixels of the screen, a pixel of the map [pixelScale] of
+ * them.
+ */
+internal fun rendered(
+  scene: MapScene,
+  width: Int,
+  height: Int,
+  pixelScale: Float = 1f,
 ): BufferedImage {
   val pictures = MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), TileSheets()))
-  val scene =
-    MapScene(
-      layer = layer,
-      sprites = layer.city.sprites().get(),
-      originX = 0,
-      originY = 0,
-      tileSize = TILE,
-      rowOffset = { 0 },
-      cursor = cursor,
-      preview = null,
-      chalk = chalk,
-      scaling = MapScaling.PIXELATED,
-    )
   val composed =
     ImageComposeScene(width = width, height = height) {
-      Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
+      Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, pixelScale) }
     }
   val png =
     try {

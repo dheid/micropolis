@@ -75,6 +75,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The layer is not drawn any more. */
   internal fun release(released: MapLayer) {
+    released.release()
     if (layer === released) {
       layer = null
     }

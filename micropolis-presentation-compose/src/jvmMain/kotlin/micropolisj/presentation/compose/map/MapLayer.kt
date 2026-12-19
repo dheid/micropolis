@@ -7,7 +7,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
@@ -21,11 +23,15 @@ import micropolisj.presentation.compose.drawTile
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
 internal const val SHEET_TILE: Int = 16
 
+/** The edge of a chunk in the picture of the map, in pixels. */
+private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
+
 /**
  * The tiles of [city] in one picture, a tile [SHEET_TILE] pixels large, as [motion] shows them. It
  * draws a tile again only when the city reports that it changed, so the map is not drawn tile by
  * tile for every frame, and the tiles that loop when their next image is due; scrolling and zooming
- * only draw this picture elsewhere.
+ * only draw this picture elsewhere. The map draws the picture in [chunks], so that a change renews
+ * only the chunks it touches.
  */
 internal class MapLayer(
   val city: MapSource,
@@ -37,12 +43,29 @@ internal class MapLayer(
   private val columns = tiles.width
   private val rows = tiles.height
   private val scope = CanvasDrawScope()
-
-  /** The picture of all tiles. */
-  val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
+  private val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
   private val canvas = Canvas(image)
+  private val chunkColumns = (columns + CHUNK_TILES - 1) / CHUNK_TILES
+  private val chunkRows = (rows + CHUNK_TILES - 1) / CHUNK_TILES
 
-  /** Counts the changes of [image], so that the map draws again when it changed. */
+  /** The parts of the picture, row by row. */
+  val chunks: List<MapChunk> =
+    (0 until chunkRows).flatMap { row ->
+      (0 until chunkColumns).map { column ->
+        MapChunk(
+          IntRect(
+            column * CHUNK_PIXELS,
+            row * CHUNK_PIXELS,
+            minOf((column + 1) * CHUNK_PIXELS, image.width),
+            minOf((row + 1) * CHUNK_PIXELS, image.height),
+          ),
+          image.width,
+          image.height,
+        )
+      }
+    }
+
+  /** Counts the changes of the picture, so that the map draws again when it changed. */
   var tilesVersion: Int by mutableIntStateOf(0)
     private set
 
@@ -63,13 +86,36 @@ internal class MapLayer(
         }
       }
     }
+    chunks.forEach(MapChunk::changed)
   }
 
   /** Draws the tile at [x] and [y] anew. */
   fun draw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
       paint { drawTile(motion.shownTile(tiles, x, y), frames, sheets, SHEET_TILE, x, y) }
+      changedTile(x, y)
     }
+  }
+
+  /** Calls [action] with the picture of each chunk that has pixels in [area] of the picture. */
+  fun forEachChunkIn(area: IntRect, action: (MapChunk, ImageBitmap) -> Unit) {
+    val first = chunkColumnOf(area.left)
+    val last = chunkColumnOf(area.right - 1)
+    for (row in chunkRowOf(area.top)..chunkRowOf(area.bottom - 1)) {
+      for (column in first..last) {
+        val chunk = chunks[row * chunkColumns + column]
+        action(chunk, chunk.pictureOf(image))
+      }
+    }
+  }
+
+  private fun chunkColumnOf(pixel: Int): Int = (pixel / CHUNK_PIXELS).coerceIn(0, chunkColumns - 1)
+
+  private fun chunkRowOf(pixel: Int): Int = (pixel / CHUNK_PIXELS).coerceIn(0, chunkRows - 1)
+
+  /** Frees the pictures of the chunks. */
+  fun release() {
+    chunks.forEach(MapChunk::release)
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {
@@ -84,6 +130,7 @@ internal class MapLayer(
         for (x in 0 until columns) {
           if (tiles.isLooping(x, y)) {
             drawTile(tiles.getTile(x, y).code, frames, sheets, SHEET_TILE, x, y)
+            changedTile(x, y)
           }
         }
       }
@@ -103,7 +150,18 @@ internal class MapLayer(
     // the large map shows no overlay
   }
 
-  private fun paint(block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+  // the chunks that hold the tile, or the pixel beside it that smooth scaling mixes with it
+  private fun changedTile(x: Int, y: Int) {
+    val left = x * SHEET_TILE
+    val top = y * SHEET_TILE
+    for (row in chunkRowOf(top - 1)..chunkRowOf(top + SHEET_TILE)) {
+      for (column in chunkColumnOf(left - 1)..chunkColumnOf(left + SHEET_TILE)) {
+        chunks[row * chunkColumns + column].changed()
+      }
+    }
+  }
+
+  private fun paint(block: DrawScope.() -> Unit) {
     scope.draw(
       Density(1f),
       LayoutDirection.Ltr,

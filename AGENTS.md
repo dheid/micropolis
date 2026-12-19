@@ -1042,4 +1042,8 @@ once they turn into a general rule; delete them once fixed.
   pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
   lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
   `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
+- 2026-12-19 – Compose Desktop draws an `ImageBitmap` through `Image.makeFromBitmap`, which copies a mutable bitmap on
+  every draw, so the renderer uploads it as a new texture each frame – draw large pictures that rarely change from a
+  bitmap made with `setImmutable()` (`MapChunk`), which keeps its texture; a part of a picture keeps the shader placement of
+  the whole picture (`origin` in `MapScaling`), or smooth scaling rounds differently.
 
