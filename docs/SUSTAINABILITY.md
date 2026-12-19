@@ -40,6 +40,15 @@ timer, and by default the game halts the simulation while it is minimized or ano
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.
 
+## GPU
+
+On notebooks with two GPUs the game asks for the integrated one, because waking the discrete GPU for a 2D tile map costs
+power. `IntegratedGraphics` sets Skiko's `skiko.gpu.priority` to `integrated` in the launcher, so that `java -jar` and the
+packages behave alike; it applies to Metal and Direct3D, not to OpenGL on Linux. A player who wants the other GPU starts
+with `-Dskiko.gpu.priority=discrete`. Not yet verified on a machine with two GPUs: which GPU the OS tools show, frame
+rate and power. On macOS the system may also need `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`, which the
+jpackage template lacks.
+
 ## Measuring
 
 Measure the same way before and after a change and put both tables into the PR. CPU time says what the game costs; the
