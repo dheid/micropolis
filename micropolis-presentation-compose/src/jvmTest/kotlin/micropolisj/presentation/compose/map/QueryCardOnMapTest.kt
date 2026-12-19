@@ -26,6 +26,7 @@ import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -37,7 +38,13 @@ import org.junit.jupiter.api.Test
 class QueryCardOnMapTest {
   private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
   private val answer =
-    ZoneAnswer(4, 3, "Industrial", java.util.List.of(ZoneLevel("Crime", "Dangerous", 4, true)))
+    ZoneAnswer(
+      4,
+      3,
+      "Industrial",
+      java.util.List.of(ZoneLevel("Crime", "Dangerous", 4, true)),
+      java.util.List.of(),
+    )
 
   init {
     val view = state.view
@@ -60,6 +67,24 @@ class QueryCardOnMapTest {
     runOnIdle { state.query.show(answer) }
 
     onNodeWithText("Dangerous").assertExists()
+  }
+
+  @Test
+  fun showsTheCauseWithWhatToDoAboutIt() = runComposeUiTest {
+    show()
+    runOnIdle {
+      state.query.show(
+        ZoneAnswer(
+          4,
+          3,
+          "Residential",
+          java.util.List.of(),
+          java.util.List.of(ZoneExplanation("No power reaches this zone.", "Build a power plant.")),
+        )
+      )
+    }
+
+    onNodeWithText("Build a power plant.").assertExists()
   }
 
   @Test

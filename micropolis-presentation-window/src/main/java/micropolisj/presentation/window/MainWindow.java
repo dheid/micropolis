@@ -574,7 +574,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     return new ToolReactions(
         () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {
-          map.getState().getQuery().show(forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y)));
+          map.getState()
+              .getQuery()
+              .show(
+                  forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y), settings.getOptions()));
           secretFinder.queried(x, y);
         },
         () -> {

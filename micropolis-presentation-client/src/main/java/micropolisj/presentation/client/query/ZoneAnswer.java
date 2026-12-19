@@ -3,18 +3,23 @@ package micropolisj.presentation.client.query;
 import java.util.List;
 import java.util.ResourceBundle;
 import micropolisj.gameplay.ZoneStatus;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
 
 /**
- * What the query tool found at a place: the building as the title and its five levels.
+ * What the query tool found at a place: the building as the title, its five levels and, where
+ * something is wrong, the causes with what to do about them.
  *
  * @param x the column of the place that was queried
  * @param y its row
  * @param title the building at the place, or a general title where there is none
  * @param levels density, land value, crime, pollution and growth, in this order
+ * @param explanations the causes of what is wrong at the place, the most important first; empty
+ *     where nothing is wrong or the player switched the explanations off
  */
-public record ZoneAnswer(int x, int y, String title, List<ZoneLevel> levels) {
+public record ZoneAnswer(
+    int x, int y, String title, List<ZoneLevel> levels, List<ZoneExplanation> explanations) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
 
@@ -23,10 +28,11 @@ public record ZoneAnswer(int x, int y, String title, List<ZoneLevel> levels) {
 
   public ZoneAnswer {
     levels = List.copyOf(levels);
+    explanations = List.copyOf(explanations);
   }
 
-  /** The answer for {@code zone} at {@code x}, {@code y}. */
-  public static ZoneAnswer forZone(int x, int y, ZoneStatus zone) {
+  /** The answer for {@code zone} at {@code x}, {@code y}, explained as the options ask. */
+  public static ZoneAnswer forZone(int x, int y, ZoneStatus zone, GameOptions options) {
     String title =
         zone.getBuilding() == NO_BUILDING
             ? GuiStrings.STRINGS.getString("notification.query_hdr")
@@ -40,7 +46,16 @@ public record ZoneAnswer(int x, int y, String title, List<ZoneLevel> levels) {
             good("query.value", zone.getLandValue()),
             bad("query.crime", zone.getCrimeLevel()),
             bad("query.pollution", zone.getPollution()),
-            good("query.growth", zone.getGrowthRate())));
+            good("query.growth", zone.getGrowthRate())),
+        options.explanations() ? explanationsOf(zone) : List.of());
+  }
+
+  private static List<ZoneExplanation> explanationsOf(ZoneStatus zone) {
+    return zone.getCauses().stream()
+        .map(cause ->
+            new ZoneExplanation(
+                label("query.cause." + cause.name()), label("query.action." + cause.name())))
+        .toList();
   }
 
   /** A measure whose higher levels are welcome, as density and growth are. */

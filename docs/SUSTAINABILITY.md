@@ -165,8 +165,8 @@ Neither IGDA document asks every game to take up these themes. The points below 
 The Playbook names four predictors of pro-environmental behavior: knowledge, attitude, perceived self-efficacy and
 hope. What that means for a city builder:
 
-- Show causes: a player should be able to see why a place is polluted and what follows from it (planned query tool
-  and advisors, [ROADMAP.md](ROADMAP.md)).
+- Show causes: a player should be able to see why a place is polluted and what follows from it (the query card names the
+  causes of a place and what to do about them; advisors are planned, [ROADMAP.md](ROADMAP.md)).
 - Never present a problem without something the player can do about it ([Rules](#rules)).
 - Let trade-offs come from the rules and conflicting goals rather than from lecturing text.
 - Important information belongs in the game itself, not in a text overlay that is easy to skip.

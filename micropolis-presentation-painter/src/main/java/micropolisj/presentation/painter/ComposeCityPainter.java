@@ -12,6 +12,7 @@ import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.query.ZoneAnswer;
 import micropolisj.presentation.client.query.ZoneQueryBoard;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.compose.picture.MapSection;
 import micropolisj.presentation.compose.picture.PlaytestPictures;
 import micropolisj.presentation.playtest.picture.CityPainter;
@@ -85,7 +86,11 @@ public final class ComposeCityPainter implements CityPainter {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
     ZoneQueryBoard board = new ZoneQueryBoard();
     board.show(
-        ZoneAnswer.forZone(tile.x(), tile.y(), city.getZoneQuery().statusAt(tile.x(), tile.y())));
+        ZoneAnswer.forZone(
+            tile.x(),
+            tile.y(),
+            city.getZoneQuery().statusAt(tile.x(), tile.y()),
+            GameOptions.defaults()));
     return PlaytestPictures.zone(
         city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale);
   }

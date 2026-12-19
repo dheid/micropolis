@@ -29,8 +29,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   ([#278](https://github.com/dheid/micropolis/issues/278)); own scenarios in data files are still open.
 - [ ] Advisors that explain the top city problems with concrete, clickable suggestions
   (based on `CityEval`/`CityProblem`).
-- [ ] Query tool tooltips showing why a zone does not grow (power, traffic, pollution, crime,
-  land value).
+- [x] Query card explaining why a zone does not grow or a place is polluted (power, demand, traffic,
+  pollution, crime, land value), each cause with what to do about it.
 - [ ] Additional overlays and graph ranges; exportable statistics (CSV).
 - [ ] Optional larger map sizes (without breaking the classic 120 × 100 save format).
 

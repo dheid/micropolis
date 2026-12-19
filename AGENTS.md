@@ -1045,4 +1045,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
   (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
   (`ScreenPresenceTest`).
+- 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
+  clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
+  reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and tick about 1000 steps.
 
