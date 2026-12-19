@@ -28,9 +28,6 @@ public final class CityEval implements EvaluationView {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
 
-  /** Population above which a village becomes a town, city, capital, metropolis, megalopolis. */
-  private static final int[] CLASS_LIMITS = {2000, 10_000, 50_000, 100_000, 500_000};
-
   private static final int VOTERS = 100;
   private static final int APPROVAL_RANGE = 1001;
 
@@ -161,15 +158,7 @@ public final class CityEval implements EvaluationView {
     cityPop = city.cityPopulation().getAsInt();
     deltaCityPop = cityPop - oldCityPop;
 
-    cityClass = classOf(cityPop);
-  }
-
-  private static int classOf(int population) {
-    int reached = 0;
-    while (reached < CLASS_LIMITS.length && population > CLASS_LIMITS[reached]) {
-      reached++;
-    }
-    return reached;
+    cityClass = SizeClass.forPopulation(cityPop);
   }
 
   private void calculateScore() {
