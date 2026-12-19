@@ -75,7 +75,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 
 |               Module               |                                                                                     Holds                                                                                     |              Depends on               |         Libraries at runtime          |
 |------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
-| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract                            | –                                     | Guava                                 |
+| `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the power state           | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
 | `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | gameplay                              | Guava, Jackson, Commons Lang, picocli |
@@ -172,6 +172,7 @@ micropolisj
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
 │   ├── audio             SoundOutput: where sounds are played
+│   ├── power             PowerState: whether the device runs on battery or saves power
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
 │   ├── City              composition root: builds the parts, evaluation, schedule and storage of a city and hands them out
@@ -199,7 +200,7 @@ micropolisj
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
 │   ├── audio             ClipSoundOutput
-│   └── platform          Browser, DisplayScaling, icon, ScreenPresence
+│   └── platform          Browser, DisplayScaling, icon, ScreenPresence, PowerProbes (battery and power saver)
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
     │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore
@@ -210,6 +211,7 @@ micropolisj
     │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea: the state, data, periods and plot geometry of the graphs
     │   ├── newcity       GeneratedMaps, NewMap, NewCityActions, NewCityChooser: the maps of the new-city window and what its buttons do; RecentCityOffer, RecentCity, RecentCityPreview, CityFileTimes, DiskCityFileTimes, SavedTimeText: the recent cities it offers to continue
     │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
+    │   ├── power         PowerSource, PolledPowerSource: how the device is powered; a platform adapter answers
     │   ├── chalk         ChalkBoard, ChalkPen, ChalkLine, ChalkPoint: the notes drawn on the map, which the city knows nothing of
     │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer, AnimatedTiles (the current image of the tiles that loop, for every map): what the large map shows and how it reacts, without drawing it
     │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)

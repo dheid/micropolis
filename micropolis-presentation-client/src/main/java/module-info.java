@@ -22,6 +22,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.sidepanel;
   exports micropolisj.presentation.client.newcity;
   exports micropolisj.presentation.client.pie;
+  exports micropolisj.presentation.client.power;
   exports micropolisj.presentation.client.notification;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;

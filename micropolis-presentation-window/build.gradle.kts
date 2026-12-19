@@ -25,6 +25,8 @@ dependencies {
   api(project(":micropolis-gameplay"))
   api(project(":micropolis-foundation"))
   api(libs.guava)
+  // GetSystemPowerStatus of Windows; the FFM API of the JDK is a preview in Java 21
+  implementation(libs.jna)
   testImplementation(project(":micropolis-testing"))
   testImplementation(testFixtures(project(":micropolis-foundation")))
   testImplementation(testFixtures(project(":micropolis-presentation-client")))
