@@ -163,7 +163,7 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter: for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on

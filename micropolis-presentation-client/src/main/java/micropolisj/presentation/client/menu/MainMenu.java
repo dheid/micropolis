@@ -116,8 +116,11 @@ public final class MainMenu {
   }
 
   private MenuGroup recentCitiesMenu() {
-    List<MenuEntry> entries =
-        new ArrayList<>(state.getRecentCities().stream().map(this::recentCity).toList());
+    List<MenuEntry> entries = new ArrayList<>();
+    List<String> recent = state.getRecentCities();
+    for (int index = 0; index < recent.size(); index++) {
+      entries.add(recentCity(index, recent.get(index)));
+    }
     if (entries.isEmpty()) {
       entries.add(MenuCommands.placeholder("menu.game.recent_cities_none"));
     } else {
@@ -129,9 +132,14 @@ public final class MainMenu {
     return MenuCommands.group("menu.game.recent_cities", entries);
   }
 
-  private MenuEntry recentCity(String path) {
+  /** Opens the city by Ctrl and its number, the tenth by Ctrl+0. */
+  private MenuEntry recentCity(int index, String path) {
     File file = new File(path);
-    return commands.named("menu.game.recent_cities", file.getName(), () -> files.openRecent(file));
+    return commands.named(
+        "menu.game.recent_cities",
+        file.getName(),
+        MenuCommands.shortcut("menu.game.recent_cities." + (index + 1)),
+        () -> files.openRecent(file));
   }
 
   private MenuGroup editMenu() {
