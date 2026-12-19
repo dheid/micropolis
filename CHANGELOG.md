@@ -1,5 +1,83 @@
 # Changelog
 
+## [3.0.0](https://github.com/dheid/micropolis/compare/v2.7.0...v3.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* run the game as a Compose application without Swing ([#933](https://github.com/dheid/micropolis/issues/933))
+
+### Features
+
+* define spacing, sizes and type roles once in MicropolisTheme ([#958](https://github.com/dheid/micropolis/issues/958)) ([cdaaf1c](https://github.com/dheid/micropolis/commit/cdaaf1c23ae4c071e0ef6a6bd25d5e0dac77c7aa))
+* draw and play the city map with Compose ([#906](https://github.com/dheid/micropolis/issues/906)) ([f03522a](https://github.com/dheid/micropolis/commit/f03522a443b0e74819ddd289e3d15a988b9426d1))
+* draw map tiles in a Compose Canvas ([#868](https://github.com/dheid/micropolis/issues/868)) ([5fcd282](https://github.com/dheid/micropolis/commit/5fcd282980ac26b940a78e00d7c3fef85d23935a))
+* draw the playtest pictures with Compose ([#931](https://github.com/dheid/micropolis/issues/931)) ([b141ecc](https://github.com/dheid/micropolis/commit/b141ecce4a32ed6b2654b3c9bfdbe927f8746d15))
+* draw the query of playtest pictures as the card of the game ([#981](https://github.com/dheid/micropolis/issues/981)) ([cfb3311](https://github.com/dheid/micropolis/commit/cfb331124631feae144f8495e34fbfa8acdd8bc7))
+* explain empty messages, problems and graphs ([#966](https://github.com/dheid/micropolis/issues/966)) ([5379880](https://github.com/dheid/micropolis/commit/53798806776ec4322a8e81724b96f70f85cc79fe))
+* forward shortcuts from a ComposePanel to the Swing key bindings ([#858](https://github.com/dheid/micropolis/issues/858)) ([b57e95a](https://github.com/dheid/micropolis/commit/b57e95a97ed0165dd9c224801421b9133aa4096f))
+* give composables the Micropolis Material 3 theme ([#860](https://github.com/dheid/micropolis/issues/860)) ([f043ff2](https://github.com/dheid/micropolis/commit/f043ff269d4f0bad1a5a8ab3f31028af442de99f))
+* give the interface the modern look of the mockups ([#971](https://github.com/dheid/micropolis/issues/971)) ([48b4102](https://github.com/dheid/micropolis/commit/48b410275226366ca4c0fa12f1c889723198fa9f))
+* give the main window a minimum size that keeps every part usable ([#962](https://github.com/dheid/micropolis/issues/962)) ([9b62b53](https://github.com/dheid/micropolis/commit/9b62b5333a63787903ee9699a4fdf51087947e3d))
+* give the parts of the side panel one kind of section header ([#965](https://github.com/dheid/micropolis/issues/965)) ([b798bf1](https://github.com/dheid/micropolis/commit/b798bf18a39fe37e84b4d139d79151277f5248f9))
+* keep the status bar steady and make its buttons look clickable ([#964](https://github.com/dheid/micropolis/issues/964)) ([08b6668](https://github.com/dheid/micropolis/commit/08b6668b223b44295b6ad0d65e20012fe1d9c0b1))
+* label the graph curve buttons and segment the range ([#967](https://github.com/dheid/micropolis/issues/967)) ([8d681b7](https://github.com/dheid/micropolis/commit/8d681b7be8148fe05a74658d2ec29f0e7e3728d7))
+* lay out the side panel with Compose ([#888](https://github.com/dheid/micropolis/issues/888)) ([399b689](https://github.com/dheid/micropolis/commit/399b6891e0266eb6769450bcf2b63b8a9178aa10))
+* open and save cities with native file dialogs ([#914](https://github.com/dheid/micropolis/issues/914)) ([473a970](https://github.com/dheid/micropolis/commit/473a9701e8371f30ca80ae00d7b0712c6df8aa14))
+* read the game images from Swing and Compose and draw them sharp ([#854](https://github.com/dheid/micropolis/issues/854)) ([460942d](https://github.com/dheid/micropolis/commit/460942df66e393a7c18a535da5e0374afbfc46ee))
+* run the game as a Compose application without Swing ([#933](https://github.com/dheid/micropolis/issues/933)) ([010dca1](https://github.com/dheid/micropolis/commit/010dca1da952cf88231b94e9d05d3a5e639db719))
+* run the game in a Compose window ([#910](https://github.com/dheid/micropolis/issues/910)) ([cc17dec](https://github.com/dheid/micropolis/commit/cc17dec3f50a45ab050de82391d43f46d94a606f))
+* scale composables with the interface size setting ([#857](https://github.com/dheid/micropolis/issues/857)) ([b932235](https://github.com/dheid/micropolis/commit/b932235f664e6980cbf05aa4d2d5d0cdcb84fc74))
+* show Java model state in composables without leaks ([#851](https://github.com/dheid/micropolis/issues/851)) ([db01a99](https://github.com/dheid/micropolis/commit/db01a99101e823ccd87e047ec2e64675ced8f0d7))
+* show localized texts in composables ([#850](https://github.com/dheid/micropolis/issues/850)) ([3d2160d](https://github.com/dheid/micropolis/commit/3d2160d86deba358a8695f6ba0461bde85ca5823))
+* show news written for players on the website ([#986](https://github.com/dheid/micropolis/issues/986)) ([44ef413](https://github.com/dheid/micropolis/commit/44ef41387a6b2bbccd3187a7f6bd30283ad34501))
+* show the About dialog with Compose ([#870](https://github.com/dheid/micropolis/issues/870)) ([c2b9f3e](https://github.com/dheid/micropolis/commit/c2b9f3e81f81f224c5727257c7b1a30b794bdfdb))
+* show the About title with Compose in a ComposePanel ([#855](https://github.com/dheid/micropolis/issues/855)) ([be495df](https://github.com/dheid/micropolis/commit/be495df96b3ca276b641745040cd8e4333c0661a))
+* show the budget dialog with Compose ([#875](https://github.com/dheid/micropolis/issues/875)) ([438c6c6](https://github.com/dheid/micropolis/commit/438c6c676734f46d36e108ca025b3f5c35c316ee))
+* show the demand indicator with Compose ([#880](https://github.com/dheid/micropolis/issues/880)) ([9685515](https://github.com/dheid/micropolis/commit/9685515bf0990c31ead656e178b0825f773e0352))
+* show the evaluation with Compose ([#883](https://github.com/dheid/micropolis/issues/883)) ([151f556](https://github.com/dheid/micropolis/commit/151f556309a5e3dfb5a5ad96b4b81b6c362d8887))
+* show the graphs with Compose ([#884](https://github.com/dheid/micropolis/issues/884)) ([72e9094](https://github.com/dheid/micropolis/commit/72e9094a7097e3fb96cd6d12d7200ff78a128804))
+* show the key of each tool in its tooltip ([#980](https://github.com/dheid/micropolis/issues/980)) ([8c71949](https://github.com/dheid/micropolis/commit/8c719491663c65966877bfeb2000d82436ca50e5))
+* show the menus and shortcuts with Compose ([#913](https://github.com/dheid/micropolis/issues/913)) ([11d6445](https://github.com/dheid/micropolis/commit/11d6445f81b0a6859a31d12c84c0f49ead5a5b08))
+* show the menus in the macOS menu bar and flat elsewhere ([#960](https://github.com/dheid/micropolis/issues/960)) ([2c7d979](https://github.com/dheid/micropolis/commit/2c7d9797c580e8d1dc6c863b864308072b15a548))
+* show the messages with Compose ([#882](https://github.com/dheid/micropolis/issues/882)) ([d2fdf9f](https://github.com/dheid/micropolis/commit/d2fdf9f4bb0f5fc8c1279e6112353b079b804ddb))
+* show the mini map with Compose ([#886](https://github.com/dheid/micropolis/issues/886)) ([972e6e9](https://github.com/dheid/micropolis/commit/972e6e9e7a8591927730ccc3e3008a98e61470de))
+* show the new city dialog with Compose ([#878](https://github.com/dheid/micropolis/issues/878)) ([ee35c61](https://github.com/dheid/micropolis/commit/ee35c61d520057ee2370ceb24a2a481502d57527))
+* show the notification pane with Compose ([#881](https://github.com/dheid/micropolis/issues/881)) ([75c5246](https://github.com/dheid/micropolis/commit/75c524670f37bb7b3fee97ce77dbbaa84222e384))
+* show the prompts with Compose ([#869](https://github.com/dheid/micropolis/issues/869)) ([c59ad77](https://github.com/dheid/micropolis/commit/c59ad77048eff3894554da393cc13ec0caf4c85f))
+* show the sample city dialog with Compose ([#877](https://github.com/dheid/micropolis/issues/877)) ([0a0ca87](https://github.com/dheid/micropolis/commit/0a0ca87f8a2cc509adf3ba8ffcf4bf6fbba3584c))
+* show the scenario dialog with Compose ([#874](https://github.com/dheid/micropolis/issues/874)) ([46985f5](https://github.com/dheid/micropolis/commit/46985f5c6daf872095fced41af2d1b8ed0fe88da))
+* show the settings dialog with Compose ([#873](https://github.com/dheid/micropolis/issues/873)) ([7f69f5f](https://github.com/dheid/micropolis/commit/7f69f5f911ef94e3132fb0bec4ff4af2b91ab577))
+* show the status bar with Compose ([#879](https://github.com/dheid/micropolis/issues/879)) ([abefce1](https://github.com/dheid/micropolis/commit/abefce1fd747deba7f611ef43504d527b62681e3))
+* show the tool palette with Compose ([#885](https://github.com/dheid/micropolis/issues/885)) ([1cbcc9b](https://github.com/dheid/micropolis/commit/1cbcc9b0f0daba6580c661c87e63562bc813bf15))
+* translate the Linux package metadata and link the website ([#716](https://github.com/dheid/micropolis/issues/716)) ([73ab200](https://github.com/dheid/micropolis/commit/73ab200b95b3a9918f8209ff52698fa7e127a49f))
+
+
+### Bug Fixes
+
+* close accessibility gaps of the Compose interface ([#937](https://github.com/dheid/micropolis/issues/937)) ([8316e49](https://github.com/dheid/micropolis/commit/8316e491a679953892689b62e18a0fcac8c47203))
+* close keyboard and dialog gaps of the Compose application ([#949](https://github.com/dheid/micropolis/issues/949)) ([8086eef](https://github.com/dheid/micropolis/commit/8086eef266e87c94a3b828d83569c475c2039de3))
+* compare tool icons by their pixels in the icon check ([#938](https://github.com/dheid/micropolis/issues/938)) ([0997549](https://github.com/dheid/micropolis/commit/0997549864771105c2bf83fbdce3073e09bd578c))
+* correct small problems found in release testing ([#989](https://github.com/dheid/micropolis/issues/989)) ([6bf88a7](https://github.com/dheid/micropolis/commit/6bf88a7988541a489540ce02b109780bb85b8ad9))
+* give every dialog the same button row ([#954](https://github.com/dheid/micropolis/issues/954)) ([124a4ac](https://github.com/dheid/micropolis/commit/124a4acc318a816a05f6e1542f4f27705e9d5da5))
+* give the dividers and fold arrows 24 dp targets ([#951](https://github.com/dheid/micropolis/issues/951)) ([be36218](https://github.com/dheid/micropolis/commit/be3621838834d379443da4b45256d91397188356))
+* invert the chosen segment in the high-contrast theme ([#985](https://github.com/dheid/micropolis/issues/985)) ([a58f083](https://github.com/dheid/micropolis/commit/a58f08343e4613c0d84f1393355c806800721c61))
+* keep apostrophes in Compose texts without placeholders ([#953](https://github.com/dheid/micropolis/issues/953)) ([73b90f0](https://github.com/dheid/micropolis/commit/73b90f0394b702686ebc205a1a7cbcc03e43cef7))
+* keep dialog windows at the size of their content ([#982](https://github.com/dheid/micropolis/issues/982)) ([380e884](https://github.com/dheid/micropolis/commit/380e884cab998d96781c4c60a7aba1a0dc3e3ca9))
+* keep the dialog buttons reachable at 200 % interface size ([#970](https://github.com/dheid/micropolis/issues/970)) ([9007e0d](https://github.com/dheid/micropolis/commit/9007e0d83bcd144af2116ce854b34d97a855369e))
+* keep the website menu button next to the download button ([#991](https://github.com/dheid/micropolis/issues/991)) ([a0c04b7](https://github.com/dheid/micropolis/commit/a0c04b7772591c58a4e5c9aea08a3f90045ade6e))
+* let the confined snap reach the Xvfb display of the smoke test ([#867](https://github.com/dheid/micropolis/issues/867)) ([92c1483](https://github.com/dheid/micropolis/commit/92c148393ecf59ddf3fb46a0b81bd83159537f62))
+* make dialogs modal and show sprites in disaster notices ([#987](https://github.com/dheid/micropolis/issues/987)) ([df01735](https://github.com/dheid/micropolis/commit/df0173591cb4c11ff8281217b9d16f50a326b8f0))
+* make the default text at least 18 px high at 1080p ([#952](https://github.com/dheid/micropolis/issues/952)) ([1980206](https://github.com/dheid/micropolis/commit/19802064f93c6fa83f46c7abc73891b5ea443bc0))
+* mark selected speeds, graph ranges and curves clearly ([#963](https://github.com/dheid/micropolis/issues/963)) ([3349681](https://github.com/dheid/micropolis/commit/33496819d2b3e8ae07fc7ca672bee620578c9a10))
+* scope the snap smoke test's AppArmor check to the game profile ([#872](https://github.com/dheid/micropolis/issues/872)) ([6d93920](https://github.com/dheid/micropolis/commit/6d93920fe78ba19e3bdaf5c2944d0542c93ffed0))
+* ship libGL in the snap so that Skiko loads ([#876](https://github.com/dheid/micropolis/issues/876)) ([00b1aba](https://github.com/dheid/micropolis/commit/00b1aba06fd35b25b4914843c65a61820645f79c))
+* show a focus ring on every control of the dialogs ([#968](https://github.com/dheid/micropolis/issues/968)) ([0ec4611](https://github.com/dheid/micropolis/commit/0ec46110fd764b1c89c62e3fb3da0900fd90ffee))
+* show the expected budget of a loaded city ([#984](https://github.com/dheid/micropolis/issues/984)) ([6c694ca](https://github.com/dheid/micropolis/commit/6c694ca14ba3b3df73c86953935b991d3a94bb00))
+* show the game icon in the macOS Dock ([#902](https://github.com/dheid/micropolis/issues/902)) ([89af35a](https://github.com/dheid/micropolis/commit/89af35a5dc92baef43452208a9487da062687e0a))
+* show the right population after loading a city ([#990](https://github.com/dheid/micropolis/issues/990)) ([ba3f521](https://github.com/dheid/micropolis/commit/ba3f52175dc654a6be35a630b13bee3b9ffc3cab))
+* show why the snap smoke test fails instead of exiting silently ([#865](https://github.com/dheid/micropolis/issues/865)) ([e197bca](https://github.com/dheid/micropolis/commit/e197bcab45fd72aab11a220179fa707e1a2da6a5))
+
 ## [2.7.0](https://github.com/dheid/micropolis/compare/v2.6.1...v2.7.0) (2026-12-16)
 
 
