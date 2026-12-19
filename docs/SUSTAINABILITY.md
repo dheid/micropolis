@@ -14,6 +14,30 @@ The game runs for hours, often paused or in the background, so idle work costs m
 - New content about ecology, economy or technology is checked against the [pitfalls](#pitfalls-to-check-new-content-against-guide) below, and no
   problem is shown without something the player can do about it, because hopelessness makes players turn away.
 
+### Android
+
+The Android app follows the rules above and these, which a phone needs more than a desktop does:
+
+- The simulation and every timer stop in `onStop`, not only in `onPause`, because with several windows an activity
+  that is paused can still be visible, and one that is stopped never is. `onStart` lets them go on.
+- No wake locks, no foreground service and no work in the background (no `WorkManager` job, no alarm): a game that
+  is not on the screen does nothing, and the save happens in `onStop`.
+- Frames come only from the Compose frame clock (`withFrameNanos`, which follows Choreographer), never from a timer or
+  a thread of our own, so that nothing is drawn while the screen is off or the app is out of sight.
+- Doze and the battery saver are respected, not worked around: the app asks `PowerManager.isPowerSaveMode` and listens
+  to `ACTION_POWER_SAVE_MODE_CHANGED`, and the battery state comes from the sticky broadcast `ACTION_BATTERY_CHANGED`,
+  not from polling.
+- Before each release the energy use is checked with the Power Profiler of Android Studio or Battery Historian, with
+  the game running, paused and in the background, and the result goes into the pull request (the rule on measuring
+  above).
+
+How the client modules fit was checked in [#929](https://github.com/dheid/micropolis/issues/929): `IdlePause`,
+`PowerTickListener`, `PowerSource` and `PowerState` use no AWT or Compose type, so the lifecycle drives them with
+`setInForeground(false)` and `setMinimized(true)` in `onStop` (and the reverse in `onStart`), `followScreen` for
+`ACTION_SCREEN_OFF` and `ACTION_SCREEN_ON`, and a `PowerSource` that implements `subscribe` with the broadcasts.
+`PolledPowerSource` is a desktop design and is not used. Missing, tracked in [#1053](https://github.com/dheid/micropolis/issues/1053), is only that `IdlePause` halts the simulation just
+when the option `pauseInBackground` is on, while an app must always stop in `onStop`.
+
 ## Sources
 
 |                                                                                      Source                                                                                       |                              State                              |                                                                     How we use it                                                                      |
