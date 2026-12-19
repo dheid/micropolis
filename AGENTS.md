@@ -1057,7 +1057,7 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
   configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
   changed is not one of that module.
-
 - 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
   clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
   reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and tick about 1000 steps.
+
