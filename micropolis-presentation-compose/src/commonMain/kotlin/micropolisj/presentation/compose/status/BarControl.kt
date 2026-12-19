@@ -1,8 +1,6 @@
 package micropolisj.presentation.compose.status
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -18,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -27,20 +24,18 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
-/**
- * A button of the status bar around [content] on a card: it fills under the pointer and while
- * pressed, rings while focused and explains itself with [tip]. [outline] makes a value look like a
- * button.
- */
 // how much of the accent tints a pressed control
 private const val PRESSED_TINT = 0.16f
 
+/**
+ * A button of the status bar around [content], on the bar itself like the values next to it: it
+ * fills under the pointer and while pressed, rings while focused and explains itself with [tip].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BarControl(
   tip: String,
   description: String,
-  outline: BorderStroke?,
   onClick: () -> Unit,
   content: @Composable RowScope.() -> Unit,
 ) {
@@ -50,13 +45,11 @@ internal fun BarControl(
   val scheme = MaterialTheme.colorScheme
   val fill =
     when {
-      pressed ->
-        scheme.primary.copy(alpha = PRESSED_TINT).compositeOver(scheme.surfaceContainerLowest)
+      pressed -> scheme.primary.copy(alpha = PRESSED_TINT).compositeOver(scheme.surfaceContainer)
       hovered -> scheme.surfaceVariant
-      else -> scheme.surfaceContainerLowest
+      else -> scheme.surfaceContainer
     }
   val shape = MicropolisTheme.shapes.control
-  val border = if (outline == null) Modifier else Modifier.border(outline, shape)
   HoverTip(tip, TooltipAnchorPosition.Below) { tipFocus ->
     Row(
       tipFocus
@@ -69,7 +62,6 @@ internal fun BarControl(
           onClick = onClick,
         )
         .background(fill, shape)
-        .then(border)
         .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.xs),
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
       verticalAlignment = Alignment.CenterVertically,

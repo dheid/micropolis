@@ -73,10 +73,20 @@ class StatusBarControlTest {
   }
 
   @Test
-  fun showsTheFundsOnACard() = runComposeUiTest {
+  fun letsTheBarShowBehindTheFunds() = runComposeUiTest {
     show()
 
-    assertThat(fill()).isEqualTo(micropolisColorScheme(InterfaceTheme.LIGHT).surfaceContainerLowest)
+    assertThat(fill()).isEqualTo(micropolisColorScheme(InterfaceTheme.LIGHT).surfaceContainer)
+  }
+
+  @Test
+  fun writesTheFundsInTheAccentColor() = runComposeUiTest {
+    show()
+    val pixels = onNodeWithContentDescription(FUNDS).captureToImage().toPixelMap()
+    val colors =
+      (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { pixels[x, it] } }
+
+    assertThat(colors).contains(micropolisColorScheme(InterfaceTheme.LIGHT).primary)
   }
 
   @Test
@@ -98,7 +108,7 @@ class StatusBarControlTest {
     }
 
     val scheme = micropolisColorScheme(InterfaceTheme.LIGHT)
-    assertThat(fill()).isNotIn(scheme.surfaceVariant, scheme.surfaceContainerLowest)
+    assertThat(fill()).isNotIn(scheme.surfaceVariant, scheme.surfaceContainer)
   }
 
   @Test

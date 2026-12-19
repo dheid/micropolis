@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -21,6 +22,7 @@ internal fun SlotText(
   longest: List<String>,
   align: TextAlign,
   modifier: Modifier = Modifier,
+  color: Color = Color.Unspecified,
 ) {
   val style = MicropolisTheme.type.value.copy(fontWeight = FontWeight.SemiBold)
   val measurer = rememberTextMeasurer()
@@ -29,5 +31,12 @@ internal fun SlotText(
     remember(longest, style, density) {
       with(density) { (longest.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0).toDp() }
     }
-  Text(value, modifier.widthIn(min = width), textAlign = align, style = style, maxLines = 1)
+  Text(
+    value,
+    modifier.widthIn(min = width),
+    textAlign = align,
+    style = style,
+    color = color,
+    maxLines = 1,
+  )
 }

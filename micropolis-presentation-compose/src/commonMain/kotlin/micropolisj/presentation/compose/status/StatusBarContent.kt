@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.status
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -178,10 +177,12 @@ private fun Funds(texts: StatusTexts, onOpenBudget: () -> Unit) {
   BarControl(
     texts.openBudget,
     texts.fundsDescription,
-    BorderStroke(MicropolisTheme.sizes.divider, scheme.outlineVariant),
     onOpenBudget,
   ) {
-    Captioned(texts.fundsLabel) { SlotText(texts.funds, texts.slots.funds, TextAlign.End) }
+    // the accent color marks the value that opens something, as it marks links
+    Captioned(texts.fundsLabel) {
+      SlotText(texts.funds, texts.slots.funds, TextAlign.End, color = scheme.primary)
+    }
     // only a picture of "this opens something", which the role of the button already says
     Text(
       "›",
