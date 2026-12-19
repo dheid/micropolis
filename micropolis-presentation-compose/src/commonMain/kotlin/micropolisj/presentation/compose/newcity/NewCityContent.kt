@@ -43,7 +43,6 @@ private val OPEN_WIDTH = 220.dp
 // wide enough for the name and the time a recent city was saved beside its thumbnail
 private val RECENT_WIDTH = 300.dp
 private val PREVIEW_SHAPE = RoundedCornerShape(8.dp)
-private val OPEN_SHAPE = RoundedCornerShape(8.dp)
 
 /** The texts of the "new city" dialog. */
 public data class NewCityTexts(
@@ -238,7 +237,7 @@ private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
   OutlinedButton(
     onClick,
     Modifier.fillMaxWidth().focusRing(),
-    shape = OPEN_SHAPE,
+    shape = MicropolisTheme.shapes.button,
     colors =
       ButtonDefaults.outlinedButtonColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

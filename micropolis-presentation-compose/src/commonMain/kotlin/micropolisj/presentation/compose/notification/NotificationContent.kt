@@ -81,7 +81,13 @@ public fun NotificationContent(
       }
       Table(rows)
     }
-    OutlinedButton(onDismiss, Modifier.fillMaxWidth().focusRing()) { Text(dismiss) }
+    OutlinedButton(
+      onDismiss,
+      Modifier.fillMaxWidth().focusRing(),
+      shape = MicropolisTheme.shapes.button,
+    ) {
+      Text(dismiss)
+    }
   }
 }
 

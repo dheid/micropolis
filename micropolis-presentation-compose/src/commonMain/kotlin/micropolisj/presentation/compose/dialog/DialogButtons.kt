@@ -136,6 +136,7 @@ private fun Footer(
       Button(
         primary.onClick,
         Modifier.focusRing().insideFocusRing().focusRequester(focus),
+        shape = MicropolisTheme.shapes.button,
         colors =
           if (primary.destructive)
             ButtonDefaults.buttonColors(
@@ -150,17 +151,27 @@ private fun Footer(
   }
 }
 
-/** An outlined button; a destructive one has the text and the outline in the error color. */
+/**
+ * An outlined button on the card color, as in the mockups; a destructive one has the text and the
+ * outline in the error color.
+ */
 @Composable
 private fun SecondaryButton(action: DialogAction) {
   val error = MaterialTheme.colorScheme.error
+  val card = MaterialTheme.colorScheme.surfaceContainerLowest
   OutlinedButton(
     action.onClick,
     Modifier.focusRing(),
+    shape = MicropolisTheme.shapes.button,
     colors =
-      if (action.destructive) ButtonDefaults.outlinedButtonColors(contentColor = error)
+      if (action.destructive)
+        ButtonDefaults.outlinedButtonColors(containerColor = card, contentColor = error)
       // the full text color, because the muted one made the button look disabled
-      else ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+      else
+        ButtonDefaults.outlinedButtonColors(
+          containerColor = card,
+          contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     border =
       if (action.destructive) BorderStroke(MicropolisTheme.sizes.divider, error)
       else ButtonDefaults.outlinedButtonBorder(),

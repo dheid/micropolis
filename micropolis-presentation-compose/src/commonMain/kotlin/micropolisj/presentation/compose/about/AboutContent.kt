@@ -83,7 +83,7 @@ private fun AboutHeader(
           copied = true
         },
         modifier = Modifier.focusRing(),
-        shape = MicropolisTheme.shapes.control,
+        shape = MicropolisTheme.shapes.button,
       ) {
         Text(texts.copy)
       }
