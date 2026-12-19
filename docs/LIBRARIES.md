@@ -110,3 +110,15 @@ origin in the GPL release is proven, as for the tile sets above; ideas and facts
 | `box-art/`, `teachers-guides/`, `notes/legacy/outline.txt`                  | copyright of the publisher and of third parties                                                      | do not take                                                                                                                                                                           |
 | `notes/city-save-files.md`                                                  | MicropolisCore                                                                                       | do not take: it calls the funding values floats and the map row-major; [SAVE_FORMAT.md](SAVE_FORMAT.md) is right                                                                      |
 
+### Number and money formats of the chosen language (checked 2026-12-19)
+
+`GameFormats` formats counts, percentages and money with the JDK's CLDR data (`NumberFormat`), as
+[#576](https://github.com/dheid/micropolis/issues/576) asked, in place of the hand-written `funds` patterns of the
+bundles. Money uses the currency pattern of the language (symbol position, spacing, grouping) with the classic `$`;
+only Swedish keeps its `kr`. Years of the date and graphs stay ungrouped, because they are no quantities.
+
+|          Candidate           |                                                       Decision                                                       |
+|------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| JDK `NumberFormat` (CLDR)    | used; Bengali shows Bengali digits (CLDR default of `bn`), Hindi shows Latin digits with western grouping            |
+| ICU4J (lakh/crore for Hindi) | not taken: a large dependency for one grouping rule that the JDK cannot do; reconsider when Hindi players ask for it |
+

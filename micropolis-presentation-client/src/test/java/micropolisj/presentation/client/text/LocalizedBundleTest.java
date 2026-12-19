@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** A bundle that follows the language the player chose. */
 class LocalizedBundleTest {
-  private static final String KEY = "funds";
+  private static final String KEY = "citytime";
 
   private final ResourceBundle bundle = new LocalizedBundle("strings.GuiStrings");
 

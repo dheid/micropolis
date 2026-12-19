@@ -2,7 +2,6 @@ package micropolisj.presentation.client.settingspanel;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 
-import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -12,6 +11,7 @@ import micropolisj.foundation.setting.UiScale;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.setting.WheelMode;
+import micropolisj.presentation.client.text.LocalizedNumbers;
 
 /** The values the settings form offers for each option and their texts. */
 public final class SettingsChoices {
@@ -44,7 +44,7 @@ public final class SettingsChoices {
     if (percent == UiScale.AUTOMATIC) {
       return STRINGS.getString("settings.ui_scale.automatic");
     }
-    return NumberFormat.getPercentInstance(locale).format(percent / 100.0);
+    return LocalizedNumbers.percent(percent / 100.0, locale);
   }
 
   public static String themeName(InterfaceTheme theme) {
