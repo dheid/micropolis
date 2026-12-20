@@ -184,7 +184,61 @@ hundred samples at most, GPU work not included):
    minute, little more than the runs differ. Drawing the frame, 3 ms without a GPU, is what a running city costs. The
    table above is older than these changes.
 3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
-   [#927](https://github.com/dheid/micropolis/issues/927).
+   [#927](https://github.com/dheid/micropolis/issues/927): fewer threads or other collectors saved nothing, and what
+   saves is the start from a class archive ([JVM options](#jvm-options)).
+
+## JVM options
+
+Every launcher starts the game with the options of [`packaging/jvm-options.sh`](../packaging/jvm-options.sh), which
+`package.sh` (installers, portable archive, AppImage, snap) and the wrapper of the AUR package source, so that all
+packages start alike ([#927](https://github.com/dheid/micropolis/issues/927)). Besides the heap
+(`-Xmx1g`) and `--enable-native-access=ALL-UNNAMED` it holds `-XX:+AutoCreateSharedArchive` with
+`-XX:SharedArchiveFile=~/.micropolis/micropolis.jsa` (in the snap `${SNAP_USER_DATA}/.micropolis/`): the first run
+writes the classes it loaded to that file when it ends, and later runs map them instead of loading, linking and
+verifying them again. A new JAR or JVM makes the JVM write the archive again by itself. The game creates the folder
+(`PlayerFolder.ensureExists`), because the JVM does not. The runtime that jpackage bundles also gets the CDS archive
+of the JDK classes (`--generate-cds-archive`), which a runtime made by jlink lacks and the archive of the game builds on.
+
+Measured on 2026-12-20: AMD Ryzen 7 5800X, Linux, JDK 25.0.5.1, a virtual display with software rendering, game 3.1.0,
+CPU time of the JVM (user + system). Runs of different options alternate, because the same configuration read between 2.1
+and 4.3 s in a few runs for a reason that was not found (other builds on the machine).
+
+| Option (start with the sample city paused, first 25 s) | CPU s of the start | Idle CPU s/min | Idle wake-ups/s | RSS MB | Kept |
+|--------------------------------------------------------|-------------------:|---------------:|----------------:|-------:|------|
+| none (before)                                          |          3.9 – 4.3 |           0.01 |               9 |    320 | –    |
+| `-XX:-UsePerfData`                                     |          4.0 – 4.1 |           0.01 |               9 |    325 | no   |
+| `-XX:+UseSerialGC`                                     |          3.9 – 4.6 |           0.01 |               8 |    395 | no   |
+| `-XX:+UseParallelGC`                                   |          3.9 – 4.8 |      0.01–0.03 |               8 |    396 | no   |
+| `-XX:G1PeriodicGCInterval=60000`                       |          3.9 – 4.0 |           0.03 |               8 |    322 | no   |
+| `-XX:CICompilerCount=2`                                |                3.2 |           0.01 |               9 |    285 | no   |
+| `-XX:TieredStopAtLevel=1` (C1 only)                    |          2.0 – 2.1 |           0.01 |               9 |    258 | no   |
+
+A paused game is already at its floor: 0.01 CPU s/min and 8 to 9 wake-ups per second (the GC threads, the monitor
+deflation and the event thread), which no collector or periodic setting lowered, so none is kept. Fewer compiler threads
+cost nothing but gain nothing over a minute at `NORMAL` either (7.8 CPU s/min with and without
+`-XX:CICompilerCount=2`). C1 alone halves the start, but it leaves out the optimizing compiler that the fast speeds
+need; the one run at `NORMAL` and `SUPER_FAST` that should have shown that was not in its state (40 % and 0 %), so it is
+not kept without that evidence.
+
+A static AOT cache (JEP 483, `-XX:AOTCacheOutput`) made by a training run of the release workflow saved about the same
+as the archive of the first run (4.0 → 2.3 s of the paused start), but it checks the modification time of the JAR, and
+jpackage resets that time on every copy, also from a finished app image into a deb, so the cache would never match the
+installed JAR (`This file is not the one used while building the AOT cache … timestamp has changed`). The archive that
+the first run writes has no such problem.
+
+The packaged game (`package.sh deb`, portable archive, 12 s from the start with fresh settings, three alternating runs):
+
+|            Runtime and options             | CPU s of the start |
+|--------------------------------------------|-------------------:|
+| before: jlink runtime without CDS archive  |          4.1 – 4.2 |
+| with the CDS archive of the JDK            |                4.0 |
+| plus the archive of the game, later starts |          2.5 – 2.6 |
+| the first start, which writes the archive  |                5.1 |
+
+The archive of the game is 47 MB in the folder of the player; the CDS archives of the JDK add 28 MB to the runtime (about
+7 MB compressed). macOS and Windows were not measured: the launcher has to expand `${USERPROFILE}` there, which only
+Linux (`${HOME}`, `${SNAP_USER_DATA}`) has been checked for; where it does not, the archive is not written and the
+start stays as before.
 
 ## Project footprint
 

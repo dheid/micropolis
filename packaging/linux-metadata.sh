@@ -121,10 +121,13 @@ prepare_snap() {
   cp -r build/app-image-out/Micropolis "$root/"
   # The launcher expands ${...}. The home interface hides the hidden folders of the home folder, so the
   # settings, the autosaves and the native library that Skiko unpacks (Compose, otherwise to ~/.skiko) go to
-  # the data of the snap, which snapd copies to each new revision.
+  # the data of the snap, which snapd copies to each new revision. The same holds for the archive of loaded
+  # classes, whose option from jvm-options.sh names the home folder; the JVM takes the last of the same option.
   printf '%s\n' "java-options=-Djava.util.prefs.userRoot=\${SNAP_USER_DATA}" \
     "java-options=-Dmicropolis.home=\${SNAP_USER_DATA}/.micropolis" \
-    "java-options=-Dskiko.data.path=\${SNAP_USER_DATA}/.skiko" >> "$root/Micropolis/lib/app/Micropolis.cfg"
+    "java-options=-Dskiko.data.path=\${SNAP_USER_DATA}/.skiko" \
+    "java-options=-XX:SharedArchiveFile=\${SNAP_USER_DATA}/.micropolis/micropolis.jsa" \
+    >> "$root/Micropolis/lib/app/Micropolis.cfg"
   metainfo "$snap_package" "$linux_version" > "$share/metainfo/$component.metainfo.xml"
   desktop_entry "$1" "$snap_package" > "$share/applications/$snap_package-Micropolis.desktop"
 }

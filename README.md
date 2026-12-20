@@ -137,7 +137,9 @@ Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
 While the city changes, the game saves it automatically every 5 minutes and keeps the last three of these
 autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
-damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
+damages the previous file, even if it fails half way. Autosave can be switched off in the settings. The installed game
+also keeps `.micropolis/micropolis.jsa` (about 47 MB), the classes the first run loaded, so that later starts need a third
+less CPU time; deleting it only makes the next start write it again.
 
 **Sample Cities…** in the Game menu and in the start window opens one of 23 cities of the original, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
