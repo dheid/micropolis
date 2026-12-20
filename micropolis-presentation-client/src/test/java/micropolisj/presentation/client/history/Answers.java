@@ -29,4 +29,9 @@ final class Answers implements DestructionPrompts {
   public CompletionStage<Boolean> confirmTimeTravel() {
     return completedStage(confirmed);
   }
+
+  @Override
+  public CompletionStage<Boolean> confirmDiscardTimeline(String branchName) {
+    return completedStage(confirmed);
+  }
 }

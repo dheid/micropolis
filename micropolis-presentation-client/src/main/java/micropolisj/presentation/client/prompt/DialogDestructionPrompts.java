@@ -29,6 +29,11 @@ public final class DialogDestructionPrompts implements DestructionPrompts {
     return confirm(TIME_TRAVEL.restore());
   }
 
+  @Override
+  public CompletionStage<Boolean> confirmDiscardTimeline(String branchName) {
+    return confirm(TIME_TRAVEL.discard(branchName));
+  }
+
   private CompletionStage<Boolean> confirm(PromptSpec spec) {
     return dialog.ask(spec).thenApply(PromptAnswers::isConfirmed);
   }

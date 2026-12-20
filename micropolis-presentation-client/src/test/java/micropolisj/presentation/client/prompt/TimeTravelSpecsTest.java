@@ -25,4 +25,12 @@ class TimeTravelSpecsTest {
   void saysThatTheLeftTimelineIsKept() {
     assertThat(spec.message()).contains("is kept");
   }
+
+  @Test
+  void namesTheBranchThatIsDiscarded() {
+    PromptSpec discard =
+        new TimeTravelSpecs(new PromptSpecs(strings), strings).discard("Timeline B");
+
+    assertThat(discard.message()).contains("Timeline B");
+  }
 }

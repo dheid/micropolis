@@ -5,12 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.CompletionStage;
-import java.util.function.Supplier;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.client.persistence.CityHost;
-import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import org.junit.jupiter.api.Test;
 
@@ -23,23 +20,19 @@ class TimeTravelRestoreTest {
   private final UnsavedChanges changes = new UnsavedChanges();
   private final Answers answers = new Answers();
 
-  private final SimulationPause pause =
-      new SimulationPause() {
-        @Override
-        public void whilePaused(Runnable action) {
-          action.run();
-        }
-
-        @Override
-        public <T> CompletionStage<T> pausedUntil(Supplier<? extends CompletionStage<T>> question) {
-          return question.get().toCompletableFuture();
-        }
-      };
-
   private TimeTravelRestore restore() {
     CityHost host = new SameCityHost(city);
     return new TimeTravelRestore(
-        history, host, view -> completedStage(answers.getPlace()), answers, pause, changes);
+        history,
+        host,
+        view ->
+            completedStage(
+                answers
+                    .getPlace()
+                    .map(place -> new TimeTravelChoice(place, /* discards= */ false))),
+        answers,
+        new ImmediatePause(),
+        changes);
   }
 
   private void playTwoYears() {

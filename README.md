@@ -149,7 +149,8 @@ less CPU time; deleting it only makes the next start write it again.
 
 While you play, the game remembers the city at each new year and just before each disaster. **Game → Time Travel…**
 shows these moments with their maps and compares date, population and funds with today; you can go back to one and try
-another decision. The timeline you leave is kept, up to three timelines of 20 years each. When you save, the moments go
+another decision. The timeline you leave is kept, up to three timelines of 20 years each; **Discard Timeline…**
+forgets one you are not playing. When you save, the moments go
 into a file of their own next to the city (`town.history` for `town.cty`), which you may delete at any time. Time travel
 can be switched off in the settings, under Comfort and Access.
 

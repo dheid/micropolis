@@ -28,4 +28,9 @@ final class FakeDestructionPrompts implements DestructionPrompts {
   public CompletionStage<Boolean> confirmTimeTravel() {
     return CompletableFuture.completedStage(true);
   }
+
+  @Override
+  public CompletionStage<Boolean> confirmDiscardTimeline(String branchName) {
+    return CompletableFuture.completedStage(true);
+  }
 }

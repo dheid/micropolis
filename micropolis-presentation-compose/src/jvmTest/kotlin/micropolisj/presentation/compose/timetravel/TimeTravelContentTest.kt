@@ -17,17 +17,24 @@ import org.junit.jupiter.api.Test
 private val ITEMS =
   listOf(
     MomentItem("Timeline A: January 1902", listOf(Comparison("Funds", "$9", "$5"))),
-    MomentItem("Timeline A: January 1901", listOf(Comparison("Funds", "$7", "$5"))),
+    MomentItem("Timeline A: January 1901", listOf(Comparison("Funds", "$7", "$5")), true),
   )
-private val TEXTS = TimeTravelTexts("Moments", "Map", "Then", "Now", "Go", "Close")
+private val TEXTS = TimeTravelTexts("Moments", "Map", "Then", "Now", "Go", "Close", "Discard")
 
 @OptIn(ExperimentalTestApi::class)
 class TimeTravelContentTest {
   private val gone = mutableListOf<Int>()
   private val closed = mutableListOf<String>()
+  private val discarded = mutableListOf<Int>()
 
   private fun ComposeUiTest.show() = setContent {
-    TimeTravelContent(ITEMS, TEXTS, { gone.add(it) }, { closed.add("close") }) {
+    TimeTravelContent(
+      ITEMS,
+      TEXTS,
+      { gone.add(it) },
+      { closed.add("close") },
+      { discarded.add(it) },
+    ) {
       Text("map $it")
     }
   }
@@ -65,6 +72,23 @@ class TimeTravelContentTest {
     onNodeWithText("Go").performClick()
 
     assertThat(gone).containsExactly(1)
+  }
+
+  @Test
+  fun thePlayedTimelineCannotBeDiscarded() = runComposeUiTest {
+    show()
+
+    onNodeWithText("Discard").assertDoesNotExist()
+  }
+
+  @Test
+  fun discardReportsTheChosenMoment() = runComposeUiTest {
+    show()
+    onNodeWithText("Timeline A: January 1901").performClick()
+
+    onNodeWithText("Discard").performClick()
+
+    assertThat(discarded).containsExactly(1)
   }
 
   @Test

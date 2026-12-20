@@ -33,15 +33,35 @@ public final class TimeTravelRestore {
     if (travel.getTimeline().isEmpty()) {
       return completedStage(false);
     }
-    return simulation.pausedUntil(() -> {
-      TimeTravelView view = viewOf(travel.getTimeline());
-      return chooser
-          .choose(view)
-          .thenCompose(chosen ->
-              chosen
-                  .map(place -> confirmed(travel, view.entries().get(place)))
-                  .orElseGet(() -> completedStage(false)));
-    });
+    return simulation.pausedUntil(() -> offered(travel));
+  }
+
+  private CompletionStage<Boolean> offered(TimeTravel travel) {
+    TimeTravelView view = viewOf(travel.getTimeline());
+    return chooser
+        .choose(view)
+        .thenCompose(chosen ->
+            chosen
+                .map(choice -> answered(travel, view.entries().get(choice.place()), choice))
+                .orElseGet(() -> completedStage(false)));
+  }
+
+  private CompletionStage<Boolean> answered(
+      TimeTravel travel, TimeTravelEntry entry, TimeTravelChoice choice) {
+    return choice.discards() ? discarded(travel, entry) : confirmed(travel, entry);
+  }
+
+  /** The list is shown again afterwards, because the player has not gone anywhere yet. */
+  private CompletionStage<Boolean> discarded(TimeTravel travel, TimeTravelEntry entry) {
+    return confirmations
+        .confirmDiscardTimeline(entry.branchName())
+        .thenCompose(confirmed -> {
+          if (confirmed) {
+            travel.getTimeline().discard(entry.branch());
+            changes.playerActed();
+          }
+          return offered(travel);
+        });
   }
 
   private TimeTravelView viewOf(CityTimeline timeline) {
