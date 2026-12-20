@@ -181,6 +181,7 @@ jobs:
             micropolis-foundation micropolis-testing micropolis-gameplay
             micropolis-presentation-client micropolis-presentation-playtest
         run: |
+          [ "$PART" = 2 ] || exit 1
           tasks=()
           for module in $PART_1_MODULES; do
             if [ "$PART" = 1 ]; then
