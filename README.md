@@ -173,7 +173,7 @@ continued like any other city. The original announces nothing when a scenario st
 | Detroit, MI       | 1972 | Recession, falling land values and crime     | 10 years |
 | Boston, MA        | 2010 | A nuclear meltdown in the middle of the city | 5 years  |
 | Rio de Janeiro    | 2047 | A coast flooded by the rising sea            | 10 years |
-| Berlin            | 1990 | Two cities to reunite after the Wall         | 10 years |
+| Berlin            | 1990 | Two cities to reunite after the Wall         | 5 years  |
 
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 

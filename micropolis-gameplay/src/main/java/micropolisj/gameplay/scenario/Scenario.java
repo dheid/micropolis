@@ -44,7 +44,7 @@ public enum Scenario {
       96,
       10,
       ScenarioGoal.GOOD_CITY_RATING),
-  BERLIN(9, "Berlin", 1990, 20_000, ScenarioEvent.NONE, 2, 10, ScenarioGoal.GOOD_CITY_RATING);
+  BERLIN(9, "Berlin", 1990, 20_000, ScenarioEvent.NONE, 2, 5, ScenarioGoal.GOOD_CITY_RATING);
 
   /** The year the simulation counts the weeks from. */
   private static final int EPOCH_YEAR = 1900;

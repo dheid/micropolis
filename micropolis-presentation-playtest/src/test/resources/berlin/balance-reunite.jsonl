@@ -1,0 +1,15 @@
+{"command":"scenario","seed":1,"name":"BERLIN"}
+{"command":"tool","tool":"POWERPLANT","x":79,"y":51}
+{"command":"tool","tool":"WIRE","x":36,"y":23,"toX":62,"toY":23}
+{"command":"tool","tool":"ROADS","x":36,"y":22,"toX":62,"toY":22}
+{"command":"tool","tool":"ROADS","x":36,"y":42,"toX":52,"toY":42}
+{"command":"tool","tool":"ROADS","x":45,"y":47,"toX":45,"toY":64}
+{"command":"tool","tool":"ROADS","x":62,"y":6,"toX":72,"toY":6}
+{"command":"tool","tool":"RAIL","x":38,"y":32,"toX":52,"toY":38}
+{"command":"tool","tool":"COMMERCIAL","x":43,"y":51}
+{"command":"tool","tool":"COMMERCIAL","x":43,"y":44}
+{"command":"tool","tool":"COMMERCIAL","x":43,"y":47}
+{"command":"tool","tool":"RESIDENTIAL","x":43,"y":39}
+{"command":"tool","tool":"RESIDENTIAL","x":43,"y":36}
+{"command":"tool","tool":"RESIDENTIAL","x":43,"y":27}
+{"command":"step","steps":3856,"stops":[]}
