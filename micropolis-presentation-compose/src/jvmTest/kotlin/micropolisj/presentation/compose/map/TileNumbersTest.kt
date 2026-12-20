@@ -1,0 +1,50 @@
+package micropolisj.presentation.compose.map
+
+import micropolisj.foundation.map.TileConstants.FOUNTAIN
+import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.client.map.AnimatedTiles
+import micropolisj.presentation.client.map.MapMotion
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+private const val SHOWN_X = 20
+private const val SHOWN_Y = 24
+private const val BYTE_MASK = 0xff
+private const val GREEN_MASK = 0xff00
+private const val RED_SHIFT = 16
+
+/** The tile shader reads which tile lies where from a picture of one pixel per tile. */
+class TileNumbersTest {
+  private val city = builtCity()
+  private val layer = layerOf(city)
+
+  @Test
+  fun `the picture stays the same object while no tile changed`() {
+    val first = layer.numbers()
+
+    assertThat(layer.numbers()).isSameAs(first)
+  }
+
+  @Test
+  fun `a changed tile makes another picture`() {
+    val before = layer.numbers()
+
+    city.cityMap.setTile(5, 5, FOUNTAIN)
+    layer.tileChanged(5, 5)
+
+    assertThat(layer.numbers()).isNotSameAs(before)
+  }
+
+  @Test
+  fun `a pixel holds the number of the tile the layer shows there`() {
+    val motion = MapMotion(StoppedTimer) {}
+    motion.setReducedMotion(true)
+    val frames = TileFrames.load()
+    val shown = motion.shownTile(AnimatedTiles(city.mapSource.tiles()), SHOWN_X, SHOWN_Y)
+
+    val color = layer.numbers().getColor(SHOWN_X, SHOWN_Y)
+
+    assertThat((color shr RED_SHIFT and BYTE_MASK) or (color and GREEN_MASK))
+      .isEqualTo(frames.tileNumber(shown))
+  }
+}

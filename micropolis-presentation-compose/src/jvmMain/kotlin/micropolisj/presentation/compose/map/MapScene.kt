@@ -9,7 +9,9 @@ import micropolisj.presentation.client.map.ToolMark
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
  * pixels of tiles [tileSize] large, the tiles of [layer], the [sprites], the [cursor] of the tool,
  * the tiles a stroke would build ([preview]) and the [chalk] drawn over it; [rowOffset] moves a row
- * of tiles sideways in an earthquake, [scaling] scales the pictures.
+ * of tiles sideways in an earthquake, [scaling] scales the pictures. With [tilesByShader] the tiles
+ * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
+ * keeps the chunks.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -22,4 +24,5 @@ internal class MapScene(
   val preview: PlannedTilesView?,
   val chalk: List<ChalkLine>,
   val scaling: MapScaling,
+  val tilesByShader: Boolean = false,
 )

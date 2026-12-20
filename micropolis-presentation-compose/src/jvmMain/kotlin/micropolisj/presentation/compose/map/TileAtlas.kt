@@ -41,7 +41,8 @@ internal class TileAtlas(frames: TileFrames, sheets: TileSheets) {
   fun origin(number: Int): IntOffset =
     IntOffset(number % COLUMNS * SHEET_TILE, number / COLUMNS * SHEET_TILE)
 
-  private companion object {
+  companion object {
+    /** The number of tiles in a row of the picture. */
     const val COLUMNS = 32
   }
 }
