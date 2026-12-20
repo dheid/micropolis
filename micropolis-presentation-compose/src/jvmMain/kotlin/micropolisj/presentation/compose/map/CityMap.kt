@@ -241,8 +241,11 @@ private fun describedMap(
 ): String {
   if (!focused || answers == null || cursor == null) return name
   val area = cursor.area()
-  val answer = answers.answerAt(area.x(), area.y())
-  val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(area.x(), area.y(), answer.spoken()))
+  // a wide tool is centered on its tile, so at an edge its corner lies beyond the map
+  val x = area.x().coerceAtLeast(0)
+  val y = area.y().coerceAtLeast(0)
+  val answer = answers.answerAt(x, y)
+  val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(x, y, answer.spoken()))
   return "$name. $place"
 }
 

@@ -25,6 +25,9 @@ import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.FoldedPart
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
+// the width of a question, so that its message wraps into lines of a readable length
+private val WIDTH = 440.dp
+
 // low enough that the buttons stay in view on a small screen at a large interface size
 private val DETAILS_HEIGHT = 140.dp
 private val DETAILS_SHAPE = RoundedCornerShape(6.dp)
@@ -35,7 +38,8 @@ private val DETAILS_SHAPE = RoundedCornerShape(6.dp)
  * left to right. The button at [defaultButton] is the primary one and has the focus, Enter chooses
  * it and Escape chooses the one at [cancelButton]; [onAnswer] gets the index of the chosen button.
  * The first of several buttons is set apart from the others, because it cancels, leaves or
- * destroys; the one at [destructiveButton], if any, is drawn in the error color.
+ * destroys; the one at [destructiveButton], if any, is drawn in the error color. The prompt has a
+ * fixed width, so that its message wraps, and grows only where long buttons need more.
  */
 @Composable
 public fun PromptContent(
@@ -60,6 +64,7 @@ public fun PromptContent(
     secondary = actions.filterIndexed { index, _ -> index > 0 && index != defaultButton },
     onEscape = { onAnswer(cancelButton) },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+    width = WIDTH,
   ) {
     Message(icon, promptMessageOf(message))
     if (details.isNotEmpty()) {

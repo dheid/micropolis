@@ -30,9 +30,12 @@ class SettingsAlignmentTest {
   }
 
   private fun ComposeUiTest.edges(description: String) =
-    onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot.let {
-      it.left to it.right
-    }
+    onNodeWithContentDescription(description, substring = true)
+      .fetchSemanticsNode()
+      .boundsInRoot
+      .let {
+        it.left to it.right
+      }
 
   @Test
   fun linesUpTheChoicesAndTheDropDowns() = runComposeUiTest {
