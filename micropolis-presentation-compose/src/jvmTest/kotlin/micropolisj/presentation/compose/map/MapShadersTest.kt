@@ -12,7 +12,7 @@ class MapShadersTest {
   @Test
   fun listsEveryMapShaderByName() {
     assertThat(MAP_SHADERS.keys)
-      .containsExactlyInAnyOrder("tileMap", "sharpBilinear", "nearestPixel")
+      .containsExactlyInAnyOrder("tileMap", "sharpBilinear", "nearestPixel", "identity")
   }
 
   @Test

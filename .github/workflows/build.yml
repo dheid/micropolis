@@ -185,6 +185,15 @@ jobs:
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
+          # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
+          # "Gradle CI caches"). The same build once more as another commit takes seconds while that holds.
+          ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --console=plain \
+            -PscmRevision=0000000000000000000000000000000000000000 > "$RUNNER_TEMP/reuse.log" \
+            || { cat "$RUNNER_TEMP/reuse.log"; exit 1; }
+          if grep -E '^> Task :[^ ]+:(test|jvmTest)$' "$RUNNER_TEMP/reuse.log"; then
+            echo "::error::These tests ran again only because the commit hash changed; keep it out of their inputs."
+            exit 1
+          fi
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true'
         shell: bash

@@ -96,10 +96,21 @@ internal const val NEAREST_PIXEL =
   }
   """
 
+/** Keeps the finished picture of the map as it is: the post effect that changes nothing. */
+internal const val IDENTITY_EFFECT =
+  """
+  uniform shader content;
+
+  half4 main(float2 position) {
+    return content.eval(position);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
     "tileMap" to TILE_MAP_SHADER,
     "sharpBilinear" to SHARP_BILINEAR,
     "nearestPixel" to NEAREST_PIXEL,
+    "identity" to IDENTITY_EFFECT,
   )
