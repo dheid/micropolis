@@ -145,11 +145,11 @@ class SettingsContentTest {
   }
 
   @Test
-  fun switchesTheCheckpointOff() = runComposeUiTest {
+  fun switchesTimeTravelOff() = runComposeUiTest {
     show()
     section("Comfort and Access")
 
-    onNodeWithText("Keep a Checkpoint Before Disasters").performClick()
+    onNodeWithText("Remember Earlier Moments for Time Travel").performClick()
 
     assertThat(save().checkpoint()).isFalse()
   }

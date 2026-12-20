@@ -57,6 +57,21 @@ class TimeTravelTest {
   }
 
   @Test
+  void keepsNoSecondMomentOfAYearThatIsAlreadyKept() {
+    play(1);
+    TimeTravel reopened =
+        new TimeTravel(
+            city.getStorage().getCheckpoints(),
+            city.getSimulation().time(),
+            city.getPopulation(),
+            travel.getTimeline());
+
+    reopened.stepped();
+
+    assertThat(reopened.getTimeline().current().moments()).hasSize(1);
+  }
+
+  @Test
   void recordsTheYearsOfTheNewBranchAgain() {
     play(2 * FRAMES_PER_YEAR);
     travel.travelTo(

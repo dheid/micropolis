@@ -13,6 +13,7 @@ import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.AtomicFile;
+import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
@@ -29,10 +30,12 @@ final class CityFilesFixture {
   private final RunningPause pause = new RunningPause();
   private final Path dir;
   private final List<String> announced = new ArrayList<>();
+  private final PlayedHistory timelines;
   private final CityFiles files;
 
   CityFilesFixture(Path dir) {
     this.dir = dir;
+    this.timelines = new PlayedHistory(host::city, () -> true);
     Autosave autosave =
         new Autosave(
             () -> new AutosaveFolder(dir),
@@ -47,7 +50,7 @@ final class CityFilesFixture {
             prompts,
             pause,
             changes,
-            recent,
+            new CityMemories(recent, timelines),
             autosave,
             () -> new City(new Random(3)),
             noScenario,

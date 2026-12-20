@@ -63,18 +63,18 @@ class MenuStateTest {
   }
 
   @Test
-  void offersTheReturnToTheCheckpointOnlyWithOne() {
+  void offersNoTimeTravelWhileItIsOff() {
     MainMenuFixture game = new MainMenuFixture(autosaves);
 
-    assertThat(game.command(GAME, "menu.game.restore_checkpoint").enabled()).isFalse();
+    assertThat(game.command(GAME, "menu.game.time_travel").enabled()).isFalse();
   }
 
   @Test
-  void offersTheReturnToTheCheckpointOnceThereIsOne() {
+  void offersTimeTravelOnceItIsOn() {
     MainMenuFixture game = new MainMenuFixture(autosaves);
-    game.getState().showCheckpoint(true);
+    game.getState().showTimeTravel(true);
 
-    assertThat(game.command(GAME, "menu.game.restore_checkpoint").enabled()).isTrue();
+    assertThat(game.command(GAME, "menu.game.time_travel").enabled()).isTrue();
   }
 
   @Test

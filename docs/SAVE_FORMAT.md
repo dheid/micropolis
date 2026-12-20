@@ -154,7 +154,8 @@ clamps both counters into the ranges above.
 
 The earlier moments of a city and their branches (`TimelineFile`) do not fit into the city file: compressed, they can
 take 2 MB, while its sections may take 64 KiB and older games reject a longer file. They belong into a file of their
-own next to the city file, which may be deleted at any time. No front end writes it yet.
+own next to the city file, which may be deleted at any time. The game names it like the city file, with the ending
+`.history` instead (`PlayedHistory`), writes it on every save and deletes it when there is no moment to keep.
 
 |   Size   |                                  Content                                   |
 |----------|----------------------------------------------------------------------------|

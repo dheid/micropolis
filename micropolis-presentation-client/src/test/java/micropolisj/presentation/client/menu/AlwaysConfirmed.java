@@ -19,7 +19,7 @@ final class AlwaysConfirmed implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmCheckpointRestore() {
+  public CompletionStage<Boolean> confirmTimeTravel() {
     return CompletableFuture.completedStage(true);
   }
 }

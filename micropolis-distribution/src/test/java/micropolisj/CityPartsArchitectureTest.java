@@ -28,6 +28,10 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.persistence.CityFiles",
           "micropolisj.presentation.client.persistence.CityHost",
           "micropolisj.presentation.client.loop.PlayedCity",
+          // keep, show and restore the timeline of whichever city is played
+          "micropolisj.presentation.client.history.PlayedHistory",
+          "micropolisj.presentation.client.history.MomentPreview",
+          "micropolisj.presentation.client.history.TimeTravelRestore",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",
           "micropolisj.presentation.client.game.NewCityChoice",

@@ -9,7 +9,7 @@ import lombok.Setter;
 import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
-/** Answers the question about the checkpoint as the test says, and counts how often it is asked. */
+/** Answers the questions as the test says, and counts how often it is asked. */
 final class ScriptedConfirmation implements DestructionPrompts {
   @Setter private boolean confirmed = true;
 
@@ -17,7 +17,7 @@ final class ScriptedConfirmation implements DestructionPrompts {
   private int asked;
 
   @Override
-  public CompletionStage<Boolean> confirmCheckpointRestore() {
+  public CompletionStage<Boolean> confirmTimeTravel() {
     asked++;
     return completedStage(confirmed);
   }

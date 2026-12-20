@@ -10,10 +10,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
+import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -56,7 +58,8 @@ class NewCityChoiceTest {
         prompts,
         pause,
         new UnsavedChanges(),
-        new RecentCities(settings, () -> {}),
+        new CityMemories(
+            new RecentCities(settings, () -> {}), new PlayedHistory(host::city, () -> true)),
         autosave,
         () -> new City(new Random(3)),
         () -> completedStage(Optional.empty()),

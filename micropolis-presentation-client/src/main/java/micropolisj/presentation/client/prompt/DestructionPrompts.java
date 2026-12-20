@@ -9,6 +9,6 @@ public interface DestructionPrompts {
 
   CompletionStage<Boolean> confirmDemolition();
 
-  /** Returning to the checkpoint loses what the player did since the disaster. */
-  CompletionStage<Boolean> confirmCheckpointRestore();
+  /** Going back in time changes the whole city; the branch left stays in the timeline. */
+  CompletionStage<Boolean> confirmTimeTravel();
 }
