@@ -45,7 +45,6 @@ final class Woods {
     }
 
     smoothEdges();
-    smoothEdges();
   }
 
   private void splash(int startX, int startY) {
@@ -68,7 +67,13 @@ final class Woods {
     }
   }
 
-  private void smoothEdges() {
+  /** Replaces the rough edges of the woods with the matching tiles, in two passes. */
+  void smoothEdges() {
+    smoothEdgesOnce();
+    smoothEdgesOnce();
+  }
+
+  private void smoothEdgesOnce() {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
         if (isTree(map[y][x])) {

@@ -73,6 +73,19 @@ public final class MapGenerator {
     reportWholeMapChanged.run();
   }
 
+  /** Replaces the terrain with the sketch, with the shores and forest edges of a generated map. */
+  public void drawSketch(TerrainSketch sketch) {
+    random.setSeed(INITIAL_SEED); // the same sketch always looks the same
+    for (int y = 0; y < map.length; y++) {
+      for (int x = 0; x < map[y].length; x++) {
+        map[y][x] = sketch.rawTileAt(x, y);
+      }
+    }
+    rivers.smoothEdges();
+    woods.smoothEdges();
+    reportWholeMapChanged.run();
+  }
+
   private void makeMainland() {
     if (CREATE_ISLAND == IslandCreation.ALWAYS) {
       makeNakedIsland();
