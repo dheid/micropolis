@@ -20,7 +20,9 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run on main finishes, because only a finished one saves the game cache that pull requests restore
+  # (docs/BUILD.md, "Gradle CI caches"); of the pushes that wait meanwhile, GitHub keeps only the newest.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pick-runner:
