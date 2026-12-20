@@ -2,11 +2,14 @@ package micropolisj.gameplay.overlay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.TownFixture;
 import org.junit.jupiter.api.Test;
 
 class StationCoverageTest {
 
-  private final StationCoverage coverage = new StationCoverage(40, 40);
+  private final CityParts parts = TownFixture.flatParts(1);
+  private final StationCoverage coverage = new StationCoverage(parts.getMap(), parts.getSettings());
 
   @Test
   void spreadsTheEffectOfAStationToItsNeighbors() {

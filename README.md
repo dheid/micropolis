@@ -231,6 +231,8 @@ that names hospitals, churches, parks and coal smoke. **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
+Police and fire stations protect what they reach along roads, 32 road tiles deep: a station at a junction protects more
+than one at a dead end, a river without a bridge stops it, and a station without a road protects only its surroundings.
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message

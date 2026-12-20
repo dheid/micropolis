@@ -69,10 +69,20 @@ class ScanAllocationTest {
 
   @Test
   void spreadingCoverageAllocatesNothing() {
-    StationCoverage coverage =
-        new StationCoverage(city.getCityMap().getWidth(), city.getCityMap().getHeight());
+    StationCoverage coverage = new StationCoverage(parts.getMap(), parts.getSettings());
 
     assertThat(allocatedPerRun(coverage::spread)).isLessThan(100);
+  }
+
+  @Test
+  void searchingTheRoadsOfAStationAllocatesNothing() {
+    int width = city.getCityMap().getWidth();
+    int height = city.getCityMap().getHeight();
+    RoadReach reach = new RoadReach(width, height);
+    OverlayGrid target = new OverlayGrid(width, height, OverlayGrid.EIGHTH);
+
+    assertThat(allocatedPerRun(() -> reach.spread(parts.getMap(), 30, 23, 1000, target)))
+        .isLessThan(100);
   }
 
   @Test

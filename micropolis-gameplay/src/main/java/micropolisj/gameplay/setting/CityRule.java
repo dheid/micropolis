@@ -14,7 +14,10 @@ public enum CityRule {
   DECAYING_POWER_CROSSINGS(0),
 
   /** The query tool names hospitals, churches, parks and the smoke of coal plants (#439). */
-  EXACT_QUERY_NAMES(1);
+  EXACT_QUERY_NAMES(1),
+
+  /** Police and fire stations protect what they reach along roads (#394). */
+  ROAD_BOUND_COVERAGE(2);
 
   @Getter private final int bit;
 }

@@ -13,6 +13,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.MapEvents;
 import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.state.Checkpointed;
@@ -48,7 +49,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
       MapEvents events,
       Zones zones,
       GrowthRateMap growthRate,
-      RandomGenerator random) {
+      RandomGenerator random,
+      CitySettings settings) {
     this.map = map;
     this.events = events;
     this.growthRate = growthRate;
@@ -58,8 +60,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan = new PollutionLandValueScan(map, populationScan, random);
     crimes = new CrimeScan(width, height, random);
     traffic = new TrafficMap(width, height);
-    fireCoverage = new StationCoverage(width, height);
-    policeCoverage = new StationCoverage(width, height);
+    fireCoverage = new StationCoverage(map, settings);
+    policeCoverage = new StationCoverage(map, settings);
     views =
         new CityOverlays(
             landScan.getPollution(),

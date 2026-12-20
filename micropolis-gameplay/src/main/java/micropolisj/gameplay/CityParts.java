@@ -59,7 +59,7 @@ public final class CityParts {
     this.random = checkNotNull(random, "random");
     GrowthRateMap growthRate = new GrowthRateMap(map.getWidth(), map.getHeight());
     zones = new Zones(map, powerGrid, growthRate);
-    scans = new OverlayScans(map, mapEvents, zones, growthRate, random);
+    scans = new OverlayScans(map, mapEvents, zones, growthRate, random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);
     advisor = new Advisor(census, demand, finances.getBudget(), cityEvents);
     recorder = new HistoryRecorder(this);
