@@ -83,6 +83,11 @@ jobs:
       - name: Install rpm and AppStream tooling
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rpm rpm2cpio cpio fakeroot appstream zsync
+      - name: Raise the version of a test build above the latest release
+        # the upgrade check below needs a newer MSI than the released one; releases keep their version
+        if: runner.os == 'Windows' && env.TAG_NAME == ''
+        shell: bash
+        run: sed -i 's/^version=.*/version=99.0.0/' gradle.properties
       - name: Build packages
         shell: bash
         run: packaging/package.sh ${{ matrix.types }}
@@ -127,9 +132,9 @@ jobs:
         shell: bash
         run: cp build/dist/Micropolis-*.msi build/dist/Micropolis.msi
       - name: Check silent upgrade and uninstall of the MSI
-        # the runner has no Micropolis, so the previous release is installed first; the latest published release is not
-        # this one, which is still a draft
-        if: runner.os == 'Windows' && env.TAG_NAME != ''
+        # the previous release is installed first; the latest published release is not this one: a release is still a
+        # draft and a test build has a higher version. Test builds run it too, so that it does not first fail in a release
+        if: runner.os == 'Windows'
         timeout-minutes: 10
         shell: pwsh
         env:
@@ -140,7 +145,7 @@ jobs:
           gh release download --pattern 'Micropolis-*.msi' --dir previous
           $new = (Get-ChildItem build/dist/Micropolis-*.msi).FullName
           packaging/check-msi-upgrade.ps1 -OldMsi (Get-ChildItem previous/Micropolis-*.msi).FullName -NewMsi $new `
-            -NewVersion $env:TAG_NAME.Substring(1)
+            -NewVersion (Select-String -Path gradle.properties -Pattern '^version=(.+)$').Matches[0].Groups[1].Value
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash
