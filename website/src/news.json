@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.4.0",
+    "title": "Berlin, reunited",
+    "points": [
+      { "benefit": "Reunite a city", "text": "the new scenario puts you in Berlin in 1990, with five years to join both halves after the Wall." },
+      { "benefit": "Build on Berlin", "text": "the reunited city is also a new sample city, yours to shape without a deadline." },
+      { "benefit": "Make room for new tries", "text": "in time travel, discard a timeline you no longer want to keep." }
+    ]
+  },
+  {
     "version": "3.3.0",
     "title": "Look back and try again",
     "points": [
