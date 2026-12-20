@@ -47,10 +47,10 @@ public class SidePanel(
 
   /** The panel, as the window lays it out. */
   @Composable
-  internal fun Content(graphics: GraphicsSet) {
+  internal fun Content(graphics: GraphicsSet, smoothOverlay: Boolean = false) {
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        SidePanelScreen(state, views.miniMap, messages, shown, shower, graphics)
+        SidePanelScreen(state, views.miniMap, messages, shown, shower, graphics, smoothOverlay)
       }
     }
   }

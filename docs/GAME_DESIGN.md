@@ -13,6 +13,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   more exciting or more beautiful?* "Other games do it this way" alone is not a reason. Features the maintainer has
   decided on (recorded as issues), bug fixes, accessibility and changes that make the game faster or more efficient
   need no such answer.
+- **Effects are switches**: every optional effect of the map is a constant of `MapEffect` with a switch of its own in
+  the settings (off at first, stored as a setting of the player and not in the city file), and `EffectGate` shows it
+  only in the modern mode, with a GPU where it needs one, and, where it moves, with no reduced motion, a running game,
+  a visible window and no battery saving ([EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
 - **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
   mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
   because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).

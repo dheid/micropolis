@@ -260,7 +260,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             map.getState().getMotion()::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
             () -> getPlayed().getSettings().getOptions().simSpeed(),
-            status::showSpeed);
+            status::showSpeed,
+            map.getState().getEffects()::showWatching);
     simulation =
         new SimulationLoop(
             timers,
@@ -278,6 +279,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 new FrameLimit(simulation)::limit,
                 idle::saveBattery,
                 status::showBatterySaving,
+                map.getState().getEffects()::showBatterySaving,
                 on ->
                     map.getState()
                         .setInterpolationMode(
@@ -586,6 +588,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
+    map.getState()
+        .getEffects()
+        .showOptions(
+            settings.getOptions().effectsOn(),
+            settings.getOptions().reducedMotion(),
+            getPlayed().getSettings().getOptions().mode());
     showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(
@@ -708,6 +716,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 application.getDialogs(),
                 preferences.currentOptions(),
                 interfaceZoom,
+                getPlayed().getSettings().getOptions().mode(),
                 preferences::apply));
       }
 

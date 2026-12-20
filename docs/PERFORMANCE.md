@@ -110,6 +110,14 @@ Rules:
   - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
     when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
     the map.
+- Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
+  only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
+  animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
+  light of the time of day, wakes and trails, street lamps, water mirror and wildlife. A GPU only improves (`IMPROVES`):
+  night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
+  hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
+  waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails and
+  wildlife; the ripple of the water mirror asks `particlesRunning` too.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

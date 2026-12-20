@@ -20,7 +20,8 @@ class IdlePauseScreenTest {
           blinking::set,
           () -> pauseInBackground,
           () -> Speed.NORMAL,
-          (speed, waiting) -> {});
+          (speed, waiting) -> {},
+          (running, visible) -> {});
 
   @Test
   void haltsTheSimulationWhileTheSessionIsLocked() {

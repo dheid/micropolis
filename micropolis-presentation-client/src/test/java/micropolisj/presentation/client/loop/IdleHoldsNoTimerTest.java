@@ -30,7 +30,8 @@ class IdleHoldsNoTimerTest {
           motion::setBlinking,
           () -> pauseInBackground,
           () -> city.getSettings().getOptions().simSpeed(),
-          (speed, waiting) -> {});
+          (speed, waiting) -> {},
+          (running, visible) -> {});
 
   private void startGame() {
     loop.start();

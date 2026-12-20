@@ -230,6 +230,14 @@ superset with its own graphics (none are drawn yet, so it looks the same) and ch
 that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
 **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, off at first, which
+works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
+movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
+overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
+terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, the light
+of the time of day, wakes and trails, street lamps at night, lights mirrored in the water, and birds with the flashes of
+the stadium. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
 Police and fire stations protect what they reach along roads, 32 road tiles deep: a station at a junction protects more

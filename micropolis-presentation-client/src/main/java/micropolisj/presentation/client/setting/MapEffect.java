@@ -1,0 +1,70 @@
+package micropolisj.presentation.client.setting;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * The optional effects of the large and the small map in the modern mode, each with a switch of its
+ * own in the settings. The key names the stored preference and the texts of the switch ({@code
+ * settings.effect.<key>}). A new effect appends one constant here, one branch in {@code
+ * CityMapState.show} and its texts (docs/EXTENDING.md).
+ */
+@Getter
+@RequiredArgsConstructor
+public enum MapEffect {
+  /** The night look (#1096). */
+  NIGHT_LOOK("night_look", GpuUse.IMPROVES, /* animates= */ false),
+  /** Shadows under ships, planes and helicopters (#1097); a GPU blurs them. */
+  SPRITE_SHADOWS("sprite_shadows", GpuUse.IMPROVES, /* animates= */ false),
+  /** Sprites glide between simulation steps (#1099). */
+  SMOOTH_SPRITES("smooth_sprites", GpuUse.NOT_USED, /* animates= */ true),
+  /** The haze of the pollution (#1100); a GPU draws clouds. */
+  SMOG("smog", GpuUse.IMPROVES, /* animates= */ false),
+  /** Open water glints and swells (#1104). */
+  WATER_SHIMMER("water_shimmer", GpuUse.REQUIRED, /* animates= */ true),
+  /** The tilt-shift look (#1101). */
+  TILT_SHIFT("tilt_shift", GpuUse.REQUIRED, /* animates= */ false),
+  /** Bright pixels bloom (#1102). */
+  GLOW("glow", GpuUse.REQUIRED, /* animates= */ false),
+  /** A shock wave around an explosion (#1103). */
+  SHOCK_WAVES("shock_waves", GpuUse.REQUIRED, /* animates= */ true),
+  /** Blended overlay sections of the mini map (#1105). */
+  SMOOTH_OVERLAYS("smooth_overlays", GpuUse.NOT_USED, /* animates= */ false),
+  /** Fireworks at a new city class (#263). */
+  FIREWORKS("fireworks", GpuUse.REQUIRED, /* animates= */ true),
+  /** Churning flood water (#440). */
+  FLOOD_ANIMATION("flood_animation", GpuUse.REQUIRED, /* animates= */ true),
+  /** Small cars on the roads (#1229). */
+  DRIVING_CARS("driving_cars", GpuUse.REQUIRED, /* animates= */ true),
+  /** Drifting brightness and hue of the ground (#1243). */
+  GROUND_VARIATION("ground_variation", GpuUse.REQUIRED, /* animates= */ false),
+  /** Wandering borders of land, woods and water (#1246). */
+  SOFT_BORDERS("soft_borders", GpuUse.REQUIRED, /* animates= */ false),
+  /** Flying sprites grow with their height (#1247). */
+  SPRITE_HEIGHT_SCALE("sprite_height_scale", GpuUse.REQUIRED, /* animates= */ false),
+  /** Smoke from chimneys (#1211). */
+  CHIMNEY_SMOKE("chimney_smoke", GpuUse.REQUIRED, /* animates= */ true),
+  /** Trees sway in the wind (#1212). */
+  SWAYING_TREES("swaying_trees", GpuUse.REQUIRED, /* animates= */ true),
+  /** Fires glow and throw sparks (#1220). */
+  FIRE_LIGHT("fire_light", GpuUse.REQUIRED, /* animates= */ true),
+  /** The light follows the city time (#1204). */
+  DAY_LIGHT("day_light", GpuUse.REQUIRED, /* animates= */ false),
+  /** Wakes, trails and dust behind sprites (#1214). */
+  SPRITE_TRAILS("sprite_trails", GpuUse.REQUIRED, /* animates= */ true),
+  /** Street lamps and floodlights (#1205). */
+  NIGHT_LIGHTS("night_lights", GpuUse.REQUIRED, /* animates= */ false),
+  /** The lights of the night mirrored in the water (#1245); the ripple stops, the image stays. */
+  WATER_MIRROR("water_mirror", GpuUse.REQUIRED, /* animates= */ false),
+  /** Flocks of birds and camera flashes in the stadium (#1215). */
+  WILDLIFE("wildlife", GpuUse.REQUIRED, /* animates= */ true);
+
+  private final String key;
+  private final GpuUse gpuUse;
+  private final boolean animates;
+
+  /** The key of the text that names the switch of the effect. */
+  public String textKey() {
+    return "settings.effect." + key;
+  }
+}

@@ -109,6 +109,29 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 4. **Texts** `rule.<NAME>` in all locales, and `rule.<NAME>.shortcut` in `GuiStrings.properties`, because every menu item
    has a shortcut. **Options → Game Mode** lists every constant of `CityRule` by itself (`ModeMenu`).
 
+## Add an effect of the map
+
+An effect of the modern mode that only changes the look (a shader, a layer, a tint) is no rule and gets a switch of its
+own in **Settings → Modern Mode Effects**, off at first. All switches share one list, so a new effect adds one entry
+per place and the settings, the stored preferences and the gate need no further code:
+
+1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
+   does nothing in the classic mode.
+2. **The constant** in `MapEffect` (`micropolis-presentation-client`, `setting`): `MapEffect(key, GpuUse,
+   animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
+   and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
+   that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
+   the stored preference `effect_<key>` and the text.
+3. **The branch** in `CityMapState.show` (a `when` over `MapEffect`, which the compiler demands) that sets the property.
+   The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
+4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant
+   (`EffectRows`) and states the GPU note from `GpuUse`, so it needs no change.
+5. **Tests**: add the constant to the table of `CityMapEffectSwitchTest`; `MapEffectSettingTest` and `MapEffectTest`
+   cover the round trip and the text by themselves.
+
+`EffectGate` also decides `CityMapState.particlesRunning` (the particles and cars move), so an effect that draws frames
+asks `particlesRunning`, never the window.
+
 ## Known friction
 
 Places that cost the most work for a new feature, in the order a contributor meets them:

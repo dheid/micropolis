@@ -218,6 +218,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – A new Kotlin file with a top-level function counts as a class there too (its `…Kt` facade), so the
   sprite shadows needed two places and the pie menu composables moved to `compose.pie` – move a topic with no
   dependency back on `map` when the package is full.
+- 2026-12-20 – The ArchUnit slices of the client are the first package segment, so `setting` must not use `maplook.*`
+  (`setting → maplook → map → game → setting` is a cycle): `MapEffect` lives in `setting`, the gate in `maplook.effect`.
+  The dialogs have no scroll of their own, so a long section scrolls inside itself (`EffectRows`).
 
 ## Performance
 

@@ -8,6 +8,7 @@ import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.setting.MapEffect;
 import micropolisj.presentation.client.setting.WheelMode;
 
 /**
@@ -123,5 +124,10 @@ public final class SettingsModel {
 
   public void setWheel(WheelMode wheel) {
     options = options.withWheel(wheel);
+  }
+
+  /** Switches an effect of the map on or off. */
+  public void setEffect(MapEffect effect, boolean on) {
+    options = options.withEffect(effect, on);
   }
 }

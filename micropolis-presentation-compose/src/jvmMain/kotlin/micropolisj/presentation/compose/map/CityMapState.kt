@@ -18,6 +18,8 @@ import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.effect.EffectScreen
+import micropolisj.presentation.client.maplook.effect.MapEffects
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
@@ -31,6 +33,7 @@ import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ShockWaveEffect
@@ -42,7 +45,7 @@ import micropolisj.presentation.compose.effect.tiltShiftEffect
  * on it ([motion]), the cursor and the preview of the tools ([tools]), how its pictures are scaled
  * and what the input is handed to. The front end reads and changes it on the UI thread only.
  */
-public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) {
+public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) : EffectScreen {
   private val frames = TileFrames.load()
   private var shownPictures: MapPictures by mutableStateOf(picturesOf(GraphicsSet.classic()))
   private var layer: MapLayer? = null
@@ -405,6 +408,61 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   private val birds by lazy { Wildlife({ this.city.tiles() }, view, Random(birdSeed)) }
 
   private val flashes by lazy { StadiumFlashes({ this.city.tiles() }, view, Random(birdSeed)) }
+
+  /** Whether ships, planes and helicopters cast a shadow; a GPU blurs it. */
+  public var spriteShadows: Boolean by mutableStateOf(false)
+
+  /** Whether the overlay sections of the mini map are blended instead of drawn as squares. */
+  public var smoothOverlay: Boolean by mutableStateOf(false)
+
+  /** The shadow the scene draws: none, plain without a GPU, blurred with one. */
+  internal fun spriteShadow(gpu: Boolean): SpriteShadow =
+    when {
+      !spriteShadows -> SpriteShadow.NONE
+      gpu -> SpriteShadow.SOFT
+      else -> SpriteShadow.HARD
+    }
+
+  /**
+   * Hands the switches of the player to the effects above, as far as the state of the game allows.
+   */
+  public val effects: MapEffects = MapEffects(this)
+
+  /**
+   * Switches one effect of [MapEffect]; a new constant needs its branch here, which the compiler
+   * demands.
+   */
+  override fun show(effect: MapEffect, shown: Boolean) {
+    when (effect) {
+      MapEffect.NIGHT_LOOK -> tint = if (shown) NightTint.night() else TileTints.none()
+      MapEffect.SPRITE_SHADOWS -> spriteShadows = shown
+      MapEffect.SMOOTH_SPRITES -> smoothSprites = shown
+      MapEffect.SMOG -> smog = shown
+      MapEffect.WATER_SHIMMER -> waterShimmer = shown
+      MapEffect.TILT_SHIFT -> tiltShift = shown
+      MapEffect.GLOW -> glow = shown
+      MapEffect.SHOCK_WAVES -> shockWaves = shown
+      MapEffect.SMOOTH_OVERLAYS -> smoothOverlay = shown
+      MapEffect.FIREWORKS -> celebrations = shown
+      MapEffect.FLOOD_ANIMATION -> floodAnimation = shown
+      MapEffect.DRIVING_CARS -> drivingCars = shown
+      MapEffect.GROUND_VARIATION -> groundVariation = shown
+      MapEffect.SOFT_BORDERS -> softBorders = shown
+      MapEffect.SPRITE_HEIGHT_SCALE -> spriteHeightScale = shown
+      MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
+      MapEffect.SWAYING_TREES -> swayingTrees = shown
+      MapEffect.FIRE_LIGHT -> fireLight = shown
+      MapEffect.DAY_LIGHT -> dayLight = shown
+      MapEffect.SPRITE_TRAILS -> spriteTrails = shown
+      MapEffect.NIGHT_LIGHTS -> nightLights = shown
+      MapEffect.WATER_MIRROR -> waterMirror = shown
+      MapEffect.WILDLIFE -> wildlife = shown
+    }
+  }
+
+  override fun showMotion(moving: Boolean) {
+    particlesRunning = moving
+  }
 
   private companion object {
     const val FULL_GLIDE = 1000

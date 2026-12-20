@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
@@ -39,14 +40,16 @@ private val SECTION_MIN_HEIGHT = 256.dp
  * The settings form: the [SettingsSection]s in a list at the left, the rows of the chosen one at
  * the right. It shows and edits a copy of [options]; nothing leaves it until the player chooses
  * Save, which hands the edited options to [onSave] and then calls [onCancel] to close the dialog,
- * as Cancel and Escape do. Reset only shows the defaults. The save button has the focus, so that
- * Enter saves.
+ * as Cancel and Escape do. The switches of the effects of the modern mode work while the mode of
+ * the city shown now, [cityMode], or the mode of new cities is the modern one. Reset only shows the
+ * defaults. The save button has the focus, so that Enter saves.
  */
 @Composable
 public fun SettingsContent(
   options: GameOptions,
   onSave: (GameOptions) -> Unit,
   onCancel: () -> Unit,
+  cityMode: GameMode = GameMode.CLASSIC,
 ) {
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
@@ -88,7 +91,12 @@ public fun SettingsContent(
             Modifier.padding(bottom = MicropolisTheme.spacing.xs),
             style = MicropolisTheme.type.heading,
           )
-          section.Rows(shown, model.isSmoothScaling, change)
+          section.Rows(
+            shown,
+            model.isSmoothScaling,
+            effectsOn = cityMode == GameMode.MODERN || shown.newCityMode() == GameMode.MODERN,
+            change,
+          )
         }
       }
     }

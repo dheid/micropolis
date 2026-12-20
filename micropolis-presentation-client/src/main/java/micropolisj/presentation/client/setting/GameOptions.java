@@ -42,7 +42,8 @@ public record GameOptions(
     @With boolean cityClassProgress,
     @With boolean miniMapVehicles,
     @With GameMode newCityMode,
-    @With Set<DisplaySwitch> switchedOff) {
+    @With Set<DisplaySwitch> switchedOff,
+    @With Set<MapEffect> effectsOn) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -56,6 +57,7 @@ public record GameOptions(
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
     switchedOff = Set.copyOf(switchedOff);
+    effectsOn = Set.copyOf(effectsOn);
   }
 
   public static GameOptions defaults() {
@@ -84,7 +86,8 @@ public record GameOptions(
         /* cityClassProgress= */ false,
         /* miniMapVehicles= */ false,
         GameMode.CLASSIC,
-        /* switchedOff= */ Set.of());
+        /* switchedOff= */ Set.of(),
+        /* effectsOn= */ Set.of());
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -113,7 +116,8 @@ public record GameOptions(
         cityClassProgress,
         miniMapVehicles,
         newCityMode,
-        switchedOff);
+        switchedOff,
+        effectsOn);
   }
 
   public boolean isOn(DisplaySwitch part) {
@@ -128,6 +132,18 @@ public record GameOptions(
       off.add(part);
     }
     return withSwitchedOff(off);
+  }
+
+  /** These options with that effect of the map switched on or off. */
+  public GameOptions withEffect(MapEffect effect, boolean on) {
+    Set<MapEffect> switched = EnumSet.noneOf(MapEffect.class);
+    switched.addAll(effectsOn);
+    if (on) {
+      switched.add(effect);
+    } else {
+      switched.remove(effect);
+    }
+    return withEffectsOn(switched);
   }
 
   /**

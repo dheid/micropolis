@@ -41,6 +41,8 @@ public final class StoredOptions {
 
   private static final String NEW_CITY_MODE_KEY = "new_city_mode";
 
+  private static final String EFFECT_KEY_PREFIX = "effect_";
+
   private StoredOptions() {}
 
   public static GameOptions read(PreferenceStore preferences) {
@@ -71,13 +73,24 @@ public final class StoredOptions {
         preferences.getBoolean(CITY_CLASS_PROGRESS_KEY, defaults.cityClassProgress()),
         preferences.getBoolean(MINI_MAP_VEHICLES_KEY, defaults.miniMapVehicles()),
         readEnum(preferences, NEW_CITY_MODE_KEY, GameMode.class, defaults.newCityMode()),
-        readSwitchedOff(preferences));
+        readSwitchedOff(preferences),
+        readEffectsOn(preferences));
   }
 
   private static Set<DisplaySwitch> readSwitchedOff(PreferenceStore preferences) {
     return Arrays.stream(DisplaySwitch.values())
         .filter(part -> !preferences.getBoolean(part.getKey(), true))
         .collect(Collectors.toSet());
+  }
+
+  private static Set<MapEffect> readEffectsOn(PreferenceStore preferences) {
+    return Arrays.stream(MapEffect.values())
+        .filter(effect -> preferences.getBoolean(effectKey(effect), false))
+        .collect(Collectors.toSet());
+  }
+
+  private static String effectKey(MapEffect effect) {
+    return EFFECT_KEY_PREFIX + effect.getKey();
   }
 
   private static <E extends Enum<E>> E readEnum(
@@ -115,6 +128,9 @@ public final class StoredOptions {
     preferences.store(NEW_CITY_MODE_KEY, options.newCityMode().name());
     for (DisplaySwitch part : DisplaySwitch.values()) {
       preferences.storeBoolean(part.getKey(), options.isOn(part));
+    }
+    for (MapEffect effect : MapEffect.values()) {
+      preferences.storeBoolean(effectKey(effect), options.effectsOn().contains(effect));
     }
     if (options.language().isEmpty()) {
       preferences.forget(LANGUAGE_KEY);

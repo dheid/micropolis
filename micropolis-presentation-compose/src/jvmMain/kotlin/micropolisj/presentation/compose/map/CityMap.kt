@@ -482,6 +482,7 @@ private fun sceneOf(
     nightLights = state.nightLights && gpu,
     lightLevel = state.lightLevel(gpu),
     waterMirror = state.waterMirror && gpu,
+    spriteShadows = state.spriteShadow(gpu),
     mirrorMillis = mirrorMillis,
   )
 }

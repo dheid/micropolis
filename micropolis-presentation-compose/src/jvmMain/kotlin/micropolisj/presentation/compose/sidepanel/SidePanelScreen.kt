@@ -65,6 +65,7 @@ internal fun SidePanelScreen(
   evaluation: ShownCity?,
   shower: PlaceShower,
   graphics: GraphicsSet = GraphicsSet.classic(),
+  smoothOverlay: Boolean = false,
 ) {
   val view by rememberModelState(state, read = { it.view() }, attach = ::listenTo)
   val scroll = rememberScrollState()
@@ -95,7 +96,7 @@ internal fun SidePanelScreen(
           }
         }
         if (!view.miniMapFolded) {
-          MiniMapScreen(miniMap, graphics)
+          MiniMapScreen(miniMap, graphics, smoothOverlay = smoothOverlay)
         }
       }
       Card {

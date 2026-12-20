@@ -48,18 +48,19 @@ internal fun SwitchRow(
   key: String,
   checked: Boolean,
   hintKey: String? = null,
+  enabled: Boolean = true,
   onChange: (Boolean) -> Unit,
 ) {
   Row(
     Modifier.fillMaxWidth()
       .defaultMinSize(minHeight = ROW_MIN_HEIGHT)
       .focusRing()
-      .toggleable(checked, role = Role.Switch, onValueChange = onChange),
+      .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Label(guiText(key), hintKey?.let { guiText(it) }, Modifier.weight(1f))
     Spacer(Modifier.width(MicropolisTheme.spacing.m))
-    Switch(checked, onCheckedChange = null)
+    Switch(checked, onCheckedChange = null, enabled = enabled)
   }
 }
 

@@ -64,7 +64,7 @@ internal fun GameWindowContent(
           )
         },
         graphs = { parts.graphs.Content() },
-        side = { parts.side.Content(parts.map.state.graphics) },
+        side = { parts.side.Content(parts.map.state.graphics, parts.map.state.smoothOverlay) },
       ),
       WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
       layout,
