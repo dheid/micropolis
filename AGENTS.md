@@ -1082,4 +1082,12 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-19 – PMD `DoNotUseThreads` flags every `Thread` in the source, `Thread.ofPlatform()` included – give work that
   blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
 - 2026-12-20 – The constructor of `MainWindow` sits at the PMD `NcssCount` limit (59 statements) and `MainMenu` at `CouplingBetweenObjects` 20 – pass collaborators inline as arguments (`Restores` groups the two ways back), and a new switch in the settings goes to the section with room: the Game section is the tallest and `SettingsContentSizeTest` fails at 200 % in French with one more row there.
+- 2026-12-20 – jpackage resets the modification time of the JAR on every copy (also from a finished app image into a deb),
+  and an AOT cache (JEP 483) or any archive made beforehand checks it, so only an archive the installed game writes on
+  its first run can match (`packaging/jvm-options.sh`); the runtime that jlink makes has no CDS archive unless
+  `--generate-cds-archive` is given (which needs `bin/java`, so no `--strip-native-commands`), and without that archive
+  `-XX:+AutoCreateSharedArchive` only warns. Java's `user.home` comes from the system's user database, not from `$HOME`, so
+  a measurement with another home needs `JAVA_TOOL_OPTIONS=-Duser.home=…` next to `HOME=…`.
+- 2026-12-20 – Killing the `java` of a measurement under `xvfb-run` left its Xvfb server running (38 of them after one
+  session) – end the whole process group, and look at `pgrep -x Xvfb` and `pgrep -af micropolis` after every series.
 

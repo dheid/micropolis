@@ -27,12 +27,19 @@ package() {
   cd "micropolis-$pkgver"
   # shellcheck source=/dev/null
   source packaging/linux-metadata.sh
+  # shellcheck source=/dev/null
+  source packaging/jvm-options.sh
   local share="$pkgdir/usr/share"
+  # the options of the other packages; the wrapper expands $HOME, so that the archive of loaded classes lands in
+  # the folder of the player
+  local options
+  options="$(jvm_options '$HOME/.micropolis/micropolis.jsa' \
+    | sed 's/^\(-XX:SharedArchiveFile=\)\(.*\)$/\1"\2"/' | tr '\n' ' ')"
 
   install -Dm644 "build/libs/micropolis-$pkgver.jar" "$share/java/$pkgname/$pkgname.jar"
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
 #!/bin/sh
-exec /usr/bin/java -Xmx1g --enable-native-access=ALL-UNNAMED -jar /usr/share/java/$pkgname/$pkgname.jar "\$@"
+exec /usr/bin/java $options-jar /usr/share/java/$pkgname/$pkgname.jar "\$@"
 END
 
   install -d "$share/applications" "$share/metainfo"

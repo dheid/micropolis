@@ -138,7 +138,9 @@ Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
 While the city changes, the game saves it automatically every 5 minutes and keeps the last three of these
 autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
-damages the previous file, even if it fails half way. Autosave can be switched off in the settings.
+damages the previous file, even if it fails half way. Autosave can be switched off in the settings. The installed game
+also keeps `.micropolis/micropolis.jsa` (about 47 MB), the classes the first run loaded, so that later starts need a third
+less CPU time; deleting it only makes the next start write it again.
 
 Before a disaster starts, whether you ordered it from the Disasters menu or chance brought it, the game keeps the city
 as it is in `.micropolis/checkpoint`, apart from your saves and the autosaves. **Game → Return to Checkpoint…** brings

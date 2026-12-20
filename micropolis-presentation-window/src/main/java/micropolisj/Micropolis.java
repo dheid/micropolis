@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.prefs.Preferences;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.DisplayRequirement;
+import micropolisj.presentation.client.persistence.PlayerFolder;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.compose.window.GameApplication;
@@ -34,6 +35,7 @@ public final class Micropolis {
 
   public static void main(String[] args) {
     IntegratedGraphics.prefer(System.getProperties());
+    PlayerFolder.ensureExists(System.getProperties());
     new DisplayRequirement(GraphicsEnvironment.isHeadless(), GuiStrings.STRINGS)
         .exitUnlessMet(System::exit);
     UserSettings settings =

@@ -56,7 +56,7 @@ keep_own_skiko() {
 description="Micropolis - open source city simulation based on the classic city-building game"
 input=build/jpackage-input
 dist=build/dist
-rm -rf "$input" "$dist"
+rm -rf "$input" "$dist" build/app-image-out
 mkdir -p "$input" "$dist"
 cp "build/libs/micropolis-$version.jar" "$input/"
 case "$(uname -m)" in
@@ -65,6 +65,21 @@ case "$(uname -m)" in
   *) echo "Unsupported processor: $(uname -m)" >&2; exit 1 ;;
 esac
 keep_own_skiko "$input/micropolis-$version.jar" "$os" "$arch"
+
+# the options of the JVM are the same in every launcher (packaging/jvm-options.sh); the launcher expands the
+# variable of the player's home, which is HOME on Linux and macOS and USERPROFILE on Windows
+# shellcheck source=packaging/jvm-options.sh
+source packaging/jvm-options.sh
+home_variable="\${HOME}"
+[[ "$os" == windows ]] && home_variable="\${USERPROFILE}"
+# the default options of jpackage for jlink, without --strip-native-commands (the CDS archive is made with bin/java),
+# and the CDS archive of the JDK classes, which a runtime made by jlink lacks: without it the game starts without
+# class sharing and the archive of the game (jvm-options.sh) has no base to build on
+jlink_options="--strip-debug --no-man-pages --no-header-files --generate-cds-archive"
+java_options=()
+while IFS= read -r option; do
+  java_options+=(--java-options "$option")
+done < <(jvm_options "$home_variable/.micropolis/micropolis.jsa")
 
 common=(
   --name Micropolis
@@ -76,8 +91,8 @@ common=(
   --input "$input"
   --main-jar "micropolis-$version.jar"
   --add-modules "java.desktop,java.logging,java.prefs"
-  --java-options "-Xmx1g"
-  --java-options "--enable-native-access=ALL-UNNAMED"
+  --jlink-options "$jlink_options"
+  "${java_options[@]}"
   --temp build/jpackage-work
 )
 
