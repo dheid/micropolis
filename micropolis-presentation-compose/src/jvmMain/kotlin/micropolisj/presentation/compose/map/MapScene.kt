@@ -51,4 +51,6 @@ internal class MapScene(
   val light: LightMix? = null,
   val nightLights: Boolean = false,
   val lightLevel: Float = 0f,
+  val waterMirror: Boolean = false,
+  val mirrorMillis: Int = 0,
 )

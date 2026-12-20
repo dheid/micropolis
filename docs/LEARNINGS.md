@@ -151,6 +151,9 @@ a general rule, and delete it once it is fixed or no longer true.
   the map goes into both, or a test that draws with `rendered` (which uses `drawMap`) shows nothing while the game shows
   it. A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change, because
   `setTilePower` reports no tile: `CityMapState.showCityTime` reads the light picture anew each date.
+- 2026-12-20 – `GroundMask` takes the function that says which tile counts (`maskOf`, natural ground by default), so a
+  further one-pixel-per-tile mask for a shader (`MapLayer.waterMask()` of the water mirror, `WaterMirror.maskOf`) is one
+  more instance, not another copy of the class.
 
 ## Coverage gates
 

@@ -28,6 +28,7 @@ import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.light.drawNightLights
+import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
 
 /** The planned tile where nothing is planned. */
@@ -52,6 +53,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawSmog(scene)
     drawFire(scene)
     drawNightLights(scene)
+    drawWaterMirror(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawNotes(scene)
@@ -70,6 +72,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawSmog(scene)
     drawFire(scene)
     drawNightLights(scene)
+    drawWaterMirror(scene)
     drawMovers(scene, pictures)
   }
 }
@@ -162,6 +165,21 @@ private fun DrawScope.drawFire(scene: MapScene) {
 private fun DrawScope.drawNightLights(scene: MapScene) {
   if (scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0) {
     drawNightLights(scene.layer.lights, scene.tileSize, scene.lightLevel)
+  }
+}
+
+// over the night lights, under the sprites; a city by day or without a lamp or water costs nothing
+private fun DrawScope.drawWaterMirror(scene: MapScene) {
+  if (
+    scene.waterMirror && scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0
+  ) {
+    drawWaterMirror(
+      scene.layer.lights,
+      scene.layer.waterMask(),
+      scene.tileSize,
+      scene.lightLevel,
+      scene.mirrorMillis,
+    )
   }
 }
 

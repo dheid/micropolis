@@ -382,6 +382,13 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     return if (gpu && tint === NightTint.night()) 1f else 0f
   }
 
+  /**
+   * Whether the lights of the night are mirrored in the water, with a waver; it works only while
+   * [nightLights] is on and it is night, needs a GPU and draws ten frames a second while lit water
+   * may be in view. With reduced motion the reflection stands still.
+   */
+  public var waterMirror: Boolean by mutableStateOf(false)
+
   private companion object {
     const val FULL_GLIDE = 1000
   }

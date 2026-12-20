@@ -25,6 +25,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
+import micropolisj.presentation.client.maplook.light.WaterMirror
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
@@ -106,6 +107,7 @@ internal class MapLayer(
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
   private val groundMask = GroundMask(tiles, motion)
+  private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
 
   /** Which place burns, as the picture the glow shader reads. */
   val fires = FirePicture(city.tiles())
@@ -162,6 +164,7 @@ internal class MapLayer(
     }
     chunks.forEach(MapChunk::changed)
     groundMask.markAll()
+    waterMask.markAll()
     fires.markAll()
     lights.markAll()
     shownLoopFrames.fill(loopFrame)
@@ -174,6 +177,7 @@ internal class MapLayer(
     if (x in 0 until columns && y in 0 until rows) {
       stale[y * columns + x] = true
       groundMask.mark(x, y)
+      waterMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
@@ -205,11 +209,15 @@ internal class MapLayer(
   /** Which place is natural ground, as the picture the ground shader reads. */
   fun groundMask(): Image = groundMask.picture()
 
+  /** Which place holds water, as the picture the mirror shader reads. */
+  fun waterMask(): Image = waterMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
     groundMask.release()
+    waterMask.release()
     fires.release()
     lights.release()
   }

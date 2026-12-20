@@ -42,6 +42,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.effect.SpriteGlideLoop",
           // Frame loop of 15 frames a second, only while a fire lights the view and the game runs.
           "micropolisj.presentation.compose.motion.FireClock",
+          // Frame loop of 10 frames a second, only while lights burn over water and the game runs.
+          "micropolisj.presentation.compose.light.WaterMirrorClock",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 

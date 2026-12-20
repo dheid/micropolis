@@ -69,6 +69,7 @@ import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
@@ -170,6 +171,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     state::showShockWave,
   )
   val fireMillis = rememberFireLight(state, layer, view, gpu)
+  val mirrorMillis = rememberWaterMirror(state, layer, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -204,6 +206,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             glide.value,
             traffic?.flow,
             fireMillis.value,
+            mirrorMillis.value,
           )
         }
         ParticleLayer(
@@ -410,6 +413,22 @@ private fun rememberFireLight(
   )
 }
 
+/**
+ * The time of the waver of the reflection of the lights in the water: it runs while the mirror is
+ * on, the lights burn and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberWaterMirror(state: CityMapState, layer: MapLayer, gpu: Boolean): State<Int> =
+  rememberWaterMirrorClock(
+    lit = {
+      // a light that comes or goes asks again
+      layer.lights.version
+      layer.lights.lit > 0 && state.lightLevel(gpu) > 0f
+    },
+    isOn = state.waterMirror && state.nightLights && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+
 private fun sceneOf(
   state: CityMapState,
   layer: MapLayer,
@@ -421,6 +440,7 @@ private fun sceneOf(
   glidePermille: Int,
   cars: TrafficFlow?,
   fireMillis: Int,
+  mirrorMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -451,6 +471,8 @@ private fun sceneOf(
     fireMillis = fireMillis,
     nightLights = state.nightLights && gpu,
     lightLevel = state.lightLevel(gpu),
+    waterMirror = state.waterMirror && gpu,
+    mirrorMillis = mirrorMillis,
   )
 }
 

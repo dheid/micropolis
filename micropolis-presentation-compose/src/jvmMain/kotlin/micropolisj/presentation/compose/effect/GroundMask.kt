@@ -9,14 +9,15 @@ import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 
 /**
- * Which place of the map is natural ground (`GroundVariation`), as a picture of one pixel per tile
- * for the ground shader: 255 on natural ground, 0 elsewhere, in the alpha of the pixel (white,
- * premultiplied). A changed tile writes its own byte only; the picture is made anew when the shader
- * next asks for it, and not before.
+ * Which place of the map is natural ground (`GroundVariation`) or, with another [maskOf], water
+ * (`WaterMirror`), as a picture of one pixel per tile for a shader: 255 where [maskOf] says so, 0
+ * elsewhere, in the alpha of the pixel (white, premultiplied). A changed tile writes its own byte
+ * only; the picture is made anew when the shader next asks for it, and not before.
  */
 internal class GroundMask(
   private val tiles: AnimatedTiles,
   private val motion: MapMotion,
+  private val maskOf: (Int) -> Int = GroundVariation::maskOf,
 ) {
   private val width = tiles.width
   private val height = tiles.height
@@ -33,7 +34,7 @@ internal class GroundMask(
   /** Reads the tile at [x] and [y] anew. */
   fun mark(x: Int, y: Int) {
     if (x !in 0 until width || y !in 0 until height) return
-    val mask = GroundVariation.maskOf(motion.shownTile(tiles, x, y)).toByte()
+    val mask = maskOf(motion.shownTile(tiles, x, y)).toByte()
     val at = y * width + x
     if (bytes[at] != mask) {
       bytes[at] = mask

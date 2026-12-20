@@ -96,6 +96,8 @@ internal fun sceneOf(
   light: LightMix? = null,
   nightLights: Boolean = false,
   lightLevel: Float = 0f,
+  waterMirror: Boolean = false,
+  mirrorMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -122,6 +124,8 @@ internal fun sceneOf(
     light = light,
     nightLights = nightLights,
     lightLevel = lightLevel,
+    waterMirror = waterMirror,
+    mirrorMillis = mirrorMillis,
   )
 
 /**

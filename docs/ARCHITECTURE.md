@@ -216,7 +216,7 @@ micropolisj
     │   ├── power         PowerSource: how the device is powered; a platform adapter answers
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
     │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard)
-    │   │   ├── maplook.light  the light of the map: DayLight, DayPhase and the tints that follow the time of the day; NightLights, LightKind, LightLevel: which tile lights the night and how far the lights burn
+    │   │   ├── maplook.light  the light of the map: DayLight, DayPhase and the tints that follow the time of the day; NightLights, LightKind, LightLevel: which tile lights the night and how far the lights burn; WaterMirror: how the lights are mirrored in the water
     │   │   └── maplook.motion   what moves over the map in the modern mode, as a particle source (ChimneySmoke: the smoke of coal power plants and industry; FireLight, FireSparks, FireWatch: the glow, the sparks and the light range of fires; SpriteTrails: the wake of ships, the trail of airplanes and the dust under helicopters)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
