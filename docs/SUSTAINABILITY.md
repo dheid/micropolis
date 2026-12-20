@@ -110,8 +110,9 @@ An Android app implements `PowerSource` with `BatteryManager` and `PowerManager`
 | Windows | `GetSystemPowerStatus` (JNA) | its battery saver flag                           | the call in CI; no notebook yet |
 
 Where the system says nothing, the game assumes mains power without saving. In the snap, the confinement lets the game
-read the `uevent` files of the batteries, but not ask the power profiles daemon, so the power saver is not seen there
-(both read from the rules of snapd, not verified in a snap).
+read the `uevent` files of the batteries, but not ask the power profiles daemon, so the game does not run `busctl` there
+(`PowerProbes.busCommands`) and the power saver is not seen: AppArmor denies `busctl` even the socket name it binds,
+which fails the smoke test of the snap.
 
 On macOS a question costs about 20 ms of CPU time (two runs of `pmset`, M1, 2026-12-19), against 0.3 s per minute of a
 paused game in the [baseline](#baseline).
@@ -331,12 +332,17 @@ hundred samples at most, GPU work not included):
 Every launcher starts the game with the options of [`packaging/jvm-options.sh`](../packaging/jvm-options.sh), which
 `package.sh` (installers, portable archive, AppImage, snap) and the wrapper of the AUR package source, so that all
 packages start alike ([#927](https://github.com/dheid/micropolis/issues/927)). Besides the heap
-(`-Xmx1g`) and `--enable-native-access=ALL-UNNAMED` it holds `-XX:+AutoCreateSharedArchive` with
+(`-Xmx1g`) it holds `-XX:+AutoCreateSharedArchive` with
 `-XX:SharedArchiveFile=~/.micropolis/micropolis.jsa` (in the snap `${SNAP_USER_DATA}/.micropolis/`): the first run
 writes the classes it loaded to that file when it ends, and later runs map them instead of loading, linking and
 verifying them again. A new JAR or JVM makes the JVM write the archive again by itself. The game creates the folder
 (`PlayerFolder.ensureExists`), because the JVM does not. The runtime that jpackage bundles also gets the CDS archive
 of the JDK classes (`--generate-cds-archive`), which a runtime made by jlink lacks and the archive of the game builds on.
+
+`--enable-native-access=ALL-UNNAMED` is not among the options: the manifest of the JAR holds `Enable-Native-Access`,
+which counts in every launcher, because each starts the JAR as one (the jpackage launcher too). With the option on top,
+every start that uses the archive logged `[error][cds] Mismatched values for property jdk.module.enable.native.access`
+(JDK 25.0.5.1).
 
 Measured on 2026-12-20: AMD Ryzen 7 5800X, Linux, JDK 25.0.5.1, a virtual display with software rendering, game 3.1.0,
 CPU time of the JVM (user + system). Runs of different options alternate, because the same configuration read between 2.1
@@ -375,9 +381,18 @@ The packaged game (`package.sh deb`, portable archive, 12 s from the start with 
 | the first start, which writes the archive  |                5.1 |
 
 The archive of the game is 47 MB in the folder of the player; the CDS archives of the JDK add 28 MB to the runtime (about
-7 MB compressed). macOS and Windows were not measured: the launcher has to expand `${USERPROFILE}` there, which only
-Linux (`${HOME}`, `${SNAP_USER_DATA}`) has been checked for; where it does not, the archive is not written and the
-start stays as before.
+7 MB compressed).
+
+On macOS (2026-12-20, Apple M1, Metal, the app image of `package.sh`, median of five alternating runs, load average 2 to
+4), the launcher expands `${HOME}` and the archive is written and used:
+
+|    App image    | s to the `Renderer: ` line | CPU s, 8 s after that line |
+|-----------------|---------------------------:|---------------------------:|
+| without archive |                       1.76 |                       3.85 |
+| with archive    |                       1.23 |                       2.64 |
+
+Windows was not measured: the launcher has to expand `${USERPROFILE}` there, which has not been checked; where it does
+not, the archive is not written and the start stays as before.
 
 ## Project footprint
 

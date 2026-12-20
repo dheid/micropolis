@@ -45,7 +45,7 @@ destroot {
     xinstall -m 0644 ${distpath}/${distname}${extract.suffix} ${sharedir}/micropolis.jar
 
     # the JVM options of the other packages (packaging/jvm-options.sh in the sources of the game)
-    set options "-Xmx1g --enable-native-access=ALL-UNNAMED -XX:+AutoCreateSharedArchive"
+    set options "-Xmx1g -XX:+AutoCreateSharedArchive"
     append options " -XX:SharedArchiveFile=\"\$HOME/.micropolis/micropolis.jsa\""
     set launcher [open ${destroot}${prefix}/bin/${name} w 0755]
     puts ${launcher} "#!/bin/sh"
