@@ -11,7 +11,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CityRule {
   /** Power lines and rails that cross each other decay like the other lines (#438). */
-  DECAYING_POWER_CROSSINGS(0);
+  DECAYING_POWER_CROSSINGS(0),
+
+  /** The query tool names hospitals, churches, parks and the smoke of coal plants (#439). */
+  EXACT_QUERY_NAMES(1);
 
   @Getter private final int bit;
 }
