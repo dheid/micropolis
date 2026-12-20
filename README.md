@@ -181,6 +181,13 @@ the button of the speed in effect stays pressed. The digits choose the speed too
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
 Linux the lock is noticed with GNOME and KDE, but not by the snap); this can be switched off in the settings.
 
+On a notebook the game saves battery by default while the device runs on its battery or its power saver mode is on:
+**Settings → Comfort and Access → Battery Saver** has the choices *Off*, *On Battery* (the default) and *Always*. While
+it is active, the game draws 20 instead of 40 frames a second at Fast and Super Fast (the city advances as fast as
+before), shows the lightning bolt of zones without power steadily instead of blinking, draws the zoomed map without
+smoothing, and waits in the background even if **Pause in the Background and When Minimized** is off. The status bar
+says "Battery Saver" while it is active; the stored choices for smooth scaling and for the pause stay as they were.
+
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with

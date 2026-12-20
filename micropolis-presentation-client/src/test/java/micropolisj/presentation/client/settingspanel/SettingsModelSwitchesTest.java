@@ -2,6 +2,7 @@ package micropolisj.presentation.client.settingspanel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.Test;
 
@@ -39,5 +40,13 @@ class SettingsModelSwitchesTest {
                 .withPauseInBackground(false)
                 .withPieMenu(false)
                 .withZoom(32));
+  }
+
+  @Test
+  void takesTheBatterySaver() {
+    model.setBatterySaver(BatterySaver.ALWAYS);
+
+    assertThat(model.getOptions())
+        .isEqualTo(GameOptions.defaults().withBatterySaver(BatterySaver.ALWAYS));
   }
 }

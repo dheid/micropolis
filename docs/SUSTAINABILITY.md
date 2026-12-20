@@ -64,7 +64,7 @@ blinking follows the tick of the simulation loop (`MotionTickListener`) and has 
 once per tick; at Slow and Super Slow the loop ticks less often than the bolt blinks (every 500 ms), so the blinker keeps
 its own timer there and the blink rate stays the same. The loop can also tick less often with more steps per tick
 (`SimulationLoop.minimumTickMillis`, `LoopTick`): the simulation keeps its speed and results, but every view draws
-fewer frames, which is the largest saving left at Fast and Super Fast; nothing sets it yet (battery saver, #924).
+fewer frames, which is the largest saving left at Fast and Super Fast; the [battery saver](#battery-saver) sets it.
 
 What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
@@ -95,7 +95,7 @@ behavior. It does not affect determinism: a paused game takes no simulation step
 ## Power state
 
 `PowerSource` (client) tells whether the device drains its battery and whether the power saver of the system is on;
-what the game does with it is [#924](https://github.com/dheid/micropolis/issues/924). The desktop asks in the
+what the game does with it is the [battery saver](#battery-saver). The desktop asks in the
 background (`PolledPowerSource`), at most once a minute and without a timer of its own: the simulation loop looks at
 the clock when it starts and on each tick (`PowerTickListener`), so the answer is asked for right away when the game
 goes on and the last one is out of date (after a halt in the background, with the first tick). Nothing is asked while
@@ -116,6 +116,33 @@ which fails the smoke test of the snap.
 
 On macOS a question costs about 20 ms of CPU time (two runs of `pmset`, M1, 2026-12-19), against 0.3 s per minute of a
 paused game in the [baseline](#baseline).
+
+## Battery saver
+
+The setting **Battery Saver** (`BatterySaver`: *Off*, *On Battery*, *Always*; stored as `battery_saver`; default *On
+Battery*, maintainer decision of 2026-12-18) is the player's choice to trade smoothness for battery life, as the rules
+[above](#rules) ask. *On Battery* is active while `PowerState` says the device drains its battery or the power saver
+of the system is on (`BatterySaver.isActiveOn`), *Always* regardless of the power, *Off* never. `BatterySaving` decides
+on the user interface thread, from the choice and the `PowerSource`, and tells these measures when the choice or the
+power changes (`reloadOptions` applies it after every change of the settings):
+
+|         Measure          |                                                  What it does                                                   |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------|
+| Frames (`FrameLimit`)    | `SimulationLoop.minimumTickMillis(50)`: 20 instead of 40 ticks a second at Fast and Super Fast, with more steps |
+| Blinking (`IdlePause`)   | the bolt of zones without power shows steadily, as while the game idles, without a timer                        |
+| Pause (`IdlePause`)      | the simulation halts in the background and when minimized, whatever "Pause in the Background" says              |
+| Smoothing (`MainWindow`) | the map scales with nearest neighbor (`BatterySaving.interpolation`) instead of bilinear                        |
+| Note (`StatusBarModel`)  | the status bar says "Battery Saver" in words, not by color                                                      |
+
+Nothing is stored by the measures: the smooth scaling and the pause stay as the player chose them, and the *Animation*
+switch of the Options menu (`DisplaySwitch`) is never turned on by the saver. The city advances as fast as before, because
+a tick of 50 ms runs two (Fast) or ten (Super Fast) steps, so results and speed stay the same
+(`LoopTick`); the slower speeds tick every 125 ms or less often anyway. The loop restarts when the period changes, and only
+if it ran (`FrameLimit`). `TileAnimation.showEvery` is not used: in a living city it saves no frame (#1037).
+
+Not measured yet: the saving on a notebook on battery (procedure of [Measuring](#measuring) with `energy.sh` or
+`energy.ps1`, `NORMAL` and `SUPER_FAST`, with the saver *Off* and *Always*). The development PC has no battery, so the
+measurement has to come from another machine.
 
 ## GPU
 

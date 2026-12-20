@@ -18,6 +18,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.setting.BatterySaver
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.WheelMode
 import org.assertj.core.api.Assertions.assertThat
@@ -221,6 +222,25 @@ class SettingsContentTest {
     onNode(hasText("Zoom") and hasClickAction()).performClick()
 
     assertThat(save().wheel()).isEqualTo(WheelMode.ZOOM)
+  }
+
+  @Test
+  fun savesBatteryOnBatteryByDefault() = runComposeUiTest {
+    show()
+    section("Comfort and Access")
+
+    onNode(hasContentDescription("Battery Saver") and hasText("On Battery")).assertExists()
+  }
+
+  @Test
+  fun choosesTheBatterySaver() = runComposeUiTest {
+    show()
+    section("Comfort and Access")
+
+    onNode(hasContentDescription("Battery Saver")).performClick()
+    onNode(hasText("Always") and hasClickAction()).performClick()
+
+    assertThat(save().batterySaver()).isEqualTo(BatterySaver.ALWAYS)
   }
 
   @Test

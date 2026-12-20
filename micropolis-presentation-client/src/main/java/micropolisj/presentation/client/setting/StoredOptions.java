@@ -21,6 +21,7 @@ public final class StoredOptions {
   private static final String AUTOSAVE_KEY = "autosave";
   private static final String CHECKPOINT_KEY = "checkpoint";
   private static final String PAUSE_IN_BACKGROUND_KEY = "pause_in_background";
+  private static final String BATTERY_SAVER_KEY = "battery_saver";
   private static final String THEME_KEY = "theme";
   private static final String WHEEL_KEY = "wheel";
 
@@ -52,6 +53,7 @@ public final class StoredOptions {
         preferences.getBoolean(AUTOSAVE_KEY, defaults.autosave()),
         preferences.getBoolean(CHECKPOINT_KEY, defaults.checkpoint()),
         preferences.getBoolean(PAUSE_IN_BACKGROUND_KEY, defaults.pauseInBackground()),
+        readEnum(preferences, BATTERY_SAVER_KEY, BatterySaver.class, defaults.batterySaver()),
         readEnum(preferences, THEME_KEY, InterfaceTheme.class, defaults.theme()),
         readEnum(preferences, WHEEL_KEY, WheelMode.class, defaults.wheel()),
         preferences.getBoolean(RESUME_KEY, defaults.resumeLastCity()),
@@ -90,6 +92,7 @@ public final class StoredOptions {
     preferences.storeBoolean(AUTOSAVE_KEY, options.autosave());
     preferences.storeBoolean(CHECKPOINT_KEY, options.checkpoint());
     preferences.storeBoolean(PAUSE_IN_BACKGROUND_KEY, options.pauseInBackground());
+    preferences.store(BATTERY_SAVER_KEY, options.batterySaver().name());
     preferences.store(THEME_KEY, options.theme().name());
     preferences.store(WHEEL_KEY, options.wheel().name());
     preferences.storeBoolean(RESUME_KEY, options.resumeLastCity());

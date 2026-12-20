@@ -52,6 +52,7 @@ import micropolisj.presentation.client.keys.ContentKeys;
 import micropolisj.presentation.client.keys.GameKeys;
 import micropolisj.presentation.client.keys.MapDragKey;
 import micropolisj.presentation.client.keys.ToolKeys;
+import micropolisj.presentation.client.loop.FrameLimit;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.MotionTickListener;
 import micropolisj.presentation.client.loop.PlayedCity;
@@ -80,6 +81,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
+import micropolisj.presentation.client.power.BatterySaving;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.DialogReleasePrompts;
@@ -150,6 +152,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final SimulationLoop simulation;
   private final CitySounds sounds;
   private final IdlePause idle;
+  private final PolledPowerSource power = powerSource();
+  private final BatterySaving saving;
   private final ToolController tools;
   private final ToolOutcome strokes;
   private final MapCursor cursor;
@@ -255,9 +259,22 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getSimulation(),
             () -> getPlayed().getSettings(),
             new PowerTickListener(
-                powerSource()::askIfDue,
+                power::askIfDue,
                 idle::isWatched,
                 new MotionTickListener(map.getState().getMotion(), loopListener(changes))));
+    saving =
+        BatterySaving.following(
+            power,
+            () -> settings.getOptions().batterySaver(),
+            List.of(
+                new FrameLimit(simulation)::limit,
+                idle::saveBattery,
+                status::showBatterySaving,
+                on ->
+                    map.getState()
+                        .setInterpolationMode(
+                            BatterySaving.interpolation(
+                                settings.getOptions().interpolation(), on))));
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
@@ -325,7 +342,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             backgroundThread(),
             () -> getPlayed().getStorage(),
             () -> settings.getOptions().checkpoint());
-    MenuWindows windows = openedWindows();
     menuState = new MenuState(getPlayed().getSettings().getOptions(), map.getState().getChalk());
     menu =
         new MainMenu(
@@ -345,7 +361,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     changes)),
             recent,
             zoom,
-            windows,
+            openedWindows(),
             strokes,
             menuState,
             new MenuCommands(errors, session.getActions()::note));
@@ -567,7 +583,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     menuState.showOptions(
         getPlayed().getSettings().getOptions(),
         settings.getOptions(),
-        map.getState().getInterpolationMode());
+        settings.getOptions().interpolation());
     menuState.showSecrets(secrets.isAnyFound());
     Appearance.apply(
         preferences.currentTheme(),
@@ -579,6 +595,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         sidePanel,
         graphs,
         map);
+    saving.apply();
     idle.update();
   }
 

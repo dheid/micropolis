@@ -21,6 +21,7 @@ class UserSettingsTest {
           /* autosave= */ false,
           /* checkpoint= */ false,
           /* pauseInBackground= */ false,
+          BatterySaver.ALWAYS,
           InterfaceTheme.HIGH_CONTRAST,
           WheelMode.PAN,
           /* resumeLastCity= */ true,
