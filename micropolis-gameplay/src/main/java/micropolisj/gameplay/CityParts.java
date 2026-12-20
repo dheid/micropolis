@@ -65,7 +65,7 @@ public final class CityParts {
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);
-    zoneStatus = new ZoneStatusQuery(map, scans, demand);
+    zoneStatus = new ZoneStatusQuery(map, scans, demand, settings);
     cityEvents.subscribe(
         new ChronicleRecorder(history.getChronicle(), census, clock, finances.getBudget()));
   }
