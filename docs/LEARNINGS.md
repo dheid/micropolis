@@ -140,6 +140,10 @@ a general rule, and delete it once it is fixed or no longer true.
   effect returned transparent in `ImageComposeScene`, while `Image.makeRaster` of the same bytes worked (`GroundMask`) – make
   the mask an `Image`; the bitmap of `TileNumbers` works, so test a new child picture with a drawing test, not only with
   its pixels.
+- 2026-12-20 – A tile shader helper that looks up another tile than the pixel lies in (`bent` in `TILE_MAP_SHADER`) must
+  keep every pixel of a non-natural tile on its own place and fade its shift out toward the middle of a tile, or the
+  middle of textured natural tiles changes too (`SoftBordersRenderingTest`); a mask child that the shader never reads
+  when its switch is off gets the `numbers` picture instead, so the mask picture is not made for nothing.
 
 ## Coverage gates
 

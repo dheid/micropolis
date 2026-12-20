@@ -387,6 +387,7 @@ private fun sceneOf(
     glidePermille = glidePermille,
     spriteHeightScale = state.spriteHeightScale && gpu,
     groundVariation = state.groundVariation && gpu,
+    softBorders = state.softBorders && gpu,
   )
 }
 

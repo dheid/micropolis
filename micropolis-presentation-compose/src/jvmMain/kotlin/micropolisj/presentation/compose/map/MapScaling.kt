@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
+import micropolisj.presentation.compose.effect.bindSoftBorders
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -201,10 +202,9 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val rows = layer.image.height / SHEET_TILE
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   val builder = RuntimeShaderBuilder(tileMap)
-  builder.child(
-    "numbers",
-    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null),
-  )
+  val numbers =
+    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+  builder.child("numbers", numbers)
   builder.child(
     "atlas",
     layer.atlas.image
@@ -218,6 +218,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("water", if (scene.waterShimmer) 1f else 0f)
   builder.uniform("flood", if (scene.floodAnimation) 1f else 0f)
   builder.uniform("waterPhase", layer.waterPhase)
+  bindSoftBorders(builder, layer, scene.softBorders, numbers)
   val paint =
     Paint().apply {
       isAntiAlias = false

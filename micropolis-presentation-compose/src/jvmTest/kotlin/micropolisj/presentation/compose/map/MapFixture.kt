@@ -88,6 +88,7 @@ internal fun sceneOf(
   waterShimmer: Boolean = false,
   floodAnimation: Boolean = false,
   groundVariation: Boolean = false,
+  softBorders: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -107,6 +108,7 @@ internal fun sceneOf(
     waterShimmer = waterShimmer,
     floodAnimation = floodAnimation,
     groundVariation = groundVariation,
+    softBorders = softBorders,
   )
 
 /**

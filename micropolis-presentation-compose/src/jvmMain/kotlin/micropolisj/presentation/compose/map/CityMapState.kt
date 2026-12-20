@@ -265,4 +265,10 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     val sources = listOfNotNull(particles, chimneys.takeIf { chimneySmoke && gpu })
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
+
+  /**
+   * Whether the borders between land, woods and water wander instead of following the grid of
+   * tiles; needs a GPU.
+   */
+  public var softBorders: Boolean by mutableStateOf(false)
 }

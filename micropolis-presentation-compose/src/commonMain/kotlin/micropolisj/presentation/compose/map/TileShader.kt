@@ -16,12 +16,15 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * pixel of the screen it finds the tile that lies there and takes the color from the atlas. With
  * `water` 1 it lets the pixels of open water (blue byte 1) glint and swell, moved by `waterPhase`
  * (0 to 2 pi) and computed from the pixel of the tile pictures, so the pattern runs across tiles.
- * With `flood` 1 the pixels of flood water (blue byte 2) churn by the same phase. `scale` is the
- * size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in pixels of
- * the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of
- * `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a tile lies
- * elsewhere in the atlas) and 0 for the nearest pixel. The text lies in `commonMain` because every
- * front end shares it; it uses nothing of the desktop.
+ * With `flood` 1 the pixels of flood water (blue byte 2) churn by the same phase. With
+ * `softBorders` 1 natural ground (alpha of `soft`, one pixel per tile) looks up a place moved by up
+ * to `softShift` pixels, waves `softWave` long, and the two sides of a border blend over
+ * `softBlend` pixels; the middle of a tile and everything that is not natural stay as they are.
+ * `scale` is the size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the
+ * map in pixels of the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear"
+ * formula of `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a
+ * tile lies elsewhere in the atlas) and 0 for the nearest pixel. The text lies in `commonMain`
+ * because every front end shares it; it uses nothing of the desktop.
  */
 internal const val TILE_MAP_SHADER =
   """
@@ -34,6 +37,11 @@ internal const val TILE_MAP_SHADER =
   uniform float water;
   uniform float waterPhase;
   uniform float flood;
+  uniform shader soft;
+  uniform float softBorders;
+  uniform float softShift;
+  uniform float softWave;
+  uniform float softBlend;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -57,8 +65,8 @@ internal const val TILE_MAP_SHADER =
     return half4(mix(swollen, half3(0.91, 0.88, 0.78), half(0.35 * foam)), color.a);
   }
 
-  half4 pixelAt(float2 pixel) {
-    float2 p = clamp(pixel, float2(0.0), mapSize - 1.0);
+  // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
+  half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
     half4 code = numbers.eval(tile + 0.5);
     float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
@@ -73,6 +81,61 @@ internal const val TILE_MAP_SHADER =
       return churn(color, p, waterPhase);
     }
     return color;
+  }
+
+  float bendHash(float2 p) {
+    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float bendNoise(float2 p) {
+    float2 i = floor(p);
+    float2 u = fract(p);
+    u = u * u * (3.0 - 2.0 * u);
+    return mix(
+      mix(bendHash(i), bendHash(i + float2(1.0, 0.0)), u.x),
+      mix(bendHash(i + float2(0.0, 1.0)), bendHash(i + float2(1.0, 1.0)), u.x),
+      u.y);
+  }
+
+  bool natural(float2 pixel) {
+    return soft.eval(floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0) + 0.5).a > 0.5;
+  }
+
+  // within softBlend of a tile edge along axis, mixes in half of the pixel on the other side of the
+  // edge, at the same distance, when that is natural ground too; the two sides melt into each other
+  half4 across(half4 color, float2 at, float2 axis) {
+    float along = dot(at, axis);
+    float inTile = along - floor(along / 16.0) * 16.0;
+    float toEdge = min(inTile, 16.0 - inTile);
+    float2 other = floor(at + axis * (inTile < 8.0 ? -2.0 : 2.0) * toEdge);
+    if (toEdge >= softBlend || !natural(other)) {
+      return color;
+    }
+    float2 clamped = clamp(other, float2(0.0), mapSize - 1.0);
+    return mix(color, tileAt(clamped), half(0.5 * (1.0 - smoothstep(0.0, softBlend, toEdge))));
+  }
+
+  // natural ground looks up the place moved by a smooth vector of value noise over the map, at most
+  // softShift long and fading out toward the middle of the tile, so that only the borders bend; it
+  // only moves within natural ground, so roads and buildings keep their edges
+  half4 bent(float2 p) {
+    float2 inside = p + 0.5 - floor(p / 16.0) * 16.0;
+    float edge = min(min(inside.x, 16.0 - inside.x), min(inside.y, 16.0 - inside.y));
+    float2 wave = (p + 0.5) / softWave;
+    float2 push = float2(bendNoise(wave), bendNoise(wave + 31.7)) * 2.0 - 1.0;
+    float fade = 1.0 - smoothstep(softShift, softShift + softBlend, edge);
+    float2 at = clamp(p + 0.5 + push / max(1.0, length(push)) * softShift * fade, float2(0.0), mapSize - 0.01);
+    float2 moved = floor(at);
+    if (!natural(p) || !natural(moved)) {
+      return tileAt(p);
+    }
+    half4 color = across(tileAt(moved), at, float2(1.0, 0.0));
+    return across(color, at, float2(0.0, 1.0));
+  }
+
+  half4 pixelAt(float2 pixel) {
+    float2 p = clamp(pixel, float2(0.0), mapSize - 1.0);
+    return softBorders > 0.5 ? bent(p) : tileAt(p);
   }
 
   half4 main(float2 position) {
