@@ -454,8 +454,9 @@ large empty area beside them.
 - A list of items to choose from (scenarios, sample cities) is the shared `ChoiceList`
   under a heading, whose chosen item is tinted and bold.
 - Round arrow buttons over the edges of a preview instead of wide text buttons for stepping through items (a disabled
-  one keeps its outline, so it stays in view); as
-  icon-only controls they need a tooltip and a localized accessible name (*Previous map*, *Next map*) and the
+  one keeps its outline, so it stays in view, and stays focusable); as
+  icon-only controls they need a tooltip (on a disabled one, why it is disabled), a localized accessible name
+  (*Previous map*, *Next map*) and the
   minimum target size ([Targets, spacing and icons](#targets-spacing-and-icons)).
 - Buttons get enough padding that their label never looks squeezed: at least 16 px left and right and 8 px above
   and below at 100 % scaling; buttons in one row share the same height.
@@ -471,8 +472,9 @@ Playing*, up to five recently played cities whose files still exist (`RecentCity
 name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
 ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
 side, so that a new player finds help and can set language, size and theme before the first city. A click selects an
-entry, a double click or Enter plays it. Right: the new map with the preview in a rounded frame under round arrow
-buttons at its edges and the difficulty as a segmented control, or the map of the chosen city with when it was saved.
+entry, a double click or Enter plays it. Right: the new map with its number, under round arrow
+buttons at its edges, and the difficulty as a segmented control, or the map of the chosen city with when it was saved,
+both on the same framed card with the text below the map, so that nothing moves between them.
 The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
 is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
 there would lose the choice by accident.
