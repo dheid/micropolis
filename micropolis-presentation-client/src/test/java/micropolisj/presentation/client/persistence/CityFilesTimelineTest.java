@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
-import micropolisj.presentation.client.history.PlayedHistory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -27,7 +26,7 @@ class CityFilesTimelineTest {
   void savingKeepsTheTimelineNextToTheCity() {
     savedAs(TOWN);
 
-    assertThat(PlayedHistory.timelineOf(dir.resolve(TOWN))).exists();
+    assertThat(KeptTimeline.fileOf(dir.resolve(TOWN))).exists();
   }
 
   @Test

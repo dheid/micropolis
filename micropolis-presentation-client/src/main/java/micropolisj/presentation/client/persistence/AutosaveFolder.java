@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.CityFileCodec;
 
-/** The last {@value #KEPT} autosaved cities; number 1 is the newest. */
+/** The last {@value #KEPT} autosaved cities and their timelines; number 1 is the newest. */
 @RequiredArgsConstructor
 public final class AutosaveFolder {
   private static final int KEPT = 3;
@@ -30,16 +30,28 @@ public final class AutosaveFolder {
   }
 
   /** Adds a city and drops the oldest one; a failed write keeps all earlier ones. */
-  void write(byte[] city) throws IOException {
+  void write(byte[] city, KeptTimeline timeline) throws IOException {
     Files.createDirectories(directory);
     Path incoming = directory.resolve("autosave-new." + CityFileCodec.EXTENSION);
     AtomicFile.write(incoming, out -> out.write(city));
     for (int number = KEPT - 1; number >= 1; number--) {
       if (Files.exists(slot(number))) {
-        Files.move(slot(number), slot(number + 1), StandardCopyOption.REPLACE_EXISTING);
+        move(slot(number), slot(number + 1));
+        Path earlier = KeptTimeline.fileOf(slot(number));
+        Path later = KeptTimeline.fileOf(slot(number + 1));
+        if (Files.exists(earlier)) {
+          move(earlier, later);
+        } else {
+          Files.deleteIfExists(later);
+        }
       }
     }
-    Files.move(incoming, slot(1), StandardCopyOption.REPLACE_EXISTING);
+    move(incoming, slot(1));
+    timeline.keepNextTo(slot(1));
+  }
+
+  private static void move(Path from, Path to) throws IOException {
+    Files.move(from, to, StandardCopyOption.REPLACE_EXISTING);
   }
 
   boolean isEmpty() {

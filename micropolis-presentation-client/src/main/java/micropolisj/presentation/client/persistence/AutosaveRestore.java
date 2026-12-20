@@ -10,8 +10,8 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.prompt.UserPrompts;
 
 /**
- * Brings back an autosaved city. It is played as an unsaved one, so that saving never overwrites
- * the autosave.
+ * Brings back an autosaved city with its timeline. It is played as an unsaved one, so that saving
+ * never overwrites the autosave.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class AutosaveRestore {
@@ -21,6 +21,7 @@ public final class AutosaveRestore {
   private final UserPrompts prompts;
   private final SimulationPause simulation;
   private final UnsavedChanges changes;
+  private final TimelineStore timelines;
 
   public boolean isPossible() {
     return autosave.hasSaves();
@@ -50,6 +51,7 @@ public final class AutosaveRestore {
         .thenApply(city -> {
           city.ifPresent(each -> {
             files.started(each, Optional.empty());
+            timelines.opened(file.toPath());
             changes.playerActed();
           });
           return city.isPresent();

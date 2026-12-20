@@ -61,6 +61,7 @@ final class MainMenuFixture {
             InstantSource.system(),
             Runnable::run,
             city::getStorage,
+            () -> cityFile -> {},
             () -> true);
     CityFiles files =
         new CityFiles(
@@ -92,7 +93,8 @@ final class MainMenuFixture {
                     new CityReader(() -> new City(new Random(3))),
                     prompts,
                     simulation,
-                    changes),
+                    changes,
+                    TimelineFixtures.store(host)),
                 TimelineFixtures.restore(host, simulation, changes)),
             recent,
             new MapZoom(new MapView(120, 100, 16), settings),

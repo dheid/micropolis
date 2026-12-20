@@ -27,7 +27,7 @@ class AutosaveFolderTest {
   }
 
   private static void write(AutosaveFolder folder, int content) throws IOException {
-    folder.write(new byte[] {(byte) content});
+    folder.write(new byte[] {(byte) content}, cityFile -> {});
   }
 
   private byte[] slot(int number) throws IOException {

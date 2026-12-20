@@ -42,6 +42,7 @@ final class CityFilesFixture {
             InstantSource.system(),
             Runnable::run,
             () -> host.city().getStorage(),
+            () -> cityFile -> {},
             () -> true);
     ScenarioChooser noScenario = () -> completedStage(Optional.empty());
     this.files =

@@ -12,6 +12,7 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.game.GameActions;
+import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.map.MapZoom;
@@ -53,6 +54,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           clock,
           autosaveWrites::add,
           () -> city().getStorage(),
+          () -> cityFile -> {},
           () -> settings.getOptions().autosave());
   private final CityFiles files =
       CityFilesFactory.create(this, prompts, simulation, changes, settings, autosave);
@@ -63,7 +65,8 @@ public final class GameFixture implements CityHost, SimulationListener {
           new CityReader(() -> new City(new Random(3))),
           prompts,
           simulation,
-          changes);
+          changes,
+          new PlayedHistory(this::city, () -> true));
   private final GameActions actions =
       new GameActions(
           () -> city().getSettings(),

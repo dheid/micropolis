@@ -9,6 +9,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.persistence.KeptTimeline;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -76,13 +77,13 @@ class PlayedHistoryTest {
 
     savedCity();
 
-    assertThat(PlayedHistory.timelineOf(file)).doesNotExist();
+    assertThat(KeptTimeline.fileOf(file)).doesNotExist();
   }
 
   @Test
   void aDamagedTimelineFileStartsAnEmptyOne() throws IOException {
     Path file = savedCity();
-    Files.write(PlayedHistory.timelineOf(file), new byte[] {1, 2, 3});
+    Files.write(KeptTimeline.fileOf(file), new byte[] {1, 2, 3});
 
     history.opened(file);
 

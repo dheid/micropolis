@@ -41,6 +41,11 @@ public final class CityTimeline {
     nextNumber = branches.stream().mapToInt(Branch::number).max().orElseThrow() + 1;
   }
 
+  /** A timeline that does not change when this one goes on. */
+  CityTimeline copy() {
+    return new CityTimeline(branches(), playing);
+  }
+
   /** Whether no moment has been kept. */
   public boolean isEmpty() {
     return histories.stream().allMatch(branch -> branch.moments().isEmpty());
