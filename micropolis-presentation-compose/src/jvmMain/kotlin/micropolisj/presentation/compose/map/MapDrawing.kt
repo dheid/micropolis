@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -54,6 +55,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawFire(scene)
     drawNightLights(scene)
     drawWaterMirror(scene)
+    drawBounces(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawNotes(scene)
@@ -73,6 +75,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawFire(scene)
     drawNightLights(scene)
     drawWaterMirror(scene)
+    drawBounces(scene)
     drawMovers(scene, pictures)
   }
 }
@@ -396,4 +399,33 @@ private fun DrawScope.fill(color: Color, left: Int, top: Int, width: Int, height
     topLeft = Offset(left.toFloat(), top.toFloat()),
     size = Size(width.toFloat(), height.toFloat()),
   )
+}
+
+// over the night lights and the mirror, under the sprites; a map without a bounce costs nothing
+private fun DrawScope.drawBounces(scene: MapScene) {
+  scene.bounces?.forEachBounce { x, y, width, height, scale ->
+    drawBounce(scene, IntRect(x, y, x + width, y + height), scale)
+  }
+}
+
+// the tiles of the area once more, scaled around its middle and clipped to the scaled area, so that
+// the map below stays as it is
+private fun DrawScope.drawBounce(scene: MapScene, area: IntRect, scale: Float) {
+  val tile = scene.tileSize
+  val pivot = Offset((area.left + area.right) * tile / 2f, (area.top + area.bottom) * tile / 2f)
+  val halfWidth = area.width * tile * scale / 2
+  val halfHeight = area.height * tile * scale / 2
+  clipRect(pivot.x - halfWidth, pivot.y - halfHeight, pivot.x + halfWidth, pivot.y + halfHeight) {
+    scale(scale, pivot) {
+      drawTiles(
+        scene,
+        IntRect(
+          area.left * SHEET_TILE,
+          area.top * SHEET_TILE,
+          area.right * SHEET_TILE,
+          area.bottom * SHEET_TILE,
+        ),
+      )
+    }
+  }
 }

@@ -40,6 +40,7 @@ class CityMapEffectSwitchTest {
       MapEffect.WATER_MIRROR -> state.waterMirror
       MapEffect.WILDLIFE -> state.wildlife
       MapEffect.SURF -> state.surf
+      MapEffect.BUILD_FEEDBACK -> state.buildFeedback
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

@@ -7,6 +7,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
 
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
@@ -21,7 +22,7 @@ import micropolisj.presentation.client.maplook.light.LightMix
  * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
  * the shader draws the tiles in the light of that moment of the day. With [nightLights] the lamps
  * and floodlights add their light, [lightLevel] of it (0 to 1). With [surf] foam lies on the water
- * of the shore tiles.
+ * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -55,4 +56,5 @@ internal class MapScene(
   val waterMirror: Boolean = false,
   val mirrorMillis: Int = 0,
   val surf: Boolean = false,
+  val bounces: BuildFeedback? = null,
 )

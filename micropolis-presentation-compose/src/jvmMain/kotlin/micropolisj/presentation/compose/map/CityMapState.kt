@@ -1,13 +1,16 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Random
+import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkBoard
 import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
@@ -24,6 +27,7 @@ import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
 import micropolisj.presentation.client.maplook.motion.SpriteTrails
@@ -39,6 +43,7 @@ import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ShockWaveEffect
 import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
+import micropolisj.presentation.compose.motion.FrameCountingSource
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -287,6 +292,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         trails.takeIf { spriteTrails && gpu },
         birds.takeIf { wildlife && gpu },
         flashes.takeIf { wildlife && gpu },
+        feedbackSource.takeIf { isFeedbackOn && gpu },
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
@@ -465,11 +471,60 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.WATER_MIRROR -> waterMirror = shown
       MapEffect.WILDLIFE -> wildlife = shown
       MapEffect.SURF -> surf = shown
+      MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
     }
   }
 
   override fun showMotion(moving: Boolean) {
     particlesRunning = moving
+  }
+
+  private var isFeedbackOn by mutableStateOf(false)
+
+  /** The seed of the random dust, so that it looks the same every time. */
+  private val dustSeed = 1216L
+
+  private val feedback by lazy { BuildFeedback(view, Random(dustSeed)) }
+
+  /** How often the dust and the bounce took a step, which the map reads to draw them anew. */
+  internal var feedbackFrames: Int by mutableIntStateOf(0)
+    private set
+
+  /** How often a tool was answered, which starts the frames of the particles after they rested. */
+  internal var feedbackCalls: Int by mutableIntStateOf(0)
+    private set
+
+  private val feedbackSource by lazy { FrameCountingSource(feedback) { feedbackFrames++ } }
+
+  /**
+   * Whether a tool that builds or bulldozes is answered with a puff of dust and a small bounce of
+   * its tiles; it needs a GPU and draws frames only while the dust lives. Switching it off drops
+   * what lives.
+   */
+  public var buildFeedback: Boolean
+    get() = isFeedbackOn
+    set(value) {
+      if (!value) {
+        feedback.clear()
+      }
+      isFeedbackOn = value
+    }
+
+  /**
+   * Tells the map that [tool] was used successfully on the tiles of [area], which it answers with
+   * dust and a bounce unless the effect is off, motion is reduced or the game does not run. It
+   * never asks the city.
+   */
+  public fun toolApplied(tool: MicropolisTool, area: CityRect) {
+    if (isFeedbackOn && particlesRunning && !isMotionReduced) {
+      feedback.applied(tool, area)
+      feedbackCalls++
+    }
+  }
+
+  /** The bounces to draw, or null while the effect is off, there is no GPU or nothing moves. */
+  internal fun bouncesToShow(gpu: Boolean): BuildFeedback? = feedback.takeIf {
+    isFeedbackOn && gpu && particlesRunning && !isMotionReduced
   }
 
   private companion object {

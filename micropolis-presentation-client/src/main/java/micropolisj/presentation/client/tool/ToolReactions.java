@@ -6,12 +6,14 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
  * Passes what a tool causes on to the parts of the front end that react to it: the demolition
- * question, the zone status, the changed city, the messages and the sounds.
+ * question, the zone status, the changed city, the messages, the sounds and the answer of the map.
  */
 @RequiredArgsConstructor
 public final class ToolReactions implements ToolFeedback {
@@ -20,6 +22,7 @@ public final class ToolReactions implements ToolFeedback {
   private final Runnable cityChangeMarker;
   private final Consumer<MicropolisMessage> messageShown;
   private final BiConsumer<Sound, CityLocation> soundPlayed;
+  private final BiConsumer<MicropolisTool, CityRect> toolAnswered;
 
   @Override
   public CompletionStage<Boolean> confirmDemolition() {
@@ -44,5 +47,10 @@ public final class ToolReactions implements ToolFeedback {
   @Override
   public void sound(Sound sound, CityLocation location) {
     soundPlayed.accept(sound, location);
+  }
+
+  @Override
+  public void applied(MicropolisTool tool, CityRect area) {
+    toolAnswered.accept(tool, area);
   }
 }

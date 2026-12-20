@@ -23,6 +23,7 @@ import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.compose.TileSheets
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -99,6 +100,7 @@ internal fun sceneOf(
   waterMirror: Boolean = false,
   mirrorMillis: Int = 0,
   surf: Boolean = false,
+  bounces: BuildFeedback? = null,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -128,6 +130,7 @@ internal fun sceneOf(
     waterMirror = waterMirror,
     mirrorMillis = mirrorMillis,
     surf = surf,
+    bounces = bounces,
   )
 
 /**

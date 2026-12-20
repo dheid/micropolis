@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 
 /** Each effect of a tool reaches the part of the front end that reacts to it. */
@@ -21,7 +23,8 @@ class ToolReactionsTest {
           (x, y) -> log.add("queried " + x + "," + y),
           () -> log.add("built"),
           message -> log.add("message " + message.name()),
-          (sound, location) -> log.add("sound " + sound.name() + " " + location.getX()));
+          (sound, location) -> log.add("sound " + sound.name() + " " + location.getX()),
+          (tool, area) -> log.add("applied " + tool.name() + " " + area));
 
   @Test
   void demolitionIsConfirmedByTheWindow() {
@@ -54,5 +57,12 @@ class ToolReactionsTest {
     reactions.sound(Sound.BUILD, TILE);
 
     assertThat(log).containsExactly("sound BUILD 3");
+  }
+
+  @Test
+  void theUsedToolReachesTheMapWithItsArea() {
+    reactions.applied(MicropolisTool.ROADS, new CityRect(1, 2, 3, 1));
+
+    assertThat(log).containsExactly("applied ROADS [1,2,3x1]");
   }
 }

@@ -2,8 +2,10 @@ package micropolisj.presentation.client.tool;
 
 import java.util.concurrent.CompletionStage;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
  * What using a tool causes outside of the map: the sounds, messages and questions of the player.
@@ -19,4 +21,12 @@ public interface ToolFeedback {
   void message(MicropolisMessage message);
 
   void sound(Sound sound, CityLocation location);
+
+  /**
+   * A tool was used successfully on these tiles, so that the map can answer the click; never called
+   * for a tool that failed, a stroke taken back or applied again.
+   */
+  default void applied(MicropolisTool tool, CityRect area) {
+    // most front ends have nothing to show for it
+  }
 }

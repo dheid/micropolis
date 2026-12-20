@@ -167,6 +167,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `atlas` unlit, so that the light of the day does not move the border, while the drawn pixel still comes from `lit`
   (`SurfRenderingTest`). A rendering test that compares sums over a tile needs a tile with water and land (12 of the
   river edges), not open water.
+- 2026-12-20 – A `ParticleSource` that is fed by an event (`BuildFeedback`, told by `CityMapState.toolApplied`) cannot wake
+  the layer through the tiles, because the event comes after the tile change that already woke it: `CityMapState`
+  counts the events (`feedbackCalls`) into the `wake` key of the layer. What the map draws from such a source besides the
+  particles (the bounce) reads a counter that a `FrameCountingSource` raises with each step, so that it is drawn anew
+  with every frame of the source and with none while it rests.
 
 ## Coverage gates
 

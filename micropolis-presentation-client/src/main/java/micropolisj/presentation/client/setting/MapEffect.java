@@ -59,7 +59,9 @@ public enum MapEffect {
   /** Flocks of birds and camera flashes in the stadium (#1215). */
   WILDLIFE("wildlife", GpuUse.REQUIRED, /* animates= */ true),
   /** Foam on the water along the shores (#1213); it stands still at half strength. */
-  SURF("surf", GpuUse.REQUIRED, /* animates= */ false);
+  SURF("surf", GpuUse.REQUIRED, /* animates= */ false),
+  /** A puff of dust and a small bounce when something is built or bulldozed (#1216). */
+  BUILD_FEEDBACK("build_feedback", GpuUse.REQUIRED, /* animates= */ true);
 
   private final String key;
   private final GpuUse gpuUse;
