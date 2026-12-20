@@ -28,6 +28,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.sidepanel.SidePanelScreen",
           // Frame callback that runs only when the small map has a new picture to draw.
           "micropolisj.presentation.compose.minimap.MiniMapPicture",
+          // Frame loop that runs only while there are particles and they are told to move.
+          "micropolisj.presentation.compose.effect.ParticleLayer",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 
