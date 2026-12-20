@@ -57,7 +57,12 @@ internal fun GameWindowContent(
         menuBar = { InterfaceScale(zoom) { menuBar() } },
         status = { parts.status.Content { parts.demand.Content() } },
         tools = { parts.tools.Content() },
-        map = { parts.map.Content() },
+        map = {
+          MapWithNotice(
+            { parts.map.Content() },
+            { parts.side.Notice(parts.map.state::takeFocus) },
+          )
+        },
         graphs = { parts.graphs.Content() },
         side = { parts.side.Content() },
       ),

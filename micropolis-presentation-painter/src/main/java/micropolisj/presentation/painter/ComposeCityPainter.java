@@ -97,7 +97,7 @@ public final class ComposeCityPainter implements CityPainter {
 
   private static byte[] messages(PictureRequest request, Locale locale) {
     MessageLog log = new MessageLog();
-    request.messages().forEach(log::appendCityMessage);
+    request.messages().forEach(message -> log.appendCityMessage(message, null));
     return PlaytestPictures.messages(log, locale);
   }
 }

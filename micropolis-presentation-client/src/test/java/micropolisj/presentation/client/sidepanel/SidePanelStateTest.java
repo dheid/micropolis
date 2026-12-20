@@ -17,7 +17,6 @@ class SidePanelStateTest {
                 /* messagesFolded= */ false,
                 /* evaluationFolded= */ false,
                 /* chronicleFolded= */ false,
-                /* notificationShown= */ false,
                 /* evaluationCalls= */ 0));
   }
 

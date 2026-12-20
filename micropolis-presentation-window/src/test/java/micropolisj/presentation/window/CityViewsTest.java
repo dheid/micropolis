@@ -26,7 +26,7 @@ class CityViewsTest {
   private static ShownViews showFirstCityWithAMessage() {
     City city = new City(new Random(1));
     CityViews views = viewsOf(city);
-    views.notification().cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(10, 10));
+    views.notification().cityMessage(MicropolisMessage.MONSTER_REPORT, new CityLocation(10, 10), 0);
     return new ShownViews(views, new ReleaseProbe(city));
   }
 
@@ -55,7 +55,7 @@ class CityViewsTest {
   @Test
   void clearsTheMessagesOfTheReplacedCity() {
     CityViews views = viewsOf(new City(new Random(1)));
-    views.messages().appendCityMessage(MicropolisMessage.MONSTER_REPORT);
+    views.messages().appendCityMessage(MicropolisMessage.MONSTER_REPORT, null);
 
     showAnotherCity(views);
 

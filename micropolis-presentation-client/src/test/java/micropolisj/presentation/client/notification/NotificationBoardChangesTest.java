@@ -26,7 +26,7 @@ class NotificationBoardChangesTest {
 
   @Test
   void hidesTheNotificationWhenItIsDismissed() {
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
 
     board.dismiss();
 
@@ -35,7 +35,7 @@ class NotificationBoardChangesTest {
 
   @Test
   void dismissesTheNotificationWhenANewCityReplacesTheOld() {
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
 
     board.showCity(new City(new Random(2)).getMapSource());
 
@@ -47,7 +47,7 @@ class NotificationBoardChangesTest {
     MapSource other = new City(new Random(2)).getMapSource();
     board.showCity(other);
 
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
 
     assertThat(board.getView()).extracting(NotificationView::city).isSameAs(other);
   }
@@ -57,7 +57,7 @@ class NotificationBoardChangesTest {
     AtomicInteger calls = new AtomicInteger();
     board.subscribe(calls::incrementAndGet);
 
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
     board.dismiss();
 
     assertThat(calls).hasValue(2);
