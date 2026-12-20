@@ -28,6 +28,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – `Smoothing.diffuse` amplifies (the cell and its four neighbors, each with weight
   1/4, so 5/4 per pass), a normalized kernel does not – `GAUSSIAN_POLLUTION` halves the pollution average of the sample cities after ten
   years, so tune thresholds with that in mind.
+- 2026-12-20 – An `ExplosionSprite` may move to its second image before it first reports `spriteMoved`, so half of them
+  are never reported with frame 1 – tell a new one by its instance, not by its frame (`MapExplosions`).
 
 ## Compose and its tests
 
@@ -127,6 +129,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – The function `MicropolisTheme` paints a `Surface` behind its content, so a themed overlay wrapped around a
   full-size `Box` hid the whole map while every composable test passed – size and align an overlay outside the theme,
   and test that a click beside it reaches what lies below (`NoticeCardTest`).
+- 2026-12-20 – A composable called in another branch of an `if` gets new layout nodes, so a map canvas that moved there
+  for an effect lost the focus – keep one call site and change only its modifier (`MapCanvases`, `ShockWaveOnMapTest`).
 
 ## Coverage gates
 

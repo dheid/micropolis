@@ -22,6 +22,7 @@ import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.MapExplosions
 import org.jetbrains.skia.Bitmap
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
@@ -87,6 +88,9 @@ internal class MapLayer(
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
+
+  /** Where the map exploded. */
+  val explosions = MapExplosions()
 
   /** Counts the changes of the overlays, so that the map makes its haze anew. */
   var overlaysVersion: Int by mutableIntStateOf(0)
@@ -225,6 +229,7 @@ internal class MapLayer(
 
   override fun spriteMoved(sprite: SpriteView) {
     spritesVersion++
+    explosions.moved(sprite)
   }
 
   override fun mapOverlayDataChanged() {

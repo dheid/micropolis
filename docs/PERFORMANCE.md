@@ -100,7 +100,8 @@ Rules:
     Android app can use the same shaders.
   - The overlay of the small map is one picture made when the overlay changes.
   - Post effects over the map (`MapPostEffect`, GPU only) are chained in the fixed order of
-    `CityMapState.arrangeEffects` and run in one pass over the layer of tiles and sprites.
+    `CityMapState.arrangeEffects` and run in one pass over the layer of tiles and sprites. The shock wave of an
+    explosion is in the chain only while it runs (`ShockWaveLoop`), so that it asks for no frames otherwise.
   - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
     when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
     the map.
