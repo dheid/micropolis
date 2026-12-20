@@ -1,7 +1,7 @@
 # Checks that the new MSI replaces the MSI of the previous release instead of installing next to it, and that the
 # uninstall leaves nothing behind: silent install of the old MSI, silent install of the new one over it, exactly one
 # Micropolis entry in the uninstall list with the new version, silent uninstall, no entry left.
-# Run by the Windows job of package.yml for releases. It installs software: run it only on a throwaway machine (a CI
+# Run by the Windows job of package.yml for releases and test builds. It installs software: run it only on a throwaway machine (a CI
 # runner or Windows Sandbox), never on a PC that has the game installed.
 # Usage: packaging/check-msi-upgrade.ps1 -OldMsi <previous release> -NewMsi <this release> -NewVersion <x.y.z>
 param(
