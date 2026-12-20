@@ -61,6 +61,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   public var city: MapSource by mutableStateOf(city)
     private set
 
+  /** Whether the haze of the pollution lies over the map. */
+  public var smog: Boolean by mutableStateOf(false)
+
   /** Runs over the tiles and sprites when a GPU draws, or nothing. */
   internal var postEffect: MapPostEffect? by mutableStateOf(null)
 

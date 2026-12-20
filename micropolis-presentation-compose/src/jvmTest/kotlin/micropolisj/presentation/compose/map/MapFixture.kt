@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
@@ -82,6 +83,8 @@ internal fun sceneOf(
   sprites: Array<SpriteView> = layer.city.sprites().get(),
   tilesByShader: Boolean = false,
   spriteShadows: SpriteShadow = SpriteShadow.NONE,
+  smog: ImageBitmap? = null,
+  smogByShader: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -96,6 +99,8 @@ internal fun sceneOf(
     scaling = scaling,
     tilesByShader = tilesByShader,
     spriteShadows = spriteShadows,
+    smog = smog,
+    smogByShader = smogByShader,
   )
 
 /**
