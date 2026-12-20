@@ -46,7 +46,7 @@ class MiniMapLegendTest {
     assertThat(MiniMapLegend.forMap(MapState.CRIME_OVERLAY))
         .get()
         .extracting(MiniMapLegend::colors)
-        .isEqualTo(List.of(0xffbfbfbf, 0xffffff00, 0xffff7f00, 0xffff0000));
+        .isEqualTo(List.of(0xfffff2a8, 0xffff9e1f, 0xffd7261e, 0xff67000d));
   }
 
   @Test
@@ -54,6 +54,6 @@ class MiniMapLegendTest {
     assertThat(MiniMapLegend.forMap(MapState.GROWTHRATE_OVERLAY))
         .get()
         .extracting(MiniMapLegend::colors)
-        .isEqualTo(List.of(0xffffff00, 0xffff7f00, 0xff007f00, 0xff00e600));
+        .isEqualTo(List.of(0xff67000d, 0xffd7641e, 0xff5fc25f, 0xffd9ffd0));
   }
 }
