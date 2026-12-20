@@ -11,6 +11,7 @@ import micropolisj.foundation.setting.UiScale;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 
 /**
  * The options a player can edit in the settings dialog. Out-of-range values are normalized because
@@ -40,6 +41,7 @@ public record GameOptions(
     @With boolean updateCheck,
     @With boolean cityClassProgress,
     @With boolean miniMapVehicles,
+    @With GameMode newCityMode,
     @With Set<DisplaySwitch> switchedOff) {
 
   private static final int DEFAULT_ZOOM = 16;
@@ -49,6 +51,7 @@ public record GameOptions(
     checkNotNull(interpolation, "interpolation");
     checkNotNull(theme, "theme");
     checkNotNull(wheel, "wheel");
+    checkNotNull(newCityMode, "newCityMode");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
@@ -80,6 +83,7 @@ public record GameOptions(
         /* updateCheck= */ false,
         /* cityClassProgress= */ false,
         /* miniMapVehicles= */ false,
+        GameMode.CLASSIC,
         /* switchedOff= */ Set.of());
   }
 
@@ -108,6 +112,7 @@ public record GameOptions(
         updateCheck,
         cityClassProgress,
         miniMapVehicles,
+        newCityMode,
         switchedOff);
   }
 

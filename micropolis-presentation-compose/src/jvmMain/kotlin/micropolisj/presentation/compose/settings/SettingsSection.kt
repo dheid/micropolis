@@ -162,6 +162,14 @@ private fun DisplayRows(
   SwitchRow("settings.smooth_scaling", smooth, "settings.smooth_scaling_hint") {
     change { setSmoothScaling(it) }
   }
+  SegmentedRow(
+    "settings.new_city_mode",
+    options.newCityMode(),
+    SettingsChoices.GAME_MODES,
+    SettingsChoices::gameModeName,
+  ) {
+    change { setNewCityMode(it) }
+  }
   SwitchRow("settings.mini_map_vehicles", options.miniMapVehicles()) {
     change { setMiniMapVehicles(it) }
   }

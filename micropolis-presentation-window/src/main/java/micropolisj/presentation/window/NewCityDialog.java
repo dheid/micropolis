@@ -71,7 +71,7 @@ final class NewCityDialog {
             close);
     NewCityChooser chooser =
         new NewCityChooser(
-            new GeneratedMaps(cities, choice::play),
+            new GeneratedMaps(cities, () -> settings.getOptions().newCityMode(), choice::play),
             settings.getOptions().difficulty(),
             showCancelOption,
             close);

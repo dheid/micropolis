@@ -4,5 +4,6 @@ package micropolisj.presentation.playtest.answer;
 public enum CityOption {
   AUTOBUDGET,
   AUTOBULLDOZE,
-  DISASTERS
+  DISASTERS,
+  MODERN_MODE
 }

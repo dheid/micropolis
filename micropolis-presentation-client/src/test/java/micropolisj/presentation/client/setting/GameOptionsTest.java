@@ -6,6 +6,7 @@ import java.util.Set;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class GameOptionsTest {
@@ -38,6 +39,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
+                GameMode.CLASSIC,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -69,6 +71,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
+                GameMode.CLASSIC,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -100,6 +103,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
+                GameMode.CLASSIC,
                 /* switchedOff= */ Set.of()));
   }
 

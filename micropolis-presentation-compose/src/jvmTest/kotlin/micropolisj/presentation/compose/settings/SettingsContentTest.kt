@@ -18,6 +18,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.BatterySaver
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.WheelMode
@@ -200,6 +201,16 @@ class SettingsContentTest {
     onNodeWithText("Hard").performClick()
 
     assertThat(save().difficulty()).isEqualTo(2)
+  }
+
+  @Test
+  fun choosesTheModeOfNewCities() = runComposeUiTest {
+    show()
+    section("Display")
+
+    onNodeWithText("Modern").performClick()
+
+    assertThat(save().newCityMode()).isEqualTo(GameMode.MODERN)
   }
 
   @Test

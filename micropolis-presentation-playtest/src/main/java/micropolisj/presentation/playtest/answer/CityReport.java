@@ -70,6 +70,7 @@ public final class CityReport {
         city.options().get().autoBudget(),
         city.options().get().autoBulldoze(),
         !city.options().get().noDisasters(),
+        city.options().get().mode(),
         String.format(Locale.ROOT, "%08x", hash(city.map())),
         city.scenario().get().orElse(null));
   }

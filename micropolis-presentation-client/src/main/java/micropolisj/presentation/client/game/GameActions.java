@@ -48,6 +48,11 @@ public final class GameActions {
     choices.get().toggleDisasters();
   }
 
+  /** What the menus change of the mode of the city. */
+  public ModeActions getModes() {
+    return new ModeActions(choices, changes);
+  }
+
   public void setDifficulty(int level) {
     choices.get().setGameLevel(level);
     settings.rememberDifficulty(level);

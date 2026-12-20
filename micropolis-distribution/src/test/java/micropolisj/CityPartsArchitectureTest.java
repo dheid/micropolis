@@ -37,6 +37,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.game.NewCityChoice",
           "micropolisj.presentation.window.NewCityDialog",
           "micropolisj.presentation.client.newcity.GeneratedMaps",
+          // creates each new city in the mode of new cities
+          "micropolisj.presentation.client.newcity.NewCities",
           "micropolisj.presentation.client.newcity.RecentCityPreview",
           "micropolisj.presentation.client.sample.SampleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",

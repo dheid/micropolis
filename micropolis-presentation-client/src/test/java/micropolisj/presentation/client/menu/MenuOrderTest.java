@@ -86,6 +86,8 @@ class MenuOrderTest {
             text("menu.options.auto_bulldoze"),
             text("menu.options.auto_goto"),
             SEPARATOR,
+            text("menu.options.mode"),
+            SEPARATOR,
             text("menu.options.disasters"),
             text("menu.options.announce_scenario"),
             text("menu.options.sound"),

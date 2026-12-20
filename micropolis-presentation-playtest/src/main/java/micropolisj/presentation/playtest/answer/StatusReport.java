@@ -1,6 +1,7 @@
 package micropolisj.presentation.playtest.answer;
 
 import java.util.List;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +20,7 @@ public record StatusReport(
     boolean autoBudget,
     boolean autoBulldoze,
     boolean disasters,
+    GameMode mode,
     String mapDigest,
     @Nullable ScenarioStatus scenario) {
   // Copies the collections, so that an answer does not change after it was made.

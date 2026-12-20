@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Set;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class UserSettingsTest {
@@ -33,6 +34,7 @@ class UserSettingsTest {
           /* updateCheck= */ true,
           /* cityClassProgress= */ true,
           /* miniMapVehicles= */ true,
+          GameMode.MODERN,
           /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES));
 
   private final FakePreferenceStore store = new FakePreferenceStore();

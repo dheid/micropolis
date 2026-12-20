@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 /** The number of the map shown while browsing the maps for a new city. */
 class NewCityChooserNumberTest {
   private static NewCityChooser chooser() {
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), city -> {});
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, city -> {});
     return new NewCityChooser(maps, GameLevel.MIN_LEVEL, /* showCancelOption= */ true, () -> {});
   }
 
