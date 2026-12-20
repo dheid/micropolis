@@ -47,6 +47,9 @@ internal val TEXTS =
     forest = "Forest",
     land = "Land",
     percent = { "$it%" },
+    loadHint = "A city you saved",
+    samplesHint = "Cities to explore",
+    scenariosHint = "Cities with a goal",
   )
 
 @OptIn(ExperimentalTestApi::class)
