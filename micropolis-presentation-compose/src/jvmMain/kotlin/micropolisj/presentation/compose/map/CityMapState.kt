@@ -18,6 +18,7 @@ import micropolisj.presentation.client.particle.ParticleField
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.MapPostEffect
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -59,6 +60,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** The city whose map is shown. */
   public var city: MapSource by mutableStateOf(city)
     private set
+
+  /** Runs over the tiles and sprites when a GPU draws, or nothing. */
+  internal var postEffect: MapPostEffect? by mutableStateOf(null)
 
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
