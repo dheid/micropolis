@@ -11,7 +11,7 @@ revision            0
 
 categories          games java
 license             GPL-3
-maintainers         openmaintainer
+maintainers         {@dheid} openmaintainer
 platforms           {darwin any}
 supported_archs     noarch
 

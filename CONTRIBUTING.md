@@ -353,7 +353,7 @@ installs the release JAR, because MacPorts has no network while it builds). No j
 a Mac:
 
 - Copy the folder `games/micropolis-java` into a fork of [macports/macports-ports](https://github.com/macports/macports-ports),
-  add your handle to `maintainers`, run `port lint --nitpick` and `sudo port -vst install` there, start the game (sound,
+  run `port lint --nitpick` and `sudo port -vst install` there, start the game (sound,
   file dialogs), then open the pull request.
 
 After a release, update the port with `port bump micropolis-java` on a Mac, or set the version and the `checksums` of
