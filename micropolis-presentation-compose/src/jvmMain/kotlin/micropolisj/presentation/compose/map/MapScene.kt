@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.ui.graphics.ImageBitmap
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
@@ -26,4 +27,6 @@ internal class MapScene(
   val scaling: MapScaling,
   val tilesByShader: Boolean = false,
   val spriteShadows: SpriteShadow = SpriteShadow.NONE,
+  val smog: ImageBitmap? = null,
+  val smogByShader: Boolean = false,
 )

@@ -99,6 +99,9 @@ Rules:
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
     Android app can use the same shaders.
   - The overlay of the small map is one picture made when the overlay changes.
+  - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
+    when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
+    the map.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

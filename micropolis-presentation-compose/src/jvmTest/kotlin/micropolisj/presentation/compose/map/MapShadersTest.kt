@@ -18,6 +18,7 @@ class MapShadersTest {
         "nearestPixel",
         "identity",
         "spriteShadow",
+        "smog",
       )
   }
 
