@@ -21,6 +21,7 @@ if (-not (Test-Path $exe)) {
 }
 
 $root = (git rev-parse --show-toplevel)
-$files = if ($args.Count -gt 0) { $args } else { Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml | ForEach-Object FullName }
+# @(...) keeps a single file an array: splatting a plain string would pass its characters one by one
+$files = @(if ($args.Count -gt 0) { $args } else { Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml | ForEach-Object FullName })
 & $exe @files
 exit $LASTEXITCODE
