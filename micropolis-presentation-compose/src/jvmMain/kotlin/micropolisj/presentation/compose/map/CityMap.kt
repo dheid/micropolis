@@ -349,6 +349,7 @@ private fun sceneOf(
     tilesByShader = gpu,
     smog = smog,
     smogByShader = gpu,
+    waterShimmer = state.waterShimmer,
   )
 }
 

@@ -69,6 +69,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether the haze of the pollution lies over the map. */
   public var smog: Boolean by mutableStateOf(false)
 
+  /** Whether open water glints and swells; it needs a GPU and follows the tile loops. */
+  public var waterShimmer: Boolean by mutableStateOf(false)
+
   /** Run over the tiles and sprites, one after the other, when a GPU draws. */
   internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
 
