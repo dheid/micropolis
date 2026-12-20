@@ -90,6 +90,7 @@ public final class GamePackages {
           "micropolisj.gameplay.event..",
           "micropolisj.gameplay.setting..",
           "micropolisj.gameplay.scenario..",
+          "micropolisj.gameplay.state..",
           SAVE_FORMAT);
 
   /**

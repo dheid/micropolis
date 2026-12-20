@@ -2,13 +2,15 @@ package micropolisj.gameplay.census;
 
 import java.util.Optional;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Notices when the population falls sharply and names the problem that most likely caused it, so
  * that the player knows what to do instead of watching the city shrink.
  */
-final class PopulationDrop {
+final class PopulationDrop implements Checkpointed {
 
   /** Below this population a town loses people all the time, so that no drop is worth a notice. */
   private static final int MIN_POPULATION = 500;
@@ -67,5 +69,11 @@ final class PopulationDrop {
       return MicropolisMessage.POPULATION_DROP_TAXES;
     }
     return MicropolisMessage.POPULATION_DROP;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    lastExplanation = state.sync(lastExplanation, MicropolisMessage.class);
+    lastExplanationWeek = state.sync(lastExplanationWeek);
   }
 }

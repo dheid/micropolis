@@ -11,13 +11,16 @@ package micropolisj.gameplay.economy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.statistics.FinancialHistory;
 
 /** Money of the city and the funding levels of its departments. */
-public class CityBudget implements BudgetControl {
+public class CityBudget implements BudgetControl, Checkpointed {
   /** The results of the past tax years, the latest first. */
   private final List<FinancialHistory> history = new ArrayList<>();
 
@@ -170,5 +173,16 @@ public class CityBudget implements BudgetControl {
   @Override
   public void fundPoliceStations(double share) {
     setPolicePercent(share);
+  }
+
+  /** The past tax years; the rest of the budget is in the city file. */
+  @Override
+  public void sync(StateCursor state) {
+    int years = state.sync(history.size());
+    if (state.isReading()) {
+      history.clear();
+      history.addAll(Stream.generate(FinancialHistory::new).limit(years).toList());
+    }
+    history.forEach(year -> year.sync(state));
   }
 }

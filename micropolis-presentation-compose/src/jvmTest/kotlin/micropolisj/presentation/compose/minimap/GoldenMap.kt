@@ -60,7 +60,10 @@ internal class Listeners : MapEventSource {
 }
 
 /** A city of [GOLDEN_WIDTH] by [GOLDEN_HEIGHT] tiles that looks the same on every run. */
-internal fun goldenMap(events: MapEventSource = Listeners()): MapSource {
+internal fun goldenMap(
+  events: MapEventSource = Listeners(),
+  sprites: () -> Array<SpriteView> = { emptyArray() },
+): MapSource {
   val overlay = GoldenOverlay()
   val center =
     object : CityCenter {
@@ -71,7 +74,7 @@ internal fun goldenMap(events: MapEventSource = Listeners()): MapSource {
   return MapSource(
     GoldenTiles(),
     CityOverlays(overlay, overlay, overlay, overlay, overlay, overlay, overlay, overlay, center),
-    { emptyArray<SpriteView>() },
+    sprites,
     events,
   )
 }

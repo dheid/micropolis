@@ -16,11 +16,13 @@ import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the player about growth milestones and the problems of the city. */
 @RequiredArgsConstructor
-public final class Advisor {
+public final class Advisor implements Checkpointed {
   private final CensusView census;
   private final Demand demand;
   private final CityBudget budget;
@@ -114,5 +116,12 @@ public final class Advisor {
 
   private void report(MicropolisMessage message) {
     events.cityMessage(message, null);
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    cityPopulation = state.sync(cityPopulation);
+    lastMilestone = state.sync(lastMilestone, MicropolisMessage.class);
+    drop.sync(state);
   }
 }

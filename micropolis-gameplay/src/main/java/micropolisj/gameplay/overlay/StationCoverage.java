@@ -9,9 +9,11 @@
 package micropolisj.gameplay.overlay;
 
 import lombok.Getter;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** The area the fire or police stations of the city protect. */
-public final class StationCoverage {
+public final class StationCoverage implements Checkpointed {
 
   private static final int PASSES = 3;
 
@@ -43,5 +45,12 @@ public final class StationCoverage {
       stations.swap(spare);
     }
     coverage.copyFrom(stations);
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    stations.sync(state);
+    spare.sync(state);
+    coverage.sync(state);
   }
 }

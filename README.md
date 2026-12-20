@@ -195,6 +195,10 @@ missing to the next class, for example "To Metropolis: 4,200 more", with a thin 
 The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
 it out.
 
+**Settings → Display → Vehicles on the Mini Map** (off by default, like the map window of the original) marks trains,
+ships, airplanes, helicopters, the monster and tornadoes on the mini map, each with a shape of its own; disasters are
+red as well. A legend below the map names the marks.
+
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with

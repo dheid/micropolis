@@ -19,12 +19,14 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Rates the pollution (0-255) and the land value (0-250) of each part of the city and collects its
  * natural land features.
  */
-final class PollutionLandValueScan {
+final class PollutionLandValueScan implements Checkpointed {
 
   private static final int TERRAIN_VALUE = 15;
   private static final int MAX_POLLUTION = 255;
@@ -174,5 +176,19 @@ final class PollutionLandValueScan {
       }
     }
     pollutionAverage = count == 0 ? 0 : total / count;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    pollution.sync(state);
+    landValue.sync(state);
+    terrain.sync(state);
+    features.sync(state);
+    emitted.sync(state);
+    smoothed.sync(state);
+    pollutionAverage = state.sync(pollutionAverage);
+    landValueAverage = state.sync(landValueAverage);
+    worstX = state.sync(worstX);
+    worstY = state.sync(worstY);
   }
 }

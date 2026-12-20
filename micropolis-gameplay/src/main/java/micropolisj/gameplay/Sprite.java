@@ -55,8 +55,8 @@ public abstract class Sprite implements SpriteView {
   @Getter @Setter private int x;
   @Getter @Setter private int y;
 
-  @Getter private int lastX;
-  @Getter private int lastY;
+  @Getter @Setter private int lastX;
+  @Getter @Setter private int lastY;
 
   @Getter @Setter private int dir;
 

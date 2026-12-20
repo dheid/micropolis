@@ -11,9 +11,11 @@ package micropolisj.gameplay.overlay;
 import java.util.Arrays;
 import lombok.Getter;
 import micropolisj.foundation.view.OverlayView;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** The values of an overlay and its scale. Coordinates are tiles unless a method says otherwise. */
-public final class OverlayGrid implements OverlayView {
+public final class OverlayGrid implements OverlayView, Checkpointed {
 
   static final int HALF = 2;
   static final int QUARTER = 4;
@@ -76,5 +78,12 @@ public final class OverlayGrid implements OverlayView {
     int[][] previous = cells;
     cells = other.cells;
     other.cells = previous;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    for (int[] row : cells) {
+      state.syncAll(row);
+    }
   }
 }

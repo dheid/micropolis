@@ -109,7 +109,7 @@ internal fun MiniMapPicture(
         }
 
         override fun spriteMoved(sprite: SpriteView) {
-          // the small map shows no sprites
+          // VehicleLayer marks them
         }
       }
     city.events().subscribe(listener)

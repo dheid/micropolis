@@ -56,6 +56,11 @@ public final class Sprites {
     return Collections.unmodifiableList(active);
   }
 
+  /** Forgets all sprites, before those of a checkpoint are added. */
+  void clear() {
+    active.clear();
+  }
+
   public void moveAll() {
     for (Sprite sprite : toArray()) {
       sprite.move();

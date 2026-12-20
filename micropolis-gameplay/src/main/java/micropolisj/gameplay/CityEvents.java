@@ -42,7 +42,7 @@ public final class CityEvents implements CityEventSource {
     }
   }
 
-  void demandChanged() {
+  public void demandChanged() {
     for (CityListener l : listeners) {
       l.demandChanged();
     }
@@ -62,7 +62,7 @@ public final class CityEvents implements CityEventSource {
     }
   }
 
-  void fundsChanged() {
+  public void fundsChanged() {
     for (CityListener l : listeners) {
       l.fundsChanged();
     }

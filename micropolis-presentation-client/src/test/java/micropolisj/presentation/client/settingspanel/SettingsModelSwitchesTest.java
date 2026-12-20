@@ -15,6 +15,7 @@ class SettingsModelSwitchesTest {
     model.setResumeLastCity(true);
     model.setUndo(true);
     model.setCityClassProgress(true);
+    model.setMiniMapVehicles(true);
 
     assertThat(model.getOptions())
         .isEqualTo(
@@ -22,7 +23,8 @@ class SettingsModelSwitchesTest {
                 .withReducedMotion(true)
                 .withResumeLastCity(true)
                 .withUndo(true)
-                .withCityClassProgress(true));
+                .withCityClassProgress(true)
+                .withMiniMapVehicles(true));
   }
 
   @Test

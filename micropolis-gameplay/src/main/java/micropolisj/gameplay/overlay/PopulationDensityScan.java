@@ -22,12 +22,14 @@ import lombok.Getter;
 import micropolisj.foundation.view.CityCenter;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Finds out how densely the city is populated and where its center is, and from that how attractive
  * each place is for commerce.
  */
-final class PopulationDensityScan implements CityCenter {
+final class PopulationDensityScan implements CityCenter, Checkpointed {
 
   private static final int MAX_ZONE_DENSITY = 254;
 
@@ -137,5 +139,15 @@ final class PopulationDensityScan implements CityCenter {
       return industrialZonePop(tile) * 8;
     }
     return 0;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    density.sync(state);
+    commercialRate.sync(state);
+    zones.sync(state);
+    smoothed.sync(state);
+    centerX = state.sync(centerX);
+    centerY = state.sync(centerY);
   }
 }

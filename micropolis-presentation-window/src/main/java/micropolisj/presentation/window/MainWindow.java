@@ -213,8 +213,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     graphs = CityViews.graphs(first, settings.getOptions().theme(), interfaceZoom);
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
     notificationBoard = new NotificationBoard(shown);
-    switches = new ShownSwitches(tileAnimation, messages, notificationBoard);
     WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
+    switches =
+        new ShownSwitches(tileAnimation, messages, notificationBoard, windowViews.getMiniMap());
     sidePanel =
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
