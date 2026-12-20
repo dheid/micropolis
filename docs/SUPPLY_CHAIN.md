@@ -45,8 +45,12 @@ curl -s https://api.securityscorecards.dev/projects/github.com/dheid/micropolis 
   Approvals (at least one, stale ones dismissed, last push and code owner required) follow once a second reviewer
   exists (#85), because they block a single maintainer. Scorecard needs the secret `SCORECARD_TOKEN` (fine-grained
   token, read-only *Administration*) to see the whole ruleset.
-- **Code-Review**: Agents never approve or merge their own pull requests. Each change is reviewed by a human other
-  than its author; keep `.github/CODEOWNERS` current.
+- **Code-Review**: Agents never approve a pull request and never merge one themselves. While the project has one
+  maintainer, no approval is required (#85): a pull request of the maintainer, written with agents or not, is merged by
+  GitHub (auto-merge, switched on only when the maintainer asks) once the required checks are green and every thread is
+  resolved, and CodeRabbit and Copilot comment on it. A pull request of anyone else is reviewed by the maintainer
+  before it is merged. Once a second reviewer exists, each change is reviewed by a human other than its author. Keep
+  `.github/CODEOWNERS` current.
 - **Signed-Releases**: Releases are built **only** by the release workflow (release-please → Package). Signatures and
   provenance files are attached to the release; never upload hand-built artifacts and never edit a published release.
 - **Fuzzing**: Every new parser of external data (city files, future formats) gets a Jazzer `@FuzzTest` next to its
