@@ -12,12 +12,11 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.Random
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
-import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.minimap.FakeViewport
@@ -38,10 +37,8 @@ class SidePanelEvaluationCallTest {
           MiniMapModel(city.mapSource, FakeViewport()),
           MessageLog(),
           ShownCity(EvaluationModel(city.evaluation) { 0 }, city.cityEvents),
-          NotificationBoard(city.mapSource),
-        ) {
-          InterfaceTheme.LIGHT
-        }
+          PlaceShower(MiniMapModel(city.mapSource, FakeViewport())),
+        )
       }
     }
   }

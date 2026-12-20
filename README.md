@@ -123,8 +123,8 @@ The map takes most of the window. The menu bar sits at the top of the window, wi
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
 tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation and the chronicle on cards, one below the other, and
-scrolls as a whole when the window is too low for them; a notification about a place in the city takes the place of the messages until it
-is closed. The header of each card folds it away and back. The graphs of the history of the city wait
+scrolls as a whole when the window is too low for them. A notification appears as a card over the top right corner of the map
+until it is closed; its **Show** button leads to the place or the overlay it is about, as does a click or Enter on a message with a pin. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
 graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
 with the keyboard. The window cannot be made smaller than these parts need; on a screen too small for them the side
@@ -177,7 +177,7 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter: for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on

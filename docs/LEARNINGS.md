@@ -121,6 +121,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
   the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
   every open menu itself.
+- 2026-12-20 – The function `MicropolisTheme` paints a `Surface` behind its content, so a themed overlay wrapped around a
+  full-size `Box` hid the whole map while every composable test passed – size and align an overlay outside the theme,
+  and test that a click beside it reaches what lies below (`NoticeCardTest`).
 
 ## Coverage gates
 

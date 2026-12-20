@@ -17,7 +17,7 @@ class SwitchedOffNewsTest {
   void writesNoMessageWhileMessagesAreOff() {
     log.setWritten(false);
 
-    log.appendCityMessage(MicropolisMessage.NEED_RES);
+    log.appendCityMessage(MicropolisMessage.NEED_RES, null);
 
     assertThat(log.lines()).isEmpty();
   }
@@ -35,14 +35,14 @@ class SwitchedOffNewsTest {
   void opensNoNoticeWhileNoticesAreOff() {
     board.setOpening(false);
 
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, new CityLocation(3, 4));
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, new CityLocation(3, 4), 0);
 
     assertThat(board.isShown()).isFalse();
   }
 
   @Test
   void closesTheOpenNoticeWhenSwitchedOff() {
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, new CityLocation(3, 4));
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, new CityLocation(3, 4), 0);
 
     board.setOpening(false);
 

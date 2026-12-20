@@ -40,7 +40,9 @@ final class MainMenuFixture {
   private final RecordingMenuWindows windows = new RecordingMenuWindows();
   private final UserSettings settings = new UserSettings(new FakePreferenceStore());
   private final ChalkBoard chalk = new ChalkBoard();
-  private final MenuState state = new MenuState(city.getSettings().getOptions(), chalk);
+  private final ShownWindow screen = new ShownWindow(city.getMapSource());
+  private final MenuState state =
+      new MenuState(city.getSettings().getOptions(), chalk, screen.getViews());
   private final List<String> chosen = new ArrayList<>();
   private final ToolOutcome strokes;
   private final SingleCityHost host = new SingleCityHost(city);

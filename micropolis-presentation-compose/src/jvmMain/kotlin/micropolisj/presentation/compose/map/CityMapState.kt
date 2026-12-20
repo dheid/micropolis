@@ -43,6 +43,15 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   public var zoneAnswers: ZoneAnswers? = null
 
+  /** How often the map was asked to take the focus. */
+  internal var focusCalls: Int by mutableStateOf(0)
+    private set
+
+  /** Gives the keys back to the map, for example when a notice over it closes. */
+  public fun takeFocus() {
+    focusCalls++
+  }
+
   /** The cursor and the preview of the tools, which the tools show through it. */
   public val tools: MapToolLayer = MapToolLayer()
 

@@ -27,6 +27,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -96,6 +97,10 @@ internal fun FoldingSplit(
 ) {
   // the part is a Java object, so this counter tells Compose that it changed
   var changes by remember { mutableIntStateOf(0) }
+  DisposableEffect(foldingPart) {
+    val detach = foldingPart.subscribe { changes++ }
+    onDispose { detach.run() }
+  }
   BoxWithConstraints(Modifier.fillMaxSize()) {
     val available = (if (side.horizontal) maxWidth else maxHeight) - thickness
     val preferred = preferredLength.value.roundToInt()
@@ -109,11 +114,9 @@ internal fun FoldingSplit(
         shown,
         onDrag = { length ->
           foldingPart.dragTo(length, preferred)
-          changes++
         },
       ) {
         foldingPart.toggle()
-        changes++
       }
     }
     val partBox: @Composable () -> Unit = {

@@ -15,8 +15,11 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
+import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.minimap.FakeViewport
 import micropolisj.testing.ReleaseProbe
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -26,13 +29,15 @@ private val PLACE = CityLocation(30, 24)
 private fun mapOf(seed: Long): MapSource = City(Random(seed)).mapSource
 
 @OptIn(ExperimentalTestApi::class)
+private val shower = PlaceShower(MiniMapModel(City(Random(1)).mapSource, FakeViewport()))
+
 class NotificationScreenTest {
   private val board = NotificationBoard(mapOf(1))
 
   private fun androidx.compose.ui.test.ComposeUiTest.show() {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        NotificationScreen(board) { InterfaceTheme.LIGHT }
+        NotificationScreen(board, shower) { InterfaceTheme.LIGHT }
       }
     }
   }
@@ -48,7 +53,7 @@ class NotificationScreenTest {
   fun showsTheHeadingOfAMessage() = runComposeUiTest {
     show()
 
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
     waitForIdle()
 
     onNodeWithText("Crime Alert!").assertIsDisplayed()
@@ -58,7 +63,7 @@ class NotificationScreenTest {
   fun showsTheDetailOfAMessage() = runComposeUiTest {
     show()
 
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
     waitForIdle()
 
     onNodeWithText("Crime in your city is out of hand", substring = true).assertIsDisplayed()
@@ -67,7 +72,7 @@ class NotificationScreenTest {
   @Test
   fun closesWithTheCloseButton() = runComposeUiTest {
     show()
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
     waitForIdle()
 
     onNodeWithText("Close").performClick()
@@ -78,7 +83,7 @@ class NotificationScreenTest {
   @Test
   fun showsNothingAfterANewCityReplacesTheOld() = runComposeUiTest {
     show()
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
     waitForIdle()
 
     board.showCity(mapOf(2))
@@ -90,7 +95,7 @@ class NotificationScreenTest {
   @Test
   fun releasesTheReplacedCity() = runComposeUiTest {
     show()
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
     waitForIdle()
     val probe = ReleaseProbe(checkNotNull(board.getView()).city())
 
@@ -105,12 +110,12 @@ class NotificationScreenTest {
     val shown = androidx.compose.runtime.mutableStateOf(true)
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        if (shown.value) NotificationScreen(board) { InterfaceTheme.LIGHT }
+        if (shown.value) NotificationScreen(board, shower) { InterfaceTheme.LIGHT }
       }
     }
     shown.value = false
     waitForIdle()
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
 
     onAllNodesWithText("Crime Alert!").assertCountEquals(0)
   }

@@ -29,7 +29,7 @@ public class GameWindowParts(
   internal val drag: MapDragKey,
   internal val menu: MainMenu,
 ) {
-  internal val toolsFold: FoldingPart = FoldingPart.fixedSize()
-  internal val graphsFold: FoldingPart = FoldingPart.foldedAtFirst()
-  internal val sideFold: FoldingPart = FoldingPart.resizable()
+  internal val toolsFold: FoldingPart = side.views.tools
+  internal val graphsFold: FoldingPart = side.views.graphs
+  internal val sideFold: FoldingPart = side.views.side
 }

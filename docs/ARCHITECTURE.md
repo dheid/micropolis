@@ -216,6 +216,8 @@ micropolisj
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
     │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, MiniMapModel, ChalkBoard)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
+    │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, and their branches
+    │   ├── particle      ParticleField: small moving dots such as snow, rain or sparks, computed without drawing them
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
     │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
@@ -270,7 +272,8 @@ end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issu
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
   notice and returns a `Notice` (title, detail, kind, place); the composables (`NotificationScreen`, `NotificationContent`) only render it and map `NoticeKind` to
-  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)). `NoticeCard` lays it over the map, and `PlaceShower` takes the
+  player to the place and overlay of a message ([#572](https://github.com/dheid/micropolis/issues/572)).
 
 ## The simulation of the original
 

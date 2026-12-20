@@ -66,7 +66,7 @@ class GuiLanguageTest {
   @Test
   fun aLineOfTheLogSwitchesLanguageWhenTheLogSaysSo() = runComposeUiTest {
     val log = MessageLog()
-    log.appendCityMessage(micropolisj.gameplay.event.MicropolisMessage.NEED_ROADS)
+    log.appendCityMessage(micropolisj.gameplay.event.MicropolisMessage.NEED_ROADS, null)
     setContent { GuiLanguage(language.value) { MessagesScreen(log) } }
 
     switchToGerman()

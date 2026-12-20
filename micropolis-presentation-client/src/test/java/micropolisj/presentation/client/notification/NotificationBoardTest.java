@@ -39,14 +39,14 @@ class NotificationBoardTest {
 
   @Test
   void showsTheNoticeOfAMessage() {
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
 
     assertThat(shown().notice().title()).isEqualTo("Crime Alert!");
   }
 
   @Test
   void showsTheMapOfTheCityAroundTheNotice() {
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
 
     assertThat(shown().city()).isSameAs(city);
   }
@@ -91,7 +91,7 @@ class NotificationBoardTest {
 
   @Test
   void ignoresAdviceThatOpensNoNotice() {
-    board.cityMessage(MicropolisMessage.NEED_ROADS, PLACE);
+    board.cityMessage(MicropolisMessage.NEED_ROADS, PLACE, 0);
 
     assertThat(board.isShown()).isFalse();
   }

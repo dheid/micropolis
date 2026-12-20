@@ -4,7 +4,7 @@ import java.awt.EventQueue;
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.atomic.AtomicReference;
 import micropolisj.foundation.setting.InterfaceTheme;
-import micropolisj.presentation.client.minimap.MiniMapModel;
+import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -14,11 +14,11 @@ final class SidePanels {
 
   private SidePanels() {}
 
-  static SidePanel create(MiniMapModel miniMap, NotificationBoard board) {
+  static SidePanel create(WindowViews views, NotificationBoard board) {
     AtomicReference<SidePanel> panel = new AtomicReference<>();
     try {
-      EventQueue.invokeAndWait(() ->
-          panel.set(new SidePanel(miniMap, new MessageLog(), board, InterfaceTheme.LIGHT, 1f)));
+      EventQueue.invokeAndWait(
+          () -> panel.set(new SidePanel(views, new MessageLog(), board, InterfaceTheme.LIGHT, 1f)));
     } catch (InterruptedException | InvocationTargetException e) {
       throw new IllegalStateException("The side panel cannot be created", e);
     }

@@ -17,6 +17,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.evaluation;
   exports micropolisj.presentation.client.game;
   exports micropolisj.presentation.client.graph;
+  exports micropolisj.presentation.client.history;
   exports micropolisj.presentation.client.keys;
   exports micropolisj.presentation.client.loop;
   exports micropolisj.presentation.client.map;
@@ -28,6 +29,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.pie;
   exports micropolisj.presentation.client.power;
   exports micropolisj.presentation.client.notification;
+  exports micropolisj.presentation.client.particle;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;
   exports micropolisj.presentation.client.query;

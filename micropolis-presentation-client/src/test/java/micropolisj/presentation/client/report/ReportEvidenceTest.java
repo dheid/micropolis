@@ -55,7 +55,7 @@ class ReportEvidenceTest {
   void tellsOnlyTheLastMessages() {
     List<MessageLine> messages =
         IntStream.range(0, 12)
-            .mapToObj(i -> new MessageLine("message " + i, 1, MessageKind.ADVICE, "1900"))
+            .mapToObj(i -> new MessageLine("message " + i, 1, MessageKind.ADVICE, "1900", null))
             .toList();
 
     assertThat(evidence("", messages).details())
