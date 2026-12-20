@@ -10,7 +10,10 @@ The game runs for hours, often paused or in the background, so idle work costs m
 - No new periodic timer, animation or repaint that runs while nothing changes, the game is paused or the window is
   minimized.
 - Saving energy that the player can notice, such as pausing in the background, is a persisted option.
-- A change to the game loop or painting reports CPU load running, paused and minimized in the PR.
+- A change to the game loop or painting says in the PR what it does to the work per step and per frame (a test, a
+  profile or reasoning), and names the measurement that is missing. The CPU seconds of [`energy.sh`](#measuring)
+  running, paused and minimized come from the maintainer's reference machine, so that the numbers can be compared;
+  agents do not start energy or GPU measurements on their own.
 - New content about ecology, economy or technology is checked against the [pitfalls](#pitfalls-to-check-new-content-against-guide) below, and no
   problem is shown without something the player can do about it, because hopelessness makes players turn away.
 
@@ -42,7 +45,7 @@ when the option `pauseInBackground` is on, while an app must always stop in `onS
 
 |                                                                                      Source                                                                                       |                              State                              |                                                                     How we use it                                                                      |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Microsoft, [Energy efficiency essentials](https://learn.microsoft.com/en-us/gaming/sustainability/xbox-game-energy-efficiency-essentials) (Xbox Developer Sustainability Toolkit) | Read; the page is archived, current copies are on docs.xbox.com | Main source of the rules below. GPU advice applies only with a GPU renderer; DirectX and console telemetry advice does not apply                       |
+| Microsoft, [Energy efficiency essentials](https://learn.microsoft.com/en-us/gaming/sustainability/xbox-game-energy-efficiency-essentials) (Xbox Developer Sustainability Toolkit) | Read; the page is archived, current copies are on docs.xbox.com | Main source of the rules below. Its GPU advice applies, because Skia draws with the GPU; DirectX and console telemetry advice does not apply           |
 | IGDA Climate SIG, [Environmental Game Design Playbook](https://igda.org/sigs/climate/) (alpha, 2022)                                                                              | Contents, predictors and selected tactics read                  | Design of optional environmental mechanics                                                                                                             |
 | IGDA Climate SIG, [The Game Developer's Guide to Sustainable Futures](https://igda.org/sigs/climate/) (version 1, 2026)                                                           | Read                                                            | Pitfalls to avoid when content touches ecology, economy or technology                                                                                  |
 | Unity, [Ultimate guide to profiling](https://unity.com/resources/ultimate-guide-to-profiling-unity-games) and similar engine papers                                               | Only summaries seen                                             | Their general advice (set budgets, profile early and often) is already in [docs/PERFORMANCE.md](PERFORMANCE.md); engine-specific advice does not apply |
@@ -149,7 +152,9 @@ measurement has to come from another machine.
 On notebooks with two GPUs the game asks for the integrated one, because waking the discrete GPU for a 2D tile map costs
 power. `IntegratedGraphics` sets Skiko's `skiko.gpu.priority` to `integrated` in the launcher, so that `java -jar` and the
 packages behave alike; it applies to Metal and Direct3D, not to OpenGL on Linux. A player who wants the other GPU starts
-with `-Dskiko.gpu.priority=discrete`. Not yet verified on a machine with two GPUs: which GPU the OS tools show, frame
+with `-Dskiko.gpu.priority=discrete`. Effects of the modern mode
+([Modern rendering](https://github.com/dheid/micropolis/milestone/30)) are made for the integrated GPU too and are
+switched off by the [battery saver](#battery-saver) where they cost frames. Not yet verified on a machine with two GPUs: which GPU the OS tools show, frame
 rate and power.
 
 On macOS the packages need no `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`: the installers and the
@@ -242,7 +247,8 @@ a trace with Windows Performance Recorder (profile "Power usage").
 
 2026-12-19, commit `855daeff`, MacBook Pro (M1, 8 GB, built-in 2880 × 1800 display), macOS 27.3, on battery without
 low power mode, JDK 25.0.5.1, `energy.sh` with 15 s settling and 60 s measuring. Package power was not measured,
-because it needs root.
+because it needs root. The table is older than the changes under [Largest consumers](#largest-consumers); measure it
+again before comparing a change with it.
 
 |        State        | CPU s per minute | % of one core | Context switches/s | Energy impact |
 |---------------------|-----------------:|--------------:|-------------------:|--------------:|
@@ -321,38 +327,16 @@ scaling, earthquake, blinking bolt) was not checked on this machine.
 
 ### Largest consumers
 
-From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
-hundred samples at most, GPU work not included):
+What a running city costs, from JDK Flight Recorder profiles (`NORMAL` and `SUPER_FAST`), and what was done about it.
+The first table of the baseline is older than these changes.
 
-1. **Redrawing the mini map** (`MiniMapBitmap.makeImage`, `MiniMapScene.cellAt`): the most frequent methods in both
-   profiles – [#920](https://github.com/dheid/micropolis/issues/920). Since [#1038](https://github.com/dheid/micropolis/issues/1038) the bytes of the picture are kept next to the pixels, and `makeImage` fell from 0.45 ms to 0.15 ms on average.
-2. **The work of each simulation step on the event thread**, which grows with the speed. It was not the simulation: the
-   large map drew every looping tile of the whole map for each step, five times a frame at `SUPER_FAST`. Since
-   [#928](https://github.com/dheid/micropolis/issues/928) it draws the loops of the chunks in view once a frame, and a
-   step fell from 7.2 ms to 0.2 ms on the event thread (Linux desktop, virtual display, `haight.cty`); the engine
-   itself takes 20 µs of that ([PERFORMANCE.md](PERFORMANCE.md)). The listeners of both maps now only note a changed
-   tile and the next images of the loops, and the frame draws them once, the large map only in the chunks in view: a
-   step takes 0.05 ms instead of 0.19 ms. Most of that work moved into the frame, which does it once: the event thread
-   needs 3.8 ms instead of 4.1 ms for a tick with its frame, and the whole game 43.5 instead of 44.8 CPU seconds per
-   minute, little more than the runs differ. Drawing the frame, 3 ms without a GPU, is what a running city costs. The
-   table above is older than these changes.
-3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
-   [#927](https://github.com/dheid/micropolis/issues/927): fewer threads or other collectors saved nothing, and what
-   saves is the start from a class archive ([JVM options](#jvm-options)).
-4. **Uploading the changed chunks of the large map** (GPU only, `haight.cty`, same machine and day as the table
-   [above](#drawn-by-a-gpu-and-by-the-cpu), `method-timing` over 40 s). Every `copyOf` makes a new picture of
-   266,256 bytes (a full chunk; those at the edge are smaller, so the megabytes are an upper bound), which Skia uploads as a new texture:
-
-   |   Speed    | `copyOf` per s |  average | `renew` per s |  average | uploaded |
-   |------------|---------------:|---------:|--------------:|---------:|---------:|
-   | NORMAL     |            130 | 0.101 ms |           131 | 0.222 ms |  35 MB/s |
-   | SUPER_FAST |            574 | 0.049 ms |           627 | 0.122 ms | 153 MB/s |
-
-   `renew` counts the calls that find nothing to draw, too. The times do not hold the upload itself, which happens
-   when the frame is drawn. The load average of the machine rose to 34 by the end of these recordings, so other work
-   may have lengthened the times; the counts of the two recordings of a speed fit each other.
-   Since [#1052](https://github.com/dheid/micropolis/issues/1052) the map draws with a GPU by the
-   [tile shader](#drawn-by-the-tile-shader) and makes these copies only while it shakes and at its start.
+|                   Consumer                    |                                                                                                                State                                                                                                                |
+|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Redrawing the mini map                        | `MiniMapBitmap.makeImage` fell from 0.45 ms to 0.15 ms ([#920](https://github.com/dheid/micropolis/issues/920), [#1038](https://github.com/dheid/micropolis/issues/1038)); it draws in the frame after a change                     |
+| Work of each step on the event thread         | The maps drew every looping tile for each step, five times a frame at `SUPER_FAST`; now listeners only note changes and the frame draws them once: 7.2 ms → 0.05 ms a step ([#928](https://github.com/dheid/micropolis/issues/928)) |
+| Uploading changed chunks of the map (GPU)     | Up to 153 MB/s of new textures at `SUPER_FAST`; gone since the [tile shader](#drawn-by-the-tile-shader), which copies chunks only during a shake and at the start ([#1052](https://github.com/dheid/micropolis/issues/1052))        |
+| The just-in-time compiler in the first minute | Fewer threads or other collectors saved nothing; the class archive of the first run does ([JVM options](#jvm-options), [#927](https://github.com/dheid/micropolis/issues/927))                                                      |
+| Drawing the frame                             | What is left: about 3 ms a frame without a GPU. The engine itself takes 20 µs a step ([PERFORMANCE.md](PERFORMANCE.md))                                                                                                             |
 
 ## JVM options
 
