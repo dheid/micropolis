@@ -445,6 +445,13 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     }
   }
 
+  /**
+   * Whether a narrow soft shade darkens the foot of everything that stands up and the land along
+   * the water, from the heights of the tiles; it needs a GPU, shows by night too and follows the
+   * tiles, so it draws no frame of its own.
+   */
+  public var contactShadows: Boolean by mutableStateOf(false)
+
   /** The seed of the random flocks, so that the birds fly the same way every time. */
   private val birdSeed = 1215L
 
@@ -505,6 +512,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
       MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
       MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
+      MapEffect.CONTACT_SHADOWS -> contactShadows = shown
     }
   }
 

@@ -236,7 +236,7 @@ movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright l
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
 terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, the light
 of the time of day, wakes and trails, street lamps at night, lights mirrored in the water, birds with the flashes of
-the stadium, surf on the shores, shadows of tall buildings, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster and a green pulsing glow on radioactive tiles. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+the stadium, surf on the shores, shadows of tall buildings, a soft contact shade at their foot and along the shores, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster and a green pulsing glow on radioactive tiles. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.

@@ -105,6 +105,7 @@ internal fun sceneOf(
   shadowLevel: Float = 0f,
   radiation: Boolean = false,
   radiationMillis: Int = 0,
+  contactShadows: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -139,6 +140,7 @@ internal fun sceneOf(
     shadowLevel = shadowLevel,
     radiation = radiation,
     radiationMillis = radiationMillis,
+    contactShadows = contactShadows,
   )
 
 /**

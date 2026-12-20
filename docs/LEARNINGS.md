@@ -192,6 +192,10 @@ a general rule, and delete it once it is fixed or no longer true.
   (`SpriteTrails`, `MonsterSteps`) shows only what lived. A wake for such a sprite must be a value that changes when the
   sprite comes or goes (`disasterShown` in `CityMap`), because `spritesVersion` alone raises on every move. Tiles that
   glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
+- 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) reuse the height picture and draw the building shadows as a
+  child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
+  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
+  as the issue's done-when says, although its text calls water lower.
 
 ## Coverage gates
 

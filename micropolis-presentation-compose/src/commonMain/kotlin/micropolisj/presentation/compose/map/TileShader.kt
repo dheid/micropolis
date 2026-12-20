@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.map
 import androidx.compose.runtime.staticCompositionLocalOf
 import micropolisj.presentation.compose.effect.GROUND_VARIATION_SHADER
 import micropolisj.presentation.compose.light.BUILDING_SHADOW_SHADER
+import micropolisj.presentation.compose.light.CONTACT_SHADE_SHADER
 import micropolisj.presentation.compose.light.NIGHT_LIGHT_SHADER
 import micropolisj.presentation.compose.light.WATER_MIRROR_SHADER
 import micropolisj.presentation.compose.motion.FIRE_GLOW_SHADER
@@ -490,4 +491,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "waterMirror" to WATER_MIRROR_SHADER,
     "buildingShadow" to BUILDING_SHADOW_SHADER,
     "radiation" to RADIATION_SHADER,
+    "contactShade" to CONTACT_SHADE_SHADER,
   )

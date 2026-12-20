@@ -29,6 +29,7 @@ class MapShadersTest {
         "waterMirror",
         "buildingShadow",
         "radiation",
+        "contactShade",
       )
   }
 

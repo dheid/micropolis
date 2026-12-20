@@ -546,6 +546,7 @@ private fun sceneOf(
     shadowLevel = state.shadowLevel(gpu),
     radiation = state.disasterEffects && gpu,
     radiationMillis = radiationMillis,
+    contactShadows = state.contactShadows && gpu,
   )
 }
 

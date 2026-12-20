@@ -29,6 +29,7 @@ import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.light.drawBuildingShadows
+import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
@@ -151,9 +152,18 @@ private fun DrawScope.drawGround(scene: MapScene) {
   }
 }
 
-// over the tiles, under the sprites; a city by night or without a raised tile costs nothing
+// over the tiles, under the sprites; a city by night or without a raised tile costs nothing. The
+// contact shadows draw the building shadows in their own pass, so that the two never add up
 private fun DrawScope.drawBuildingShadows(scene: MapScene) {
-  if (scene.buildingShadows && scene.shadowLevel > 0f && scene.layer.heights.raised > 0) {
+  val shadows = scene.buildingShadows && scene.shadowLevel > 0f && scene.layer.heights.raised > 0
+  if (scene.contactShadows) {
+    drawContactShadows(
+      scene.layer.heights,
+      scene.layer.waterMask(),
+      scene.tileSize,
+      if (shadows) scene.shadowLevel else 0f,
+    )
+  } else if (shadows) {
     drawBuildingShadows(scene.layer.heights, scene.tileSize, scene.shadowLevel)
   }
 }

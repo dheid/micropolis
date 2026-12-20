@@ -64,4 +64,5 @@ internal class MapScene(
   val shadowLevel: Float = 0f,
   val radiation: Boolean = false,
   val radiationMillis: Int = 0,
+  val contactShadows: Boolean = false,
 )

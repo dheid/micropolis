@@ -67,7 +67,9 @@ public enum MapEffect {
   /** Tall buildings throw soft shadows onto their neighbors (#1208). */
   BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tornado whirls debris, the monster stirs the ground and radioactive tiles glow (#1222). */
-  DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true);
+  DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true),
+  /** A soft shade at the foot of buildings and along the shores (#1241). */
+  CONTACT_SHADOWS("contact_shadows", GpuUse.REQUIRED, /* animates= */ false);
 
   private final String key;
   private final GpuUse gpuUse;
