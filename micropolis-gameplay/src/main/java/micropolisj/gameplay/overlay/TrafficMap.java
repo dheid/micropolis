@@ -12,12 +12,14 @@ import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.view.OverlayView;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * The traffic density of each part of the city (0-240). Below 64 no cars are animated, up to 192
  * the traffic is light, above it is heavy.
  */
-public final class TrafficMap {
+public final class TrafficMap implements Checkpointed {
 
   private static final int TRIP = 50;
   private static final int JAM = 240;
@@ -76,5 +78,10 @@ public final class TrafficMap {
       }
     }
     return (int) Math.round((double) total / count * AVERAGE_SCALE);
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    density.sync(state);
   }
 }

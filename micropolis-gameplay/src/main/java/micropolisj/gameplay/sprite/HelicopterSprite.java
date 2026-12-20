@@ -16,13 +16,15 @@ import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Implements the helicopter. The helicopter appears if the city contains an airport. It usually
  * flies to the location in the city with the highest traffic density, but sometimes flies to other
  * locations.
  */
-public final class HelicopterSprite extends Sprite {
+public final class HelicopterSprite extends Sprite implements Checkpointed {
   private final OverlayScans scans;
   private static final int[] CD_X = {0, 0, 3, 5, 3, 0, -3, -5, -3};
 
@@ -31,9 +33,9 @@ public final class HelicopterSprite extends Sprite {
   private static final int SOUND_FREQ = 200;
   private static final int LANDING_DISTANCE = 30;
 
-  private final int origX;
+  private int origX;
 
-  private final int origY;
+  private int origY;
 
   @Setter private int destX;
 
@@ -113,5 +115,14 @@ public final class HelicopterSprite extends Sprite {
       getEvents().cityMessage(MicropolisMessage.HEAVY_TRAFFIC_REPORT, new CityLocation(xpos, ypos));
       getEvents().citySound(Sound.HEAVYTRAFFIC, new CityLocation(xpos, ypos));
     }
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    origX = state.sync(origX);
+    origY = state.sync(origY);
+    destX = state.sync(destX);
+    destY = state.sync(destY);
+    count = state.sync(count);
   }
 }

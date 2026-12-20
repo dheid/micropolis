@@ -15,10 +15,12 @@ import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.MapEvents;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.view.CityAverages;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
-public final class OverlayScans implements CityAverages {
+public final class OverlayScans implements CityAverages, Checkpointed {
 
   private final CityMap map;
   private final MapEvents events;
@@ -155,5 +157,18 @@ public final class OverlayScans implements CityAverages {
   public void restore(int landValueAverage, int crimeAverage, int pollutionAverage) {
     landScan.restore(landValueAverage, pollutionAverage);
     this.crimeAverage = crimeAverage;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    populationScan.sync(state);
+    landScan.sync(state);
+    crimes.sync(state);
+    traffic.sync(state);
+    growthRate.sync(state);
+    fireCoverage.sync(state);
+    policeCoverage.sync(state);
+    crimeAverage = state.sync(crimeAverage);
+    trafficAverage = state.sync(trafficAverage);
   }
 }

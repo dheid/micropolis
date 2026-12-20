@@ -17,6 +17,8 @@ import lombok.Setter;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.scenario.CityStanding;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.view.CityAverages;
 
 /**
@@ -24,7 +26,7 @@ import micropolisj.gameplay.view.CityAverages;
  * city, because a scenario judges the city by the same numbers at its deadline.
  */
 @RequiredArgsConstructor
-public final class CityEval implements EvaluationView {
+public final class CityEval implements EvaluationView, Checkpointed {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
 
@@ -178,5 +180,19 @@ public final class CityEval implements EvaluationView {
         cityNo++;
       }
     }
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    cityYes = state.sync(cityYes);
+    cityNo = state.sync(cityNo);
+    cityAssValue = state.sync(cityAssValue);
+    cityScore = state.sync(cityScore);
+    deltaCityScore = state.sync(deltaCityScore);
+    cityPop = state.sync(cityPop);
+    deltaCityPop = state.sync(deltaCityPop);
+    cityClass = state.sync(cityClass);
+    survey.sync(state);
+    progress.sync(state);
   }
 }
