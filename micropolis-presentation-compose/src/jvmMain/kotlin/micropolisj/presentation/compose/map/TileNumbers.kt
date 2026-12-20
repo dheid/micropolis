@@ -4,6 +4,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.WaterShimmer
+import micropolisj.presentation.client.maplook.terrain.TreeSway
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -56,6 +57,10 @@ internal class TileNumbers(
     return made
   }
 
+  // the kind of surface the shader moves: water or woods
+  private fun surfaceOf(cell: Int): Int =
+    WaterShimmer.surfaceOf(cell).takeIf { it != WaterShimmer.NONE } ?: TreeSway.surfaceOf(cell)
+
   private companion object {
     const val BYTES_PER_PIXEL = 4
     const val BYTE_MASK = 0xff
@@ -75,7 +80,7 @@ internal class TileNumbers(
       for (x in 0 until width) {
         val cell = motion.shownTile(tiles, x, y)
         val number = frames.tileNumber(cell)
-        next[at] = WaterShimmer.surfaceOf(cell).toByte()
+        next[at] = surfaceOf(cell).toByte()
         next[at + 1] = (number shr BYTE_BITS).toByte()
         next[at + 2] = (number and BYTE_MASK).toByte()
         next[at + 3] = BYTE_MASK.toByte()

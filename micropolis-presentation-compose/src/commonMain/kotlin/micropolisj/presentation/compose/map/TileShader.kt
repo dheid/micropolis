@@ -20,6 +20,8 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * `softBorders` 1 natural ground (alpha of `soft`, one pixel per tile) looks up a place moved by up
  * to `softShift` pixels, waves `softWave` long, and the two sides of a border blend over
  * `softBlend` pixels; the middle of a tile and everything that is not natural stay as they are.
+ * With `sway` 1 the pixels of woods (blue byte 3) shift sideways by up to `swayShift` pixels, the
+ * more the higher they are in the tile, in a wave `swayWave` tiles long moved by `waterPhase`.
  * `scale` is the size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the
  * map in pixels of the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear"
  * formula of `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a
@@ -42,6 +44,9 @@ internal const val TILE_MAP_SHADER =
   uniform float softShift;
   uniform float softWave;
   uniform float softBlend;
+  uniform float sway;
+  uniform float swayShift;
+  uniform float swayWave;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -65,6 +70,21 @@ internal const val TILE_MAP_SHADER =
     return half4(mix(swollen, half3(0.91, 0.88, 0.78), half(0.35 * foam)), color.a);
   }
 
+  // the pixel of a tree tile moved sideways by up to swayShift pixels, none at the bottom row and
+  // the most at the top, in a wave over the map swayWave tiles long; the place is clamped to the
+  // cell of the tile, so that no neighbor bleeds in
+  half4 swayed(float2 inAtlas, float2 local, float2 tile) {
+    float crown = (15.0 - local.y) / 15.0;
+    float wave = sin(waterPhase + dot(tile, float2(1.0, 0.5)) * 6.2831853 / swayWave);
+    float x = clamp(local.x + wave * swayShift * crown, 0.0, 15.0);
+    float left = floor(x);
+    float right = min(left + 1.0, 15.0);
+    return mix(
+      atlas.eval(inAtlas + float2(left, local.y) + 0.5),
+      atlas.eval(inAtlas + float2(right, local.y) + 0.5),
+      half(x - left));
+  }
+
   // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
   half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
@@ -72,8 +92,11 @@ internal const val TILE_MAP_SHADER =
     float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    half4 color = atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
     float surface = floor(code.b * 255.0 + 0.5);
+    if (sway > 0.5 && surface == 3.0) {
+      return swayed(inAtlas, p - tile * 16.0, tile);
+    }
+    half4 color = atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
     if (water > 0.5 && surface == 1.0) {
       return shimmer(color, p, waterPhase);
     }

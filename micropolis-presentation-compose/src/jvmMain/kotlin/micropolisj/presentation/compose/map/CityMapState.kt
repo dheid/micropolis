@@ -271,4 +271,10 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    * tiles; needs a GPU.
    */
   public var softBorders: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the crowns of trees sway in the wind; it needs a GPU and follows the tile loops, so it
+   * draws no frame of its own and stands still with reduced motion.
+   */
+  public var swayingTrees: Boolean by mutableStateOf(false)
 }

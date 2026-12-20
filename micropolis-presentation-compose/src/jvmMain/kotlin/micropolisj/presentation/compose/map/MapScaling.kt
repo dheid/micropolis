@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
+import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.compose.effect.bindSoftBorders
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
@@ -219,6 +220,9 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("flood", if (scene.floodAnimation) 1f else 0f)
   builder.uniform("waterPhase", layer.waterPhase)
   bindSoftBorders(builder, layer, scene.softBorders, numbers)
+  builder.uniform("sway", if (scene.swayingTrees && !layer.isReducedMotion) 1f else 0f)
+  builder.uniform("swayShift", TreeSway.MAX_SHIFT)
+  builder.uniform("swayWave", TreeSway.WAVE_TILES.toFloat())
   val paint =
     Paint().apply {
       isAntiAlias = false

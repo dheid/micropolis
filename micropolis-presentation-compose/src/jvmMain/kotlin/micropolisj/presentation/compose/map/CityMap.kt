@@ -388,6 +388,7 @@ private fun sceneOf(
     spriteHeightScale = state.spriteHeightScale && gpu,
     groundVariation = state.groundVariation && gpu,
     softBorders = state.softBorders && gpu,
+    swayingTrees = state.swayingTrees && gpu,
   )
 }
 

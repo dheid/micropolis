@@ -194,6 +194,10 @@ internal class MapLayer(
   val waterPhase: Float
     get() = WaterShimmer.phaseOf(if (motion.isReducedMotion) 0 else loopFrame)
 
+  /** Whether the player asked for less motion, so that moving effects stand still. */
+  val isReducedMotion: Boolean
+    get() = motion.isReducedMotion
+
   override fun tilesAnimated() {
     tiles.showNextFrame()
     loopFrame++

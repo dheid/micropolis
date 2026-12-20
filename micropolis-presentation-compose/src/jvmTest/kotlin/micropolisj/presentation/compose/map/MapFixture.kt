@@ -89,6 +89,7 @@ internal fun sceneOf(
   floodAnimation: Boolean = false,
   groundVariation: Boolean = false,
   softBorders: Boolean = false,
+  swayingTrees: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -109,6 +110,7 @@ internal fun sceneOf(
     floodAnimation = floodAnimation,
     groundVariation = groundVariation,
     softBorders = softBorders,
+    swayingTrees = swayingTrees,
   )
 
 /**
