@@ -43,6 +43,10 @@ internal val TEXTS =
     mapNumber = { "Map $it" },
     firstMap = "This Is the First Map",
     generatingMap = "Generating the Next Map…",
+    water = "Water",
+    forest = "Forest",
+    land = "Land",
+    percent = { "$it%" },
   )
 
 @OptIn(ExperimentalTestApi::class)

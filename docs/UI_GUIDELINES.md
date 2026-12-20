@@ -474,7 +474,9 @@ ways to open a city as equally wide buttons with icons; and at the bottom *Manua
 side, so that a new player finds help and can set language, size and theme before the first city. A click selects an
 entry, a double click or Enter plays it. Right: the new map with its number, under round arrow
 buttons at its edges, and the difficulty as a segmented control, or the map of the chosen city with when it was saved,
-both on the same framed card with the text below the map, so that nothing moves between them.
+both on the same framed card with the text below the map, so that nothing moves between them. Below the number of a
+new map, a stacked bar and a legend give its shares of water, forest and land (`MapSharesLegend`): every share has a
+text and a number, so that color is never the only signal, and the legend wraps instead of widening the card.
 The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
 is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
 there would lose the choice by accident.
