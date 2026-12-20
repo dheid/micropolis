@@ -1,5 +1,6 @@
 package micropolisj.gameplay.persistence;
 
+import java.util.Set;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
@@ -37,6 +38,7 @@ final class ExampleCity {
           /* scenario= */ null,
           /* chronicle= */ null,
           GameMode.CLASSIC,
+          Set.of(),
           ClassicHeader.NONE);
 
   private ExampleCity() {}

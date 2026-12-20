@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.Stream;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.provider.Arguments;
@@ -38,6 +39,8 @@ class LoadFuzzTest {
     byte[] saved = town.getStorage().toBytes();
     town.getSettings().setMode(GameMode.MODERN);
     byte[] modern = town.getStorage().toBytes();
+    town.getSettings().switchRule(CityRule.DECAYING_POWER_CROSSINGS, /* on= */ false);
+    byte[] withoutRules = town.getStorage().toBytes();
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
@@ -49,7 +52,14 @@ class LoadFuzzTest {
       largestPositiveValues[i] = (byte) (i % 2 == 0 ? 0x7F : 0xFF);
     }
     return Stream.of(
-            saved, modern, city, withHeader, withOverlay, allBitsSet, largestPositiveValues)
+            saved,
+            modern,
+            withoutRules,
+            city,
+            withHeader,
+            withOverlay,
+            allBitsSet,
+            largestPositiveValues)
         .map(bytes -> Arguments.of((Object) bytes));
   }
 

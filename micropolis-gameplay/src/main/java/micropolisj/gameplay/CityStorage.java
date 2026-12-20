@@ -131,6 +131,7 @@ public final class CityStorage {
         .withAutoBudget(options.autoBudget())
         .withAutoGo(options.autoGo())
         .withMode(options.mode())
+        .withRules(options.rules())
         .withPolicePercent(FULL_FUNDING)
         .withFirePercent(FULL_FUNDING)
         .withRoadPercent(FULL_FUNDING)
@@ -173,6 +174,7 @@ public final class CityStorage {
         evaluation.getScenario().getProgress().orElse(null),
         parts.getHistory().getChronicle().getContent(),
         options.mode(),
+        options.rules(),
         parts.getSettings().getFileHeader());
   }
 

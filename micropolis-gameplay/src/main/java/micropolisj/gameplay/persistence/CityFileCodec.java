@@ -18,6 +18,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Set;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
@@ -126,6 +127,7 @@ public final class CityFileCodec {
         /* scenario= */ null,
         /* chronicle= */ null,
         GameMode.CLASSIC,
+        Set.of(),
         ClassicHeader.NONE);
   }
 

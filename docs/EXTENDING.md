@@ -96,6 +96,18 @@ Example: the pollution overlay.
 5. **Tests**: the scan on a hand-made map, `MiniMapSceneTest` for the shading, and a golden picture in
    `MiniMapPictureRenderingTest` (`micropolis-presentation-compose`).
 
+## Add a rule of the modern mode
+
+Every deviation from the rules of the original is a switch of its own ([GAME_DESIGN.md](GAME_DESIGN.md#rules),
+"Toggles"). A rule is on only in the modern mode; choosing the mode switches all rules on.
+
+1. **The constant** in `CityRule` (`micropolis-gameplay`, `setting`) with a bit that no rule ever had and a Javadoc line
+   saying what the rule changes. The city file stores the bit ([SAVE_FORMAT.md](SAVE_FORMAT.md)).
+2. **The effect**: the class of the simulation asks `CitySettings.has` each time it needs the answer and never keeps it
+   in a field, because the options are replaced. With the rule off it behaves and draws random numbers as before.
+3. **Tests** in both modes, with the rule on and off; the golden masters stay unchanged.
+4. **Texts** `rule.<NAME>` once the game shows the switches ([#229](https://github.com/dheid/micropolis/issues/229)).
+
 ## Known friction
 
 Places that cost the most work for a new feature, in the order a contributor meets them:

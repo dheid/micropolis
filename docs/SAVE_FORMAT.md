@@ -153,12 +153,17 @@ clamps both counters into the ranges above.
 
 ### `MODE`: the mode of the game
 
-A city is played as the original game or in the modern mode. The section holds one 32-bit integer, and only a modern
-city writes it, so that the file of a classic city does not change.
+A city is played as the original game or in the modern mode. The section holds a 32-bit and a 64-bit integer, and only a
+modern city writes it, so that the file of a classic city does not change.
 
-| Value |                Content                |
-|-------|---------------------------------------|
-| Mode  | Code of the mode, 0 classic, 1 modern |
+| Value |                                     Content                                     |
+|-------|---------------------------------------------------------------------------------|
+| Mode  | Code of the mode, 0 classic, 1 modern                                           |
+| Rules | 64-bit integer, bit *n* set when the rule of the modern mode with bit *n* is on |
+
+The bits are those of `CityRule.getBit()`: 0 is `DECAYING_POWER_CROSSINGS`. Only the rules that are on are stored, so a
+rule that a later release adds is off in a city saved before: a saved city never changes its rules by an update. A
+section of 4 bytes, without the rules, loads with none on, and bits of unknown rules are dropped.
 
 A file without the section is a classic city, and so is a code this game does not know. A city that was loaded from a
 file with the 128-byte header of a classic edition is saved without sections and therefore loses the mode, as it loses

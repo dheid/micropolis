@@ -60,7 +60,7 @@ final class CityFileSections {
     if (scenario != null) {
       writeScenario(out, scenario);
     }
-    ModeSection.write(out, city.mode());
+    ModeSection.write(out, city);
     ChronicleContent chronicle = city.chronicle();
     if (chronicle != null) {
       ChronicleSection.write(out, chronicle);
@@ -132,7 +132,7 @@ final class CityFileSections {
       return city.withScenario(readScenario(in, length));
     }
     if (ModeSection.hasTag(tag)) {
-      return city.withMode(ModeSection.read(in, length));
+      return ModeSection.read(in, length, city);
     }
     if (ChronicleSection.hasTag(tag)) {
       return city.withChronicle(ChronicleSection.read(in, length));

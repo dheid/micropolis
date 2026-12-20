@@ -3,9 +3,11 @@ package micropolisj.gameplay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.util.Set;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.Test;
@@ -25,7 +27,17 @@ class CityOptionsTest {
                 Speed.NORMAL,
                 /* noDisasters= */ false,
                 0,
-                GameMode.CLASSIC));
+                GameMode.CLASSIC,
+                Set.of()));
+  }
+
+  @Test
+  void theClassicModeHasNoRuleWhateverTheSetHolds() {
+    assertThat(
+            options
+                .withRules(Set.of(CityRule.DECAYING_POWER_CROSSINGS))
+                .has(CityRule.DECAYING_POWER_CROSSINGS))
+        .isFalse();
   }
 
   @Test
@@ -65,6 +77,7 @@ class CityOptionsTest {
             /* scenario= */ null,
             /* chronicle= */ null,
             GameMode.CLASSIC,
+            Set.of(),
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))
@@ -76,6 +89,7 @@ class CityOptionsTest {
                 Speed.FAST,
                 /* noDisasters= */ true,
                 0,
-                GameMode.CLASSIC));
+                GameMode.CLASSIC,
+                Set.of()));
   }
 }
