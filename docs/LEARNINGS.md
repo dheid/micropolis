@@ -222,6 +222,10 @@ a general rule, and delete it once it is fixed or no longer true.
   waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
   channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
   `energy.sh` and the number of frames ([docs/PERFORMANCE.md](PERFORMANCE.md)), not only the time of the step.
+- 2026-12-20 – A map layer with a new tint takes about 70 ms to build in a test JVM (the atlas alone 4–12 ms warm, the
+  rest is drawing the chunks), so a tint that changes with the time of the day would stutter at fast speed; the light of the
+  day is mixed in the tile shader between the cached atlases of the four phases (`MapLayer.lightAtlas`, `lightMix`), which
+  costs no layer and no atlas per step (#1204)
 
 ## Build, CI and packaging
 

@@ -24,6 +24,7 @@ import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.Shader
 
 /** How the map scales its pictures of 16 pixel tiles to the size of its tiles on the screen. */
 internal enum class MapScaling {
@@ -187,6 +188,11 @@ internal fun DrawScope.drawSeamless(
   }
 }
 
+private const val PERMILLE = 1000f
+
+private fun atlasShader(atlas: TileAtlas): Shader =
+  atlas.image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+
 // compiled once; the effect holds no state of a drawing
 private val tileMap: RuntimeEffect = RuntimeEffect.makeForShader(TILE_MAP_SHADER)
 
@@ -206,12 +212,16 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val numbers =
     layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
   builder.child("numbers", numbers)
+  val light = scene.light
   builder.child(
     "atlas",
-    layer.atlas.image
-      .asSkiaBitmap()
-      .makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null),
+    atlasShader(if (light == null) layer.atlas else layer.lightAtlas(light.from)),
   )
+  builder.child(
+    "atlasTo",
+    atlasShader(if (light == null) layer.atlas else layer.lightAtlas(light.to)),
+  )
+  builder.uniform("lightMix", (light?.toPermille ?: 0) / PERMILLE)
   builder.uniform("scale", s * hypot(device[0], device[3]), s * hypot(device[1], device[4]))
   builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())

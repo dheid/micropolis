@@ -14,25 +14,29 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
  * and `atlas`, all tiles of the game, 16 pixels each, `atlasColumns` of them in a row. For every
- * pixel of the screen it finds the tile that lies there and takes the color from the atlas. With
- * `water` 1 it lets the pixels of open water (blue byte 1) glint and swell, moved by `waterPhase`
- * (0 to 2 pi) and computed from the pixel of the tile pictures, so the pattern runs across tiles.
- * With `flood` 1 the pixels of flood water (blue byte 2) churn by the same phase. With
- * `softBorders` 1 natural ground (alpha of `soft`, one pixel per tile) looks up a place moved by up
- * to `softShift` pixels, waves `softWave` long, and the two sides of a border blend over
- * `softBlend` pixels; the middle of a tile and everything that is not natural stay as they are.
- * With `sway` 1 the pixels of woods (blue byte 3) shift sideways by up to `swayShift` pixels, the
- * more the higher they are in the tile, in a wave `swayWave` tiles long moved by `waterPhase`.
- * `scale` is the size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the
- * map in pixels of the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear"
- * formula of `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a
- * tile lies elsewhere in the atlas) and 0 for the nearest pixel. The text lies in `commonMain`
- * because every front end shares it; it uses nothing of the desktop.
+ * pixel of the screen it finds the tile that lies there and takes the color from the atlas; with
+ * `lightMix` above 0 it mixes in that part of the color from `atlasTo`, the same tiles in the light
+ * of another phase of the day, for every read of the atlas. With `water` 1 it lets the pixels of
+ * open water (blue byte 1) glint and swell, moved by `waterPhase` (0 to 2 pi) and computed from the
+ * pixel of the tile pictures, so the pattern runs across tiles. With `flood` 1 the pixels of flood
+ * water (blue byte 2) churn by the same phase. With `softBorders` 1 natural ground (alpha of
+ * `soft`, one pixel per tile) looks up a place moved by up to `softShift` pixels, waves `softWave`
+ * long, and the two sides of a border blend over `softBlend` pixels; the middle of a tile and
+ * everything that is not natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3)
+ * shift sideways by up to `swayShift` pixels, the more the higher they are in the tile, in a wave
+ * `swayWave` tiles long moved by `waterPhase`. `scale` is the size of a pixel of the tile pictures
+ * in screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1
+ * for smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed
+ * here, because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
+ * pixel. The text lies in `commonMain` because every front end shares it; it uses nothing of the
+ * desktop.
  */
 internal const val TILE_MAP_SHADER =
   """
   uniform shader numbers;
   uniform shader atlas;
+  uniform shader atlasTo;
+  uniform float lightMix;
   uniform float2 scale;
   uniform float2 mapSize;
   uniform float atlasColumns;
@@ -71,6 +75,13 @@ internal const val TILE_MAP_SHADER =
     return half4(mix(swollen, half3(0.91, 0.88, 0.78), half(0.35 * foam)), color.a);
   }
 
+  // the color at the place `at` of the atlas, in the light of the moment of the day: with lightMix
+  // above 0 mixed with the same place of atlasTo; every read of the atlas goes through it
+  half4 lit(float2 at) {
+    half4 color = atlas.eval(at);
+    return lightMix > 0.0 ? mix(color, atlasTo.eval(at), half(lightMix)) : color;
+  }
+
   // the pixel of a tree tile moved sideways by up to swayShift pixels, none at the bottom row and
   // the most at the top, in a wave over the map swayWave tiles long; the place is clamped to the
   // cell of the tile, so that no neighbor bleeds in
@@ -81,8 +92,8 @@ internal const val TILE_MAP_SHADER =
     float left = floor(x);
     float right = min(left + 1.0, 15.0);
     return mix(
-      atlas.eval(inAtlas + float2(left, local.y) + 0.5),
-      atlas.eval(inAtlas + float2(right, local.y) + 0.5),
+      lit(inAtlas + float2(left, local.y) + 0.5),
+      lit(inAtlas + float2(right, local.y) + 0.5),
       half(x - left));
   }
 
@@ -97,7 +108,7 @@ internal const val TILE_MAP_SHADER =
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
-    half4 color = atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
+    half4 color = lit(inAtlas + (p - tile * 16.0) + 0.5);
     if (water > 0.5 && surface == 1.0) {
       return shimmer(color, p, waterPhase);
     }

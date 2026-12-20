@@ -15,8 +15,12 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.FireworkShow
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.light.DayLight
+import micropolisj.presentation.client.maplook.light.DayLightClock
+import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
 import micropolisj.presentation.client.particle.ParticleMix
@@ -290,4 +294,53 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   public var swayingTrees: Boolean by mutableStateOf(false)
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
+
+  private val dayLightClock = DayLightClock()
+  private var isDayLightOn = false
+  private var cityTime: Int? = null
+
+  /**
+   * The light of the day the tile shader draws with, or null while [dayLight] is off. A new one
+   * changes no tint, so the atlas of the map is not built anew.
+   */
+  public var dayLightMix: LightMix? by mutableStateOf(null)
+    private set
+
+  /**
+   * Whether the light of the map follows the city time: cool at dawn, clear by day, red at dusk and
+   * blue at night. The tile shader draws it, so it needs a GPU and is left out without one.
+   */
+  public var dayLight: Boolean
+    get() = isDayLightOn
+    set(value) {
+      isDayLightOn = value
+      dayLightClock.reset()
+      dayLightMix = null
+      if (value) {
+        cityTime?.let(::showCityTime)
+      }
+    }
+
+  /**
+   * Tells the map the city time, whenever the date changes; with [dayLight] on the light follows
+   * it, in steps of the day, so nothing changes in between.
+   */
+  public fun showCityTime(newCityTime: Int) {
+    cityTime = newCityTime
+    if (isDayLightOn) {
+      dayLightClock.mixFor(newCityTime).ifPresent { dayLightMix = it }
+    }
+  }
+
+  /**
+   * Whether the map is dark, so that cars switch their headlights on: with the light of the day
+   * from its phase, otherwise from the night tint.
+   */
+  internal fun isNight(gpu: Boolean): Boolean {
+    val mix = dayLightMix
+    if (gpu && mix != null) {
+      return DayLight.isNight(DayLight.partOfDay(checkNotNull(cityTime)))
+    }
+    return tint === NightTint.night()
+  }
 }

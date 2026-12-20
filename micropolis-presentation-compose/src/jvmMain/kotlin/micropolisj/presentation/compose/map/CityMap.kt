@@ -52,7 +52,6 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
-import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.pie.PieMenu
@@ -422,7 +421,8 @@ private fun sceneOf(
     smog = smog,
     smogByShader = gpu,
     cars = cars,
-    night = state.tint === NightTint.night(),
+    night = state.isNight(gpu),
+    light = if (gpu) state.dayLightMix else null,
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,

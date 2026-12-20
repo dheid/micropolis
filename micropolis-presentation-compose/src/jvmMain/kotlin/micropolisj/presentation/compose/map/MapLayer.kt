@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import java.util.EnumMap
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -22,6 +23,8 @@ import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.WaterShimmer
+import micropolisj.presentation.client.maplook.light.DayLight
+import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
@@ -48,12 +51,24 @@ internal class MapLayer(
   val city: MapSource,
   private val motion: MapMotion,
   private val frames: TileFrames,
-  sheets: TileSheets,
+  private val sheets: TileSheets,
   tint: TileTint,
-  withoutCars: Boolean = false,
+  private val withoutCars: Boolean = false,
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
   val atlas = TileAtlas(frames, sheets, tint, withoutCars)
+
+  private val lightAtlases = EnumMap<DayPhase, TileAtlas>(DayPhase::class.java)
+
+  /**
+   * Every tile in the light of [phase], which the shader mixes with another one. An atlas is built
+   * when its phase is first shown and kept, so that a new moment of the day costs no atlas.
+   */
+  fun lightAtlas(phase: DayPhase): TileAtlas =
+    lightAtlases.getOrPut(phase) {
+      TileAtlas(frames, sheets, DayLight.tintOf(phase), withoutCars)
+    }
+
   private val tiles = AnimatedTiles(city.tiles())
   private val columns = tiles.width
   private val rows = tiles.height

@@ -6,6 +6,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.light.LightMix
 
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
@@ -17,7 +18,8 @@ import micropolisj.presentation.client.maplook.TrafficFlow
  * flood water churn, with [swayingTrees] woods sway. [glidePermille] is how far the sprites have
  * glided from their last position to the new one, 1000 where they stand at the new one. With
  * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
- * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start.
+ * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
+ * the shader draws the tiles in the light of that moment of the day.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -45,4 +47,5 @@ internal class MapScene(
   val swayingTrees: Boolean = false,
   val fireLight: Boolean = false,
   val fireMillis: Int = 0,
+  val light: LightMix? = null,
 )

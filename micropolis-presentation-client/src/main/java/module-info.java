@@ -22,6 +22,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.loop;
   exports micropolisj.presentation.client.map;
   exports micropolisj.presentation.client.maplook;
+  exports micropolisj.presentation.client.maplook.light;
   exports micropolisj.presentation.client.menu;
   exports micropolisj.presentation.client.minimap;
   exports micropolisj.presentation.client.sidepanel;

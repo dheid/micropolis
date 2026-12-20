@@ -22,6 +22,7 @@ import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.compose.TileSheets
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -92,6 +93,7 @@ internal fun sceneOf(
   swayingTrees: Boolean = false,
   fireLight: Boolean = false,
   fireMillis: Int = 0,
+  light: LightMix? = null,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -115,6 +117,7 @@ internal fun sceneOf(
     swayingTrees = swayingTrees,
     fireLight = fireLight,
     fireMillis = fireMillis,
+    light = light,
   )
 
 /**
