@@ -2,8 +2,8 @@ name: Java CI
 
 # Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
 # takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main run on Linux and Windows, one job
-# each that runs every task anew and saves the outputs, which the Linux and Windows jobs of pull requests restore, so
-# that they only run what their change affects (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
+# each that saves its outputs, which the next push and the Linux and Windows jobs of pull requests restore, so that
+# they only run what a change affects; a nightly run builds everything anew (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
 # Documentation-only pull requests skip the expensive steps but still report the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
@@ -14,6 +14,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Runs every task anew, so that a change Gradle does not see as an input shows up within a day
+    - cron: '37 1 * * *'
 
 permissions:
   contents: read
@@ -53,12 +56,12 @@ jobs:
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
+        id: setup
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          # main runs every task anew and leaves its outputs to the Linux build of pull requests
-          game-cache: ${{ matrix.os == 'ubuntu-latest' && 'write' || 'off' }}
+          game-cache: ${{ matrix.os != 'ubuntu-latest' && 'off' || github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: build
       - name: Build, test and check coverage
         # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
@@ -85,6 +88,12 @@ jobs:
           ./gradlew build --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain
           -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
           -Pmicropolis.skipPlatformIndependentChecks
+      - name: Save the game cache
+        if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.game-cache-path }}
+          key: ${{ steps.setup.outputs.game-cache-key }}
       - name: Add coverage summary
         if: always() && steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
@@ -250,7 +259,7 @@ jobs:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
     # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
     # included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
-    # "all" that builds everything anew and saves the outputs, which the parts of pull requests restore (game cache).
+    # "all" that builds everything and saves the outputs, which the parts of pull requests restore (game cache).
     name: Windows build (part ${{ matrix.part }})
     runs-on: windows-latest
     timeout-minutes: 20
@@ -269,11 +278,12 @@ jobs:
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
+        id: setup
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ github.event_name == 'pull_request' && 'read' || 'write' }}
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: windows
       - name: Build and test
         # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
@@ -296,6 +306,12 @@ jobs:
           ./gradlew "${tasks[@]}" --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
             -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport \
             -Pmicropolis.skipPlatformIndependentChecks
+      - name: Save the game cache
+        if: steps.scope.outputs.code == 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.game-cache-path }}
+          key: ${{ steps.setup.outputs.game-cache-key }}
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -403,11 +419,12 @@ jobs:
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
+        id: setup
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ github.event_name == 'push' && 'write' || 'read' }}
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: analysis
       - name: Check formatting, compile and analyze
         # In CI the build only checks the formatting instead of applying it, which would hide drift.
@@ -423,6 +440,12 @@ jobs:
             echo "::error::The analysis printed warnings, see the lines above."
             exit 1
           fi
+      - name: Save the game cache
+        if: steps.scope.outputs.code == 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.game-cache-path }}
+          key: ${{ steps.setup.outputs.game-cache-key }}
       - name: Upload analysis reports
         # SpotBugs writes its findings only here, not to the console.
         if: failure()
@@ -453,11 +476,12 @@ jobs:
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
+        id: setup
         if: steps.scope.outputs.code == 'true'
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ github.event_name == 'push' && 'write' || 'read' }}
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: android
       - name: Install the Android platform
         if: steps.scope.outputs.code == 'true'
@@ -476,6 +500,12 @@ jobs:
           ./gradlew --continue :micropolis-android-check:assembleRelease :micropolis-android-check:lintRelease
           :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain
           :micropolis-presentation-compose:lint
+      - name: Save the game cache
+        if: steps.scope.outputs.code == 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.game-cache-path }}
+          key: ${{ steps.setup.outputs.game-cache-key }}
       - name: Upload lint report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -527,27 +557,27 @@ jobs:
           git push -q origin badges
 
   prune-game-caches:
-    # Each Linux and Windows job of main saves its outputs under the commit (setup-java-gradle, input game-cache); pull requests
+    # Each Linux and Windows job of main saves its outputs under the commit and run ("Save the game cache"); later runs
     # only restore the newest, so the older ones would just fill the 10 GB cache quota of the repository.
     name: Prune game caches
-    if: github.event_name == 'push' && !cancelled()
+    if: github.event_name != 'pull_request' && !cancelled()
     needs: [build, windows-part, analysis, android]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: write # delete the caches of older commits of main
+      actions: write # delete the caches of older runs of main
     steps:
-      - name: Delete the game caches of older commits
+      - name: Delete the game caches of older runs
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          RUN: ${{ github.sha }}-${{ github.run_id }}
         run: |
           caches="$(gh cache list --ref refs/heads/main --key gradle-game-cache- --limit 100 --json id,key)"
           # A job that failed saved nothing, so its older entry stays until a newer one exists.
-          jq -r --arg sha "$SHA" '
-            [.[] | .job = (.key | sub("-[0-9a-f]{40}$"; ""))] as $all
-            | ($all | map(select(.key | endswith("-" + $sha)) | .job)) as $saved
-            | $all[] | select((.key | endswith("-" + $sha) | not) and (.job as $job | $saved | index($job))) | .id
+          jq -r --arg run "$RUN" '
+            [.[] | .job = (.key | sub("-[0-9a-f]{40}(-[0-9]+)?$"; ""))] as $all
+            | ($all | map(select(.key | endswith("-" + $run)) | .job)) as $saved
+            | $all[] | select((.key | endswith("-" + $run) | not) and (.job as $job | $saved | index($job))) | .id
           ' <<< "$caches" | while read -r id; do gh cache delete "$id"; done

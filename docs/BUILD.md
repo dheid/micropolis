@@ -125,20 +125,27 @@ why the tests run as they do.
   compilation took about 30 s per Linux job and 30–80 s per Windows job without any cache. The property
   `micropolis.cacheOnlyBuildLogic` keeps every task of the game out of the cache, so tests and analysis always run.
   Release and package workflows do not set the input.
-- The game cache (input `game-cache`, maintainer decision 2026-12-18) is the exception for the Linux jobs of
-  `build.yml`: a push to `main` runs every task anew (`write`) and, when the job succeeds, saves the build cache of the
-  Gradle home and the configuration cache under `gradle-game-cache-<job>-<system>-<commit>`; the same job of a pull
-  request restores the newest of them (`read`), so it reruns only the tasks whose inputs its change affects and takes
+- The game cache (input `game-cache`, maintainer decision 2026-12-18) is the exception for the Linux and Windows jobs of
+  `build.yml`: when a job of `main` succeeds, it saves the build cache of the Gradle home under
+  `gradle-game-cache-<job>-<system>-<commit>-<run>`; the same job of the next push and of every pull request restores
+  the newest of them (`read`), so it reruns only the tasks whose inputs its change affects and takes
   the others `FROM-CACHE` (section 3 of AGENTS.md). A pull request can read the caches of `main` but never write one,
   so only a green build of `main` decides what is reused. Before, every pull request ran every task, about 6 minutes
-  for the Linux build. A change to something Gradle does not see as an input (fonts or other files of the runner image)
-  shows up in the next build of `main`, which runs everything. The job `Prune game caches` deletes the entries of older
-  commits once the same job of the new commit has saved one. A push to `main` does not cancel the run of the one before
+  for the Linux build. Pushes to `main` reuse the outputs too (maintainer decision 2026-12-20, before they ran every task
+  anew), so that `main` saves sooner: a pull request that starts while `main` still builds restores an entry from before
+  the last merge, which happened to the Linux and Windows builds of 15 of 22 runs on 2026-12-20 and made a pull request that
+  changed only a workflow run nearly all Linux tests. A change to something Gradle does not see as an input (fonts or
+  other files of the runner image) shows up in the nightly run, which restores nothing (`fresh`). The entry grows with
+  every push, and Gradle does not change the modification time of an entry it loads, so unused ones cannot be told
+  apart; above 500 MiB the next push to `main` therefore starts empty (step `Limit the game cache`). The configuration
+  cache is not saved, because none of 115 jobs reused it (2026-12-20): the parts of pull requests request other tasks,
+  and for the same tasks an input of `build-logic` had changed. The job `Prune game caches` deletes the entries of older
+  runs once the same job of the new run has saved one. A push to `main` does not cancel the run of the one before
   it (`cancel-in-progress` only for pull requests), because merges a few minutes apart otherwise keep the builds from
   saving: on 2026-12-20, 26 of the last 40 runs on `main` had been cancelled, and pull requests restored an entry from
   before a change of `build-logic`, which took 3 of 45 tasks from the cache. A push waits for the running build, and
   only the newest waiting one runs. Windows does the same (since 2026-12-18): a push to `main`
-  runs one Windows part `all`, which builds everything anew and saves the entry `windows`, and both Windows parts of a
+  runs one Windows part `all`, which builds everything and saves the entry `windows`, and both Windows parts of a
   pull request restore it; that costs one Windows run per merge, which nothing waits for. The parts must keep the same
   flags as that run, or the task keys differ and nothing is reused. Inputs that change with every commit defeat
   the cache, so they stay out of the task keys: the commit hash in `build.properties` is ignored for test class paths
