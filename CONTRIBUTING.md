@@ -428,6 +428,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+- Pitfalls of the code, the build and the tools, by topic: [docs/LEARNINGS.md](docs/LEARNINGS.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change

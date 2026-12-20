@@ -11,13 +11,13 @@ class MessageLogDetailsTest {
   private final MessageLog log = new MessageLog();
 
   private MessageKind kindOf(MicropolisMessage message) {
-    log.appendCityMessage(message);
+    log.appendCityMessage(message, null);
     return log.lines().get(0).kind();
   }
 
   @Test
-  void marksAReportAsAnAlert() {
-    assertThat(kindOf(MicropolisMessage.FIRE_REPORT)).isEqualTo(MessageKind.ALERT);
+  void marksAProblemAsAnAlert() {
+    assertThat(kindOf(MicropolisMessage.HIGH_CRIME)).isEqualTo(MessageKind.ALERT);
   }
 
   @Test

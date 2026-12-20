@@ -37,25 +37,10 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 **Technical foundations**
 
 - [x] Headless tests for as much behavior as possible: injectable environment, thin windows (#159).
-- [x] Maven and JPMS modules for the simulation and the front end (#51).
-- [x] Playtest adapter in its own module `micropolis-presentation-playtest`, so the engine needs neither Jackson nor picocli (#533).
-- [x] Playtest painter in its own module `micropolis-presentation-painter`, so the front end and the playtest do not know each other
-  (#534).
-- [x] Swing front end in three layered modules `micropolis-subsystems`, `micropolis-presentation-views` and `micropolis-presentation-window`,
-  so that drawing, sound and input know no view and the views know no window (since #842 the subsystems are part of
-  `micropolis-presentation-window` and Swing is gone).
-- [x] Foundation module `micropolis-foundation` with tile data, geometry and the read contracts of the map, so that
-  drawing and sound need neither the engine nor the client (#548).
-- [x] Player JAR, coverage report of all modules and whole-game architecture tests in `micropolis-distribution`, above all
-  layers (#551).
-- [x] Module names that show their layer: `micropolis-gameplay`, `micropolis-subsystems` and `micropolis-presentation-*`
-  (#550); the packages follow (#552, #553, #554). Since #842 the subsystems live in `micropolis-presentation-window`.
-- [x] Toolkit-neutral presentation module `micropolis-presentation-client`, so Swing becomes a thin adapter (#537); the
-  ports of the Compose front end moved the controllers and panel models there, so the composables only show its state
-  (#842).
-- [x] Extract load/save, power grid, budget, disasters, demand, overlay scans, zones and sprites out of
-  `gameplay.Micropolis`, and replace that facade by the composition root `gameplay.City`, which only the classes that
-  found, load, switch or paint whole cities know (#496).
+- [x] Layered Gradle modules, JPMS where the libraries allow it: foundation, gameplay, a toolkit-free client, the
+  playtest with its painter, the window module, the compose module and distribution above all
+  ([ARCHITECTURE.md](ARCHITECTURE.md#modules)); the engine is the composition root `gameplay.City` with its parts
+  instead of one facade (#496).
 - [x] Golden-master simulation tests (`EngineGoldenMasterTest`, `DeterministicSimulationTest`).
 - [x] Headless simulation runner for playtesting and balancing analysis (`micropolisj.presentation.playtest`, #170; compact
   versioned protocol, #171).
@@ -78,6 +63,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Overlay colors that differ in lightness too, and the demand levels as text in the tooltip (#147).
 - [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
 - [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).
+- [ ] Modern rendering for the modern mode: lighting, weather and other effects drawn by the GPU, each a switch
+  (milestone [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), because a city that looks alive
+  is more fun to watch.
 - [x] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
 - [x] Option to switch off the earthquake shake and the blinking unpowered-zone bolt.
 - [ ] Rebindable keys.
@@ -102,15 +90,12 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 **Platforms**
 
-- [x] Gradle build instead of Maven, the first step toward Compose and Android (milestone
-  [Gradle build](https://github.com/dheid/micropolis/milestone/25), plan in [MIGRATION.md](MIGRATION.md)).
-- [x] Compose Multiplatform front end instead of Swing, desktop first; Kotlin only where Compose requires it; iOS
-  deferred; Swing and FlatLaf are gone (#842, [MIGRATION.md](MIGRATION.md)).
-- [ ] Android app as a long-term target (`targetSdk` 37, Android 17; `minSdk` 35). The preparation is planned in the milestone
-  [Android preparation](https://github.com/dheid/micropolis/milestone/8), whose description gives the order of work;
-  done so far: Java 21 bytecode (#587) and the rule for input without hover, right click or shortcuts (#584); what the app
-  still needs is in [MIGRATION.md](MIGRATION.md#milestone-4-android-app). Shared logic lives
-  in `micropolis-presentation-client`, which must stay free of any UI toolkit ([ARCHITECTURE.md](ARCHITECTURE.md#modules)).
-  Distribution (APK in GitHub releases, F-Droid or other) is the maintainer's decision, still open
-  ([#586](https://github.com/dheid/micropolis/issues/586)).
+- [x] Gradle build and Compose Multiplatform front end on the desktop, Kotlin only where Compose requires it; iOS
+  deferred ([MIGRATION.md](MIGRATION.md)).
+- [ ] Android app (`targetSdk` 37, Android 17; `minSdk` 35), the next platform. The
+  [Android preparation](https://github.com/dheid/micropolis/milestone/8) is done: foundation, gameplay and client
+  compile and are linted for Android in CI, and shared logic lives in `micropolis-presentation-client`, which stays
+  free of any UI toolkit ([ARCHITECTURE.md](ARCHITECTURE.md#modules)). What the app still needs is in
+  [MIGRATION.md](MIGRATION.md#milestone-4-android-app); its distribution (APK in GitHub releases, F-Droid or other) is
+  the maintainer's decision, still open ([#586](https://github.com/dheid/micropolis/issues/586)).
 

@@ -1,7 +1,7 @@
 package micropolisj.presentation.compose.messages
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,17 +22,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import micropolisj.presentation.client.notification.MessageKind
 import micropolisj.presentation.client.notification.MessageLine
 import micropolisj.presentation.client.notification.MessageLog
+import micropolisj.presentation.client.notification.PlacedMessage
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -49,12 +48,13 @@ private val DOT_TOP = 6.dp
 
 /**
  * The messages of [log] as a list of its own, newest first, at most [MESSAGES_MAX_HEIGHT] high with
- * a thin scroll bar for the older ones. Each has a dot of its kind, its text, which wraps, and the
- * date of the city when it came. Repeats show their count. New lines are announced to screen
+ * a thin scroll bar for the older ones. Each has an icon of its kind, its text, which wraps, and
+ * the date of the city when it came. A line about a place shows a pin, and [onShow] takes the
+ * player there on a click or Enter. Repeats show their count. New lines are announced to screen
  * readers as a polite live region.
  */
 @Composable
-public fun MessagesScreen(log: MessageLog) {
+public fun MessagesScreen(log: MessageLog, onShow: (PlacedMessage) -> Unit = {}) {
   val lines: List<MessageLine> by
     rememberModelState(log, read = { it.lines().reversed() }, attach = ::listenTo)
   val listState = rememberLazyListState()
@@ -79,7 +79,7 @@ public fun MessagesScreen(log: MessageLog) {
       if (lines.isEmpty()) {
         item { EmptyMessages() }
       }
-      items(lines) { line -> MessageEntry(line) }
+      items(lines) { line -> MessageEntry(line, onShow) }
     }
     VerticalScrollbar(
       rememberScrollbarAdapter(listState),
@@ -95,27 +95,27 @@ private fun EmptyMessages() {
 }
 
 @Composable
-private fun MessageEntry(line: MessageLine) {
-  val color = dotColor(line.kind())
+private fun MessageEntry(line: MessageLine, onShow: (PlacedMessage) -> Unit) {
+  val place = line.place()
+  val show = guiText("messages.show_place")
+  val leadsThere =
+    if (place == null) Modifier
+    else
+      Modifier.buttonFocusRing().clickable(onClickLabel = show, role = Role.Button) {
+        onShow(place)
+      }
   Row(
-    Modifier.fillMaxWidth().padding(end = MicropolisTheme.spacing.s),
+    Modifier.fillMaxWidth().then(leadsThere).padding(end = MicropolisTheme.spacing.s),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    Canvas(Modifier.padding(top = DOT_TOP).size(DOT)) { drawCircle(color) }
+    KindIcon(line.kind())
     Box(Modifier.weight(1f)) { MessageText(line) }
+    if (place != null) {
+      PlaceIcon(show)
+    }
     if (line.date().isNotEmpty()) {
       Text(line.date(), style = MicropolisTheme.type.caption, maxLines = 1)
     }
-  }
-}
-
-@Composable
-private fun dotColor(kind: MessageKind): Color {
-  val scheme = MaterialTheme.colorScheme
-  return when (kind) {
-    MessageKind.ALERT -> scheme.error
-    MessageKind.MILESTONE -> scheme.primary
-    MessageKind.ADVICE -> scheme.onSurfaceVariant
   }
 }
 

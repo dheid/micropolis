@@ -46,7 +46,8 @@ public data class NotificationAction(val label: String, val onClick: () -> Unit)
  * The notification pane: the [title] in the [colors] of its kind, the [excerpt] of the map in a
  * frame (none for a notice without a place), then the [detail] text or the table of [rows], and a
  * [dismiss] button that calls [onDismiss]. The middle part scrolls, so that nothing is cut off at a
- * large interface size.
+ * large interface size. A [compact] notice is only as high as its content, instead of filling its
+ * place.
  */
 @Composable
 public fun NotificationContent(
@@ -58,8 +59,9 @@ public fun NotificationContent(
   onDismiss: () -> Unit,
   excerpt: (@Composable () -> Unit)?,
   action: NotificationAction? = null,
+  compact: Boolean = false,
 ) {
-  Column(Modifier.fillMaxSize()) {
+  Column(if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
     Text(
       title,
       Modifier.fillMaxWidth()
@@ -70,7 +72,7 @@ public fun NotificationContent(
       textAlign = TextAlign.Center,
       style = MicropolisTheme.type.heading,
     )
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+    Column(Modifier.weight(1f, fill = !compact).verticalScroll(rememberScrollState())) {
       if (excerpt != null) {
         Excerpt(excerpt)
       }

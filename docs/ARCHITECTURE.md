@@ -20,7 +20,7 @@ against the layers. The launcher `micropolisj.Micropolis` belongs to the present
 
 A module `micropolis-<layer>-<part>` holds `micropolisj.<layer>.<part>` and nothing else; `micropolis-presentation-window`
 is the one module of the Java code of the desktop front end and also holds the launcher and the subsystems
-(`micropolisj.subsystem`, merged into it in #842, `InModuleOfItsLayer`). No other layer uses the presentation.
+(`micropolisj.subsystem`, `InModuleOfItsLayer`). No other layer uses the presentation.
 
 ### Inner layers of the gameplay
 
@@ -39,7 +39,9 @@ front ends use.
 
 A checkpoint (`CityCheckpoints`) restores a city exactly, which a city file does not. Every part with state that the
 file lacks implements `Checkpointed` of `state`, or has a helper in `checkpoint`; a new field of the simulation must be
-added there, or `CityCheckpointsTest` may not notice that a restored city goes on differently. Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
+added there, or `CityCheckpointsTest` may not notice that a restored city goes on differently.
+
+Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
 only through its listeners and views (hexagonal, not stacked on a platform). A new subpackage of the engine joins a
 layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTest` fails.
 
@@ -63,7 +65,7 @@ knowing it, and a composable can be shown (by the painter of the playtest, for e
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
 implements, so that drawing cannot reach into the rules of the game (`LayersArchitectureTest`; the subsystems are no
-JPMS module since #842, so only the architecture test keeps them from the engine).
+JPMS module, so only the architecture test keeps them from the engine).
 
 ## Modules
 
@@ -72,8 +74,8 @@ Compose, the client holds what any front end shows, stores and asks, without a U
 adapter ([#537](https://github.com/dheid/micropolis/issues/537)); it is also the home of all logic that needs no UI
 toolkit, because Android is an intended target platform ([ROADMAP.md](ROADMAP.md#platforms)). Below the engine and the subsystems of the front end,
 the foundation holds the tile data, the geometry and the read and event contracts both use, so that drawing and sound
-need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). Compose
-Multiplatform replaced Swing (#842), in one module that is the only one with Kotlin
+need neither the engine nor the client ([#541](https://github.com/dheid/micropolis/issues/541)). The Compose
+front end is one module, the only one with Kotlin
 ([MIGRATION.md](MIGRATION.md)); the more of the front end lives in the client, the thinner that module gets. The module
 boundaries show that, so that the compiler keeps the core free of the adapters and their libraries:
 
@@ -85,7 +87,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | gameplay                              | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                          | compose, client, playtest             | Guava                                 |
-| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); inside the player JAR ([MIGRATION.md](MIGRATION.md)) | –                                     | Compose                               |
+| `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); inside the player JAR ([MIGRATION.md](MIGRATION.md)) | client, foundation                    | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                            | all modules above                     | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                               | –                                     | ArchUnit (a test dependency)          |
 
@@ -102,13 +104,12 @@ in the test sources of the module that uses them. Fakes that the tests of anothe
 the production class path never holds them: the foundation (`FakeScheduler`) and the client (`FakePrompts`,
 `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
-that loads it, because on the module path `Class.getResource` finds only the resources of its own module. A new module
-also needs an entry in `release-please-config.json`, which sets the parent version in every POM at a release.
+that loads it, because on the module path `Class.getResource` finds only the resources of its own module.
 
 The window module has no `module-info.java`: it is on the class path, because the Compose libraries split packages
 ([MIGRATION.md](MIGRATION.md), #806); the Compose versions that disagree are pinned in the `compose-conflicts` bundle of
 `gradle/libs.versions.toml`, which `micropolis.java-module` forces. The other `module-info.java` files declare what each module may use (describe a module in a `//` comment, because PMD
-reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`useModulePath=false`), because they share
+reports Javadoc there as `DanglingJavadoc`); tests run on the class path (`modularity.inferModulePath = false` in `micropolis.test-tasks`), because they share
 packages with the code under test. Players get one JAR with all modules (Shadow plugin in distribution), written to
 `build/libs/` in the repository root.
 
@@ -128,15 +129,12 @@ or below. A new use needs a reason in the pull request, because each one is a pa
 
 ### Android check with D8
 
-Spike of 2026-12-15 ([#579](https://github.com/dheid/micropolis/issues/579)): D8 8.10.9 (build-tools 36.0.0,
-`android.jar` of API 36) compiled the JARs of foundation, gameplay and client (class-file version 65, release 21) with
-Guava 33.8.0-jre, Failureaccess and slf4j-api to one `classes.dex` **without any error or warning** for `--min-api` 26,
-35 and 36 (D8 8.10.9 knows no API 37). The modules can stay on release 21; records, pattern `switch`, lambdas and string
-concatenation are desugared. D8 does not check which platform APIs exist, so the used JDK types were compared with
-`android.jar`: `java.util.prefs.Preferences`, `java.nio.file.*` and `java.lang.runtime.ObjectMethods` are there, but
-`System.Logger` is not, so the client logs through SLF4J instead
-([#583](https://github.com/dheid/micropolis/issues/583)). Not checked: `guava-android` instead of the JRE variant,
-and whether `Preferences` has a working backend on Android (it has none by default).
+Foundation, gameplay and client stay on release 21: D8 desugars records, pattern `switch`, lambdas and string
+concatenation without an error or warning (spike [#579](https://github.com/dheid/micropolis/issues/579)). D8 does not
+check which platform APIs exist: Android has no `System.Logger`, so the client logs through SLF4J
+([#583](https://github.com/dheid/micropolis/issues/583)), and `java.util.prefs.Preferences` exists but has no working
+backend there by default, so the client does not use it (`AndroidApiArchitectureTest`) and the app brings its own
+`PreferenceStore`.
 
 The app will target API 37 with `minSdk` 35 (maintainer decision, 2026-12-17). The module `micropolis-android-check`
 ([#733](https://github.com/dheid/micropolis/issues/733), never shipped) checks every pull request against that: it
@@ -198,6 +196,7 @@ micropolisj
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
+│   ├── state, checkpoint   Checkpointed and CityCheckpoints: the exact copy of a running city, which a city file is not
 │   ├── build             version and commit of the game (BuildInfo)
 │   ├── tool              player actions on a ToolTarget, preview → apply (*Tool, ToolStroke, ToolEffect, ToolPreview)
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
@@ -206,31 +205,26 @@ micropolisj
 │   ├── audio             ClipSoundOutput
 │   └── platform          Browser, DisplayScaling, icon, ScreenPresence (screen lock), PowerProbes (battery and power saver)
 └── presentation
-    ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end
-    │   ├── persistence   Autosave, AutosaveFolder, CityReader, CityFileNames, SampleCities, ScenarioCities, CityHost, UnsavedChanges, CityFiles, AutosaveRestore, Checkpoint, CheckpointRestore
-    │   ├── sample        SampleCity: the shipped cities of the original
-    │   ├── scenario      ShippedScenario, ScenarioVerdict: the shipped scenarios and what a verdict does
-    │   ├── setting       PreferenceStore, RecentCityList, FoundSecretList, WheelMode, GameOptions, StoredOptions, UserSettings, WindowBounds, LastCity, WindowPlacement, WindowScreens and ScreenArea (where the main window was and whether a screen still shows it)
-    │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter, PromptSpec, PromptKind (what a question shows: its kind and its destructive button) and the choices of the player
-    │   ├── graph         GraphBoard, GraphData, TimePeriod, PlotArea: the state, data, periods and plot geometry of the graphs
-    │   ├── newcity       GeneratedMaps, NewMap, NewCityActions, NewCityChooser: the maps of the new-city window and what its buttons do; RecentCityOffer, RecentCity, RecentCityPreview, CityFileTimes, DiskCityFileTimes, SavedTimeText: the recent cities it offers to continue
-    │   ├── loop          SimulationLoop, SimulationListener, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, the pause while nobody watches, the switch to another city and what window events do
-    │   ├── power         PowerSource, PolledPowerSource: how the device is powered; a platform adapter answers
-    │   ├── chalk         ChalkBoard, ChalkPen, ChalkLine, ChalkPoint: the notes drawn on the map, which the city knows nothing of
-    │   ├── map           MapView, MapZoom, MapCursor, MapPointer, MapWheel, MapMotion, MapToolLayer, AnimatedTiles (the current image of the tiles that loop, for every map): what the large map shows and how it reacts, without drawing it
-    │   ├── budget        BudgetModel, BudgetOptionsModel: what the budget panel shows and takes (the pattern of the panel models)
-    │   ├── layout        FoldingPart, WindowLayout: how the tools, graphs and side panel fold and resize, the window's smallest size
-    │   ├── settingspanel SettingsModel, SettingsChoices: what the settings form shows and takes
-    │   ├── evaluation    EvaluationModel: what the evaluation pane shows
-    │   ├── audio         CitySounds, SoundFiles, ToolSoundFiles (which sound plays when; a front end plays it through SoundOutput)
+    ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;
+    │   │                 the `package-info.java` of each package says what it holds
+    │   ├── persistence   city files of the player: Autosave, CityFiles, UnsavedChanges, Checkpoint, the shipped cities (SampleCities, ScenarioCities)
+    │   ├── sample, scenario   the shipped cities and scenarios and what a verdict does
+    │   ├── setting       stored settings: PreferenceStore, UserSettings, GameOptions, the recent cities and where the main window was
+    │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter: the questions to the player and their choices
+    │   ├── loop          SimulationLoop, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, its pauses and what window events do
+    │   ├── power         PowerSource: how the device is powered; a platform adapter answers
+    │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
+    │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, MiniMapModel, ChalkBoard)
+    │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
+    │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, and their branches
+    │   ├── particle      ParticleField: small moving dots such as snow, rain or sparks, computed without drawing them
+    │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
+    │   │                 the panel models (see below): what each part of the window shows and takes
+    │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
-    │   ├── game          GameActions, NewCityChoice, MenuWindows (the changes the menus and the new-city window make; GameSimulation is the simulation as they control it)
-    │   ├── keys          Shortcut, ToolKeys, ContentKeys, GameKeys (what the keys of the main window do, for any toolkit to feed; `MapDragKey` is the Space key that drags the map)
-    │   ├── menu          MainMenu, MenuState, MenuCommand, MenuGroup (the menu bar as data: items, mnemonics, shortcuts, state), ApplicationMenu (about, settings, quit for the application menu of macOS)
-    │   ├── report        ProblemReport, Anonymizer, ReportEvidence (what the game records itself: SessionRecord, SystemFacts, GameState), ReportStore, HttpReportService (sends to report-server/), IssueAddress (the public form): a problem the player reports
-    │   ├── update        UpdateCheck, StartupUpdates (the opt-in daily check at the start), ReleaseVersion, HttpReleaseSource (asks the GitHub releases API for the latest release when the player asks; untrusted answer): the check behind Help → Check for Updates
-    │   ├── secret        Secret, Secrets, SecretFinder (surprises the player finds; their texts are the GuiStrings keys)
-    │   └── tool          ToolController (tile coordinates), ToolMapView, CursorTools, ToolSelection, ToolFeedback, ToolOutcome: the toolkit-free part of using tools
+    │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
+    │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
+    │   └── secret        surprises the player finds; their texts are the GuiStrings keys
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,
@@ -267,8 +261,7 @@ micropolis-gameplay/src/main/resources-filtered/  build.properties: version and 
 ### Panel models
 
 A panel that decides what it shows has a toolkit-free model in `micropolis-presentation-client`, so that another front
-end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581); the evaluation pane followed in #601; the settings form followed in #603, the
-notification panel follows in #602). The budget panel is the pattern:
+end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issues/581)). The budget panel is the pattern:
 
 - The model (`BudgetModel`, own package `client.budget`) holds the values the panel shows (whole percent, formatted
   texts) and takes the input of the player (`chooseTaxRate`, `fundRoads` …), and passes it to the engine through its
@@ -279,7 +272,8 @@ notification panel follows in #602). The budget panel is the pattern:
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
   notice and returns a `Notice` (title, detail, kind, place); the composables (`NotificationScreen`, `NotificationContent`) only render it and map `NoticeKind` to
-  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)). `NoticeCard` lays it over the map, and `PlaceShower` takes the
+  player to the place and overlay of a message ([#572](https://github.com/dheid/micropolis/issues/572)).
 
 ## The simulation of the original
 
@@ -307,7 +301,8 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
   launcher down; the Compose module builds on the client only and is used by the launcher and the desktop front end
 - `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
   `micropolisj.presentation.compose`, and no class uses `javax.swing`, `com.formdev` or the AWT hosts of Compose
-  (`ComposePanel`, `ComposeWindow`, `ComposeDialog`), because Swing and FlatLaf are gone (#842)
+  (`ComposePanel`, `ComposeWindow`, `ComposeDialog`), because Compose draws every window; an Android app module joins
+  the first rule when it is added
 - `EnergyArchitectureTest` (distribution): periodic work goes through the injected `Scheduler`, so no class uses
   `java.util.Timer`, `ScheduledExecutorService`, `Executors.newScheduled*` or `Thread.sleep`, and in the Compose module
   only a short list of classes, each with its reason in the test, calls `delay`, `withFrameNanos`/`withFrameMillis` or

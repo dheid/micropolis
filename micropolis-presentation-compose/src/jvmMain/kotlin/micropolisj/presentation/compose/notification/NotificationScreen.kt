@@ -7,9 +7,11 @@ import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.notification.Notice
 import micropolisj.presentation.client.notification.NoticeKind
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.NotificationView
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -24,7 +26,12 @@ private const val FOREGROUND = "Micropolis.notification.foreground"
  * city when the board shows another.
  */
 @Composable
-public fun NotificationScreen(board: NotificationBoard, theme: () -> InterfaceTheme) {
+public fun NotificationScreen(
+  board: NotificationBoard,
+  shower: PlaceShower,
+  compact: Boolean = false,
+  theme: () -> InterfaceTheme,
+) {
   val view: NotificationView? by
     rememberModelState(
       board,
@@ -46,14 +53,27 @@ public fun NotificationScreen(board: NotificationBoard, theme: () -> InterfaceTh
       colors = colors,
       onDismiss = board::dismiss,
       excerpt = place?.let { { MapExcerpt(open.city(), it) } },
-      action =
-        notice
-          .link()
-          .takeIf { it.isNotEmpty() }
-          ?.let {
-            NotificationAction(guiText("update.open"), board::openLink)
-          },
+      action = actionOf(board, shower, notice),
+      compact = compact,
     )
+  }
+}
+
+/** Opens the page a notice offers, or else shows the player what the notice is about. */
+@Composable
+private fun actionOf(
+  board: NotificationBoard,
+  shower: PlaceShower,
+  notice: Notice,
+): NotificationAction? {
+  if (notice.link().isNotEmpty()) {
+    return NotificationAction(guiText("update.open"), board::openLink)
+  }
+  if (!PlaceShower.canShow(board.openMessage, notice.location())) {
+    return null
+  }
+  return NotificationAction(guiText("notification.show")) {
+    shower.show(board.openMessage, notice.location())
   }
 }
 
