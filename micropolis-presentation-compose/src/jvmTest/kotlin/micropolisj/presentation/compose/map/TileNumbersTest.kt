@@ -1,6 +1,8 @@
 package micropolisj.presentation.compose.map
 
 import micropolisj.foundation.map.TileConstants.FOUNTAIN
+import micropolisj.foundation.map.TileConstants.RIVER
+import micropolisj.foundation.map.TileConstants.ROADS
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
@@ -46,5 +48,19 @@ class TileNumbersTest {
 
     assertThat((color shr RED_SHIFT and BYTE_MASK) or (color and GREEN_MASK))
       .isEqualTo(frames.tileNumber(shown))
+  }
+
+  @Test
+  fun `the blue byte of a river tile says open water`() {
+    city.cityMap.setTile(5, 5, RIVER)
+
+    assertThat(layer.numbers().getColor(5, 5) and BYTE_MASK).isEqualTo(1)
+  }
+
+  @Test
+  fun `the blue byte of a road tile says no water`() {
+    city.cityMap.setTile(5, 5, ROADS)
+
+    assertThat(layer.numbers().getColor(5, 5) and BYTE_MASK).isEqualTo(0)
   }
 }
