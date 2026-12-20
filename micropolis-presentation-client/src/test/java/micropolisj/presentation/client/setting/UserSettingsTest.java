@@ -32,6 +32,7 @@ class UserSettingsTest {
           /* pieMenu= */ false,
           /* updateCheck= */ true,
           /* cityClassProgress= */ true,
+          /* miniMapVehicles= */ true,
           /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES));
 
   private final FakePreferenceStore store = new FakePreferenceStore();

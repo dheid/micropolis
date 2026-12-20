@@ -52,6 +52,10 @@ public final class SettingsModel {
     options = options.withCityClassProgress(on);
   }
 
+  public void setMiniMapVehicles(boolean on) {
+    options = options.withMiniMapVehicles(on);
+  }
+
   public void setToolSounds(boolean on) {
     options = options.withToolSounds(on);
   }

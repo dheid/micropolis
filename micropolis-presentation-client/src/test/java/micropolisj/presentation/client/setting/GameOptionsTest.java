@@ -37,6 +37,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
+                /* miniMapVehicles= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -67,6 +68,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
+                /* miniMapVehicles= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -97,6 +99,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
+                /* miniMapVehicles= */ false,
                 /* switchedOff= */ Set.of()));
   }
 

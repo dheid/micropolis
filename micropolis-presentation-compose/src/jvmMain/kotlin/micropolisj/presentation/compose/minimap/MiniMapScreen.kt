@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.minimap
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,7 @@ private data class Shown(
   val state: MapState,
   val filter: ZoneFilter,
   val frame: ViewFrame,
+  val vehicles: Boolean,
 )
 
 /**
@@ -60,7 +62,7 @@ public fun MiniMapScreen(model: MiniMapModel) {
   val shown by
     rememberModelState(
       model,
-      read = { Shown(it.city, it.state, it.filter, it.frame()) },
+      read = { Shown(it.city, it.state, it.filter, it.frame(), it.isShowingVehicles) },
       attach = { source, changed ->
         val stop = source.subscribe { changed() }
         val detach: () -> Unit = { stop.run() }
@@ -72,7 +74,15 @@ public fun MiniMapScreen(model: MiniMapModel) {
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     MapChoice(shown.state, model::select)
-    MiniMapView(model, shown)
+    Box {
+      MiniMapView(model, shown)
+      if (shown.vehicles) {
+        VehicleLayer(shown.city, Modifier.matchParentSize())
+      }
+    }
+    if (shown.vehicles) {
+      VehicleLegend()
+    }
     if (shown.state == MapState.FILTER_OVERLAY) {
       ZoneFilterPanel(shown.filter) { model.filter = it }
     }
