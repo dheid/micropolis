@@ -264,6 +264,23 @@ The shader saves 29 % to 30 % of the CPU time at `NORMAL` and 17 % to 21 % at `S
 recording at `SUPER_FAST` (10 s to settle, 30 s measured, the start included) counted 25,920 calls of
 `MapChunk.copyOf` with chunks and 15 with the shader.
 
+The same comparison on Windows, 2026-12-20: `main` before [#1069](https://github.com/dheid/micropolis/pull/1069)
+(`05a79c72`, chunks) against `main` with it (`8c7fc287`, shader), desktop PC (NVIDIA GeForce RTX 4060 Ti), Windows 11
+Pro build 26300, JDK 25.0.5.1, `DIRECT3D`. Two runs of `energy.ps1 NORMAL SUPER_FAST` each, alternating, with 10 s to
+settle and 30 s measured. Every row was 100 % in its state. Windows gives Java neither context switches, energy impact
+nor package power, so only the CPU time is compared.
+
+|   State    | Drawn by | CPU s per minute (run 1, 2) | % of one core |
+|------------|----------|----------------------------:|--------------:|
+| NORMAL     | chunks   |                    9.1, 8.4 |    15.2, 13.9 |
+| NORMAL     | shader   |                    2.6, 2.7 |      4.3, 4.5 |
+| SUPER_FAST | chunks   |                  32.6, 31.9 |    54.3, 53.1 |
+| SUPER_FAST | shader   |                    7.7, 7.8 |    12.8, 13.1 |
+
+The shader saves 68 % to 71 % of the CPU time at `NORMAL` and 75 % to 76 % at `SUPER_FAST`, far more than on the
+M1 above; the two machines differ in more than the GPU, so do not compare the percentages. The look of the map on a GPU (scrolling, zooming, smooth
+scaling, earthquake, blinking bolt) was not checked on this machine.
+
 ### Largest consumers
 
 From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
