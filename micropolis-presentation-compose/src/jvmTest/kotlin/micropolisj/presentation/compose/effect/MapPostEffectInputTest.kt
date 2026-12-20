@@ -42,7 +42,7 @@ class MapPostEffectInputTest {
       MapPointer(view, tools, cursor, DragPan(view) { false }, state.tools::hideCursor, pie)
     val wheel = MapWheel({ WheelMode.ZOOM }, { _, _, _ -> }, view)
     state.input = MapInput(pointer, wheel, cursor, pie, cursor::show, Consumer { it.run() })
-    state.postEffect = MapPostEffect(IDENTITY_EFFECT)
+    state.postEffects = listOf(MapPostEffect(IDENTITY_EFFECT))
   }
 
   @Test

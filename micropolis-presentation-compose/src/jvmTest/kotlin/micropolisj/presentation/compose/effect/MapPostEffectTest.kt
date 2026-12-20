@@ -62,7 +62,7 @@ class MapPostEffectTest {
   // the map without the effect and then with it; the pixel at the place in both
   private fun ComposeUiTest.beforeAndAfter(effect: String, x: Int, y: Int): Pair<Color, Color> {
     val before = mapPixels()[x, y]
-    state.postEffect = MapPostEffect(effect)
+    state.postEffects = listOf(MapPostEffect(effect))
     return before to mapPixels()[x, y]
   }
 
@@ -71,7 +71,7 @@ class MapPostEffectTest {
     show(gpu = true)
     val plain = mapPixels().buffer
 
-    state.postEffect = MapPostEffect(IDENTITY_EFFECT)
+    state.postEffects = listOf(MapPostEffect(IDENTITY_EFFECT))
 
     assertThat(mapPixels().buffer).isEqualTo(plain)
   }

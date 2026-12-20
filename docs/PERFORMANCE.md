@@ -99,6 +99,8 @@ Rules:
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
     Android app can use the same shaders.
   - The overlay of the small map is one picture made when the overlay changes.
+  - Post effects over the map (`MapPostEffect`, GPU only) are chained in the fixed order of
+    `CityMapState.arrangeEffects` and run in one pass over the layer of tiles and sprites.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays
