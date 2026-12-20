@@ -92,6 +92,8 @@ public data class StatusTexts(
   val openBudget: String,
   val speedLabel: String,
   val slots: StatusSlots,
+  /** Tells that the game saves battery and so moves less smoothly; empty while it does not. */
+  val batterySaving: String = "",
 )
 
 /**
@@ -139,8 +141,22 @@ public fun StatusBarContent(
         GroupDivider(edge)
         demand()
       }
+      BatterySavingNote(texts.batterySaving)
       Speeds(texts.speedLabel, speeds)
     }
+  }
+}
+
+// words and not only a color, so that the player sees why the picture moves less smoothly
+@Composable
+private fun BatterySavingNote(note: String) {
+  if (note.isNotEmpty()) {
+    Text(
+      note,
+      Modifier.padding(start = MicropolisTheme.spacing.m),
+      style = MicropolisTheme.type.caption,
+      maxLines = 1,
+    )
   }
 }
 

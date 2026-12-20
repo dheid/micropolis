@@ -10,6 +10,7 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.UiScale;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.LocalizedNumbers;
 
@@ -27,6 +28,7 @@ public final class SettingsChoices {
   public static final List<Integer> UI_SCALES = UiScale.choices();
   public static final List<InterfaceTheme> THEMES = List.of(InterfaceTheme.values());
   public static final List<WheelMode> WHEEL_MODES = List.of(WheelMode.values());
+  public static final List<BatterySaver> BATTERY_SAVERS = List.of(BatterySaver.values());
 
   private SettingsChoices() {}
 
@@ -53,6 +55,10 @@ public final class SettingsChoices {
 
   public static String wheelName(WheelMode wheel) {
     return STRINGS.getString("settings.wheel." + wheel.name());
+  }
+
+  public static String batterySaverName(BatterySaver saver) {
+    return STRINGS.getString("settings.battery_saver." + saver.name());
   }
 
   public static String difficultyName(int level) {

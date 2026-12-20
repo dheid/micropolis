@@ -1099,4 +1099,5 @@ once they turn into a general rule; delete them once fixed.
   (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
   (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
   machine.
+- 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
 

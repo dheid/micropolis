@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
 import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,12 @@ class SettingsChoicesTest {
   void namesWheelModes() {
     assertThat(SettingsChoices.wheelName(WheelMode.PAN))
         .isEqualTo(GuiStrings.STRINGS.getString("settings.wheel.PAN"));
+  }
+
+  @Test
+  void namesTheChoicesOfTheBatterySaver() {
+    assertThat(SettingsChoices.batterySaverName(BatterySaver.ON_BATTERY))
+        .isEqualTo(GuiStrings.STRINGS.getString("settings.battery_saver.ON_BATTERY"));
   }
 
   @Test

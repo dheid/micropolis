@@ -43,6 +43,9 @@ public final class StatusBarModel {
 
   private Speed speed = Speed.PAUSED;
 
+  /** Whether the game saves battery, which makes the picture move less smoothly. */
+  private boolean batterySaving;
+
   // What the census showed last: the simulation reports every tick, but the city time changes only
   // every few steps, so the texts are formatted again only when one of the three changed.
   @Getter(AccessLevel.NONE)
@@ -102,6 +105,14 @@ public final class StatusBarModel {
   public void showSpeed(Speed chosen, boolean waiting) {
     speed = waiting ? Speed.PAUSED : chosen;
     changed();
+  }
+
+  /** Shows whether the game saves battery, so that the player sees why the picture changed. */
+  public void showBatterySaving(boolean saving) {
+    if (saving != batterySaving) {
+      batterySaving = saving;
+      changed();
+    }
   }
 
   /** Calls {@code subscriber} after every change; the result ends the subscription. */

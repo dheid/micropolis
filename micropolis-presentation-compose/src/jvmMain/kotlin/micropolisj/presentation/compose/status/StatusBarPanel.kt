@@ -96,6 +96,7 @@ private data class StatusReading(
   val gameLevel: String,
   val population: String,
   val speed: Speed,
+  val batterySaving: Boolean,
 )
 
 @Composable
@@ -119,6 +120,7 @@ internal fun StatusBarScreen(
           it.gameLevel,
           it.population,
           it.speed,
+          it.isBatterySaving,
         )
       },
       { source, changed ->
@@ -146,6 +148,7 @@ internal fun StatusBarScreen(
       openBudget = guiText("main.funds_tooltip"),
       speedLabel = guiText("speed"),
       slots = remember(LocalGuiLocale.current) { statusSlots(LongestValues.ofDefaultLocale()) },
+      batterySaving = if (reading.batterySaving) guiText("main.battery_saver") else "",
     )
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }

@@ -158,6 +158,14 @@ private fun DisplayRows(
 @Composable
 private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.reduce_motion", options.reducedMotion()) { change { setReducedMotion(it) } }
+  DropdownRow(
+    "settings.battery_saver",
+    options.batterySaver(),
+    SettingsChoices.BATTERY_SAVERS,
+    SettingsChoices::batterySaverName,
+  ) {
+    change { setBatterySaver(it) }
+  }
   SwitchRow("settings.explanations", options.explanations()) { change { setExplanations(it) } }
   SwitchRow("settings.praise", options.praise()) { change { setPraise(it) } }
   // a safety net like the explanations, found by the player who made a large mistake

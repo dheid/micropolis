@@ -26,6 +26,7 @@ public final class IdlePause {
   private boolean inForeground = true;
   private boolean sessionActive = true;
   private boolean screenAwake = true;
+  private boolean savingBattery;
 
   public void setMinimized(boolean minimized) {
     this.minimized = minimized;
@@ -49,6 +50,16 @@ public final class IdlePause {
     update();
   }
 
+  /**
+   * Follows whether the game saves battery, which halts the simulation while nobody watches
+   * whatever the player chose for the pause in the background, and shows the bolt of the unpowered
+   * zones steadily instead of blinking.
+   */
+  public void saveBattery(boolean saving) {
+    savingBattery = saving;
+    update();
+  }
+
   /** Whether the window is in front, visible and on a screen that shows it. */
   public boolean isWatched() {
     return inForeground && !isOutOfSight();
@@ -57,14 +68,15 @@ public final class IdlePause {
   /** Applies a changed speed or option. */
   public void update() {
     boolean outOfSight = isOutOfSight();
-    boolean suspended = pauseInBackground.getAsBoolean() && (outOfSight || !inForeground);
+    boolean suspended =
+        (pauseInBackground.getAsBoolean() || savingBattery) && (outOfSight || !inForeground);
     if (suspended) {
       simulation.suspend();
     } else {
       simulation.resume();
     }
     shown.accept(speed.get(), suspended);
-    blinking.accept(!suspended && !outOfSight && speed.get() != Speed.PAUSED);
+    blinking.accept(!suspended && !outOfSight && !savingBattery && speed.get() != Speed.PAUSED);
   }
 
   private boolean isOutOfSight() {

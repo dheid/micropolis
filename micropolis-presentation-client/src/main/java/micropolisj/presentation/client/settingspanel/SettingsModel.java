@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import lombok.Getter;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
 
@@ -65,6 +66,10 @@ public final class SettingsModel {
 
   public void setPauseInBackground(boolean on) {
     options = options.withPauseInBackground(on);
+  }
+
+  public void setBatterySaver(BatterySaver saver) {
+    options = options.withBatterySaver(saver);
   }
 
   public void setResumeLastCity(boolean on) {
