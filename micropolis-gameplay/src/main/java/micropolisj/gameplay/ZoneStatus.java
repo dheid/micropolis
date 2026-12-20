@@ -36,6 +36,9 @@ public class ZoneStatus {
   /** Number from 17 to 20, 17=Declining, 18=Stable, etc. */
   @Getter @Setter private int growthRate;
 
+  /** How well visited a shop or factory is, 1=None to 4=Many; 0 where visits are not rated. */
+  @Getter @Setter private int visits;
+
   /** The main causes of what the levels show, the most important first; empty if none is known. */
   @Getter private List<ZoneCause> causes = List.of();
 
