@@ -5,11 +5,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
@@ -18,7 +21,6 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.compose.TileSheets
-import micropolisj.presentation.compose.drawTile
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
 internal const val SHEET_TILE: Int = 16
@@ -27,19 +29,22 @@ internal const val SHEET_TILE: Int = 16
 private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
 
 /**
- * The tiles of [city] in one picture, a tile [SHEET_TILE] pixels large, as [motion] shows them. It
- * draws a tile again only when the city reports that it changed, so the map is not drawn tile by
- * tile for every frame; scrolling and zooming only draw this picture elsewhere. The map draws the
- * picture in [chunks], so that a change renews only the chunks it touches. A changed tile and the
- * tiles that loop are drawn when the map draws their chunk, not when the city reports them: a fast
- * city reports several changes and next images for one frame, and most of them outside the view.
+ * The tiles of [city], drawn from the [atlas], in one picture, a tile [SHEET_TILE] pixels large, as
+ * [motion] shows them. It draws a tile again only when the city reports that it changed, so the map
+ * is not drawn tile by tile for every frame; scrolling and zooming only draw this picture
+ * elsewhere. The map draws the picture in [chunks], so that a change renews only the chunks it
+ * touches. A changed tile and the tiles that loop are drawn when the map draws their chunk, not
+ * when the city reports them: a fast city reports several changes and next images for one frame,
+ * and most of them outside the view.
  */
 internal class MapLayer(
   val city: MapSource,
   private val motion: MapMotion,
   private val frames: TileFrames,
-  private val sheets: TileSheets,
+  sheets: TileSheets,
 ) : MapListener {
+  /** Every tile of the game, which the map draws from and the tile shader reads. */
+  val atlas = TileAtlas(frames, sheets)
   private val tiles = AnimatedTiles(city.tiles())
   private val columns = tiles.width
   private val rows = tiles.height
@@ -94,12 +99,23 @@ internal class MapLayer(
     drawAll()
   }
 
+  private fun DrawScope.drawFromAtlas(cell: Int, x: Int, y: Int) {
+    drawImage(
+      atlas.image,
+      srcOffset = atlas.origin(frames.tileNumber(cell)),
+      srcSize = IntSize(SHEET_TILE, SHEET_TILE),
+      dstOffset = IntOffset(x * SHEET_TILE, y * SHEET_TILE),
+      dstSize = IntSize(SHEET_TILE, SHEET_TILE),
+      filterQuality = FilterQuality.None,
+    )
+  }
+
   /** Draws every tile anew. */
   fun drawAll() {
     paint {
       for (y in 0 until rows) {
         for (x in 0 until columns) {
-          drawTile(motion.shownTile(tiles, x, y), frames, sheets, SHEET_TILE, x, y)
+          drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
         }
       }
     }
@@ -178,10 +194,10 @@ internal class MapLayer(
           val place = y * columns + x
           if (stale[place]) {
             stale[place] = false
-            drawTile(motion.shownTile(tiles, x, y), frames, sheets, SHEET_TILE, x, y)
+            drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
             changedTile(x, y)
           } else if (showsNextImages && tiles.isLooping(x, y)) {
-            drawTile(tiles.getTile(x, y).code, frames, sheets, SHEET_TILE, x, y)
+            drawFromAtlas(tiles.getTile(x, y).code, x, y)
             changedTile(x, y)
           }
         }
