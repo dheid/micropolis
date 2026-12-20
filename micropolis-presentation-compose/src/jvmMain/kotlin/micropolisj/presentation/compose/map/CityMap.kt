@@ -48,9 +48,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.foundation.map.PlannedTilesView
+import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.NightTint
+import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
@@ -60,6 +63,7 @@ import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
 import micropolisj.presentation.compose.effect.rememberSpriteGlide
+import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
@@ -80,14 +84,6 @@ private class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?
 @Composable
 public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val city = state.city
-  val layer = remember(city, state.tint, state.graphics) { state.layerOf(city) }
-  DisposableEffect(layer) {
-    city.events().subscribe(layer)
-    onDispose {
-      city.events().unsubscribe(layer)
-      state.release(layer)
-    }
-  }
   DisposableEffect(state) {
     state.motion.start()
     onDispose { state.motion.stop() }
@@ -125,6 +121,14 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     )
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
+  val carsShown =
+    state.drivingCars &&
+      state.particlesRunning &&
+      !state.isMotionReduced &&
+      gpu &&
+      view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
+  val layer = rememberLayer(state, city, carsShown)
+  val traffic = rememberTraffic(city, state.view, carsShown)
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
       if (state.smog) smogPicture(city.overlays().pollution()) else null
@@ -166,7 +170,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.tilesVersion
           layer.spritesVersion
           shake.value
-          sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value)
+          traffic?.moves?.intValue
+          sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value, traffic?.flow)
         }
         ParticleLayer(
           state.particles.takeUnless { state.isMotionReduced },
@@ -209,6 +214,21 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       }
     }
   }
+}
+
+/** The tiles of [city], whose changes reach them as long as they are shown. */
+@Composable
+private fun rememberLayer(state: CityMapState, city: MapSource, withoutCars: Boolean): MapLayer {
+  val layer =
+    remember(city, state.tint, state.graphics, withoutCars) { state.layerOf(city, withoutCars) }
+  DisposableEffect(layer) {
+    city.events().subscribe(layer)
+    onDispose {
+      city.events().unsubscribe(layer)
+      state.release(layer)
+    }
+  }
+  return layer
 }
 
 /**
@@ -341,6 +361,7 @@ private fun sceneOf(
   gpu: Boolean,
   smog: ImageBitmap?,
   glidePermille: Int,
+  cars: TrafficFlow?,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -357,6 +378,8 @@ private fun sceneOf(
     tilesByShader = gpu,
     smog = smog,
     smogByShader = gpu,
+    cars = cars,
+    night = state.tint === NightTint.night(),
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,

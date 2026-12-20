@@ -5,6 +5,7 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.TrafficFlow
 
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
@@ -31,6 +32,8 @@ internal class MapScene(
   val spriteShadows: SpriteShadow = SpriteShadow.NONE,
   val smog: ImageBitmap? = null,
   val smogByShader: Boolean = false,
+  val cars: TrafficFlow? = null,
+  val night: Boolean = false,
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
   val glidePermille: Int = 1000,

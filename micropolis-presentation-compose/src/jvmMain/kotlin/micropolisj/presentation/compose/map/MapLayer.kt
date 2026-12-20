@@ -47,9 +47,10 @@ internal class MapLayer(
   private val frames: TileFrames,
   sheets: TileSheets,
   tint: TileTint,
+  withoutCars: Boolean = false,
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
-  val atlas = TileAtlas(frames, sheets, tint)
+  val atlas = TileAtlas(frames, sheets, tint, withoutCars)
   private val tiles = AnimatedTiles(city.tiles())
   private val columns = tiles.width
   private val rows = tiles.height

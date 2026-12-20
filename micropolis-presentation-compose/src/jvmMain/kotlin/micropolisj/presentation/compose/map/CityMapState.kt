@@ -144,6 +144,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     }
   }
 
+  /** Whether small cars drive on the roads in place of the classic traffic tiles. */
+  public var drivingCars: Boolean by mutableStateOf(false)
+
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
 
@@ -213,8 +216,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   }
 
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
-  internal fun layerOf(shown: MapSource): MapLayer =
-    MapLayer(shown, motion, frames, sheets, tint).also { layer = it }
+  internal fun layerOf(shown: MapSource, withoutCars: Boolean = false): MapLayer =
+    MapLayer(shown, motion, frames, sheets, tint, withoutCars).also { layer = it }
 
   /** The layer is not drawn any more. */
   internal fun release(released: MapLayer) {

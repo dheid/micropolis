@@ -13,6 +13,7 @@ import java.nio.ByteOrder
 import java.nio.IntBuffer
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.client.maplook.RoadLanes
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
@@ -22,12 +23,18 @@ import micropolisj.presentation.compose.drawTile
  * All tiles of the game in one unchangeable picture: the tile with the number n at column n % 32
  * and row n / 32, [SHEET_TILE] pixels each, recolored by the tint.
  */
-internal class TileAtlas(frames: TileFrames, sheets: TileSheets, tint: TileTint) {
+internal class TileAtlas(
+  frames: TileFrames,
+  sheets: TileSheets,
+  tint: TileTint,
+  withoutCars: Boolean = false,
+) {
   val image: ImageBitmap
 
   init {
     val rows = (frames.tileCount + COLUMNS - 1) / COLUMNS
     val bitmap = ImageBitmap(COLUMNS * SHEET_TILE, rows * SHEET_TILE)
+    val pictures = picturesByNumber(frames, withoutCars)
     CanvasDrawScope().draw(
       Density(1f),
       LayoutDirection.Ltr,
@@ -35,7 +42,8 @@ internal class TileAtlas(frames: TileFrames, sheets: TileSheets, tint: TileTint)
       Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
     ) {
       for (number in 0 until frames.tileCount) {
-        drawTile(number, frames, sheets, SHEET_TILE, number % COLUMNS, number / COLUMNS)
+        val column = number % COLUMNS
+        drawTile(pictures[number], frames, sheets, SHEET_TILE, column, number / COLUMNS)
       }
     }
     if (tint !== TileTints.none()) {
@@ -76,6 +84,20 @@ internal class TileAtlas(frames: TileFrames, sheets: TileSheets, tint: TileTint)
         pixels.put(y * width + x, argb and COLOR_MASK.inv() or color)
       }
     }
+  }
+
+  // the tile whose picture each slot shows: a road with traffic shows its plain road without cars
+  private fun picturesByNumber(frames: TileFrames, withoutCars: Boolean): IntArray {
+    val pictures = IntArray(frames.tileCount) { it }
+    if (withoutCars) {
+      for (cell in 0..TileConstants.LOMASK.code) {
+        val number = frames.tileNumber(cell)
+        if (number in pictures.indices) {
+          pictures[number] = frames.tileNumber(RoadLanes.withoutCars(cell))
+        }
+      }
+    }
+    return pictures
   }
 
   // the lowest cell that shows each tile, or NO_CELL for a tile that no cell shows
