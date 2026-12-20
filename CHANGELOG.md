@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.4.0](https://github.com/dheid/micropolis/compare/v3.3.0...v3.4.0) (2026-12-20)
+
+
+### Features
+
+* add Berlin to the scenarios ([#1168](https://github.com/dheid/micropolis/issues/1168)) ([0c071bb](https://github.com/dheid/micropolis/commit/0c071bbbf2fc40020758f7360f8492f688f8c59c))
+* add rule switches of the modern mode to a city ([#1171](https://github.com/dheid/micropolis/issues/1171)) ([93c8ab1](https://github.com/dheid/micropolis/commit/93c8ab13d4fcc34d7a6a9b2a0915f3d1f0276946))
+* build the transport network of Berlin in 1990 ([#1164](https://github.com/dheid/micropolis/issues/1164)) ([cd4bc13](https://github.com/dheid/micropolis/commit/cd4bc138b130f96c8693f9f3a1547e62ca7e4846))
+* build the zones and landmarks of East Berlin in 1990 ([#1166](https://github.com/dheid/micropolis/issues/1166)) ([a1e3ab0](https://github.com/dheid/micropolis/commit/a1e3ab0331bc22a9aad1fa900f9b5b43a3a7ec40))
+* build the zones and landmarks of West Berlin in 1990 ([#1165](https://github.com/dheid/micropolis/issues/1165)) ([16d6976](https://github.com/dheid/micropolis/commit/16d6976a9ebc80e94179831389ed8bf5a430ab20))
+* discard a timeline in the time travel dialog ([#1170](https://github.com/dheid/micropolis/issues/1170)) ([82e9d5b](https://github.com/dheid/micropolis/commit/82e9d5b883fc7bc142aa14c3504f9eeecf125534))
+* draw the terrain sketch of inner Berlin ([#1163](https://github.com/dheid/micropolis/issues/1163)) ([4912dd7](https://github.com/dheid/micropolis/commit/4912dd738098d8ed746c70dce95e44d0d93ee6ca))
+* generate reunified Berlin as a sample city ([#1172](https://github.com/dheid/micropolis/issues/1172)) ([d57be37](https://github.com/dheid/micropolis/commit/d57be37f373fd955ca88326b26b73af69129c942))
+* generate the city of the Berlin scenario from its scripts ([#1167](https://github.com/dheid/micropolis/issues/1167)) ([1e64227](https://github.com/dheid/micropolis/commit/1e64227aef82418d7e29b7022cff721f61ccc09c))
+* list Berlin among the sample cities ([#1174](https://github.com/dheid/micropolis/issues/1174)) ([20d564c](https://github.com/dheid/micropolis/commit/20d564ca35a400a8c14480c5a27da8a36989ef5d))
+* start a scenario of the game in the playtest ([#1161](https://github.com/dheid/micropolis/issues/1161)) ([6d00c43](https://github.com/dheid/micropolis/commit/6d00c43cb7824711190584953ab26d32cf145038))
+
+
+### Bug Fixes
+
+* make the Berlin scenario a task that can be won and lost ([#1169](https://github.com/dheid/micropolis/issues/1169)) ([b23c484](https://github.com/dheid/micropolis/commit/b23c48462c0802c588036e584b1a025099fcc4a4))
+* stop the map from querying tiles beyond its edge ([#1173](https://github.com/dheid/micropolis/issues/1173)) ([bc95ccd](https://github.com/dheid/micropolis/commit/bc95ccd2ba9dba1d3cdddeb5397798d775da2349))
+
 ## [3.3.0](https://github.com/dheid/micropolis/compare/v3.2.1...v3.3.0) (2026-12-20)
 
 
