@@ -91,6 +91,8 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `help`       |                                  | The protocol version and an example of every command                                                                             |
 | `new`        | `seed`, `difficulty`?            | Found a city with the given map seed; `EASY` (default), `MEDIUM` or `HARD`                                                       |
 | `load`       | `seed`, `file`                   | Load a city; the seed drives all later chance                                                                                    |
+| `terrain`    | `seed`, `file`                   | Found an empty `EASY` city on a [terrain sketch](BERLIN.md#terrain-sketch)                                                       |
+| `funds`      | `amount`                         | Set the funds; only in a city founded by `terrain`, so that a normal city cannot be cheated                                      |
 | `save`       | `file`                           | Save the city                                                                                                                    |
 | `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none) |
 | `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                               |
@@ -113,7 +115,7 @@ Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `R
 is the command `query` instead. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
-`load` and `save` resolve a relative `file` against the working directory. Save the cities of a manual session under
+`load`, `save` and `terrain` resolve a relative `file` against the working directory. Save the cities of a manual session under
 `build/` (for example `{"command":"save","file":"build/town.cty"}`), so that they stay out of the sources, where one
 was committed by mistake before (#386).
 
@@ -135,7 +137,7 @@ printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":300}' \
 ```
 
 The forecast is exact, because the simulation is deterministic (AGENTS.md 6.1): the copies are made by playing the
-commands of the session since `new` or `load` again, with the same seed, which also reproduces what a city file does not
+commands of the session since `new`, `load` or `terrain` again, with the same seed, which also reproduces what a city file does not
 hold (the cycles of the simulation, the density maps, the sprites). A city loaded from a file is copied from the
 file as it was when it was loaded. A forecast therefore takes about as long as the session so far, twice, plus the
 steps asked for, so ask for the long horizons (100, 1000 steps) when the question needs them.
@@ -236,12 +238,12 @@ A report folder holds:
 | `commands.jsonl` | The commands, each written before it runs                                                       |
 | `findings.json`  | All findings of the session, rewritten with each new one and at the end                         |
 | `before-N.cty`   | The city before command N, which raised a finding; named in the member `city`                   |
-| `cityN.cty`      | A copy of a city the session loaded                                                             |
+| `cityN.cty`      | A copy of a city or terrain sketch the session loaded                                           |
 | `crash.txt`      | The stack trace of a crash, named in the member `trace` of its finding                          |
 | `result.json`    | The last line of the output                                                                     |
 | `*.png`          | The pictures, of findings and of `screenshot` commands                                          |
 
-The folder holds no paths of the computer: in `commands.jsonl` the files of `load` and `save` are renamed to
+The folder holds no paths of the computer: in `commands.jsonl` the files of `load`, `save` and `terrain` are renamed to
 `cityN.cty`. Cities are small and a session keeps at most 100 findings, so the folder fits into a CI artifact.
 
 ## Replaying a report

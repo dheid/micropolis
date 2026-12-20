@@ -29,6 +29,10 @@ final class PlayedCity {
   @Getter(AccessLevel.PACKAGE)
   private long seed;
 
+  /** Whether the city was founded on a terrain sketch. */
+  @Getter(AccessLevel.PACKAGE)
+  private boolean drawing;
+
   boolean isPlaying() {
     return city != null;
   }
@@ -49,7 +53,7 @@ final class PlayedCity {
   }
 
   private static CommandException noCity() {
-    return new CommandException("no city yet, start with new or load");
+    return new CommandException("no city yet, start with new, load or terrain");
   }
 
   /** Looks at the city, if there is one. */
@@ -66,6 +70,7 @@ final class PlayedCity {
 
   /** Makes the given city the one being played and returns its short status. */
   ActionOutcome play(City next, long chosenSeed) {
+    drawing = false;
     events.drain();
     events.forgetHistory();
     seed = chosenSeed;
@@ -75,6 +80,13 @@ final class PlayedCity {
     parts = played;
     shortStatus.reset();
     return new ActionOutcome(null, shortStatus.changes(played.reported()), null, null);
+  }
+
+  /** Plays a city founded on a terrain sketch. */
+  ActionOutcome playDrawing(City next, long chosenSeed) {
+    ActionOutcome outcome = play(next, chosenSeed);
+    drawing = true;
+    return outcome;
   }
 
   /** The result of an action on the city: its changes and events. */

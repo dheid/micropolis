@@ -25,6 +25,8 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
         List.of(
             new HelpEntry(new NewCommand(42, Difficulty.EASY), "found a city; EASY MEDIUM HARD"),
             new HelpEntry(new LoadCommand(1, "my.cty"), "load a city"),
+            new HelpEntry(new TerrainCommand(1, "terrain.txt"), "empty city on a terrain sketch"),
+            new HelpEntry(new FundsCommand(100_000), "only after terrain"),
             new HelpEntry(new SaveCommand("my.cty"), "save the city"),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
