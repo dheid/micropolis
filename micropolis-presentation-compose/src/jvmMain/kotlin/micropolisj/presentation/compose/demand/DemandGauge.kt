@@ -120,7 +120,9 @@ internal fun DemandGauge(shown: ShownDemand, colors: DemandColors, onClick: () -
   val names = DemandZone.entries.map { guiText("menu.zones.$it") }
   val levels = names.zip(reading.levels) { name, level -> "$name: $level" }.joinToString(", ")
   val name = guiText("main.demand_accessible")
-  HoverTip(guiText("main.demand_tooltip"), TooltipAnchorPosition.Below) { tipFocus ->
+  val tip = guiText("main.demand_tooltip")
+  // the levels are read off the tip without telling the bars apart by their color
+  HoverTip("$tip\n$levels", TooltipAnchorPosition.Below) { tipFocus ->
     DemandPicture(
       reading.levels,
       colors,

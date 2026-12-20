@@ -20,14 +20,14 @@ class MiniMapShadesTest {
   void weakPollutionIsMadeVisible() {
     assertThat(MiniMapScene.shades(FixedMap.shadedBy(40), MapState.POLLUTE_OVERLAY))
         .extracting(MiniMapShade::argb)
-        .containsOnly(0xffbfbfbf);
+        .containsOnly(0xfffff2a8);
   }
 
   @Test
-  void strongGrowthIsGreen() {
+  void strongGrowthIsPaleGreen() {
     assertThat(MiniMapScene.shades(FixedMap.shadedBy(101), MapState.GROWTHRATE_OVERLAY))
         .extracting(MiniMapShade::argb)
-        .containsOnly(0xff00e600);
+        .containsOnly(0xffd9ffd0);
   }
 
   @Test
@@ -36,23 +36,23 @@ class MiniMapShadesTest {
   }
 
   @Test
-  void strongDeclineIsYellow() {
+  void strongDeclineIsDarkRed() {
     assertThat(MiniMapScene.shades(FixedMap.shadedBy(-101), MapState.GROWTHRATE_OVERLAY))
         .extracting(MiniMapShade::argb)
-        .containsOnly(0xffffff00);
+        .containsOnly(0xff67000d);
   }
 
   @Test
-  void theHighestLevelIsRed() {
+  void theHighestLevelIsDarkRed() {
     assertThat(MiniMapScene.shades(FixedMap.shadedBy(200), MapState.POPDEN_OVERLAY))
         .extracting(MiniMapShade::argb)
-        .containsOnly(0xffff0000);
+        .containsOnly(0xff67000d);
   }
 
   @Test
   void sectionsOfAnOverlayAreShadedOverTheTiles() {
     assertThat(MiniMapScene.shades(FixedMap.shadedBy(160), MapState.CRIME_OVERLAY))
-        .contains(new MiniMapShade(2, 2, 2, 0xffff7f00))
+        .contains(new MiniMapShade(2, 2, 2, 0xffd7261e))
         .hasSize(6);
   }
 }
