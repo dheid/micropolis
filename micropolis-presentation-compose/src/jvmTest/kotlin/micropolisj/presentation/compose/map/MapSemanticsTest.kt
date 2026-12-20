@@ -1,0 +1,89 @@
+package micropolisj.presentation.compose.map
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
+import java.util.Locale
+import java.util.Random
+import java.util.function.Consumer
+import micropolisj.foundation.map.CityRect
+import micropolisj.gameplay.City
+import micropolisj.presentation.client.map.DragPan
+import micropolisj.presentation.client.map.MapCursor
+import micropolisj.presentation.client.map.MapInput
+import micropolisj.presentation.client.map.MapPointer
+import micropolisj.presentation.client.map.MapWheel
+import micropolisj.presentation.client.pie.PieMenu
+import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneAnswers
+import micropolisj.presentation.client.query.ZoneLevel
+import micropolisj.presentation.client.setting.WheelMode
+import micropolisj.presentation.compose.LocalGuiLocale
+import org.junit.jupiter.api.Test
+
+/** What a screen reader gets from the map: its role and the tile under the keyboard cursor. */
+@OptIn(ExperimentalTestApi::class)
+class MapSemanticsTest {
+  private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
+
+  init {
+    val view = state.view
+    val tools = RecordingTools()
+    val cursor = MapCursor(view, tools)
+    val pie = PieMenu(view, StoppedTimer, { false }, {})
+    val pointer =
+      MapPointer(view, tools, cursor, DragPan(view) { false }, state.tools::hideCursor, pie)
+    val wheel = MapWheel({ WheelMode.ZOOM }, { _, _, _ -> }, view)
+    state.input = MapInput(pointer, wheel, cursor, pie, cursor::show, Consumer { it.run() })
+    state.zoneAnswers = ZoneAnswers { x, y ->
+      ZoneAnswer(
+        x,
+        y,
+        "Park",
+        java.util.List.of(ZoneLevel("Crime", "Safe", 1, true)),
+        java.util.List.of(),
+      )
+    }
+  }
+
+  private fun ComposeUiTest.show() = setContent {
+    CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { CityMap(state) }
+  }
+
+  private fun ComposeUiTest.placeCursor(x: Int, y: Int) = runOnIdle {
+    state.tools.showCursor(CityRect(x, y, 1, 1), null, java.util.Set.of())
+  }
+
+  @Test
+  fun isAPictureForAScreenReader() = runComposeUiTest {
+    show()
+
+    onNodeWithTag("map").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image))
+  }
+
+  @Test
+  fun tellsTheTileUnderTheCursorOfAFocusedMap() = runComposeUiTest {
+    show()
+    onNodeWithTag("map").requestFocus()
+    placeCursor(4, 3)
+
+    onNodeWithTag("map")
+      .assertContentDescriptionEquals("City Map. Cursor at column 4, row 3: Park. Crime: Safe")
+  }
+
+  @Test
+  fun staysSilentAboutTheTileWhileTheMapHasNoFocus() = runComposeUiTest {
+    show()
+    placeCursor(4, 3)
+
+    onNodeWithTag("map").assertContentDescriptionEquals("City Map")
+  }
+}

@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -24,13 +26,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import java.util.Locale
 import kotlin.math.ceil
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.graph.GraphBoard
+import micropolisj.presentation.client.graph.GraphCurve
 import micropolisj.presentation.client.graph.GraphData
 import micropolisj.presentation.client.graph.GraphView
 import micropolisj.presentation.client.graph.PlotArea
+import micropolisj.presentation.client.text.LocalizedNumbers
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -80,12 +87,15 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   val labelStyle = MicropolisTheme.type.caption
   val names = GraphData.entries.associateWith { guiText("graph_label.${it.name}") }
   val summary = guiText("main.graphs")
-  val shown = view.curves().joinToString(", ") { names.getValue(it.data()) }
+  val locale = LocalGuiLocale.current
+  val shown =
+    view.curves().joinToString("; ") { describedCurve(it, names.getValue(it.data()), locale) }
   val empty = guiText("graph.empty")
   val description = if (view.historyTooShort()) "$summary: $shown. $empty" else "$summary: $shown"
   Canvas(
     modifier.semantics {
       // the desktop hands no state description to screen readers
+      role = Role.Image
       contentDescription = description
     }
   ) {
@@ -104,6 +114,24 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
       drawHint(empty, measurer, labelStyle, area, colors.background)
     }
   }
+}
+
+/** The curve with its newest value and its course over the range, as a screen reader says it. */
+private fun describedCurve(curve: GraphCurve, name: String, locale: Locale): String {
+  val value =
+    if (curve.data() == GraphData.MONEY) LocalizedNumbers.money(curve.latestValue(), locale)
+    else LocalizedNumbers.number(curve.latestValue().toLong(), locale)
+  val course =
+    when {
+      curve.change() > 0 -> "legend.rising"
+      curve.change() < 0 -> "legend.falling"
+      else -> "graph.steady"
+    }
+  return formatGuiText(
+    locale,
+    "graph.curve",
+    arrayOf<Any>(name, value, formatGuiText(locale, course, emptyArray())),
+  )
 }
 
 /** The [hint] in the middle of the plot [area], wrapped to its width, on the [background]. */
