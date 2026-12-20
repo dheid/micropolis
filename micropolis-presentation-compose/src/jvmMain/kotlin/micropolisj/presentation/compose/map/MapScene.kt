@@ -24,7 +24,8 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * and floodlights add their light, [lightLevel] of it (0 to 1). With [surf] foam lies on the water
  * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
  * With [buildingShadows] tall buildings throw a shadow onto their neighbors, [shadowLevel] of its
- * full strength (0 to 1).
+ * full strength (0 to 1). With [radiation] radioactive tiles add a green glow that pulses as it
+ * does [radiationMillis] milliseconds after the start.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -61,4 +62,6 @@ internal class MapScene(
   val bounces: BuildFeedback? = null,
   val buildingShadows: Boolean = false,
   val shadowLevel: Float = 0f,
+  val radiation: Boolean = false,
+  val radiationMillis: Int = 0,
 )

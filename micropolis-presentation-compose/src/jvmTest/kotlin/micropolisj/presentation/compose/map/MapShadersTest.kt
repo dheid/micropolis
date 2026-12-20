@@ -28,6 +28,7 @@ class MapShadersTest {
         "nightLight",
         "waterMirror",
         "buildingShadow",
+        "radiation",
       )
   }
 

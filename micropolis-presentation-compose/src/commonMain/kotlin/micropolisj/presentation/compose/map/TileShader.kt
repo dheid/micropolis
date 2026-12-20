@@ -6,6 +6,7 @@ import micropolisj.presentation.compose.light.BUILDING_SHADOW_SHADER
 import micropolisj.presentation.compose.light.NIGHT_LIGHT_SHADER
 import micropolisj.presentation.compose.light.WATER_MIRROR_SHADER
 import micropolisj.presentation.compose.motion.FIRE_GLOW_SHADER
+import micropolisj.presentation.compose.motion.RADIATION_SHADER
 
 /**
  * Whether a GPU draws the window, so that the map may draw its tiles with the tile shader; false
@@ -488,4 +489,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "nightLight" to NIGHT_LIGHT_SHADER,
     "waterMirror" to WATER_MIRROR_SHADER,
     "buildingShadow" to BUILDING_SHADOW_SHADER,
+    "radiation" to RADIATION_SHADER,
   )

@@ -187,6 +187,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `building-part` in `tiles.rc` (the game of the stadium, the nuclear loop) need a range of their own. A loop of a
   shader (`for (int step …)`) needs a constant bound in SkSL, so `BuildingShadowShaderTest` checks that the text states
   the same `STEPS` as `BuildingShadow`.
+- 2026-12-21 – `ParticleLayer` draws what `forEach` gives it even while the game is paused, so a source whose dots follow a
+  sprite (`TornadoDebris`) stands still in the picture instead of vanishing, and one that makes dots by steps
+  (`SpriteTrails`, `MonsterSteps`) shows only what lived. A wake for such a sprite must be a value that changes when the
+  sprite comes or goes (`disasterShown` in `CityMap`), because `spritesVersion` alone raises on every move. Tiles that
+  glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
 
 ## Coverage gates
 

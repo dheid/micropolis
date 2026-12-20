@@ -32,6 +32,7 @@ import micropolisj.presentation.compose.effect.MapExplosions
 import micropolisj.presentation.compose.light.LightPicture
 import micropolisj.presentation.compose.light.heightPicture
 import micropolisj.presentation.compose.motion.FirePicture
+import micropolisj.presentation.compose.motion.RadiationPicture
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
 
@@ -120,6 +121,8 @@ internal class MapLayer(
 
   /** How high each place stands, as the picture the shadow shader reads. */
   val heights = heightPicture(city.tiles())
+  /** Which place is radioactive, as the picture the radiation shader reads. */
+  val radiation = RadiationPicture(city.tiles())
 
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
@@ -174,6 +177,7 @@ internal class MapLayer(
     fires.markAll()
     lights.markAll()
     heights.markAll()
+    radiation.markAll()
     shownLoopFrames.fill(loopFrame)
     stale.fill(false)
     staleChunks.fill(false)
@@ -188,6 +192,7 @@ internal class MapLayer(
       fires.mark(x, y)
       lights.mark(x, y)
       heights.mark(x, y)
+      radiation.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
@@ -229,6 +234,7 @@ internal class MapLayer(
     fires.release()
     lights.release()
     heights.release()
+    radiation.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {

@@ -32,8 +32,10 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
 import micropolisj.presentation.client.maplook.motion.GrowthSparkles
+import micropolisj.presentation.client.maplook.motion.MonsterSteps
 import micropolisj.presentation.client.maplook.motion.SpriteTrails
 import micropolisj.presentation.client.maplook.motion.StadiumFlashes
+import micropolisj.presentation.client.maplook.motion.TornadoDebris
 import micropolisj.presentation.client.maplook.motion.Wildlife
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
@@ -301,6 +303,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         flashes.takeIf { wildlife && gpu },
         feedbackSource.takeIf { isFeedbackOn && gpu },
         growth.takeIf { isGrowthOn && gpu },
+        debris.takeIf { disasterEffects && gpu },
+        steps.takeIf { disasterEffects && gpu },
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
@@ -500,6 +504,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
       MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
       MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
+      MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
     }
   }
 
@@ -604,6 +609,25 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       growth.restart()
     }
   }
+
+  /**
+   * Whether the tornado whirls dust and debris, the monster stirs rings of foam or dust with its
+   * steps and radioactive tiles glow green; it needs a GPU, and the glow stands still with reduced
+   * motion.
+   */
+  public var disasterEffects: Boolean by mutableStateOf(false)
+
+  private val debris by lazy {
+    TornadoDebris({ this.city.sprites().get() }, view) { glidePermille() }
+  }
+
+  private val steps by lazy {
+    MonsterSteps({ this.city.sprites().get() }, { this.city.tiles() }, view) { glidePermille() }
+  }
+
+  /** Whether a tornado or a monster is shown, so that frames are needed to draw its traces. */
+  internal fun disasterInSight(): Boolean =
+    disasterEffects && !(debris.isSettled() && steps.isSettled())
 
   private companion object {
     const val FULL_GLIDE = 1000

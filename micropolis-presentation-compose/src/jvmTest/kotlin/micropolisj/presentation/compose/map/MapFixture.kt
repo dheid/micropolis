@@ -103,6 +103,8 @@ internal fun sceneOf(
   bounces: BuildFeedback? = null,
   buildingShadows: Boolean = false,
   shadowLevel: Float = 0f,
+  radiation: Boolean = false,
+  radiationMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -135,6 +137,8 @@ internal fun sceneOf(
     bounces = bounces,
     buildingShadows = buildingShadows,
     shadowLevel = shadowLevel,
+    radiation = radiation,
+    radiationMillis = radiationMillis,
   )
 
 /**

@@ -55,6 +55,7 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.motion.FireWatch
+import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
@@ -72,6 +73,7 @@ import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.motion.rememberFireClock
+import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
@@ -141,6 +143,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       state.wildlife && gpu,
       state.buildFeedback && gpu,
       state.growthSparkles && gpu,
+      state.disasterEffects && gpu,
     ) {
       state.particlesToShow(gpu)
     }
@@ -166,6 +169,13 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     }
   // a fire or chimney that comes into view, by a change or by scrolling, restarts the frames of
   // the particles after they settled; while they run the key stays the same, so they are not reset
+  val disasterShown =
+    remember(layer, state, gpu) {
+      derivedStateOf {
+        layer.spritesVersion
+        if (gpu && state.disasterInSight()) 1 else 0
+      }
+    }
   val particleWake =
     remember(layer, shownParticles, view) {
       derivedStateOf {
@@ -185,6 +195,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   )
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
+  val radiationMillis = rememberRadiation(state, layer, view, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -221,6 +232,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             traffic?.flow,
             fireMillis.value,
             mirrorMillis.value,
+            radiationMillis.value,
           )
         }
         ParticleLayer(
@@ -231,7 +243,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             Triple(
               spritesLeaveTraces.value,
               particleWake.value,
-              state.feedbackCalls + state.growthCalls,
+              state.feedbackCalls + state.growthCalls + disasterShown.value,
             ),
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
@@ -433,6 +445,30 @@ private fun rememberFireLight(
 }
 
 /**
+ * The time of the pulse of the radiation glow: it runs while the effect is on, a radioactive tile
+ * is in view and the game runs, and asks for no frame otherwise; with reduced motion it stays at 0.
+ */
+@Composable
+private fun rememberRadiation(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { RadiationWatch() }
+  return rememberRadiationClock(
+    glowing = {
+      // a tile that turns radioactive or clean, or a scroll, asks again
+      view.value
+      layer.radiation.version
+      layer.radiation.glowing > 0 && watch.isGlowingInView(layer.city.tiles(), state.view)
+    },
+    isOn = state.disasterEffects && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
  * The time of the waver of the reflection of the lights in the water: it runs while the mirror is
  * on, the lights burn, open water is in view and the game runs, and asks for no frame otherwise.
  */
@@ -470,6 +506,7 @@ private fun sceneOf(
   cars: TrafficFlow?,
   fireMillis: Int,
   mirrorMillis: Int,
+  radiationMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -507,6 +544,8 @@ private fun sceneOf(
     bounces = state.bouncesToShow(gpu),
     buildingShadows = state.buildingShadows && gpu,
     shadowLevel = state.shadowLevel(gpu),
+    radiation = state.disasterEffects && gpu,
+    radiationMillis = radiationMillis,
   )
 }
 

@@ -43,6 +43,7 @@ class CityMapEffectSwitchTest {
       MapEffect.BUILD_FEEDBACK -> state.buildFeedback
       MapEffect.GROWTH_SPARKLES -> state.growthSparkles
       MapEffect.BUILDING_SHADOWS -> state.buildingShadows
+      MapEffect.DISASTER_EFFECTS -> state.disasterEffects
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

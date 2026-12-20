@@ -32,6 +32,7 @@ import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
+import micropolisj.presentation.compose.motion.drawRadiationGlow
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
@@ -55,6 +56,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
+    drawRadiation(scene)
     drawNightLights(scene)
     drawWaterMirror(scene)
     drawBounces(scene)
@@ -76,6 +78,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
+    drawRadiation(scene)
     drawNightLights(scene)
     drawWaterMirror(scene)
     drawBounces(scene)
@@ -171,6 +174,13 @@ private fun DrawScope.drawSmog(scene: MapScene) {
 private fun DrawScope.drawFire(scene: MapScene) {
   if (scene.fireLight && scene.layer.fires.burning > 0) {
     drawFireGlow(scene.layer.fires.picture(), scene.tileSize, scene.fireMillis)
+  }
+}
+
+// over the fire, under the sprites; a city without radioactive tiles costs nothing
+private fun DrawScope.drawRadiation(scene: MapScene) {
+  if (scene.radiation && scene.layer.radiation.glowing > 0) {
+    drawRadiationGlow(scene.layer.radiation.picture(), scene.tileSize, scene.radiationMillis)
   }
 }
 

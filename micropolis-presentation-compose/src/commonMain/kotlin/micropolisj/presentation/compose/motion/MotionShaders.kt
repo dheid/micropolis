@@ -49,3 +49,45 @@ internal const val FIRE_GLOW_SHADER =
     return half4(half3(1.0, 0.45, 0.1) * half(amount), half(amount));
   }
   """
+
+/**
+ * The sickly green glow of radioactive tiles: `tiles` is a picture of one pixel per tile with the
+ * alpha 255 where waste lies. For every pixel of the map (in pixels of the tile pictures, 16 to a
+ * tile) the shader adds up the light of the tiles around it, each fading to nothing at `radius`
+ * tiles; the radius is less than 1.5, so only the 3 by 3 tiles around the pixel can reach it. The
+ * sum, at most 1, scales green light of the strength `strength` that the map adds to its pixels, so
+ * the glow never darkens and the radiation sign of the tile stays visible. The light pulses with
+ * one sine of the period `period` between the shares `low` and `high` of it, as
+ * `RadiationGlow.strengthAt` of the client does; `time` is in milliseconds. A tile out of the map
+ * has no waste (the picture is transparent there).
+ */
+internal const val RADIATION_SHADER =
+  """
+  uniform shader tiles;
+  uniform float time;
+  uniform float radius;
+  uniform float strength;
+  uniform float low;
+  uniform float high;
+  uniform float period;
+
+  const float TURN = 6.2831853;
+
+  half4 main(float2 position) {
+    float2 here = position / 16.0;
+    float2 tile = floor(here);
+    float light = 0.0;
+    for (int dy = -1; dy <= 1; dy++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        float2 other = tile + float2(float(dx), float(dy));
+        float reach = max(0.0, 1.0 - distance(here, other + 0.5) / radius);
+        if (reach > 0.0 && tiles.eval(other + 0.5).a > 0.5) {
+          light += reach;
+        }
+      }
+    }
+    float pulse = mix(low, high, 0.5 + 0.5 * sin(TURN * time / period));
+    float amount = min(light, 1.0) * pulse * strength;
+    return half4(half3(0.35, 1.0, 0.25) * half(amount), half(amount));
+  }
+  """

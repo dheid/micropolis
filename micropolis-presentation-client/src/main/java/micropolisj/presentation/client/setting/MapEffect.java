@@ -65,7 +65,9 @@ public enum MapEffect {
   /** Little sparkles rise when a zone grows, a gray puff when it declines (#1217). */
   GROWTH_SPARKLES("growth_sparkles", GpuUse.REQUIRED, /* animates= */ true),
   /** Tall buildings throw soft shadows onto their neighbors (#1208). */
-  BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false);
+  BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false),
+  /** The tornado whirls debris, the monster stirs the ground and radioactive tiles glow (#1222). */
+  DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true);
 
   private final String key;
   private final GpuUse gpuUse;
