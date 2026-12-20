@@ -43,6 +43,10 @@ public final class SettingsModel {
     options = options.withSound(on);
   }
 
+  public void setToolSounds(boolean on) {
+    options = options.withToolSounds(on);
+  }
+
   public void setReducedMotion(boolean on) {
     options = options.withReducedMotion(on);
   }

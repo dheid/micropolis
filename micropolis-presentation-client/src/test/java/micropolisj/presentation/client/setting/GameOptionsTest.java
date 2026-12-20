@@ -16,6 +16,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ false,
+                /* toolSounds= */ true,
                 0,
                 "",
                 16,
@@ -42,6 +43,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ true,
+                /* toolSounds= */ true,
                 0,
                 "",
                 16,
@@ -68,6 +70,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ true,
+                /* toolSounds= */ true,
                 2,
                 "",
                 24,

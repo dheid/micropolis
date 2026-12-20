@@ -18,6 +18,7 @@ import micropolisj.gameplay.setting.GameLevel;
  */
 public record GameOptions(
     @With boolean sound,
+    @With boolean toolSounds,
     @With int difficulty,
     @With String language,
     @With int zoom,
@@ -53,6 +54,7 @@ public record GameOptions(
   public static GameOptions defaults() {
     return new GameOptions(
         /* sound= */ true,
+        /* toolSounds= */ true,
         GameLevel.MIN_LEVEL,
         "",
         DEFAULT_ZOOM,
@@ -76,6 +78,7 @@ public record GameOptions(
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
     return new GameOptions(
         sound,
+        toolSounds,
         newDifficulty,
         language,
         newZoom,

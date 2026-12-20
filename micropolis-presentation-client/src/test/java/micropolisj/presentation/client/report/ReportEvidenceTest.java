@@ -47,7 +47,8 @@ class ReportEvidenceTest {
 
   @Test
   void listsTheSettings() {
-    assertThat(evidence("", List.of()).details()).contains("Settings: sound=true, difficulty=0, ");
+    assertThat(evidence("", List.of()).details())
+        .contains("Settings: sound=true, toolSounds=true, difficulty=0, ");
   }
 
   @Test
