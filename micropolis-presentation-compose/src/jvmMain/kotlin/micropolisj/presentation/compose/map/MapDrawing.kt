@@ -37,20 +37,58 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
  * the tiles, the planned tiles over them, the sprites, the chalk and the cursor of the tool on top.
  */
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
-  val shown = shownPart(scene, size.width / pixelScale, size.height / pixelScale)
-  scale(pixelScale, pivot = Offset.Zero) {
-    translate(-scene.originX.toFloat(), -scene.originY.toFloat()) {
-      drawTiles(scene, shown)
-      scene.preview?.let { drawPlanned(it, scene, pictures) }
-      drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
-      drawChalk(scene.chalk, scene.tileSize)
-      scene.cursor?.let { drawCursor(it, scene.tileSize) }
-    }
+  inMapPixels(scene, pixelScale) {
+    drawTiles(scene, shownPart(scene, pixelScale))
+    drawPreview(scene, pictures)
+    drawMovers(scene, pictures)
+    drawNotes(scene)
   }
 }
 
-// the part of the map picture that a view of [width] by [height] pixels of the map shows
-private fun shownPart(scene: MapScene, width: Float, height: Float): IntRect {
+/**
+ * The picture of the city, the tiles and the sprites, which a post effect may change. Together with
+ * [drawMapMarks] above it shows what [drawMap] draws, except that the planned tiles lie over the
+ * sprites, because they must stay out of the effect.
+ */
+internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
+  inMapPixels(scene, pixelScale) {
+    drawTiles(scene, shownPart(scene, pixelScale))
+    drawMovers(scene, pictures)
+  }
+}
+
+/** The planned tiles, the chalk and the cursor of the tool, which stay sharp above an effect. */
+internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
+  inMapPixels(scene, pixelScale) {
+    drawPreview(scene, pictures)
+    drawNotes(scene)
+  }
+}
+
+// draws in the pixels of the map, from the part of it that is shown
+private fun DrawScope.inMapPixels(scene: MapScene, pixelScale: Float, draw: DrawScope.() -> Unit) {
+  scale(pixelScale, pivot = Offset.Zero) {
+    translate(-scene.originX.toFloat(), -scene.originY.toFloat(), draw)
+  }
+}
+
+private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
+  scene.preview?.let { drawPlanned(it, scene, pictures) }
+}
+
+private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
+  drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
+}
+
+private fun DrawScope.drawNotes(scene: MapScene) {
+  drawChalk(scene.chalk, scene.tileSize)
+  scene.cursor?.let { drawCursor(it, scene.tileSize) }
+}
+
+// the part of the map picture that the view shows
+private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
+  val width = size.width / pixelScale
+  val height = size.height / pixelScale
   val toPicture = SHEET_TILE.toFloat() / scene.tileSize
   return IntRect(
     floor(scene.originX * toPicture).toInt(),

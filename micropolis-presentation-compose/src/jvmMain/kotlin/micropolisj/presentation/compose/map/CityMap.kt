@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -54,6 +55,7 @@ import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -122,19 +124,23 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f)) {
       Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
-        Canvas(
+        MapCanvases(
           Modifier.fillMaxSize()
             .testTag("map")
             .onSizeChanged {
               state.view.resize((it.width / pixelScale).toInt(), (it.height / pixelScale).toInt())
             }
-            .then(inputOf(state, pixelScale, tools))
+            .then(inputOf(state, pixelScale, tools)),
+          // a software renderer interprets a shader far too slowly, so it gets no effect
+          state.postEffect.takeIf { gpu },
+          state.pictures,
+          pixelScale,
         ) {
-          // read here, so that a change draws the map again without composing it again
+          // read while drawing, so that a change draws the map again without composing it again
           layer.tilesVersion
           layer.spritesVersion
           shake.value
-          drawMap(sceneOf(state, layer, view, tools, chalk, gpu), state.pictures, pixelScale)
+          sceneOf(state, layer, view, tools, chalk, gpu)
         }
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
@@ -171,6 +177,30 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       }
     }
   }
+}
+
+/**
+ * The map of [scene]: one canvas draws it whole. Only with a post [effect] the preview, the chalk
+ * and the cursor go on a second canvas above the first, which gets the effect; it takes no input,
+ * so every click still reaches the first. An empty layer would cost an offscreen picture, so there
+ * is none without an effect.
+ */
+@Composable
+private fun MapCanvases(
+  modifier: Modifier,
+  effect: MapPostEffect?,
+  pictures: MapPictures,
+  pixelScale: Float,
+  scene: () -> MapScene,
+) {
+  if (effect == null) {
+    Canvas(modifier) { drawMap(scene(), pictures, pixelScale) }
+    return
+  }
+  Canvas(modifier.graphicsLayer { renderEffect = effect.renderEffect(size) }) {
+    drawMapGround(scene(), pictures, pixelScale)
+  }
+  Canvas(Modifier.fillMaxSize()) { drawMapMarks(scene(), pictures, pixelScale) }
 }
 
 /** The strip beside and below the map that holds its scroll bars, at an interface size of 100 %. */
