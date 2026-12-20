@@ -20,6 +20,7 @@ import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.overlay.TrafficMap;
+import micropolisj.gameplay.overlay.VisitMap;
 import micropolisj.gameplay.route.RouteGrid;
 import micropolisj.gameplay.route.RouteSearch;
 import micropolisj.gameplay.setting.CityRule;
@@ -28,7 +29,8 @@ import micropolisj.gameplay.sprite.Sprites;
 /**
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
- * CityRule#CONGESTION_COSTS}.
+ * CityRule#CONGESTION_COSTS}. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a cheapest route
+ * counts as a visit.
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
@@ -44,6 +46,7 @@ final class TrafficGen {
   private final CityMap map;
   private final RandomGenerator random;
   private final TrafficMap traffic;
+  private final VisitMap visits;
   private final Sprites sprites;
 
   /**
@@ -86,6 +89,7 @@ final class TrafficGen {
     width = map.getWidth();
     random = parts.getRandom();
     traffic = parts.getScans().getTraffic();
+    visits = parts.getScans().getVisits();
     sprites = parts.getSprites();
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
@@ -123,6 +127,9 @@ final class TrafficGen {
     for (int step = 2; step < length; step += 2) {
       positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
       positionCount++;
+    }
+    if (length > 0 && settings.has(CityRule.VISITS_DRIVE_GROWTH)) {
+      visits.addVisit(routes.routeX(length - 1), routes.routeY(length - 1));
     }
     return length > 0;
   }

@@ -49,6 +49,11 @@ class ZoneEvaluationTest {
   }
 
   @Test
+  void addsFourPointsPerVisit() {
+    assertThat(ZoneEvaluation.visited(-20, 48)).isEqualTo(172);
+  }
+
+  @Test
   void treatsLandMorePollutedThanValuableAsWorthless() {
     assertThat(ZoneEvaluation.residential(1, 0, 255)).isEqualTo(-3000);
   }

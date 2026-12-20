@@ -43,6 +43,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A busy road costs a trip more, a jammed one four times an empty one (`CityRule.CONGESTION_COSTS`, only with
     cheapest routes, [#392](https://github.com/dheid/micropolis/issues/392)): a second road brings visible relief. A jam
     changes the way of a trip, never whether it arrives.
+  - Every trip that arrives counts as a visit, and commercial and industrial zones with visits grow more readily
+    (`CityRule.VISITS_DRIVE_GROWTH`, only with cheapest routes,
+    [#393](https://github.com/dheid/micropolis/issues/393)): a place that people reach thrives.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

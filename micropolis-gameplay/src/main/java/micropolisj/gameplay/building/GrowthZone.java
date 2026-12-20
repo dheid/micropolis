@@ -12,8 +12,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 
 /** Base of the residential, commercial and industrial zones, which grow and shrink. */
 abstract class GrowthZone extends BuildingBehavior {
@@ -43,11 +45,14 @@ abstract class GrowthZone extends BuildingBehavior {
   @Getter(AccessLevel.PACKAGE)
   private final Demand demand;
 
+  private final CitySettings settings;
+
   GrowthZone(CityParts parts) {
     super(parts);
     traffic = new TrafficGen(parts);
     scans = parts.getScans();
     demand = parts.getDemand();
+    settings = parts.getSettings();
   }
 
   /**
@@ -59,6 +64,13 @@ abstract class GrowthZone extends BuildingBehavior {
     return population > getRandom().nextInt(populationOdds)
         ? traffic.makeTraffic(zoneType, getXpos(), getYpos())
         : 1;
+  }
+
+  /** The score of a workplace with what the trips that arrive there add to it. */
+  final int withVisits(int score) {
+    return settings.has(CityRule.VISITS_DRIVE_GROWTH) && settings.has(CityRule.CHEAPEST_ROUTES)
+        ? ZoneEvaluation.visited(score, scans.getVisits().highestAround(getXpos(), getYpos()))
+        : score;
   }
 
   final boolean isEvaluationDue() {

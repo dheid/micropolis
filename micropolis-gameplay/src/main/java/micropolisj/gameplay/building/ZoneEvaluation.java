@@ -20,6 +20,7 @@ final class ZoneEvaluation {
   private static final int INDUSTRY_WITHOUT_ROAD_SCORE = -1000;
 
   private static final int SCORE_PER_LAND_VALUE = 32;
+  private static final int SCORE_PER_VISIT = 4;
 
   /** Highest residential score before it is centered around zero. */
   private static final int BEST_RESIDENTIAL_VALUE = 6000;
@@ -51,6 +52,11 @@ final class ZoneEvaluation {
   /** Industry does not care about land value. */
   static int industrial(int traffic) {
     return traffic < 0 ? INDUSTRY_WITHOUT_ROAD_SCORE : 0;
+  }
+
+  /** A score raised by the trips that arrived lately, see {@code VisitMap}. */
+  static int visited(int score, int visits) {
+    return score + visits * SCORE_PER_VISIT;
   }
 
   /** The value class of residential and commercial buildings, from 0 (lowest) to 3 (highest). */

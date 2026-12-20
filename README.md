@@ -237,6 +237,7 @@ than one at a dead end, a river without a bridge stops it, and a station without
 Trips take the cheapest route over roads and rails to their destination instead of driving about at random, so traffic
 jams show the bottlenecks of your network and a shorter way relieves them. A busy road costs a trip up to four times as
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
+Shops and industry that trips actually reach grow more readily, so a good road connection is worth it.
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
