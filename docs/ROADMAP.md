@@ -75,7 +75,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
   the start dialog (worked example there).
 - [x] Full keyboard play: a map cursor on the arrow keys that builds and queries ([#144](https://github.com/dheid/micropolis/issues/144)).
 - [ ] Screen-reader friendly labels for dialogs.
-- [ ] Color-blind-friendly overlay palettes (today the overlays and demand bars rely on color).
+- [x] Overlay colors that differ in lightness too, and the demand levels as text in the tooltip (#147).
 - [x] UI scaling setting and automatic scale on Linux (`DisplayScaling`, #102).
 - [ ] HiDPI-crisp rendering ([#57](https://github.com/dheid/micropolis/issues/57)).
 - [x] Overlay legends drawn as localized text instead of images (`legendmm.png`, `legendpm.png`).
