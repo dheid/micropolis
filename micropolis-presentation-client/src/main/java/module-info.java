@@ -29,6 +29,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.pie;
   exports micropolisj.presentation.client.power;
   exports micropolisj.presentation.client.notification;
+  exports micropolisj.presentation.client.particle;
   exports micropolisj.presentation.client.persistence;
   exports micropolisj.presentation.client.prompt;
   exports micropolisj.presentation.client.query;
