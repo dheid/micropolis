@@ -113,7 +113,8 @@ why the tests run as they do.
   default of three retries after 125 ms did not outlast the limit). Check after a 429 that the newest run of
   `cache-warm.yml` on `main` succeeded: `gh run list -w cache-warm.yml -b main -L 3`.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
-  remains.
+  remains. Until 2026-12-20 that failed on Windows, because `jq` ends its lines with CR LF there: seven Gradle homes
+  (6.3 GB) were left and the quota was nearly full again.
 - What a job still downloads with full caches: the Gradle home, checkout and the actions. The JDK comes from the
   runner image (`Resolved Java 25 from tool-cache`), and `sdkmanager` in the Android check
   (`.github/actions/install-android-platform`) took 9 s (2026-12-17), too little to pay for a cache of its own in the
@@ -132,7 +133,11 @@ why the tests run as they do.
   so only a green build of `main` decides what is reused. Before, every pull request ran every task, about 6 minutes
   for the Linux build. A change to something Gradle does not see as an input (fonts or other files of the runner image)
   shows up in the next build of `main`, which runs everything. The job `Prune game caches` deletes the entries of older
-  commits once the same job of the new commit has saved one. Windows does the same (since 2026-12-18): a push to `main`
+  commits once the same job of the new commit has saved one. A push to `main` does not cancel the run of the one before
+  it (`cancel-in-progress` only for pull requests), because merges a few minutes apart otherwise keep the builds from
+  saving: on 2026-12-20, 26 of the last 40 runs on `main` had been cancelled, and pull requests restored an entry from
+  before a change of `build-logic`, which took 3 of 45 tasks from the cache. A push waits for the running build, and
+  only the newest waiting one runs. Windows does the same (since 2026-12-18): a push to `main`
   runs one Windows part `all`, which builds everything anew and saves the entry `windows`, and both Windows parts of a
   pull request restore it; that costs one Windows run per merge, which nothing waits for. The parts must keep the same
   flags as that run, or the task keys differ and nothing is reused. Inputs that change with every commit defeat
