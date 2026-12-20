@@ -169,9 +169,13 @@ private fun NewMapSide(
   ) {
     Heading(texts.newMap)
     Framed(
-      texts.mapNumber(view.mapNumber),
-      // a new number is read out after a press on an arrow
-      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+      caption = {
+        // a new number is read out after a press on an arrow
+        Caption(
+          texts.mapNumber(view.mapNumber),
+          Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+      }
     ) {
       // at least as wide as both arrows, so that they never cover each other
       Box(Modifier.widthIn(min = ARROW_ROOM * 2), contentAlignment = Alignment.Center) {
@@ -216,19 +220,21 @@ private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
   ) {
     Heading(city.name)
-    Framed(listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · ")) {
+    val dates = listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · ")
+    Framed(caption = { Caption(dates) }) {
       preview()
     }
   }
 }
 
+@Composable
+private fun Caption(text: String, modifier: Modifier = Modifier) {
+  Text(text, modifier, style = MicropolisTheme.type.caption)
+}
+
 /** A [map] on a card with rounded corners, with the [caption] below it. */
 @Composable
-private fun Framed(
-  caption: String,
-  captionModifier: Modifier = Modifier,
-  map: @Composable () -> Unit,
-) {
+private fun Framed(caption: @Composable () -> Unit, map: @Composable () -> Unit) {
   Column(
     Modifier.clip(PREVIEW_SHAPE)
       .background(MaterialTheme.colorScheme.surfaceContainerLowest)
@@ -242,7 +248,7 @@ private fun Framed(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     map()
-    Text(caption, captionModifier, style = MicropolisTheme.type.caption)
+    caption()
   }
 }
 

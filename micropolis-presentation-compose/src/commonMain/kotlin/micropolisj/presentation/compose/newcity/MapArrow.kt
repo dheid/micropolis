@@ -76,13 +76,13 @@ private fun ArrowCircle(
   name: String,
   disabledReason: String?,
   onClick: () -> Unit,
-  tipFocus: Modifier,
+  modifier: Modifier,
 ) {
   val enabled = disabledReason == null
   val scheme = MaterialTheme.colorScheme
   val chevron = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = DISABLED_ALPHA)
   Box(
-    tipFocus
+    modifier
       .padding(horizontal = ARROW_INSET)
       .size(ARROW_SIZE)
       .focusRing()
