@@ -71,4 +71,28 @@ class CityMapParticleSourcesTest {
 
     assertThat(state.particlesToShow(gpu = false)).isNull()
   }
+
+  @Test
+  fun `shows the traces of the sprites alone`() {
+    state.spriteTrails = true
+
+    assertThat(state.particlesToShow(gpu = true))
+      .isNotNull()
+      .isNotInstanceOf(ParticleMix::class.java)
+  }
+
+  @Test
+  fun `adds the traces to the smoke`() {
+    state.chimneySmoke = true
+    state.spriteTrails = true
+
+    assertThat(state.particlesToShow(gpu = true)).isInstanceOf(ParticleMix::class.java)
+  }
+
+  @Test
+  fun `leaves the traces out without a GPU`() {
+    state.spriteTrails = true
+
+    assertThat(state.particlesToShow(gpu = false)).isNull()
+  }
 }

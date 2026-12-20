@@ -20,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -130,7 +131,12 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
   val shownParticles =
-    remember(state.particles, state.chimneySmoke && gpu, state.fireLight && gpu) {
+    remember(
+      state.particles,
+      state.chimneySmoke && gpu,
+      state.fireLight && gpu,
+      state.spriteTrails && gpu,
+    ) {
       state.particlesToShow(gpu)
     }
   val traffic = rememberTraffic(city, state.view, carsShown)
@@ -144,6 +150,15 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       { layer.spritesVersion },
       state.smoothSprites && !state.isMotionReduced,
     )
+  SideEffect { state.glidePermille = { glide.value } }
+  // a sprite that appears starts the frames of the particles again after they settled
+  val spritesLeaveTraces =
+    remember(layer, state, gpu) {
+      derivedStateOf {
+        layer.spritesVersion
+        gpu && state.spritesLeaveTraces()
+      }
+    }
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
   ShockWaveLoop(
@@ -194,6 +209,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           shownParticles.takeUnless { state.isMotionReduced },
           state.particlesRunning,
           view.value.tileSize,
+          wake = spritesLeaveTraces.value,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)

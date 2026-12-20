@@ -18,8 +18,9 @@ private const val TILE_PIXELS = 16f
 
 /**
  * The particles of the source [field] over the map, as squares that grow with [tileSize]. They move
- * and ask for frames only while there is a field and it is [running]; the layer takes no input and
- * says nothing to a screen reader, because it is decoration.
+ * and ask for frames only while there is a field and it is [running] and not settled; a change of
+ * [wake] starts the frames again after the field settled. The layer takes no input and says nothing
+ * to a screen reader, because it is decoration.
  */
 @Composable
 internal fun ParticleLayer(
@@ -27,13 +28,14 @@ internal fun ParticleLayer(
   running: Boolean,
   tileSize: Int,
   modifier: Modifier = Modifier,
+  wake: Any? = null,
 ) {
   val updates = remember { mutableIntStateOf(0) }
   val paint = remember { Paint().apply { isAntiAlias = false } }
-  LaunchedEffect(field, running) {
+  LaunchedEffect(field, running, wake) {
     if (field == null || !running) return@LaunchedEffect
     val clock = ParticleClock()
-    while (true) {
+    while (!field.isSettled()) {
       val millis = withFrameNanos(clock::millisDue)
       if (millis > 0) {
         field.advance(millis)

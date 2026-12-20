@@ -11,4 +11,12 @@ public interface ParticleSource {
 
   /** Gives every living particle to the sink. */
   void forEach(ParticleSink sink);
+
+  /**
+   * Whether nothing lives and nothing can be made, so that no frame is needed until something
+   * changes. A source that cannot tell is never settled.
+   */
+  default boolean isSettled() {
+    return false;
+  }
 }

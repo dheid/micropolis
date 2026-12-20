@@ -23,6 +23,7 @@ import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
+import micropolisj.presentation.client.maplook.motion.SpriteTrails
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
@@ -277,6 +278,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         particles,
         chimneys.takeIf { chimneySmoke && gpu },
         sparks.takeIf { fireLight && gpu },
+        trails.takeIf { spriteTrails && gpu },
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
@@ -342,5 +344,25 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       return DayLight.isNight(DayLight.partOfDay(checkNotNull(cityTime)))
     }
     return tint === NightTint.night()
+  }
+
+  /**
+   * Whether the ship leaves a wake, the airplane a trail and the helicopter dust on the ground; it
+   * needs a GPU, and the traces follow the sprites as they glide.
+   */
+  public var spriteTrails: Boolean by mutableStateOf(false)
+
+  /** How far the sprites have glided, in thousandths, which the map sets while it is shown. */
+  internal var glidePermille: () -> Int = { FULL_GLIDE }
+
+  private val trails by lazy {
+    SpriteTrails({ this.city.sprites().get() }, { this.city.tiles() }, view) { glidePermille() }
+  }
+
+  /** Whether a sprite is shown that leaves traces, so that frames are needed to make them. */
+  internal fun spritesLeaveTraces(): Boolean = spriteTrails && trails.isLeavingTraces()
+
+  private companion object {
+    const val FULL_GLIDE = 1000
   }
 }

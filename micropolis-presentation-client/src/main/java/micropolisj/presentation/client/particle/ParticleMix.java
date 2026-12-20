@@ -26,4 +26,14 @@ public final class ParticleMix implements ParticleSource {
       source.forEach(sink);
     }
   }
+
+  @Override
+  public boolean isSettled() {
+    for (ParticleSource source : sources) {
+      if (!source.isSettled()) {
+        return false;
+      }
+    }
+    return true;
+  }
 }

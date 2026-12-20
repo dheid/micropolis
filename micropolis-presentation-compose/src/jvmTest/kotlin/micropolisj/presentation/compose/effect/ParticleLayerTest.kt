@@ -6,7 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
-import micropolisj.presentation.client.particle.ParticleField
+import micropolisj.presentation.client.particle.ParticleSource
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,7 +16,7 @@ class ParticleLayerTest {
   private val field = fallingField()
   private val start = field.positions()
 
-  private fun ComposeUiTest.runForASecond(shown: ParticleField?, running: Boolean) {
+  private fun ComposeUiTest.runForASecond(shown: ParticleSource?, running: Boolean) {
     mainClock.autoAdvance = false
     setContent { ParticleLayer(shown, running, 16) }
     mainClock.advanceTimeBy(1000)
@@ -52,5 +52,23 @@ class ParticleLayerTest {
     waitForIdle()
 
     assertThat(onRoot().captureToImage().toPixelMap().buffer.map { it }).doesNotContain(DOT_COLOR)
+  }
+
+  @Test
+  fun asksForNoFrameFromASettledSource() = runComposeUiTest {
+    val resting = RestingSource()
+
+    runForASecond(resting, running = true)
+
+    assertThat(resting.advances).isEqualTo(0)
+  }
+
+  @Test
+  fun stopsAskingForFramesOnceTheSourceSettles() = runComposeUiTest {
+    val fading = FadingSource(settlesAfterAdvances = 3)
+
+    runForASecond(fading, running = true)
+
+    assertThat(fading.advances).isEqualTo(3)
   }
 }
