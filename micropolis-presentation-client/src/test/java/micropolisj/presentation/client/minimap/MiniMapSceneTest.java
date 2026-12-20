@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class MiniMapSceneTest {
   private static final int LIGHT_GRAY = 0xffbfbfbf;
-  private static final int YELLOW = 0xffffff00;
+  private static final int ORANGE = 0xffff9e1f;
 
   private static MiniMapCell cell(MapSource city, MapState state) {
     return MiniMapScene.cellAt(city, state, ZoneFilter.open(), 1, 1);
@@ -45,15 +45,15 @@ class MiniMapSceneTest {
   }
 
   @Test
-  void poweredZoneCentersAreRed() {
+  void poweredZoneCentersAreYellow() {
     assertThat(cell(FixedMap.poweredOrNot(HOSPITAL, /* powered= */ true), MapState.POWER_OVERLAY))
-        .isEqualTo(MiniMapCell.ofColor(0xffff0000));
+        .isEqualTo(MiniMapCell.ofColor(0xfffff27a));
   }
 
   @Test
-  void unpoweredZoneCentersAreBlue() {
+  void unpoweredZoneCentersAreDarkBlue() {
     assertThat(cell(FixedMap.poweredOrNot(HOSPITAL, /* powered= */ false), MapState.POWER_OVERLAY))
-        .isEqualTo(MiniMapCell.ofColor(0xff6666e6));
+        .isEqualTo(MiniMapCell.ofColor(0xff1c1c9c));
   }
 
   @Test
@@ -65,7 +65,7 @@ class MiniMapSceneTest {
   @Test
   void highTrafficReplacesTheTileByItsColor() {
     assertThat(cell(FixedMap.shadedBy(120), MapState.TRAFFIC_OVERLAY))
-        .isEqualTo(MiniMapCell.ofColor(YELLOW));
+        .isEqualTo(MiniMapCell.ofColor(ORANGE));
   }
 
   @Test
