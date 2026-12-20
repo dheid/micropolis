@@ -36,6 +36,9 @@ moved to the edge this way.
 | `T`       | woods/park |
 | `.`       | land       |
 
+`TerrainSketch` reads it and `MapGenerator.drawSketch` puts it on the map with the edge smoothing of generated maps, which
+removes woods that are only one tile wide, so draw them at least two tiles wide.
+
 No other characters. Buildings, roads, rail, power lines and zones are not part of the sketch; playtest scripts build
 them.
 

@@ -22,9 +22,9 @@ import micropolisj.foundation.view.MapListener;
 public final class CityMap implements TileView {
 
   /** The size of every map; the save format depends on it. */
-  static final int DEFAULT_WIDTH = 120;
+  public static final int DEFAULT_WIDTH = 120;
 
-  static final int DEFAULT_HEIGHT = 100;
+  public static final int DEFAULT_HEIGHT = 100;
 
   /** The tiles row by row, each with its flags in the upper bits. */
   @Getter private final char[][] tiles;
