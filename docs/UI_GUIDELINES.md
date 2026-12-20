@@ -338,17 +338,18 @@ them.
 
 Never give one of these keys another meaning. Shortcuts are defined in the resource bundles.
 
-|     Command     |          Key           |
-|-----------------|------------------------|
-| New, open, save | Ctrl+N, Ctrl+O, Ctrl+S |
-| Save as         | Ctrl+Shift+S           |
-| Undo, redo      | Ctrl+Z, Ctrl+Y         |
-| Settings        | Ctrl+,                 |
-| Help            | F1                     |
-| Pause, resume   | 0, Pause               |
-| Quit            | Ctrl+Q                 |
-| Cancel a dialog | Esc                    |
-| Close side pane | Esc                    |
+|     Command      |               Key                |
+|------------------|----------------------------------|
+| New, open, save  | Ctrl+N, Ctrl+O, Ctrl+S           |
+| Save as          | Ctrl+Shift+S                     |
+| Every other item | Ctrl+Shift+letter, see the menus |
+| Undo, redo       | Ctrl+Z, Ctrl+Y                   |
+| Settings         | Ctrl+,                           |
+| Help             | F1                               |
+| Pause, resume    | 0, Pause                         |
+| Quit             | Ctrl+Q                           |
+| Cancel a dialog  | Esc                              |
+| Close side pane  | Esc                              |
 
 ### Menus
 
