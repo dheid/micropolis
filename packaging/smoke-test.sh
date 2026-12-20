@@ -160,7 +160,7 @@ check_no_apparmor_denial() {
   probes="$(printf '%s|' "${JVM_PROBES[@]}")"
   denials="$(sudo journalctl --no-pager --since "$2" 2> /dev/null \
     | grep "apparmor=\"DENIED\".*profile=\"snap\.$1\.[^\"]*\"" | grep -v -E "${probes%|}" \
-    | sed -E 's/^.*(operation="[^"]*").*(profile="[^"]*").*(name="[^"]*"|family="[^"]*").*$/\1 \2 \3/' | sort -u || true)"
+    | sed -E 's/^.*apparmor="DENIED" //; s/ (pid|fsuid|ouid|class|info|error)=("[^"]*"|[^ ]*)//g' | sort -u || true)"
   if [[ -n "$denials" ]]; then
     echo "AppArmor denied the snap $1 something:" >&2
     echo "$denials" >&2
