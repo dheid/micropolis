@@ -8,11 +8,14 @@
 
 package micropolisj.gameplay;
 
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 
@@ -52,7 +55,29 @@ public final class CitySettings {
   }
 
   public void setMode(GameMode newMode) {
-    change(options.withMode(newMode));
+    Set<CityRule> rules =
+        newMode == GameMode.MODERN ? EnumSet.allOf(CityRule.class) : EnumSet.noneOf(CityRule.class);
+    change(options.withMode(newMode).withRules(rules));
+  }
+
+  /** Switches a single rule of the modern mode on or off. */
+  public void switchRule(CityRule rule, boolean on) {
+    Set<CityRule> rules = EnumSet.noneOf(CityRule.class);
+    rules.addAll(options.rules());
+    if (on) {
+      rules.add(rule);
+    } else {
+      rules.remove(rule);
+    }
+    change(options.withRules(rules));
+  }
+
+  /**
+   * Whether the rule is on. Ask each time, because the options are replaced when the player changes
+   * them.
+   */
+  public boolean has(CityRule rule) {
+    return options.has(rule);
   }
 
   /** Takes over the options and the header of a city file, without telling the listeners. */

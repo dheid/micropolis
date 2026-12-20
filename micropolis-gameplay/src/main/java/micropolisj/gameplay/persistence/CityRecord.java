@@ -8,9 +8,12 @@
 
 package micropolisj.gameplay.persistence;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import lombok.With;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.scenario.ScenarioProgress;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.statistics.ChronicleContent;
@@ -19,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The values of a city file besides the history and the map. The tax year and the scenario are kept
  * in sections after the classic layout; a file without them starts an unbooked year and plays no
- * scenario. The mode of the game and the chronicle are kept in sections too. The file header is the
- * one that a classic edition wrote in front of the city.
+ * scenario. The mode of the game with its rules and the chronicle are kept in sections too. The
+ * file header is the one that a classic edition wrote in front of the city.
  *
  * @param scenario the scenario being played, {@code null} for an ordinary city
  * @param chronicle the important moments of the city, {@code null} for a file that keeps none
@@ -55,4 +58,10 @@ public record CityRecord(
     @Nullable ScenarioProgress scenario,
     @Nullable ChronicleContent chronicle,
     GameMode mode,
-    ClassicHeader fileHeader) {}
+    Set<CityRule> rules,
+    ClassicHeader fileHeader) {
+
+  public CityRecord {
+    rules = Sets.immutableEnumSet(rules);
+  }
+}
