@@ -40,6 +40,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.effect.FireworksLayer",
           // Frame loop that runs only while a sprite glides from its last position to the new one.
           "micropolisj.presentation.compose.effect.SpriteGlideLoop",
+          // Frame loop of 15 frames a second, only while a fire lights the view and the game runs.
+          "micropolisj.presentation.compose.motion.FireClock",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 

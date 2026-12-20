@@ -54,6 +54,7 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
@@ -68,6 +69,7 @@ import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
@@ -129,7 +131,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
   val shownParticles =
-    remember(state.particles, state.chimneySmoke && gpu) { state.particlesToShow(gpu) }
+    remember(state.particles, state.chimneySmoke && gpu, state.fireLight && gpu) {
+      state.particlesToShow(gpu)
+    }
   val traffic = rememberTraffic(city, state.view, carsShown)
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
@@ -151,6 +155,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     pixelScale,
     state::showShockWave,
   )
+  val fireMillis = rememberFireLight(state, layer, view, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -173,7 +178,18 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.spritesVersion
           shake.value
           traffic?.moves?.intValue
-          sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value, traffic?.flow)
+          sceneOf(
+            state,
+            layer,
+            view,
+            tools,
+            chalk,
+            gpu,
+            smog,
+            glide.value,
+            traffic?.flow,
+            fireMillis.value,
+          )
         }
         ParticleLayer(
           shownParticles.takeUnless { state.isMotionReduced },
@@ -354,6 +370,30 @@ private fun pieViewOf(menu: PieMenu): PieView? {
   return open
 }
 
+/**
+ * The time of the flicker of the glow of fires: it runs while a fire lights the view, the glow is
+ * on and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberFireLight(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { FireWatch() }
+  return rememberFireClock(
+    burning = {
+      // a scroll or a fire that starts or ends asks again
+      view.value
+      layer.fires.version
+      layer.fires.burning > 0 && watch.isLightingView(layer.city.tiles(), state.view)
+    },
+    isOn = state.fireLight && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
 private fun sceneOf(
   state: CityMapState,
   layer: MapLayer,
@@ -364,6 +404,7 @@ private fun sceneOf(
   smog: ImageBitmap?,
   glidePermille: Int,
   cars: TrafficFlow?,
+  fireMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -389,6 +430,8 @@ private fun sceneOf(
     groundVariation = state.groundVariation && gpu,
     softBorders = state.softBorders && gpu,
     swayingTrees = state.swayingTrees && gpu,
+    fireLight = state.fireLight && gpu,
+    fireMillis = fireMillis,
   )
 }
 

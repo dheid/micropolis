@@ -70,6 +70,7 @@ public final class ChimneySmoke implements ParticleSource {
   private final MapView view;
   private final RandomGenerator random;
   private final NearestChimneys chimneys = new NearestChimneys(MAX_CHIMNEYS);
+  private final TilesInView inView = new TilesInView();
   private final SmokePuffs puffs = new SmokePuffs(CAPACITY);
   private long elapsed;
 
@@ -113,20 +114,10 @@ public final class ChimneySmoke implements ParticleSource {
   /** Looks for the chimneys that are in view, the nearest to its middle first. */
   private void findChimneys() {
     TileView map = tiles.get();
-    int tileSize = view.getTileSize();
-    int firstColumn = Math.max(0, Math.floorDiv(view.getOriginX(), tileSize));
-    int lastColumn =
-        Math.min(
-            map.getWidth() - 1, Math.floorDiv(view.getOriginX() + view.getWidth() - 1, tileSize));
-    int firstRow = Math.max(0, Math.floorDiv(view.getOriginY(), tileSize));
-    int lastRow =
-        Math.min(
-            map.getHeight() - 1, Math.floorDiv(view.getOriginY() + view.getHeight() - 1, tileSize));
-    chimneys.startAt(
-        Math.floorDiv(view.getOriginX() + view.getWidth() / 2, tileSize),
-        Math.floorDiv(view.getOriginY() + view.getHeight() / 2, tileSize));
-    for (int row = firstRow; row <= lastRow; row++) {
-      for (int column = firstColumn; column <= lastColumn; column++) {
+    inView.measure(map, view, 0);
+    chimneys.startAt(inView.getCenterColumn(), inView.getCenterRow());
+    for (int row = inView.getFirstRow(); row <= inView.getLastRow(); row++) {
+      for (int column = inView.getFirstColumn(); column <= inView.getLastColumn(); column++) {
         if (ChimneyTiles.isChimney(map.getTile(column, row))) {
           chimneys.offer(column, row);
         }

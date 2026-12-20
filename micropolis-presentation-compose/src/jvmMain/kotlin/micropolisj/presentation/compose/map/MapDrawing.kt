@@ -27,6 +27,7 @@ import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
+import micropolisj.presentation.compose.motion.drawFireGlow
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
@@ -48,6 +49,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
     drawSmog(scene)
+    drawFire(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawNotes(scene)
@@ -64,6 +66,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
     drawSmog(scene)
+    drawFire(scene)
     drawMovers(scene, pictures)
   }
 }
@@ -142,6 +145,13 @@ private fun DrawScope.drawSmog(scene: MapScene) {
     drawSmogByShader(smog, columns, rows, scene.tileSize)
   } else {
     drawSmogPicture(smog, columns, rows, scene.tileSize)
+  }
+}
+
+// over the smog, under the sprites; a city without fire costs nothing
+private fun DrawScope.drawFire(scene: MapScene) {
+  if (scene.fireLight && scene.layer.fires.burning > 0) {
+    drawFireGlow(scene.layer.fires.picture(), scene.tileSize, scene.fireMillis)
   }
 }
 

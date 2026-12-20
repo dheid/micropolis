@@ -216,7 +216,7 @@ micropolisj
     │   ├── power         PowerSource: how the device is powered; a platform adapter answers
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
     │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard)
-    │   │   └── maplook.motion   what moves over the map in the modern mode, as a particle source (ChimneySmoke: the smoke of coal power plants and industry)
+    │   │   └── maplook.motion   what moves over the map in the modern mode, as a particle source (ChimneySmoke: the smoke of coal power plants and industry; FireLight, FireSparks, FireWatch: the glow, the sparks and the light range of fires)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
@@ -233,7 +233,7 @@ micropolisj
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,
     │                     minimap, newcity, notification, prompt, report, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
-    │                     selection, theme (the tokens of MicropolisTheme), tooltip
+    │                     selection, theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands

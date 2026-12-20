@@ -144,6 +144,9 @@ a general rule, and delete it once it is fixed or no longer true.
   keep every pixel of a non-natural tile on its own place and fade its shift out toward the middle of a tile, or the
   middle of textured natural tiles changes too (`SoftBordersRenderingTest`); a mask child that the shader never reads
   when its switch is off gets the `numbers` picture instead, so the mask picture is not made for nothing.
+- 2026-12-20 – `mainClock.advanceTimeBy(8)` in a Compose UI test advances by a whole frame of 16 ms, so a test that counts
+  the changes of a clock in steps of 8 ms sees twice the time – step by the frame length. A loop that sleeps with `delay`
+  between frames (`rememberFireClock`) does follow `mainClock`, so a frame rate can be tested without real time.
 
 ## Coverage gates
 

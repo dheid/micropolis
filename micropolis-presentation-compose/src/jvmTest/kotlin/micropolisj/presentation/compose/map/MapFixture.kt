@@ -90,6 +90,8 @@ internal fun sceneOf(
   groundVariation: Boolean = false,
   softBorders: Boolean = false,
   swayingTrees: Boolean = false,
+  fireLight: Boolean = false,
+  fireMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -111,6 +113,8 @@ internal fun sceneOf(
     groundVariation = groundVariation,
     softBorders = softBorders,
     swayingTrees = swayingTrees,
+    fireLight = fireLight,
+    fireMillis = fireMillis,
   )
 
 /**

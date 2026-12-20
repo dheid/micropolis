@@ -18,6 +18,7 @@ import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
+import micropolisj.presentation.client.maplook.motion.FireSparks
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
@@ -257,12 +258,22 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   private val chimneys by lazy { ChimneySmoke({ this.city.tiles() }, view, Random(smokeSeed)) }
 
+  /** The seed of the random scatter of the sparks, so that it looks the same every time. */
+  private val sparkSeed = 1220L
+
+  private val sparks by lazy { FireSparks({ this.city.tiles() }, view, Random(sparkSeed)) }
+
   /**
    * What the particle layer draws: [particles] and the smoke of the chimneys, as far as its switch
    * is on and [gpu] is there; none if there is nothing. Later effects append their source here.
    */
   internal fun particlesToShow(gpu: Boolean): ParticleSource? {
-    val sources = listOfNotNull(particles, chimneys.takeIf { chimneySmoke && gpu })
+    val sources =
+      listOfNotNull(
+        particles,
+        chimneys.takeIf { chimneySmoke && gpu },
+        sparks.takeIf { fireLight && gpu },
+      )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
 
@@ -277,4 +288,6 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    * draws no frame of its own and stands still with reduced motion.
    */
   public var swayingTrees: Boolean by mutableStateOf(false)
+  /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
+  public var fireLight: Boolean by mutableStateOf(false)
 }

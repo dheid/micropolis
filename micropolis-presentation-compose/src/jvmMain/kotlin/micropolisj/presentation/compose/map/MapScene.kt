@@ -16,7 +16,8 @@ import micropolisj.presentation.client.maplook.TrafficFlow
  * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
  * flood water churn, with [swayingTrees] woods sway. [glidePermille] is how far the sprites have
  * glided from their last position to the new one, 1000 where they stand at the new one. With
- * [spriteHeightScale] flying sprites look larger the higher they fly.
+ * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
+ * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -42,4 +43,6 @@ internal class MapScene(
   val groundVariation: Boolean = false,
   val softBorders: Boolean = false,
   val swayingTrees: Boolean = false,
+  val fireLight: Boolean = false,
+  val fireMillis: Int = 0,
 )

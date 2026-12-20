@@ -1,0 +1,51 @@
+package micropolisj.presentation.compose.motion
+
+/**
+ * The warm glow of fires: `fires` is a picture of one pixel per tile with the alpha 255 where a
+ * fire burns. For every pixel of the map (in pixels of the tile pictures, 16 to a tile) the shader
+ * adds up the light of the fires around it, each fading to nothing at `radius` tiles and flickering
+ * as `FireLight.flicker` of the client does, which gives its numbers: `low`, `high`, the two
+ * periods and the phase of a tile. The sum, at most 1, scales orange light of the strength
+ * `strength` that the map adds to its pixels, so the glow never darkens and adds up with the bloom.
+ * `time` is in milliseconds. A tile out of the map has no fire (the picture is transparent there).
+ */
+internal const val FIRE_GLOW_SHADER =
+  """
+  uniform shader fires;
+  uniform float time;
+  uniform float radius;
+  uniform float strength;
+  uniform float low;
+  uniform float high;
+  uniform float slowPeriod;
+  uniform float fastPeriod;
+  uniform float phasePerColumn;
+  uniform float phasePerRow;
+  uniform float phases;
+
+  const float TURN = 6.2831853;
+
+  float flicker(float2 tile) {
+    float phase = TURN * mod(tile.x * phasePerColumn + tile.y * phasePerRow, phases) / phases;
+    float slow = sin(TURN * time / slowPeriod + phase);
+    float fast = sin(TURN * time / fastPeriod + 2.0 * phase);
+    return mix(low, high, 0.5 + 0.25 * slow + 0.25 * fast);
+  }
+
+  half4 main(float2 position) {
+    float2 here = position / 16.0;
+    float2 tile = floor(here);
+    float light = 0.0;
+    for (int dy = -3; dy <= 3; dy++) {
+      for (int dx = -3; dx <= 3; dx++) {
+        float2 other = tile + float2(float(dx), float(dy));
+        float reach = max(0.0, 1.0 - distance(here, other + 0.5) / radius);
+        if (reach > 0.0 && fires.eval(other + 0.5).a > 0.5) {
+          light += reach * reach * flicker(other);
+        }
+      }
+    }
+    float amount = min(light, 1.0) * strength;
+    return half4(half3(1.0, 0.45, 0.1) * half(amount), half(amount));
+  }
+  """

@@ -47,4 +47,28 @@ class CityMapParticleSourcesTest {
 
     assertThat(state.particlesToShow(gpu = false)).isNull()
   }
+
+  @Test
+  fun `shows the sparks of the fires alone`() {
+    state.fireLight = true
+
+    assertThat(state.particlesToShow(gpu = true))
+      .isNotNull()
+      .isNotInstanceOf(ParticleMix::class.java)
+  }
+
+  @Test
+  fun `adds the sparks to the smoke`() {
+    state.chimneySmoke = true
+    state.fireLight = true
+
+    assertThat(state.particlesToShow(gpu = true)).isInstanceOf(ParticleMix::class.java)
+  }
+
+  @Test
+  fun `leaves the sparks out without a GPU`() {
+    state.fireLight = true
+
+    assertThat(state.particlesToShow(gpu = false)).isNull()
+  }
 }

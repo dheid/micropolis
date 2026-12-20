@@ -24,6 +24,7 @@ class MapShadersTest {
         "shockWave",
         "fireworkBurst",
         "groundVariation",
+        "fireGlow",
       )
   }
 
