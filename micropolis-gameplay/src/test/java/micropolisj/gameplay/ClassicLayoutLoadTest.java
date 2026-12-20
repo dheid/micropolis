@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.Random;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.CityFileFormatException;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,6 +79,15 @@ class ClassicLayoutLoadTest {
     loaded.getStorage().open(new ByteArrayInputStream(Files.readAllBytes(file)));
 
     assertThat(classicLayout(loaded)).isEqualTo(earlier);
+  }
+
+  @Test
+  void fileOfAnEarlierReleaseLoadsAsClassic() throws IOException {
+    City loaded = new City(new Random(1));
+
+    loaded.getStorage().open(new ByteArrayInputStream(earlierReleaseCity()));
+
+    assertThat(loaded.getSettings().getOptions().mode()).isEqualTo(GameMode.CLASSIC);
   }
 
   /** The saved city without the sections that follow the classic layout. */

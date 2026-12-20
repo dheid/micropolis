@@ -150,6 +150,19 @@ A file without the section plays no scenario, which is what every city built by 
 scenario number it does not know, so such a city keeps playing without a verdict instead of being refused, and
 clamps both counters into the ranges above.
 
+### `MODE`: the mode of the game
+
+A city is played as the original game or in the modern mode. The section holds one 32-bit integer, and only a modern
+city writes it, so that the file of a classic city does not change.
+
+| Value |                Content                |
+|-------|---------------------------------------|
+| Mode  | Code of the mode, 0 classic, 1 modern |
+
+A file without the section is a classic city, and so is a code this game does not know. A city that was loaded from a
+file with the 128-byte header of a classic edition is saved without sections and therefore loses the mode, as it loses
+the section `BDGT`.
+
 ## Timeline file
 
 The earlier moments of a city and their branches (`TimelineFile`) do not fit into the city file: compressed, they can
@@ -181,5 +194,4 @@ or clamped, and unknown tiles or zones sticking out of the map become dirt.
 Saving writes a temporary file next to the target and moves it over the target when it is complete, so a failure
 never damages the previous save. Autosaves use the same format.
 
-The rules for changing the format are in [AGENTS.md section 6.2](../AGENTS.md#62-save-files-and-settings). New data,
-such as the mode of the game, goes into a new section described here.
+The rules for changing the format are in [AGENTS.md section 6.2](../AGENTS.md#62-save-files-and-settings).

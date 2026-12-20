@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,8 @@ class CityOptionsTest {
                 /* autoGo= */ false,
                 Speed.NORMAL,
                 /* noDisasters= */ false,
-                0));
+                0,
+                GameMode.CLASSIC));
   }
 
   @Test
@@ -62,6 +64,7 @@ class CityOptionsTest {
             TaxYear.unbooked(7),
             /* scenario= */ null,
             /* chronicle= */ null,
+            GameMode.CLASSIC,
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))
@@ -72,6 +75,7 @@ class CityOptionsTest {
                 /* autoGo= */ true,
                 Speed.FAST,
                 /* noDisasters= */ true,
-                0));
+                0,
+                GameMode.CLASSIC));
   }
 }

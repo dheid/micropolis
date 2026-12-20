@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 
 /** The current choices of the player for a city; tells the listeners when one changes. */
@@ -48,6 +49,10 @@ public final class CitySettings {
 
   public void setGameLevel(int newLevel) {
     change(options.withGameLevel(newLevel));
+  }
+
+  public void setMode(GameMode newMode) {
+    change(options.withMode(newMode));
   }
 
   /** Takes over the options and the header of a city file, without telling the listeners. */

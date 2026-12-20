@@ -8,6 +8,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import micropolisj.gameplay.economy.TaxYear;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +42,7 @@ class CityFileCodecTest {
           TaxYear.unbooked(9),
           /* scenario= */ null,
           /* chronicle= */ null,
+          GameMode.CLASSIC,
           ClassicHeader.NONE);
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {
