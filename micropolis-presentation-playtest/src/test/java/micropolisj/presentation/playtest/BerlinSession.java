@@ -30,8 +30,10 @@ final class BerlinSession {
       commands.append(Files.readString(FOLDER.resolve(script)));
     }
     List<Point> zones = zonesOf(commands.toString());
+    // disasters would destroy what the checks look for
     commands
-        .append("{\"command\":\"step\",\"steps\":")
+        .append(
+            "{\"command\":\"set\",\"option\":\"DISASTERS\",\"enabled\":false}\n{\"command\":\"step\",\"steps\":")
         .append(STEPS)
         .append(",\"stops\":[]}\n{\"command\":\"status\",\"full\":true}\n");
     zones.forEach(zone -> appendQuery(commands, zone));

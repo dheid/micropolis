@@ -15,3 +15,5 @@ data was copied for them.
 
 `1990-west.jsonl` builds the zones and buildings of West Berlin on top of it. Their districts follow the city, the
 single tiles are made up.
+
+`1990-east.jsonl` does the same for East Berlin, with two roads of its own to the districts that no main road reaches.
