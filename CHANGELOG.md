@@ -1,5 +1,40 @@
 # Changelog
 
+## [3.3.0](https://github.com/dheid/micropolis/compare/v3.2.1...v3.3.0) (2026-12-20)
+
+
+### Features
+
+* add a deterministic particle field ([#1126](https://github.com/dheid/micropolis/issues/1126)) ([96fc6a5](https://github.com/dheid/micropolis/commit/96fc6a597e57f50a57e4a653d698ce92b9171924))
+* add a map post-processing hook that only a GPU runs ([#1149](https://github.com/dheid/micropolis/issues/1149)) ([4681526](https://github.com/dheid/micropolis/commit/4681526c774ba21c6b19a1c5c24a98f55ca9494f))
+* add a particle layer over the large map ([#1128](https://github.com/dheid/micropolis/issues/1128)) ([8398471](https://github.com/dheid/micropolis/commit/83984716bbfce435d3374880926f38417a6b88f4))
+* add hint lines to the settings and the start dialog ([#1119](https://github.com/dheid/micropolis/issues/1119)) ([4f63b18](https://github.com/dheid/micropolis/commit/4f63b18e2aa374445c843083c0d9f1e941f013a8))
+* found a playtest city on a terrain sketch ([#1154](https://github.com/dheid/micropolis/issues/1154)) ([67d963d](https://github.com/dheid/micropolis/commit/67d963d65037ba62191d2f74f69f852bde144173))
+* frame and number the map in the start dialog ([#1109](https://github.com/dheid/micropolis/issues/1109)) ([6f6b9ae](https://github.com/dheid/micropolis/commit/6f6b9aea3a7903cef2cb2f24c906a839e076d203))
+* go back to an earlier moment of the city ([#1155](https://github.com/dheid/micropolis/issues/1155)) ([5a3cba0](https://github.com/dheid/micropolis/commit/5a3cba0fd086a28fc1759741d1343d594a83010b))
+* keep a chronicle of the important moments of a city ([#1113](https://github.com/dheid/micropolis/issues/1113)) ([4fe553b](https://github.com/dheid/micropolis/commit/4fe553bdc434fa0b01883e2d0ffe14e0b54c319c))
+* keep the branching timeline of a city ([#1125](https://github.com/dheid/micropolis/issues/1125)) ([c6294dc](https://github.com/dheid/micropolis/commit/c6294dc09109f10916e1164ef0d87b50165fded9))
+* list every map shader and compile each in a test ([#1111](https://github.com/dheid/micropolis/issues/1111)) ([8df50cd](https://github.com/dheid/micropolis/commit/8df50cdcf34ea8f47859bfe6e52feca5cea50dae))
+* mark vehicles and moving disasters on the mini map ([#1123](https://github.com/dheid/micropolis/issues/1123)) ([d19c308](https://github.com/dheid/micropolis/commit/d19c308f8fcd3bd6af389b6f7c32d5ce2b9e4df4))
+* reach the maps, budget and panels from the View menu ([#1121](https://github.com/dheid/micropolis/issues/1121)) ([377d119](https://github.com/dheid/micropolis/commit/377d119e49979e9f80818f20fc862da72d60a35b))
+* read the terrain of a city from a text sketch ([#1153](https://github.com/dheid/micropolis/issues/1153)) ([b3d3c8f](https://github.com/dheid/micropolis/commit/b3d3c8fe537971709e876589c5bde88831d9602e))
+* recolor the tile atlas through an exchangeable TileTint ([#1116](https://github.com/dheid/micropolis/issues/1116)) ([53fdd1d](https://github.com/dheid/micropolis/commit/53fdd1da2c4b0367fb90f3322c305f674aad7de9))
+* show notices as a card on the map and lead to their place ([#1124](https://github.com/dheid/micropolis/issues/1124)) ([49da8d9](https://github.com/dheid/micropolis/commit/49da8d91f893111d385f7a98b424315bc9650f8e))
+* show the progress to the next city class ([#1112](https://github.com/dheid/micropolis/issues/1112)) ([913e295](https://github.com/dheid/micropolis/commit/913e295361c6ef3ee6e954bad1635865b1273e8f))
+* show the water and forest share of a generated map ([#1115](https://github.com/dheid/micropolis/issues/1115)) ([528397c](https://github.com/dheid/micropolis/commit/528397c3433b6f75efbf4b4f99518f7e0925dac9))
+* store the mode of a city in the city file ([#1156](https://github.com/dheid/micropolis/issues/1156)) ([55f3ecc](https://github.com/dheid/micropolis/commit/55f3eccc2a3a5fb35630f799949b805efe113afd))
+* store the timeline of a city in a file of its own ([#1151](https://github.com/dheid/micropolis/issues/1151)) ([568b401](https://github.com/dheid/micropolis/commit/568b401885a59c006c1844d1bc5bddf41ed65efa))
+* take complete checkpoints of a city ([#1122](https://github.com/dheid/micropolis/issues/1122)) ([3fc2f78](https://github.com/dheid/micropolis/commit/3fc2f788e7c0bcb2c27fbd8adb5914848d6aa226))
+* take the pictures of the large map from a graphics set ([#1158](https://github.com/dheid/micropolis/issues/1158)) ([70251b8](https://github.com/dheid/micropolis/commit/70251b80c1b8a8ab1dee7807f92dfdec0fe0633c))
+
+
+### Bug Fixes
+
+* keep overlay colors apart without their hue ([#1117](https://github.com/dheid/micropolis/issues/1117)) ([e3184b3](https://github.com/dheid/micropolis/commit/e3184b3268b41a90f27fa91be129841173f2919e))
+* keep prompt button labels on one line ([#1118](https://github.com/dheid/micropolis/issues/1118)) ([3ccf669](https://github.com/dheid/micropolis/commit/3ccf669cfec555c3d3e174cdb0d4f96f9b8f35ed))
+* keep the described map tile inside the city ([#1120](https://github.com/dheid/micropolis/issues/1120)) ([eb584af](https://github.com/dheid/micropolis/commit/eb584af428bbf7d1f205b4cee442bd1c7d8dcedd))
+* keep the timeline of a city when an autosave is opened ([#1159](https://github.com/dheid/micropolis/issues/1159)) ([ba0b40c](https://github.com/dheid/micropolis/commit/ba0b40c53205ce708dfcad7ef16260dc6e28160f))
+
 ## [3.2.1](https://github.com/dheid/micropolis/compare/v3.2.0...v3.2.1) (2026-12-20)
 
 
