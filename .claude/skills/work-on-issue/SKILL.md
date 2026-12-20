@@ -30,7 +30,9 @@ gh api repos/dheid/micropolis/issues/<n>/timeline --paginate --jq '.[] | select(
 - A port of a whole part (many issues of the Compose milestone at once): split it into two sessions, first the
   toolkit-free logic in the client with its tests, then the composables and the wiring, because one session for both
   runs out of context.
-- Find the code with Grep and read only the relevant lines, its tests and `git log` of the files.
+- Find the code with Grep and read only the relevant lines, its tests and `git log` of the files. Compare the "State"
+  section with `main` before the first test: a step that a merged pull request did is already done, and a pull request
+  that mentions the issue (`gh pr list --search "<n> in:body" --state all`) may be open, so do not start a second one.
 - Read the topic guide the change needs: `docs/ARCHITECTURE.md` (new package or module), `docs/UI_GUIDELINES.md`
   (UI), `docs/GAME_DESIGN.md` (gameplay, look, sound), `docs/PERFORMANCE.md` (hot paths), `docs/SAVE_FORMAT.md` (save
   files), `docs/SUPPLY_CHAIN.md` (`.github/`, plugins, `packaging/`), `docs/LIBRARIES.md` (before writing own code for
