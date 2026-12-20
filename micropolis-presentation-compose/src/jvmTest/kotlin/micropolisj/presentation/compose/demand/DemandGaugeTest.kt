@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -60,6 +61,15 @@ class DemandGaugeTest {
     waitForIdle()
 
     assertThat(spoken()).contains("Residential: 5")
+  }
+
+  @Test
+  fun showsTheLevelsInTheTooltipForPlayersWhoSeeThem() = runComposeUiTest {
+    show()
+
+    onNodeWithContentDescription(NAME, substring = true).requestFocus()
+
+    onNodeWithText("Residential: 3, Commercial: -2, Industrial: 0", substring = true).assertExists()
   }
 
   @Test

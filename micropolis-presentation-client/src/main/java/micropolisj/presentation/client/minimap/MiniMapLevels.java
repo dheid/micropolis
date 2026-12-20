@@ -7,14 +7,15 @@ final class MiniMapLevels {
   /** No color: the alpha byte of every real color is set. */
   static final int NONE = 0;
 
-  private static final int LOW = 0xffbfbfbf;
-  private static final int MEDIUM = 0xffffff00;
-  private static final int HIGH = 0xffff7f00;
-  private static final int VERY_HIGH = 0xffff0000;
-  private static final int PLUS = 0xff007f00;
-  private static final int VERY_PLUS = 0xff00e600;
-  private static final int MINUS = 0xffff7f00;
-  private static final int VERY_MINUS = 0xffffff00;
+  // apart by lightness too, so that they can be read without seeing the hues (AGENTS.md 6.4)
+  private static final int LOW = 0xfffff2a8; // pale yellow
+  private static final int MEDIUM = 0xffff9e1f; // orange
+  private static final int HIGH = 0xffd7261e; // red
+  private static final int VERY_HIGH = 0xff67000d; // dark red
+  private static final int PLUS = 0xff5fc25f; // green
+  private static final int VERY_PLUS = 0xffd9ffd0; // pale green
+  private static final int MINUS = 0xffd7641e; // burnt orange
+  private static final int VERY_MINUS = 0xff67000d; // dark red
 
   /** The colors of the values from low to high, as the legend shows them. */
   static final List<Integer> LEVELS = List.of(LOW, MEDIUM, HIGH, VERY_HIGH);
