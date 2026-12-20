@@ -22,7 +22,8 @@ public final class ShortStatus {
             city.population().getAsInt(),
             CityReport.demand(city),
             CityReport.problems(city),
-            city.census().get(CensusCounter.UNPOWERED_ZONE));
+            city.census().get(CensusCounter.UNPOWERED_ZONE),
+            city.scenario().get().orElse(null));
     StatusChanges previous = reported;
     reported = current;
     return previous == null
@@ -33,7 +34,8 @@ public final class ShortStatus {
             changed(previous.population(), current.population()),
             changed(previous.demand(), current.demand()),
             changed(previous.problems(), current.problems()),
-            changed(previous.unpowered(), current.unpowered()));
+            changed(previous.unpowered(), current.unpowered()),
+            changed(previous.scenario(), current.scenario()));
   }
 
   private static <T> @Nullable T changed(@Nullable T previous, @Nullable T current) {

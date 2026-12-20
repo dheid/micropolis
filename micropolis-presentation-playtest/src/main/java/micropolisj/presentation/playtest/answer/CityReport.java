@@ -70,7 +70,8 @@ public final class CityReport {
         city.options().get().autoBudget(),
         city.options().get().autoBulldoze(),
         !city.options().get().noDisasters(),
-        String.format(Locale.ROOT, "%08x", hash(city.map())));
+        String.format(Locale.ROOT, "%08x", hash(city.map())),
+        city.scenario().get().orElse(null));
   }
 
   /** The hash of the tiles with their power bit, as hashing the rows of the raw map gives it. */

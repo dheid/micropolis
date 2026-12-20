@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -15,6 +17,7 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.presentation.playtest.answer.CityEvent;
 import micropolisj.presentation.playtest.answer.DrainedEvents;
 import micropolisj.presentation.playtest.answer.StopReason;
+import micropolisj.presentation.playtest.gamescenario.Judgement;
 import org.jspecify.annotations.Nullable;
 
 /** Collects the messages of the city until the next answer reports them. */
@@ -32,6 +35,10 @@ final class EventLog implements CityListener {
 
   private final Set<StopReason> reasons = EnumSet.noneOf(StopReason.class);
 
+  /** The verdict of the scenario, kept until another city is played. */
+  @Getter(AccessLevel.PACKAGE)
+  private @Nullable Judgement judgement;
+
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     CityEvent event =
@@ -44,6 +51,11 @@ final class EventLog implements CityListener {
       recent.remove();
     }
     reasons.add(StopReason.kindOf(message));
+    if (message == MicropolisMessage.SCENARIO_WON) {
+      judgement = Judgement.WON;
+    } else if (message == MicropolisMessage.SCENARIO_LOST) {
+      judgement = Judgement.LOST;
+    }
   }
 
   @Override
@@ -72,6 +84,7 @@ final class EventLog implements CityListener {
 
   void forgetHistory() {
     recent.clear();
+    judgement = null;
   }
 
   /** The first collected events, and forgets all of them. */

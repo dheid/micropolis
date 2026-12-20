@@ -110,7 +110,8 @@ class LayersArchitectureTest {
           .whereLayer(SUBSYSTEM_LAYER)
           .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER)
           .whereLayer(CLIENT_LAYER)
-          .mayOnlyBeAccessedByLayers(LAUNCHER_LAYER, FRONT_END_LAYER, PAINTER_LAYER, COMPOSE_LAYER)
+          .mayOnlyBeAccessedByLayers(
+              LAUNCHER_LAYER, FRONT_END_LAYER, PLAYTEST_LAYER, PAINTER_LAYER, COMPOSE_LAYER)
           .because("a front end must be replaceable without touching what it builds on");
 
   @Test

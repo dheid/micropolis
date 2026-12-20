@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ class CityReportTest {
         city.getDemand(),
         city.getEvaluation(),
         city.getCensus(),
-        city.getCityMap());
+        city.getCityMap(),
+        Optional::empty);
   }
 }

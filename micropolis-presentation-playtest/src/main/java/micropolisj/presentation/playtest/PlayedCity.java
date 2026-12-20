@@ -11,6 +11,7 @@ import micropolisj.presentation.playtest.answer.ShortStatus;
 import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.InspectedCity;
 import micropolisj.presentation.playtest.check.Inspector;
+import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
@@ -53,7 +54,7 @@ final class PlayedCity {
   }
 
   private static CommandException noCity() {
-    return new CommandException("no city yet, start with new, load or terrain");
+    return new CommandException("no city yet, start with new, load, terrain or scenario");
   }
 
   /** Looks at the city, if there is one. */
@@ -101,7 +102,7 @@ final class PlayedCity {
     return parts == null ? null : CityReport.status(parts.reported());
   }
 
-  private static PlayedParts partsOf(City city) {
+  private PlayedParts partsOf(City city) {
     return new PlayedParts(
         city.getCityMap(),
         city.getToolTarget(),
@@ -120,7 +121,10 @@ final class PlayedCity {
             city.getDemand(),
             city.getEvaluation(),
             city.getCensus(),
-            city.getCityMap()),
+            city.getCityMap(),
+            () ->
+                ScenarioStatus.describe(
+                    city.getEvaluation().getScenario().getProgress(), events.getJudgement())),
         new InspectedCity(
             city.getSimulation()::time,
             city.getBudget(),

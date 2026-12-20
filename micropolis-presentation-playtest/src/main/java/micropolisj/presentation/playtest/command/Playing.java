@@ -1,5 +1,8 @@
 package micropolisj.presentation.playtest.command;
 
+import micropolisj.presentation.playtest.control.CityDecisions;
+import micropolisj.presentation.playtest.control.SessionControl;
+
 /** The parts of a session that carry out the commands, each for one kind of command. */
 public interface Playing {
 

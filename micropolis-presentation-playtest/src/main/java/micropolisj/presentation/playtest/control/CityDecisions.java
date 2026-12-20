@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.control;
 
 import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityOption;

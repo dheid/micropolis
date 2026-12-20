@@ -1,21 +1,14 @@
 package micropolisj.presentation.playtest;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.generation.InvalidTerrainSketchException;
-import micropolisj.gameplay.generation.MapGenerator;
-import micropolisj.gameplay.generation.TerrainSketch;
 import micropolisj.gameplay.persistence.AtomicFile;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
 import micropolisj.presentation.playtest.answer.Advance;
@@ -26,7 +19,7 @@ import micropolisj.presentation.playtest.answer.SaveOutcome;
 import micropolisj.presentation.playtest.answer.StepOutcome;
 import micropolisj.presentation.playtest.answer.StopReason;
 import micropolisj.presentation.playtest.check.Inspector;
-import micropolisj.presentation.playtest.command.SessionControl;
+import micropolisj.presentation.playtest.control.SessionControl;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import org.jspecify.annotations.Nullable;
 
@@ -61,28 +54,17 @@ final class SessionCommands implements SessionControl {
   @Override
   public ActionOutcome found(long seed, @Nullable Difficulty chosen) {
     int difficulty = chosen == null ? GameLevel.MIN_LEVEL : chosen.getLevel();
-    City founded = new City(new Random(seed));
-    new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
-        .generateNewCity(seed);
-    setUp(founded, difficulty);
-    return played.play(founded, seed);
+    return played.play(CityFounding.onGeneratedMap(seed, difficulty), seed);
   }
 
   @Override
   public ActionOutcome foundOnTerrain(long seed, String file) throws CommandException {
-    City founded = new City(new Random(seed));
-    try {
-      try (BufferedReader in = new BufferedReader(new InputStreamReader(files.read(file), UTF_8))) {
-        TerrainSketch sketch = TerrainSketch.parse(in.lines().toList());
-        new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
-            .drawSketch(sketch);
-      }
-      files.loaded(file);
-    } catch (IOException | UncheckedIOException | InvalidTerrainSketchException e) {
-      throw new CommandException("cannot read terrain " + file + ": " + e.getMessage(), e);
-    }
-    setUp(founded, GameLevel.MIN_LEVEL);
-    return played.playDrawing(founded, seed);
+    return played.playDrawing(CityFounding.onSketch(seed, file, files), seed);
+  }
+
+  @Override
+  public ActionOutcome startScenario(long seed, Scenario scenario) {
+    return played.play(CityFounding.ofScenario(seed, scenario), seed);
   }
 
   @Override
@@ -94,11 +76,6 @@ final class SessionCommands implements SessionControl {
     PlayedParts drawn = played.current();
     drawn.budget().setTotalFunds(amount);
     return played.outcome(null, drawn);
-  }
-
-  private static void setUp(City founded, int difficulty) {
-    founded.getSettings().setGameLevel(difficulty);
-    founded.getBudget().setTotalFunds(GameLevel.getStartingFunds(difficulty));
   }
 
   @Override

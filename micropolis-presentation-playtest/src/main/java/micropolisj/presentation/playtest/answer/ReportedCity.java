@@ -1,5 +1,6 @@
 package micropolisj.presentation.playtest.answer;
 
+import java.util.Optional;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import micropolisj.foundation.map.TileView;
@@ -10,6 +11,7 @@ import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
 
 /** What the answers tell about a city. */
 public record ReportedCity(
@@ -21,4 +23,5 @@ public record ReportedCity(
     DemandView demand,
     EvaluationView evaluation,
     CensusView census,
-    TileView map) {}
+    TileView map,
+    Supplier<Optional<ScenarioStatus>> scenario) {}
