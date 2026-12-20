@@ -40,6 +40,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A trip takes the cheapest route over roads and rails, at most 60 tiles long (`CityRule.CHEAPEST_ROUTES`,
     [#391](https://github.com/dheid/micropolis/issues/391)): jams appear where the network has a bottleneck, and a bypass
     visibly helps. The original walks at random for at most 30 tiles.
+  - A busy road costs a trip more, a jammed one four times an empty one (`CityRule.CONGESTION_COSTS`, only with
+    cheapest routes, [#392](https://github.com/dheid/micropolis/issues/392)): a second road brings visible relief. A jam
+    changes the way of a trip, never whether it arrives.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

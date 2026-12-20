@@ -27,7 +27,8 @@ import micropolisj.gameplay.sprite.Sprites;
 
 /**
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
- * cheapest route with {@link CityRule#CHEAPEST_ROUTES}.
+ * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
+ * CityRule#CONGESTION_COSTS}.
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
@@ -69,6 +70,8 @@ final class TrafficGen {
         }
       };
 
+  private final RouteGrid congestedRoads;
+
   /** The zone type the current search starts from. */
   private ZoneType routeSource = ZoneType.RESIDENTIAL;
 
@@ -86,6 +89,7 @@ final class TrafficGen {
     sprites = parts.getSprites();
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
+    congestedRoads = new CongestedRoads(roads, map, parts.getScans());
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
@@ -114,13 +118,24 @@ final class TrafficGen {
   /** Saves every second tile of the cheapest route, as the random walk does. */
   private boolean driveCheapestRoute(ZoneType sourceZone) {
     routeSource = sourceZone;
-    int length = routes.search(mapX, mapY, roads, MAX_ROUTE_STEPS * STEP_COST);
+    int length = searchRoute();
     positionCount = 0;
     for (int step = 2; step < length; step += 2) {
       positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
       positionCount++;
     }
     return length > 0;
+  }
+
+  private int searchRoute() {
+    if (settings.has(CityRule.CONGESTION_COSTS)) {
+      int length = routes.searchWithinSteps(mapX, mapY, congestedRoads, MAX_ROUTE_STEPS);
+      // a jam changes the way of a trip, never whether it arrives
+      if (length > 0) {
+        return length;
+      }
+    }
+    return routes.search(mapX, mapY, roads, MAX_ROUTE_STEPS * STEP_COST);
   }
 
   private void setTrafficMem() {
@@ -133,7 +148,7 @@ final class TrafficGen {
 
       // check for road/rail
       int tile = map.getTile(mapX, mapY);
-      if (tile >= ROADBASE && tile < POWERBASE) {
+      if (CongestedRoads.carriesTraffic(tile)) {
         addTrip();
       }
     }

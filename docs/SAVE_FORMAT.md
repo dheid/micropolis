@@ -162,7 +162,8 @@ modern city writes it, so that the file of a classic city does not change.
 | Rules | 64-bit integer, bit *n* set when the rule of the modern mode with bit *n* is on |
 
 The bits are those of `CityRule.getBit()`: 0 is `DECAYING_POWER_CROSSINGS`, 1 is `EXACT_QUERY_NAMES`, 2 is
-`EARTHQUAKE_NOTICE`, 3 is `GAUSSIAN_POLLUTION`, 4 is `ROAD_BOUND_COVERAGE`, 5 is `CHEAPEST_ROUTES`. Only
+`EARTHQUAKE_NOTICE`, 3 is `GAUSSIAN_POLLUTION`, 4 is `ROAD_BOUND_COVERAGE`, 5 is `CHEAPEST_ROUTES`, 6 is
+`CONGESTION_COSTS`. Only
 the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city never
 changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
 unknown rules are dropped.
