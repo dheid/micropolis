@@ -54,7 +54,7 @@ internal val GHOST: ColorFilter =
  * The tiles of the tile sheets, each with all its layers in one picture, so that a planned tile is
  * grayed as a whole and not layer by layer. Each is made once, when it is first planned.
  */
-internal class GhostTiles(private val frames: TileFrames, private val sheets: TileSheets) {
+internal class GhostTiles(private val frames: TileFrames, val sheets: TileSheets) {
   private val tiles = mutableMapOf<Int, ImageBitmap>()
 
   /** The picture of the tile [cell], [SHEET_TILE] pixels large. */

@@ -214,7 +214,7 @@ micropolisj
     │   ├── loop          SimulationLoop, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, its pauses and what window events do
     │   ├── power         PowerSource: how the device is powered; a platform adapter answers
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
-    │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, MiniMapModel, ChalkBoard)
+    │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, and their branches
     │   ├── particle      ParticleField: small moving dots such as snow, rain or sparks, computed without drawing them
@@ -245,7 +245,7 @@ micropolisj
     └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
 micropolis-foundation/src/main/resources
 ├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
-└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends); the directory name is no Java package, so that the module path does not hide it from other modules
+└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends), and a folder per further graphics set (`GraphicsSet`) with the files it replaces; the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources

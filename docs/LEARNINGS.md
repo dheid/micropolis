@@ -175,6 +175,8 @@ a general rule, and delete it once it is fixed or no longer true.
   blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
 - 2026-12-20 – The constructor of `MainWindow` sits at the PMD `NcssCount` limit (59 statements) and `MainMenu` at `CouplingBetweenObjects` 20 – pass collaborators inline as arguments (`Restores` groups the two ways back), and a new switch in the settings goes to the section with room: the Game section is the tallest and `SettingsContentSizeTest` fails at 200 % in French with one more row there.
 - 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
+- 2026-12-20 – `micropolisj.presentation.compose.map` is at the limit of 30 classes (like the root package of the compose
+  module), and only `PackageStructureTest` of distribution says so – keep new state in existing classes or a new package.
 
 ## Performance
 

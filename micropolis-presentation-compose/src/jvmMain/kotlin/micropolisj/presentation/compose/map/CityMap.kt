@@ -73,7 +73,7 @@ private class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?
 @Composable
 public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val city = state.city
-  val layer = remember(city, state.tint) { state.layerOf(city) }
+  val layer = remember(city, state.tint, state.graphics) { state.layerOf(city) }
   DisposableEffect(layer) {
     city.events().subscribe(layer)
     onDispose {
