@@ -106,7 +106,9 @@ A new value `BERLIN` of the `Scenario` enum:
 | deadline   | 10 years                                               |
 | goal       | `ScenarioGoal.GOOD_CITY_RATING` (city score above 500) |
 
-The city starts with a score below 500, so the player has something to do.
+The city starts with a score below 500, so the player has something to do. `1990-grow.jsonl` reaches it by
+raising the tax to 13 % and cutting the funding to 30 % for three years; a started scenario has 7 % and full funding
+again, like every scenario.
 
 Briefing (`scenario.berlin` in `GuiStrings.properties`, translated into all shipped locales):
 
@@ -139,7 +141,20 @@ Results, generated and never edited by hand:
 - `micropolis-presentation-client/src/main/resources/scenarios/berlin.cty`
 - `micropolis-presentation-client/src/main/resources/cities/berlin.cty`
 
-The rebuild commands come with the issues that add the scripts.
+`1990-grow.jsonl` saves the scenario city as `build/berlin.cty`. To rebuild `scenarios/berlin.cty`, build the player
+JAR in the root folder, then run the scripts in order from the folder `micropolis-presentation-playtest` and copy the
+result:
+
+```bash
+./gradlew shadowJar
+cd micropolis-presentation-playtest
+mkdir -p build
+cat src/test/resources/berlin/1990-{network,west,east,grow}.jsonl \
+  | java -cp "$(ls -v ../build/libs/micropolis-*.jar | tail -n 1)" micropolisj.presentation.playtest.Playtest
+cp build/berlin.cty ../micropolis-presentation-client/src/main/resources/scenarios/berlin.cty
+```
+
+`BerlinScenarioFileTest` fails when the shipped map and the scripts differ.
 
 ## Sources and licence
 

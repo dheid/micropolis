@@ -1,0 +1,13 @@
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"set","option":"AUTOBUDGET","enabled":true}
+{"command":"step","steps":3840,"stops":[]}
+{"command":"tax","percent":13}
+{"command":"funding","department":"ROAD","percent":30}
+{"command":"funding","department":"FIRE","percent":30}
+{"command":"funding","department":"POLICE","percent":30}
+{"command":"step","steps":2304,"stops":[]}
+{"command":"set","option":"AUTOBUDGET","enabled":false}
+{"command":"set","option":"DISASTERS","enabled":true}
+{"command":"funds","amount":20000}
+{"command":"eval"}
+{"command":"save","file":"build/berlin.cty"}
