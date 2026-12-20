@@ -45,6 +45,7 @@ class MenuOrderTest {
             text("menu.game.save"),
             text("menu.game.save_as"),
             text("menu.game.restore_autosave"),
+            text("menu.game.restore_checkpoint"),
             SEPARATOR,
             text("menu.game.settings"),
             SEPARATOR,

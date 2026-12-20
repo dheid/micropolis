@@ -2,6 +2,7 @@ package micropolisj.presentation.client.query;
 
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -48,6 +49,23 @@ public record ZoneAnswer(
             bad("query.pollution", zone.getPollution()),
             good("query.growth", zone.getGrowthRate())),
         options.explanations() ? explanationsOf(zone) : List.of());
+  }
+
+  /**
+   * The answer as one text for a screen reader, which cannot see the card: the building, each level
+   * and the causes with what to do about them.
+   */
+  public String spoken() {
+    String spokenLevels =
+        levels.stream()
+            .map(level -> level.label() + ": " + level.value())
+            .collect(Collectors.joining(", "));
+    String spokenCauses =
+        explanations.stream()
+            .map(explanation -> explanation.cause() + " " + explanation.action())
+            .collect(Collectors.joining(" "));
+    String withLevels = title + ". " + spokenLevels;
+    return spokenCauses.isEmpty() ? withLevels : withLevels + ". " + spokenCauses;
   }
 
   private static List<ZoneExplanation> explanationsOf(ZoneStatus zone) {

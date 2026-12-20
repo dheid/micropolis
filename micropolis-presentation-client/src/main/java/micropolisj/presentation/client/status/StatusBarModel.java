@@ -1,8 +1,10 @@
 package micropolisj.presentation.client.status;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.setting.Speed;
@@ -10,6 +12,7 @@ import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedNumbers;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the status bar shows: name, category and game level, date, funds, change of the funds,
@@ -40,8 +43,29 @@ public final class StatusBarModel {
 
   private Speed speed = Speed.PAUSED;
 
+  // What the census showed last: the simulation reports every tick, but the city time changes only
+  // every few steps, so the texts are formatted again only when one of the three changed.
+  @Getter(AccessLevel.NONE)
+  private int shownCityTime = -1;
+
+  @Getter(AccessLevel.NONE)
+  private int shownPopulation = -1;
+
+  @Getter(AccessLevel.NONE)
+  private @Nullable Locale shownLocale;
+
   public void showCensus(SimulationTime time, int cityPopulation) {
-    date = GameFormats.date(time.getCityTime());
+    int cityTime = time.getCityTime();
+    Locale locale = Locale.getDefault();
+    if (cityTime == shownCityTime
+        && cityPopulation == shownPopulation
+        && locale.equals(shownLocale)) {
+      return;
+    }
+    shownCityTime = cityTime;
+    shownPopulation = cityPopulation;
+    shownLocale = locale;
+    date = GameFormats.date(cityTime);
     population = LocalizedNumbers.number(cityPopulation);
     changed();
   }
@@ -55,8 +79,13 @@ public final class StatusBarModel {
 
   /** Shows the category of the city and the game level of {@code evaluation}. */
   public void showRank(EvaluationModel evaluation) {
-    cityClass = evaluation.getCityClassText();
-    gameLevel = evaluation.getGameLevelText();
+    String newCityClass = evaluation.getCityClassText();
+    String newGameLevel = evaluation.getGameLevelText();
+    if (newCityClass.equals(cityClass) && newGameLevel.equals(gameLevel)) {
+      return;
+    }
+    cityClass = newCityClass;
+    gameLevel = newGameLevel;
     changed();
   }
 

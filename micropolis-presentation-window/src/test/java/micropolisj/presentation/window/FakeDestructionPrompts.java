@@ -15,6 +15,7 @@ import micropolisj.presentation.client.prompt.DestructionPrompts;
 public class FakeDestructionPrompts implements DestructionPrompts {
   @Setter private boolean disasterConfirmed;
   @Setter private boolean demolitionConfirmed;
+  @Setter private boolean checkpointConfirmed;
   private final List<String> shown = new ArrayList<>();
 
   @Override
@@ -27,5 +28,11 @@ public class FakeDestructionPrompts implements DestructionPrompts {
   public CompletionStage<Boolean> confirmDemolition() {
     shown.add("demolish?");
     return completedStage(demolitionConfirmed);
+  }
+
+  @Override
+  public CompletionStage<Boolean> confirmCheckpointRestore() {
+    shown.add("checkpoint?");
+    return completedStage(checkpointConfirmed);
   }
 }

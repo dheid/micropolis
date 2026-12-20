@@ -75,7 +75,8 @@ final class GraphPlot {
     for (int step = 0; step < POINTS; step++) {
       heights.add(series[end - step] / scale);
     }
-    return new GraphCurve(data, heights);
+    int latest = series[end - (POINTS - 1)];
+    return new GraphCurve(data, heights, latest, latest - series[end]);
   }
 
   private static int largestValue(HistoryView history) {

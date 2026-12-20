@@ -14,6 +14,30 @@ The game runs for hours, often paused or in the background, so idle work costs m
 - New content about ecology, economy or technology is checked against the [pitfalls](#pitfalls-to-check-new-content-against-guide) below, and no
   problem is shown without something the player can do about it, because hopelessness makes players turn away.
 
+### Android
+
+The Android app follows the rules above and these, which a phone needs more than a desktop does:
+
+- The simulation and every timer stop in `onStop`, not only in `onPause`, because with several windows an activity
+  that is paused can still be visible, and one that is stopped never is. `onStart` lets them go on.
+- No wake locks, no foreground service and no work in the background (no `WorkManager` job, no alarm): a game that
+  is not on the screen does nothing, and the save happens in `onStop`.
+- Frames come only from the Compose frame clock (`withFrameNanos`, which follows Choreographer), never from a timer or
+  a thread of our own, so that nothing is drawn while the screen is off or the app is out of sight.
+- Doze and the battery saver are respected, not worked around: the app asks `PowerManager.isPowerSaveMode` and listens
+  to `ACTION_POWER_SAVE_MODE_CHANGED`, and the battery state comes from the sticky broadcast `ACTION_BATTERY_CHANGED`,
+  not from polling.
+- Before each release the energy use is checked with the Power Profiler of Android Studio or Battery Historian, with
+  the game running, paused and in the background, and the result goes into the pull request (the rule on measuring
+  above).
+
+How the client modules fit was checked in [#929](https://github.com/dheid/micropolis/issues/929): `IdlePause`,
+`PowerTickListener`, `PowerSource` and `PowerState` use no AWT or Compose type, so the lifecycle drives them with
+`setInForeground(false)` and `setMinimized(true)` in `onStop` (and the reverse in `onStart`), `followScreen` for
+`ACTION_SCREEN_OFF` and `ACTION_SCREEN_ON`, and a `PowerSource` that implements `subscribe` with the broadcasts.
+`PolledPowerSource` is a desktop design and is not used. Missing, tracked in [#1053](https://github.com/dheid/micropolis/issues/1053), is only that `IdlePause` halts the simulation just
+when the option `pauseInBackground` is on, while an app must always stop in `onStop`.
+
 ## Sources
 
 |                                                                                      Source                                                                                       |                              State                              |                                                                     How we use it                                                                      |
@@ -44,17 +68,26 @@ fewer frames, which is the largest saving left at Fast and Super Fast; nothing s
 
 What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
-|              State               |            macOS            |           Windows           |        Linux        |
-|----------------------------------|-----------------------------|-----------------------------|---------------------|
-| Minimized, another application   | window state, focus         | window state, focus         | window state, focus |
-| Locked screen                    | focus (measured)            | session event, not verified | focus, not verified |
-| Another user's session           | session event, not verified | session event, not verified | not verified        |
-| Display off, not locked          | screen event (measured)     | not reported                | not reported        |
-| Screen saver, virtual desktop    | not verified                | not verified                | not verified        |
-| Covered without losing the focus | not noticed                 | not noticed                 | not noticed         |
+|              State               |            macOS            |           Windows           |         Linux         |
+|----------------------------------|-----------------------------|-----------------------------|-----------------------|
+| Minimized, another application   | window state, focus         | window state, focus         | window state, focus   |
+| Locked screen                    | focus (measured)            | session event, not verified | logind, hint measured |
+| Another user's session           | session event, not verified | session event, not verified | not verified          |
+| Display off, not locked          | screen event (measured)     | not reported                | not reported          |
+| Screen saver, virtual desktop    | not verified                | not verified                | not verified          |
+| Covered without losing the focus | not noticed                 | not noticed                 | not noticed           |
 
-`ScreenPresence` uses the JDK only, which reports no session or screen events on Linux; a lock there counts only if it
-takes the focus of the window.
+`ScreenPresence` listens to the JDK, which reports no session or screen events on Linux. There `LinuxScreenLock` follows
+the `LockedHint` of logind, which GNOME and KDE set when they lock: `gdbus monitor` waits for the signals of logind, so
+nothing asks again and again, and `busctl` then reads the state of the own session. A system without one of the two
+programs, a locker that does not tell logind, and the snap (no `gdbus`, and confinement keeps logind away) notice a lock
+only if it takes the focus of the window.
+
+Checked on GNOME 50 (Wayland, 2026-12-20): `session/auto` resolves to the own session, `gdbus monitor` delivers a
+`PropertiesChanged` signal with `LockedHint` for each change, and `busctl` reads the new value (the hint was set by
+hand with `SetLockedHint`, the screen was not locked). Not checked: a real lock on X11 or Wayland, KDE, whether a lock
+takes the focus there, Windows. No signal is known for a screen saver that does not lock, for a virtual desktop or for
+a covered window: neither the JDK nor Compose reports them, so the game counts the window as watched.
 
 Pausing changes what the player experiences, so it is an option that players can switch off, not a silent change of
 behavior. It does not affect determinism: a paused game takes no simulation steps.
@@ -92,6 +125,25 @@ with `-Dskiko.gpu.priority=discrete`. Not yet verified on a machine with two GPU
 rate and power. On macOS the system may also need `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`, which the
 jpackage template lacks.
 
+The game logs `Renderer: <API>, <details>` after its first frames and shows the API in the "Display" line of a problem
+report; a name that starts with `SOFTWARE` means the CPU draws.
+
+### The snap
+
+Checked on 2026-12-20 with the snap built from `main` (`packaging/package.sh snap`, snapcraft in a container, `snap pack`,
+`snap install --dangerous`; only the plugs of `snap connections` were connected, no `gpu-2404`), Ubuntu 26.04, a Wayland
+session, NVIDIA GeForce RTX 4060 Ti with the proprietary driver:
+
+|               Observation               |                                                Result                                                |
+|-----------------------------------------|------------------------------------------------------------------------------------------------------|
+| `Renderer: ` line                       | `OPENGL`, `Vendor: NVIDIA Corporation`, `Model: NVIDIA GeForce RTX 4060 Ti/PCIe/SSE2`, 16380 MB VRAM |
+| Open render devices of the game process | `/dev/dri/renderD128`, `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-modeset`                       |
+| Meaning                                 | the GPU draws; neither Mesa's llvmpipe nor Skiko's software renderer is in use                       |
+
+The plug `opengl` is enough on this system, so the snap needs no `gpu-2404` interface. Not checked: a system with Mesa
+drivers (AMD, Intel), where the snap's own `libgl1` could meet a driver it cannot use; whoever has one repeats the
+steps (`micropolis-java 2>&1 | grep 'Renderer: '`, `ls -l /proc/<pid>/fd | grep -E '/dev/dri/renderD|/dev/nvidia'`).
+
 ## Measuring
 
 Measure the same way before and after a change and put both tables into the PR. CPU time says what the game costs; the
@@ -116,6 +168,9 @@ Background and When Minimized" switched off (`_NO_PAUSE`), and `DIALOG` (the yea
 column "In state" says how much of the time the game really was in the state; repeat a row below 100 %. Do not use the
 machine during a run, keep it on battery and close other programs. Numbers of different machines cannot be compared,
 and two runs on one machine differ by some percent, more while the just-in-time compiler still works.
+
+With a real display the script measures the renderer of that display and prints it after the table;
+`SKIKO_RENDER_API=SOFTWARE` in front measures the CPU renderer.
 
 ### Linux
 
@@ -166,13 +221,34 @@ because it needs root.
 Idle states cost almost nothing; a running city is what drains the battery. With the pause in the background switched off,
 a minimized game still costs most of what a visible one does.
 
+#### Drawn by a GPU and by the CPU
+
+2026-12-20, commit `77fbb7f3`, MacBook Pro (M1, 8 GB, GPU Apple M1 with 8 cores, built-in display), macOS 27.3, on AC
+power, two runs of `energy.sh PAUSED NORMAL SUPER_FAST` with `METAL` and two with `SKIKO_RENDER_API=SOFTWARE`
+(logged as `SOFTWARE_COMPAT`). Every row was 100 % in its state. Not comparable with the table above, which was
+measured on battery and at an older commit.
+
+|   State    | Renderer | CPU s per minute (run 1, 2) | % of one core | Context switches/s | Energy impact |
+|------------|----------|----------------------------:|--------------:|-------------------:|--------------:|
+| PAUSED     | GPU      |                    0.3, 0.3 |      0.6, 0.6 |           110, 107 |      0.6, 0.6 |
+| NORMAL     | GPU      |                    7.3, 9.3 |    12.2, 15.4 |           419, 360 |    12.1, 15.5 |
+| SUPER_FAST | GPU      |                  23.5, 24.8 |    39.1, 41.4 |         1315, 1185 |    39.0, 41.4 |
+| PAUSED     | CPU      |                    0.2, 0.2 |      0.3, 0.4 |             26, 26 |      0.3, 0.3 |
+| NORMAL     | CPU      |                  62.3, 62.1 |  103.8, 103.6 |         1042, 1030 |  103.4, 103.4 |
+| SUPER_FAST | CPU      |                  63.5, 62.4 |  105.8, 103.9 |         1039, 1030 |  105.5, 103.6 |
+
+Against software rendering the GPU saves about 54 CPU seconds per minute at `NORMAL` and 39 at `SUPER_FAST` on this
+machine. The CPU renderer keeps a core busy at both speeds, so it may draw fewer frames than the GPU does. With the
+GPU, `MapChunk.copyOf` and `MapLayer.renew` together take 4 % of the event thread's time at `NORMAL` and 10 % at
+`SUPER_FAST` (their total time ÷ 40 s).
+
 ### Largest consumers
 
 From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
 hundred samples at most, GPU work not included):
 
 1. **Redrawing the mini map** (`MiniMapBitmap.makeImage`, `MiniMapScene.cellAt`): the most frequent methods in both
-   profiles – [#920](https://github.com/dheid/micropolis/issues/920).
+   profiles – [#920](https://github.com/dheid/micropolis/issues/920). Since [#1038](https://github.com/dheid/micropolis/issues/1038) the bytes of the picture are kept next to the pixels, and `makeImage` fell from 0.45 ms to 0.15 ms on average.
 2. **The work of each simulation step on the event thread**, which grows with the speed. It was not the simulation: the
    large map drew every looping tile of the whole map for each step, five times a frame at `SUPER_FAST`. Since
    [#928](https://github.com/dheid/micropolis/issues/928) it draws the loops of the chunks in view once a frame, and a
@@ -186,6 +262,18 @@ hundred samples at most, GPU work not included):
 3. **The just-in-time compiler** (C1 and C2 threads), at `NORMAL` more than the event thread in the first minute –
    [#927](https://github.com/dheid/micropolis/issues/927): fewer threads or other collectors saved nothing, and what
    saves is the start from a class archive ([JVM options](#jvm-options)).
+4. **Uploading the changed chunks of the large map** (GPU only, `haight.cty`, same machine and day as the table
+   [above](#drawn-by-a-gpu-and-by-the-cpu), `method-timing` over 40 s). Every `copyOf` makes a new picture of
+   266,256 bytes (a full chunk; those at the edge are smaller, so the megabytes are an upper bound), which Skia uploads as a new texture:
+
+   |   Speed    | `copyOf` per s |  average | `renew` per s |  average | uploaded |
+   |------------|---------------:|---------:|--------------:|---------:|---------:|
+   | NORMAL     |            130 | 0.101 ms |           131 | 0.222 ms |  35 MB/s |
+   | SUPER_FAST |            574 | 0.049 ms |           627 | 0.122 ms | 153 MB/s |
+
+   `renew` counts the calls that find nothing to draw, too. The times do not hold the upload itself, which happens
+   when the frame is drawn. The load average of the machine rose to 34 by the end of these recordings, so other work
+   may have lengthened the times; the counts of the two recordings of a speed fit each other.
 
 ## JVM options
 

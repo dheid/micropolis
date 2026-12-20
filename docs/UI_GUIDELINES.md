@@ -263,7 +263,11 @@ keys.
 
 - Every control has an accessible name and role (in Compose: `Modifier.semantics`, `contentDescription`); icon-only tool
   buttons too.
-- Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106).
+- Core information (funds, date, population, demand, warnings, map queries) is reachable as text (XAG 106): the
+  graphs describe each shown curve with its newest value and its course, and the map tells the query answer of the tile
+  under the keyboard cursor while it has the focus (`ZoneAnswer.spoken`).
+- A picture that is no control, and the map and the mini map, which Compose has no role of their own for, take
+  `Role.Image`; the `contentDescription` carries what they show.
 - Narration order: name, role, value, position.
 - Compose Desktop (1.13.0) does not hand `stateDescription` to screen readers: a value or state belongs in the
   `contentDescription`. A Compose test sees the semantics, not what reaches the system; to check that, walk the
@@ -334,17 +338,18 @@ them.
 
 Never give one of these keys another meaning. Shortcuts are defined in the resource bundles.
 
-|     Command     |          Key           |
-|-----------------|------------------------|
-| New, open, save | Ctrl+N, Ctrl+O, Ctrl+S |
-| Save as         | Ctrl+Shift+S           |
-| Undo, redo      | Ctrl+Z, Ctrl+Y         |
-| Settings        | Ctrl+,                 |
-| Help            | F1                     |
-| Pause, resume   | 0, Pause               |
-| Quit            | Ctrl+Q                 |
-| Cancel a dialog | Esc                    |
-| Close side pane | Esc                    |
+|     Command      |               Key                |
+|------------------|----------------------------------|
+| New, open, save  | Ctrl+N, Ctrl+O, Ctrl+S           |
+| Save as          | Ctrl+Shift+S                     |
+| Every other item | Ctrl+Shift+letter, see the menus |
+| Undo, redo       | Ctrl+Z, Ctrl+Y                   |
+| Settings         | Ctrl+,                           |
+| Help             | F1                               |
+| Pause, resume    | 0, Pause                         |
+| Quit             | Ctrl+Q                           |
+| Cancel a dialog  | Esc                              |
+| Close side pane  | Esc                              |
 
 ### Menus
 

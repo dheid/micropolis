@@ -31,7 +31,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
   ranges you choose, and graphs of the history of the city.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
-- **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable.
+- **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and a checkpoint
+  before each disaster that you can return to.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
 
 ## 🎮 Play
@@ -141,6 +142,12 @@ damages the previous file, even if it fails half way. Autosave can be switched o
 also keeps `.micropolis/micropolis.jsa` (about 47 MB), the classes the first run loaded, so that later starts need a third
 less CPU time; deleting it only makes the next start write it again.
 
+Before a disaster starts, whether you ordered it from the Disasters menu or chance brought it, the game keeps the city
+as it is in `.micropolis/checkpoint`, apart from your saves and the autosaves. **Game → Return to Checkpoint…** brings
+it back after you confirm; what you did since is lost, and your saved cities stay as they are. Disasters that follow
+within three minutes keep the first checkpoint. The checkpoint can be switched off in the settings, under Comfort and
+Access.
+
 **Sample Cities…** in the Game menu and in the start window opens one of 23 cities of the original, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.
@@ -165,11 +172,11 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter: for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
-is minimized or another application is in front, the game waits with the pause button pressed, and on Windows and macOS
-also while the screen is locked; this can be switched off in the settings.
+is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
+Linux the lock is noticed with GNOME and KDE, but not by the snap); this can be switched off in the settings.
 
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park

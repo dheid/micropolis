@@ -73,6 +73,7 @@ public final class RandomDisasters {
     int y = random.nextInt(map.getHeight());
 
     if (isArsonable(map.getTile(x, y))) {
+      events.disasterStarting();
       map.setTile(x, y, (char) (FIRE + random.nextInt(8)));
       events.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(x, y));
     }

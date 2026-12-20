@@ -64,8 +64,9 @@ class MenuEntriesTest {
   }
 
   @Test
-  void givesAnItemWithoutKeysNone() {
-    assertThat(fixture().command(GAME, "menu.game.samples").shortcut()).isNull();
+  void givesTheSamplesTheShiftedOpenKey() {
+    assertThat(fixture().command(GAME, "menu.game.samples").shortcut())
+        .isEqualTo(Shortcut.parse("ctrl shift O"));
   }
 
   @Test

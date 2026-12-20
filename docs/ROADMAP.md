@@ -12,7 +12,7 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Undo/redo for building and bulldozing (`ToolHistory`).
 - [x] "Unsaved changes" detection on every exit path (`UnsavedChanges`, `CityFiles.mayDiscard`).
 - [x] Persisted preferences: sound, difficulty, zoom, smooth scaling, reduced motion, interface size, autosave,
-  language, window bounds and recent cities (`UserSettings`).
+  checkpoint before disasters, language, window bounds and recent cities (`UserSettings`).
 - [ ] Persist the simulation speed.
 - [x] Own light, dark and high-contrast theme with all interface colors in one place, checked for contrast, and
   larger text ([#291](https://github.com/dheid/micropolis/issues/291)).

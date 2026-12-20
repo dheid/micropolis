@@ -12,6 +12,7 @@ import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 
@@ -34,6 +35,11 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The answer of the last query, shown on the map beside its place. */
   public val query: ZoneQueryBoard = ZoneQueryBoard()
+
+  /**
+   * Where the map asks what lies under the keyboard cursor, so that it can tell a screen reader.
+   */
+  public var zoneAnswers: ZoneAnswers? = null
 
   /** The cursor and the preview of the tools, which the tools show through it. */
   public val tools: MapToolLayer = MapToolLayer()

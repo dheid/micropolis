@@ -1,8 +1,8 @@
 # Release news
 
 Prepare a release of dheid/micropolis up to the point where the maintainer merges the release pull request: write the
-news for players and open the pull request for them. Use when the user wants to prepare a release or the release pull
-request is red on `semantic-title`; the process is in [CONTRIBUTING.md](../../../CONTRIBUTING.md) section 6.
+news for players and open the pull request for them. Use when the user wants to prepare a release or the status `release-news` of the release pull
+request is pending; the process is in [CONTRIBUTING.md](../../../CONTRIBUTING.md) section 6.
 
 ## 1. Read the release
 
@@ -23,5 +23,5 @@ head -20 website/src/news.json                                           # forma
 ## 3. Open the pull request
 
 Commit as `docs: add the news for players of <version>`, then follow the [open-pr](../open-pr/SKILL.md) skill. When it
-is merged, re-run the failed `semantic-title` jobs of the release pull request and tell the maintainer that merging it
+is merged, the status `release-news` of the release pull request turns green by itself; tell the maintainer that merging it
 is the release; reread the entry first if more features landed meanwhile.

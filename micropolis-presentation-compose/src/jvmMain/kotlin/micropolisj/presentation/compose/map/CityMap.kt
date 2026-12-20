@@ -20,7 +20,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -36,17 +38,22 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
+import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 
@@ -119,7 +126,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             .onSizeChanged {
               state.view.resize((it.width / pixelScale).toInt(), (it.height / pixelScale).toInt())
             }
-            .then(inputOf(state, pixelScale))
+            .then(inputOf(state, pixelScale, tools))
         ) {
           // read here, so that a change draws the map again without composing it again
           layer.tilesVersion
@@ -168,7 +175,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
 internal val SCROLLBAR_GUTTER = 10.dp
 
 @Composable
-private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
+private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSnapshot>): Modifier {
   val input = state.input ?: return Modifier
   val locale = LocalGuiLocale.current
   val keys = remember(locale) { MapKeys(locale) }
@@ -176,6 +183,7 @@ private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
   val focus = remember { FocusRequester() }
   val focusManager = LocalFocusManager.current
   val name = guiText("main.map")
+  var focused by remember { mutableStateOf(false) }
   return Modifier.mapPointer(state, input, pixelScale) {
       // the next click on the map closes the answer of a query; a query opens the next one
       state.query.dismiss()
@@ -198,12 +206,37 @@ private fun inputOf(state: CityMapState, pixelScale: Float): Modifier {
       used
     }
     .onFocusChanged {
+      focused = it.isFocused
       if (it.isFocused) input.guard.accept(input.focused)
       else input.guard.accept { input.pie.cancel() }
     }
     .focusRequester(focus)
     .focusable()
-    .semantics { contentDescription = name }
+    .semantics {
+      // a picture is the nearest role of a map; the description carries what it shows
+      role = Role.Image
+      contentDescription =
+        describedMap(name, locale, state.zoneAnswers, tools.value.cursor, focused)
+    }
+}
+
+/**
+ * The [name] of the map, and while the keyboard has it, what lies under the tool [cursor], since a
+ * screen reader cannot see where it stands. The mouse moves the cursor too, so it speaks only while
+ * the map has the [focused] keys, and asks [answers] only then.
+ */
+private fun describedMap(
+  name: String,
+  locale: Locale,
+  answers: ZoneAnswers?,
+  cursor: ToolMark?,
+  focused: Boolean,
+): String {
+  if (!focused || answers == null || cursor == null) return name
+  val area = cursor.area()
+  val answer = answers.answerAt(area.x(), area.y())
+  val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(area.x(), area.y(), answer.spoken()))
+  return "$name. $place"
 }
 
 @Composable

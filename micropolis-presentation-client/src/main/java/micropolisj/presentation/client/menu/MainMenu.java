@@ -9,8 +9,8 @@ import micropolisj.gameplay.Disaster;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.map.MapZoom;
-import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -35,7 +35,7 @@ public final class MainMenu {
   private final Function<Disaster, CompletionStage<Boolean>> disasters;
 
   private final CityFiles files;
-  private final AutosaveRestore autosaves;
+  private final Restores restores;
   private final MapZoom zoom;
   private final ToolOutcome strokes;
   private final MenuState state;
@@ -46,7 +46,7 @@ public final class MainMenu {
       GameActions game,
       SettingsActions preferences,
       CityFiles files,
-      AutosaveRestore autosaves,
+      Restores restores,
       RecentCities recent,
       MapZoom zoom,
       MenuWindows windows,
@@ -55,7 +55,7 @@ public final class MainMenu {
       MenuCommands commands) {
     this.disasters = game::invoke;
     this.files = files;
-    this.autosaves = autosaves;
+    this.restores = restores;
     this.zoom = zoom;
     this.strokes = strokes;
     this.state = state;
@@ -108,7 +108,13 @@ public final class MainMenu {
             commands.asking("menu.game.save", files::save, /* enabled= */ true),
             commands.asking("menu.game.save_as", files::saveAs, /* enabled= */ true),
             commands.asking(
-                "menu.game.restore_autosave", autosaves::choose, state.isAutosavesAvailable()),
+                "menu.game.restore_autosave",
+                restores.autosaves()::choose,
+                state.isAutosavesAvailable()),
+            commands.asking(
+                "menu.game.restore_checkpoint",
+                restores.checkpoints()::restore,
+                state.isCheckpointAvailable()),
             new MenuSeparator(),
             commands.plain("menu.game.settings", actions.get("menu.game.settings")),
             new MenuSeparator(),
@@ -116,8 +122,11 @@ public final class MainMenu {
   }
 
   private MenuGroup recentCitiesMenu() {
-    List<MenuEntry> entries =
-        new ArrayList<>(state.getRecentCities().stream().map(this::recentCity).toList());
+    List<MenuEntry> entries = new ArrayList<>();
+    List<String> recent = state.getRecentCities();
+    for (int index = 0; index < recent.size(); index++) {
+      entries.add(recentCity(index, recent.get(index)));
+    }
     if (entries.isEmpty()) {
       entries.add(MenuCommands.placeholder("menu.game.recent_cities_none"));
     } else {
@@ -129,9 +138,14 @@ public final class MainMenu {
     return MenuCommands.group("menu.game.recent_cities", entries);
   }
 
-  private MenuEntry recentCity(String path) {
+  /** Opens the city by Ctrl and its number, the tenth by Ctrl+0. */
+  private MenuEntry recentCity(int index, String path) {
     File file = new File(path);
-    return commands.named("menu.game.recent_cities", file.getName(), () -> files.openRecent(file));
+    return commands.named(
+        "menu.game.recent_cities",
+        file.getName(),
+        MenuCommands.shortcut("menu.game.recent_cities." + (index + 1)),
+        () -> files.openRecent(file));
   }
 
   private MenuGroup editMenu() {

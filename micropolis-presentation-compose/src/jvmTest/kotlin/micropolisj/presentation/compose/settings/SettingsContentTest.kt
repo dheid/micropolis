@@ -126,6 +126,16 @@ class SettingsContentTest {
   }
 
   @Test
+  fun switchesTheCheckpointOff() = runComposeUiTest {
+    show()
+    section("Comfort and Access")
+
+    onNodeWithText("Keep a Checkpoint Before Disasters").performClick()
+
+    assertThat(save().checkpoint()).isFalse()
+  }
+
+  @Test
   fun switchesPauseInBackgroundOff() = runComposeUiTest {
     show()
 

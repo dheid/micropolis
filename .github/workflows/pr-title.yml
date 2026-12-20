@@ -30,18 +30,3 @@ jobs:
             ci
             chore
             revert
-      # A release waits until its news for players are written (CONTRIBUTING.md, section 6). The check is a step of this
-      # job because semantic-title is required, and it reads main, so a re-run sees news merged after the release pull
-      # request was last updated.
-      - name: Check out main for the news of the release
-        if: startsWith(github.head_ref, 'release-please--')
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          persist-credentials: false
-          sparse-checkout: website
-      - name: Check the news of the release
-        if: startsWith(github.head_ref, 'release-please--')
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: node website/scripts/check-release-news.mjs "$TITLE"
