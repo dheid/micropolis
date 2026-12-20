@@ -19,7 +19,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   There is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles,
   sprites, animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map.
   Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
-  switches. The modern mode is a superset: everything the classic mode offers is also available in it, unchanged or
+  switches. The engine keeps the mode of a city as `CityOptions.mode` (a `GameMode`). The modern
+  mode is a superset: everything the classic mode offers is also available in it, unchanged or
   optionally adapted (for example to its art direction), so that choosing the modern mode never costs a feature.
 - **Deliberate deviations of the classic mode**, kept because the original rule would spoil the game:
   - The monster wades through rivers. The original also removes it over a plain river tile, and since it appears next to

@@ -1,10 +1,12 @@
 package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import lombok.With;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 
 /**
@@ -19,9 +21,11 @@ public record CityOptions(
     boolean autoGo,
     Speed simSpeed,
     boolean noDisasters,
-    int gameLevel) {
+    int gameLevel,
+    GameMode mode) {
 
   public CityOptions {
+    checkNotNull(mode);
     checkArgument(GameLevel.isValid(gameLevel), "unknown game level: %s", gameLevel);
   }
 
@@ -33,7 +37,8 @@ public record CityOptions(
         /* autoGo= */ false,
         Speed.NORMAL,
         /* noDisasters= */ false,
-        0);
+        0,
+        GameMode.CLASSIC);
   }
 
   /** These options with those of a city file, which is untrusted. */
@@ -44,6 +49,7 @@ public record CityOptions(
         city.autoGo(),
         city.simSpeed(),
         noDisasters,
-        GameLevel.isValid(city.gameLevel()) ? city.gameLevel() : 0);
+        GameLevel.isValid(city.gameLevel()) ? city.gameLevel() : 0,
+        city.mode());
   }
 }

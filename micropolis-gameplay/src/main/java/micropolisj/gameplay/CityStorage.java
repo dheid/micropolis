@@ -130,6 +130,7 @@ public final class CityStorage {
         .withAutoBulldoze(options.autoBulldoze())
         .withAutoBudget(options.autoBudget())
         .withAutoGo(options.autoGo())
+        .withMode(options.mode())
         .withPolicePercent(FULL_FUNDING)
         .withFirePercent(FULL_FUNDING)
         .withRoadPercent(FULL_FUNDING)
@@ -171,6 +172,7 @@ public final class CityStorage {
         budget.getTaxYear(),
         evaluation.getScenario().getProgress().orElse(null),
         parts.getHistory().getChronicle().getContent(),
+        options.mode(),
         parts.getSettings().getFileHeader());
   }
 
