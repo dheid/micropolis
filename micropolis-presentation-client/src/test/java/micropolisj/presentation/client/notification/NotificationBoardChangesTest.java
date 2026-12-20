@@ -17,7 +17,7 @@ class NotificationBoardChangesTest {
   private static final CityLocation PLACE = new CityLocation(30, 24);
 
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource());
+      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
 
   @BeforeEach
   void useEnglish() {

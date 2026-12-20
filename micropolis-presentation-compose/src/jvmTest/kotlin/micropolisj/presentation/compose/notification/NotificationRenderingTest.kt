@@ -48,7 +48,7 @@ class NotificationRenderingTest {
   }
 
   private fun board(open: (NotificationBoard) -> Unit): NotificationBoard =
-    NotificationBoard(City(Random(1)).mapSource).also(open)
+    NotificationBoard(City(Random(1)).mapSource) { false }.also(open)
 
   private fun draw(theme: InterfaceTheme, zoom: Float, board: NotificationBoard): ByteArray {
     val scene =

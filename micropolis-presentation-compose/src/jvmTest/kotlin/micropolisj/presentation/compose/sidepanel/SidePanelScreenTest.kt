@@ -27,7 +27,7 @@ class SidePanelScreenTest {
   private val city = City(Random(1))
   private val state = SidePanelState()
   private val messages = MessageLog()
-  private val board = NotificationBoard(city.mapSource)
+  private val board = NotificationBoard(city.mapSource) { false }
   private val miniMap = MiniMapModel(city.mapSource, FakeViewport())
   private val evaluation =
     ShownCity(

@@ -19,7 +19,7 @@ class NotificationBoardLanguageTest {
 
   private final Locale before = Locale.getDefault();
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource());
+      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
 
   private Notice notice() {
     return checkNotNull(board.getView()).notice();

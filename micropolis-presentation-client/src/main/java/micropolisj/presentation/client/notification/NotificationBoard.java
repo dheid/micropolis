@@ -13,6 +13,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.CityRule;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class NotificationBoard {
   private MapSource city;
+  private final Predicate<CityRule> rules;
 
   /** The open notification, or null while none is. */
   @Getter private @Nullable NotificationView view;
@@ -33,8 +35,9 @@ public final class NotificationBoard {
   /** The message of the open notice, or null for a notice that is no city message. */
   @Getter private @Nullable MicropolisMessage openMessage;
 
-  public NotificationBoard(MapSource city) {
+  public NotificationBoard(MapSource city, Predicate<CityRule> rules) {
     this.city = Preconditions.checkNotNull(city);
+    this.rules = Preconditions.checkNotNull(rules);
   }
 
   /** Whether a notification is open. */
@@ -53,7 +56,7 @@ public final class NotificationBoard {
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation place, int cityTime) {
     // remembered even while notices are off, so that switching them on does not repeat old news
     boolean news = advice.isNews(message, cityTime);
-    if (news && opening && NotificationModel.opensNotice(message)) {
+    if (news && opening && NotificationModel.opensNotice(message, rules)) {
       openMessage = message;
       open(NotificationModel.ofMessage(message, place));
     }
