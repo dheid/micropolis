@@ -14,6 +14,7 @@ Checked on 2026-12-15 against version 2.4.1.
 | Stability | Simulation and autosave use no wall-clock catch-up, so no burst is expected after sleep; confirmed on Windows, macOS and Linux open: [#648](https://github.com/dheid/micropolis/issues/648)                                                                                                                                                                                |
 | Saves     | Atomic saving (`AtomicFile`), and replacing a file asks first (`UserPrompts.confirmReplace`)                                                                                                                                                                                                                                                                               |
 | Exit      | Quit calls `System.exit` after the window is closed. Linux: the smoke test checks that no process stays; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647)                                                                                                                                                                                         |
+| Updates   | Windows: all MSIs share one upgrade code and the MSI removes the previous version (see below), which every release checks on the runner before it is attached. Other platforms: the package manager replaces the package                                                                                                                                                   |
 | System    | No auto-start code exists; the only external program the game starts is a read-only screen size query (`DisplayScaling`). Linux: the smoke test checks the package for auto-start entries and that uninstalling removes all files; Windows and macOS: [#647](https://github.com/dheid/micropolis/issues/647)                                                               |
 | Errors    | Messages come from the bundles; see the localization rules in [UI_GUIDELINES.md](UI_GUIDELINES.md)                                                                                                                                                                                                                                                                         |
 | Honesty   | System requirements are named in the [README](../README.md#system-requirements)                                                                                                                                                                                                                                                                                            |
@@ -33,6 +34,15 @@ publishes it), after a placeholder of the old package name `micropolis`, and als
 - uninstalling removes every file of the package.
 
 If the AppImage was built too, the smoke test starts it without FUSE and checks that it carries its update information.
+
+**Windows update.** jpackage derives the MSI's upgrade code from the application name, so it never changed: the MSIs of
+2.6.0, 2.6.1 and 3.1.0 all carry `{C686997E-42BF-3D49-A7E1-262088D14791}` (read with the Windows Installer API on
+2026-12-20), and the `Upgrade` table with the action `RemoveExistingProducts` makes a newer MSI replace an older one.
+Each release build runs [`packaging/check-msi-upgrade.ps1`](../packaging/check-msi-upgrade.ps1) in the Windows job of
+`package.yml` before the files are attached: silent install of the previous release's MSI, silent install of the new one
+over it (exactly one `Micropolis` entry with the new version must remain), silent uninstall (no entry may remain). The
+step first runs at the next release; a failure stops the release before its files are attached. Pull request runs skip
+it to stay fast. Do not run the script on a PC that has the game installed.
 
 The snap (`snap/snapcraft.yaml`) goes through the Snap Store's own review tools (`review-tools.snap-review`), and
 `packaging/smoke-test.sh <file.snap>` checks what the App Center shows (`packaging/check-metadata.sh`), installs it,
