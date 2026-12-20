@@ -98,6 +98,30 @@ focus and keyboard. Copy the screenshots worth keeping into the scratchpad and s
 those stored settings (keys of `StoredOptions`) and saves the screen; several calls can run at the same time. Use it to
 compare themes and interface sizes (a window wider than the virtual screen cuts off the right end at 200 %).
 
+Further options (all optional, existing calls work as before):
+
+- `--recent <city file>` (repeatable, most recent first) seeds the recent cities (`recent.cities.count`, `recent.city.N`),
+  so the start dialog lists them with previews. Use a `.cty` from `micropolis-presentation-client/src/main/resources/cities/`.
+- The "look for a newer version" question is suppressed by every run: the script sets `update_check_asked=true`
+  (`UpdateAtStart` asks only while that preference is missing; `update_check` itself does not suppress it). Pass
+  `update_check_asked=false` to see the question.
+- `--steps <file>` runs one xdotool action per line (its arguments, for example `mousemove 700 400 click 1`, `key Escape`,
+  or `wait 2` for a pause) and saves a screenshot after each line as `<out>-step-NN.png`. Without `--steps` the start
+  dialog is closed by a click and Escape, as before; with `--steps` the start screen is left alone, so the steps decide.
+- `--wait <seconds>` (default 14) sets how long the game gets to start before the first action.
+
+Example, the start dialog with two recent cities and the first city opened:
+
+```bash
+printf 'wait 1\nmousemove 700 400 click 1\nwait 1\nkey Escape\n' > "$scratch/steps.txt"
+.claude/skills/play-check/pref-shot.sh build/libs/micropolis-<version>.jar "$scratch/start.png" \
+  --recent micropolis-presentation-client/src/main/resources/cities/bluebird.cty \
+  --recent micropolis-presentation-client/src/main/resources/cities/bruce.cty --steps "$scratch/steps.txt" theme=DARK
+```
+
+It writes `$scratch/start-step-01.png` and so on, one per line of the steps file. Check the coordinates in the first
+screenshot before writing the clicks.
+
 ## Shortcut: a dialog from the menu bar
 
 `.claude/skills/play-check/menu-shot.sh <jar> <menu x> "Up Return" <out.png>` starts the jar in Xvfb, opens the menu at
