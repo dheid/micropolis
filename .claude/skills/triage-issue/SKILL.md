@@ -32,6 +32,14 @@ gh api -X GET search/issues -f q='repo:dheid/micropolis is:issue <keywords>' --j
 Look at the code the issue touches (Grep, a few lines) before estimating, because a size guessed from the title alone
 is often wrong.
 
+Check that the "State" section and the open checkboxes still match `main`: `git log --oneline -5 -- <path>` of each class
+and file the issue names, and `gh pr list --search "<n> in:body" --state all` for pull requests that mention it. A step
+that a merged pull request already did is ticked off in the issue (with the pull request), because an agent that starts
+from a stale list redoes finished work (#922 asked for the timer-free design that #1041 had merged).
+
+On Windows PowerShell, quote `gh` arguments for the shell: `--jq` expressions with `|` or `\(...)` break there. Read
+with `--json <fields> | ConvertFrom-Json` and filter with `Where-Object` instead.
+
 ## 2. Decide
 
 Exactly one of each, every time:
