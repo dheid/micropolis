@@ -9,10 +9,10 @@ reading; check the source before quoting one.
 
 The binding rules for every change to how the game plays, looks or sounds; AGENTS.md section 6.9 points here.
 
-- **No feature creep**: every change to the game answers one question with yes: *does it make the same moment more
-  fluid or more exciting?* "Modern games do it this way" is not a reason. Features the maintainer has decided on
-  (recorded as issues) and changes that make the game faster or more efficient without essentially changing its
-  graphics are not feature creep.
+- **Fun first**: every change to the game answers one question with yes: *does it make the same moment more fluid,
+  more exciting or more beautiful?* "Other games do it this way" alone is not a reason. Features the maintainer has
+  decided on (recorded as issues), bug fixes, accessibility and changes that make the game faster or more efficient
+  need no such answer.
 - **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
   mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
   because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).
@@ -31,9 +31,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
   own, documented in the PR.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
-  technical limits of the original: color palette, resolution, sound quality and style. Anything that looks or sounds
-  too modern or too smooth breaks the illusion. The graphics and sounds of the modern mode may differ in palette,
-  resolution, sound quality and style, but follow one art direction of their own. The user interface around the map
+  look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
+  and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
+  mode may differ in palette, resolution, sound quality and style and may use what the original could not (lighting,
+  shadows, particles, weather, smooth motion, higher resolution; milestone
+  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one art direction of its own,
+  keeps the map readable and respects the reduced motion setting. The user interface around the map
   (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
   two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
@@ -54,19 +57,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   helps to reproduce and measure, not to judge fun.
 - **No manipulation**: no habit or pressure tricks (daily rewards, waiting timers, pull-back notifications).
 
-## Three principles first
+## Checking classic assets
 
-They decide before any framework below does. The binding wording – no feature creep, toggles, two modes, aesthetic
-consistency – is in [Rules](#rules); this is how to apply it.
-
-1. **No feature creep.** Ask *does this make the same moment more fluid or more exciting?*, not *how do modern games
-   do it?* Without a clear yes, leave it out. Bug fixes, accessibility and the quality requirements
-   ([store quality rules](UI_GUIDELINES.md#store-quality-rules)) are not features and need no such answer, and features the maintainer has already decided on are not
-   re-argued.
-2. **Configurable.** New rules are off until the player chooses them, aids and displays stay discreet, and the
-   original feel is one click away.
-3. **Aesthetically consistent.** The classic mode (map, tiles, sprites, animations, tool icons, sounds and music)
-   follows the limits of the original; check new assets against the existing ones:
+New assets of the classic mode are checked against the existing ones:
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|
@@ -131,7 +124,3 @@ read.
 | A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, [ROADMAP.md](ROADMAP.md))                                                                  |
 | The look players remember, and contemporary graphics                    | Two modes; classic is the default                                                                                                                   |
 
-## What we do not use
-
-No pressure or habit tricks: no daily rewards, waiting timers, variable reward schedules for their own sake, or
-interruptions that pull the player back. The game has no sales or retention goal that would justify them.

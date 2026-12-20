@@ -48,9 +48,10 @@ Required for every new or changed piece of UI, so that more people can play; thr
 
 ### Store quality rules
 
-Micropolis is published in no store except the Snap Store, from which the Ubuntu App Center installs it (maintainer
-decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`). The quality requirements of stores and console
-certification that make sense for a desktop game still apply to every change, because they describe what players may
+The desktop game is published in the Snap Store, from which the Ubuntu App Center installs it (maintainer
+decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`); where the Android app is
+published is open ([#586](https://github.com/dheid/micropolis/issues/586)). The quality requirements of stores and console
+certification that make sense for the game apply to every change, because they describe what players may
 expect; sources are in [Quality requirements from stores](#quality-requirements-from-stores).
 
 - **Start**: a fresh installation starts on a clean machine without further downloads; an unsupported system gets a
@@ -70,8 +71,8 @@ expect; sources are in [Quality requirements from stores](#quality-requirements-
   player explicitly starts or opts into (highscores, problem reports, update checks) is allowed; README says so as soon
   as such a feature exists.
 
-Do not add store SDKs, packaging for other stores or requirements that only serve a listing (age ratings,
-achievements, controller certification), because no other store release will happen. The snap is the only sandboxed
+Do not add store SDKs or requirements that only serve a listing (age ratings, achievements, controller
+certification) without a maintainer decision; the Android app will bring the requirements of its store with it. The snap is the only sandboxed
 package: what it needs from the game (no hidden folders in the home folder) stays a setting of the package, which the
 game reads like any other system property (`AutosaveFolder`).
 
@@ -524,11 +525,11 @@ Vendor accent colors, translucency, elevation systems and motion systems are not
 image well is the only shadow.
 The user interface around the map may be made somewhat more attractive. Graphics and sounds of the classic mode
 stay within the palette, resolution and style of the original; the modern mode has its own graphics and sounds
-([GAME_DESIGN.md](GAME_DESIGN.md#three-principles-first)).
+([GAME_DESIGN.md](GAME_DESIGN.md#rules)).
 
 ## Quality requirements from stores
 
-Micropolis is published only in the Snap Store. The rules of the other stores are still a useful checklist of what players may
+So far Micropolis is published only in the Snap Store. The rules of the other stores are a useful checklist of what players may
 expect from a program. The binding list is in [Store quality rules](#store-quality-rules); this is where it comes from.
 
 |                                                       Source                                                        |                                                           Taken over                                                            |

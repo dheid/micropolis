@@ -82,12 +82,24 @@ Rules:
   string concatenation, no logging, no exceptions for control flow.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable.
-- Rendering: draw only what changed (the large map keeps its tiles in one picture and draws a tile
-  from the tile atlas, one unchangeable picture of all tiles, `TileAtlas`, which a `TileTint` recolors once when it is built, again only after the city reported it changed, and the tiles that loop, both once a frame and in the chunks in view; scrolling and zooming draw that picture elsewhere;
-  it draws the picture in chunks of 16 × 16 tiles, only those in view, each from an unchangeable copy that is made anew only
-  after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`; with a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`, `TileAtlas`, the text in `TileShader.kt`, `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on; every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too; with a software renderer, during a shake and in the playtest pictures it draws the chunks (`MapChunk`); the overlay of the small map is one picture made when the overlay changes),
-  cache tile images, never decode or scale images while drawing a frame, never allocate large
-  objects per frame.
+- Rendering: draw only what changed, cache tile images, never decode or scale images while drawing a frame and never
+  allocate large objects per frame. How the large map does it:
+  - The tiles come from the tile atlas, one unchangeable picture of all tiles (`TileAtlas`), which a `TileTint`
+    recolors once when it is built.
+  - The map is kept as chunks of 16 × 16 tiles (`MapChunk`). Only the chunks in view are drawn, and a chunk is made
+    anew only after one of its tiles changed, so that the GPU keeps the textures of the others. Changed tiles and the
+    tiles that loop are drawn once a frame; scrolling and zooming only place the pictures elsewhere.
+  - With a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`,
+    `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on. With a software renderer, during
+    a shake and in the playtest pictures it draws the chunks.
+  - Every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile
+    with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
+    Android app can use the same shaders.
+  - The overlay of the small map is one picture made when the overlay changes.
+- New effects (lighting, weather, particles; milestone
+  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
+  inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays
+  playable without a GPU.
 - Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
   playback.
 - Big-O matters: no O(n²) scans over the whole map inside per-tile processing.

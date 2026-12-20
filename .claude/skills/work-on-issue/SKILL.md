@@ -106,7 +106,7 @@ in `docs/ROADMAP.md`.
 ## 6. Commit
 
 Conventional Commits, imperative, ≤ 72 characters, body explaining why (section 10, step 8). Tests before or together
-with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks of step 4 if code changed since. Add learnings to `AGENTS.md` section 12 last,
+with the fix; cleanups (Boy Scout Rule) in their own commit. Re-run the checks of step 4 if code changed since. Add learnings to `docs/LEARNINGS.md` last,
 after the final merge of `origin/main` (section 11), so that the end of the file does not conflict.
 
 ## 7. Pull request

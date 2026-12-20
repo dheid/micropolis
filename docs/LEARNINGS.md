@@ -1,0 +1,275 @@
+# Learnings and known issues
+
+Non-obvious facts about the code, the build and the tools that cost time to find, sorted by topic.
+[AGENTS.md section 12](../AGENTS.md#12-learnings-and-known-issues) says when to read and how to extend this page: read
+the section of the topic you are about to work on.
+
+Entries are short and dated (`YYYY-MM-DD – finding – consequence`). Move one into the proper guide once it turns into
+a general rule, and delete it once it is fixed or no longer true.
+
+## Simulation and data
+
+- 2026-12-14 – A map scan clears the census and fills it over the following steps of the week, and a city file stores
+  the counts as they are – zone populations of a loaded city can be partial (`HistoryRecorder.restorePopulation`).
+- 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
+  the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
+  of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
+  (`CityHistory`). Since #450 `CityStorage.getCheckpoints()` copies a city exactly (`CityCheckpoint`), which the playtest
+  does not use yet (#380).
+- 2026-12-19 – A new `MicropolisTool` value needs icons (`FlatToolIconsTest`), a sound (`ToolSoundFilesTest`), texts in
+  all locales and a place in the palette, the pie menu and `ToolKeys`; one that builds nothing is excluded in
+  `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
+- 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
+  is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
+  `ReportEvidence` and the list in `website/src/pages/privacy.astro`.
+- 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
+  clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
+  reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and call `scanLand()` of the parts once, no ticks.
+
+## Compose and its tests
+
+- 2026-12-12 – On a Linux machine without installed fonts Java draws no text, so panel pictures of the playtest fail
+  there – install a font (maintainer decision: no font dependency).
+- 2026-12-19 – Dialogs have no fixed size any more: the window packs to its content, capped at the screen, and
+  `DialogButtons` scrolls the content, so `DialogFitsTest` and `GameDialogFitsTest` (compose module) check that every
+  dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` keeps the
+  settings within 1280 x 760 at 175 % and 200 %. A scroll inside the scrolling content needs a maximum height, or it
+  throws.
+- 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
+  never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
+  (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.
+- 2026-12-17 – The composables read `GuiStrings` through the base name `strings.GuiStrings`, hard-coded in
+  `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
+  lookup; a public constant there would be a separate refactoring with its own tests.
+- 2026-12-17 – `lintJvm` of `micropolis-presentation-compose` (Android lint, error `RestrictedApi` for `Density.fontScale`)
+  exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
+  lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
+  -A3 'Lint found'` instead of rebuilding.
+- 2026-12-20 – The Android lint of the compose module (`ModifierParameter`: a composable's `Modifier` parameter is named
+  `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
+  changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
+  (half a minute).
+
+- 2026-12-17 – A Compose API may differ between `commonMain` and the desktop JAR (`Slider`/`SliderState` changed
+  between versions, deprecations break the build with `-Werror`) – write a ten-line composable and compile it before the
+  real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
+- 2026-12-18 – `KeyEvent.nativeKeyEvent` of Compose Desktop is not an AWT event – compare `event.key == Key(awtKeyCode)` and put
+  `onKeyEvent` before `focusable()` in the modifier chain.
+- 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
+  picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
+  (`build/reports/compose-shots/`) before committing it.
+- 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
+  real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
+  test the real width (`setContentInSidePanelSize`).
+- 2026-12-18 – A test that sets the default locale changes it for the test classes of the JVM that run at the same
+  time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
+  ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
+- 2026-12-18 – An `ImageBitmap` made before the first Compose scene of the JVM throws "No Compose UI graphics
+  implementation is registered" – make pictures inside the composition (`remember`), and in a test open an
+  `ImageComposeScene` before (`layerOf` in the map tests).
+- 2026-12-19 – Compose's `InputModeManager` starts as keyboard in every new window and turns to touch on any pointer
+  press, so it cannot hide the focus ring of a dialog that just opened; `KeyboardFocusIndication` (in `MicropolisTheme`)
+  tracks the last input itself, and a test that checks a ring gives the focus by keyboard (`FocusRingPixels`). And a
+  `LaunchedEffect` that calls `pack()` on a dialog window ran inside Compose's own pack and broke the coroutines of the
+  application – post such window calls with `EventQueue.invokeLater` (`Dialogs`).
+- 2026-12-18 – Compose reads keys through `onKeyEvent` of the window (`MapDragKeyEvents`, the keys of the client), not
+  through AWT dispatchers; xdotool under `xvfb-run` cannot press number pad keys, so check zooming with the plain Minus
+  key (`.claude/skills/play-check/pref-shot.sh`).
+- 2026-12-18 – The Compose compiler adds `ComposableSingletons$…` classes that keep lambdas in non-final static fields and
+  count as classes of the package – `ArchitectureTest`'s static-field rule excludes them by `haveNameNotMatching(".*\\.ComposableSingletons\\$.*")`,
+  because ArchUnit's simple name drops the part before the `$`, and `PackageStructureTest` counts them towards the 30
+  classes (make the lambda capture something, or inline it).
+- 2026-12-18 – Compose's `application { }` exits at once when no window is in its first composition, so the game is built
+  before it starts (`EventQueue.invokeAndWait` in `GameApplication.run`) – keep it so; the rule to start a change to a
+  window under Xvfb is in [docs/UI_GUIDELINES.md](UI_GUIDELINES.md#desktop-convention-rules).
+- 2026-12-18 – The settings measured 754 px on macOS but 797 px in the Linux CI with the same code, because the wider
+  letter spacing of `bodyLarge` wrapped the check boxes into one more row with Linux fonts – keep the settings labels at
+  `MicropolisTheme.type.label`, and do not compare pixel sizes measured on macOS with a tight limit.
+- 2026-12-18 – A tooltip that shows on focus is a popup with a second Compose root, so `onRoot()` fails with "found 2
+  nodes" in a test that focuses such a control – capture `onAllNodes(SemanticsMatcher("root") { it.isRoot })[0]`.
+- 2026-12-19 – `FocusRingPixels.showsFocusRing` (compose tests) compares a pixel with Material's default
+  `lightColorScheme().primary`, so it only sees the ring of content that is not wrapped in `MicropolisTheme`.
+- 2026-12-19 – A size test of a composable must measure it inside `MicropolisTheme`, because the theme raises the
+  small text styles to 16 sp; without it `SettingsContentSizeTest` measured the settings too small.
+- 2026-12-19 – Material3's `DropdownMenu` keeps 48 dp from the top of the window (`MenuVerticalMargin`), so a menu of
+  the 32 dp menu bar opened 16 dp below it, and it cannot place a submenu beside its item – the menus use `MenuPopup`
+  (`compose.window`) with a `PopupPositionProvider` of their own.
+- 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
+  modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
+  `FrameWindowScope`; give every new window or native dialog an owner.
+- 2026-12-19 – CI draws with DejaVu, which is wider than the fonts of a desktop, so a width test of a composable can
+  pass locally and fail in CI – point `FONTCONFIG_FILE` to a `fonts.conf` whose only `<dir>` is
+  `/usr/share/fonts/truetype/dejavu` and run the test with `--rerun`.
+- 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
+  one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
+- 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
+  `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
+- 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
+  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – leave a third action out or put it into
+  the content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
+- 2026-12-19 – The language switches while the game runs (#409): `SettingsActions.apply` sets the default locale, then
+  `ShownLanguage` (called first in `MainWindow.reloadOptions`) gives the window `GuiLanguage`, which provides
+  `LocalGuiLocale` and makes every `rememberModelState` read again (`LocalModelReading`). A model that keeps a formatted
+  text must format it when it is read (`MessageEntry`) or get a `languageChanged()` in `ShownLanguage`'s list; a
+  new `remember` of something locale-dependent in a composable takes `LocalGuiLocale.current` as its key.
+- 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
+  (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
+  (`ScreenPresenceTest`).
+- 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
+  smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
+  the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
+- 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
+  the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
+  every open menu itself.
+
+## Coverage gates
+
+- 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
+  shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
+  take a new gate from the last `LINE` counter in `<module>/build/reports/jacoco/test/jacocoTestReport.xml`.
+- 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
+  part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
+  the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
+  `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.csv` against `main`.
+- 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
+  any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
+  largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'
+  <module>/build/reports/jacoco/test/jacocoTestReport.csv | sort -rn | head`), never by lowering the gate.
+- 2026-12-17 – The compose module's coverage gate counts every line, and a default lambda of `compositionLocalOf` counts as an
+  uncovered line unless a test composes without a provider – test that default (`GuiTextCompositionTest`) rather than
+  lowering the gate.
+- 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
+  `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
+  class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
+- 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
+  its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
+  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
+  callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
+
+## PMD, SpotBugs and architecture tests
+
+- 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
+  those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
+  new type in their signatures has to replace one, moving a call into a helper does not help.
+- 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
+  at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
+  `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
+  `gameplay.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
+  (`CityParts`, `CityEval`, `City`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
+- 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
+  and the like, interfaces included – name the methods of a role interface that views keep after the task
+  (`subscribe`, `fundRoads`), instead of suppressing the finding.
+- 2026-12-17 – PMD `TooManyMethods` counts test classes too and shows only in `build`/`pmdTest`, not in `test --tests` –
+  after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
+- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
+  keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
+  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
+- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
+  (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
+- 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
+  more top-level Kotlin file or class breaks distribution – put a new one into a package of its topic (`compose.focus`).
+- 2026-12-19 – PMD `DoNotUseThreads` flags every `Thread` in the source, `Thread.ofPlatform()` included – give work that
+  blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
+- 2026-12-20 – The constructor of `MainWindow` sits at the PMD `NcssCount` limit (59 statements) and `MainMenu` at `CouplingBetweenObjects` 20 – pass collaborators inline as arguments (`Restores` groups the two ways back), and a new switch in the settings goes to the section with room: the Game section is the tallest and `SettingsContentSizeTest` fails at 200 % in French with one more row there.
+- 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
+
+## Performance
+
+- 2026-12-19 – Compose Desktop draws an `ImageBitmap` through `Image.makeFromBitmap`, which gives a mutable bitmap a new
+  image on every draw (without copying it on the CPU), so a GPU renderer uploads it as a new texture each frame – draw
+  large pictures that rarely change from a bitmap made with `setImmutable()` (`MapChunk`), which keeps its texture; a part
+  of a picture keeps the shader placement of the whole picture (`origin` in `MapScaling`), or scaling rounds differently.
+  On the CPU (software rendering) a runtime shader is interpreted and costs several times a plain image draw (pixelated map
+  at 1280 × 800: 0.3 ms as an image, 6.5 ms as the exact shader), which was accepted for exact pixels (#919).
+- 2026-12-19 – A step of the engine takes 20 µs, but took 7 ms in the game, because a `MapListener` runs for every step
+  (five a frame at the fastest speed) and the large map drew all looping tiles each time (#928) – profile the running
+  game, not only the engine, and time a step with Flight Recorder's `method-timing`
+  ([docs/PERFORMANCE.md](PERFORMANCE.md)); `jdk.CPUTimeSample` blames the wrong methods (safepoint bias), and wall
+  clock times of a benchmark vary with the builds of other sessions, so compare thread CPU time (`tools/StepProbe.java`).
+- 2026-12-19 – Moving the drawing of the small map from the step into a frame callback (`withFrameNanos`, woken by a
+  conflated `Channel`) cut the step to a quarter but raised the CPU time of the game by 40 %: of five reports a tick the
+  waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
+  channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
+  `energy.sh` and the number of frames ([docs/PERFORMANCE.md](PERFORMANCE.md)), not only the time of the step.
+
+## Build, CI and packaging
+
+- 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
+  matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
+  a plain JAR start cannot show the icon without writing files.
+- 2026-12-15 – A release published with `GITHUB_TOKEN` does not trigger the `release` event of other workflows, so `release.yml`
+  starts `website.yml` itself with `gh workflow run` (`workflow_dispatch` is the exception to that rule); and `npm audit` findings
+  of transitive packages break `dependency-review` (`fail-on-severity: moderate`), so `website/package.json` pins fixed versions
+  with `overrides` until the parent packages catch up.
+- 2026-12-15 – apt reads `file://` sources as the user `_apt`, which may not enter `/home/runner` (mode 750), so a
+  local repository fails with "Permission denied" – pass `-o APT::Sandbox::User=root` (`smoke-test.sh`, `website.yml`);
+  and `xvfb-run` as process 1 of a Docker container hangs after the script ends – test the smoke test in a container
+  with `docker run --init`.
+- 2026-12-15 – On a machine with Docker, LXD containers have no network (Docker sets the `FORWARD` policy to drop), so
+  `snapcraft pack` fails in `apt-get update` – build in a container `ubuntu:24.04` with the host's snapcraft
+  (`-v /snap:/snap:ro`, `snapcraft pack --destructive-mode`), then pack `prime/` with the host's `snap pack`; the Docker
+  snap only mounts folders below the home folder that are not hidden.
+- 2026-12-15 – Inside the snap, `user.home` is the real home folder, but the interface `home` denies its hidden
+  folders, and a shell under another AppArmor label than `unconfined` (the Claude desktop app's) may not signal the
+  snap's processes – so `packaging/smoke-test.sh <file.snap>` reports a process left running in such a session, while
+  CI passes; the jpackage launcher expands `${VAR}` in its `.cfg`, which `prepare_snap` uses for `SNAP_USER_DATA`.
+- 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
+  configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
+  --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
+- 2026-12-18 – Skiko's `libskiko-linux-x64.so` needs `libGL.so.1`, which the core24 snap lacks (`libgl1` in `snap/snapcraft.yaml`),
+  and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test
+  searches by class `micropolisj` and matches the names itself (`find_window`); without the library the Compose
+  dialog throws in the event thread and its window stays unmapped, which looks like "no window".
+- 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
+  the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
+  image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`
+  or a jpackage app bundle.
+- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
+  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
+  changed is not one of that module.
+- 2026-12-20 – jpackage resets the modification time of the JAR on every copy (also from a finished app image into a deb),
+  and an AOT cache (JEP 483) or any archive made beforehand checks it, so only an archive the installed game writes on
+  its first run can match (`packaging/jvm-options.sh`); the runtime that jlink makes has no CDS archive unless
+  `--generate-cds-archive` is given (which needs `bin/java`, so no `--strip-native-commands`), and without that archive
+  `-XX:+AutoCreateSharedArchive` only warns. Java's `user.home` comes from the system's user database, not from `$HOME`, so
+  a measurement with another home needs `JAVA_TOOL_OPTIONS=-Duser.home=…` next to `HOME=…`.
+
+## Tools for agents
+
+- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
+  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
+  `--arch` also the architecture tests of distribution – run it after each larger step
+  instead of waiting for `build`. The Kotlin compose module has no PMD or `test` task, so the script runs its `build`.
+- 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a
+  heading underline), so project skills under `.claude/skills/` have none – Claude Code then takes the name from the
+  directory and the description from the first paragraph, which must say when to use the skill.
+- 2026-12-17 – `sd` takes a replacement that starts with `- ` (a Markdown list item) as an option – write `sd -s -- 'find'
+  'replace' file`; for one-off Markdown edits `Edit` is simpler.
+- 2026-12-18 – `sd` replaces **every** match, so adding an import after another one (`sd 'import a.B;' 'import a.X;\nimport a.B;'`)
+  duplicates it wherever the text recurs – use `Edit` for a single place, or look at the result with `sd --preview`.
+- 2026-12-19 – Every build reformats the `*.kt` and `*.java` files with Spotless (also a failed one, at compile), so an
+  `sd` replacement written against the text before a build may miss it afterwards, and `sd` does not report a miss –
+  run `./gradlew spotlessApply` first, check with `sd --preview`, and look at the result with `rg` or `git diff`.
+- 2026-12-19 – The money, number and percent formats belong in `LocalizedNumbers` rather than in `GameFormats`; and `sd`
+  turns `$` in a replacement into a capture reference, so edit Java strings that contain `$` (money) with `Edit`.
+- 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
+  without a UI automation server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
+  which is harmless. A Swing automation server sees no Compose window; drive the game by keys and screenshots.
+- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably – check accelerators with a window manager in the virtual display, or in a
+  Compose UI test.
+- 2026-12-20 – Killing the `java` of a measurement under `xvfb-run` left its Xvfb server running (38 of them after one
+  session) – end the whole process group, and look at `pgrep -x Xvfb` and `pgrep -af micropolis` after every series.
+- 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
+  makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
+  `sd`, never with `perl -0pi` (search-replace skill).
+- 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
+  pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
+  lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
+  `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
+- 2026-12-20 – On Windows PowerShell a `gh --jq` expression with `|` or `\(...)` fails ("unknown arguments") because the shell
+  mangles the quotes – read with `--json <fields> | ConvertFrom-Json` and filter in PowerShell; `.claude/scripts/actionlint.ps1`
+  runs the pinned actionlint there (it also reports ShellCheck findings of the workflows if `shellcheck` is on the `PATH`),
+  and the "State" section of an issue can be stale (#922 asked for what #1041 had merged), so compare it with `main` first
+  (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
+  (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
+  machine.

@@ -29,18 +29,17 @@ safer or faster – never worse in any of these dimensions.
   Android's D8 and its APIs stay in reach; the build itself runs on JDK 25, which Gradle does not download),
   OpenJDK/Temurin
 - **Build**: Gradle with the wrapper `./gradlew` (`settings.gradle.kts`, version catalog `gradle/libs.versions.toml`,
-  convention plugins in `build-logic/`); modules
-  `micropolis-foundation`, `micropolis-gameplay`, `micropolis-presentation-client` and `micropolis-presentation-playtest`
-  (JPMS modules), `micropolis-presentation-window` (the Java code of the desktop front end, with the subsystems; class
-  path) and `micropolis-presentation-painter` (class path), `micropolis-presentation-compose` (Kotlin and Compose, the composables, windows and dialogs), `micropolis-distribution` (player JAR and whole-game checks) and
-  `micropolis-testing` (shared test tools), plus `micropolis-android-check` (lint and D8 of foundation, gameplay and
-  client against Android, only with an Android SDK); the build needs JDK ≥ 25, locks every dependency in a `gradle.lockfile`
-  and fails on version conflicts. Read [docs/BUILD.md](docs/BUILD.md) before changing a build file and
-  [docs/MIGRATION.md](docs/MIGRATION.md) for the Kotlin and Compose milestones that follow
-- **UI toolkit**: Compose Multiplatform (maintainer decision, [docs/MIGRATION.md](docs/MIGRATION.md)), with Kotlin only
-  where Compose requires it; Swing and FlatLaf are gone (#842): no class uses `javax.swing`, `com.formdev` or the AWT
-  hosts of Compose (`ComposePanel`, `ComposeWindow`, `ComposeDialog`; `ComposeArchitectureTest`). Any other toolkit, framework or library may be used as long as game
-  mechanics and the look of the classic mode stay the same; native libraries under the condition in 5.7
+  convention plugins in `build-logic/`); the modules are listed under [Architecture](#architecture); the build needs
+  JDK ≥ 25, locks every dependency in a `gradle.lockfile` and fails on version conflicts. Read
+  [docs/BUILD.md](docs/BUILD.md) before changing a build file
+- **UI toolkit**: Compose Multiplatform on every platform (maintainer decision), with Kotlin only where Compose or
+  Android requires it ([docs/MIGRATION.md](docs/MIGRATION.md): Kotlin and composable rules, what the Android app still
+  needs); no class uses `javax.swing` or the AWT hosts of Compose (`ComposeArchitectureTest`). Any other framework or
+  library may be used as long as the game mechanics and the look of the classic mode stay the same; native libraries
+  under the condition in 5.7
+- **Target platforms**: desktop (Linux, macOS, Windows) now, an Android app next ([ROADMAP.md](docs/ROADMAP.md#platforms)).
+  A change must not make the way to Android longer: logic without drawing goes to the client, composables without a
+  desktop API to `commonMain`, and desktop-only code stays behind a small interface
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
 - **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook while it is online, otherwise GitHub's runner; Linux only on
@@ -55,7 +54,9 @@ safer or faster – never worse in any of these dimensions.
 
 ### Architecture
 
-Eight Gradle modules besides the Compose module: `micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
+The Gradle modules: `micropolis-presentation-compose` (Kotlin and Compose: the composables, windows and dialogs),
+`micropolis-android-check` (lint and D8 of foundation, gameplay and client against Android, only with an Android SDK),
+`micropolis-foundation` (tile data, geometry and the read and event contracts the engine and the
 subsystems share; it knows neither), `micropolis-gameplay` (the core: simulation, no Jackson or picocli),
 `micropolis-presentation-client` (the presentation without a UI toolkit: texts, stored settings, prompts, sounds, city
 files), `micropolis-presentation-playtest` (the headless playtest adapter), `micropolis-presentation-window` (the Java code of the desktop front end: the subsystems of `micropolisj.subsystem` with platform
@@ -144,11 +145,11 @@ modules is only for changes to a build file, the build itself or what another mo
 `module-info.java`), because CI runs it for every pull request anyway (maintainer decision).
 
 Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
-per module in `<module>/build/reports/jacoco/test/html/`. The gates (`coverageGate { minimumLineCoverage }` in the
-`build.gradle.kts` of each module) count the tests of the module itself over all its packages: 98.9 % for the
-foundation, 97.5 % for the engine, 96.9 % for the client, 96.8 % for the playtest, 31.8 % for the window module, which holds the untested adapters (5.4a) and the subsystems (sound card, browser and taskbar need
-the real system), 96.7 % for the painter, 50 % for the compose module (its window and application classes need a display), 90 %
-for distribution.
+per module in `<module>/build/reports/jacoco/test/html/`. Each gate (`coverageGate { minimumLineCoverage }` in the
+`build.gradle.kts` of the module, the only place that states the number) counts the tests of the module itself over all
+its packages. The window module holds the untested adapters (5.4a) and the subsystems that need the real system, the
+compose module the window and application classes that need a display, so their gates are low and sit close to the
+measured ratio.
 To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
 the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
 
@@ -158,15 +159,13 @@ gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
 awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
 ```
 
-**Formatting.** Every local build runs `spotlessApply` before the compiler, so **every build reformats** Java, Kotlin
-build scripts and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift cannot hide.
-Never fight the formatter, do not hand-format around it and do not disable it; commit its output. The Java and
-Kotlin compile tasks depend on `spotlessApply` (`micropolis.formatting`), so a test run formats too; before a commit
-also run what the CI job `Static analysis` runs, `./gradlew spotlessCheck classes testClasses pmdMain pmdTest
-spotbugsMain --warning-mode=fail`, because `test --tests` skips PMD, SpotBugs and the check.
-It formats every Markdown file too, so do not edit files while a build runs in the background (a build writes over the edit), and run `./gradlew spotlessApply` once after the last Markdown edit. If the formatter touches files you did not intend to change, revert those hunks (or commit them separately as
-`chore: reformat code`). Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
-agent worktrees are other checkouts.
+**Formatting.** Every local build runs `spotlessApply` before the compiler (a test run too), so **every build
+reformats** Java, Kotlin and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift
+cannot hide. Never fight the formatter, do not hand-format around it and do not disable it; commit its output. Do not
+edit files while a build runs in the background (the build writes over the edit), and run `./gradlew spotlessApply`
+once after the last Markdown edit. If the formatter touches files you did not intend to change, revert those hunks (or
+commit them separately as `chore: reformat code`). Every plugin or script that globs the repository must exclude
+`.claude/worktrees/**`, because agent worktrees are other checkouts.
 
 **Shell scripts** in `packaging/` are checked by ShellCheck in CI when one changes; run `find packaging -name '*.sh' -print0 | xargs -0 shellcheck` before changing one, fix findings instead of silencing them ([docs/BUILD.md](docs/BUILD.md#shellcheck-for-the-packaging-scripts)).
 
@@ -292,7 +291,8 @@ non-English text elsewhere, translate it to English (Boy Scout Rule, 5.5).
 - Never use `var` (local variables, loops, lambda parameters, try-with-resources), tests included; always write the
   concrete type, so the type is readable without an IDE, for example in a diff (maintainer requirement). PMD
   (`UseExplicitTypes`) fails the build on it, except for lambda parameters, which reviews have to catch.
-- Kotlin only in `micropolis-presentation-compose` and only where Compose requires it, with explicit API mode (public
+- Kotlin only in `micropolis-presentation-compose` (and the future Android app module) and only where Compose or
+  Android requires it, with explicit API mode (public
   declarations state their type, local `val`s may infer it); the other Kotlin rules are in
   [docs/MIGRATION.md](docs/MIGRATION.md#kotlin-rules).
 - `Optional` only as a return type, never as a field or parameter; never return or pass `null` where an empty
@@ -616,17 +616,20 @@ Information is placed by the four-level model and UI changes are reviewed agains
 
 ### 6.6 Quality requirements from stores and platforms
 
-Micropolis is published in no store except the Snap Store for the Ubuntu App Center (maintainer decision, #677:
-`snap/snapcraft.yaml`, uploaded by `release.yml`), and the store requirements that make sense for a desktop game apply
-to every change: start, stability, saves, exit, system, errors, honesty, languages, display
-and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs, packaging for other stores or
-listing-only requirements.
+The desktop game is published in the Snap Store for the Ubuntu App Center (maintainer decision, #677:
+`snap/snapcraft.yaml`, uploaded by `release.yml`); where the Android app is published is open (#586). The store
+requirements that make sense for the game apply to every change: start, stability, saves, exit, system, errors,
+honesty, languages, display and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is
+checked and what is open is in [docs/STORE_QUALITY.md](docs/STORE_QUALITY.md)). No store SDKs and no listing-only
+requirements without a maintainer decision.
 
 ### 6.7 Desktop conventions
 
 New and changed UI follows the desktop conventions for shortcuts, menus, dialogs, visual hierarchy, layout,
-controls, wording and targets, one behavior on all systems
-([desktop convention rules](docs/UI_GUIDELINES.md#desktop-convention-rules)).
+controls, wording and targets, one behavior on all desktop systems
+([desktop convention rules](docs/UI_GUIDELINES.md#desktop-convention-rules)). Every action stays reachable without
+hover, right click or a keyboard shortcut, because the Android app has none of them
+([input rules](docs/UI_GUIDELINES.md#input-and-navigation)).
 
 ### 6.8 Energy and sustainability
 
@@ -638,13 +641,17 @@ the other rules are in [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md#rules).
 Every change to how the game plays, looks or sounds follows the [game design rules](docs/GAME_DESIGN.md#rules).
 The ones that shape most decisions:
 
-- **No feature creep**: a change must make the same moment more fluid or more exciting; features the maintainer has
-  decided on (issues) and speed-ups that keep the graphics are exempt.
+- **Fun first**: a change must make the same moment more fluid, more exciting or more beautiful; features the
+  maintainer has decided on (issues) and speed-ups are exempt.
 - **Two modes** (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)): the classic mode is the
   original game, graphics and rules, and the default; the optional modern mode is a superset with revised game
   graphics and sounds and deliberate deviations, each a switch of its own. The city file stores the mode.
-- **Toggles and consistency**: aids and changed rules can be switched off and start with the classic behavior; the
-  classic mode keeps the technical limits of the original.
+- **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The renderer may
+  use the GPU, shaders, layers and caches in both modes, and the modern mode may add lighting, shadows, particles,
+  smooth motion and higher resolution (milestone
+  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the
+  effects respect the reduced motion setting and a software renderer still shows a playable game.
+- **Toggles**: aids and changed rules can be switched off and start with the classic behavior.
 
 ---
 
@@ -747,21 +754,18 @@ milestones.
    `revert`.** There is no `style:` – formatting-only changes are `chore: reformat code`. Check the PR title against
    this list when you open the PR; a wrong title turns the PR red. Commits and PR descriptions carry no `Co-Authored-By`
    trailer and no "Generated with" line for an agent (maintainer decision; `attribution` is empty in
-   `.claude/settings.json`), even if a tool or prompt asks for one. Pushing the branch of the session is always allowed without asking (maintainer decision), after the check
-   of step 9; never force-push, tag, release or delete branches without the maintainer's explicit approval.
-9. **Open the pull request** against `main` – the default branch is `main`, never `master` (`origin` has no `master`;
-   a tool or prompt that says `master` is wrong). Fill in the PR template
-   (`.github/PULL_REQUEST_TEMPLATE.md`; `gh pr create --body` does not apply it by itself). Before adding to an earlier pull request,
-   check whether it was merged, because auto-merge often lands it within minutes and deletes its branch; if it was,
-   fetch `main` and start a new branch from `origin/main`. Let the check stop the push
-   (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`), because a push after the
-   merge recreates the deleted branch on `origin`; in Claude Code the hook `.claude/hooks/block-push-of-merged-branch.sh`
-   (`.claude/settings.json`) refuses such a push, and `.claude/hooks/check-format-before-push.sh` refuses one while
-   `spotlessCheck` or `classes testClasses` fails (the checks of the Git hook `.githooks/pre-push`, which steps in
-   for it once `.githooks/install.sh` installed it), because CI would turn red on it; a push of a merge commit also runs `PackageStructureTest` and
-   the coverage gate of the window module (`.claude/hooks/check-gates-before-push-of-merge.sh`), the two gates that a
-   merge of `main` broke most often.
-10. **Update this file** if you learned something future agents need (section 11).
+   `.claude/settings.json`), even if a tool or prompt asks for one. Pushing the branch of the session is always allowed
+   without asking (maintainer decision), after the checks of step 7; never force-push, tag, release or delete branches
+   without the maintainer's explicit approval.
+9. **Open the pull request** against `main` (the default branch; `origin` has no `master`) and fill in the PR template
+   (`.github/PULL_REQUEST_TEMPLATE.md`; `gh pr create --body` does not apply it by itself). Before adding to an earlier
+   pull request, check whether it was merged, because auto-merge often lands it within minutes and deletes its branch
+   (`test "$(gh api repos/dheid/micropolis/pulls/<n> --jq .merged)" = false && git push`); if it was, fetch `main` and
+   start a new branch from `origin/main`. The hooks in `.claude/hooks/` (and `.githooks/pre-push`, once
+   `.githooks/install.sh` installed it) refuse a push to a merged branch, a push while `spotlessCheck` or the compiler
+   fails, and a push of a merge that breaks `PackageStructureTest` or the coverage gate of the window module; fix what
+   they report instead of going around them.
+10. **Update the documentation** if you learned something future agents need (section 11).
 
 In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>`, `/open-pr` and `/release-news` (`.claude/skills/`) walk through these
 steps and the issue rules with ready commands, and `/play-check <what>` starts the game in a virtual display, drives it
@@ -806,8 +810,8 @@ it on their own** when they:
 
 Rules for edits:
 
-- Put the information where it belongs (the matching section); use section 12 only for
-  learnings that do not fit elsewhere yet.
+- Put the information where it belongs (the matching section); learnings that are no rule yet go to
+  [docs/LEARNINGS.md](docs/LEARNINGS.md).
 - Keep this file to what every session needs, because it is loaded into every agent session and its size costs time
   in each of them (maintainer decision). Rules for one area (UI, game design, energy, supply chain) and background
   belong in the topic guide under `docs/`, with a short pointer here that says when to read it.
@@ -819,290 +823,25 @@ Rules for edits:
 - Keep section numbers stable, because code, other documents and `.coderabbit.yaml` refer to them.
 - Include changes to this file in the same commit as the change that motivated them, or in a
   separate commit `docs: update AGENTS.md: <topic>`.
-- Append a learning to section 12 only after the last merge of `main` into the branch, because every session appends
-  there and the merge conflicts at the end of the file otherwise.
+- Add a learning to [docs/LEARNINGS.md](docs/LEARNINGS.md) under its topic, dated (`YYYY-MM-DD – finding – consequence`),
+  and only after the last merge of `main` into the branch, because many sessions add there and the merge conflicts
+  otherwise. First look for an entry that already says it, and correct or delete entries that became wrong.
 
 ---
 
 ## 12. Learnings and known issues
 
-Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section
-once they turn into a general rule; delete them once fixed.
+The learnings are in [docs/LEARNINGS.md](docs/LEARNINGS.md), sorted by topic, so that a session loads only what its
+task needs (section 11). Read the section of your topic before you start: Compose and its tests, coverage gates, PMD,
+SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, tools for agents. The ones
+every session needs:
 
-- 2026-12-12 – On a Linux machine without installed fonts Java draws no text, so panel pictures of the playtest fail
-  there – install a font (maintainer decision: no font dependency).
-- 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
-  matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
-  a plain JAR start cannot show the icon without writing files.
-- 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
-  those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
-  new type in their signatures has to replace one, moving a call into a helper does not help.
-- 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
-  at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
-  `CityStorage`) had to reuse the existing file (`git mv` + merge) instead of adding one, and could not move to
-  `gameplay.persistence` either, because that package is `CITY_MODEL` and must not depend on the `GAMEPLAY` classes
-  (`CityParts`, `CityEval`, `City`) the facade needs (`CITY_MODEL_IGNORES_GAMEPLAY`).
-- 2026-12-14 – SpotBugs `EI_EXPOSE_REP*` calls a type mutable if it has a method starting with `set`, `add`, `remove`
-  and the like, interfaces included – name the methods of a role interface that views keep after the task
-  (`subscribe`, `fundRoads`), instead of suppressing the finding.
-- 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a
-  heading underline), so project skills under `.claude/skills/` have none – Claude Code then takes the name from the
-  directory and the description from the first paragraph, which must say when to use the skill.
-- 2026-12-14 – A map scan clears the census and fills it over the following steps of the week, and a city file stores
-  the counts as they are – zone populations of a loaded city can be partial (`HistoryRecorder.restorePopulation`).
-- 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
-  shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
-  take a new gate from the last `LINE` counter in `<module>/build/reports/jacoco/test/jacocoTestReport.xml`.
-- 2026-12-14 – Each JaCoCo gate counts only the tests of its own module, so splitting a module drops the coverage of a
-  part whose classes were exercised by the tests of another (the front end subsystems fell from 83 % to 78 %) – move
-  the tests that exercise only one part with it, and show that coverage did not decrease with the aggregate report in
-  `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.csv` against `main`.
-- 2026-12-14 – Moving well-tested classes out of a module lowers its line coverage even though no remaining class loses
-  any (moving `gui.input` dropped the front end subsystems from 86.4 % to 84.9 %) – close the gap with tests for the
-  largest uncovered classes left behind (`awk -F, 'NR>1 && $8>0 {print $8, $2"."$3}'
-  <module>/build/reports/jacoco/test/jacocoTestReport.csv | sort -rn | head`), never by lowering the gate.
-- 2026-12-15 – Moving a type to another module needs its imports in the files of the old package, which used it without
-  one: find them with `rg -lw <Type>` plus a check for the import (`rg -q`), and add the import after the `package`
-  line with `sd -f m` (search-replace skill); Spotless then sorts it.
-- 2026-12-19 – Dialogs have no fixed size any more: the window packs to its content, capped at the screen, and
-  `DialogButtons` scrolls the content, so `DialogFitsTest` and `GameDialogFitsTest` (compose module) check that every
-  dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` keeps the
-  settings within 1280 x 760 at 175 % and 200 %. A scroll inside the scrolling content needs a maximum height, or it
-  throws.
-- 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
-  the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
-  of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
-  (`CityHistory`). Since #450 `CityStorage.getCheckpoints()` copies a city exactly (`CityCheckpoint`), which the playtest
-  does not use yet (#380).
-- 2026-12-15 – A release published with `GITHUB_TOKEN` does not trigger the `release` event of other workflows, so `release.yml`
-  starts `website.yml` itself with `gh workflow run` (`workflow_dispatch` is the exception to that rule); and `npm audit` findings
-  of transitive packages break `dependency-review` (`fail-on-severity: moderate`), so `website/package.json` pins fixed versions
-  with `overrides` until the parent packages catch up.
-- 2026-12-15 – apt reads `file://` sources as the user `_apt`, which may not enter `/home/runner` (mode 750), so a
-  local repository fails with "Permission denied" – pass `-o APT::Sandbox::User=root` (`smoke-test.sh`, `website.yml`);
-  and `xvfb-run` as process 1 of a Docker container hangs after the script ends – test the smoke test in a container
-  with `docker run --init`.
-- 2026-12-15 – On a machine with Docker, LXD containers have no network (Docker sets the `FORWARD` policy to drop), so
-  `snapcraft pack` fails in `apt-get update` – build in a container `ubuntu:24.04` with the host's snapcraft
-  (`-v /snap:/snap:ro`, `snapcraft pack --destructive-mode`), then pack `prime/` with the host's `snap pack`; the Docker
-  snap only mounts folders below the home folder that are not hidden.
-- 2026-12-15 – Inside the snap, `user.home` is the real home folder, but the interface `home` denies its hidden
-  folders, and a shell under another AppArmor label than `unconfined` (the Claude desktop app's) may not signal the
-  snap's processes – so `packaging/smoke-test.sh <file.snap>` reports a process left running in such a session, while
-  CI passes; the jpackage launcher expands `${VAR}` in its `.cfg`, which `prepare_snap` uses for `SNAP_USER_DATA`.
-- 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
-  never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
-  (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.
-- 2026-12-17 – A new project dependency of a Kotlin module (for example `runtimeOnly(project(...))`) fails the
-  configuration cache with "Resolved … which is not part of the dependency lock state", and `-p <module> resolveAndLockAll
-  --write-locks` did not write the lock – run `./gradlew allDependencies --write-locks` from the root instead.
-- 2026-12-17 – The compose module's coverage gate counts every line, and a default lambda of `compositionLocalOf` counts as an
-  uncovered line unless a test composes without a provider – test that default (`GuiTextCompositionTest`) rather than
-  lowering the gate.
-- 2026-12-17 – The composables read `GuiStrings` through the base name `strings.GuiStrings`, hard-coded in
-  `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
-  lookup; a public constant there would be a separate refactoring with its own tests.
-- 2026-12-17 – PMD `TooManyMethods` counts test classes too and shows only in `build`/`pmdTest`, not in `test --tests` –
-  after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
-- 2026-12-17 – `sd` takes a replacement that starts with `- ` (a Markdown list item) as an option – write `sd -s -- 'find'
-  'replace' file`; for one-off Markdown edits `Edit` is simpler.
-- 2026-12-17 – `lintJvm` of `micropolis-presentation-compose` (Android lint, error `RestrictedApi` for `Density.fontScale`)
-  exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
-  lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
-  -A3 'Lint found'` instead of rebuilding.
-- 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
-  `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
-  class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
-- 2026-12-17 – The coverage gate of `micropolis-presentation-window` sits at its measured ratio (31.8 %), so every extra
-  line in the untested `MainWindow` fails it: keep calls on one line by extracting a small method with static imports,
-  and check a merge of `main` with `-p micropolis-presentation-window build` before pushing.
-- 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
-  its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
-  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
-- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
-  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
-  `--arch` also the architecture tests of distribution – run it after each larger step
-  instead of waiting for `build`. The Kotlin compose module has no PMD or `test` task, so the script runs its `build`.
-- 2026-12-18 – Skiko's `libskiko-linux-x64.so` needs `libGL.so.1`, which the core24 snap lacks (`libgl1` in `snap/snapcraft.yaml`),
-  and `xdotool search --name` found none of the snap's windows although `getwindowname` reads them – the smoke test
-  searches by class `micropolisj` and matches the names itself (`find_window`); without the library the Compose
-  dialog throws in the event thread and its window stays unmapped, which looks like "no window".
-- 2026-12-17 – A Compose API may differ between `commonMain` and the desktop JAR (`Slider`/`SliderState` changed
-  between versions, deprecations break the build with `-Werror`) – write a ten-line composable and compile it before the
-  real one, and check signatures with `javap` on the pinned JAR in `~/.gradle/caches/modules-2`.
-- 2026-12-17 – PMD findings of new Java types (`ShortMethodName` for `of`) show only in `pmdMain`, not in `test --tests` –
-  run `.claude/scripts/quick-check.sh <module>` right after adding a type, before the full `build`.
-- 2026-12-18 – `sd` replaces **every** match, so adding an import after another one (`sd 'import a.B;' 'import a.X;\nimport a.B;'`)
-  duplicates it wherever the text recurs – use `Edit` for a single place, or look at the result with `sd --preview`.
-- 2026-12-18 – `.claude/skills/play-check/pref-shot.sh` takes screenshots of the game for given stored settings (theme, `ui_scale`)
-  without a UI automation server; the Skia layer logs "Cannot create Linux GL context" under Xvfb and falls back to software,
-  which is harmless. The Swing MCP server cannot see Compose windows any more (since #842, the game has no Swing component); drive the game by keys and screenshots.
-- 2026-12-18 – Several Compose ports run in parallel and each edits the same lines of `MainWindow` and `CityViews` (imports,
-  the constructor of `CityViews`, the side panel), so each merge of `main` conflicted – keep a port's lines there to
-  one call (a small static factory with a static import), and merge `main` before the first push, not only after the
-  conflict report of the pull request.
-- 2026-12-18 – PMD findings of new classes (`TooManyMethods` in tests, `AccessorNaming`, `ShortMethodName`,
-  `AvoidInstantiatingObjectsInLoops`) cost one build round each – run `.claude/scripts/quick-check.sh <module>` right after
-  writing a class and its test, and plan test classes with at most 10 methods, helpers included.
-- 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
-  makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
-  `sd`, never with `perl -0pi` (search-replace skill).
-- 2026-12-18 – Skia's nearest-neighbor scaling of a 3 px tile differs from Java2D's, so the golden pictures of tile art were
-  drawn again when #842 replaced Java2D (the mini map tiles are built with Skia, `MiniMapTileImages`); and
-  `KeyEvent.nativeKeyEvent` of Compose Desktop is not an AWT event – compare `event.key == Key(awtKeyCode)` and put
-  `onKeyEvent` before `focusable()` in the modifier chain.
-- 2026-12-18 – Deleting a Swing class with its tests lowers the coverage of its module even when nothing else changes
-  (subsystems 86.4 % to 81.7 %, painter, window) – add tests for the largest uncovered classes left behind in the same
-  change, and keep untested adapter code (`MainWindow`) to one line by a small tested factory (`MiniMaps`).
-- 2026-12-18 – A `Canvas` without a size modifier is 0 x 0 and draws nothing, which a rendering test sees only as an empty
-  picture – give a picture composable `Modifier.fillMaxSize()` as its default, and look at the first golden image
-  (`build/reports/compose-shots/`) before committing it.
-- 2026-12-18 – A Compose test that fills the width of its default 1024 dp window lays the mini map out far taller than the
-  real side panel, so the parts below it sit off screen and a click on their bar hits the wrong node – give such a
-  test the real width (`setContentInSidePanelSize`).
-- 2026-12-18 – A test that sets the default locale changes it for the test classes of the JVM that run at the same
-  time, so a Compose test that reads texts without `LocalGuiLocale provides Locale.ENGLISH` fails now and then
-  ("Ligne" for "Wire", `ToolPaletteScreenTest`) – give every test that finds nodes by text or description a locale.
-- 2026-12-18 – The Dock icon on macOS comes from `java.awt.Taskbar.setIconImage` (`AppIcon.installTaskbarIcon`), not from
-  the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
-  image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`
-  or a jpackage app bundle.
-- 2026-12-18 – macOS `sed -i` takes no `\n` in the replacement and fails without a backup suffix, so a `sed` that adds
-  an import did nothing and only the compiler noticed – add imports with `Edit`, and run `-p <module> compileJava`
-  together with `quick-check.sh` in one command so a missing import shows up in the first round.
-- 2026-12-18 – An `ImageBitmap` made before the first Compose scene of the JVM throws "No Compose UI graphics
-  implementation is registered" – make pictures inside the composition (`remember`), and in a test open an
-  `ImageComposeScene` before (`layerOf` in the map tests).
-- 2026-12-18 – A port moves the tested Swing controllers of a part to the client, as `WindowModuleArchitectureTest`
-  demands, so the window keeps only its untested adapters and its coverage drops (#833: 47.2 % to 37.3 %, #839: 37.3 % to 17.7 %, gates set to
-  the new ratio by maintainer decision of the milestone); a class extracted from `MainWindow` without platform API belongs in the client
-  too (`loop.PlayedCity`, listed in `CityPartsArchitectureTest` because it switches whole cities), so extracting does not raise the window's coverage.
-- 2026-12-19 – Compose's `InputModeManager` starts as keyboard in every new window and turns to touch on any pointer
-  press, so it cannot hide the focus ring of a dialog that just opened; `KeyboardFocusIndication` (in `MicropolisTheme`)
-  tracks the last input itself, and a test that checks a ring gives the focus by keyboard (`FocusRingPixels`). And a
-  `LaunchedEffect` that calls `pack()` on a dialog window ran inside Compose's own pack and broke the coroutines of the
-  application – post such window calls with `EventQueue.invokeLater` (`Dialogs`).
-- 2026-12-18 – Compose reads keys through `onKeyEvent` of the window (`MapDragKeyEvents`, the keys of the client), not
-  through AWT dispatchers; xdotool under `xvfb-run` cannot press number pad keys, so check zooming with the plain Minus
-  key (`.claude/skills/play-check/pref-shot.sh`).
-- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
-  keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
-  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
-- 2026-12-18 – xdotool under `xvfb-run` without a window manager does not deliver keys reliably, and the Swing MCP
-  `press_key` reaches no Compose window – check accelerators with a window manager in the virtual display, or in a
-  Compose UI test.
-- 2026-12-18 – The Compose compiler adds `ComposableSingletons$…` classes that keep lambdas in non-final static fields and
-  count as classes of the package – `ArchitectureTest`'s static-field rule excludes them by `haveNameNotMatching(".*\\.ComposableSingletons\\$.*")`,
-  because ArchUnit's simple name drops the part before the `$`, and `PackageStructureTest` counts them towards the 30
-  classes (make the lambda capture something, or inline it).
-- 2026-12-18 – Compose's `application { }` exits at once when no window is in its first composition, so the game is built
-  before it starts (`EventQueue.invokeAndWait` in `GameApplication.run`) – keep it so; the rule to start a change to a
-  window under Xvfb is in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md#desktop-convention-rules).
-- 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
-  (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
-- 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
-  more top-level Kotlin file or class breaks distribution – put a new one into a package of its topic (`compose.focus`).
-- 2026-12-18 – The settings measured 754 px on macOS but 797 px in the Linux CI with the same code, because the wider
-  letter spacing of `bodyLarge` wrapped the check boxes into one more row with Linux fonts – keep the settings labels at
-  `MicropolisTheme.type.label`, and do not compare pixel sizes measured on macOS with a tight limit.
-- 2026-12-18 – A tooltip that shows on focus is a popup with a second Compose root, so `onRoot()` fails with "found 2
-  nodes" in a test that focuses such a control – capture `onAllNodes(SemanticsMatcher("root") { it.isRoot })[0]`.
-- 2026-12-19 – `FocusRingPixels.showsFocusRing` (compose tests) compares a pixel with Material's default
-  `lightColorScheme().primary`, so it only sees the ring of content that is not wrapped in `MicropolisTheme`.
-- 2026-12-19 – A size test of a composable must measure it inside `MicropolisTheme`, because the theme raises the
-  small text styles to 16 sp; without it `SettingsContentSizeTest` measured the settings too small.
-- 2026-12-19 – Material3's `DropdownMenu` keeps 48 dp from the top of the window (`MenuVerticalMargin`), so a menu of
-  the 32 dp menu bar opened 16 dp below it, and it cannot place a submenu beside its item – the menus use `MenuPopup`
-  (`compose.window`) with a `PopupPositionProvider` of their own.
-- 2026-12-19 – Every build reformats the `*.kt` and `*.java` files with Spotless (also a failed one, at compile), so an
-  `sd` replacement written against the text before a build may miss it afterwards, and `sd` does not report a miss –
-  run `./gradlew spotlessApply` first, check with `sd --preview`, and look at the result with `rg` or `git diff`.
-- 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
-  modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
-  `FrameWindowScope`; give every new window or native dialog an owner.
-- 2026-12-19 – CI draws with DejaVu, which is wider than the fonts of a desktop, so a width test of a composable can
-  pass locally and fail in CI – point `FONTCONFIG_FILE` to a `fonts.conf` whose only `<dir>` is
-  `/usr/share/fonts/truetype/dejavu` and run the test with `--rerun`.
-- 2026-12-19 – A new `MicropolisTool` value needs icons (`FlatToolIconsTest`), a sound (`ToolSoundFilesTest`), texts in
-  all locales and a place in the palette, the pie menu and `ToolKeys`; one that builds nothing is excluded in
-  `MicropolisTool.changesCity`, which the preview, the playtest and `ToolGoldenMasterTest` read.
-- 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
-  one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
-- 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
-  `DialogButtons`, which presses the primary button – take Tab for the focus and consume Enter (`ReportContent`).
-- 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
-  long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – leave a third action out or put it into
-  the content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
-- 2026-12-19 – A problem report sends `GameOptions` and `CityOptions` as their records print themselves, so a new component
-  is in the report at once – never add one that holds a path, a name or other personal data; new facts go into
-  `ReportEvidence` and the list in `website/src/pages/privacy.astro`.
-- 2026-12-19 – A new class with its test class first showed `TooManyMethods` (10 per class, test classes too) only in the
-  full `-p <module> build` – run `.claude/scripts/quick-check.sh <module>` right after writing them, and put the money,
-  number and percent formats in `LocalizedNumbers` rather than in `GameFormats`; `sd` also turns `$` in a replacement into a
-  capture reference, so edit Java strings that contain `$` (money) with `Edit`.
-- 2026-12-19 – The language switches while the game runs (#409): `SettingsActions.apply` sets the default locale, then
-  `ShownLanguage` (called first in `MainWindow.reloadOptions`) gives the window `GuiLanguage`, which provides
-  `LocalGuiLocale` and makes every `rememberModelState` read again (`LocalModelReading`). A model that keeps a formatted
-  text must format it when it is read (`MessageEntry`) or get a `languageChanged()` in `ShownLanguage`'s list; a
-  new `remember` of something locale-dependent in a composable takes `LocalGuiLocale.current` as its key.
-- 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
-  pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
-  lacks (half a second), `push <dir>` sends back only edited bodies; replace text in them with `sd -F -- 'find' 'replace'` (the
-  `--` is needed when the text starts with `- `) and look at `diff` against the `.orig` file.
-- 2026-12-19 – Compose Desktop draws an `ImageBitmap` through `Image.makeFromBitmap`, which gives a mutable bitmap a new
-  image on every draw (without copying it on the CPU), so a GPU renderer uploads it as a new texture each frame – draw
-  large pictures that rarely change from a bitmap made with `setImmutable()` (`MapChunk`), which keeps its texture; a part
-  of a picture keeps the shader placement of the whole picture (`origin` in `MapScaling`), or scaling rounds differently.
-  On the CPU (software rendering) a runtime shader is interpreted and costs several times a plain image draw (pixelated map
-  at 1280 × 800: 0.3 ms as an image, 6.5 ms as the exact shader), which was accepted for exact pixels (#919).
-- 2026-12-19 – The events of `java.awt.desktop` (`UserSessionEvent`, `ScreenSleepEvent`) cannot be made headless
-  (`HeadlessException`) – declare the unread parameter of a listener `@Nullable` and pass `null` in its test
-  (`ScreenPresenceTest`).
-- 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
-  smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
-  the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
-- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
-  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
-  changed is not one of that module.
-- 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
-  clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
-  reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and call `scanLand()` of the parts once, no ticks.
-- 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
-  the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
-  every open menu itself; and `sd -F` replaces nothing without a message when the text changed (Spotless reformats), so
-  look for the result with `rg` or `git diff --stat` after each replacement.
-- 2026-12-19 – A step of the engine takes 20 µs, but took 7 ms in the game, because a `MapListener` runs for every step
-  (five a frame at the fastest speed) and the large map drew all looping tiles each time (#928) – profile the running
-  game, not only the engine, and time a step with Flight Recorder's `method-timing`
-  ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)); `jdk.CPUTimeSample` blames the wrong methods (safepoint bias), and wall
-  clock times of a benchmark vary with the builds of other sessions, so compare thread CPU time (`tools/StepProbe.java`).
-- 2026-12-19 – Moving the drawing of the small map from the step into a frame callback (`withFrameNanos`, woken by a
-  conflated `Channel`) cut the step to a quarter but raised the CPU time of the game by 40 %: of five reports a tick the
-  waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
-  channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
-  `energy.sh` and the number of frames ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)), not only the time of the step.
-- 2026-12-19 – PMD `DoNotUseThreads` flags every `Thread` in the source, `Thread.ofPlatform()` included – give work that
-  blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
-- 2026-12-20 – The constructor of `MainWindow` sits at the PMD `NcssCount` limit (59 statements) and `MainMenu` at `CouplingBetweenObjects` 20 – pass collaborators inline as arguments (`Restores` groups the two ways back), and a new switch in the settings goes to the section with room: the Game section is the tallest and `SettingsContentSizeTest` fails at 200 % in French with one more row there.
-- 2026-12-20 – jpackage resets the modification time of the JAR on every copy (also from a finished app image into a deb),
-  and an AOT cache (JEP 483) or any archive made beforehand checks it, so only an archive the installed game writes on
-  its first run can match (`packaging/jvm-options.sh`); the runtime that jlink makes has no CDS archive unless
-  `--generate-cds-archive` is given (which needs `bin/java`, so no `--strip-native-commands`), and without that archive
-  `-XX:+AutoCreateSharedArchive` only warns. Java's `user.home` comes from the system's user database, not from `$HOME`, so
-  a measurement with another home needs `JAVA_TOOL_OPTIONS=-Duser.home=…` next to `HOME=…`.
-- 2026-12-20 – Killing the `java` of a measurement under `xvfb-run` left its Xvfb server running (38 of them after one
-  session) – end the whole process group, and look at `pgrep -x Xvfb` and `pgrep -af micropolis` after every series.
-- 2026-12-20 – On Windows PowerShell a `gh --jq` expression with `|` or `\(...)` fails ("unknown arguments") because the shell
-  mangles the quotes – read with `--json <fields> | ConvertFrom-Json` and filter in PowerShell; `.claude/scripts/actionlint.ps1`
-  runs the pinned actionlint there (it also reports ShellCheck findings of the workflows if `shellcheck` is on the `PATH`),
-  and the "State" section of an issue can be stale (#922 asked for what #1041 had merged), so compare it with `main` first
-  (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
-  (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
-  machine.
-- 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
-- 2026-12-20 – The Android lint of the compose module (`ModifierParameter`: a composable's `Modifier` parameter is named
-  `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
-  changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
-  (half a minute).
+- `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the findings and
+  then the tests (and the coverage gate, without `--tests`) of one module – run it right after writing a class and its
+  test, because PMD findings (`TooManyMethods`, also in test classes) show in no `test --tests` run.
+- Every build reformats the sources (section 3), so text you want to replace may have changed, and `sd` reports no
+  miss – look at the result with `rg` or `git diff`.
+- `MainWindow` sits at its PMD limits and the window module at its coverage gate – put new logic into the client or
+  the compose module and keep one call in `MainWindow`.
+- The working directory carries over between shell calls of an agent – start each command with `cd <worktree> &&`.
 
