@@ -76,6 +76,7 @@ import micropolisj.presentation.client.persistence.CheckpointRestore;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
@@ -324,16 +325,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             actions,
             preferences,
             files,
-            new AutosaveRestore(
-                files, autosave, new CityReader(cities), prompts, simulation, changes),
-            new CheckpointRestore(
-                files,
-                checkpoint,
-                new CityReader(cities),
-                prompts,
-                destructionPrompts,
-                simulation,
-                changes),
+            new Restores(
+                new AutosaveRestore(
+                    files, autosave, new CityReader(cities), prompts, simulation, changes),
+                new CheckpointRestore(
+                    files,
+                    checkpoint,
+                    new CityReader(cities),
+                    prompts,
+                    destructionPrompts,
+                    simulation,
+                    changes)),
             recent,
             zoom,
             windows,

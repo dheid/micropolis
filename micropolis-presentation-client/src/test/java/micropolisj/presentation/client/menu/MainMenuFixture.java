@@ -19,6 +19,7 @@ import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -82,15 +83,16 @@ final class MainMenuFixture {
                 new AlwaysConfirmed()),
             new SettingsActions(settings, new NoSettingsSurface(), () -> {}),
             files,
-            new AutosaveRestore(
-                files,
-                autosave,
-                new CityReader(() -> new City(new Random(3))),
-                prompts,
-                simulation,
-                changes),
-            CheckpointFixtures.restore(
-                files, autosaves, city::getStorage, prompts, simulation, changes),
+            new Restores(
+                new AutosaveRestore(
+                    files,
+                    autosave,
+                    new CityReader(() -> new City(new Random(3))),
+                    prompts,
+                    simulation,
+                    changes),
+                CheckpointFixtures.restore(
+                    files, autosaves, city::getStorage, prompts, simulation, changes)),
             recent,
             new MapZoom(new MapView(120, 100, 16), settings),
             windows,
