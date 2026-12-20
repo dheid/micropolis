@@ -32,7 +32,7 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
   population milestones, disasters and solved problems.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
-- **Start anywhere:** 23 sample cities, seven scenarios of the original plus Berlin, and your own saves.
+- **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
   back to a new year or to just before a disaster.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
@@ -154,7 +154,7 @@ forgets one you are not playing. When you save, the moments go
 into a file of their own next to the city (`town.history` for `town.cty`), which you may delete at any time. Time travel
 can be switched off in the settings, under Comfort and Access.
 
-**Sample Cities…** in the Game menu and in the start window opens one of 23 cities of the original, such as
+**Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.
 
