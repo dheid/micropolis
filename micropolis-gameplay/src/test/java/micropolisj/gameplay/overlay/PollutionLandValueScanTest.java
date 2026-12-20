@@ -17,7 +17,8 @@ class PollutionLandValueScanTest {
       new PollutionLandValueScan(
           parts.getMap(),
           new PopulationDensityScan(parts.getMap(), parts.getZones()),
-          city.getRandom());
+          city.getRandom(),
+          city.getSettings());
   private final OverlayGrid crime =
       new OverlayGrid(
           city.getCityMap().getWidth(), city.getCityMap().getHeight(), OverlayGrid.HALF);

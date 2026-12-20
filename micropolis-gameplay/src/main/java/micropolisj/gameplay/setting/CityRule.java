@@ -19,8 +19,11 @@ public enum CityRule {
   /** An earthquake opens a notice with its place, like the other disasters (#492). */
   EARTHQUAKE_NOTICE(2),
 
+  /** Pollution falls smoothly with the distance from its source (#403). */
+  GAUSSIAN_POLLUTION(3),
+
   /** Police and fire stations protect what they reach along roads (#394). */
-  ROAD_BOUND_COVERAGE(3);
+  ROAD_BOUND_COVERAGE(4);
 
   @Getter private final int bit;
 }

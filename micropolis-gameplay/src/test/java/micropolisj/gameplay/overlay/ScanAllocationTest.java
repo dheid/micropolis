@@ -8,6 +8,7 @@ import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class ScanAllocationTest {
@@ -44,7 +45,22 @@ class ScanAllocationTest {
         new PollutionLandValueScan(
             parts.getMap(),
             new PopulationDensityScan(parts.getMap(), parts.getZones()),
-            city.getRandom());
+            city.getRandom(),
+            city.getSettings());
+    OverlayView crime = city.getMapSource().overlays().crime();
+
+    assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
+  }
+
+  @Test
+  void scanningPollutionWithTheGaussianRuleAllocatesNothing() {
+    city.getSettings().setMode(GameMode.MODERN);
+    PollutionLandValueScan scan =
+        new PollutionLandValueScan(
+            parts.getMap(),
+            new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            city.getRandom(),
+            city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
 
     assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);

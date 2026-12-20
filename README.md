@@ -227,7 +227,8 @@ chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on
 
 A city is played in one of two modes: **Classic** (the default) is the original game, **Modern** is its optional
 superset with its own graphics (none are drawn yet, so it looks the same) and changed rules, for example a query tool
-that names hospitals, churches, parks and coal smoke. **Options → Game Mode**
+that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
+**Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
