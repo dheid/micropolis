@@ -56,7 +56,7 @@ internal fun GameWindowContent(
       WindowSlots(
         menuBar = { InterfaceScale(zoom) { menuBar() } },
         status = { parts.status.Content { parts.demand.Content() } },
-        tools = { parts.tools.Content() },
+        tools = { parts.tools.Content(parts.map.state.graphics) },
         map = {
           MapWithNotice(
             { parts.map.Content() },
@@ -64,7 +64,7 @@ internal fun GameWindowContent(
           )
         },
         graphs = { parts.graphs.Content() },
-        side = { parts.side.Content() },
+        side = { parts.side.Content(parts.map.state.graphics) },
       ),
       WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
       layout,

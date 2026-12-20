@@ -3,9 +3,9 @@ package micropolisj.presentation.client.maplook;
 import java.util.List;
 
 /**
- * Where the pictures of the large map come from: a folder below {@code /game-images/}, the classic
- * set having none. A set need not hold every picture, because the classic one stands in for each it
- * lacks.
+ * Where the pictures of the maps and the tool icons come from: a folder below {@code
+ * /game-images/}, the classic set having none. A set need not hold every picture, because the
+ * classic one stands in for each it lacks.
  */
 public record GraphicsSet(String folder) {
   private static final GraphicsSet CLASSIC = new GraphicsSet("");

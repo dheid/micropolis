@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.pie.PieBox
 import micropolisj.presentation.client.pie.PieKind
 import micropolisj.presentation.client.pie.PieLayout
@@ -37,7 +38,7 @@ import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.guiText
-import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.loadIcon
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val HIGHLIGHT = 0.18f
@@ -50,7 +51,12 @@ private val PLATE_SHAPE = RoundedCornerShape(8.dp)
  * to the map. [pixelScale] is the pixels of the screen per pixel of the map.
  */
 @Composable
-internal fun PieMenuOverlay(menu: PieMenu, open: PieView?, pixelScale: Float) {
+internal fun PieMenuOverlay(
+  menu: PieMenu,
+  open: PieView?,
+  pixelScale: Float,
+  graphics: GraphicsSet,
+) {
   if (open == null || !open.visible()) {
     return
   }
@@ -62,7 +68,7 @@ internal fun PieMenuOverlay(menu: PieMenu, open: PieView?, pixelScale: Float) {
     boxes.forEach { box ->
       val offset =
         with(density) { IntOffset(box.x().dp.roundToPx(), box.y().dp.roundToPx()) } + middle
-      PieEntry(menu, open, box, Modifier.offset { offset })
+      PieEntry(menu, open, box, graphics, Modifier.offset { offset })
     }
     PiePlate(open, Modifier.centeredAt(middle + IntOffset(0, top)))
   }
@@ -77,7 +83,13 @@ private fun Modifier.centeredAt(spot: IntOffset): Modifier = layout { measurable
 }
 
 @Composable
-private fun PieEntry(menu: PieMenu, open: PieView, box: PieBox, modifier: Modifier) {
+private fun PieEntry(
+  menu: PieMenu,
+  open: PieView,
+  box: PieBox,
+  graphics: GraphicsSet,
+  modifier: Modifier,
+) {
   val slot = open.kind().slots()[box.index()]
   val active = open.active() == box.index()
   val name = entryName(open.kind(), box.index())
@@ -108,7 +120,7 @@ private fun PieEntry(menu: PieMenu, open: PieView, box: PieBox, modifier: Modifi
       Text("$name ▸", fontWeight = FontWeight.SemiBold, softWrap = false)
     } else {
       PixelImage(
-        entryIcon(guiText("tool.${tool.name}.selected_icon")),
+        entryIcon(graphics, guiText("tool.${tool.name}.selected_icon")),
         LocalDensity.current.density.roundToInt().coerceAtLeast(1),
       )
     }
@@ -116,8 +128,8 @@ private fun PieEntry(menu: PieMenu, open: PieView, box: PieBox, modifier: Modifi
 }
 
 @Composable
-private fun entryIcon(resource: String): ImageBitmap =
-  remember(resource) { loadGameImage(resource) }
+private fun entryIcon(graphics: GraphicsSet, resource: String): ImageBitmap =
+  remember(graphics, resource) { loadIcon(graphics, resource) }
 
 @Composable
 private fun entryName(kind: PieKind, index: Int): String {

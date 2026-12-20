@@ -11,6 +11,7 @@ import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.layout.WindowViews
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -46,10 +47,10 @@ public class SidePanel(
 
   /** The panel, as the window lays it out. */
   @Composable
-  internal fun Content() {
+  internal fun Content(graphics: GraphicsSet) {
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        SidePanelScreen(state, views.miniMap, messages, shown, shower)
+        SidePanelScreen(state, views.miniMap, messages, shown, shower, graphics)
       }
     }
   }

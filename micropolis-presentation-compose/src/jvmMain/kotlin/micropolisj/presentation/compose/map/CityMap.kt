@@ -149,7 +149,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         )
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
-          InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale) }
+          InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale, state.graphics) }
         }
       }
       // the scroll bars take the thin style of the theme (LocalScrollbarStyle)

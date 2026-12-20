@@ -1,7 +1,10 @@
 package micropolisj.presentation.compose.minimap
 
+import androidx.compose.ui.graphics.asSkiaBitmap
 import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapScene
+import micropolisj.presentation.compose.loadGameImage
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.ColorAlphaType
@@ -22,7 +25,10 @@ private val NEAREST = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
  * The tiles at the size of the small map, each made once: the layers of a tile are scaled to three
  * pixels with Skia's nearest neighbor sampling and drawn one over the other.
  */
-internal class MiniMapTileImages(private val frames: TileFrames) {
+internal class MiniMapTileImages(
+  private val frames: TileFrames,
+  private val set: GraphicsSet = GraphicsSet.classic(),
+) {
   private val images = arrayOfNulls<IntArray>(frames.tileCount)
   private val sheets = mutableMapOf<String, Image>()
 
@@ -58,10 +64,7 @@ internal class MiniMapTileImages(private val frames: TileFrames) {
 
   private fun sheet(name: String): Image =
     sheets.getOrPut(name) {
-      val resource = "/game-images/tiles/$name.png"
-      val stream =
-        checkNotNull(MiniMapTileImages::class.java.getResourceAsStream(resource)) { resource }
-      Image.makeFromEncoded(stream.use { it.readBytes() })
+      Image.makeFromBitmap(loadGameImage(set, "tiles", "$name.png").asSkiaBitmap())
     }
 }
 

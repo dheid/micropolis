@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.ZoneFilter
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.minimap.ViewFrame
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -58,7 +59,7 @@ private data class Shown(
  * the focus. The zone filter map has its sliders below it.
  */
 @Composable
-public fun MiniMapScreen(model: MiniMapModel) {
+public fun MiniMapScreen(model: MiniMapModel, graphics: GraphicsSet = GraphicsSet.classic()) {
   val shown by
     rememberModelState(
       model,
@@ -75,7 +76,7 @@ public fun MiniMapScreen(model: MiniMapModel) {
   ) {
     MapChoice(shown.state, model::select)
     Box {
-      MiniMapView(model, shown)
+      MiniMapView(model, shown, graphics)
       if (shown.vehicles) {
         VehicleLayer(shown.city, Modifier.matchParentSize())
       }
@@ -90,7 +91,7 @@ public fun MiniMapScreen(model: MiniMapModel) {
 }
 
 @Composable
-private fun MiniMapView(model: MiniMapModel, shown: Shown) {
+private fun MiniMapView(model: MiniMapModel, shown: Shown, graphics: GraphicsSet) {
   val tiles = shown.city.tiles()
   val locale = LocalGuiLocale.current
   val panKeys = remember(locale) { PanKeys(locale) }
@@ -106,6 +107,7 @@ private fun MiniMapView(model: MiniMapModel, shown: Shown) {
     state = shown.state,
     frame = shown.frame,
     filter = shown.filter,
+    graphics = graphics,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)
