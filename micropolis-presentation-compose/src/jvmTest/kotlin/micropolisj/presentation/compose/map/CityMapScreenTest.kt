@@ -24,6 +24,7 @@ import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.effect.fallingField
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -65,6 +66,23 @@ class CityMapScreenTest {
     }
 
     assertThat(tools.calls).contains("begin 10,10", "finish")
+  }
+
+  @Test
+  fun beginsAStrokeBelowRunningParticles() = runComposeUiTest {
+    state.particles = fallingField()
+    state.particlesRunning = true
+    mainClock.autoAdvance = false
+    show()
+    mainClock.advanceTimeBy(100)
+
+    onNodeWithContentDescription(MAP).performMouseInput {
+      moveTo(tile(10))
+      press()
+      release()
+    }
+
+    assertThat(tools.calls).contains("begin 10,10")
   }
 
   @Test

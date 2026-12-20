@@ -14,6 +14,7 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.particle.ParticleField
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -56,6 +57,16 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Recolors the tiles; a new tint draws the atlas and the map anew. */
   public var tint: TileTint by mutableStateOf(TileTints.none())
 
+  /** The particles that lie over the map; none are drawn without one. */
+  public var particles: ParticleField? by mutableStateOf(null)
+
+  /** Whether the particles move, which only the state of the game decides. */
+  public var particlesRunning: Boolean by mutableStateOf(false)
+
+  /** Whether no particle is drawn, because the player asked for less motion. */
+  internal var isMotionReduced: Boolean by mutableStateOf(false)
+    private set
+
   /** The notes drawn on the map with chalk; they last as long as the city is shown. */
   public val chalk: ChalkBoard = ChalkBoard()
 
@@ -77,6 +88,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Stops the shake and lets the bolt of zones without power show steadily. */
   public fun setReducedMotion(reduced: Boolean) {
     motion.setReducedMotion(reduced)
+    isMotionReduced = reduced
+    if (reduced) particlesRunning = false
     layer?.drawAll()
   }
 
