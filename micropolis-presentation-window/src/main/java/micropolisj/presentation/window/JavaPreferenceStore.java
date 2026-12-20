@@ -8,9 +8,18 @@ import micropolisj.presentation.client.setting.PreferenceStore;
 /** A {@link PreferenceStore} backed by a {@link Preferences} node. */
 @RequiredArgsConstructor
 public final class JavaPreferenceStore implements PreferenceStore {
+  private static final String PLAYER_NODE = "/micropolisj/gui";
   private static final System.Logger LOGGER = System.getLogger(JavaPreferenceStore.class.getName());
 
   private final Preferences node;
+
+  /**
+   * The settings of the player. The node is the one of the package the settings class lived in
+   * until 2.3.0; a fixed path keeps existing settings when the class moves.
+   */
+  public static JavaPreferenceStore ofPlayer() {
+    return new JavaPreferenceStore(Preferences.userRoot().node(PLAYER_NODE));
+  }
 
   @Override
   public String get(String key, String defaultValue) {

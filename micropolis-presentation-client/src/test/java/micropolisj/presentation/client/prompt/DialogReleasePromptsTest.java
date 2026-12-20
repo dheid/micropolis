@@ -14,6 +14,18 @@ class DialogReleasePromptsTest {
   }
 
   @Test
+  void allowsTheCheckWhenTheFirstButtonIsPressed() {
+    assertThat(new DialogReleasePrompts(spec -> completedStage(0)).confirmStartupChecks())
+        .isCompletedWithValue(true);
+  }
+
+  @Test
+  void keepsTheCheckOffWhenTheQuestionIsClosed() {
+    assertThat(new DialogReleasePrompts(spec -> completedStage(1)).confirmStartupChecks())
+        .isCompletedWithValue(false);
+  }
+
+  @Test
   void opensNothingWhenTheMessageIsClosed() {
     assertThat(new DialogReleasePrompts(spec -> completedStage(1)).confirmOpenRelease("2.10.0"))
         .isCompletedWithValue(false);

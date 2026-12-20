@@ -26,12 +26,14 @@ class SettingsModelSwitchesTest {
     model.setPauseInBackground(false);
     model.setPieMenu(false);
     model.setToolSounds(false);
+    model.setUpdateCheck(true);
     model.setZoom(32);
 
     assertThat(model.getOptions())
         .isEqualTo(
             GameOptions.defaults()
                 .withToolSounds(false)
+                .withUpdateCheck(true)
                 .withAutosave(false)
                 .withCheckpoint(false)
                 .withPauseInBackground(false)

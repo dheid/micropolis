@@ -81,19 +81,6 @@ public final class PromptSpecs {
         strings.getString("main.replace"));
   }
 
-  /** Open Release Page and Close; opening is the default and harmless. */
-  public PromptSpec newRelease(String version) {
-    return new PromptSpec(
-        strings.getString("menu.help.updates"),
-        MessageFormat.format(strings.getString("update.newer"), version),
-        "",
-        List.of(strings.getString("update.open"), strings.getString(CLOSE)),
-        0,
-        1,
-        PromptKind.INFORMATION,
-        PromptSpec.NONE);
-  }
-
   public PromptSpec disaster(Disaster disaster) {
     return confirmation(
         strings.getString("menu.disasters." + disaster.name()),

@@ -34,6 +34,7 @@ class GameOptionsTest {
                 /* undo= */ false,
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
+                /* updateCheck= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -61,6 +62,7 @@ class GameOptionsTest {
                 /* undo= */ false,
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
+                /* updateCheck= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -88,6 +90,7 @@ class GameOptionsTest {
                 /* undo= */ false,
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
+                /* updateCheck= */ false,
                 /* switchedOff= */ Set.of()));
   }
 

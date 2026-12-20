@@ -88,6 +88,24 @@ class SettingsContentTest {
   }
 
   @Test
+  fun showsTheUpdateCheckOffUntilTheOptIn() = runComposeUiTest {
+    show()
+    section("Sound and Input")
+
+    onNodeWithText("Check for Updates at Start").assertIsOff()
+  }
+
+  @Test
+  fun switchesTheUpdateCheckOn() = runComposeUiTest {
+    show()
+    section("Sound and Input")
+
+    onNodeWithText("Check for Updates at Start").performClick()
+
+    assertThat(save().updateCheck()).isTrue()
+  }
+
+  @Test
   fun switchesUndoOn() = runComposeUiTest {
     show()
 

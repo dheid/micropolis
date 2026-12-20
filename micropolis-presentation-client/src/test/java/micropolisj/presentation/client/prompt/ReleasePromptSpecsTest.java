@@ -6,10 +6,10 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import org.junit.jupiter.api.Test;
 
-class PromptSpecsReleaseTest {
+class ReleasePromptSpecsTest {
 
-  private final PromptSpecs specs =
-      new PromptSpecs(ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH));
+  private final ReleasePromptSpecs specs =
+      new ReleasePromptSpecs(ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH));
 
   @Test
   void namesTheVersionOfTheNewRelease() {

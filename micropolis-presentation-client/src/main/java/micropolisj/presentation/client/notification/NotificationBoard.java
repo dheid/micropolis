@@ -1,8 +1,14 @@
 package micropolisj.presentation.client.notification;
 
+import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
+
 import com.google.common.base.Preconditions;
+import java.net.URI;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
@@ -20,6 +26,7 @@ public final class NotificationBoard {
   @Getter private @Nullable NotificationView view;
 
   private final List<Runnable> listeners = new ArrayList<>();
+  private BooleanSupplier linkOpener = () -> false;
   private boolean opening = true;
 
   // the message of the open notice, to word it again in another language
@@ -45,6 +52,29 @@ public final class NotificationBoard {
     if (opening && NotificationModel.opensNotice(message)) {
       openMessage = message;
       open(NotificationModel.ofMessage(message, place));
+    }
+  }
+
+  /**
+   * Opens a notice about a newer release, which stays until the player closes it; its button opens
+   * the release page with {@code browser}.
+   */
+  public void announceRelease(String version, String address, Predicate<URI> browser) {
+    openMessage = null;
+    linkOpener = () -> browser.test(URI.create(address));
+    open(
+        new Notice(
+            STRINGS.getString("update.notice_title"),
+            MessageFormat.format(STRINGS.getString("update.newer"), version),
+            NoticeKind.MILESTONE,
+            null,
+            address));
+  }
+
+  /** Opens the page the notice offers and closes it; it stays open if no browser starts. */
+  public void openLink() {
+    if (view != null && linkOpener.getAsBoolean()) {
+      dismiss();
     }
   }
 
