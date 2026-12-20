@@ -11,12 +11,18 @@ package micropolisj.gameplay.overlay;
 import micropolisj.foundation.view.OverlayView;
 
 /**
- * The ways the original spreads overlay values to the neighboring sections. Each one reads only the
- * source and overwrites every value of the target, which therefore must be another grid.
+ * The ways overlay values spread to the neighboring sections, the original ones and those of the
+ * modern mode. Each one reads only the source and overwrites every value of the target, which
+ * therefore must be another grid.
  */
 final class Smoothing {
 
   private static final int MAX_DIFFUSED = 255;
+
+  /** The binomial weights, close to a Gaussian with a sigma of one cell, that is two tiles. */
+  private static final int[] GAUSSIAN_WEIGHTS = {1, 4, 6, 4, 1};
+
+  private static final int GAUSSIAN_TOTAL = 16;
 
   private Smoothing() {}
 
@@ -38,6 +44,34 @@ final class Smoothing {
         // unsigned shift: the average stays correct if the sum overflows (values are never
         // negative)
         target.setCell(column, row, sum >>> 1);
+      }
+    }
+  }
+
+  /**
+   * The pollution of the modern mode: rows from {@code source} into {@code spare}, columns from
+   * there into {@code target}, so that it falls smoothly with the distance.
+   */
+  static void gaussian(OverlayView source, OverlayGrid spare, OverlayGrid target) {
+    weighAlong(source, spare, 1, 0);
+    weighAlong(spare, target, 0, 1);
+  }
+
+  /** One pass of the kernel; cells outside the map count as 0. */
+  private static void weighAlong(
+      OverlayView source, OverlayGrid target, int columnStep, int rowStep) {
+    int radius = GAUSSIAN_WEIGHTS.length / 2;
+    for (int row = 0; row < source.getRows(); row++) {
+      for (int column = 0; column < source.getColumns(); column++) {
+        int sum = 0;
+        for (int i = 0; i < GAUSSIAN_WEIGHTS.length; i++) {
+          int x = column + (i - radius) * columnStep;
+          int y = row + (i - radius) * rowStep;
+          if (x >= 0 && x < source.getColumns() && y >= 0 && y < source.getRows()) {
+            sum += GAUSSIAN_WEIGHTS[i] * source.cellAt(x, y);
+          }
+        }
+        target.setCell(column, row, Math.min(sum / GAUSSIAN_TOTAL, MAX_DIFFUSED));
       }
     }
   }

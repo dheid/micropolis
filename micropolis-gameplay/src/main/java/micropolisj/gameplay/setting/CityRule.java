@@ -14,7 +14,10 @@ public enum CityRule {
   DECAYING_POWER_CROSSINGS(0),
 
   /** The query tool names hospitals, churches, parks and the smoke of coal plants (#439). */
-  EXACT_QUERY_NAMES(1);
+  EXACT_QUERY_NAMES(1),
+
+  /** Pollution falls smoothly with the distance from its source (#403). */
+  GAUSSIAN_POLLUTION(2);
 
   @Getter private final int bit;
 }

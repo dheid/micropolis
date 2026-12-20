@@ -19,6 +19,8 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -39,6 +41,7 @@ final class PollutionLandValueScan implements Checkpointed {
   private final CityMap map;
   private final PopulationDensityScan population;
   private final RandomGenerator random;
+  private final CitySettings settings;
 
   @Getter(AccessLevel.PACKAGE)
   private final OverlayGrid pollution;
@@ -51,15 +54,23 @@ final class PollutionLandValueScan implements Checkpointed {
   private final OverlayGrid emitted;
   private final OverlayGrid smoothed;
 
+  /** Scratch of the Gaussian kernel, overwritten by each pass, so it is no state. */
+  private final OverlayGrid spare;
+
   @Getter private int pollutionAverage;
   @Getter private int landValueAverage;
   private int worstX;
   private int worstY;
 
-  PollutionLandValueScan(CityMap map, PopulationDensityScan population, RandomGenerator random) {
+  PollutionLandValueScan(
+      CityMap map,
+      PopulationDensityScan population,
+      RandomGenerator random,
+      CitySettings settings) {
     this.map = map;
     this.population = population;
     this.random = random;
+    this.settings = settings;
     int width = map.getWidth();
     int height = map.getHeight();
     pollution = new OverlayGrid(width, height, OverlayGrid.HALF);
@@ -68,6 +79,7 @@ final class PollutionLandValueScan implements Checkpointed {
     features = new OverlayGrid(width, height, OverlayGrid.QUARTER);
     emitted = new OverlayGrid(width, height, OverlayGrid.HALF);
     smoothed = new OverlayGrid(width, height, OverlayGrid.HALF);
+    spare = new OverlayGrid(width, height, OverlayGrid.HALF);
   }
 
   /** Takes over the averages of a city file until the next scan. */
@@ -103,11 +115,21 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     landValueAverage = count == 0 ? 0 : total / count;
 
-    Smoothing.diffuse(emitted, smoothed);
-    Smoothing.diffuse(smoothed, emitted);
+    spreadPollution();
     applyPollution();
 
     Smoothing.blendTerrain(features, terrain);
+  }
+
+  /** Smooths the emissions twice, the result ends in {@code emitted} again. */
+  private void spreadPollution() {
+    if (settings.has(CityRule.GAUSSIAN_POLLUTION)) {
+      Smoothing.gaussian(emitted, spare, smoothed);
+      Smoothing.gaussian(smoothed, spare, emitted);
+    } else {
+      Smoothing.diffuse(emitted, smoothed);
+      Smoothing.diffuse(smoothed, emitted);
+    }
   }
 
   /**
