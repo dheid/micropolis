@@ -334,11 +334,20 @@ case "$(uname -s)" in
     uninstall='Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
     entry="$(powershell -NoProfile -Command "Get-ItemProperty 'HKCU:\\$uninstall','HKLM:\\$uninstall' \
       -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Micropolis' |
-      ForEach-Object { \$_.Publisher + '|' + \$_.URLInfoAbout }")" || true # exit 1 on any silenced error
+      ForEach-Object { \$_.Publisher + '|' + \$_.URLInfoAbout + '|' + \$_.PSChildName }" | tr -d '\r')" \
+      || true # exit 1 on any silenced error
     grep -q "^Daniel Heid|https://micropolis.daniel-heid.de" <<< "$entry" \
       || { echo "Package metadata: publisher or homepage is missing: '$entry'" >&2; exit 1; }
     # package.sh installs per user (--win-per-user-install)
     check_running "$(cygpath -u "$LOCALAPPDATA")/Micropolis/Micropolis.exe"
+    # check-msi-upgrade.ps1, the next step of a release build, needs a machine without the game
+    if ! MSYS_NO_PATHCONV=1 timeout 180 msiexec /x "${entry##*|}" /qn /norestart \
+      /l*v "$(cygpath -w "$PWD/build/msi-uninstall.log")"; then
+      echo "Uninstalling failed or timed out; tail of the installer log:" >&2
+      tail -n 60 build/msi-uninstall.log >&2 || true
+      exit 1
+    fi
+    echo "OK: uninstalled"
     ;;
   *) echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
 esac

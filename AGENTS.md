@@ -1100,4 +1100,8 @@ once they turn into a general rule; delete them once fixed.
   (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
   machine.
 - 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
+- 2026-12-20 – The Android lint of the compose module (`ModifierParameter`: a composable's `Modifier` parameter is named
+  `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
+  changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
+  (half a minute).
 

@@ -45,6 +45,11 @@ public final class NewCityChooser {
     level = Math.clamp(newLevel, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
   }
 
+  /** The number of the shown map, counted from 1 for the first one of this chooser. */
+  public int getMapNumber() {
+    return previousMaps.size() + 1;
+  }
+
   public boolean hasPrevious() {
     return !previousMaps.isEmpty();
   }
