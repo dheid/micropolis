@@ -21,6 +21,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.compose.TileSheets
+import org.jetbrains.skia.Bitmap
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
 internal const val SHEET_TILE: Int = 16
@@ -78,6 +79,8 @@ internal class MapLayer(
   /** Counts the changes of the picture, so that the map draws again when it changed. */
   var tilesVersion: Int by mutableIntStateOf(0)
     private set
+
+  private val tileNumbers = TileNumbers(tiles, motion, frames)
 
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
@@ -152,9 +155,13 @@ internal class MapLayer(
 
   private fun chunkRowOf(pixel: Int): Int = (pixel / CHUNK_PIXELS).coerceIn(0, chunkRows - 1)
 
-  /** Frees the pictures of the chunks. */
+  /** The number of the tile at each place, as the picture the tile shader reads. */
+  fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
+
+  /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
+    tileNumbers.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {

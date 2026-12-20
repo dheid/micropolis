@@ -1,0 +1,83 @@
+package micropolisj.presentation.compose.map
+
+import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.client.map.AnimatedTiles
+import micropolisj.presentation.client.map.MapMotion
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.ImageInfo
+
+/**
+ * The number of the tile the map shows at each place, as a picture of one pixel per tile for the
+ * tile shader: the low byte of the number in red, the high byte in green.
+ */
+internal class TileNumbers(
+  private val tiles: AnimatedTiles,
+  private val motion: MapMotion,
+  private val frames: TileFrames,
+) {
+  private val width = tiles.width
+  private val height = tiles.height
+  private var shown = ByteArray(width * height * BYTES_PER_PIXEL)
+  private var next = ByteArray(width * height * BYTES_PER_PIXEL)
+  private var picture: Bitmap? = null
+  private var pictureVersion = 0
+
+  /**
+   * The picture of the tiles as they are at [version]; the same object as long as no number
+   * changed.
+   */
+  fun picture(version: Int): Bitmap {
+    val current = picture
+    if (current != null && version == pictureVersion) {
+      return current
+    }
+    pictureVersion = version
+    fillNext()
+    if (current != null && next.contentEquals(shown)) {
+      return current
+    }
+    val swapped = shown
+    shown = next
+    next = swapped
+    current?.close()
+    val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.PREMUL)
+    val bytes = shown
+    val rowBytes = width * BYTES_PER_PIXEL
+    val made =
+      Bitmap().apply {
+        installPixels(info, bytes, rowBytes)
+        setImmutable()
+      }
+    picture = made
+    return made
+  }
+
+  private companion object {
+    const val BYTES_PER_PIXEL = 4
+    const val BYTE_MASK = 0xff
+    const val BYTE_BITS = 8
+  }
+
+  /** Frees the picture. */
+  fun release() {
+    picture?.close()
+    picture = null
+  }
+
+  // a plain loop, because it runs for every place of the map after each change
+  private fun fillNext() {
+    var at = 0
+    for (y in 0 until height) {
+      for (x in 0 until width) {
+        val number = frames.tileNumber(motion.shownTile(tiles, x, y))
+        next[at] = 0
+        next[at + 1] = (number shr BYTE_BITS).toByte()
+        next[at + 2] = (number and BYTE_MASK).toByte()
+        next[at + 3] = BYTE_MASK.toByte()
+        at += BYTES_PER_PIXEL
+      }
+    }
+  }
+}

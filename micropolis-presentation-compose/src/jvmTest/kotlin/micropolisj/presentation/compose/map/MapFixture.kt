@@ -78,6 +78,7 @@ internal fun sceneOf(
   cursor: ToolMark? = null,
   chalk: List<ChalkLine> = emptyList(),
   sprites: Array<SpriteView> = layer.city.sprites().get(),
+  tilesByShader: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -90,6 +91,7 @@ internal fun sceneOf(
     preview = null,
     chalk = chalk,
     scaling = scaling,
+    tilesByShader = tilesByShader,
   )
 
 /**
