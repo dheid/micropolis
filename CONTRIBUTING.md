@@ -388,8 +388,9 @@ expires; renew it in time.
 **Chocolatey** (`micropolis-java` in the [Chocolatey Community Repository](https://community.chocolatey.org/packages);
 the id is free, checked on 2026-12-20). The package in [`packaging/chocolatey`](packaging/chocolatey) holds no
 installer: its install script downloads the MSI of the release and checks its SHA-256. The job `publish-chocolatey`
-fills in the checksum, the description and the release notes URL, runs `choco pack`, installs and removes the package
-once on the runner and then pushes it. Like winget it only pushes a signed MSI, so set up Windows code signing first.
+fills in the checksum, the description and the release notes URL (`prepare.ps1`), runs `choco pack`, installs and
+removes the package once on the runner and then pushes it. After a change to the package files run
+`packaging/chocolatey/check.ps1` (a second, without `choco` or a release). Like winget it only pushes a signed MSI, so set up Windows code signing first.
 Then, once:
 
 - Create an account on community.chocolatey.org and copy its API key.

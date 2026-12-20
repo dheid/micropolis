@@ -268,24 +268,9 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $version = $env:TAG_NAME.Substring(1)
-          $msi = "Micropolis-$version.msi"
-          $sha256 = (Get-Content SHA256SUMS | Where-Object { $_ -match "^([0-9a-f]{64}) [ *]$([regex]::Escape($msi))$" } |
-            ForEach-Object { $Matches[1] })
-          if (@($sha256).Count -ne 1) { throw "SHA256SUMS has no single line for $msi" }
-          if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $sha256) { throw "The checksum of $msi differs from SHA256SUMS" }
-          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$env:TAG_NAME/$msi"
-          $notes = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG_NAME"
-          $paragraphs = (Get-Content packaging/description.txt -Raw -Encoding utf8).Trim() -replace "`r`n", "`n"
-          $summary = ($paragraphs -split "`n`n")[0] -replace "`n", ' '
-          New-Item -ItemType Directory choco | Out-Null
-          Copy-Item packaging/chocolatey/tools choco/tools -Recurse
-          (Get-Content packaging/chocolatey/tools/chocolateyinstall.ps1 -Raw).Replace('@URL@', $url).Replace('@SHA256@', $sha256) |
-            Set-Content choco/tools/chocolateyinstall.ps1 -Encoding utf8
-          (Get-Content packaging/chocolatey/micropolis-java.nuspec -Raw).
-            Replace('@SUMMARY@', [Security.SecurityElement]::Escape($summary)).
-            Replace('@DESCRIPTION@', [Security.SecurityElement]::Escape($paragraphs)).
-            Replace('@RELEASE_NOTES_URL@', $notes) |
-            Set-Content choco/micropolis-java.nuspec -Encoding utf8
+          ./packaging/chocolatey/check.ps1
+          ./packaging/chocolatey/prepare.ps1 -Tag $env:TAG_NAME -Output choco `
+            -ReleasesUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases"
           choco pack choco/micropolis-java.nuspec --version $version --outputdirectory choco
           choco install micropolis-java --source "$PWD\choco" --version $version -y
           choco uninstall micropolis-java -y
