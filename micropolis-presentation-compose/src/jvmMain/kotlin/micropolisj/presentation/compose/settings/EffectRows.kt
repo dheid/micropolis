@@ -12,21 +12,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.GpuUse
 import micropolisj.presentation.client.setting.MapEffect
+import micropolisj.presentation.client.settingspanel.EffectListHeight
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.map.LocalGpuRendering
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// about five rows; with the title and the margins the dialog keeps the height of the longest
-// section
-private val LIST_MAX_HEIGHT = 210.dp
+/**
+ * The height the dialog may have at most (the room of the screen), which the list of effects shares
+ * with the rest of the dialog; unspecified where nothing limits it.
+ */
+internal val LocalDialogHeight = compositionLocalOf { Dp.Unspecified }
 
 // the scrollbar does not cover the switches
 private val SCROLLBAR_ROOM = 12.dp
@@ -43,11 +49,15 @@ internal fun EffectRows(
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
   val gpu = LocalGpuRendering.current
+  val dialogHeight = LocalDialogHeight.current
+  val listHeight =
+    if (dialogHeight.isSpecified) EffectListHeight.forAvailableHeight(dialogHeight.value.toInt())
+    else EffectListHeight.MINIMUM
   val scroll = rememberScrollState()
   // the list is long, so it scrolls in its own part, with a scrollbar that shows that there is
   // more;
   // a focused switch scrolls into view
-  Box(Modifier.heightIn(max = LIST_MAX_HEIGHT).testTag("effects")) {
+  Box(Modifier.heightIn(max = listHeight.dp).testTag("effects")) {
     Column(Modifier.verticalScroll(scroll).padding(end = SCROLLBAR_ROOM)) {
       EffectSwitches(options, effectsOn, gpu, change)
     }

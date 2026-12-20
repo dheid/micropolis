@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -63,40 +64,45 @@ public fun SettingsContent(
   val reset = guiText("settings.reset")
   val cancel = guiText("settings.cancel")
   val save = guiText("settings.save")
-  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-    DialogButtons(
-      primary =
-        DialogAction(save) {
-          onSave(shown)
-          onCancel()
-        },
-      cancel = DialogAction(cancel, onCancel),
-      secondary = listOf(DialogAction(reset) { change { reset() } }),
-    ) {
-      val divider = MaterialTheme.colorScheme.outlineVariant
-      val line = MicropolisTheme.sizes.divider
-      Row {
-        SectionList(section) { section = it }
-        Column(
-          Modifier.width(SECTION_WIDTH)
-            .drawBehind {
-              drawLine(divider, Offset.Zero, Offset(0f, size.height), line.toPx())
-            }
-            .heightIn(min = SECTION_MIN_HEIGHT)
-            .padding(start = MicropolisTheme.spacing.l),
-          verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+  BoxWithConstraints {
+    val screenHeight = if (constraints.hasBoundedHeight) maxHeight else Dp.Unspecified
+    CompositionLocalProvider(LocalDialogHeight provides screenHeight) {
+      CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        DialogButtons(
+          primary =
+            DialogAction(save) {
+              onSave(shown)
+              onCancel()
+            },
+          cancel = DialogAction(cancel, onCancel),
+          secondary = listOf(DialogAction(reset) { change { reset() } }),
         ) {
-          Text(
-            guiText(section.key),
-            Modifier.padding(bottom = MicropolisTheme.spacing.xs),
-            style = MicropolisTheme.type.heading,
-          )
-          section.Rows(
-            shown,
-            model.isSmoothScaling,
-            effectsOn = cityMode == GameMode.MODERN || shown.newCityMode() == GameMode.MODERN,
-            change,
-          )
+          val divider = MaterialTheme.colorScheme.outlineVariant
+          val line = MicropolisTheme.sizes.divider
+          Row {
+            SectionList(section) { section = it }
+            Column(
+              Modifier.width(SECTION_WIDTH)
+                .drawBehind {
+                  drawLine(divider, Offset.Zero, Offset(0f, size.height), line.toPx())
+                }
+                .heightIn(min = SECTION_MIN_HEIGHT)
+                .padding(start = MicropolisTheme.spacing.l),
+              verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+            ) {
+              Text(
+                guiText(section.key),
+                Modifier.padding(bottom = MicropolisTheme.spacing.xs),
+                style = MicropolisTheme.type.heading,
+              )
+              section.Rows(
+                shown,
+                model.isSmoothScaling,
+                effectsOn = cityMode == GameMode.MODERN || shown.newCityMode() == GameMode.MODERN,
+                change,
+              )
+            }
+          }
         }
       }
     }

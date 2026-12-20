@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,7 +26,13 @@ import org.junit.jupiter.api.Test
 // the smallest screen the game supports, in pixels
 private const val SCREEN_HEIGHT = 760
 
-/** The long list of the effects scrolls inside its section, so that the dialog still fits. */
+// the title bar of the system, which a dialog window adds to its content
+private const val TITLE_BAR = 32
+
+/**
+ * The long list of the effects scrolls inside its section and shares the height the screen leaves
+ * the dialog, so that the dialog still fits.
+ */
 @OptIn(ExperimentalTestApi::class)
 class SettingsEffectsSizeTest {
   private fun sizeAt(zoom: Float): IntSize {
@@ -36,7 +43,10 @@ class SettingsEffectsSizeTest {
           InterfaceScale(zoom) {
             Box(
               Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
-                .sizeIn(maxWidth = 10_000.dp, maxHeight = 10_000.dp)
+                .sizeIn(
+                  maxWidth = 10_000.dp,
+                  maxHeight = with(LocalDensity.current) { (SCREEN_HEIGHT - TITLE_BAR).toDp() },
+                )
                 .onSizeChanged { size = it }
             ) {
               CompositionLocalProvider(LocalGuiLocale provides Locale.FRENCH) {
