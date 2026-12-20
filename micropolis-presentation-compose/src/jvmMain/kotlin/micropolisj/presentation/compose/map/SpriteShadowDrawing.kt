@@ -48,6 +48,7 @@ internal fun DrawScope.drawSpriteShadows(
   tile: Int,
   scaling: MapScaling,
   shadow: SpriteShadow,
+  glidePermille: Int = 1000,
 ) {
   if (shadow == SpriteShadow.NONE) return
   for (sprite in sprites) {
@@ -56,7 +57,7 @@ internal fun DrawScope.drawSpriteShadows(
     if (altitude == 0) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
     val shift = mapPixels(altitude, tile)
-    val area = spriteArea(sprite, image, tile).translate(shift, shift)
+    val area = spriteArea(sprite, image, tile, glidePermille).translate(shift, shift)
     if (shadow == SpriteShadow.HARD) {
       drawPixels(
         image,
