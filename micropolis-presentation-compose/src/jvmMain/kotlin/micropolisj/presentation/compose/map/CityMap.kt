@@ -137,6 +137,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       state.chimneySmoke && gpu,
       state.fireLight && gpu,
       state.spriteTrails && gpu,
+      state.wildlife && gpu,
     ) {
       state.particlesToShow(gpu)
     }

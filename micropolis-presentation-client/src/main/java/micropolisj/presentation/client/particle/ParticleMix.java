@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.particle;
 
 import java.util.List;
+import java.util.OptionalLong;
 
 /**
  * Several sources as one, so that the weather, the smoke of chimneys and every later effect share
@@ -35,5 +36,20 @@ public final class ParticleMix implements ParticleSource {
       }
     }
     return true;
+  }
+
+  /** The earliest time that a source of the mix needs a frame again, if any does. */
+  @Override
+  public OptionalLong nextChangeInMillis() {
+    long earliest = Long.MAX_VALUE;
+    boolean isDue = false;
+    for (ParticleSource source : sources) {
+      OptionalLong due = source.nextChangeInMillis();
+      if (due.isPresent()) {
+        earliest = Math.min(earliest, due.getAsLong());
+        isDue = true;
+      }
+    }
+    return isDue ? OptionalLong.of(earliest) : OptionalLong.empty();
   }
 }

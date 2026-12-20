@@ -25,6 +25,8 @@ import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
 import micropolisj.presentation.client.maplook.motion.SpriteTrails
+import micropolisj.presentation.client.maplook.motion.StadiumFlashes
+import micropolisj.presentation.client.maplook.motion.Wildlife
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
@@ -280,6 +282,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         chimneys.takeIf { chimneySmoke && gpu },
         sparks.takeIf { fireLight && gpu },
         trails.takeIf { spriteTrails && gpu },
+        birds.takeIf { wildlife && gpu },
+        flashes.takeIf { wildlife && gpu },
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
@@ -388,6 +392,19 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    * may be in view. With reduced motion the reflection stands still.
    */
   public var waterMirror: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether flocks of birds cross woods and water now and then and camera flashes sparkle in the
+   * full stadium; it needs a GPU.
+   */
+  public var wildlife: Boolean by mutableStateOf(false)
+
+  /** The seed of the random flocks, so that the birds fly the same way every time. */
+  private val birdSeed = 1215L
+
+  private val birds by lazy { Wildlife({ this.city.tiles() }, view, Random(birdSeed)) }
+
+  private val flashes by lazy { StadiumFlashes({ this.city.tiles() }, view, Random(birdSeed)) }
 
   private companion object {
     const val FULL_GLIDE = 1000

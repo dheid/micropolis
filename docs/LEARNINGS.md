@@ -154,6 +154,14 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – `GroundMask` takes the function that says which tile counts (`maskOf`, natural ground by default), so a
   further one-pixel-per-tile mask for a shader (`MapLayer.waterMask()` of the water mirror, `WaterMirror.maskOf`) is one
   more instance, not another copy of the class.
+- 2026-12-20 – A `ParticleSource` that scans the tiles in view for its sources (`ChimneySmoke`, `FireSparks`,
+  `Wildlife`, `StadiumFlashes`) must say `isSettled()` from that scan, or the frame loop of the layer never stops; after
+  it stopped, only a changed key restarts it, so `CityMap` wakes the layer with `layer.tilesVersion` and the view while
+  the sources are settled (and keeps the key constant while they run, or each tile change would reset the clock).
+  A source that waits for something that happens by time (`Wildlife`: the next flock) is settled and says `nextChangeInMillis()`:
+  the layer waits with one `delay` and no frames, and tells the source how long it waited even if a wake cancels the delay.
+  A random generator for a test of a random schedule must only be asked for floats: `RandomGenerator.nextInt(bound)`
+  never ends over a constant `nextLong` (`FixedRandom`).
 
 ## Coverage gates
 

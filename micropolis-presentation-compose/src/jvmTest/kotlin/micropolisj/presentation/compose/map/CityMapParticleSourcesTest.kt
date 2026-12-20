@@ -95,4 +95,18 @@ class CityMapParticleSourcesTest {
 
     assertThat(state.particlesToShow(gpu = false)).isNull()
   }
+
+  @Test
+  fun `shows the birds and the flashes of the stadium together`() {
+    state.wildlife = true
+
+    assertThat(state.particlesToShow(gpu = true)).isInstanceOf(ParticleMix::class.java)
+  }
+
+  @Test
+  fun `leaves the birds and the flashes out without a GPU`() {
+    state.wildlife = true
+
+    assertThat(state.particlesToShow(gpu = false)).isNull()
+  }
 }

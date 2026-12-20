@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.particle;
 
+import java.util.OptionalLong;
+
 /**
  * Something that makes particles: it moves them on when time passes and shows the living ones to a
  * sink. A front end draws any number of sources one after the other, see {@link ParticleMix}.
@@ -18,5 +20,14 @@ public interface ParticleSource {
    */
   default boolean isSettled() {
     return false;
+  }
+
+  /**
+   * While the source is settled: after how many milliseconds it needs a frame again without any
+   * change of the map, so that the front end waits that long without frames and then calls {@link
+   * #advance} with the time that passed. Empty if it waits for nothing but a change.
+   */
+  default OptionalLong nextChangeInMillis() {
+    return OptionalLong.empty();
   }
 }

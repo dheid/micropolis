@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.effect
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -70,5 +71,43 @@ class ParticleLayerTest {
     runForASecond(fading, running = true)
 
     assertThat(fading.advances).isEqualTo(3)
+  }
+
+  @Test
+  fun asksForNoFrameBeforeTheDueTimeOfASettledSource() = runComposeUiTest {
+    val due = DueSource(5000)
+
+    mainClock.autoAdvance = false
+    setContent { ParticleLayer(due, true, 16, nowMillis = { mainClock.currentTime }) }
+    mainClock.advanceTimeBy(4000)
+
+    assertThat(due.isFired).isFalse()
+  }
+
+  @Test
+  fun movesTheSourceOnWhenItsDueTimeHasPassed() = runComposeUiTest {
+    val due = DueSource(5000)
+
+    mainClock.autoAdvance = false
+    setContent { ParticleLayer(due, true, 16, nowMillis = { mainClock.currentTime }) }
+    mainClock.advanceTimeBy(6000)
+
+    assertThat(due.isFired).isTrue()
+  }
+
+  @Test
+  fun keepsTheTimeThatPassedWhenTheLayerIsWokenInTheMeantime() = runComposeUiTest {
+    val due = DueSource(5000)
+    val wake = mutableIntStateOf(0)
+
+    mainClock.autoAdvance = false
+    setContent {
+      ParticleLayer(due, true, 16, wake = wake.intValue, nowMillis = { mainClock.currentTime })
+    }
+    mainClock.advanceTimeBy(3000)
+    wake.intValue++
+    mainClock.advanceTimeBy(3000)
+
+    assertThat(due.isFired).isTrue()
   }
 }
