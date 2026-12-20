@@ -109,7 +109,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `query`      | `x`, `y`                         | One tile: building, density, land value, crime, pollution, growth, power, `causes` if any                                        |
 | `tax`        | `percent` (0-20)                 | Set the tax rate                                                                                                                 |
 | `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                    |
-| `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE`, `DISASTERS` or `MODERN`; `status` names the `mode`                                          |
+| `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE`, `DISASTERS` or `MODERN_MODE`; `status` names the `mode`                                     |
 | `difficulty` | `difficulty`                     | Change the difficulty                                                                                                            |
 | `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO`, `EARTHQUAKE` or `AIR_CRASH`                                                   |
 | `status`     | `full`?                          | What changed since the last answer; `full` gives everything, including a digest of the map                                       |
