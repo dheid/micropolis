@@ -31,6 +31,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
 - **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
   behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
   own, documented in the PR.
+  - Roads and rails under power lines decay (`CityRule.DECAYING_POWER_CROSSINGS`,
+    [#438](https://github.com/dheid/micropolis/issues/438)): a neglected transport budget shows everywhere, and the power
+    line stays. The original never decays these crossings.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

@@ -228,6 +228,8 @@ chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on
 A city is played in one of two modes: **Classic** (the default) is the original game, **Modern** is its optional
 superset with its own graphics (none are drawn yet, so it looks the same) and changed rules. **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+So far there is one: roads and rails under power lines decay like all others when transport is underfunded, and leave the
+power line behind.
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
