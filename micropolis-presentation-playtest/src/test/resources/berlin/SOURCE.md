@@ -8,3 +8,7 @@ is a *Produced Work* of that data.
 
 It is simplified to the map's tiles: canals are one tile wide, small ponds and green areas smaller than 3 × 3 tiles are
 left out, and Tempelhofer Feld is land.
+
+`1990-network.jsonl` builds the railways of [the frame](../../../../../docs/BERLIN.md#landmarks) and the main roads of
+1990 as straight strokes of the rail and road tool. The courses of the streets are approximations of where they run; no
+data was copied for them.
