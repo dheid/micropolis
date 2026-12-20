@@ -51,15 +51,15 @@ updates this table. Buildings take precedence over the line of a railway, which 
 |              Name               |  x  | y  |   Game building   | Half  |
 |---------------------------------|-----|----|-------------------|-------|
 | Tempelhof                       | 53  | 90 | airport           | West  |
-| Westhafen                       | 16  | 16 | seaport           | West  |
-| Osthafen                        | 112 | 67 | seaport           | East  |
+| Westhafen                       | 15  | 17 | seaport           | West  |
+| Osthafen                        | 110 | 64 | seaport           | East  |
 | Heizkraftwerk Moabit            | 22  | 15 | coal power plant  | West  |
 | Heizkraftwerk Mitte             | 79  | 51 | coal power plant  | East  |
 | Heizkraftwerk Klingenberg       | 117 | 78 | coal power plant  | East  |
 | Poststadion                     | 30  | 25 | stadium           | West  |
 | Friedrich-Ludwig-Jahn-Sportpark | 68  | 7  | stadium           | East  |
 | Alexanderplatz                  | 73  | 35 | dense commercial  | East  |
-| Friedrichstraße                 | 52  | 38 | dense commercial  | East  |
+| Friedrichstraße                 | 53  | 39 | dense commercial  | East  |
 | Breitscheidplatz                | 10  | 58 | dense commercial  | West  |
 | Kurfürstendamm                  | 5   | 63 | dense commercial  | West  |
 | Potsdamer Platz                 | 43  | 51 | waste land (1990) | strip |
