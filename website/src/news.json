@@ -1,5 +1,12 @@
 [
   {
+    "version": "3.2.1",
+    "title": "Play longer on battery",
+    "points": [
+      { "benefit": "Longer on one charge", "text": "the new Battery Saver draws less and waits while the game is out of sight; it is on when you play on battery." }
+    ]
+  },
+  {
     "version": "3.2.0",
     "title": "Smoother, calmer and easier on your battery",
     "points": [
