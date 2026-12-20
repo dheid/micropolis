@@ -21,11 +21,24 @@ public fun loadGameImage(resource: String): ImageBitmap {
 public fun loadGameImage(set: GraphicsSet, kind: String, file: String): ImageBitmap =
   checkNotNull(findGameImage(set, kind, file)) { "No picture $kind/$file" }
 
+/**
+ * The icon at [resource] as the [set] has it, else the classic one. A picture outside of the icons
+ * is the same in every set.
+ */
+internal fun loadIcon(set: GraphicsSet, resource: String): ImageBitmap =
+  if (resource.startsWith(ICONS)) {
+    loadGameImage(set, "icons", resource.removePrefix(ICONS))
+  } else {
+    loadGameImage(resource)
+  }
+
 /** Like [loadGameImage], but none if neither the [set] nor the classic set has the picture. */
 internal fun findGameImage(set: GraphicsSet, kind: String, file: String): ImageBitmap? =
   set
     .candidates(kind, file)
     .firstOrNull { GameImagesAnchor::class.java.getResource(it) != null }
     ?.let(::loadGameImage)
+
+private const val ICONS = "/game-images/icons/"
 
 private object GameImagesAnchor

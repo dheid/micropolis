@@ -12,13 +12,14 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.keys.ToolKeys
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.client.tool.ToolSelection
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
-import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.loadIcon
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.shortcutText
 
@@ -50,8 +51,10 @@ private constructor(
 
   /** The palette, as the window lays it out. */
   @Composable
-  internal fun Content() {
-    InterfaceScale(currentZoom) { MicropolisTheme(currentTheme) { ToolPaletteScreen(model) } }
+  internal fun Content(graphics: GraphicsSet) {
+    InterfaceScale(currentZoom) {
+      MicropolisTheme(currentTheme) { ToolPaletteScreen(model, graphics) }
+    }
   }
 
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
@@ -61,7 +64,10 @@ private constructor(
 }
 
 @Composable
-internal fun ToolPaletteScreen(model: ToolPaletteModel) {
+internal fun ToolPaletteScreen(
+  model: ToolPaletteModel,
+  graphics: GraphicsSet = GraphicsSet.classic(),
+) {
   val chosen by
     rememberModelState(
       model,
@@ -75,8 +81,8 @@ internal fun ToolPaletteScreen(model: ToolPaletteModel) {
   val choices = rows.map { row ->
     row.map { tool ->
       val key = "tool.${tool.name}"
-      val icon = icon(guiText("$key.flat_icon"))
-      val selectedIcon = icon(guiText("$key.selected_icon"))
+      val icon = icon(graphics, guiText("$key.flat_icon"))
+      val selectedIcon = icon(graphics, guiText("$key.selected_icon"))
       ToolChoice(guiText("$key.name"), tipOf(tool), icon, selectedIcon, tool == chosen) {
         model.select(tool)
       }
@@ -100,4 +106,5 @@ private fun tipOf(tool: MicropolisTool): String {
 }
 
 @Composable
-private fun icon(resource: String): ImageBitmap = remember(resource) { loadGameImage(resource) }
+private fun icon(graphics: GraphicsSet, resource: String): ImageBitmap =
+  remember(graphics, resource) { loadIcon(graphics, resource) }

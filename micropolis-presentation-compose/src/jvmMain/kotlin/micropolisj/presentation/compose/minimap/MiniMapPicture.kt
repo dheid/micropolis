@@ -27,6 +27,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.map.AnimatedTiles
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.presentation.client.minimap.ViewFrame
 
@@ -42,7 +43,7 @@ private val FOLLOWING_OVERLAYS =
 /**
  * The whole [city] in the map [state], as large as the box it is in, with the [frame] of the main
  * map outlined; the zone filter map shows what [filter] lets through. A changed tile is drawn again
- * alone; the overlay sections are drawn over it.
+ * alone; the overlay sections are drawn over it. The tiles come from the [graphics] set.
  */
 @Composable
 internal fun MiniMapPicture(
@@ -51,11 +52,12 @@ internal fun MiniMapPicture(
   frame: ViewFrame?,
   modifier: Modifier = Modifier,
   filter: ZoneFilter = ZoneFilter.open(),
+  graphics: GraphicsSet = GraphicsSet.classic(),
 ) {
   val frames = remember { TileFrames.load() }
-  val images = remember { MiniMapTileImages(frames) }
+  val images = remember(graphics) { MiniMapTileImages(frames, graphics) }
   val tiles = remember(city) { AnimatedTiles(city.tiles()) }
-  val map = remember(city, filter) { MiniMapBitmap(city, tiles, images, filter) }
+  val map = remember(city, filter, images) { MiniMapBitmap(city, tiles, images, filter) }
   var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
   val overlay = remember(shades) { overlayPicture(shades) }
   val section = shades.firstOrNull()?.size() ?: 1
