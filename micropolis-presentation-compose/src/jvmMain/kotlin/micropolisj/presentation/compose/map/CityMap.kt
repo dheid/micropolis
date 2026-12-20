@@ -190,6 +190,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           // read while drawing, so that a change draws the map again without composing it again
           layer.tilesVersion
           layer.spritesVersion
+          layer.lights.version
           shake.value
           traffic?.moves?.intValue
           sceneOf(
@@ -448,6 +449,8 @@ private fun sceneOf(
     swayingTrees = state.swayingTrees && gpu,
     fireLight = state.fireLight && gpu,
     fireMillis = fireMillis,
+    nightLights = state.nightLights && gpu,
+    lightLevel = state.lightLevel(gpu),
   )
 }
 

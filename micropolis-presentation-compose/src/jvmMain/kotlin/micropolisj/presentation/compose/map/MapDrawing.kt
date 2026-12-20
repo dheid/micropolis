@@ -27,6 +27,7 @@ import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
+import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.motion.drawFireGlow
 
 /** The planned tile where nothing is planned. */
@@ -50,6 +51,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawGround(scene)
     drawSmog(scene)
     drawFire(scene)
+    drawNightLights(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawNotes(scene)
@@ -67,6 +69,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawGround(scene)
     drawSmog(scene)
     drawFire(scene)
+    drawNightLights(scene)
     drawMovers(scene, pictures)
   }
 }
@@ -152,6 +155,13 @@ private fun DrawScope.drawSmog(scene: MapScene) {
 private fun DrawScope.drawFire(scene: MapScene) {
   if (scene.fireLight && scene.layer.fires.burning > 0) {
     drawFireGlow(scene.layer.fires.picture(), scene.tileSize, scene.fireMillis)
+  }
+}
+
+// over the fire, under the sprites; a city by day or without a lamp costs nothing
+private fun DrawScope.drawNightLights(scene: MapScene) {
+  if (scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0) {
+    drawNightLights(scene.layer.lights, scene.tileSize, scene.lightLevel)
   }
 }
 

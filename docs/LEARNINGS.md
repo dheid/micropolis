@@ -147,6 +147,10 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – `mainClock.advanceTimeBy(8)` in a Compose UI test advances by a whole frame of 16 ms, so a test that counts
   the changes of a clock in steps of 8 ms sees twice the time – step by the frame length. A loop that sleeps with `delay`
   between frames (`rememberFireClock`) does follow `mainClock`, so a frame rate can be tested without real time.
+- 2026-12-20 – `drawMap` and `drawMapGround` of `MapDrawing.kt` are two functions with the same layers: a new layer of
+  the map goes into both, or a test that draws with `rendered` (which uses `drawMap`) shows nothing while the game shows
+  it. A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change, because
+  `setTilePower` reports no tile: `CityMapState.showCityTime` reads the light picture anew each date.
 
 ## Coverage gates
 

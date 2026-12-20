@@ -19,7 +19,8 @@ import micropolisj.presentation.client.maplook.light.LightMix
  * glided from their last position to the new one, 1000 where they stand at the new one. With
  * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
  * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
- * the shader draws the tiles in the light of that moment of the day.
+ * the shader draws the tiles in the light of that moment of the day. With [nightLights] the lamps
+ * and floodlights add their light, [lightLevel] of it (0 to 1).
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -48,4 +49,6 @@ internal class MapScene(
   val fireLight: Boolean = false,
   val fireMillis: Int = 0,
   val light: LightMix? = null,
+  val nightLights: Boolean = false,
+  val lightLevel: Float = 0f,
 )

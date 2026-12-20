@@ -25,6 +25,7 @@ class MapShadersTest {
         "fireworkBurst",
         "groundVariation",
         "fireGlow",
+        "nightLight",
       )
   }
 

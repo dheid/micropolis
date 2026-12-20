@@ -94,6 +94,8 @@ internal fun sceneOf(
   fireLight: Boolean = false,
   fireMillis: Int = 0,
   light: LightMix? = null,
+  nightLights: Boolean = false,
+  lightLevel: Float = 0f,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -118,6 +120,8 @@ internal fun sceneOf(
     fireLight = fireLight,
     fireMillis = fireMillis,
     light = light,
+    nightLights = nightLights,
+    lightLevel = lightLevel,
   )
 
 /**

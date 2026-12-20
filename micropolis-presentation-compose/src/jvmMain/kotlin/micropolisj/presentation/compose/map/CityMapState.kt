@@ -20,6 +20,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
+import micropolisj.presentation.client.maplook.light.LightLevel
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
@@ -329,6 +330,10 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   public fun showCityTime(newCityTime: Int) {
     cityTime = newCityTime
+    // a zone gets its power without a new tile, which the light picture would not see
+    if (nightLights) {
+      layer?.lights?.markAll()
+    }
     if (isDayLightOn) {
       dayLightClock.mixFor(newCityTime).ifPresent { dayLightMix = it }
     }
@@ -361,6 +366,21 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** Whether a sprite is shown that leaves traces, so that frames are needed to make them. */
   internal fun spritesLeaveTraces(): Boolean = spriteTrails && trails.isLeavingTraces()
+
+  /**
+   * Whether street lamps and floodlights light the night, fading in with the dusk; it needs a GPU
+   * and draws no frame of its own.
+   */
+  public var nightLights: Boolean by mutableStateOf(false)
+
+  /** How far the lights burn, from 0 by day to 1 at night; see [LightLevel]. */
+  internal fun lightLevel(gpu: Boolean): Float {
+    val mix = dayLightMix
+    if (gpu && mix != null) {
+      return LightLevel.forMix(mix)
+    }
+    return if (gpu && tint === NightTint.night()) 1f else 0f
+  }
 
   private companion object {
     const val FULL_GLIDE = 1000
