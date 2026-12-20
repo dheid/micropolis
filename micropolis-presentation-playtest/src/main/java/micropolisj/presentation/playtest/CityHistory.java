@@ -13,11 +13,13 @@ import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.command.DifficultyCommand;
 import micropolisj.presentation.playtest.command.DisasterCommand;
 import micropolisj.presentation.playtest.command.FundingCommand;
+import micropolisj.presentation.playtest.command.FundsCommand;
 import micropolisj.presentation.playtest.command.LoadCommand;
 import micropolisj.presentation.playtest.command.NewCommand;
 import micropolisj.presentation.playtest.command.SetCommand;
 import micropolisj.presentation.playtest.command.StepCommand;
 import micropolisj.presentation.playtest.command.TaxCommand;
+import micropolisj.presentation.playtest.command.TerrainCommand;
 import micropolisj.presentation.playtest.command.ToolCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.ReportFolder;
@@ -40,6 +42,8 @@ final class CityHistory {
     switch (command) {
       case NewCommand founding -> restart(founding, null);
       case LoadCommand loading -> restart(loading, remember(loading.file()));
+      case TerrainCommand drawing -> restart(drawing, remember(drawing.file()));
+      case FundsCommand funds -> commands.add(funds);
       case StepCommand step -> commands.add(taken(step, (StepOutcome) result));
       case ToolCommand tool -> commands.add(tool);
       case DisasterCommand disaster -> commands.add(disaster);

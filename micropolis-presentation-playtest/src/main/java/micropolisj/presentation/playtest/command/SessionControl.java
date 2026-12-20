@@ -15,6 +15,12 @@ public interface SessionControl {
   /** Founds a new city. */
   ActionOutcome found(long seed, @Nullable Difficulty chosen);
 
+  /** Founds an empty city on the terrain of a sketch file. */
+  ActionOutcome foundOnTerrain(long seed, String file) throws CommandException;
+
+  /** Sets the funds, only in a city founded on a terrain sketch. */
+  ActionOutcome grantFunds(int amount) throws CommandException;
+
   /** Loads a city file. */
   ActionOutcome load(long seed, String file) throws CommandException;
 

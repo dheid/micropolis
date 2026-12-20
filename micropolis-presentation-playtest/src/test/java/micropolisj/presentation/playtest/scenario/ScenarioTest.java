@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.scenario;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;

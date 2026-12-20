@@ -19,12 +19,12 @@ import java.util.ServiceLoader;
 import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.check.Inspector;
-import micropolisj.presentation.playtest.command.Scenario;
 import micropolisj.presentation.playtest.picture.CityPainter;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.Replay;
 import micropolisj.presentation.playtest.report.ReportFolder;
 import micropolisj.presentation.playtest.report.SessionRecord;
+import micropolisj.presentation.playtest.scenario.Scenario;
 import org.jspecify.annotations.Nullable;
 
 /** Entry point of the headless playtest session: commands on the input, answers on the output. */

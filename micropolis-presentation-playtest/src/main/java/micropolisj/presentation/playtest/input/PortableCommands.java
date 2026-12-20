@@ -6,6 +6,7 @@ import java.util.Map;
 import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.command.LoadCommand;
 import micropolisj.presentation.playtest.command.SaveCommand;
+import micropolisj.presentation.playtest.command.TerrainCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
 import tools.jackson.databind.ObjectWriter;
@@ -43,6 +44,9 @@ public final class PortableCommands {
   private Command<?> portable(Command<?> command) {
     if (command instanceof LoadCommand load) {
       return new LoadCommand(load.seed(), name(load.file()));
+    }
+    if (command instanceof TerrainCommand terrain) {
+      return new TerrainCommand(terrain.seed(), name(terrain.file()));
     }
     if (command instanceof SaveCommand save) {
       return new SaveCommand(name(save.file()));

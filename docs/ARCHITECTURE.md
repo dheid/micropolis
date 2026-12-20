@@ -235,6 +235,7 @@ micropolisj
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
     │   ├── command       the commands and the small interfaces (`Playing`) they act through
+    │   ├── scenario      the playtests with a goal that the playtest brings along (`Scenario`)
     │   ├── input         how command lines are read into commands and written again without file paths
     │   ├── answer        the records the session answers with
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
@@ -247,7 +248,7 @@ micropolis-foundation/src/main/resources
 ├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 └── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends); the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
-└── micropolisj/presentation/playtest/command/scenarios/   the scenarios of the playtest (`Scenario`)
+└── micropolisj/presentation/playtest/scenario/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
