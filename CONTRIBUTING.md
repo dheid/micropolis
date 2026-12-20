@@ -227,6 +227,9 @@ in the package of the class under test. Practical help:
   slower ([docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md)); mention before/after run times
   in the PR.
 
+A merge conflict cancels the checks still running for the pull request
+([`cancel-on-conflict.yml`](.github/workflows/cancel-on-conflict.yml)); solving it and pushing starts them again.
+
 **What CI checks** (all must be green before merging):
 
 |               Check                |                                                                                                                                                                                                            Meaning                                                                                                                                                                                                            |

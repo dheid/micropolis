@@ -1,0 +1,57 @@
+name: Cancel checks on merge conflicts
+
+# A pull request with a merge conflict cannot be merged, and its checks have to run again after the conflict is solved,
+# so the runs still in progress only keep runners busy. GitHub has no trigger for a conflict: it appears when main moves
+# (push) or when the pull request changes (pull_request_target, because GitHub starts no `pull_request` workflow for a
+# conflicting pull request, so `concurrency` cannot cancel the runs of the earlier commit).
+# pull_request_target runs with a write token: never check out or run code of the pull request here.
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cancel:
+    name: Cancel runs of conflicting pull requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # cancel the workflow runs
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Cancel runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # GitHub computes the mergeability after the event, and reports UNKNOWN until it is done.
+          for _ in {1..12}; do
+            sleep 10
+            pulls=$(gh pr list --state open --limit 200 \
+              --json number,mergeable,headRefName,headRepository,headRepositoryOwner)
+            jq -e 'any(.mergeable == "UNKNOWN")' <<<"$pulls" >/dev/null || break
+          done
+          jq -r '.[] | select(.mergeable == "CONFLICTING" and .headRepository != null)
+              | [.number, .headRefName, "\(.headRepositoryOwner.login)/\(.headRepository.name)"] | @tsv' <<<"$pulls" |
+            while IFS=$'\t' read -r number branch repository; do
+              # All runs of the branch, not only of the latest commit: older ones may still be running.
+              gh api --method GET "repos/$GH_REPO/actions/runs" -f event=pull_request -f branch="$branch" \
+                -F per_page=100 |
+                jq -r --arg repository "$repository" '.workflow_runs[]
+                    | select(.status != "completed" and .head_repository.full_name == $repository) | .id' |
+                while read -r run; do
+                  echo "Pull request #$number has a merge conflict, cancelling run $run"
+                  gh run cancel "$run" || echo "::warning::Run $run could not be cancelled."
+                done
+            done
