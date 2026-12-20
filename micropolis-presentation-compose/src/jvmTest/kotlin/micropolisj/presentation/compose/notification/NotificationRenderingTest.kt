@@ -12,9 +12,12 @@ import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
+import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.minimap.FakeViewport
 import micropolisj.testing.OtherThread
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
@@ -29,6 +32,8 @@ private val PLACE = CityLocation(30, 24)
  * Renders the notification off screen in each theme at 100 % and 200 % and keeps the pictures in
  * `build/reports/compose-shots/`, so that a pull request can show them without starting the game.
  */
+private val shower = PlaceShower(MiniMapModel(City(Random(1)).mapSource, FakeViewport()))
+
 class NotificationRenderingTest {
   private fun render(
     theme: InterfaceTheme,
@@ -53,7 +58,7 @@ class NotificationRenderingTest {
         density = Density(1f),
       ) {
         androidx.compose.runtime.CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-          InterfaceScale(zoom) { NotificationScreen(board) { theme } }
+          InterfaceScale(zoom) { NotificationScreen(board, shower) { theme } }
         }
       }
     val png = checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)).bytes
@@ -62,7 +67,7 @@ class NotificationRenderingTest {
   }
 
   private fun alert(board: NotificationBoard) =
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE)
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
 
   @Test
   fun paintsTheHeadingOfAnAlertInTheAlertColorOfEachTheme() {

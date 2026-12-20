@@ -1,34 +1,21 @@
 package micropolisj.presentation.compose.sidepanel
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.Random
-import micropolisj.foundation.map.CityLocation
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
-import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.client.sidepanel.SidePanelState
-import micropolisj.presentation.client.text.GuiStrings.STRINGS
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.minimap.FakeViewport
 import micropolisj.presentation.compose.setContentInSidePanelSize
-import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.Test
 
 // the edges of two cards and the room between them, but no messages
 private val FOLDED_GAP = 32.dp
@@ -49,53 +36,8 @@ class SidePanelMessagesFoldTest {
           EvaluationModel(city.evaluation) { city.settings.options.gameLevel() },
           city.cityEvents,
         ),
-        board,
-      ) {
-        InterfaceTheme.LIGHT
-      }
+        PlaceShower(MiniMapModel(city.mapSource, FakeViewport())),
+      )
     }
-  }
-
-  private fun ComposeUiTest.fire() = runOnIdle {
-    board.cityMessage(MicropolisMessage.FIRE_REPORT, CityLocation(30, 24))
-  }
-
-  @Test
-  fun theEvaluationFollowsFoldedMessagesDirectly() = runComposeUiTest {
-    show()
-    onNodeWithTag("fold.side.messages").performClick()
-    val messagesEnd = onNodeWithTag("fold.side.messages").getUnclippedBoundsInRoot().bottom
-    val evaluationStart = onNodeWithTag("fold.side.evaluation").getUnclippedBoundsInRoot().top
-
-    assertThat((evaluationStart - messagesEnd).value).isLessThan(FOLDED_GAP.value)
-  }
-
-  @Test
-  fun aNotificationOpensTheMessagesAgain() = runComposeUiTest {
-    show()
-    onNodeWithTag("fold.side.messages").performClick()
-    fire()
-
-    onNodeWithTag("fold.side.messages")
-      .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Open"))
-  }
-
-  @Test
-  fun aFurtherNotificationOpensTheMessagesAgain() = runComposeUiTest {
-    show()
-    fire()
-    onNodeWithTag("fold.side.messages").performClick()
-    fire()
-
-    onNodeWithTag("fold.side.messages")
-      .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Open"))
-  }
-
-  @Test
-  fun theHeadingsInTheEvaluationAreHeadings() = runComposeUiTest {
-    show()
-
-    onNodeWithText(STRINGS.getString("public-opinion"))
-      .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
   }
 }

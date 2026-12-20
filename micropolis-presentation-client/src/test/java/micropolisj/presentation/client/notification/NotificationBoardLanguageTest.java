@@ -28,7 +28,7 @@ class NotificationBoardLanguageTest {
   @BeforeEach
   void startInEnglish() {
     Locale.setDefault(Locale.ENGLISH);
-    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE);
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0);
   }
 
   @AfterEach

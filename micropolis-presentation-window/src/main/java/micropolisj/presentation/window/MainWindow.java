@@ -315,7 +315,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             changes,
             simulation,
             settings,
-            messages::appendCityMessage,
+            message -> messages.appendCityMessage(message, null),
             destructionPrompts);
     verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
     preferences =
@@ -535,8 +535,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     if (settings.getOptions().shows(message)) {
-      messages.appendCityMessage(message);
-      notificationBoard.cityMessage(message, loc);
+      messages.appendCityMessage(message, loc);
+      notificationBoard.cityMessage(message, loc, getPlayed().getSimulation().time().getCityTime());
       controls.follow(loc);
     }
     verdicts.received(message);
@@ -682,7 +682,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
           changes.playerActed();
           autosave.cityChanged();
         },
-        messages::appendCityMessage,
+        message -> messages.appendCityMessage(message, null),
         this::citySound);
   }
 

@@ -19,8 +19,8 @@ class ShownSwitchesTest {
 
   private void switchOff(DisplaySwitch part) {
     switches.show(GameOptions.defaults().withSwitchedOff(Set.of(part)));
-    messages.appendCityMessage(MicropolisMessage.HIGH_CRIME);
-    notices.cityMessage(MicropolisMessage.HIGH_CRIME, null);
+    messages.appendCityMessage(MicropolisMessage.HIGH_CRIME, null);
+    notices.cityMessage(MicropolisMessage.HIGH_CRIME, null, 0);
   }
 
   @Test

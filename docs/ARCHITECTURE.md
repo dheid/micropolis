@@ -275,7 +275,8 @@ notification panel follows in #602). The budget panel is the pattern:
 - Option parts get a small model of their own (`BudgetOptionsModel`).
 - The notification pane has `NotificationModel` (package `client.notification`): it decides whether a message opens a
   notice and returns a `Notice` (title, detail, kind, place); the composables (`NotificationScreen`, `NotificationContent`) only render it and map `NoticeKind` to
-  colors ([#602](https://github.com/dheid/micropolis/issues/602)).
+  colors ([#602](https://github.com/dheid/micropolis/issues/602)). `NoticeCard` lays it over the map, and `PlaceShower` takes the
+  player to the place and overlay of a message ([#572](https://github.com/dheid/micropolis/issues/572)).
 
 ## The simulation of the original
 

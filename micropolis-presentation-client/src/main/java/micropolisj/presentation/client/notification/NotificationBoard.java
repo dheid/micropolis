@@ -28,9 +28,10 @@ public final class NotificationBoard {
   private final List<Runnable> listeners = new ArrayList<>();
   private BooleanSupplier linkOpener = () -> false;
   private boolean opening = true;
+  private final AdviceMemory advice = new AdviceMemory();
 
-  // the message of the open notice, to word it again in another language
-  private @Nullable MicropolisMessage openMessage;
+  /** The message of the open notice, or null for a notice that is no city message. */
+  @Getter private @Nullable MicropolisMessage openMessage;
 
   public NotificationBoard(MapSource city) {
     this.city = Preconditions.checkNotNull(city);
@@ -44,12 +45,15 @@ public final class NotificationBoard {
   /** Closes the notification and lets go of the old city, to show notices about {@code next}. */
   public void showCity(MapSource next) {
     city = Preconditions.checkNotNull(next);
+    advice.forget();
     dismiss();
   }
 
   /** Opens the notice of a message that has one, without a map if it has no place. */
-  public void cityMessage(MicropolisMessage message, @Nullable CityLocation place) {
-    if (opening && NotificationModel.opensNotice(message)) {
+  public void cityMessage(MicropolisMessage message, @Nullable CityLocation place, int cityTime) {
+    // remembered even while notices are off, so that switching them on does not repeat old news
+    boolean news = advice.isNews(message, cityTime);
+    if (news && opening && NotificationModel.opensNotice(message)) {
       openMessage = message;
       open(NotificationModel.ofMessage(message, place));
     }
@@ -98,6 +102,7 @@ public final class NotificationBoard {
   /** Closes the notification, if one is open. */
   public void dismiss() {
     view = null;
+    openMessage = null;
     notifyListeners();
   }
 

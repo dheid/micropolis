@@ -13,10 +13,12 @@ import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.notification.NoticeCard
 
 /**
  * The width the side panel would like at an interface size of 100 %, in which the whole panel fits
@@ -26,8 +28,8 @@ internal const val SIDE_PANEL_WIDTH: Int = 340
 
 /**
  * The panel right of the map: the mini map of [miniMap], the messages of [messages], the evaluation
- * and the chronicle given to [setCity], and the notification of [board], at the interface size
- * [zoom]; the window lays it out beside the map, [SIDE_PANEL_WIDTH] wide.
+ * and the chronicle given to [setCity], and the notice of [board] as a card over the map, at the
+ * interface size [zoom]; the window lays it out beside the map, [SIDE_PANEL_WIDTH] wide.
  */
 public class SidePanel(
   private val miniMap: MiniMapModel,
@@ -37,6 +39,7 @@ public class SidePanel(
   zoom: Float,
 ) : Appearance {
   private val state = SidePanelState()
+  private val shower = PlaceShower(miniMap)
   private var shown by mutableStateOf<ShownCity?>(null)
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
@@ -46,8 +49,16 @@ public class SidePanel(
   internal fun Content() {
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        SidePanelScreen(state, miniMap, messages, shown, board) { currentTheme }
+        SidePanelScreen(state, miniMap, messages, shown, shower)
       }
+    }
+  }
+
+  /** The open notice as a card over what it is laid on; [onClosed] runs when it goes. */
+  @Composable
+  internal fun Notice(onClosed: () -> Unit) {
+    InterfaceScale(currentZoom) {
+      NoticeCard(board, shower, { currentTheme }, onClosed = onClosed)
     }
   }
 

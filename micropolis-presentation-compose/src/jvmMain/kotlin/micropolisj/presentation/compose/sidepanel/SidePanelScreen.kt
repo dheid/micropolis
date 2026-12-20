@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -21,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,10 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
-import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.compose.chronicle.ChronicleCount
 import micropolisj.presentation.compose.chronicle.ChronicleScreen
@@ -44,7 +41,6 @@ import micropolisj.presentation.compose.evaluation.EvaluationScreen
 import micropolisj.presentation.compose.messages.MessagesScreen
 import micropolisj.presentation.compose.minimap.MiniMapGroups
 import micropolisj.presentation.compose.minimap.MiniMapScreen
-import micropolisj.presentation.compose.notification.NotificationScreen
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -55,10 +51,10 @@ private const val POINTED_AT_MILLIS = 1_500L
 
 /**
  * The side panel: cards on the panel color with the mini map on top, below it the messages, the
- * evaluation under them and the chronicle of the city at the bottom. A notification takes the place
- * of the messages while it is open, and unfolds them. Each card folds away with its
- * [SectionHeader]; [state] keeps which are folded. The panel scrolls as a whole when the window has
- * no room for all of it, so that nothing is cut.
+ * evaluation under them and the chronicle of the city at the bottom. A message that happened
+ * somewhere leads there through [shower]. Each card folds away with its [SectionHeader]; [state]
+ * keeps which are folded. The panel scrolls as a whole when the window has no room for all of it,
+ * so that nothing is cut.
  */
 @Composable
 internal fun SidePanelScreen(
@@ -66,16 +62,9 @@ internal fun SidePanelScreen(
   miniMap: MiniMapModel,
   messages: MessageLog,
   evaluation: ShownCity?,
-  board: NotificationBoard,
-  theme: () -> InterfaceTheme,
+  shower: PlaceShower,
 ) {
   val view by rememberModelState(state, read = { it.view() }, attach = ::listenTo)
-  DisposableEffect(state, board) {
-    // every notification, not only the first, so that folded messages open for it
-    val detach = board.subscribe { state.showNotification(board.isShown) }
-    state.showNotification(board.isShown)
-    onDispose { detach.run() }
-  }
   val scroll = rememberScrollState()
   val evaluationPlace = remember { BringIntoViewRequester() }
   var pointedAt by remember { mutableStateOf(false) }
@@ -110,13 +99,7 @@ internal fun SidePanelScreen(
       Card {
         SectionHeader("side.messages", view.messagesFolded, onClick = state::toggleMessages)
         if (!view.messagesFolded) {
-          if (view.notificationShown) {
-            Box(Modifier.fillMaxWidth().height(SidePanelState.NOTIFICATION_HEIGHT.dp)) {
-              NotificationScreen(board, theme)
-            }
-          } else {
-            MessagesScreen(messages)
-          }
+          MessagesScreen(messages) { shower.show(it.message(), it.place()) }
         }
       }
       Card(Modifier.bringIntoViewRequester(evaluationPlace), pointedAt) {

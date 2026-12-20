@@ -33,7 +33,7 @@ class MessageLogLanguageTest {
 
   @Test
   void aCityMessageIsShownInTheNewLanguage() {
-    log.appendCityMessage(MicropolisMessage.NEED_ROADS);
+    log.appendCityMessage(MicropolisMessage.NEED_ROADS, null);
 
     Locale.setDefault(Locale.GERMAN);
     log.languageChanged();
@@ -53,8 +53,8 @@ class MessageLogLanguageTest {
 
   @Test
   void theCountOfRepeatsSurvivesTheSwitch() {
-    log.appendCityMessage(MicropolisMessage.NEED_ROADS);
-    log.appendCityMessage(MicropolisMessage.NEED_ROADS);
+    log.appendCityMessage(MicropolisMessage.NEED_ROADS, null);
+    log.appendCityMessage(MicropolisMessage.NEED_ROADS, null);
 
     Locale.setDefault(Locale.GERMAN);
     log.languageChanged();
