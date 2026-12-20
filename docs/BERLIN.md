@@ -83,7 +83,8 @@ The border between the western districts (Tiergarten, Wedding, Kreuzberg, Neukö
 (63,0) (65,6) (64,9) (58,15) (50,21) (43,12) (37,25) (41,33) (44,41) (44,52) (49,55) (62,54) (73,57) (77,60)
 (85,52) (99,62) (103,71) (98,80) (110,91) (111,99)
 
-On the map it is a strip of empty land 3 tiles wide, centred on this line (2 tiles where a landmark is in the way). No
+On the map it is a strip of empty land 3 tiles wide, centred on this line (2 tiles where a landmark is in the way): the
+tiles whose distance to the line is at most 1.5 tiles. No
 road, rail or power line crosses it. Water under the strip stays water. Each half has its own power plants (see
 [Landmarks](#landmarks)), so both are powered without a line across the strip.
 
