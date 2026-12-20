@@ -14,6 +14,7 @@ import java.util.Random
 import micropolisj.foundation.map.TileFrames
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.map.AnimatedTiles
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTile
 import micropolisj.presentation.compose.drawTiles
@@ -26,7 +27,7 @@ class TileAtlasTest {
 
   private fun atlas(): TileAtlas {
     layerOf(City(Random(7)))
-    return TileAtlas(frames, sheets)
+    return TileAtlas(frames, sheets, TileTints.none())
   }
 
   private fun pictureOf(width: Int, height: Int, draw: DrawScope.() -> Unit): IntArray {

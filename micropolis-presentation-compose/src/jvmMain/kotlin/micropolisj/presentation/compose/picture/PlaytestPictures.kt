@@ -25,6 +25,7 @@ import micropolisj.presentation.client.budget.BudgetOptionsModel
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -181,7 +182,7 @@ private fun frames(): TileFrames = TileFrames.load()
 private fun sceneOf(city: MapSource, section: MapSection): MapScene {
   val tile = section.tileSize
   return MapScene(
-    layer = MapLayer(city, stillMotion(), frames(), TileSheets()),
+    layer = MapLayer(city, stillMotion(), frames(), TileSheets(), TileTints.none()),
     sprites = city.sprites().get(),
     originX = section.x * tile,
     originY = section.y * tile,
