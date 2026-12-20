@@ -18,10 +18,27 @@ public final class CityTimeline {
 
   private final List<Branch> histories = new ArrayList<>();
   private int playing;
-  private int nextNumber = 1;
+  private int nextNumber;
 
   public CityTimeline() {
-    histories.add(new Branch(0, List.of()));
+    this(List.of(new Branch(0, List.of())), 0);
+  }
+
+  /**
+   * A timeline as it was kept before.
+   *
+   * @param playing the place of the branch that is being played
+   * @throws IllegalArgumentException if no timeline can hold these branches
+   */
+  CityTimeline(List<Branch> branches, int playing) {
+    checkArgument(!branches.isEmpty() && branches.size() <= MAX_BRANCHES, "too many branches");
+    checkArgument(playing >= 0 && playing < branches.size(), "no branch %s", playing);
+    checkArgument(
+        branches.stream().mapToInt(Branch::number).distinct().count() == branches.size(),
+        "two branches with one number");
+    histories.addAll(branches);
+    this.playing = playing;
+    nextNumber = branches.stream().mapToInt(Branch::number).max().orElseThrow() + 1;
   }
 
   /** The branches in the order in which they were started. */

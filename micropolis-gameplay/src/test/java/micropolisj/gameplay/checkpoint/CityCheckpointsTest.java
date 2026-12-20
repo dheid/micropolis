@@ -9,35 +9,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.generation.MapGenerator;
-import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class CityCheckpointsTest {
-
-  /**
-   * A town with traffic by rail, ships, planes and a helicopter, struck by the roaming disasters,
-   * so that every kind of state is in use.
-   */
-  private static City busyCity() {
-    City city = TownFixture.town(7);
-    TownFixture.buildOk(city, MicropolisTool.AIRPORT, 70, 50);
-    TownFixture.buildOk(city, MicropolisTool.SEAPORT, 30, 60);
-    TownFixture.buildOk(city, MicropolisTool.POLICE, 45, 30);
-    TownFixture.buildOk(city, MicropolisTool.FIRE, 50, 30);
-    for (int x = 20; x < 60; x++) {
-      TownFixture.buildOk(city, MicropolisTool.RAIL, x, 36);
-    }
-    return city;
-  }
-
-  private static void strike(City city) {
-    city.getDisasters().monster();
-    city.getDisasters().tornado();
-    city.getDisasters().fire();
-    city.getDisasters().flood();
-  }
 
   /** A generated map with water, on which ships sail, and a town founded where there is room. */
   private static City coastCity() {
@@ -51,7 +27,7 @@ class CityCheckpointsTest {
   @CsvSource({"40", "3000", "30000"})
   void restoredGeneratedMapGoesOnLikeTheMapItWasTakenFrom(int after) {
     City original = coastCity();
-    strike(original);
+    BusyCities.strike(original);
     TownFixture.tick(original, 100);
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);
@@ -66,7 +42,7 @@ class CityCheckpointsTest {
 
   @Test
   void restoringTellsTheViewsThatTheWholeMapChanged() {
-    City city = busyCity();
+    City city = BusyCities.town();
     CityCheckpoint checkpoint = city.getStorage().getCheckpoints().capture();
     AtomicInteger redraws = new AtomicInteger();
     city.getMapEvents().subscribe(new WholeMapCounter(redraws));
@@ -96,9 +72,9 @@ class CityCheckpointsTest {
     "9999, 30000"
   })
   void restoredCityGoesOnLikeTheCityItWasTakenFrom(int before, int after) {
-    City original = busyCity();
+    City original = BusyCities.town();
     TownFixture.tick(original, before);
-    strike(original);
+    BusyCities.strike(original);
     TownFixture.tick(original, 30);
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);

@@ -1,9 +1,10 @@
 package micropolisj.gameplay.sprite;
 
-import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
@@ -28,12 +29,15 @@ public final class SpriteStates implements Checkpointed {
           SpriteKind.TOR, parts -> new TornadoSprite(parts, 0, 0),
           SpriteKind.EXP, parts -> new ExplosionSprite(parts, 0, 0));
 
+  /** The eight headings are numbered from 1; 0 is none. */
+  private static final int MAX_DIRECTION = 8;
+
   private final CityParts parts;
 
   @Override
   public void sync(StateCursor state) {
     Sprite[] present = parts.getSprites().toArray();
-    int count = state.sync(present.length);
+    int count = state.syncCount(present.length);
     if (state.isReading()) {
       parts.getSprites().clear();
       IntStream.range(0, count).forEach(i -> parts.getSprites().add(read(state)));
@@ -46,9 +50,18 @@ public final class SpriteStates implements Checkpointed {
   }
 
   private Sprite read(StateCursor state) {
-    SpriteKind kind = checkNotNull(state.sync(null, SpriteKind.class));
-    Sprite sprite = checkNotNull(BLANKS.get(kind), "no sprite of kind %s", kind).apply(parts);
+    SpriteKind kind = state.sync(null, SpriteKind.class);
+    Sprite sprite =
+        Optional.ofNullable(kind)
+            .map(BLANKS::get)
+            .orElseThrow(() -> new IllegalStateException("no sprite of kind " + kind))
+            .apply(parts);
     syncFields(sprite, state);
+    checkState(
+        sprite.getFrame() >= 0 && sprite.getFrame() <= sprite.getKind().getNumFrames(),
+        "no frame %s",
+        sprite.getFrame());
+    checkState(sprite.getDir() >= 0 && sprite.getDir() <= MAX_DIRECTION, "no direction");
     return sprite;
   }
 

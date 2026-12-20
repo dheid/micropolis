@@ -150,6 +150,27 @@ A file without the section plays no scenario, which is what every city built by 
 scenario number it does not know, so such a city keeps playing without a verdict instead of being refused, and
 clamps both counters into the ranges above.
 
+## Timeline file
+
+The earlier moments of a city and their branches (`TimelineFile`) do not fit into the city file: compressed, they can
+take 2 MB, while its sections may take 64 KiB and older games reject a longer file. They belong into a file of their
+own next to the city file, which may be deleted at any time. No front end writes it yet.
+
+|   Size   |                                  Content                                   |
+|----------|----------------------------------------------------------------------------|
+| 4 bytes  | Signature, the ASCII text `MPHS`                                           |
+| 2 bytes  | Format version, unsigned, 1                                                |
+| 32 bytes | SHA-256 of the city file the timeline belongs to; another city ignores it  |
+| …        | The rest, compressed with DEFLATE (zlib format): the moments, the branches |
+
+The moments are a 32-bit count, 78 at most, and for each its kind (`MomentKind`, as `DataOutput.writeUTF`), the city
+time, the population and the checkpoint: the 64-bit seed of the generator, the values of the city (length, then the
+block of miscellaneous values and the sections) and the state (count, then 32-bit integers), which
+`Checkpointed.sync` of the parts of the city defines. A new part of the state raises the format version.
+
+The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
+moments and their places among the moments.
+
 ## Loading and saving
 
 City files are untrusted input. The loader rejects files of any other size or with damaged sections, reads no more

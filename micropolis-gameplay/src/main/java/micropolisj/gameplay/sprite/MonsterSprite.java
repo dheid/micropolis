@@ -8,6 +8,8 @@
 
 package micropolisj.gameplay.sprite;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
@@ -209,5 +211,6 @@ public final class MonsterSprite extends Sprite implements Checkpointed {
     destY = state.sync(destY);
     flag = state.sync(flag);
     step = state.sync(step);
+    checkState(step == 1 || step == -1, "no step %s", step);
   }
 }

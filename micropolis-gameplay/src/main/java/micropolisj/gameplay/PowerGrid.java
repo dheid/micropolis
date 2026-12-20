@@ -8,6 +8,7 @@
 
 package micropolisj.gameplay;
 
+import static com.google.common.base.Preconditions.checkState;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.isConductive;
@@ -182,11 +183,16 @@ public final class PowerGrid implements Checkpointed {
   /** What the last scan powered and the plants the map scan has found since. */
   @Override
   public void sync(StateCursor state) {
-    int count = state.sync(plants.size());
+    int count = state.syncCount(plants.size());
     if (state.isReading()) {
       plants.clear();
       IntStream.range(0, count)
-          .forEach(i -> plants.add(new CityLocation(state.sync(0), state.sync(0))));
+          .forEach(i -> {
+            int x = state.sync(0);
+            int y = state.sync(0);
+            checkState(y >= 0 && y < powered.length && x >= 0 && x < powered[y].length);
+            plants.add(new CityLocation(x, y));
+          });
     } else {
       for (CityLocation plant : plants) {
         state.sync(plant.getX());

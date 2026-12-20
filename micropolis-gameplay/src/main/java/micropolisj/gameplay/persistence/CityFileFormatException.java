@@ -6,11 +6,11 @@ import java.io.IOException;
 public final class CityFileFormatException extends IOException {
   private static final long serialVersionUID = 1L;
 
-  CityFileFormatException(String message) {
+  public CityFileFormatException(String message) {
     super(message);
   }
 
-  CityFileFormatException(String message, Throwable cause) {
+  public CityFileFormatException(String message, Throwable cause) {
     super(message, cause);
   }
 }
