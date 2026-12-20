@@ -52,12 +52,13 @@ class SampleCityTest {
   }
 
   @Test
-  void shipsTheCitiesOfTheOriginalWithoutItsAboutNote() {
-    assertThat(SampleCity.values()).hasSize(23);
+  void shipsTheCitiesOfTheOriginalWithoutItsAboutNoteAndBerlin() {
+    assertThat(SampleCity.values()).hasSize(24);
   }
 
+  /** Berlin is saved by this game and is not a file of the original size. */
   @ParameterizedTest
-  @EnumSource
+  @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "BERLIN")
   void isAFileOfTheClassicSize(SampleCity sample) throws IOException {
     assertThat(shipped(sample)).hasSize(27_120);
   }
@@ -74,7 +75,7 @@ class SampleCityTest {
   }
 
   @ParameterizedTest
-  @EnumSource
+  @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "BERLIN")
   void opensWithTheTilesOfItsFile(SampleCity sample) throws IOException {
     byte[] written = Arrays.copyOf(open(sample).getStorage().toBytes(), 27_120);
 

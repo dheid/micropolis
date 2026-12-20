@@ -21,6 +21,7 @@ import micropolisj.presentation.client.text.GuiStrings;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public enum SampleCity {
   BAD_NEWS("badnews", "Bad News"),
+  BERLIN("berlin", "Berlin"),
   BLUEBIRD("bluebird", "Bluebird"),
   BRUCE("bruce", "Bruce"),
   DEADWOOD("deadwood", "Deadwood"),
