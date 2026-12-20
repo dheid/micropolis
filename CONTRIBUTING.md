@@ -367,8 +367,11 @@ Then, once:
   next release, check in Windows Sandbox that `winget upgrade` keeps settings and saved cities.
 
 Without the secret or without a valid signature the release is published without the winget submission and the run
-shows a warning. Dependabot does not see komac, so raise `KOMAC_VERSION` and `KOMAC_SHA256` in `release.yml` by hand,
-for example when winget asks for a newer manifest version. The token expires; renew it in time.
+shows a warning. The runner image of `windows-latest` has no winget, so the job installs it before `winget validate`
+with the PowerShell module `Microsoft.WinGet.Client` (`Install-Module`, then `Repair-WinGetPackageManager -Version`).
+Dependabot does not see komac or these two, so raise `KOMAC_VERSION` and `KOMAC_SHA256`, `WINGET_CLIENT_MODULE_VERSION`
+and `WINGET_VERSION` in `release.yml` by hand, for example when winget asks for a newer manifest version. The token
+expires; renew it in time.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)`, `Static analysis` and `Android check` jobs above.
