@@ -67,7 +67,7 @@ private val FULL_WIDTH = 1000.dp
 private val PROGRESS_BAR_WIDTH = 1240.dp
 
 // a fixed column, so that the values after it do not move when the numbers change
-private val PROGRESS_WIDTH = 160.dp
+private val PROGRESS_WIDTH = 140.dp
 private val PROGRESS_LINE = 3.dp
 
 // how much of the text color tints the track of the speeds, so that it sets off from the bar
@@ -238,8 +238,18 @@ private fun Progress(progress: ProgressTexts) {
         contentDescription = progress.description
       }
     ) {
-      Text(progress.label, style = MicropolisTheme.type.caption, maxLines = 1)
-      Text(progress.value, fontWeight = FontWeight.Bold, maxLines = 1)
+      Text(
+        progress.label,
+        style = MicropolisTheme.type.caption,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
+      Text(
+        progress.value,
+        fontWeight = FontWeight.Bold,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
       // only a picture of the value above it, so it has no semantics of its own
       Canvas(Modifier.fillMaxWidth().height(PROGRESS_LINE)) {
         drawRect(scheme.outlineVariant)
