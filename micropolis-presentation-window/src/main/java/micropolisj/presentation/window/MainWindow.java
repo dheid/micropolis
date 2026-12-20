@@ -596,6 +596,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         graphs,
         map);
     saving.apply();
+    status.showCityClassProgress(settings.getOptions().cityClassProgress());
     idle.update();
   }
 
