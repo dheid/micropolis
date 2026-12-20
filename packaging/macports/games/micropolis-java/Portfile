@@ -1,0 +1,55 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           java 1.0
+
+github.setup        dheid micropolis 3.1.0 v
+github.tarball_from releases
+name                micropolis-java
+revision            0
+
+categories          games java
+license             GPL-3
+maintainers         openmaintainer
+platforms           {darwin any}
+supported_archs     noarch
+
+description         Open source city simulation based on the classic city-building game
+long_description    Zone land, lay roads and power lines, balance the budget and keep your \
+                    citizens content while your town grows into a metropolis. Fire, flood, \
+                    earthquake, tornado and a very large lizard are all part of the job. \
+                    Micropolis is free software, continuing the Java version of the GPL \
+                    release of the classic city-building game.
+homepage            https://micropolis.daniel-heid.de
+
+# the release JAR is platform independent, and building from source would need the network for Gradle
+distname            ${github.project}-${version}
+extract.suffix      .jar
+extract.only
+
+checksums           rmd160  d08edeb3e349f1fe15179422c7da06ac90ebaddd \
+                    sha256  dc4f0050447792d182e55b1b2e872a1121c4467bbb8f99c6a0c8ba1b6413036c \
+                    size    85089512
+
+java.version        25+
+java.fallback       openjdk25
+
+use_configure       no
+
+build {}
+
+destroot {
+    set sharedir ${destroot}${prefix}/share/java/${name}
+    xinstall -d ${sharedir}
+    xinstall -m 0644 ${distpath}/${distname}${extract.suffix} ${sharedir}/micropolis.jar
+
+    # the JVM options of the other packages (packaging/jvm-options.sh in the sources of the game)
+    set options "-Xmx1g --enable-native-access=ALL-UNNAMED -XX:+AutoCreateSharedArchive"
+    append options " -XX:SharedArchiveFile=\"\$HOME/.micropolis/micropolis.jsa\""
+    set launcher [open ${destroot}${prefix}/bin/${name} w 0755]
+    puts ${launcher} "#!/bin/sh"
+    puts ${launcher} "exec \"${java.home}/bin/java\" ${options} -jar \"${prefix}/share/java/${name}/micropolis.jar\" \"\$@\""
+    close ${launcher}
+    file attributes ${destroot}${prefix}/bin/${name} -permissions 0755
+}
