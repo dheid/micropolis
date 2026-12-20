@@ -29,7 +29,12 @@ public enum CityRule {
   CHEAPEST_ROUTES(5),
 
   /** A road costs a trip more the busier it is; needs {@link #CHEAPEST_ROUTES} (#392). */
-  CONGESTION_COSTS(6);
+  CONGESTION_COSTS(6),
+
+  /**
+   * Shops and industry that trips reach grow more readily; needs {@link #CHEAPEST_ROUTES} (#393).
+   */
+  VISITS_DRIVE_GROWTH(7);
 
   @Getter private final int bit;
 }

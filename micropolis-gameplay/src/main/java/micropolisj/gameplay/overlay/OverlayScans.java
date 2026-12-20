@@ -31,6 +31,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   @Getter private final TrafficMap traffic;
 
+  @Getter private final VisitMap visits;
+
   @Getter private final GrowthRateMap growthRate;
 
   @Getter private final StationCoverage fireCoverage;
@@ -60,6 +62,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan = new PollutionLandValueScan(map, populationScan, random, settings);
     crimes = new CrimeScan(width, height, random);
     traffic = new TrafficMap(width, height);
+    visits = new VisitMap(width, height);
     fireCoverage = new StationCoverage(map, settings);
     policeCoverage = new StationCoverage(map, settings);
     views =
@@ -142,6 +145,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   public void decayTraffic() {
     traffic.decay();
+    visits.decay();
     events.overlaysChanged();
   }
 
@@ -167,6 +171,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan.sync(state);
     crimes.sync(state);
     traffic.sync(state);
+    visits.sync(state);
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);
