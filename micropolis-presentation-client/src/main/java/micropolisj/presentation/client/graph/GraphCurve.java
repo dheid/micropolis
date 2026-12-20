@@ -16,8 +16,11 @@ import java.util.List;
  * @param data what the curve shows
  * @param heights the 120 points from the oldest to the newest, each as the share of the plot
  *     height; money below zero is negative
+ * @param latestValue the newest entry as the history holds it, which the heights show only as a
+ *     share
+ * @param change the newest entry less the oldest one shown, so its sign is the course of the curve
  */
-public record GraphCurve(GraphData data, List<Double> heights) {
+public record GraphCurve(GraphData data, List<Double> heights, int latestValue, int change) {
   public GraphCurve {
     heights = List.copyOf(heights);
   }
