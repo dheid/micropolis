@@ -2,7 +2,7 @@
 # PreToolUse hook for Claude Code: before a `git push` whose HEAD is a merge commit, runs the two gates that a
 # merge of main breaks most often and that no module build of the other side catches: the package size rule
 # (PackageStructureTest, all modules together) and the coverage gate of the window module, which sits at its
-# measured ratio (AGENTS.md, section 12). It takes about a minute instead of the full build, and only merges
+# measured ratio (docs/LEARNINGS.md). It takes about a minute instead of the full build, and only merges
 # run it, because other commits were checked by the build of their module. Deleting a branch is let through,
 # and so is a push without Gradle at hand, because the hook must not block work.
 set -uo pipefail

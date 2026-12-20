@@ -60,10 +60,11 @@ locale reads `17.86` as 1786.
 
 ## Measured so far
 
-These numbers are from the Maven build; they explain how the modules are cut and why the tests run as they do.
+Some of these numbers were measured before the switch to Gradle (2026-12-16); they explain how the modules are cut and
+why the tests run as they do.
 
 - Splitting a module off costs time when its tests used to run in the forks of another: playtest (#533), painter (#534)
-  and client (#537) each added 5–15 s to a full `verify`, because their tests compete for the CPU and the next module
+  and client (#537) each added 5–15 s to a full build, because their tests compete for the CPU and the next module
   waits for them. Keep modules cut by topic, not by speed.
 - Four forks halved the test time; 8 or 16 were slower, because the forks compete for the CPU and the longest class
   sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed the engine tests down – keep
@@ -76,29 +77,11 @@ These numbers are from the Maven build; they explain how the modules are cut and
 - PMD and SpotBugs run before the tests of their module, so a finding fails a build early: a deliberate PMD violation
   in the foundation failed after 13 s without running a test, and a whole analysis plus build took 2:05 min instead of
   1:09 plus 1:55 min.
-- A pull request took 4½–5 min on Maven, because a module started only after the tests of the modules it needs.
-  Cutting the subsystems loose from the client and running SpotBugs, PMD and the format check once in the job
-  `Static analysis` next to the builds shortened the path.
+- Tests and static analysis run in separate CI jobs: one job for everything made the pull request pipeline 1.5 to
+  2.5 minutes slower.
 - Rejected: `resolveMissingDependenciesFromClassPath=false` in `archunit.properties` made the architecture tests about
   a third faster, but ArchUnit then no longer knows the supertypes of JDK classes, so rules such as
   `areAssignableTo(InstantSource.class)` (`Clock`) would miss violations.
-
-## Switch to Gradle (2026-12-16)
-
-Checked on `main` (185791a4) in a fresh clone before the switch ([#727](https://github.com/dheid/micropolis/issues/727)):
-tests per module (3047 in all), line coverage per module and aggregated (9925 of 10623 lines), the findings of PMD,
-SpotBugs and Error Prone and `build.properties` were equal; the JAR differed only in directory entries, blank lines of
-appended licenses and `META-INF/maven/**`, which Gradle does not write.
-
-|       Build        | `mvnd -B verify` | `./gradlew build` |
-|--------------------|------------------|-------------------|
-| Cold               | 143, 120         | 123, 123          |
-| Nothing changed    | 13, 13           | 0.6, 0.6          |
-| Change in gameplay | 118, 117         | 98, 102           |
-
-Wall clock in seconds on one idle developer machine (16 threads, warm daemons), two runs each. In CI one Gradle job for
-everything would have made the pull request pipeline about 1.5 to 2.5 minutes slower than Maven's three jobs, so tests
-and static analysis stay in separate jobs.
 
 ## Gradle CI caches
 
@@ -188,7 +171,7 @@ run, because only `main` saves the Gradle home.
   Compose (compose, window) end last, so part 1 takes the headless ones: with foundation to client in part 1, part 1 took 100 s
   and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
   keeps its name; it costs one more Windows runner per pull request. The job took 295–496 s before the split, 231–371 s
-  on the first split and 206–317 s with the playtest in part 1 (three runs each, Maven: 290–299 s).
+  on the first split and 206–317 s with the playtest in part 1 (three runs each).
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
   already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
@@ -244,7 +227,7 @@ Each is explained next to it in `build-logic`:
 - `maxHeapSize = "2g"`: Gradle limits test JVMs to 512 MB, which the engine tests exceed.
 - The heap dump path of a test JVM is passed as a `CommandLineArgumentProvider`, so that it is no part of the cache key.
 - The test class paths force the versions declared in the build (`declaredVersions`), and `failOnVersionConflict`
-  replaces Maven's dependency convergence.
+  fails the build on any other version conflict.
 
 ## Gradle lock files
 
