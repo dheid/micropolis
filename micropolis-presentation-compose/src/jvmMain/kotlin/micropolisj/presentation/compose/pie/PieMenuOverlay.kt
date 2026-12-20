@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.pie
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
