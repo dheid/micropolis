@@ -60,8 +60,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan = new PollutionLandValueScan(map, populationScan, random, settings);
     crimes = new CrimeScan(width, height, random);
     traffic = new TrafficMap(width, height);
-    fireCoverage = new StationCoverage(width, height);
-    policeCoverage = new StationCoverage(width, height);
+    fireCoverage = new StationCoverage(map, settings);
+    policeCoverage = new StationCoverage(map, settings);
     views =
         new CityOverlays(
             landScan.getPollution(),

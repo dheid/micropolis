@@ -14,6 +14,7 @@ import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 
 import java.util.random.RandomGenerator;
+import micropolisj.foundation.map.ZonePerimeter;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
@@ -23,8 +24,6 @@ import micropolisj.gameplay.sprite.Sprites;
 /** Contains the code for generating city traffic. */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
-  private static final int[] PERIMETER_X = {-1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2};
-  private static final int[] PERIMETER_Y = {-2, -2, -2, -1, 0, 1, 2, 2, 2, 1, 0, -1};
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
   private final CityMap map;
@@ -97,9 +96,9 @@ final class TrafficGen {
   boolean findPerimeterRoad(int xpos, int ypos) {
     mapX = xpos;
     mapY = ypos;
-    for (int z = 0; z < 12; z++) {
-      int tx = mapX + PERIMETER_X[z];
-      int ty = mapY + PERIMETER_Y[z];
+    for (int z = 0; z < ZonePerimeter.SIZE; z++) {
+      int tx = mapX + ZonePerimeter.columnOffset(z);
+      int ty = mapY + ZonePerimeter.rowOffset(z);
 
       if (roadTest(tx, ty)) {
         mapX = tx;
