@@ -8,6 +8,8 @@ public interface MenuWindows {
 
   void about();
 
+  void budget();
+
   void checkForUpdates();
 
   void manual();

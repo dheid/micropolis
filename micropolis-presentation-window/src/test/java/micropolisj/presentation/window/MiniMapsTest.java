@@ -14,6 +14,7 @@ class MiniMapsTest {
     City city = new City(new Random(1));
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
 
-    assertThat(MiniMaps.forMap(city.getMapSource(), map).getCity()).isSameAs(city.getMapSource());
+    assertThat(MiniMaps.forMap(city.getMapSource(), map).getMiniMap().getCity())
+        .isSameAs(city.getMapSource());
   }
 }

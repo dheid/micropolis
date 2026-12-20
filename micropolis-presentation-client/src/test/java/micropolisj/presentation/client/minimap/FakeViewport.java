@@ -5,12 +5,12 @@ import java.util.List;
 import lombok.Getter;
 
 /** A main map that records what the small map asks of it. */
-final class FakeViewport implements MiniMapViewport {
+public final class FakeViewport implements MiniMapViewport {
   @Getter private final List<String> calls = new ArrayList<>();
   private final List<Runnable> listeners = new ArrayList<>();
   private ViewFrame shown = new ViewFrame(1, 2, 3, 4);
 
-  void scrollTo(ViewFrame frame) {
+  public void scrollTo(ViewFrame frame) {
     shown = frame;
     listeners.forEach(Runnable::run);
   }

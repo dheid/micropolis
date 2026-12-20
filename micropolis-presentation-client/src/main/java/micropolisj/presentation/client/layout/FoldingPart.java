@@ -8,6 +8,8 @@
 
 package micropolisj.presentation.client.layout;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,8 @@ public final class FoldingPart {
   // the length the player dragged a resizable part to, or NOT_CHOSEN for its preferred length
   private int chosenLength = NOT_CHOSEN;
 
+  private final List<Runnable> listeners = new ArrayList<>();
+
   /** A part that the player can resize, as the side panel. */
   public static FoldingPart resizable() {
     return new FoldingPart(/* keepsLength= */ false);
@@ -62,6 +66,7 @@ public final class FoldingPart {
   public void toggle() {
     folded = !folded;
     foldedForRoom = false;
+    changed();
   }
 
   /**
@@ -73,12 +78,16 @@ public final class FoldingPart {
       return;
     }
     this.crowded = crowded;
+    boolean wasFolded = folded;
     if (crowded && !folded) {
       folded = true;
       foldedForRoom = true;
     } else if (!crowded && foldedForRoom) {
       folded = false;
       foldedForRoom = false;
+    }
+    if (folded != wasFolded) {
+      changed();
     }
   }
 
@@ -93,6 +102,17 @@ public final class FoldingPart {
       folded = false;
       chosenLength = length;
     }
+    changed();
+  }
+
+  /** Calls the listener whenever the part is folded, unfolded or dragged; the result stops it. */
+  public Runnable subscribe(Runnable listener) {
+    listeners.add(listener);
+    return () -> listeners.remove(listener);
+  }
+
+  private void changed() {
+    List.copyOf(listeners).forEach(Runnable::run);
   }
 
   /** How long the part is shown, when it would like to be {@code preferredLength} long. */
