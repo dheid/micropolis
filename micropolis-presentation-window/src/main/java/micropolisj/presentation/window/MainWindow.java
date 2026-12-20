@@ -14,6 +14,7 @@ import static micropolisj.presentation.client.game.UpdateAnnouncement.check;
 import static micropolisj.presentation.client.game.UpdateAtStart.run;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
+import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
@@ -48,6 +49,8 @@ import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
+import micropolisj.presentation.client.history.PlayedHistory;
+import micropolisj.presentation.client.history.TimeTravelRestore;
 import micropolisj.presentation.client.keys.ContentKeys;
 import micropolisj.presentation.client.keys.GameKeys;
 import micropolisj.presentation.client.keys.MapDragKey;
@@ -68,18 +71,17 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
+import micropolisj.presentation.client.menu.Restores;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.notification.ShownSwitches;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
-import micropolisj.presentation.client.persistence.Checkpoint;
-import micropolisj.presentation.client.persistence.CheckpointRestore;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityReader;
-import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.power.BatterySaving;
 import micropolisj.presentation.client.power.PolledPowerSource;
@@ -171,7 +173,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final Secrets secrets;
   private final SecretFinder secretFinder;
   private final Autosave autosave;
-  private final Checkpoint checkpoint;
+  private final PlayedHistory history;
   private final PlayedCity played;
   private final NewCityDialog newCity;
   private final TileAnimation tileAnimation = new TileAnimation();
@@ -325,25 +327,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new SwingSettingsSurface(() -> getPlayed().getSettings(), map.getState(), zoom),
             this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
+    history = new PlayedHistory(this::getPlayed, () -> settings.getOptions().checkpoint());
     files =
         new CityFiles(
             played,
             prompts,
             simulation,
             changes,
-            recent,
+            new CityMemories(recent, history),
             autosave,
             cities,
             () -> ScenarioDialog.choose(dialogs, this::currentTheme, interfaceZoom),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
-    checkpoint =
-        new Checkpoint(
-            () -> Checkpoint.folderOfPlayer(System.getProperties()),
-            InstantSource.system(),
-            backgroundThread(),
-            () -> getPlayed().getStorage(),
-            () -> settings.getOptions().checkpoint());
     menuState =
         new MenuState(
             getPlayed().getSettings().getOptions(),
@@ -357,11 +353,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new Restores(
                 new AutosaveRestore(
                     files, autosave, new CityReader(cities), prompts, simulation, changes),
-                new CheckpointRestore(
-                    files,
-                    checkpoint,
-                    new CityReader(cities),
-                    prompts,
+                new TimeTravelRestore(
+                    history,
+                    played,
+                    view -> chooseMoment(dialogs, currentTheme(), interfaceZoom, view),
                     destructionPrompts,
                     simulation,
                     changes)),
@@ -569,12 +564,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private void showAvailableRestores() {
     menuState.showAutosaves(autosave.hasSaves());
-    menuState.showCheckpoint(checkpoint.exists());
+    menuState.showTimeTravel(settings.getOptions().checkpoint());
   }
 
   @Override
   public void disasterStarting() {
-    checkpoint.disasterStarting();
+    history.disasterStarting();
     showAvailableRestores();
   }
 
@@ -661,6 +656,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         views.showCensus(getPlayed());
         changes.simulationStepped();
         autosave.cityChanged();
+        history.stepped();
       }
 
       @Override

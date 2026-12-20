@@ -1,0 +1,91 @@
+package micropolisj.presentation.client.history;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import micropolisj.gameplay.City;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PlayedHistoryTest {
+
+  private final AtomicReference<City> played = new AtomicReference<>(new City(new Random(1)));
+  private final AtomicBoolean enabled = new AtomicBoolean(true);
+  private final PlayedHistory history = new PlayedHistory(played::get, enabled::get);
+
+  @TempDir private Path dir;
+
+  private Path savedCity() throws IOException {
+    Path file = dir.resolve("town.cty");
+    Files.write(file, played.get().getStorage().toBytes());
+    history.saved(file);
+    return file;
+  }
+
+  private static int moments(PlayedHistory of) {
+    return of.travel().getTimeline().current().moments().size();
+  }
+
+  @Test
+  void keepsTheMomentsOfThePlayedCity() {
+    history.stepped();
+
+    assertThat(moments(history)).isEqualTo(1);
+  }
+
+  @Test
+  void keepsNothingWhileSwitchedOff() {
+    enabled.set(false);
+
+    history.stepped();
+    history.disasterStarting();
+
+    assertThat(moments(history)).isZero();
+  }
+
+  @Test
+  void startsAnewForAnotherCity() {
+    history.stepped();
+
+    played.set(new City(new Random(2)));
+
+    assertThat(moments(history)).isZero();
+  }
+
+  @Test
+  void theTimelineComesBackWithTheCityFile() throws IOException {
+    history.stepped();
+    Path file = savedCity();
+    PlayedHistory later = new PlayedHistory(played::get, enabled::get);
+
+    later.opened(file);
+
+    assertThat(moments(later)).isEqualTo(1);
+  }
+
+  @Test
+  void removesTheTimelineFileOfACityWithoutMoments() throws IOException {
+    history.stepped();
+    Path file = savedCity();
+    played.set(new City(new Random(2)));
+
+    savedCity();
+
+    assertThat(PlayedHistory.timelineOf(file)).doesNotExist();
+  }
+
+  @Test
+  void aDamagedTimelineFileStartsAnEmptyOne() throws IOException {
+    Path file = savedCity();
+    Files.write(PlayedHistory.timelineOf(file), new byte[] {1, 2, 3});
+
+    history.opened(file);
+
+    assertThat(moments(history)).isZero();
+  }
+}

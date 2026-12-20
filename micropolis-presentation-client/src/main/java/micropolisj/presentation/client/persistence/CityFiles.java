@@ -28,6 +28,7 @@ public final class CityFiles {
   private final RecentCityRecorder recent;
   private final Autosave autosave;
   private final CityReader reader;
+  private final TimelineStore timelines;
 
   @Getter(AccessLevel.PUBLIC)
   private final SampleCities samples;
@@ -44,7 +45,7 @@ public final class CityFiles {
       UserPrompts prompts,
       SimulationPause simulation,
       UnsavedChanges changes,
-      RecentCityRecorder recent,
+      CityMemories memories,
       Autosave autosave,
       Supplier<City> cities,
       ScenarioChooser scenarioChooser,
@@ -53,8 +54,9 @@ public final class CityFiles {
     this.prompts = prompts;
     this.simulation = simulation;
     this.changes = changes;
-    this.recent = recent;
+    this.recent = memories.recent();
     this.autosave = autosave;
+    this.timelines = memories.timelines();
     this.reader = new CityReader(cities);
     this.samples =
         new SampleCities(
@@ -125,6 +127,7 @@ public final class CityFiles {
     }
     try {
       AtomicFile.write(currentFile.toPath(), game.city().getStorage()::save);
+      timelines.saved(currentFile.toPath());
       markSaved();
       return completedStage(true);
     } catch (IOException e) {
@@ -205,7 +208,10 @@ public final class CityFiles {
     return reader
         .read(file, errors)
         .thenApply(city -> {
-          city.ifPresent(each -> started(each, Optional.of(file)));
+          city.ifPresent(each -> {
+            started(each, Optional.of(file));
+            timelines.opened(file.toPath());
+          });
           return city.isPresent();
         });
   }
@@ -221,6 +227,7 @@ public final class CityFiles {
           .showError(CityFileNames.message("main.error_save_city", file))
           .thenApply(closed -> false);
     }
+    timelines.saved(file.toPath());
     markSaved();
     recent.remember(file.getPath());
     return completedStage(true);

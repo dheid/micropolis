@@ -41,6 +41,11 @@ public final class CityTimeline {
     nextNumber = branches.stream().mapToInt(Branch::number).max().orElseThrow() + 1;
   }
 
+  /** Whether no moment has been kept. */
+  public boolean isEmpty() {
+    return histories.stream().allMatch(branch -> branch.moments().isEmpty());
+  }
+
   /** The branches in the order in which they were started. */
   public List<Branch> branches() {
     return List.copyOf(histories);

@@ -10,7 +10,6 @@ import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.persistence.CityFiles;
-import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -112,9 +111,9 @@ public final class MainMenu {
                 restores.autosaves()::choose,
                 state.isAutosavesAvailable()),
             commands.asking(
-                "menu.game.restore_checkpoint",
-                restores.checkpoints()::restore,
-                state.isCheckpointAvailable()),
+                "menu.game.time_travel",
+                restores.timeTravel()::choose,
+                state.isTimeTravelAvailable()),
             new MenuSeparator(),
             commands.plain("menu.game.settings", actions.get("menu.game.settings")),
             new MenuSeparator(),

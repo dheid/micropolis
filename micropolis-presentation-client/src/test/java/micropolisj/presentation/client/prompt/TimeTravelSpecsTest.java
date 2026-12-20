@@ -6,13 +6,13 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import org.junit.jupiter.api.Test;
 
-class CheckpointSpecsTest {
+class TimeTravelSpecsTest {
   private final ResourceBundle strings =
       ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH);
-  private final PromptSpec spec = new CheckpointSpecs(new PromptSpecs(strings), strings).restore();
+  private final PromptSpec spec = new TimeTravelSpecs(new PromptSpecs(strings), strings).restore();
 
   @Test
-  void warnsThatWhatCameAfterTheCheckpointIsLost() {
+  void warnsBeforeTheCityChanges() {
     assertThat(spec.kind()).isEqualTo(PromptKind.WARNING);
   }
 
@@ -22,7 +22,7 @@ class CheckpointSpecsTest {
   }
 
   @Test
-  void asksAboutTheCheckpoint() {
-    assertThat(spec.message()).contains("last disaster");
+  void saysThatTheLeftTimelineIsKept() {
+    assertThat(spec.message()).contains("is kept");
   }
 }

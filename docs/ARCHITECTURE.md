@@ -207,7 +207,7 @@ micropolisj
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;
     │   │                 the `package-info.java` of each package says what it holds
-    │   ├── persistence   city files of the player: Autosave, CityFiles, UnsavedChanges, Checkpoint, the shipped cities (SampleCities, ScenarioCities)
+    │   ├── persistence   city files of the player: Autosave, CityFiles, UnsavedChanges, the shipped cities (SampleCities, ScenarioCities)
     │   ├── sample, scenario   the shipped cities and scenarios and what a verdict does
     │   ├── setting       stored settings: PreferenceStore, UserSettings, GameOptions, the recent cities and where the main window was
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter: the questions to the player and their choices
@@ -216,7 +216,7 @@ micropolisj
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
     │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, MiniMapModel, ChalkBoard)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
-    │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, and their branches
+    │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
     │   ├── particle      ParticleField: small moving dots such as snow, rain or sparks, computed without drawing them
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes

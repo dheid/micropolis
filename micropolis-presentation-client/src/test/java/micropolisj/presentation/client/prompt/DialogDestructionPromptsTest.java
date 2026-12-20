@@ -16,8 +16,8 @@ class DialogDestructionPromptsTest {
   }
 
   @Test
-  void confirmsTheReturnToTheCheckpoint() {
-    assertThat(new DialogDestructionPrompts(spec -> completedStage(0)).confirmCheckpointRestore())
+  void confirmsTheReturnToAMoment() {
+    assertThat(new DialogDestructionPrompts(spec -> completedStage(0)).confirmTimeTravel())
         .isCompletedWithValue(true);
   }
 

@@ -33,7 +33,7 @@ public final class MenuState {
   private boolean undoOffered;
   private boolean secretsOffered;
   private boolean autosavesAvailable;
-  private boolean checkpointAvailable;
+  private boolean timeTravelAvailable;
   private List<String> recentCities = List.of();
   private boolean chalkShown;
   private ShownViews shownViews;
@@ -92,9 +92,9 @@ public final class MenuState {
     changed();
   }
 
-  /** Offers to return to the checkpoint only if there is one. */
-  public void showCheckpoint(boolean available) {
-    checkpointAvailable = available;
+  /** Offers time travel only while the game keeps earlier moments. */
+  public void showTimeTravel(boolean available) {
+    timeTravelAvailable = available;
     changed();
   }
 

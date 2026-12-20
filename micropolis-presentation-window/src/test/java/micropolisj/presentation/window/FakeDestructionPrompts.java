@@ -31,7 +31,7 @@ public class FakeDestructionPrompts implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmCheckpointRestore() {
+  public CompletionStage<Boolean> confirmTimeTravel() {
     shown.add("checkpoint?");
     return completedStage(checkpointConfirmed);
   }

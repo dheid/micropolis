@@ -18,15 +18,21 @@ public final class TimeTravel {
   private final CityCheckpoints checkpoints;
   private final SimulationTime time;
   private final IntSupplier population;
-  @Getter private final CityTimeline timeline = new CityTimeline();
+  @Getter private final CityTimeline timeline;
   private int keptYear = -1;
+
+  public TimeTravel(CityCheckpoints checkpoints, SimulationTime time, IntSupplier population) {
+    this(checkpoints, time, population, new CityTimeline());
+  }
 
   /** The simulation has finished a step: a new year, and the first step, are kept. */
   public void stepped() {
     int year = time.getCityTime() / WEEKS_PER_YEAR;
     if (year != keptYear) {
+      if (!isKept(year)) {
+        timeline.record(now(MomentKind.YEAR));
+      }
       keptYear = year;
-      timeline.record(now(MomentKind.YEAR));
     }
   }
 
@@ -44,6 +50,13 @@ public final class TimeTravel {
     timeline.travelTo(branch, moment, now(MomentKind.LEFT));
     checkpoints.restore(moment.checkpoint());
     keptYear = moment.cityTime() / WEEKS_PER_YEAR;
+  }
+
+  /** Whether a timeline taken up again already holds this year. */
+  private boolean isKept(int year) {
+    return keptYear < 0
+        && timeline.current().moments().stream()
+            .anyMatch(moment -> moment.cityTime() / WEEKS_PER_YEAR == year);
   }
 
   private Moment now(MomentKind kind) {

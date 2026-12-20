@@ -5,10 +5,12 @@ import static java.util.concurrent.CompletableFuture.completedStage;
 import java.util.Optional;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
+import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.UserPrompts;
@@ -36,7 +38,8 @@ final class CityFilesFactory {
         prompts,
         pause,
         changes,
-        new RecentCities(settings, () -> {}),
+        new CityMemories(
+            new RecentCities(settings, () -> {}), new PlayedHistory(host::city, () -> true)),
         autosave,
         () -> new City(new Random(2)),
         // the scenario list is opened by its own tests, not through this fixture
