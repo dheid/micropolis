@@ -48,6 +48,10 @@ public final class SettingsModel {
     options = options.withUpdateCheck(on);
   }
 
+  public void setCityClassProgress(boolean on) {
+    options = options.withCityClassProgress(on);
+  }
+
   public void setToolSounds(boolean on) {
     options = options.withToolSounds(on);
   }

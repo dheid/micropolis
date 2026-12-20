@@ -46,6 +46,12 @@ public final class StatusBarModel {
   /** Whether the game saves battery, which makes the picture move less smoothly. */
   private boolean batterySaving;
 
+  @Getter(AccessLevel.NONE)
+  private boolean progressShown;
+
+  @Getter(AccessLevel.NONE)
+  private int rankClass;
+
   // What the census showed last: the simulation reports every tick, but the city time changes only
   // every few steps, so the texts are formatted again only when one of the three changed.
   @Getter(AccessLevel.NONE)
@@ -88,6 +94,7 @@ public final class StatusBarModel {
       return;
     }
     cityClass = newCityClass;
+    rankClass = evaluation.getCityClass();
     gameLevel = newGameLevel;
     changed();
   }
@@ -113,6 +120,21 @@ public final class StatusBarModel {
       batterySaving = saving;
       changed();
     }
+  }
+
+  /** Switches the progress to the next city class on or off. */
+  public void showCityClassProgress(boolean shown) {
+    if (shown != progressShown) {
+      progressShown = shown;
+      changed();
+    }
+  }
+
+  /** The progress to the next city class; empty while switched off or without a target. */
+  public Optional<CityClassProgress> getProgress() {
+    return progressShown
+        ? CityClassProgress.towardsNext(rankClass, shownPopulation)
+        : Optional.empty();
   }
 
   /** Calls {@code subscriber} after every change; the result ends the subscription. */

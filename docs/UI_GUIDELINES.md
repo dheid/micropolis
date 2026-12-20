@@ -169,7 +169,7 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
   part, too.
 - The main window cannot be made smaller than its parts need (`WindowLayout` in the client, capped at the usable screen);
   the status bar decides the width (`STATUS_BAR_WIDTH`, checked in every language by `StatusBarWidthTest`); a narrower
-  status bar leaves out the cash flow of the last year, which the budget shows, so that no other value is cut. In a window
+  status bar leaves out the cash flow of the last year, which the budget shows, so that no other value is cut; the progress to the next city class shows only from that width on. In a window
   that is smaller anyway, because the screen is, first the side panel and then the graphs fold to make room, never the
   tools (`FoldingPart.fitWindow`).
 - Composables apply the second part through `InterfaceScale`, which multiplies `LocalDensity`; the window already has

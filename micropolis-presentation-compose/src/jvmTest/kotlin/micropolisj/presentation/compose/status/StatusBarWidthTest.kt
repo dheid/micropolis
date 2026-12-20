@@ -36,6 +36,7 @@ class StatusBarWidthTest {
     language: String,
     barWidth: Int,
     cityName: String = "New City",
+    progress: ProgressTexts? = null,
   ): Pair<Float, Float> {
     var widths = 0f to 0f
     runComposeUiTest {
@@ -60,6 +61,7 @@ class StatusBarWidthTest {
                   "",
                   "",
                   statusSlots(LongestValues.ofDefaultLocale()),
+                  progress = progress,
                 ),
                 List(6) { SpeedChoice("speed $it", it, false) {} },
                 demand = {
@@ -98,6 +100,14 @@ class StatusBarWidthTest {
   @Test
   fun everyLanguageLeavesRoomForAllValues() {
     assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH).first })
+      .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
+  }
+
+  @Test
+  fun theProgressToTheNextClassLeavesRoomForAllValues() {
+    val progress = ProgressTexts("To Megalopolis", "394,921 more", "", 0.5f)
+
+    assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH, progress = progress).first })
       .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
   }
 

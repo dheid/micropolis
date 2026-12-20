@@ -153,6 +153,9 @@ private fun DisplayRows(
     change { setZoom(it) }
   }
   SwitchRow("settings.smooth_scaling", smooth) { change { setSmoothScaling(it) } }
+  SwitchRow("settings.city_class_progress", options.cityClassProgress()) {
+    change { setCityClassProgress(it) }
+  }
 }
 
 @Composable

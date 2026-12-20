@@ -38,6 +38,7 @@ public record GameOptions(
     @With boolean announceScenario,
     @With boolean pieMenu,
     @With boolean updateCheck,
+    @With boolean cityClassProgress,
     @With Set<DisplaySwitch> switchedOff) {
 
   private static final int DEFAULT_ZOOM = 16;
@@ -76,6 +77,7 @@ public record GameOptions(
         /* announceScenario= */ false,
         /* pieMenu= */ true,
         /* updateCheck= */ false,
+        /* cityClassProgress= */ false,
         /* switchedOff= */ Set.of());
   }
 
@@ -102,6 +104,7 @@ public record GameOptions(
         announceScenario,
         pieMenu,
         updateCheck,
+        cityClassProgress,
         switchedOff);
   }
 

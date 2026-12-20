@@ -36,6 +36,7 @@ class GameOptionsTest {
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
+                /* cityClassProgress= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -65,6 +66,7 @@ class GameOptionsTest {
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
+                /* cityClassProgress= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
@@ -94,6 +96,7 @@ class GameOptionsTest {
                 /* announceScenario= */ false,
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
+                /* cityClassProgress= */ false,
                 /* switchedOff= */ Set.of()));
   }
 
