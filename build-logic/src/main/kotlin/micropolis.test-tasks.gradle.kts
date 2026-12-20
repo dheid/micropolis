@@ -15,6 +15,15 @@ val skipPlatformIndependentChecks =
 // path
 val loggingConfiguration = "../gradle/test-logging.properties"
 
+// The commit hash in the gameplay module's build.properties changes with every commit. No test
+// depends on it, so it stays out of the cache keys of the tests; otherwise the tests of gameplay
+// and
+// of every module above it would never come from the build cache (docs/BUILD.md, "Gradle CI
+// caches").
+normalization {
+  runtimeClasspath { properties("**/build.properties") { ignoreProperty("build") } }
+}
+
 tasks.withType<Test>().configureEach {
   useJUnitPlatform()
   // useModulePath=false

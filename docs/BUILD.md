@@ -152,7 +152,11 @@ and static analysis stay in separate jobs.
   commits once the same job of the new commit has saved one. Windows does the same (since 2026-12-18): a push to `main`
   runs one Windows part `all`, which builds everything anew and saves the entry `windows`, and both Windows parts of a
   pull request restore it; that costs one Windows run per merge, which nothing waits for. The parts must keep the same
-  flags as that run, or the task keys differ and nothing is reused. macOS keeps running everything. The Linux
+  flags as that run, or the task keys differ and nothing is reused. Inputs that change with every commit defeat
+  the cache, so they stay out of the task keys: the commit hash in `build.properties` is ignored for test class paths
+  (`micropolis.test-tasks`), without which the tests of gameplay and of all modules above it never came from the cache
+  (2026-12-20). Both parts of the Linux build of a pull request run their build a second time as another commit and
+  fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit. macOS keeps running everything. The Linux
   build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
