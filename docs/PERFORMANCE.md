@@ -83,7 +83,10 @@ Rules:
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable.
 - Rendering: draw only what changed, cache tile images, never decode or scale images while drawing a frame and never
-  allocate large objects per frame. How the large map does it:
+  allocate large objects per frame (pictures, arrays, lists), and nothing per tile. A few small short-lived objects per
+  frame (the key of a lookup, a shader for a sprite) cost next to nothing on a desktop JVM, and Compose allocates more
+  for every frame itself: remove them only when a measurement shows them (Android, where collecting garbage costs
+  more, is where to look first). How the large map does it:
   - The tiles come from the tile atlas, one unchangeable picture of all tiles (`TileAtlas`), which a `TileTint`
     recolors once when it is built.
   - The map is kept as chunks of 16 × 16 tiles (`MapChunk`). Only the chunks in view are drawn, and a chunk is made

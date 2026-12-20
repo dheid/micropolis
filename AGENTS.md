@@ -657,8 +657,8 @@ The ones that shape most decisions:
 
 ## 7. Performance
 
-Measure before optimizing, and keep hot paths free of allocation per tile and per frame. The budgets and the other
-rules are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md); read it before changing a hot path (map scan, `TileBehavior`
+Measure before optimizing, and keep hot paths free of allocation per tile and of large objects (pictures, arrays,
+lists) per frame; a few small short-lived objects per frame are no finding. The budgets and the other rules are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md); read it before changing a hot path (map scan, `TileBehavior`
 and its subclasses, power scan, traffic generation, `animate()`, tile painting) or optimizing anything.
 
 ---
