@@ -52,7 +52,6 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
-import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.MapPostEffect
@@ -258,8 +257,7 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     .semantics {
       // a picture is the nearest role of a map; the description carries what it shows
       role = Role.Image
-      contentDescription =
-        describedMap(name, locale, state.zoneAnswers, tools.value.cursor, focused)
+      contentDescription = describedMap(name, locale, state, tools.value.cursor, focused)
     }
 }
 
@@ -271,15 +269,18 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
 private fun describedMap(
   name: String,
   locale: Locale,
-  answers: ZoneAnswers?,
+  state: CityMapState,
   cursor: ToolMark?,
   focused: Boolean,
 ): String {
+  val answers = state.zoneAnswers
   if (!focused || answers == null || cursor == null) return name
   val area = cursor.area()
   // a wide tool is centered on its tile, so at an edge its corner lies beyond the map
   val x = area.x().coerceAtLeast(0)
   val y = area.y().coerceAtLeast(0)
+  // the mouse moves the cursor beside the map too, where no tile answers
+  if (x >= state.view.columns || y >= state.view.rows) return name
   val answer = answers.answerAt(x, y)
   val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(x, y, answer.spoken()))
   return "$name. $place"

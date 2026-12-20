@@ -90,6 +90,15 @@ class MapSemanticsTest {
   }
 
   @Test
+  fun namesOnlyTheMapWhileTheCursorStandsBeyondItsEdge() = runComposeUiTest {
+    show()
+    onNodeWithTag("map").requestFocus()
+    placeCursor(state.view.columns, state.view.rows)
+
+    onNodeWithTag("map").assertContentDescriptionEquals("City Map")
+  }
+
+  @Test
   fun staysSilentAboutTheTileWhileTheMapHasNoFocus() = runComposeUiTest {
     show()
     placeCursor(4, 3)
