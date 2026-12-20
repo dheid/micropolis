@@ -53,14 +53,14 @@ front end is one adapter: the Compose application (`GameApplication` of the Comp
 the subsystem layer (platform services and sound) as a package of its own. The subsystems serve the window without
 knowing it, and a composable can be shown (by the painter of the playtest, for example) without the window.
 
-|  Layer   |         Packages         |          Used by          |
-|----------|--------------------------|---------------------------|
-| Launcher | `micropolisj.Micropolis` | –                         |
-| Painter  | `presentation.painter`   | –                         |
-| Window   | `presentation.window`    | launcher                  |
-| Client   | `presentation.client`    | launcher, window, painter |
-| Compose  | `presentation.compose`   | launcher, window, painter |
-| Playtest | `presentation.playtest`  | painter                   |
+|  Layer   |         Packages         |                   Used by                    |
+|----------|--------------------------|----------------------------------------------|
+| Launcher | `micropolisj.Micropolis` | –                                            |
+| Painter  | `presentation.painter`   | –                                            |
+| Window   | `presentation.window`    | launcher                                     |
+| Client   | `presentation.client`    | launcher, window, painter, compose, playtest |
+| Compose  | `presentation.compose`   | launcher, window, painter                    |
+| Playtest | `presentation.playtest`  | painter                                      |
 
 An interface a subsystem needs from a view belongs to the subsystem, which the view implements. The subsystems know
 neither the engine nor the client: they read the map through the contracts of the foundation, which the engine
@@ -84,7 +84,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the power state           | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | gameplay                              | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | client, gameplay                      | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                          | compose, client, playtest             | Guava                                 |
 | `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); inside the player JAR ([MIGRATION.md](MIGRATION.md)) | client, foundation                    | Compose                               |
@@ -235,6 +235,8 @@ micropolisj
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
     │   ├── command       the commands and the small interfaces (`Playing`) they act through
+    │   ├── control       the interfaces that found, advance and decide, without depending on the commands
+    │   ├── gamescenario  the state of a scenario of the game as the answers tell it
     │   ├── scenario      the playtests with a goal that the playtest brings along (`Scenario`)
     │   ├── input         how command lines are read into commands and written again without file paths
     │   ├── answer        the records the session answers with

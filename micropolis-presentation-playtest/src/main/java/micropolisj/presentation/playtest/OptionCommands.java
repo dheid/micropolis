@@ -8,7 +8,7 @@ import micropolisj.presentation.playtest.answer.Department;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.DifficultyChange;
 import micropolisj.presentation.playtest.answer.SettingChange;
-import micropolisj.presentation.playtest.command.CityDecisions;
+import micropolisj.presentation.playtest.control.CityDecisions;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** What the player decides in menus and the budget window. */

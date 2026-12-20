@@ -14,6 +14,7 @@ import micropolisj.presentation.playtest.command.DifficultyCommand;
 import micropolisj.presentation.playtest.command.DisasterCommand;
 import micropolisj.presentation.playtest.command.FundingCommand;
 import micropolisj.presentation.playtest.command.FundsCommand;
+import micropolisj.presentation.playtest.command.GameScenarioCommand;
 import micropolisj.presentation.playtest.command.LoadCommand;
 import micropolisj.presentation.playtest.command.NewCommand;
 import micropolisj.presentation.playtest.command.SetCommand;
@@ -41,6 +42,7 @@ final class CityHistory {
   void record(Command<?> command, Record result) {
     switch (command) {
       case NewCommand founding -> restart(founding, null);
+      case GameScenarioCommand starting -> restart(starting, null);
       case LoadCommand loading -> restart(loading, remember(loading.file()));
       case TerrainCommand drawing -> restart(drawing, remember(drawing.file()));
       case FundsCommand funds -> commands.add(funds);

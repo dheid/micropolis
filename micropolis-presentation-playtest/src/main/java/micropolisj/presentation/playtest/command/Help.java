@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.Disaster;
+import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.playtest.answer.CityOption;
 import micropolisj.presentation.playtest.answer.Department;
@@ -27,6 +28,9 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new LoadCommand(1, "my.cty"), "load a city"),
             new HelpEntry(new TerrainCommand(1, "terrain.txt"), "empty city on a terrain sketch"),
             new HelpEntry(new FundsCommand(100_000), "only after terrain"),
+            new HelpEntry(
+                new GameScenarioCommand(1, Scenario.BERN),
+                "a game scenario: " + names(Scenario.values())),
             new HelpEntry(new SaveCommand("my.cty"), "save the city"),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
@@ -43,8 +47,8 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                     + "; toX toY drag a line or rectangle, default none"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "like tool, plus steps 1-10000: the city after the steps with and without the tool,"
-                    + " and the difference; the city of the session stays as it is"),
+                "like tool, plus steps 1-10000: compares with and without the tool; the city"
+                    + " stays as it is"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
@@ -53,21 +57,18 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
                 names(CityOption.values())),
             new HelpEntry(new DifficultyCommand(Difficulty.HARD), "change the difficulty"),
-            new HelpEntry(
-                new StatusCommand(/* full= */ false),
-                "changes since the last answer, or everything if full"),
+            new HelpEntry(new StatusCommand(/* full= */ false), "changes, or all if full"),
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score and problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
             new HelpEntry(
-                new MapCommand(0, 0, 40, 20),
-                "a section of 1600 tiles at most; without the four members the whole map"),
+                new MapCommand(0, 0, 40, 20), "1600 tiles at most; without members the whole map"),
             new HelpEntry(
                 new ScreenshotCommand(
                     PictureView.MAP, null, null, null, null, null, null, null, null),
                 names(PictureView.values())
-                    + "; needs --report, answers with the file; x y width height for a MAP"
-                    + " section, x y for ZONE, zoom 2-16, overlay for MINIMAP, finding F1, locale of the texts such as de"),
+                    + "; needs --report; x y width height: MAP section, x y: ZONE, zoom 2-16,"
+                    + " overlay: MINIMAP, finding F1, locale such as de"),
             new HelpEntry(new QuitCommand(), "end the session")));
   }
 

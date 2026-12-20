@@ -7,6 +7,7 @@ module micropolis.presentation.playtest {
   requires com.fasterxml.jackson.annotation;
   requires info.picocli;
   requires micropolis.gameplay;
+  requires micropolis.presentation.client;
   requires org.apache.commons.lang3;
   requires static lombok;
   requires static org.jspecify;
@@ -25,6 +26,8 @@ module micropolis.presentation.playtest {
   opens micropolisj.presentation.playtest.check to
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.command to
+      tools.jackson.databind;
+  opens micropolisj.presentation.playtest.gamescenario to
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.forecast to
       tools.jackson.databind;

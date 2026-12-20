@@ -1,11 +1,11 @@
 package micropolisj.presentation.playtest;
 
 import micropolisj.presentation.playtest.command.CityCamera;
-import micropolisj.presentation.playtest.command.CityDecisions;
 import micropolisj.presentation.playtest.command.CityQuestions;
 import micropolisj.presentation.playtest.command.PlayerActions;
 import micropolisj.presentation.playtest.command.Playing;
-import micropolisj.presentation.playtest.command.SessionControl;
+import micropolisj.presentation.playtest.control.CityDecisions;
+import micropolisj.presentation.playtest.control.SessionControl;
 
 /** The parts of a session that carry out its commands. */
 record CommandHandlers(

@@ -45,6 +45,7 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.persistence.ScenarioCities",
           "micropolisj.presentation.painter.ComposeCityPainter",
           "micropolisj.presentation.playtest.Pictures",
+          "micropolisj.presentation.playtest.CityFounding",
           "micropolisj.presentation.playtest.PlayedCity",
           "micropolisj.presentation.playtest.SessionCommands",
           "micropolisj.presentation.playtest.check.SaveLoadCheck",

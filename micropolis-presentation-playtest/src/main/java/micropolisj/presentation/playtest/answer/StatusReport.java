@@ -1,6 +1,8 @@
 package micropolisj.presentation.playtest.answer;
 
 import java.util.List;
+import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
+import org.jspecify.annotations.Nullable;
 
 /** The whole state of the city. */
 public record StatusReport(
@@ -17,7 +19,8 @@ public record StatusReport(
     boolean autoBudget,
     boolean autoBulldoze,
     boolean disasters,
-    String mapDigest) {
+    String mapDigest,
+    @Nullable ScenarioStatus scenario) {
   // Copies the collections, so that an answer does not change after it was made.
   public StatusReport {
     problems = List.copyOf(problems);

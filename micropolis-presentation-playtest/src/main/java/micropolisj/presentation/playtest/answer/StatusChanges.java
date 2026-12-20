@@ -1,6 +1,7 @@
 package micropolisj.presentation.playtest.answer;
 
 import java.util.List;
+import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
 import org.jspecify.annotations.Nullable;
 
 /** The facts of the short status that changed; unchanged ones are absent. */
@@ -10,4 +11,5 @@ record StatusChanges(
     @Nullable Integer population,
     @Nullable ByZone demand,
     @Nullable List<String> problems,
-    @Nullable Integer unpowered) {}
+    @Nullable Integer unpowered,
+    @Nullable ScenarioStatus scenario) {}

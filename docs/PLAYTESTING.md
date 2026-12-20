@@ -39,6 +39,14 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
 
+## Scenarios of the game
+
+The command `scenario` starts a scenario as the Scenarios dialog does, with `name` as `DULLSVILLE`, `SAN_FRANCISCO`,
+`BERN`, `TOKYO`, `DETROIT`, `BOSTON` or `RIO_DE_JANEIRO`, for example
+`{"command":"scenario","seed":1,"name":"BERN"}`. While a scenario runs, `status` has a member `scenario` with `name`
+and `weeksLeft` and, once the city is judged, `verdict` (`won` or `lost`). This is not the option `--scenario`, which
+plays one of the playtest scenarios below.
+
 ## Scenarios
 
 A scenario is a playtest with a goal. Its file `scenarios/NAME.json` (next to the program's resources in
@@ -93,6 +101,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `load`       | `seed`, `file`                   | Load a city; the seed drives all later chance                                                                                    |
 | `terrain`    | `seed`, `file`                   | Found an empty `EASY` city on a [terrain sketch](BERLIN.md#terrain-sketch)                                                       |
 | `funds`      | `amount`                         | Set the funds; only in a city founded by `terrain`, so that a normal city cannot be cheated                                      |
+| `scenario`   | `seed`, `name`                   | Start a [scenario of the game](#scenarios-of-the-game), with its city, year, funds and deadline                                  |
 | `save`       | `file`                           | Save the city                                                                                                                    |
 | `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none) |
 | `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                               |
@@ -137,7 +146,7 @@ printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":300}' \
 ```
 
 The forecast is exact, because the simulation is deterministic (AGENTS.md 6.1): the copies are made by playing the
-commands of the session since `new`, `load` or `terrain` again, with the same seed, which also reproduces what a city file does not
+commands of the session since `new`, `load`, `terrain` or `scenario` again, with the same seed, which also reproduces what a city file does not
 hold (the cycles of the simulation, the density maps, the sprites). A city loaded from a file is copied from the
 file as it was when it was loaded. A forecast therefore takes about as long as the session so far, twice, plus the
 steps asked for, so ask for the long horizons (100, 1000 steps) when the question needs them.

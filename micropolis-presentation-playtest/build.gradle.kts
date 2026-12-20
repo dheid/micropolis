@@ -12,6 +12,7 @@ dependencies {
   api(libs.commons.lang3)
   api(libs.picocli)
   api(project(":micropolis-gameplay"))
+  implementation(project(":micropolis-presentation-client"))
   testImplementation(project(":micropolis-testing"))
 }
 

@@ -10,6 +10,7 @@ import micropolisj.presentation.playtest.protocol.CommandException;
   @JsonSubTypes.Type(value = NewCommand.class, name = "new"),
   @JsonSubTypes.Type(value = LoadCommand.class, name = "load"),
   @JsonSubTypes.Type(value = TerrainCommand.class, name = "terrain"),
+  @JsonSubTypes.Type(value = GameScenarioCommand.class, name = "scenario"),
   @JsonSubTypes.Type(value = FundsCommand.class, name = "funds"),
   @JsonSubTypes.Type(value = SaveCommand.class, name = "save"),
   @JsonSubTypes.Type(value = StepCommand.class, name = "step"),
