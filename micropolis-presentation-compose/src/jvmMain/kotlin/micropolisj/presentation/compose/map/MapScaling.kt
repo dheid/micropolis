@@ -32,45 +32,6 @@ internal enum class MapScaling {
   SMOOTH,
 }
 
-/**
- * "Sharp bilinear": a pixel of the screen inside a pixel of the picture takes its color unmixed,
- * only one on the border between two mixes them, as much as it covers of each. This is the same as
- * scaling by the next whole factor without smoothing and then down with it, but needs no larger
- * picture; at whole factors it is the nearest neighbor. [scale] is the size of a pixel of the
- * picture in pixels of the screen; below 1 it smooths as plain bilinear scaling does.
- */
-private const val SHARP_BILINEAR =
-  """
-  uniform shader image;
-  uniform float2 scale;
-  uniform float2 origin;
-
-  half4 main(float2 position) {
-    float2 factor = max(scale, float2(1.0));
-    float2 inside = 0.5 - 0.5 / factor;
-    float2 pixel = floor(position);
-    float2 fromMiddle = position - pixel - 0.5;
-    float2 blend = (fromMiddle - clamp(fromMiddle, -inside, inside)) * factor + 0.5;
-    return image.eval(pixel + blend - origin);
-  }
-  """
-
-/**
- * The pixel of the picture that holds [position], counted in the pixels of a larger picture that
- * starts at [origin] of it: the nearest neighbor of the screen pixel, as an image drawn without
- * smoothing gives it.
- */
-private const val NEAREST_PIXEL =
-  """
-  uniform shader image;
-  uniform float2 origin;
-
-  half4 main(float2 position) {
-    // a screen pixel exactly on the border of two takes the one above and left, as Skia does
-    return image.eval(floor(position - 0.0001) + 0.5 - origin);
-  }
-  """
-
 // compiled once; the effects hold no state of a drawing
 private val sharpBilinear: RuntimeEffect = RuntimeEffect.makeForShader(SHARP_BILINEAR)
 private val nearestPixel: RuntimeEffect = RuntimeEffect.makeForShader(NEAREST_PIXEL)

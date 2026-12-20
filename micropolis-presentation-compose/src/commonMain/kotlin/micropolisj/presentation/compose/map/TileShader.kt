@@ -56,3 +56,50 @@ internal const val TILE_MAP_SHADER =
     return mix(top, bottom, half(part.y));
   }
   """
+
+/**
+ * "Sharp bilinear": a pixel of the screen inside a pixel of the picture takes its color unmixed,
+ * only one on the border between two mixes them, as much as it covers of each. This is the same as
+ * scaling by the next whole factor without smoothing and then down with it, but needs no larger
+ * picture; at whole factors it is the nearest neighbor. [scale] is the size of a pixel of the
+ * picture in pixels of the screen; below 1 it smooths as plain bilinear scaling does.
+ */
+internal const val SHARP_BILINEAR =
+  """
+  uniform shader image;
+  uniform float2 scale;
+  uniform float2 origin;
+
+  half4 main(float2 position) {
+    float2 factor = max(scale, float2(1.0));
+    float2 inside = 0.5 - 0.5 / factor;
+    float2 pixel = floor(position);
+    float2 fromMiddle = position - pixel - 0.5;
+    float2 blend = (fromMiddle - clamp(fromMiddle, -inside, inside)) * factor + 0.5;
+    return image.eval(pixel + blend - origin);
+  }
+  """
+
+/**
+ * The pixel of the picture that holds [position], counted in the pixels of a larger picture that
+ * starts at [origin] of it: the nearest neighbor of the screen pixel, as an image drawn without
+ * smoothing gives it.
+ */
+internal const val NEAREST_PIXEL =
+  """
+  uniform shader image;
+  uniform float2 origin;
+
+  half4 main(float2 position) {
+    // a screen pixel exactly on the border of two takes the one above and left, as Skia does
+    return image.eval(floor(position - 0.0001) + 0.5 - origin);
+  }
+  """
+
+/** Every shader text of the map by name, so that a test compiles each of them. */
+internal val MAP_SHADERS: Map<String, String> =
+  mapOf(
+    "tileMap" to TILE_MAP_SHADER,
+    "sharpBilinear" to SHARP_BILINEAR,
+    "nearestPixel" to NEAREST_PIXEL,
+  )
