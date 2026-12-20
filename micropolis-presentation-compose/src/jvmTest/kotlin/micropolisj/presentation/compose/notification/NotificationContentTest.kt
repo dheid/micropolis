@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +29,7 @@ private val ROWS =
 @OptIn(ExperimentalTestApi::class)
 class NotificationContentTest {
   private var dismissals = 0
+  private var opened = 0
 
   private fun ComposeUiTest.show(
     detail: String = "Crime is out of hand.",
@@ -109,6 +111,33 @@ class NotificationContentTest {
     onNodeWithText("Close").performClick()
 
     assertThat(dismissals).isEqualTo(1)
+  }
+
+  @Test
+  fun offersTheActionOfTheNotice() = runComposeUiTest {
+    setContent {
+      NotificationContent(
+        title = "Update Available",
+        detail = "Version 2.10.0 is available.",
+        rows = emptyList(),
+        dismiss = "Close",
+        colors = COLORS,
+        onDismiss = {},
+        excerpt = null,
+        action = NotificationAction("Open Release Page") { opened++ },
+      )
+    }
+
+    onNodeWithText("Open Release Page").performClick()
+
+    assertThat(opened).isEqualTo(1)
+  }
+
+  @Test
+  fun showsNoActionByDefault() = runComposeUiTest {
+    show()
+
+    onAllNodesWithText("Open Release Page").assertCountEquals(0)
   }
 
   @Test

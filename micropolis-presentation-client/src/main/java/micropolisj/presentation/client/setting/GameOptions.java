@@ -36,6 +36,7 @@ public record GameOptions(
     @With boolean undo,
     @With boolean announceScenario,
     @With boolean pieMenu,
+    @With boolean updateCheck,
     @With Set<DisplaySwitch> switchedOff) {
 
   private static final int DEFAULT_ZOOM = 16;
@@ -72,6 +73,7 @@ public record GameOptions(
         /* undo= */ false,
         /* announceScenario= */ false,
         /* pieMenu= */ true,
+        /* updateCheck= */ false,
         /* switchedOff= */ Set.of());
   }
 
@@ -96,6 +98,7 @@ public record GameOptions(
         undo,
         announceScenario,
         pieMenu,
+        updateCheck,
         switchedOff);
   }
 

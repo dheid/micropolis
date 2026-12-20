@@ -168,6 +168,7 @@ private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit)
 private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
   SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
+  SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(
     "settings.wheel",

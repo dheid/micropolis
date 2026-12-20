@@ -29,6 +29,7 @@ class UserSettingsTest {
           /* undo= */ true,
           /* announceScenario= */ true,
           /* pieMenu= */ false,
+          /* updateCheck= */ true,
           /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES));
 
   private final FakePreferenceStore store = new FakePreferenceStore();
