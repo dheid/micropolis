@@ -150,8 +150,10 @@ why the tests run as they do.
   flags as that run, or the task keys differ and nothing is reused. Inputs that change with every commit defeat
   the cache, so they stay out of the task keys: the commit hash in `build.properties` is ignored for test class paths
   (`micropolis.test-tasks`), without which the tests of gameplay and of all modules above it never came from the cache
-  (2026-12-20). Both parts of the Linux build of a pull request run their build a second time as another commit and
-  fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit. macOS keeps running everything. The Linux
+  (2026-12-20). Part 1 of the Linux build of a pull request and the Linux build of `main` run their build a second time
+  as another commit and fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit.
+  Part 2 leaves its modules to `main`, because it usually ends last and the second build took it 16–18 s (four runs,
+  2026-12-20). macOS keeps running everything. The Linux
   build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
