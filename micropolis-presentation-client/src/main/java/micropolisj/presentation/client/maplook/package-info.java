@@ -1,4 +1,4 @@
-/** How the large map looks beyond its tiles: recolored for a season or the night. */
+/** How the large map looks: the pictures it draws from and how they are recolored. */
 @NullMarked
 package micropolisj.presentation.client.maplook;
 

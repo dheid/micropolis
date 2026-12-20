@@ -12,6 +12,7 @@ import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.particle.ParticleField
@@ -27,8 +28,7 @@ import micropolisj.presentation.compose.effect.MapPostEffect
  */
 public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) {
   private val frames = TileFrames.load()
-  private val sheets = TileSheets()
-  internal val pictures: MapPictures = MapPictures(SpriteImages(), GhostTiles(frames, sheets))
+  private var shownPictures: MapPictures by mutableStateOf(picturesOf(GraphicsSet.classic()))
   private var layer: MapLayer? = null
 
   /** The part of the map that is shown. */
@@ -69,6 +69,29 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** Recolors the tiles; a new tint draws the atlas and the map anew. */
   public var tint: TileTint by mutableStateOf(TileTints.none())
+
+  /**
+   * The pictures the map draws from; a new set draws the atlas and the map anew and lets go of the
+   * pictures of the previous one.
+   */
+  public var graphics: GraphicsSet
+    get() = sheets.set
+    set(value) {
+      if (value != sheets.set) {
+        shownPictures = picturesOf(value)
+      }
+    }
+
+  /** The tile sheets of [graphics]. */
+  internal val sheets: TileSheets
+    get() = shownPictures.ghosts.sheets
+
+  /** The sprites and the planned tiles of [graphics]. */
+  internal val pictures: MapPictures
+    get() = shownPictures
+
+  private fun picturesOf(set: GraphicsSet): MapPictures =
+    MapPictures(SpriteImages(set), GhostTiles(frames, TileSheets(set)))
 
   /** The particles that lie over the map; none are drawn without one. */
   public var particles: ParticleField? by mutableStateOf(null)
