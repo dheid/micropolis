@@ -242,6 +242,10 @@ a general rule, and delete it once it is fixed or no longer true.
   `-XX:+AutoCreateSharedArchive` only warns. Java's `user.home` comes from the system's user database, not from `$HOME`, so
   a measurement with another home needs `JAVA_TOOL_OPTIONS=-Duser.home=…` next to `HOME=…`.
 
+- 2026-12-20 – GitHub blocks `pull_request_target` in public repositories by default since 2026-12-02: the run ends in
+  `startup_failure` without jobs or logs and mails "No jobs were run" – react to `push` of all branches instead
+  (`cancel-on-conflict.yml`), or `pull_request` where a conflict does not matter.
+
 ## Tools for agents
 
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
