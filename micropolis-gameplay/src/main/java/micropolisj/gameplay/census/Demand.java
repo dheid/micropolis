@@ -9,6 +9,7 @@
 package micropolisj.gameplay.census;
 
 import lombok.Getter;
+import lombok.Setter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.DemandView;
@@ -34,14 +35,14 @@ public final class Demand implements DemandView {
   };
 
   /** The population as of the last update of the valves. */
-  @Getter private int totalPopulation;
+  @Getter @Setter private int totalPopulation;
 
-  @Getter private int resValve;
-  @Getter private int comValve;
-  @Getter private int indValve;
-  @Getter private boolean resCap;
-  @Getter private boolean comCap;
-  @Getter private boolean indCap;
+  @Getter @Setter private int resValve;
+  @Getter @Setter private int comValve;
+  @Getter @Setter private int indValve;
+  @Getter @Setter private boolean resCap;
+  @Getter @Setter private boolean comCap;
+  @Getter @Setter private boolean indCap;
 
   static int countPopulation(CensusView census) {
     return countPopulation(

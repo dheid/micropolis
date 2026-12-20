@@ -1,0 +1,24 @@
+package micropolisj.gameplay.checkpoint;
+
+import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.statistics.History;
+
+/** The graphs of the city; its chronicle is one of the values of the city file. */
+@RequiredArgsConstructor
+final class HistoryState implements Checkpointed {
+
+  private final History history;
+
+  @Override
+  public void sync(StateCursor state) {
+    history.setCityTime(state.sync(history.getCityTime()));
+    state.syncAll(history.getRes());
+    state.syncAll(history.getCom());
+    state.syncAll(history.getInd());
+    state.syncAll(history.getMoney());
+    state.syncAll(history.getPollution());
+    state.syncAll(history.getCrime());
+  }
+}

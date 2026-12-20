@@ -21,12 +21,14 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows
  * the river "channel" that was originally generated. It frequently turns around.
  */
-public final class ShipSprite extends Sprite {
+public final class ShipSprite extends Sprite implements Checkpointed {
   private final CitySettings settings;
   private static final int[] BD_X = {0, 0, 1, 1, 1, 0, -1, -1, -1};
   private static final int[] BD_Y = {0, -1, -1, 0, 1, 1, 1, 0, -1};
@@ -154,5 +156,12 @@ public final class ShipSprite extends Sprite {
     int xpos = toTile(getX());
     int ypos = toTile(getY());
     return getMap().testBounds(xpos, ypos);
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    newDir = state.sync(newDir);
+    count = state.sync(count);
+    soundCount = state.sync(soundCount);
   }
 }

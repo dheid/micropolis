@@ -7,14 +7,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Notices when a top problem of the city is solved. A problem must be on the list for two years in
  * a row and then stay off it for two, so that one hovering around the edge is not praised every
  * year.
  */
-final class ProblemProgress {
+final class ProblemProgress implements Checkpointed {
   private static final int YEARS_TO_COUNT = 2;
+  private static final ProblemEpisode NO_EPISODE =
+      new ProblemEpisode(0, 0, 0, new CityServices(0, 0, 0, 0, 0));
 
   /** The praise where it is not visible what helped. */
   private static final Map<CityProblem, MicropolisMessage> PLAIN =
@@ -84,5 +88,31 @@ final class ProblemProgress {
     Map<CityProblem, MicropolisMessage> praise =
         services.grewAgainst(problem, missed.before()) ? HELPED : PLAIN;
     return Optional.ofNullable(praise.get(problem));
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    for (CityProblem problem : CityProblem.values()) {
+      ProblemEpisode episode = episodes.get(problem);
+      if (state.sync(episode != null)) {
+        episodes.put(problem, synced(episode != null ? episode : NO_EPISODE, state));
+      } else {
+        episodes.remove(problem);
+      }
+    }
+  }
+
+  private static ProblemEpisode synced(ProblemEpisode episode, StateCursor state) {
+    CityServices before = episode.before();
+    return new ProblemEpisode(
+        state.sync(episode.years()),
+        state.sync(episode.yearsGone()),
+        state.sync(episode.worst()),
+        new CityServices(
+            state.sync(before.policeStations()),
+            state.sync(before.policeEffect()),
+            state.sync(before.fireStations()),
+            state.sync(before.fireEffect()),
+            state.sync(before.rails())));
   }
 }

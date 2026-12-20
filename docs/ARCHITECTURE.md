@@ -27,15 +27,19 @@ is the one module of the Java code of the desktop front end and also holds the l
 The subpackages of `micropolisj.gameplay` form three layers. A layer uses only the layers below it, so the state of a
 city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
 
-|        Layer        |                                Packages                                |     Used by     |
-|---------------------|------------------------------------------------------------------------|-----------------|
-| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`             | –               |
-| Simulation services | `census`, `overlay`, `sprite`, `view`                                  | rules           |
-| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `persistence` | services, rules |
+|        Layer        |                                    Packages                                     |     Used by     |
+|---------------------|---------------------------------------------------------------------------------|-----------------|
+| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                      | –               |
+| Simulation services | `census`, `overlay`, `sprite`, `view`                                           | rules           |
+| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
-the hub that builds the city from all layers and is in none; `build` and `simulation` are ports that only front ends
-use. Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
+the hub that builds the city from all layers and is in none; `build`, `checkpoint` and `simulation` are ports that only
+front ends use.
+
+A checkpoint (`CityCheckpoints`) restores a city exactly, which a city file does not. Every part with state that the
+file lacks implements `Checkpointed` of `state`, or has a helper in `checkpoint`; a new field of the simulation must be
+added there, or `CityCheckpointsTest` may not notice that a restored city goes on differently. Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
 only through its listeners and views (hexagonal, not stacked on a platform). A new subpackage of the engine joins a
 layer in `micropolisj.testing.GamePackages`, or `SimulationLayersArchitectureTest` fails.
 

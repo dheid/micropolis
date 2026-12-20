@@ -12,9 +12,11 @@ import lombok.Setter;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.Sprite;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** Implements a tornado (one of the Micropolis disasters). */
-public final class TornadoSprite extends Sprite {
+public final class TornadoSprite extends Sprite implements Checkpointed {
   private static final int[] CD_X = {2, 3, 2, 0, -2, -3};
   private static final int[] CD_Y = {-2, 0, 2, 3, 2, 0};
   private static final int FIRST_FRAME = 1;
@@ -74,5 +76,11 @@ public final class TornadoSprite extends Sprite {
     }
     fromFirstFrame = getFrame() == FIRST_FRAME;
     return MIDDLE_FRAME;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    count = state.sync(count);
+    fromFirstFrame = state.sync(fromFirstFrame);
   }
 }

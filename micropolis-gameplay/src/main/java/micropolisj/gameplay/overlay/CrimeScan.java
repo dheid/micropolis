@@ -12,9 +12,11 @@ import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.view.OverlayView;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** Rates the crime of each part of the city (0-250) from land value, density and police. */
-final class CrimeScan {
+final class CrimeScan implements Checkpointed {
 
   private static final int BASE = 128;
   private static final int MAX_BEFORE_POLICE = 300;
@@ -61,5 +63,10 @@ final class CrimeScan {
       }
     }
     return count == 0 ? 0 : sum / count;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    crime.sync(state);
   }
 }

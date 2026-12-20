@@ -10,12 +10,14 @@ package micropolisj.gameplay.overlay;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * How fast each part of the city grows, between -200 and 200. Used for reporting only; the number
  * has no effect on the simulation.
  */
-public final class GrowthRateMap {
+public final class GrowthRateMap implements Checkpointed {
 
   private static final int LIMIT = 200;
 
@@ -46,5 +48,10 @@ public final class GrowthRateMap {
     int next = rate - Integer.signum(rate);
     // as in the original, a rate beyond the limit is set to the limit instead of counted down
     return Math.abs(rate) > LIMIT ? Integer.signum(rate) * LIMIT : next;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    rates.sync(state);
   }
 }

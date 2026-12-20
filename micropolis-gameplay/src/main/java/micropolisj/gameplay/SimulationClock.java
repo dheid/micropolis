@@ -5,10 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** The time of a city and the cycles that decide what happens in which frame and step. */
 @Getter
-public final class SimulationClock implements SimulationTime {
+public final class SimulationClock implements SimulationTime, Checkpointed {
 
   private static final int ANIMATION_CYCLE = 960;
   private static final int FRAMES_PER_STEP = 2;
@@ -54,5 +56,13 @@ public final class SimulationClock implements SimulationTime {
         && cityTime % TaxCollector.TAXFREQ == 0
         && (fcycle + 1) % STEPS_PER_WEEK == TAX_STEP
         && (acycle + 1) % FRAMES_PER_STEP == 0;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    cityTime = state.sync(cityTime);
+    acycle = state.sync(acycle);
+    fcycle = state.sync(fcycle);
+    scycle = state.sync(scycle);
   }
 }

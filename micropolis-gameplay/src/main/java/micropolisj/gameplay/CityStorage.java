@@ -11,11 +11,11 @@ package micropolisj.gameplay;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.Getter;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.census.ChronicleRecorder;
 import micropolisj.gameplay.census.Demand;
+import micropolisj.gameplay.checkpoint.CityCheckpoints;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.evaluation.CityEval;
@@ -33,7 +33,6 @@ import micropolisj.gameplay.tool.ToolEffect;
 import micropolisj.gameplay.tool.ToolTarget;
 
 /** Loads and saves a city, and copies the values of its file between the record and its parts. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class CityStorage {
 
   /** The tax rate a scenario starts with, as {@code LoadScenario} of the original sets it. */
@@ -47,6 +46,15 @@ public final class CityStorage {
 
   /** What judges the city, which saves its class, score and scenario. */
   private final CityEval evaluation;
+
+  /** Takes checkpoints of the city, which keep more than its file does. */
+  @Getter private final CityCheckpoints checkpoints;
+
+  CityStorage(CityParts parts, CityEval evaluation) {
+    this.parts = parts;
+    this.evaluation = evaluation;
+    checkpoints = new CityCheckpoints(parts, evaluation, this);
+  }
 
   /**
    * Replaces this city with the one read from a stream; the caller closes it.
@@ -129,7 +137,7 @@ public final class CityStorage {
   }
 
   /** The values of the city as they are written to a file. */
-  private CityRecord capture() {
+  public CityRecord capture() {
     Census census = parts.getCensus();
     Demand demand = parts.getDemand();
     OverlayScans scans = parts.getScans();
@@ -167,7 +175,7 @@ public final class CityStorage {
   }
 
   /** Takes over the values of a loaded city. */
-  private void restore(CityRecord city) {
+  public void restore(CityRecord city) {
     Census census = parts.getCensus();
     census.restore(CensusCounter.RESIDENTIAL_POPULATION, city.resPop());
     census.restore(CensusCounter.COMMERCIAL_POPULATION, city.comPop());

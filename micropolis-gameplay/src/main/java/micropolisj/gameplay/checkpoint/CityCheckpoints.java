@@ -1,0 +1,84 @@
+package micropolisj.gameplay.checkpoint;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
+import java.util.Random;
+import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CityStorage;
+import micropolisj.gameplay.evaluation.CityEval;
+import micropolisj.gameplay.persistence.CityRecord;
+import micropolisj.gameplay.sprite.SpriteStates;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.statistics.ChronicleContent;
+
+/**
+ * Takes checkpoints of a city and brings it back to them. A generator does not tell where it is in
+ * its sequence, so taking a checkpoint draws a new seed and lets the city continue from it. Both
+ * the city and a restored copy therefore need a {@link Random}.
+ */
+public final class CityCheckpoints {
+
+  private final CityParts parts;
+  private final CityStorage storage;
+  private final List<Checkpointed> states;
+
+  public CityCheckpoints(CityParts parts, CityEval evaluation, CityStorage storage) {
+    this.parts = parts;
+    this.storage = storage;
+    states =
+        List.of(
+            parts.getClock(),
+            new MapState(parts.getMap()),
+            new CensusState(parts.getCensus()),
+            new DemandState(parts.getDemand()),
+            parts.getAdvisor(),
+            parts.getFinances().getBudget(),
+            new HistoryState(parts.getHistory()),
+            parts.getPowerGrid(),
+            parts.getScans(),
+            state ->
+                parts.getDisasters().setFloodCnt(state.sync(parts.getDisasters().getFloodCnt())),
+            evaluation,
+            new SpriteStates(parts));
+  }
+
+  /** The city as it is now. From now on its chance follows the seed of the checkpoint. */
+  public CityCheckpoint capture() {
+    Random random = seedableRandom();
+    long seed = random.nextLong();
+    random.setSeed(seed);
+    StateCursor cursor = StateCursor.writing();
+    states.forEach(state -> state.sync(cursor));
+    return new CityCheckpoint(seed, storage.capture(), cursor.written());
+  }
+
+  /** Replaces the city with the one of the checkpoint and tells the listeners. */
+  public void restore(CityCheckpoint checkpoint) {
+    CityRecord values = checkpoint.values();
+    storage.restore(values);
+    StateCursor cursor = StateCursor.reading(checkpoint.state());
+    states.forEach(state -> state.sync(cursor));
+    checkArgument(cursor.isAtEnd(), "the checkpoint holds more than the city");
+    seedableRandom().setSeed(checkpoint.randomSeed());
+
+    parts.getMapEvents().wholeMapChanged();
+    parts.getMapEvents().overlaysChanged();
+    parts.getCityEvents().demandChanged();
+    parts.getCityEvents().fundsChanged();
+    parts.getCityEvents().evaluationChanged();
+    // last, because the listeners of those events add to the chronicle
+    ChronicleContent chronicle = values.chronicle();
+    parts
+        .getHistory()
+        .getChronicle()
+        .restore(chronicle != null ? chronicle : ChronicleContent.EMPTY);
+  }
+
+  private Random seedableRandom() {
+    checkState(parts.getRandom() instanceof Random, "a checkpoint needs a java.util.Random");
+    return (Random) parts.getRandom();
+  }
+}
