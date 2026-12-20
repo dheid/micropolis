@@ -110,8 +110,9 @@ An Android app implements `PowerSource` with `BatteryManager` and `PowerManager`
 | Windows | `GetSystemPowerStatus` (JNA) | its battery saver flag                           | the call in CI; no notebook yet |
 
 Where the system says nothing, the game assumes mains power without saving. In the snap, the confinement lets the game
-read the `uevent` files of the batteries, but not ask the power profiles daemon, so the power saver is not seen there
-(both read from the rules of snapd, not verified in a snap).
+read the `uevent` files of the batteries, but not ask the power profiles daemon, so the game does not run `busctl` there
+(`PowerProbes.busCommands`) and the power saver is not seen: AppArmor denies `busctl` even the socket name it binds,
+which fails the smoke test of the snap.
 
 On macOS a question costs about 20 ms of CPU time (two runs of `pmset`, M1, 2026-12-19), against 0.3 s per minute of a
 paused game in the [baseline](#baseline).
