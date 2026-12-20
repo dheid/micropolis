@@ -30,7 +30,7 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 |        Layer        |                                    Packages                                     |     Used by     |
 |---------------------|---------------------------------------------------------------------------------|-----------------|
 | Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                      | –               |
-| Simulation services | `census`, `overlay`, `sprite`, `view`                                           | rules           |
+| Simulation services | `census`, `overlay`, `route`, `sprite`, `view`                                  | rules           |
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
@@ -185,6 +185,7 @@ micropolisj
 │   ├── CensusView, DemandView, Sprite, Disaster   read-only views and types the front end sees
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
 │   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap; values in OverlayGrid)
+│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid)
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
