@@ -80,6 +80,16 @@ class MapSemanticsTest {
   }
 
   @Test
+  fun tellsATileOfTheMapWhenAWideToolReachesBeyondItsEdge() = runComposeUiTest {
+    show()
+    onNodeWithTag("map").requestFocus()
+    runOnIdle { state.tools.showCursor(CityRect(-1, -1, 3, 3), null, java.util.Set.of()) }
+
+    onNodeWithTag("map")
+      .assertContentDescriptionEquals("City Map. Cursor at column 0, row 0: Park. Crime: Safe")
+  }
+
+  @Test
   fun staysSilentAboutTheTileWhileTheMapHasNoFocus() = runComposeUiTest {
     show()
     placeCursor(4, 3)
