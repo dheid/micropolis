@@ -13,9 +13,12 @@ private const val TILT_VIVID = 1.15f
 
 /** The miniature look of a tilt-shift lens. */
 internal fun tiltShiftEffect(): MapPostEffect =
-  MapPostEffect(TILT_SHIFT_EFFECT) { builder, size ->
-    builder.uniform("size", size.width, size.height)
-    builder.uniform("band", TILT_BAND)
-    builder.uniform("radius", TILT_RADIUS)
-    builder.uniform("vivid", TILT_VIVID)
-  }
+  MapPostEffect(
+    TILT_SHIFT_EFFECT,
+    uniforms = { builder, size ->
+      builder.uniform("size", size.width, size.height)
+      builder.uniform("band", TILT_BAND)
+      builder.uniform("radius", TILT_RADIUS)
+      builder.uniform("vivid", TILT_VIVID)
+    },
+  )
