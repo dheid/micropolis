@@ -200,6 +200,39 @@ internal const val TILT_SHIFT_EFFECT =
   """
 
 /**
+ * A shock wave around an explosion at `center` in the map of `size` screen pixels: along a ring of
+ * `radius` pixels, `width` to both sides, it pushes the picture outward by at most `reach` pixels,
+ * times `strength` from 1 to 0. It pushes red further than blue, which gives the edge its fringe of
+ * color, and only moves pixels, so that it cannot flash.
+ */
+internal const val SHOCK_WAVE_EFFECT =
+  """
+  uniform shader content;
+  uniform float2 size;
+  uniform float2 center;
+  uniform float radius;
+  uniform float width;
+  uniform float reach;
+  uniform float strength;
+
+  // beyond the edge of the view lies nothing, which would tear a hole into the border
+  half4 at(float2 position) {
+    return content.eval(clamp(position, float2(0.5), size - 0.5));
+  }
+
+  half4 main(float2 position) {
+    float2 away = position - center;
+    float ring = 1.0 - clamp(abs(length(away) - radius) / width, 0.0, 1.0);
+    ring = ring * ring * (3.0 - 2.0 * ring);
+    float2 push = normalize(away + 0.0001) * ring * strength * reach;
+    half4 color = at(position - push);
+    color.r = at(position - push * 1.35).r;
+    color.b = at(position - push * 0.65).b;
+    return color;
+  }
+  """
+
+/**
  * The first step of the glow: keeps what is bright, from `threshold` on the luminance with a soft
  * edge of `knee` to both sides, so that nothing pops in and out, and tints it with `warmth`.
  */
@@ -228,5 +261,6 @@ internal val MAP_SHADERS: Map<String, String> =
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
+    "shockWave" to SHOCK_WAVE_EFFECT,
     "glowBright" to GLOW_BRIGHT_EFFECT,
   )

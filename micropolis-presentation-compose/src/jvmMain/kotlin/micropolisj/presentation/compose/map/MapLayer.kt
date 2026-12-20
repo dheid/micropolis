@@ -88,6 +88,9 @@ internal class MapLayer(
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
 
+  /** Where the map exploded. */
+  val explosions = MapExplosions()
+
   /** Counts the changes of the overlays, so that the map makes its haze anew. */
   var overlaysVersion: Int by mutableIntStateOf(0)
     private set
@@ -225,6 +228,7 @@ internal class MapLayer(
 
   override fun spriteMoved(sprite: SpriteView) {
     spritesVersion++
+    explosions.moved(sprite)
   }
 
   override fun mapOverlayDataChanged() {

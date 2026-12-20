@@ -20,6 +20,7 @@ import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.MapPostEffect
+import micropolisj.presentation.compose.effect.ShockWaveEffect
 import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
 
@@ -69,6 +70,13 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Run over the tiles and sprites, one after the other, when a GPU draws. */
   internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
 
+  /** The ring of the running shock wave. */
+  internal val shockWave by lazy { ShockWaveEffect() }
+  private var isWaveRunning = false
+
+  /** Whether an explosion sends a shock wave over the map. */
+  public var shockWaves: Boolean by mutableStateOf(false)
+
   private val tiltShiftLens by lazy { tiltShiftEffect() }
   private var isTiltShiftOn by mutableStateOf(false)
 
@@ -91,12 +99,25 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       arrangeEffects()
     }
 
+  /** Puts the running shock wave into the effects or takes it out. */
+  internal fun showShockWave(running: Boolean) {
+    if (running != isWaveRunning) {
+      isWaveRunning = running
+      arrangeEffects()
+    }
+  }
+
   /**
-   * Lists the effects that are switched on, in their fixed order: ripple, moonlight, glow, tilt
-   * shift. Every switch calls it.
+   * Lists the effects that are switched on, in their fixed order: shock wave, ripple, moonlight,
+   * glow, tilt shift. Every switch calls it.
    */
   private fun arrangeEffects() {
-    postEffects = listOfNotNull(bloom.takeIf { isGlowOn }, tiltShiftLens.takeIf { isTiltShiftOn })
+    postEffects =
+      listOfNotNull(
+        shockWave.effect.takeIf { isWaveRunning },
+        bloom.takeIf { isGlowOn },
+        tiltShiftLens.takeIf { isTiltShiftOn },
+      )
   }
 
   /** How the tiles and sprites are scaled to the zoom level. */

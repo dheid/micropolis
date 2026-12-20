@@ -128,6 +128,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     }
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
+  ShockWaveLoop(state, layer, gpu, pixelScale)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -207,14 +208,18 @@ private fun MapCanvases(
   pixelScale: Float,
   scene: () -> MapScene,
 ) {
-  if (effects.isEmpty()) {
-    Canvas(modifier) { drawMap(scene(), pictures, pixelScale) }
-    return
+  // one call site for the first canvas, so that it keeps the focus when an effect comes or goes
+  val layered = effects.isNotEmpty()
+  val effect =
+    if (layered) Modifier.graphicsLayer { renderEffect = renderEffectOf(effects, size) }
+    else Modifier
+  Canvas(modifier.then(effect)) {
+    if (layered) drawMapGround(scene(), pictures, pixelScale)
+    else drawMap(scene(), pictures, pixelScale)
   }
-  Canvas(modifier.graphicsLayer { renderEffect = renderEffectOf(effects, size) }) {
-    drawMapGround(scene(), pictures, pixelScale)
+  if (layered) {
+    Canvas(Modifier.fillMaxSize()) { drawMapMarks(scene(), pictures, pixelScale) }
   }
-  Canvas(Modifier.fillMaxSize()) { drawMapMarks(scene(), pictures, pixelScale) }
 }
 
 /** The strip beside and below the map that holds its scroll bars, at an interface size of 100 %. */

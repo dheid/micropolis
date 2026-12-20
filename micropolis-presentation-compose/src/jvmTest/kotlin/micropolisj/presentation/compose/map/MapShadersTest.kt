@@ -21,6 +21,7 @@ class MapShadersTest {
         "tiltShift",
         "smog",
         "glowBright",
+        "shockWave",
       )
   }
 
