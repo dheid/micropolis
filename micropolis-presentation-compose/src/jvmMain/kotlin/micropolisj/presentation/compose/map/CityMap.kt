@@ -113,6 +113,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       },
     )
   val pixelScale = LocalDensity.current.density
+  val gpu = LocalGpuRendering.current
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
@@ -132,7 +133,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.tilesVersion
           layer.spritesVersion
           shake.value
-          drawMap(sceneOf(state, layer, view, tools, chalk), state.pictures, pixelScale)
+          drawMap(sceneOf(state, layer, view, tools, chalk, gpu), state.pictures, pixelScale)
         }
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
@@ -260,6 +261,7 @@ private fun sceneOf(
   view: State<ViewSnapshot>,
   tools: State<ToolSnapshot>,
   chalk: State<List<ChalkLine>>,
+  tilesByShader: Boolean,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -273,6 +275,7 @@ private fun sceneOf(
     preview = tools.value.preview,
     chalk = chalk.value,
     scaling = state.scaling,
+    tilesByShader = tilesByShader,
   )
 }
 

@@ -246,6 +246,24 @@ machine. The CPU renderer keeps a core busy at both speeds, so it may draw fewer
 GPU, `MapChunk.copyOf` and `MapLayer.renew` together take 4 % of the event thread's time at `NORMAL` and 10 % at
 `SUPER_FAST` (their total time ÷ 40 s).
 
+#### Drawn by the tile shader
+
+2026-12-20, `main` at `05a79c72` against [#1052](https://github.com/dheid/micropolis/issues/1052) at `1c6edace`,
+MacBook Pro (M1, 8 GB, GPU Apple M1, built-in display), macOS 27.3, on AC power without low power mode, JDK 25.0.5.1,
+`METAL`. Two runs of `energy.sh NORMAL SUPER_FAST` each, alternating, without a CI job or a Gradle test running. Every
+row was 100 % in its state. Package power was not measured, because it needs root.
+
+|   State    | Drawn by | CPU s per minute (run 1, 2) | % of one core | Context switches/s | Energy impact |
+|------------|----------|----------------------------:|--------------:|-------------------:|--------------:|
+| NORMAL     | chunks   |                    8.7, 8.8 |    14.4, 14.6 |           352, 362 |    14.5, 14.7 |
+| NORMAL     | shader   |                    6.2, 6.2 |    10.3, 10.4 |           329, 334 |    10.5, 10.6 |
+| SUPER_FAST | chunks   |                  22.6, 21.9 |    37.7, 36.5 |         1191, 1143 |    37.7, 36.5 |
+| SUPER_FAST | shader   |                  17.8, 18.2 |    29.7, 30.4 |         1238, 1230 |    30.1, 30.8 |
+
+The shader saves 29 % to 30 % of the CPU time at `NORMAL` and 17 % to 21 % at `SUPER_FAST`. A `method-timing`
+recording at `SUPER_FAST` (10 s to settle, 30 s measured, the start included) counted 25,920 calls of
+`MapChunk.copyOf` with chunks and 15 with the shader.
+
 ### Largest consumers
 
 From two JDK Flight Recorder profiles of 30 s on the same machine and day (`NORMAL` and `SUPER_FAST`, only some
@@ -278,6 +296,8 @@ hundred samples at most, GPU work not included):
    `renew` counts the calls that find nothing to draw, too. The times do not hold the upload itself, which happens
    when the frame is drawn. The load average of the machine rose to 34 by the end of these recordings, so other work
    may have lengthened the times; the counts of the two recordings of a speed fit each other.
+   Since [#1052](https://github.com/dheid/micropolis/issues/1052) the map draws with a GPU by the
+   [tile shader](#drawn-by-the-tile-shader) and makes these copies only while it shakes and at its start.
 
 ## JVM options
 

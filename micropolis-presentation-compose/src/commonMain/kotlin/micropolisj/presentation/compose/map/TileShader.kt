@@ -1,5 +1,13 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.runtime.staticCompositionLocalOf
+
+/**
+ * Whether a GPU draws the window, so that the map may draw its tiles with the tile shader; false
+ * until the window knows.
+ */
+internal val LocalGpuRendering = staticCompositionLocalOf { false }
+
 /**
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),

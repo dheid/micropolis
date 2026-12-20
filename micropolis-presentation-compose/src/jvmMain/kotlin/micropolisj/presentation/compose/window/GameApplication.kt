@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.window
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
@@ -38,6 +39,7 @@ import micropolisj.presentation.compose.GuiLanguage
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.Dialogs
 import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.map.LocalGpuRendering
 
 private const val APP_ICON = "/micropolism-128.png"
 
@@ -65,6 +67,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   private val focusedWindows = mutableStateMapOf<Any, Boolean>()
   private val state = WindowState()
   private var drawn: java.awt.Container? = null
+  private val gpuDraws = mutableStateOf(false)
 
   /** The dialogs on top of the window. */
   public val dialogs: DialogHost = DialogHost()
@@ -169,6 +172,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         withFrameNanos {}
         val frame: java.awt.Container = window
         drawn = frame
+        gpuDraws.value = drawsWithGpu(renderApiOf(frame))
         LOG.log(
           System.Logger.Level.INFO,
           "Renderer: " + renderApiOf(frame) + ", " + renderInfoOf(frame),
@@ -178,14 +182,16 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         NativeMenuBar(shown.menu)
       }
       GuiLanguage(language.value) {
-        GameWindowContent(
-          shown,
-          { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
-          windowLayout(menuBar = !systemMenuBar),
-          currentTheme.value,
-          currentZoom.value,
-          windowPicture,
-        )
+        CompositionLocalProvider(LocalGpuRendering provides gpuDraws.value) {
+          GameWindowContent(
+            shown,
+            { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },
+            windowLayout(menuBar = !systemMenuBar),
+            currentTheme.value,
+            currentZoom.value,
+            windowPicture,
+          )
+        }
         // inside the window, which owns the dialogs, so that they are modal
         Dialogs(dialogs, remember { firstScreen() }) { Focus(it) }
       }

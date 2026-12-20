@@ -85,7 +85,7 @@ Rules:
 - Rendering: draw only what changed (the large map keeps its tiles in one picture and draws a tile
   from the tile atlas, one unchangeable picture of all tiles, `TileAtlas`, again only after the city reported it changed, and the tiles that loop, both once a frame and in the chunks in view; scrolling and zooming draw that picture elsewhere;
   it draws the picture in chunks of 16 × 16 tiles, only those in view, each from an unchangeable copy that is made anew only
-  after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`; the map can instead draw all its tiles with one shader from a picture of the tile numbers and the atlas (`TileNumbers`, `TILE_MAP_SHADER`), off until #1052; the overlay of the small map is one picture made when the overlay changes),
+  after one of its tiles changed, so that the GPU keeps the textures of the others, `MapChunk`; with a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`, `TileAtlas`, the text in `TileShader.kt`, `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on; with a software renderer, during a shake and in the playtest pictures it draws the chunks (`MapChunk`); the overlay of the small map is one picture made when the overlay changes),
   cache tile images, never decode or scale images while drawing a frame, never allocate large
   objects per frame.
 - Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
