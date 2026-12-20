@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public enum CityRule {
-  /** Power lines and rails that cross each other decay like the other lines (#438). */
+  /** Roads and rails that a power line crosses decay like the others and leave the line (#438). */
   DECAYING_POWER_CROSSINGS(0),
 
   /** The query tool names hospitals, churches, parks and the smoke of coal plants (#439). */

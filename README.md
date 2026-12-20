@@ -230,6 +230,8 @@ superset with its own graphics (none are drawn yet, so it looks the same) and ch
 that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
 **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
+the power line behind.
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
