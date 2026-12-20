@@ -173,6 +173,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         val frame: java.awt.Container = window
         drawn = frame
         gpuDraws.value = drawsWithGpu(renderApiOf(frame))
+        dialogs.gpuRendering = gpuDraws.value
         LOG.log(
           System.Logger.Level.INFO,
           "Renderer: " + renderApiOf(frame) + ", " + renderInfoOf(frame),
