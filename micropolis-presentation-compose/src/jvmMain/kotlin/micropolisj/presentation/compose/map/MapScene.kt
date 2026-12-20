@@ -25,4 +25,5 @@ internal class MapScene(
   val chalk: List<ChalkLine>,
   val scaling: MapScaling,
   val tilesByShader: Boolean = false,
+  val spriteShadows: SpriteShadow = SpriteShadow.NONE,
 )

@@ -106,6 +106,32 @@ internal const val IDENTITY_EFFECT =
   }
   """
 
+/**
+ * The soft shadow of a flying sprite: it reads only the alpha of the picture of the sprite, blurs
+ * it with a Gaussian of 5 x 5 taps that reach [radius] pixels of the picture and returns the shadow
+ * [color], premultiplied, times that coverage. The picture must be transparent outside its borders.
+ */
+internal const val SPRITE_SHADOW =
+  """
+  uniform shader image;
+  uniform float radius;
+  uniform half4 color;
+
+  half4 main(float2 position) {
+    float covered = 0.0;
+    float total = 0.0;
+    for (int y = -2; y <= 2; y++) {
+      for (int x = -2; x <= 2; x++) {
+        float2 tap = float2(float(x), float(y));
+        float weight = exp(-0.5 * dot(tap, tap));
+        covered += weight * image.eval(position + tap * radius * 0.5).a;
+        total += weight;
+      }
+    }
+    return color * half(covered / total);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -113,4 +139,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "sharpBilinear" to SHARP_BILINEAR,
     "nearestPixel" to NEAREST_PIXEL,
     "identity" to IDENTITY_EFFECT,
+    "spriteShadow" to SPRITE_SHADOW,
   )

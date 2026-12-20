@@ -180,6 +180,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – The constructor of `MainWindow` hit the PMD `NcssCount` limit again with one new statement; inlining a single-use local (`MenuWindows windows`) freed it. In tests, `@CsvSource` rows that repeat a word fail PMD `AvoidDuplicateLiterals`, a `checkNotNull` counts as a second assert for `UnitTestContainsTooManyAsserts` (NullAway still rejects `Map.get` there) – look the value up in a `switch` helper that throws for unknown names, and write red-run stubs without unused fields, because `-Werror` turns those into a compile error.
 - 2026-12-20 – `micropolisj.presentation.compose.map` is at the limit of 30 classes (like the root package of the compose
   module), and only `PackageStructureTest` of distribution says so – keep new state in existing classes or a new package.
+- 2026-12-20 – A new Kotlin file with a top-level function counts as a class there too (its `…Kt` facade), so the
+  sprite shadows needed two places and the pie menu composables moved to `compose.pie` – move a topic with no
+  dependency back on `map` when the package is full.
 
 ## Performance
 
