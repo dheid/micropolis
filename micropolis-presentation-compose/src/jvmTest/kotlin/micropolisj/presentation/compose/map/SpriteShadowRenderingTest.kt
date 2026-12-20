@@ -121,5 +121,25 @@ class SpriteShadowRenderingTest {
       .isEqualTo(pixels(drawnWith(train, SpriteShadow.NONE)))
   }
 
+  @Test
+  fun castsTheShadowOfAGlidingAirplaneWhereItIsDrawn() {
+    assertThat(pixels(shadowOf(GlidingSprite(64, 96), 500)))
+      .isEqualTo(pixels(shadowOf(GlidingSprite(80, 80), 1000)))
+  }
+
+  private fun shadowOf(sprite: GlidingSprite, glidePermille: Int): BufferedImage {
+    ImageComposeScene(1, 1) {}.close()
+    return picture(SIZE, SIZE) {
+      drawSpriteShadows(
+        arrayOf(sprite),
+        SpriteImages(),
+        TILE,
+        MapScaling.PIXELATED,
+        SpriteShadow.HARD,
+        glidePermille,
+      )
+    }
+  }
+
   private fun pixels(image: BufferedImage): IntArray = image.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE)
 }

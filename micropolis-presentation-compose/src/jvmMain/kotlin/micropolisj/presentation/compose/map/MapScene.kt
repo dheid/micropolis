@@ -13,7 +13,8 @@ import micropolisj.presentation.client.map.ToolMark
  * of tiles sideways in an earthquake, [scaling] scales the pictures. With [tilesByShader] the tiles
  * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
  * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
- * flood water churn.
+ * flood water churn. [glidePermille] is how far the sprites have glided from their last position to
+ * the new one, 1000 where they stand at the new one.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -32,4 +33,5 @@ internal class MapScene(
   val smogByShader: Boolean = false,
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
+  val glidePermille: Int = 1000,
 )

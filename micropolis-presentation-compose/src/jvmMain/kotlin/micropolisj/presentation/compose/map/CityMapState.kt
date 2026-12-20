@@ -75,6 +75,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether flood water churns with pale foam; it needs a GPU and follows the tile loops. */
   public var floodAnimation: Boolean by mutableStateOf(false)
 
+  /** Whether the sprites glide from their last position to the new one instead of jumping. */
+  public var smoothSprites: Boolean by mutableStateOf(false)
+
   /** Run over the tiles and sprites, one after the other, when a GPU draws. */
   internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
 
@@ -198,7 +201,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     city = newCity
   }
 
-  /** Stops the shake and lets the bolt of zones without power show steadily. */
+  /** Stops the shake and the glide and lets the bolt of zones without power show steadily. */
   public fun setReducedMotion(reduced: Boolean) {
     motion.setReducedMotion(reduced)
     isMotionReduced = reduced

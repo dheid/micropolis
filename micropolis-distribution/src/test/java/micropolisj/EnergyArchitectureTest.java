@@ -36,6 +36,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.effect.ShockWaveLoop",
           // Frame loop that runs only for the 4 seconds of the fireworks.
           "micropolisj.presentation.compose.effect.FireworksLayer",
+          // Frame loop that runs only while a sprite glides from its last position to the new one.
+          "micropolisj.presentation.compose.effect.SpriteGlideLoop",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 
