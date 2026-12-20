@@ -60,12 +60,12 @@ record CityViews(
   }
 
   /**
-   * Shows the date, which the light of the map follows, the population, the category and the game
-   * level of the city.
+   * Shows the date, which the map learns from so that the zones that got power glow, the
+   * population, the category and the game level of the city.
    */
   void showCensus(City city) {
     status.showCensus(city.getSimulation().time(), city.getPopulation().getAsInt());
-    map.showCityTime(city.getSimulation().time().getCityTime());
+    map.showDate();
     status.showRank(
         new EvaluationModel(
             city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel()));

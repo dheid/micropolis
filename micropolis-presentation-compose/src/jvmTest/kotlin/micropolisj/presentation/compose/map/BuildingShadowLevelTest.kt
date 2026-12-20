@@ -7,11 +7,15 @@ import micropolisj.presentation.client.maplook.light.BuildingShadow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val DAY_WEEK = 1
-private const val NIGHT_WEEK = 3
+private const val DAY_HOUR = 12
+private const val DUSK_HOUR = 17
+private const val NIGHT_HOUR = 23
 
 class BuildingShadowLevelTest {
-  private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
+  private val state = stateAt(DAY_HOUR)
+
+  private fun stateAt(hour: Int) =
+    CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer, clockAt(hour))
 
   @Test
   fun `the shadows are off at first`() {
@@ -32,8 +36,8 @@ class BuildingShadowLevelTest {
 
   @Test
   fun `the shadows follow the day light when it is on`() {
+    val state = stateAt(DUSK_HOUR)
     state.dayLight = true
-    state.showCityTime(NIGHT_WEEK - 1)
 
     assertThat(state.shadowLevel(true))
       .isEqualTo(BuildingShadow.forMix(checkNotNull(state.dayLightMix)))
@@ -42,15 +46,14 @@ class BuildingShadowLevelTest {
   @Test
   fun `the shadows are strong in the day of the day light`() {
     state.dayLight = true
-    state.showCityTime(DAY_WEEK)
 
     assertThat(state.shadowLevel(true)).isGreaterThan(0.8f)
   }
 
   @Test
   fun `the shadows are faint in the night of the day light`() {
+    val state = stateAt(NIGHT_HOUR)
     state.dayLight = true
-    state.showCityTime(NIGHT_WEEK)
 
     assertThat(state.shadowLevel(true)).isLessThan(0.3f)
   }

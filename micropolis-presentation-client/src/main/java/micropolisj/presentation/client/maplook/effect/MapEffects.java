@@ -29,6 +29,7 @@ public final class MapEffects {
           /* windowVisible= */ true,
           /* batterySaving= */ false);
   private @Nullable Boolean moving;
+  private @Nullable Boolean watched;
 
   /** The switches of the player, whether motion is reduced and the mode of the city. */
   public void showOptions(Set<MapEffect> on, boolean reducedMotion, GameMode mode) {
@@ -61,6 +62,11 @@ public final class MapEffects {
     if (!Boolean.valueOf(nowMoving).equals(moving)) {
       moving = nowMoving;
       screen.showMotion(nowMoving);
+    }
+    boolean nowWatched = gate.gameRunning() && gate.windowVisible();
+    if (!Boolean.valueOf(nowWatched).equals(watched)) {
+      watched = nowWatched;
+      screen.showWatched(nowWatched);
     }
   }
 }

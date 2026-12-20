@@ -9,4 +9,10 @@ public interface EffectScreen {
 
   /** Lets what moves over the map move, or stops it. */
   void showMotion(boolean moving);
+
+  /**
+   * Tells whether someone watches the map, which is when the game runs and its window is in sight,
+   * for what changes slowly on its own and needs a wake-up of its own, as the light of the day.
+   */
+  void showWatched(boolean watched);
 }

@@ -2,17 +2,16 @@ package micropolisj.presentation.client.maplook.light;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 
 class DayLightTest {
-  @Test
-  void aDayLastsFourWeeks() {
-    assertThat(DayLight.partOfDay(6)).isEqualTo(0.5f);
+  private static DayPhase phaseAt(int hour) {
+    return DayLight.phaseAt(DayLightSteps.partOfStep(DayLightSteps.stepOf(LocalTime.of(hour, 0))));
   }
 
-  @Test
-  void theDayRepeatsEveryFourWeeks() {
-    assertThat(DayLight.partOfDay(1001)).isEqualTo(DayLight.partOfDay(1));
+  private static boolean isNightAt(int hour) {
+    return DayLight.isNight(DayLightSteps.partOfStep(DayLightSteps.stepOf(LocalTime.of(hour, 0))));
   }
 
   @Test
@@ -30,23 +29,37 @@ class DayLightTest {
   }
 
   @Test
-  void theDayStartsWithTheDawn() {
-    assertThat(DayLight.phaseAt(0f)).isEqualTo(DayPhase.DAWN);
+  void sixInTheMorningIsDawn() {
+    assertThat(phaseAt(6)).isEqualTo(DayPhase.DAWN);
   }
 
   @Test
-  void theMiddleOfTheNightIsNight() {
-    assertThat(DayLight.phaseAt(0.8f)).isEqualTo(DayPhase.NIGHT);
+  void noonIsDay() {
+    assertThat(phaseAt(12)).isEqualTo(DayPhase.DAY);
   }
 
   @Test
-  void theLastStepBeginsBeforeTheEndOfTheDay() {
-    assertThat(DayLight.stepOf(DayLight.partOfStep(DayLight.DAY_LIGHT_STEPS - 1)))
-        .isEqualTo(DayLight.DAY_LIGHT_STEPS - 1);
+  void sixInTheEveningIsDusk() {
+    assertThat(phaseAt(18)).isEqualTo(DayPhase.DUSK);
   }
 
   @Test
-  void theLastPartOfTheDayIsStillTheLastStep() {
-    assertThat(DayLight.stepOf(0.999f)).isEqualTo(DayLight.DAY_LIGHT_STEPS - 1);
+  void sevenInTheEveningIsDusk() {
+    assertThat(phaseAt(19)).isEqualTo(DayPhase.DUSK);
+  }
+
+  @Test
+  void midnightIsNight() {
+    assertThat(phaseAt(0)).isEqualTo(DayPhase.NIGHT);
+  }
+
+  @Test
+  void theHeadlightsBurnAtSevenInTheEvening() {
+    assertThat(isNightAt(19)).isTrue();
+  }
+
+  @Test
+  void theHeadlightsStayOffAtNoon() {
+    assertThat(isNightAt(12)).isFalse();
   }
 }

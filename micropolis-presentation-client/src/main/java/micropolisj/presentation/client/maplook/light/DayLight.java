@@ -7,18 +7,12 @@ import micropolisj.presentation.client.maplook.TileTint;
 import micropolisj.presentation.client.maplook.TileTints;
 
 /**
- * The light of the day: from the city time the part of the day and from it the tint of the map,
+ * The light of the day: from a part of the day (see {@link DayLightSteps}) the tint of the map,
  * which blends from the color of one phase to that of the next, so that the city passes through
- * dawn, day, dusk and night.
+ * dawn, day, dusk and night as the day outside does.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DayLight {
-  /** One day lasts four weeks of city time, so that a month shows one day. */
-  public static final int WEEKS_PER_DAY = 4;
-
-  /** The light changes in this many steps per day, so that the map is not drawn anew in between. */
-  public static final int DAY_LIGHT_STEPS = 24;
-
   private static final int WHOLE = 1000;
 
   private static final int DAWN_DARK_UNTIL = 50;
@@ -27,23 +21,6 @@ public final class DayLight {
   // a cool light in the morning and a warm red one in the evening
   private static final TileTint DAWN_WASH = new ColorWash(880, 940, 1000);
   private static final TileTint DUSK_WASH = new ColorWash(1000, 740, 540);
-
-  /** The part of the day, from 0 (the start of the dawn) up to but not including 1. */
-  public static float partOfDay(int cityTime) {
-    return Math.floorMod(cityTime, WEEKS_PER_DAY) / (float) WEEKS_PER_DAY;
-  }
-
-  /**
-   * The step of the day, from 0 to {@code DAY_LIGHT_STEPS - 1}, which {@code partOfDay} lies in.
-   */
-  public static int stepOf(float partOfDay) {
-    return Math.floorMod((int) (partOfDay * DAY_LIGHT_STEPS), DAY_LIGHT_STEPS);
-  }
-
-  /** The part of the day at which {@code step} begins. */
-  public static float partOfStep(int step) {
-    return step / (float) DAY_LIGHT_STEPS;
-  }
 
   /** The phase of the day at {@code partOfDay}. */
   public static DayPhase phaseAt(float partOfDay) {

@@ -7,10 +7,11 @@ import micropolisj.presentation.client.maplook.light.LightLevel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val NIGHT_WEEK = 3
+private const val NIGHT_HOUR = 23
 
 class NightLightLevelTest {
-  private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
+  private val state =
+    CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer, clockAt(NIGHT_HOUR))
 
   @Test
   fun `the lights are off at first`() {
@@ -32,7 +33,6 @@ class NightLightLevelTest {
   @Test
   fun `the lights follow the day light when it is on`() {
     state.dayLight = true
-    state.showCityTime(NIGHT_WEEK)
 
     assertThat(state.lightLevel(true)).isEqualTo(LightLevel.forMix(checkNotNull(state.dayLightMix)))
   }
@@ -40,7 +40,6 @@ class NightLightLevelTest {
   @Test
   fun `the lights burn well in the night of the day light`() {
     state.dayLight = true
-    state.showCityTime(NIGHT_WEEK)
 
     assertThat(state.lightLevel(true)).isGreaterThan(0.5f)
   }

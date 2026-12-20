@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.time.Clock
 import java.util.Random
 import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileFrames
@@ -25,7 +26,6 @@ import micropolisj.presentation.client.maplook.effect.EffectScreen
 import micropolisj.presentation.client.maplook.effect.MapEffects
 import micropolisj.presentation.client.maplook.effect.ViewGlider
 import micropolisj.presentation.client.maplook.light.BuildingShadow
-import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
 import micropolisj.presentation.client.maplook.light.LightMix
@@ -55,7 +55,14 @@ import micropolisj.presentation.compose.motion.FrameCountingSource
  * on it ([motion]), the cursor and the preview of the tools ([tools]), how its pictures are scaled
  * and what the input is handed to. The front end reads and changes it on the UI thread only.
  */
-public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) : EffectScreen {
+public class CityMapState
+@JvmOverloads
+constructor(
+  city: MapSource,
+  tileSize: Int,
+  scheduler: Scheduler,
+  clock: Clock = Clock.systemDefaultZone(),
+) : EffectScreen {
   private val frames = TileFrames.load()
   private var shownPictures: MapPictures by mutableStateOf(picturesOf(GraphicsSet.classic()))
   private var layer: MapLayer? = null
@@ -324,9 +331,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
 
-  private val dayLightClock = DayLightClock()
+  private val dayLightClock = DayLightClock(clock, scheduler) { dayLightMix = it }
   private var isDayLightOn = false
-  private var cityTime: Int? = null
 
   /**
    * The light of the day the tile shader draws with, or null while [dayLight] is off. A new one
@@ -336,32 +342,23 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     private set
 
   /**
-   * Whether the light of the map follows the city time: cool at dawn, clear by day, red at dusk and
-   * blue at night. The tile shader draws it, so it needs a GPU and is left out without one.
+   * Whether the light of the map follows the local time of the computer, not that of the city: cool
+   * at dawn, clear by day, red at dusk and blue at night. It is right at once and changes at the
+   * next step of the day. The tile shader draws it, so it needs a GPU and is left out without one.
    */
   public var dayLight: Boolean
     get() = isDayLightOn
     set(value) {
       isDayLightOn = value
-      dayLightClock.reset()
       dayLightMix = null
-      if (value) {
-        cityTime?.let(::showCityTime)
-      }
+      dayLightClock.setActive(value)
     }
 
-  /**
-   * Tells the map the city time, whenever the date changes; with [dayLight] on the light follows
-   * it, in steps of the day, so nothing changes in between.
-   */
-  public fun showCityTime(newCityTime: Int) {
-    cityTime = newCityTime
+  /** Tells the map that the date of the city changed, which is when a zone may have got power. */
+  public fun showDate() {
     // a zone gets its power without a new tile, which the light picture would not see
     if (nightLights) {
       layer?.lights?.markAll()
-    }
-    if (isDayLightOn) {
-      dayLightClock.mixFor(newCityTime).ifPresent { dayLightMix = it }
     }
   }
 
@@ -372,7 +369,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   internal fun isNight(gpu: Boolean): Boolean {
     val mix = dayLightMix
     if (gpu && mix != null) {
-      return DayLight.isNight(DayLight.partOfDay(checkNotNull(cityTime)))
+      return dayLightClock.isNight
     }
     return tint === NightTint.night()
   }
@@ -525,6 +522,10 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.WATER_DEPTH -> waterDepth = shown
       MapEffect.VIEW_GLIDE -> glidingView = shown
     }
+  }
+
+  override fun showWatched(watched: Boolean) {
+    dayLightClock.setWatched(watched)
   }
 
   override fun showMotion(moving: Boolean) {

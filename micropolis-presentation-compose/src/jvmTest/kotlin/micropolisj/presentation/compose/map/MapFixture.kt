@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Random
 import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
@@ -179,3 +182,7 @@ internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): Buffe
     }
   return ImageIO.read(ByteArrayInputStream(png.bytes))
 }
+
+/** A clock that stands at [hour] o'clock local time, whatever the real time is. */
+internal fun clockAt(hour: Int): Clock =
+  Clock.fixed(LocalDate.EPOCH.atTime(hour, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
