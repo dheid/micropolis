@@ -55,6 +55,7 @@ import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
@@ -165,6 +166,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           state.particlesRunning,
           view.value.tileSize,
         )
+        FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
           InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale, state.graphics) }

@@ -34,6 +34,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.effect.ParticleLayer",
           // Frame loop that runs only for the 600 ms of a shock wave after an explosion.
           "micropolisj.presentation.compose.effect.ShockWaveLoop",
+          // Frame loop that runs only for the 4 seconds of the fireworks.
+          "micropolisj.presentation.compose.effect.FireworksLayer",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 

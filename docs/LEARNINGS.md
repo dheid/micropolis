@@ -131,6 +131,11 @@ a general rule, and delete it once it is fixed or no longer true.
   and test that a click beside it reaches what lies below (`NoticeCardTest`).
 - 2026-12-20 – A composable called in another branch of an `if` gets new layout nodes, so a map canvas that moved there
   for an effect lost the focus – keep one call site and change only its modifier (`MapCanvases`, `ShockWaveOnMapTest`).
+- 2026-12-20 – The software renderer of `runComposeUiTest` runs a shader for every pixel and frame, so a test that
+  advanced a 4 s effect over the full test window hit the 1 minute timeout – give the map a small size
+  (`CelebrationOnMapTest`).
+- 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
+  over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 
 ## Coverage gates
 
