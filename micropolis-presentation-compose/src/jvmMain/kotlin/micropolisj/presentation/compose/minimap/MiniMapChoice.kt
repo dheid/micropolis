@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.jvm.optionals.getOrNull
 import micropolisj.foundation.map.MapState
+import micropolisj.presentation.client.minimap.MapGroup
 import micropolisj.presentation.client.minimap.MiniMapLegend
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.compose.choice.invertedChoiceGap
@@ -46,39 +47,6 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
-
-/** The two groups of maps: what is built, and the overlays of what the simulation measures. */
-internal enum class MapGroup(val key: String, val states: List<MapState>) {
-  ZONES(
-    "menu.zones",
-    listOf(
-      MapState.ALL,
-      MapState.RESIDENTIAL,
-      MapState.COMMERCIAL,
-      MapState.INDUSTRIAL,
-      MapState.TRANSPORT,
-    ),
-  ),
-  OVERLAYS(
-    "menu.overlays",
-    listOf(
-      MapState.POPDEN_OVERLAY,
-      MapState.GROWTHRATE_OVERLAY,
-      MapState.LANDVALUE_OVERLAY,
-      MapState.CRIME_OVERLAY,
-      MapState.POLICE_OVERLAY,
-      MapState.FIRE_OVERLAY,
-      MapState.POLLUTE_OVERLAY,
-      MapState.TRAFFIC_OVERLAY,
-      MapState.POWER_OVERLAY,
-      MapState.FILTER_OVERLAY,
-    ),
-  );
-
-  companion object {
-    fun of(state: MapState): MapGroup = if (state in ZONES.states) ZONES else OVERLAYS
-  }
-}
 
 // the track of the segmented control is a shade of the card, the chosen segment the card itself
 private const val TRACK_SHADE = 0.07f
@@ -102,7 +70,7 @@ private val SWATCH_SHAPE = RoundedCornerShape(2.dp)
 private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
   val scheme = MaterialTheme.colorScheme
   val card = scheme.surfaceContainerLowest
-  val shown = MapGroup.of(chosen)
+  val shown = MapGroup.groupOf(chosen)
   Row(
     Modifier.background(scheme.onSurface.copy(alpha = TRACK_SHADE).compositeOver(card), TRACK_SHAPE)
       .padding(TRACK_PADDING)
@@ -133,7 +101,7 @@ private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
 /** The map shown, as a chip that opens the maps of its group, and the legend of its colors. */
 @Composable
 internal fun MapChoice(chosen: MapState, choose: (MapState) -> Unit) {
-  val group = MapGroup.of(chosen)
+  val group = MapGroup.groupOf(chosen)
   var open by remember { mutableStateOf(false) }
   Row(
     Modifier.fillMaxWidth(),

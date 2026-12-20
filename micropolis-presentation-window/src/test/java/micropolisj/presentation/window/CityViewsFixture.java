@@ -3,8 +3,8 @@ package micropolisj.presentation.window;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.map.TileAnimation;
-import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
@@ -19,13 +19,13 @@ final class CityViewsFixture {
   /** The views of a window, showing {@code city}. */
   static CityViews viewsOf(City city) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
-    MiniMapModel miniMap = MiniMaps.forMap(city.getMapSource(), map);
+    WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
     NotificationBoard board = new NotificationBoard(city.getMapSource());
     CityViews views =
         new CityViews(
             map,
-            miniMap,
-            SidePanels.create(miniMap, board),
+            shown.getMiniMap(),
+            SidePanels.create(shown, board),
             (demand, events) -> {},
             new GraphBoard(city.getHistory(), city.getCityEvents()),
             board,

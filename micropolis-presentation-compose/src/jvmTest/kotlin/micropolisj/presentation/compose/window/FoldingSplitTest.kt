@@ -62,6 +62,17 @@ class FoldingSplitTest {
   }
 
   @Test
+  fun followsAPartThatSomethingElseFolded() = runComposeUiTest {
+    val part = FoldingPart.resizable()
+    setContent { Split(part) }
+    waitForIdle()
+
+    runOnUiThread { part.toggle() }
+
+    onNodeWithText(PART).assertDoesNotExist()
+  }
+
+  @Test
   fun draggingTheDividerTowardsThePartFoldsIt() = runComposeUiTest {
     val part = FoldingPart.resizable()
     setContent { Split(part) }

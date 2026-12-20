@@ -1,13 +1,19 @@
 package micropolisj.presentation.client.menu;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.presentation.client.chalk.ChalkBoard;
+import micropolisj.presentation.client.layout.ShownViews;
+import micropolisj.presentation.client.layout.WindowViews;
+import micropolisj.presentation.client.minimap.MapGroup;
 import micropolisj.presentation.client.setting.DisplaySwitch;
 import micropolisj.presentation.client.setting.GameOptions;
 
@@ -30,10 +36,20 @@ public final class MenuState {
   private boolean checkpointAvailable;
   private List<String> recentCities = List.of();
   private boolean chalkShown;
+  private ShownViews shownViews;
+  private final Map<String, Runnable> viewActions;
   private final Runnable flipChalk;
 
   /** A state that shows the options of the city that is played first and the chalk overlay. */
-  public MenuState(CityOptions initialOptions, ChalkBoard chalk) {
+  public MenuState(CityOptions initialOptions, ChalkBoard chalk, WindowViews views) {
+    shownViews = views.shown();
+    viewActions = actionsOn(views);
+    views.subscribe(() -> {
+      if (!shownViews.equals(views.shown())) {
+        shownViews = views.shown();
+        changed();
+      }
+    });
     options = initialOptions;
     chalkShown = chalk.isShown();
     flipChalk = () -> chalk.showOverlay(!chalk.isShown());
@@ -86,6 +102,21 @@ public final class MenuState {
   public Runnable subscribe(Runnable listener) {
     listeners.add(listener);
     return () -> listeners.remove(listener);
+  }
+
+  // only the actions are kept, so that the menu depends on nothing it need not change
+  private static Map<String, Runnable> actionsOn(WindowViews views) {
+    Map<String, Runnable> actions = new HashMap<>();
+    for (MapGroup group : MapGroup.values()) {
+      for (MapState map : group.getStates()) {
+        actions.put(group.keyOf(map), () -> views.showMap(map));
+      }
+    }
+    actions.put("menu.view.evaluation", views::toggleEvaluation);
+    actions.put("menu.view.graphs", views.getGraphs()::toggle);
+    actions.put("menu.view.tools", views.getTools()::toggle);
+    actions.put("menu.view.side_panel", views.getSide()::toggle);
+    return Map.copyOf(actions);
   }
 
   private void changed() {
