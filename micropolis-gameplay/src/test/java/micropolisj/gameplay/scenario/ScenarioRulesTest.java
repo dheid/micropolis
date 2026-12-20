@@ -6,9 +6,10 @@ import static org.assertj.core.api.Assertions.tuple;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the scenario table of the original game: {@code LoadScenario} in {@code s_fileio.c} for the
- * city, year and funds, and {@code DisTab} and {@code ScoreWaitTab} in {@code s_sim.c} for the
- * event and the deadline. The Hamburg scenario of 1944 is left out on purpose.
+ * Pins Berlin (docs/BERLIN.md), the last row of every table, and the scenario table of the original
+ * game: {@code LoadScenario} in {@code s_fileio.c} for the city, year and funds, and {@code DisTab}
+ * and {@code ScoreWaitTab} in {@code s_sim.c} for the event and the deadline. The Hamburg scenario
+ * of 1944 is left out on purpose.
  */
 class ScenarioRulesTest {
 
@@ -23,7 +24,8 @@ class ScenarioRulesTest {
             tuple("Tokyo", 1957, 20_000),
             tuple("Detroit", 1972, 20_000),
             tuple("Boston", 2010, 20_000),
-            tuple("Rio de Janeiro", 2047, 20_000));
+            tuple("Rio de Janeiro", 2047, 20_000),
+            tuple("Berlin", 1990, 20_000));
   }
 
   @Test
@@ -37,7 +39,8 @@ class ScenarioRulesTest {
             tuple(ScenarioEvent.MONSTER, 3),
             tuple(ScenarioEvent.NONE, 5),
             tuple(ScenarioEvent.MELTDOWN, 5),
-            tuple(ScenarioEvent.FLOODS, 96));
+            tuple(ScenarioEvent.FLOODS, 96),
+            tuple(ScenarioEvent.NONE, 2));
   }
 
   @Test
@@ -51,6 +54,7 @@ class ScenarioRulesTest {
             tuple(ScenarioGoal.GOOD_CITY_RATING, 5 * 48),
             tuple(ScenarioGoal.CRIME_UNDER_CONTROL, 10 * 48),
             tuple(ScenarioGoal.GOOD_CITY_RATING, 5 * 48),
+            tuple(ScenarioGoal.GOOD_CITY_RATING, 10 * 48),
             tuple(ScenarioGoal.GOOD_CITY_RATING, 10 * 48));
   }
 
@@ -65,14 +69,15 @@ class ScenarioRulesTest {
             (1957 - 1900) * 48 + 2,
             (1972 - 1900) * 48 + 2,
             (2010 - 1900) * 48 + 2,
-            (2047 - 1900) * 48 + 2);
+            (2047 - 1900) * 48 + 2,
+            (1990 - 1900) * 48 + 2);
   }
 
   @Test
   void keepsTheCityFileNumbersOfTheOriginalWithoutTheHamburgScenario() {
     assertThat(Scenario.values())
         .extracting(Scenario::getClassicId)
-        .containsExactly(1, 2, 4, 5, 6, 7, 8);
+        .containsExactly(1, 2, 4, 5, 6, 7, 8, 9);
   }
 
   @Test

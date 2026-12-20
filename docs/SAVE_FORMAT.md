@@ -141,13 +141,14 @@ four 32-bit integers:
 
 |      Value       |                              Content                               |
 |------------------|--------------------------------------------------------------------|
-| Scenario         | Number of the scenario in the original game, 1 to 8                |
+| Scenario         | Number of the scenario, 1 to 9                                     |
 | Disaster running | 1 while the disaster of the scenario can still strike, otherwise 0 |
 | Disaster weeks   | Weeks until it strikes, 0 to 96                                    |
 | Deadline weeks   | Weeks until the city is judged, 0 to 1,440                         |
 
 A file without the section plays no scenario, which is what every city built by the player does. The loader drops a
-scenario number it does not know, so such a city keeps playing without a verdict instead of being refused, and
+scenario number it does not know (the numbers up to 8 are those of the original game; 9 is
+Berlin, which the original does not have and older versions of this game drop), so such a city keeps playing without a verdict instead of being refused, and
 clamps both counters into the ranges above.
 
 ### `MODE`: the mode of the game

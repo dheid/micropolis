@@ -7,9 +7,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * The scenarios of the original game: a city in trouble, a disaster on its way and a deadline by
- * which the player has to have solved the problem. The values are those of {@code LoadScenario} in
- * {@code s_fileio.c} and of the tables in {@code SimLoadInit} ({@code s_sim.c}) of the GPL release.
+ * The scenarios: a city in trouble, often a disaster on its way, and a deadline by which the player
+ * has to have solved the problem. All but Berlin are those of the original game, with the values of
+ * {@code LoadScenario} in {@code s_fileio.c} and of the tables in {@code SimLoadInit} ({@code
+ * s_sim.c}) of the GPL release; Berlin is described in {@code docs/BERLIN.md}.
  *
  * <p>The Hamburg scenario of 1944, number 3 of the original, is left out (maintainer decision), so
  * the identifiers of the city files are not consecutive.
@@ -42,7 +43,8 @@ public enum Scenario {
       ScenarioEvent.FLOODS,
       96,
       10,
-      ScenarioGoal.GOOD_CITY_RATING);
+      ScenarioGoal.GOOD_CITY_RATING),
+  BERLIN(9, "Berlin", 1990, 20_000, ScenarioEvent.NONE, 2, 10, ScenarioGoal.GOOD_CITY_RATING);
 
   /** The year the simulation counts the weeks from. */
   private static final int EPOCH_YEAR = 1900;
@@ -53,7 +55,10 @@ public enum Scenario {
   /** A scenario starts two weeks into its year, as the original does. */
   private static final int WEEKS_INTO_THE_YEAR = 2;
 
-  /** The number of the city file of the original, {@code snro.111} being 1; kept in save files. */
+  /**
+   * The number kept in save files. Up to 8 it is the number of the city file of the original,
+   * {@code snro.111} being 1; 9 is Berlin.
+   */
   private final int classicId;
 
   /** The name of the city, a proper name that is not translated. */

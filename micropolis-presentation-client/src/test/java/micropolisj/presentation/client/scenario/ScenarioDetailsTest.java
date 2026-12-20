@@ -40,6 +40,16 @@ class ScenarioDetailsTest {
   }
 
   @Test
+  void briefsThePlayerAboutBerlin() {
+    assertThat(ScenarioDetails.forScenario(Scenario.BERLIN).briefing()).contains("Berlin");
+  }
+
+  @Test
+  void showsTheCityOfBerlin() {
+    assertThat(ShippedScenario.previewTiles(Scenario.BERLIN).getWidth()).isEqualTo(120);
+  }
+
+  @Test
   void showsTheCityOfTheScenarioAsItStarts() {
     assertThat(ShippedScenario.previewTiles(Scenario.BOSTON).getWidth()).isEqualTo(120);
   }
