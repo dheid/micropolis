@@ -56,6 +56,7 @@ import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.MapPostEffect
+import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -142,6 +143,11 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           shake.value
           sceneOf(state, layer, view, tools, chalk, gpu)
         }
+        ParticleLayer(
+          state.particles.takeUnless { state.isMotionReduced },
+          state.particlesRunning,
+          view.value.tileSize,
+        )
         QueryOverlay(state.query, view.value, pixelScale)
         if (pie != null) {
           InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale) }
