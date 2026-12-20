@@ -1,5 +1,53 @@
 # Changelog
 
+## [3.2.0](https://github.com/dheid/micropolis/compare/v3.1.0...v3.2.0) (2026-12-20)
+
+
+### Features
+
+* add a MacPorts port of the game ([#1073](https://github.com/dheid/micropolis/issues/1073)) ([3e3f63c](https://github.com/dheid/micropolis/commit/3e3f63c816bc280c298c9b57e33e4721071fa866))
+* bulldoze with Shift+click while any tool is selected ([#1024](https://github.com/dheid/micropolis/issues/1024)) ([9b10acf](https://github.com/dheid/micropolis/commit/9b10acf2cdc1f7d4c1459482524f0454b51f9690))
+* check for a newer game version from the Help menu ([#1032](https://github.com/dheid/micropolis/issues/1032)) ([35c63bb](https://github.com/dheid/micropolis/commit/35c63bbe843a33456762de0f55a0db78a821055f))
+* detect battery power and the system's power saver mode ([#1023](https://github.com/dheid/micropolis/issues/1023)) ([5819bd3](https://github.com/dheid/micropolis/commit/5819bd3d9b24b34296d2f1fd8031dcc831f3c41a))
+* explain why a place is polluted or does not grow ([#1027](https://github.com/dheid/micropolis/issues/1027)) ([63c7e1f](https://github.com/dheid/micropolis/commit/63c7e1f043fda7d9ce2cfbe553738f3d5d938ff7))
+* give every menu item a keyboard shortcut ([#1062](https://github.com/dheid/micropolis/issues/1062)) ([c2d5c41](https://github.com/dheid/micropolis/commit/c2d5c41f4ee32ee782f83970c00dc3eddd360bee))
+* keep a checkpoint before disasters and return to it ([#1066](https://github.com/dheid/micropolis/issues/1066)) ([dd14b8a](https://github.com/dheid/micropolis/commit/dd14b8a6e7be174f47cefa2e9847b0cb39f2663c))
+* let the simulation loop tick less often with more steps ([#1042](https://github.com/dheid/micropolis/issues/1042)) ([e72f287](https://github.com/dheid/micropolis/commit/e72f287df368c862e5b1c15ca5a8995c33e3feb6))
+* log and report the graphics API that draws the game ([#1055](https://github.com/dheid/micropolis/issues/1055)) ([2715c2b](https://github.com/dheid/micropolis/commit/2715c2b880b73aa5ef861cc63615e7a53c537957))
+* measure the energy use of the game on Windows ([#1074](https://github.com/dheid/micropolis/issues/1074)) ([a783778](https://github.com/dheid/micropolis/commit/a783778303415f7360553bab76a101f7f7ca2337))
+* optionally check for updates when the game starts ([#1083](https://github.com/dheid/micropolis/issues/1083)) ([d0c8f86](https://github.com/dheid/micropolis/commit/d0c8f86c03502000dfd12b159ec7b7778a7e5d97))
+* order menus and items by the usual game conventions ([#1021](https://github.com/dheid/micropolis/issues/1021)) ([03d530c](https://github.com/dheid/micropolis/commit/03d530cbbf53ac9b543ac97fe03d8480aadc7494))
+* pause while the screen is locked on Linux ([#1036](https://github.com/dheid/micropolis/issues/1036)) ([ece6df4](https://github.com/dheid/micropolis/commit/ece6df4b12bc4f7257bcc88d8d93e5550402ad29))
+* pause while the screen is locked or off ([#1019](https://github.com/dheid/micropolis/issues/1019)) ([c9425c1](https://github.com/dheid/micropolis/commit/c9425c120fa8dd70c7e36ea6d87e6e771c6bfb9a))
+* show map animations at a lower rate on request ([#1028](https://github.com/dheid/micropolis/issues/1028)) ([4024c4f](https://github.com/dheid/micropolis/commit/4024c4f3434e07c847a642456e3f282d49a6342f))
+* switch off the spoken tool names separately from other sounds ([#1077](https://github.com/dheid/micropolis/issues/1077)) ([0b4dcff](https://github.com/dheid/micropolis/commit/0b4dcfff588836e648cbff627db4277e5e4567b9))
+* tell screen readers graph values and the cursor tile ([#1063](https://github.com/dheid/micropolis/issues/1063)) ([3c75c5d](https://github.com/dheid/micropolis/commit/3c75c5daa31cf02e8d4999e3af3a67f14d592b78))
+
+
+### Bug Fixes
+
+* drop the JVM option that logs a class archive error ([#1078](https://github.com/dheid/micropolis/issues/1078)) ([1df6390](https://github.com/dheid/micropolis/commit/1df6390cb1a558b11e051e3c298ece653d09da93))
+* follow the pointer between menus and submenus of the menu bar ([#1025](https://github.com/dheid/micropolis/issues/1025)) ([241bdd4](https://github.com/dheid/micropolis/commit/241bdd41be4f40b055329942682ddb7ac95fa859))
+* keep the MacPorts launcher working after a Java update ([#1075](https://github.com/dheid/micropolis/issues/1075)) ([85a37d1](https://github.com/dheid/micropolis/commit/85a37d1215d00190dd976a930c368c1cf0ffb6cb))
+* keep the snap from asking the power saver over D-Bus ([#1081](https://github.com/dheid/micropolis/issues/1081)) ([02898b0](https://github.com/dheid/micropolis/commit/02898b0c8dd0efb4322032cb733a94a9caafed32))
+
+
+### Performance Improvements
+
+* cut the CPU time of a simulation step at the fastest speed ([#1033](https://github.com/dheid/micropolis/issues/1033)) ([c6ae02a](https://github.com/dheid/micropolis/commit/c6ae02a01ce7532c89fbcb5a63a61a22d13cc079))
+* draw the large map from a tile atlas ([#1065](https://github.com/dheid/micropolis/issues/1065)) ([4a1e9ac](https://github.com/dheid/micropolis/commit/4a1e9acb86ac24d79bd0c63ffaa9f2ca4bf30c32))
+* draw the large map in chunks that keep their GPU textures ([#1022](https://github.com/dheid/micropolis/issues/1022)) ([78caefe](https://github.com/dheid/micropolis/commit/78caefe3503aaa942f936a8762fb436f132971b6))
+* draw the map with the tile shader when a GPU draws ([#1069](https://github.com/dheid/micropolis/issues/1069)) ([c6ba24c](https://github.com/dheid/micropolis/commit/c6ba24c2113cea6541ec251c35a0467b71f2ebd1))
+* draw the overlay of the mini map as one picture ([#1059](https://github.com/dheid/micropolis/issues/1059)) ([06e04c2](https://github.com/dheid/micropolis/commit/06e04c270c8fff93b5aa0b72ab8f1c0c3ec6c85a))
+* draw the tiles of the map with a shader behind a switch ([#1068](https://github.com/dheid/micropolis/issues/1068)) ([05a79c7](https://github.com/dheid/micropolis/commit/05a79c72c7b95f82f326e35b817db5e95079140b))
+* draw what a simulation step changed once a frame ([#1034](https://github.com/dheid/micropolis/issues/1034)) ([9651d03](https://github.com/dheid/micropolis/commit/9651d03ceb1a825159016af9325c679de37ca69e))
+* format the status bar census only when it changed ([#1057](https://github.com/dheid/micropolis/issues/1057)) ([49b9cee](https://github.com/dheid/micropolis/commit/49b9ceeed162f325cd6cab5671724f7d37e22842))
+* keep the bytes of the mini map picture next to its pixels ([#1056](https://github.com/dheid/micropolis/issues/1056)) ([c1a7fdd](https://github.com/dheid/micropolis/commit/c1a7fddb3e84f1861fc033864cf95b0a2313a5bf))
+* look for battery power with the simulation tick, without a timer ([#1041](https://github.com/dheid/micropolis/issues/1041)) ([61d4def](https://github.com/dheid/micropolis/commit/61d4deffe879071eaf7392d521f13281141fffff))
+* redraw the mini map only when a pixel changed ([#1026](https://github.com/dheid/micropolis/issues/1026)) ([9a4a67b](https://github.com/dheid/micropolis/commit/9a4a67bdf3571777f8b6b2e30c9cc8b0ec0395c6))
+* run the bolt blinking on the tick of the simulation loop ([#1029](https://github.com/dheid/micropolis/issues/1029)) ([7638772](https://github.com/dheid/micropolis/commit/76387727de18ef32b5930824a320be885248988d))
+* start the game from a class archive in every package ([#1067](https://github.com/dheid/micropolis/issues/1067)) ([4d3e67e](https://github.com/dheid/micropolis/commit/4d3e67e4d4d0fd312ff058dff2c4ae315dea33be))
+
 ## [3.1.0](https://github.com/dheid/micropolis/compare/v3.0.0...v3.1.0) (2026-12-19)
 
 
