@@ -20,6 +20,7 @@ import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.MapPostEffect
+import micropolisj.presentation.compose.effect.tiltShiftEffect
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -64,8 +65,27 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether the haze of the pollution lies over the map. */
   public var smog: Boolean by mutableStateOf(false)
 
-  /** Runs over the tiles and sprites when a GPU draws, or nothing. */
-  internal var postEffect: MapPostEffect? by mutableStateOf(null)
+  /** Run over the tiles and sprites, one after the other, when a GPU draws. */
+  internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
+
+  private val tiltShiftLens by lazy { tiltShiftEffect() }
+  private var isTiltShiftOn by mutableStateOf(false)
+
+  /** Whether the map looks like a model seen through a tilt-shift lens. */
+  public var tiltShift: Boolean
+    get() = isTiltShiftOn
+    set(value) {
+      isTiltShiftOn = value
+      arrangeEffects()
+    }
+
+  /**
+   * Lists the effects that are switched on, in their fixed order: ripple, moonlight, glow, tilt
+   * shift. Every switch calls it.
+   */
+  private fun arrangeEffects() {
+    postEffects = listOfNotNull(tiltShiftLens.takeIf { isTiltShiftOn })
+  }
 
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)

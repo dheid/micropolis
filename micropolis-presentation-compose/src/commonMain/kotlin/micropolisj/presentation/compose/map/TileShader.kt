@@ -164,6 +164,41 @@ internal const val SMOG_SHADER =
   }
   """
 
+/**
+ * The miniature look of a tilt-shift lens: the `band` of the height at the top and the bottom of
+ * the map of `size` screen pixels melts into a lens blur of at most `radius` pixels, the middle
+ * stays sharp, and `vivid` strengthens the colors (1 keeps them).
+ */
+internal const val TILT_SHIFT_EFFECT =
+  """
+  uniform shader content;
+  uniform float2 size;
+  uniform float band;
+  uniform float radius;
+  uniform float vivid;
+
+  half4 main(float2 position) {
+    float edge = min(position.y, size.y - position.y) / (size.y * band);
+    float strength = clamp(1.0 - edge, 0.0, 1.0);
+    strength = strength * strength;
+    half4 color = content.eval(position);
+    if (strength > 0.0) {
+      half4 sum = color;
+      for (int i = 0; i < 12; i++) {
+        float angle = float(i) * 2.39996;
+        float reach = sqrt((float(i) + 0.5) / 12.0) * radius * strength;
+        float2 tap = position + float2(cos(angle), sin(angle)) * reach;
+        // beyond the edge of the view lies nothing, which would darken the border
+        sum += content.eval(clamp(tap, float2(0.5), size - 0.5));
+      }
+      color = sum / 13.0;
+    }
+    half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
+    color.rgb = clamp(mix(half3(grey), color.rgb, half(vivid)), half3(0.0), half3(color.a));
+    return color;
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -173,4 +208,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "identity" to IDENTITY_EFFECT,
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
+    "tiltShift" to TILT_SHIFT_EFFECT,
   )

@@ -19,10 +19,23 @@ internal class MapPostEffect(
   // compiled once, not for every frame
   private val effect by lazy { RuntimeEffect.makeForShader(sksl) }
 
-  /** The effect for a map of [size] pixels. */
-  fun renderEffect(size: Size): RenderEffect {
+  /**
+   * The effect for a map of [size] pixels on the picture of [input], or on the picture of the map
+   * without one.
+   */
+  fun filter(size: Size, input: ImageFilter?): ImageFilter {
     val builder = RuntimeShaderBuilder(effect)
     uniforms(builder, size)
-    return ImageFilter.makeRuntimeShader(builder, "content", null).asComposeRenderEffect()
+    return ImageFilter.makeRuntimeShader(builder, "content", input)
   }
 }
+
+/**
+ * The [effects] one after the other for a map of [size] pixels, the first one on the picture of the
+ * map. The renderer runs the whole chain in one pass over the layer. There must be an effect.
+ */
+internal fun renderEffectOf(effects: List<MapPostEffect>, size: Size): RenderEffect =
+  effects
+    .drop(1)
+    .fold(effects.first().filter(size, null)) { input, effect -> effect.filter(size, input) }
+    .asComposeRenderEffect()

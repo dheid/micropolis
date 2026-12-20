@@ -57,6 +57,7 @@ import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
+import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
@@ -140,7 +141,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             }
             .then(inputOf(state, pixelScale, tools)),
           // a software renderer interprets a shader far too slowly, so it gets no effect
-          state.postEffect.takeIf { gpu },
+          state.postEffects.takeIf { gpu }.orEmpty(),
           state.pictures,
           pixelScale,
         ) {
@@ -193,24 +194,24 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
 }
 
 /**
- * The map of [scene]: one canvas draws it whole. Only with a post [effect] the preview, the chalk
- * and the cursor go on a second canvas above the first, which gets the effect; it takes no input,
+ * The map of [scene]: one canvas draws it whole. Only with post [effects] the preview, the chalk
+ * and the cursor go on a second canvas above the first, which gets the effects; it takes no input,
  * so every click still reaches the first. An empty layer would cost an offscreen picture, so there
  * is none without an effect.
  */
 @Composable
 private fun MapCanvases(
   modifier: Modifier,
-  effect: MapPostEffect?,
+  effects: List<MapPostEffect>,
   pictures: MapPictures,
   pixelScale: Float,
   scene: () -> MapScene,
 ) {
-  if (effect == null) {
+  if (effects.isEmpty()) {
     Canvas(modifier) { drawMap(scene(), pictures, pixelScale) }
     return
   }
-  Canvas(modifier.graphicsLayer { renderEffect = effect.renderEffect(size) }) {
+  Canvas(modifier.graphicsLayer { renderEffect = renderEffectOf(effects, size) }) {
     drawMapGround(scene(), pictures, pixelScale)
   }
   Canvas(Modifier.fillMaxSize()) { drawMapMarks(scene(), pictures, pixelScale) }
