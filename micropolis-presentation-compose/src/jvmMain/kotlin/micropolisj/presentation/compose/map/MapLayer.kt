@@ -23,8 +23,10 @@ import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
 import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
 internal const val SHEET_TILE: Int = 16
@@ -86,6 +88,7 @@ internal class MapLayer(
     private set
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
+  private val groundMask = GroundMask(tiles, motion)
 
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
@@ -135,6 +138,7 @@ internal class MapLayer(
       }
     }
     chunks.forEach(MapChunk::changed)
+    groundMask.markAll()
     shownLoopFrames.fill(loopFrame)
     stale.fill(false)
     staleChunks.fill(false)
@@ -144,6 +148,7 @@ internal class MapLayer(
   fun redraw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
       stale[y * columns + x] = true
+      groundMask.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
@@ -170,10 +175,14 @@ internal class MapLayer(
   /** The number of the tile at each place, as the picture the tile shader reads. */
   fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
 
+  /** Which place is natural ground, as the picture the ground shader reads. */
+  fun groundMask(): Image = groundMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
+    groundMask.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {

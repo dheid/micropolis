@@ -241,4 +241,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       } else {
         MapScaling.PIXELATED
       }
+
+  /** Whether brightness and hue of land, woods and water drift over large patches; needs a GPU. */
+  public var groundVariation: Boolean by mutableStateOf(false)
 }

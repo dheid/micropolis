@@ -24,6 +24,7 @@ import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
 import micropolisj.presentation.compose.effect.drawCars
+import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 
@@ -45,6 +46,7 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawGround(scene)
     drawSmog(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
@@ -60,6 +62,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
 internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawGround(scene)
     drawSmog(scene)
     drawMovers(scene, pictures)
   }
@@ -121,6 +124,13 @@ private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
     ceil((scene.originX + width) * toPicture).toInt(),
     ceil((scene.originY + height) * toPicture).toInt(),
   )
+}
+
+// over the tiles, under the sprites
+private fun DrawScope.drawGround(scene: MapScene) {
+  if (scene.groundVariation) {
+    drawGroundVariation(scene.layer, scene.tileSize)
+  }
 }
 
 // over the tiles, under the sprites

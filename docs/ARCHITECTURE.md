@@ -225,7 +225,8 @@ micropolisj
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
-    │   └── secret        surprises the player finds; their texts are the GuiStrings keys
+    │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
+    │   └── maplook.terrain GroundVariation: which tiles are natural ground and how much the modern mode lets them vary (sub-package of maplook, which is full)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,

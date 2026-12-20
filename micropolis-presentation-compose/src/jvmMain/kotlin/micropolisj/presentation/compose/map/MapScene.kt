@@ -39,4 +39,5 @@ internal class MapScene(
   val floodAnimation: Boolean = false,
   val glidePermille: Int = 1000,
   val spriteHeightScale: Boolean = false,
+  val groundVariation: Boolean = false,
 )

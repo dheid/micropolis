@@ -136,6 +136,10 @@ a general rule, and delete it once it is fixed or no longer true.
   (`CelebrationOnMapTest`).
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
+- 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
+  effect returned transparent in `ImageComposeScene`, while `Image.makeRaster` of the same bytes worked (`GroundMask`) – make
+  the mask an `Image`; the bitmap of `TileNumbers` works, so test a new child picture with a drawing test, not only with
+  its pixels.
 
 ## Coverage gates
 

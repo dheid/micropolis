@@ -87,6 +87,7 @@ internal fun sceneOf(
   smogByShader: Boolean = false,
   waterShimmer: Boolean = false,
   floodAnimation: Boolean = false,
+  groundVariation: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -105,6 +106,7 @@ internal fun sceneOf(
     smogByShader = smogByShader,
     waterShimmer = waterShimmer,
     floodAnimation = floodAnimation,
+    groundVariation = groundVariation,
   )
 
 /**

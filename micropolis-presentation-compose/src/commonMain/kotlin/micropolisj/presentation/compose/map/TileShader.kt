@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import micropolisj.presentation.compose.effect.GROUND_VARIATION_SHADER
 
 /**
  * Whether a GPU draws the window, so that the map may draw its tiles with the tile shader; false
@@ -338,4 +339,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "shockWave" to SHOCK_WAVE_EFFECT,
     "fireworkBurst" to FIREWORK_BURST,
     "glowBright" to GLOW_BRIGHT_EFFECT,
+    "groundVariation" to GROUND_VARIATION_SHADER,
   )

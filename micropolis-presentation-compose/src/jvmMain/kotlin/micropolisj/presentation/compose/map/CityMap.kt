@@ -384,6 +384,7 @@ private fun sceneOf(
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,
     spriteHeightScale = state.spriteHeightScale && gpu,
+    groundVariation = state.groundVariation && gpu,
   )
 }
 
