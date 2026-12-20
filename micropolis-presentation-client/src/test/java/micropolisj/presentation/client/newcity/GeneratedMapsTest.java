@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.generation.TerrainShares;
 import micropolisj.gameplay.setting.GameLevel;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,16 @@ class GeneratedMapsTest {
     GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), city -> {});
 
     assertThat(maps.get().map()).isNotNull();
+  }
+
+  @Test
+  void countsTheTerrainOfTheGeneratedMap() {
+    City city = new City(new Random(1));
+    GeneratedMaps maps = new GeneratedMaps(() -> city, played -> {});
+
+    TerrainShares shares = maps.get().shares();
+
+    assertThat(shares).isEqualTo(TerrainShares.ofTiles(city.getCityMap()));
   }
 
   @Test

@@ -26,6 +26,7 @@ import micropolisj.presentation.client.newcity.RecentCityPreview
 import micropolisj.presentation.client.newcity.SavedTimeText
 import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
+import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.client.text.ManualAddress
 import micropolisj.presentation.compose.MapPreview
 import micropolisj.presentation.compose.MapPreviewRoom
@@ -35,6 +36,8 @@ import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialogTitle
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+
+private const val PERCENT = 100.0
 
 /**
  * What the "new city" dialog needs from the game: the [chooser] with the maps, whether the window
@@ -116,6 +119,7 @@ private fun NewCityScreen(parts: NewCityParts) {
       rows,
       selectedRecent,
       mapNumber,
+      shown.shares().let { MapShares(it.water(), it.forest(), it.land()) },
     )
   val handlers =
     NewCityHandlers(
@@ -212,6 +216,10 @@ private fun newCityTexts(): NewCityTexts {
     },
     firstMap = guiText("welcome.first_map"),
     generatingMap = guiText("welcome.generating_map"),
+    water = guiText("welcome.water"),
+    forest = guiText("welcome.forest"),
+    land = guiText("welcome.land"),
+    percent = { LocalizedNumbers.percent(it / PERCENT, Locale.getDefault()) },
     continueCity = { name ->
       formatGuiText(Locale.getDefault(), "welcome.continue_city", arrayOf(name))
     },

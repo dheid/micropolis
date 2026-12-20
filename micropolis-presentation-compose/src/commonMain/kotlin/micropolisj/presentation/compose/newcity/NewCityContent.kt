@@ -74,6 +74,10 @@ public data class NewCityTexts(
   val mapNumber: (Int) -> String,
   val firstMap: String,
   val generatingMap: String,
+  val water: String,
+  val forest: String,
+  val land: String,
+  val percent: (Int) -> String,
 )
 
 /**
@@ -92,6 +96,7 @@ public data class NewCityView(
   val recent: List<RecentCityRow>,
   val selectedRecent: Int,
   val mapNumber: Int = 1,
+  val shares: MapShares? = null,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -175,6 +180,7 @@ private fun NewMapSide(
           texts.mapNumber(view.mapNumber),
           Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+        view.shares?.let { MapSharesLegend(it, texts) }
       }
     ) {
       // at least as wide as both arrows, so that they never cover each other
@@ -236,7 +242,9 @@ private fun Caption(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun Framed(caption: @Composable () -> Unit, map: @Composable () -> Unit) {
   Column(
-    Modifier.clip(PREVIEW_SHAPE)
+    // as wide as the map, so that the legend below wraps instead of widening the card
+    Modifier.width(IntrinsicSize.Min)
+      .clip(PREVIEW_SHAPE)
       .background(MaterialTheme.colorScheme.surfaceContainerLowest)
       .border(
         MicropolisTheme.sizes.divider,
