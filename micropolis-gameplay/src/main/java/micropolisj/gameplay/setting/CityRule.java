@@ -23,7 +23,10 @@ public enum CityRule {
   GAUSSIAN_POLLUTION(3),
 
   /** Police and fire stations protect what they reach along roads (#394). */
-  ROAD_BOUND_COVERAGE(4);
+  ROAD_BOUND_COVERAGE(4),
+
+  /** A trip takes the cheapest route to its destination instead of a random walk (#391). */
+  CHEAPEST_ROUTES(5);
 
   @Getter private final int bit;
 }

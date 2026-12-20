@@ -18,12 +18,26 @@ import micropolisj.foundation.map.ZonePerimeter;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.overlay.TrafficMap;
+import micropolisj.gameplay.route.RouteGrid;
+import micropolisj.gameplay.route.RouteSearch;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.Sprites;
 
-/** Contains the code for generating city traffic. */
+/**
+ * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
+ * cheapest route with {@link CityRule#CHEAPEST_ROUTES}.
+ */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
+
+  /** Twice the distance of the random walk, because a driver who knows the way gets further. */
+  private static final int MAX_ROUTE_STEPS = 60;
+
+  /** The cost of a tile of road or rail; above 1, so that other costs can be finer than a tile. */
+  private static final int STEP_COST = 10;
+
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
   private final CityMap map;
@@ -34,9 +48,29 @@ final class TrafficGen {
   /**
    * The saved positions of the route as {@code y * width + x}, the last one saved at the end. A
    * position is saved for every odd step and each dead end removes one but adds 4 steps, so at most
-   * half of the maximum distance is saved at once.
+   * half of the maximum distance is saved at once. The cheapest route saves half of its steps.
    */
-  private final int[] positions = new int[MAX_TRAFFIC_DISTANCE];
+  private final int[] positions = new int[MAX_ROUTE_STEPS / 2];
+
+  private final CitySettings settings;
+  private final RouteSearch routes;
+
+  /** The roads and rails a trip from {@link #routeSource} can take. */
+  private final RouteGrid roads =
+      new RouteGrid() {
+        @Override
+        public int costOf(int x, int y) {
+          return roadTest(x, y) ? STEP_COST : 0;
+        }
+
+        @Override
+        public boolean isGoal(int x, int y) {
+          return isBesideDestination(routeSource, x, y);
+        }
+      };
+
+  /** The zone type the current search starts from. */
+  private ZoneType routeSource = ZoneType.RESIDENTIAL;
 
   private final int width;
   private int positionCount;
@@ -50,12 +84,14 @@ final class TrafficGen {
     random = parts.getRandom();
     traffic = parts.getScans().getTraffic();
     sprites = parts.getSprites();
+    settings = parts.getSettings();
+    routes = new RouteSearch(width, map.getHeight());
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
     if (findPerimeterRoad(xpos, ypos)) // look for road on this zone's perimeter
     {
-      if (tryDrive(sourceZone)) // attempt to drive somewhere
+      if (drive(sourceZone)) // attempt to drive somewhere
       {
         // success; incr trafdensity
         setTrafficMem();
@@ -67,6 +103,24 @@ final class TrafficGen {
       // no road found
       return -1;
     }
+  }
+
+  private boolean drive(ZoneType sourceZone) {
+    return settings.has(CityRule.CHEAPEST_ROUTES)
+        ? driveCheapestRoute(sourceZone)
+        : tryDrive(sourceZone);
+  }
+
+  /** Saves every second tile of the cheapest route, as the random walk does. */
+  private boolean driveCheapestRoute(ZoneType sourceZone) {
+    routeSource = sourceZone;
+    int length = routes.search(mapX, mapY, roads, MAX_ROUTE_STEPS * STEP_COST);
+    positionCount = 0;
+    for (int step = 2; step < length; step += 2) {
+      positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
+      positionCount++;
+    }
+    return length > 0;
   }
 
   private void setTrafficMem() {
@@ -133,7 +187,7 @@ final class TrafficGen {
     while (z < MAX_TRAFFIC_DISTANCE) { // maximum distance to try
       if (tryGo(z)) {
         // got a road
-        if (driveDone(sourceZone)) {
+        if (isBesideDestination(sourceZone, mapX, mapY)) {
           // destination reached
           return true;
         }
@@ -181,10 +235,10 @@ final class TrafficGen {
     return false;
   }
 
-  private boolean driveDone(ZoneType sourceZone) {
+  private boolean isBesideDestination(ZoneType sourceZone, int column, int row) {
     for (int direction = 0; direction < 4; direction++) {
-      int x = mapX + DX[direction];
-      int y = mapY + DY[direction];
+      int x = column + DX[direction];
+      int y = row + DY[direction];
       if (map.testBounds(x, y) && sourceZone.isDestination(map.getTile(x, y))) {
         return true;
       }

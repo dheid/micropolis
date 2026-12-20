@@ -8,6 +8,7 @@ import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.building.MapScan;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
@@ -115,5 +116,14 @@ class ScanAllocationTest {
               growth.decay();
             }))
         .isLessThan(100);
+  }
+
+  @Test
+  void scanningTheMapOfAModernCityAllocatesNothing() {
+    city.getSettings().setMode(GameMode.MODERN);
+    TownFixture.tick(city, 5000);
+    MapScan scan = new MapScan(parts);
+
+    assertThat(allocatedPerRun(() -> scan.scan(0, parts.getMap().getWidth()))).isLessThan(100);
   }
 }
