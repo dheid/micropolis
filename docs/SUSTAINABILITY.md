@@ -122,8 +122,12 @@ On notebooks with two GPUs the game asks for the integrated one, because waking 
 power. `IntegratedGraphics` sets Skiko's `skiko.gpu.priority` to `integrated` in the launcher, so that `java -jar` and the
 packages behave alike; it applies to Metal and Direct3D, not to OpenGL on Linux. A player who wants the other GPU starts
 with `-Dskiko.gpu.priority=discrete`. Not yet verified on a machine with two GPUs: which GPU the OS tools show, frame
-rate and power. On macOS the system may also need `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`, which the
-jpackage template lacks.
+rate and power.
+
+On macOS the packages need no `NSSupportsAutomaticGraphicsSwitching` in the `Info.plist`: the installers and the
+portable archive are built only for Apple Silicon, which has one GPU, so there is nothing to choose. Two GPUs exist only
+in Intel MacBook Pros (built until 2019); there the game runs as `java -jar`, where the `Info.plist` of the Java
+launcher counts, which the game cannot change, so `skiko.gpu.priority=integrated` is all it can do.
 
 The game logs `Renderer: <API>, <details>` after its first frames and shows the API in the "Display" line of a problem
 report; a name that starts with `SOFTWARE` means the CPU draws.
