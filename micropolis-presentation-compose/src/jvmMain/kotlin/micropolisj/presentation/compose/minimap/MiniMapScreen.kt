@@ -59,7 +59,11 @@ private data class Shown(
  * the focus. The zone filter map has its sliders below it.
  */
 @Composable
-public fun MiniMapScreen(model: MiniMapModel, graphics: GraphicsSet = GraphicsSet.classic()) {
+public fun MiniMapScreen(
+  model: MiniMapModel,
+  graphics: GraphicsSet = GraphicsSet.classic(),
+  smoothOverlay: Boolean = false,
+) {
   val shown by
     rememberModelState(
       model,
@@ -76,7 +80,7 @@ public fun MiniMapScreen(model: MiniMapModel, graphics: GraphicsSet = GraphicsSe
   ) {
     MapChoice(shown.state, model::select)
     Box {
-      MiniMapView(model, shown, graphics)
+      MiniMapView(model, shown, graphics, smoothOverlay)
       if (shown.vehicles) {
         VehicleLayer(shown.city, Modifier.matchParentSize())
       }
@@ -91,7 +95,12 @@ public fun MiniMapScreen(model: MiniMapModel, graphics: GraphicsSet = GraphicsSe
 }
 
 @Composable
-private fun MiniMapView(model: MiniMapModel, shown: Shown, graphics: GraphicsSet) {
+private fun MiniMapView(
+  model: MiniMapModel,
+  shown: Shown,
+  graphics: GraphicsSet,
+  smoothOverlay: Boolean,
+) {
   val tiles = shown.city.tiles()
   val locale = LocalGuiLocale.current
   val panKeys = remember(locale) { PanKeys(locale) }
@@ -108,6 +117,7 @@ private fun MiniMapView(model: MiniMapModel, shown: Shown, graphics: GraphicsSet
     frame = shown.frame,
     filter = shown.filter,
     graphics = graphics,
+    smoothOverlay = smoothOverlay,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)
