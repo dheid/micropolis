@@ -20,7 +20,7 @@ final class CityViewsFixture {
   static CityViews viewsOf(City city) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
-    NotificationBoard board = new NotificationBoard(city.getMapSource());
+    NotificationBoard board = new NotificationBoard(city.getMapSource(), rule -> false);
     CityViews views =
         new CityViews(
             map,

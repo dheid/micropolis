@@ -18,7 +18,7 @@ class NotificationModelTest {
 
   @Test
   void opensNoNoticeForAdvice() {
-    assertThat(NotificationModel.opensNotice(MicropolisMessage.NEED_ROADS)).isFalse();
+    assertThat(NotificationModel.opensNotice(MicropolisMessage.NEED_ROADS, rule -> true)).isFalse();
   }
 
   @Test

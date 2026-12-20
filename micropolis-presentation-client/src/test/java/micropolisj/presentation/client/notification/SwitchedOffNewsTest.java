@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class SwitchedOffNewsTest {
   private final MessageLog log = new MessageLog();
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource());
+      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
 
   @Test
   void writesNoMessageWhileMessagesAreOff() {
