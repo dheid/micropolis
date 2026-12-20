@@ -49,7 +49,10 @@ destroot {
     append options " -XX:SharedArchiveFile=\"\$HOME/.micropolis/micropolis.jsa\""
     set launcher [open ${destroot}${prefix}/bin/${name} w 0755]
     puts ${launcher} "#!/bin/sh"
-    puts ${launcher} "exec \"${java.home}/bin/java\" ${options} -jar \"${prefix}/share/java/${name}/micropolis.jar\" \"\$@\""
+    # the Java found while installing may carry its version in the path and be gone after an update
+    puts ${launcher} "java=\"${java.home}/bin/java\""
+    puts ${launcher} "\[ -x \"\$java\" \] || java=\"\$(/usr/libexec/java_home -v 25+)/bin/java\""
+    puts ${launcher} "exec \"\$java\" ${options} -jar \"${prefix}/share/java/${name}/micropolis.jar\" \"\$@\""
     close ${launcher}
     file attributes ${destroot}${prefix}/bin/${name} -permissions 0755
 }
