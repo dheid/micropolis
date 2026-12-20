@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +63,9 @@ public fun FrameWindowScope.Dialogs(
         val density = LocalDensity.current.density
         val fit = remember(frame) { ContentFit(frame) }
         // later, because Compose may be packing the window itself while the content is measured
-        LaunchedEffect(preferred, density) { EventQueue.invokeLater { fit(preferred, density) } }
+        KeepFitted(preferred to density, fit::bordersChanged) {
+          EventQueue.invokeLater { fit(preferred, density) }
+        }
         // the system adds its title bar only after the window is shown, so it is fitted again then
         DisposableEffect(fit) {
           val refit =

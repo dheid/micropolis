@@ -26,6 +26,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.window.EventThreadScheduler",
           // One-shot delay that ends the highlight of the pointed-at zone, no repetition.
           "micropolisj.presentation.compose.sidepanel.SidePanelScreen",
+          // Three one-shot delays after a dialog was sized, which catch a late title bar.
+          "micropolisj.presentation.compose.dialog.KeepFitted",
           // Frame callback that runs only when the small map has a new picture to draw.
           "micropolisj.presentation.compose.minimap.MiniMapPicture",
           // Frame loop that runs only while there are particles and they are told to move.
