@@ -505,6 +505,8 @@ private fun sceneOf(
     mirrorMillis = mirrorMillis,
     surf = state.surf && gpu,
     bounces = state.bouncesToShow(gpu),
+    buildingShadows = state.buildingShadows && gpu,
+    shadowLevel = state.shadowLevel(gpu),
   )
 }
 

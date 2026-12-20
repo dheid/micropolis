@@ -179,6 +179,14 @@ a general rule, and delete it once it is fixed or no longer true.
   counts as growth. It counts a wake (`growthCalls`) only when it was settled before, because a counter that rises with
   every changed tile would compose the map for every zone. `ParticleSink` draws squares only, so the shapes of
   sparkle and puff differ by number, size, direction and fading, not by outline.
+- 2026-12-21 – A shader that needs the height of a tile reads `MapLayer.heights` (`HeightPicture`, `TileHeights`): one alpha
+  byte per tile, a changed tile writes its own byte, and the picture is made anew only when a shader asks after a
+  change. `steppedShader()` gives each tile its own height, `blendedShader()` blends neighbors (a shadow without stairs),
+  both cut off to 0 outside the map. `TileHeights` follows the owner of a tile (`TileSpec.getOwner`), so a smoking
+  chimney, the radar and a zone that grew keep the height of their building, and only the loops without a
+  `building-part` in `tiles.rc` (the game of the stadium, the nuclear loop) need a range of their own. A loop of a
+  shader (`for (int step …)`) needs a constant bound in SkSL, so `BuildingShadowShaderTest` checks that the text states
+  the same `STEPS` as `BuildingShadow`.
 
 ## Coverage gates
 

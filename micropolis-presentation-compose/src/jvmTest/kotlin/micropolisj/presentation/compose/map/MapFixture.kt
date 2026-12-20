@@ -101,6 +101,8 @@ internal fun sceneOf(
   mirrorMillis: Int = 0,
   surf: Boolean = false,
   bounces: BuildFeedback? = null,
+  buildingShadows: Boolean = false,
+  shadowLevel: Float = 0f,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -131,6 +133,8 @@ internal fun sceneOf(
     mirrorMillis = mirrorMillis,
     surf = surf,
     bounces = bounces,
+    buildingShadows = buildingShadows,
+    shadowLevel = shadowLevel,
   )
 
 /**

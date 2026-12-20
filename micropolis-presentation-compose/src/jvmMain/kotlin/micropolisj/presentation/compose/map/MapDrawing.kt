@@ -28,6 +28,7 @@ import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
+import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
@@ -51,6 +52,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
+    drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
     drawNightLights(scene)
@@ -71,6 +73,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
+    drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
     drawNightLights(scene)
@@ -142,6 +145,13 @@ private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
 private fun DrawScope.drawGround(scene: MapScene) {
   if (scene.groundVariation) {
     drawGroundVariation(scene.layer, scene.tileSize)
+  }
+}
+
+// over the tiles, under the sprites; a city by night or without a raised tile costs nothing
+private fun DrawScope.drawBuildingShadows(scene: MapScene) {
+  if (scene.buildingShadows && scene.shadowLevel > 0f && scene.layer.heights.raised > 0) {
+    drawBuildingShadows(scene.layer.heights, scene.tileSize, scene.shadowLevel)
   }
 }
 

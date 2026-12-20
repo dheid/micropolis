@@ -30,6 +30,7 @@ import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
 import micropolisj.presentation.compose.light.LightPicture
+import micropolisj.presentation.compose.light.heightPicture
 import micropolisj.presentation.compose.motion.FirePicture
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -117,6 +118,9 @@ internal class MapLayer(
   /** Which place gives light at night, as the picture the light shader reads. */
   val lights = LightPicture(city.tiles())
 
+  /** How high each place stands, as the picture the shadow shader reads. */
+  val heights = heightPicture(city.tiles())
+
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
@@ -169,6 +173,7 @@ internal class MapLayer(
     waterMask.markAll()
     fires.markAll()
     lights.markAll()
+    heights.markAll()
     shownLoopFrames.fill(loopFrame)
     stale.fill(false)
     staleChunks.fill(false)
@@ -182,6 +187,7 @@ internal class MapLayer(
       waterMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
+      heights.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
@@ -222,6 +228,7 @@ internal class MapLayer(
     waterMask.release()
     fires.release()
     lights.release()
+    heights.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {

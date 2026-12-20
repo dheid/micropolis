@@ -27,6 +27,7 @@ class MapShadersTest {
         "fireGlow",
         "nightLight",
         "waterMirror",
+        "buildingShadow",
       )
   }
 

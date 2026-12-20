@@ -81,3 +81,41 @@ internal const val WATER_MIRROR_SHADER =
     return half4(light, max(light.r, max(light.g, light.b)));
   }
   """
+
+/**
+ * The shadows that tall buildings throw onto their neighbors: for a pixel of the map (16 to a tile)
+ * it walks `STEPS` steps of `stepTiles` toward the sun (the direction `sun`, a unit vector on the
+ * screen) over the picture of the heights, one pixel per tile with the height as its alpha. A tile
+ * on the way shades the pixel if it is higher than the tile of the pixel itself by more than the
+ * distance allows, where a height difference of the full 255 casts a shadow `fullLength` tiles
+ * long; the end of a shadow fades over `soft` tiles. The result is black, `shade` strong at most.
+ * The child `ground` gives each tile its own height, `raised` blends the heights of neighbors so
+ * that a shadow has no stair-stepped edge. The pixels on a roof are not shaded by their own
+ * building, as nothing there is higher than the pixel itself.
+ */
+internal const val BUILDING_SHADOW_SHADER =
+  """
+  uniform shader ground;
+  uniform shader raised;
+  uniform float2 sun;
+  uniform float stepTiles;
+  uniform float fullLength;
+  uniform float soft;
+  uniform float shade;
+
+  // the same as BuildingShadow.STEPS, which a test checks, because a loop needs a constant bound
+  const int STEPS = 6;
+
+  half4 main(float2 position) {
+    float2 here = position / 16.0;
+    float own = ground.eval(here).a;
+    float covered = 0.0;
+    for (int step = 1; step <= STEPS; step++) {
+      // the middle of the step, so that a low house reaches its next tile too
+      float distance = (float(step) - 0.5) * stepTiles;
+      float length = (raised.eval(here + sun * distance).a - own) * fullLength;
+      covered = max(covered, clamp((length - distance) / soft, 0.0, 1.0));
+    }
+    return half4(0.0, 0.0, 0.0, half(covered * shade));
+  }
+  """

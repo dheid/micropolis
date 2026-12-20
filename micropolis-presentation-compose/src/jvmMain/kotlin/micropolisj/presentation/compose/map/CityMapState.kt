@@ -23,6 +23,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.effect.EffectScreen
 import micropolisj.presentation.client.maplook.effect.MapEffects
+import micropolisj.presentation.client.maplook.light.BuildingShadow
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
@@ -422,6 +423,24 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   public var surf: Boolean by mutableStateOf(false)
 
+  /**
+   * Whether tall buildings throw a soft shadow onto their neighbors, from the upper left; it needs
+   * a GPU, follows the tiles, so it draws no frame of its own, and weakens with the low sun of dawn
+   * and dusk and is gone at night.
+   */
+  public var buildingShadows: Boolean by mutableStateOf(false)
+
+  /** How strong the shadows are, from 0 at night to 1 by day; see [BuildingShadow]. */
+  internal fun shadowLevel(gpu: Boolean): Float {
+    val mix = dayLightMix
+    return when {
+      !gpu -> 0f
+      mix != null -> BuildingShadow.forMix(mix)
+      tint === NightTint.night() -> 0f
+      else -> 1f
+    }
+  }
+
   /** The seed of the random flocks, so that the birds fly the same way every time. */
   private val birdSeed = 1215L
 
@@ -480,6 +499,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.SURF -> surf = shown
       MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
       MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
+      MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
     }
   }
 

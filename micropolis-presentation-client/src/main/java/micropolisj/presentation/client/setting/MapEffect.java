@@ -63,7 +63,9 @@ public enum MapEffect {
   /** A puff of dust and a small bounce when something is built or bulldozed (#1216). */
   BUILD_FEEDBACK("build_feedback", GpuUse.REQUIRED, /* animates= */ true),
   /** Little sparkles rise when a zone grows, a gray puff when it declines (#1217). */
-  GROWTH_SPARKLES("growth_sparkles", GpuUse.REQUIRED, /* animates= */ true);
+  GROWTH_SPARKLES("growth_sparkles", GpuUse.REQUIRED, /* animates= */ true),
+  /** Tall buildings throw soft shadows onto their neighbors (#1208). */
+  BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false);
 
   private final String key;
   private final GpuUse gpuUse;

@@ -23,6 +23,8 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * the shader draws the tiles in the light of that moment of the day. With [nightLights] the lamps
  * and floodlights add their light, [lightLevel] of it (0 to 1). With [surf] foam lies on the water
  * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
+ * With [buildingShadows] tall buildings throw a shadow onto their neighbors, [shadowLevel] of its
+ * full strength (0 to 1).
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -57,4 +59,6 @@ internal class MapScene(
   val mirrorMillis: Int = 0,
   val surf: Boolean = false,
   val bounces: BuildFeedback? = null,
+  val buildingShadows: Boolean = false,
+  val shadowLevel: Float = 0f,
 )
