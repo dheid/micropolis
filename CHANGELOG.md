@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.1](https://github.com/dheid/micropolis/compare/v3.2.0...v3.2.1) (2026-12-20)
+
+
+### Features
+
+* add a battery saver setting ([#1086](https://github.com/dheid/micropolis/issues/1086)) ([5b124bb](https://github.com/dheid/micropolis/commit/5b124bb8cf5b2b8f33cd979892d8d6eaa1551b93))
+
+
+### Continuous Integration
+
+* fix the MSI upgrade check and run it in test builds too ([2080c52](https://github.com/dheid/micropolis/commit/2080c522a0c454dd89d347f4b82000ef7fdaa8bd))
+
 ## [3.2.0](https://github.com/dheid/micropolis/compare/v3.1.0...v3.2.0) (2026-12-20)
 
 
