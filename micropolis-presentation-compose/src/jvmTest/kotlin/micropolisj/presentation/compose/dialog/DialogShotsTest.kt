@@ -103,6 +103,15 @@ class DialogShotsTest {
   }
 
   @Test
+  fun drawsTheUpdateConsent() {
+    prompt(
+      micropolisj.presentation.client.prompt.ReleasePromptSpecs(GuiStrings.STRINGS).updateConsent()
+    )
+
+    assertThat(shoot("update-consent")).isGreaterThan(1)
+  }
+
+  @Test
   fun drawsAPromptWithDetails() {
     prompt(PromptSpecs(GuiStrings.STRINGS).unexpectedError("It failed.", "java.io.IOException"))
 
