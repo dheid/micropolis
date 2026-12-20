@@ -2,20 +2,19 @@ name: Cancel checks on merge conflicts
 
 # A pull request with a merge conflict cannot be merged, and its checks have to run again after the conflict is solved,
 # so the runs still in progress only keep runners busy. GitHub has no trigger for a conflict: it appears when main moves
-# (push) or when the pull request changes (pull_request_target, because GitHub starts no `pull_request` workflow for a
-# conflicting pull request, so `concurrency` cannot cancel the runs of the earlier commit).
-# pull_request_target runs with a write token: never check out or run code of the pull request here.
+# or when the branch of the pull request changes, both a push. GitHub starts no `pull_request` workflow for a
+# conflicting pull request, so `concurrency` cannot cancel the runs of the earlier commit. No `pull_request_target`:
+# GitHub blocks it in public repositories by default, and each blocked run mails a startup failure.
+# A pull request from a fork is checked at the next push to this repository.
 
 on:
   push:
-    branches: [main]
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+    branches: ['**']
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
