@@ -128,7 +128,7 @@ private fun DrawScope.drawTiles(scene: MapScene, shown: IntRect) {
   val tile = scene.tileSize
   if (scene.rowOffset(0) == 0 && scene.rowOffset(1) == 0) {
     if (scene.tilesByShader) {
-      drawTilesByShader(scene.layer, scene.scaling, scene.tileSize)
+      drawTilesByShader(scene)
       return
     }
     scene.layer.forEachChunkIn(shown) { chunk, picture ->

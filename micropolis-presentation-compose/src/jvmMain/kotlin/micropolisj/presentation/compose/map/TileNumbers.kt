@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.map
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.WaterShimmer
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -10,7 +11,8 @@ import org.jetbrains.skia.ImageInfo
 
 /**
  * The number of the tile the map shows at each place, as a picture of one pixel per tile for the
- * tile shader: the low byte of the number in red, the high byte in green.
+ * tile shader: the low byte of the number in red, the high byte in green, the kind of its surface
+ * (`WaterShimmer`) in blue.
  */
 internal class TileNumbers(
   private val tiles: AnimatedTiles,
@@ -71,8 +73,9 @@ internal class TileNumbers(
     var at = 0
     for (y in 0 until height) {
       for (x in 0 until width) {
-        val number = frames.tileNumber(motion.shownTile(tiles, x, y))
-        next[at] = 0
+        val cell = motion.shownTile(tiles, x, y)
+        val number = frames.tileNumber(cell)
+        next[at] = WaterShimmer.surfaceOf(cell).toByte()
         next[at + 1] = (number shr BYTE_BITS).toByte()
         next[at + 2] = (number and BYTE_MASK).toByte()
         next[at + 3] = BYTE_MASK.toByte()

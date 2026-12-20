@@ -21,6 +21,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.MapExplosions
 import org.jetbrains.skia.Bitmap
@@ -179,6 +180,10 @@ internal class MapLayer(
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
   }
+
+  /** How far the water has moved; it stands still with reduced motion. */
+  val waterPhase: Float
+    get() = WaterShimmer.phaseOf(if (motion.isReducedMotion) 0 else loopFrame)
 
   override fun tilesAnimated() {
     tiles.showNextFrame()

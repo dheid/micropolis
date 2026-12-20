@@ -85,6 +85,8 @@ internal fun sceneOf(
   spriteShadows: SpriteShadow = SpriteShadow.NONE,
   smog: ImageBitmap? = null,
   smogByShader: Boolean = false,
+  waterShimmer: Boolean = false,
+  floodAnimation: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -101,6 +103,8 @@ internal fun sceneOf(
     spriteShadows = spriteShadows,
     smog = smog,
     smogByShader = smogByShader,
+    waterShimmer = waterShimmer,
+    floodAnimation = floodAnimation,
   )
 
 /**

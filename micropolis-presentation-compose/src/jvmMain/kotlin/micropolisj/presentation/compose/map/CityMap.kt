@@ -371,6 +371,8 @@ private fun sceneOf(
     smogByShader = gpu,
     cars = cars,
     night = state.tint === NightTint.night(),
+    waterShimmer = state.waterShimmer,
+    floodAnimation = state.floodAnimation,
   )
 }
 

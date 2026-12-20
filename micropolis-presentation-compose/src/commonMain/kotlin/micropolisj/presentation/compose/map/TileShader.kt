@@ -12,9 +12,12 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
  * and `atlas`, all tiles of the game, 16 pixels each, `atlasColumns` of them in a row. For every
- * pixel of the screen it finds the tile that lies there and takes the color from the atlas; `scale`
- * is the size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in
- * pixels of the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of
+ * pixel of the screen it finds the tile that lies there and takes the color from the atlas. With
+ * `water` 1 it lets the pixels of open water (blue byte 1) glint and swell, moved by `waterPhase`
+ * (0 to 2 pi) and computed from the pixel of the tile pictures, so the pattern runs across tiles.
+ * With `flood` 1 the pixels of flood water (blue byte 2) churn by the same phase. `scale` is the
+ * size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in pixels of
+ * the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of
  * `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a tile lies
  * elsewhere in the atlas) and 0 for the nearest pixel. The text lies in `commonMain` because every
  * front end shares it; it uses nothing of the desktop.
@@ -27,6 +30,31 @@ internal const val TILE_MAP_SHADER =
   uniform float2 mapSize;
   uniform float atlasColumns;
   uniform float sharp;
+  uniform float water;
+  uniform float waterPhase;
+  uniform float flood;
+
+  // two waves at a slant make the glints, a long third one swells the surface; the phase is
+  // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
+  half4 shimmer(half4 color, float2 p, float phase) {
+    float first = sin((p.x + 2.0 * p.y) * 0.39 + phase * 2.0);
+    float second = sin((p.x - 1.5 * p.y) * 0.23 - phase * 3.0);
+    float glint = smoothstep(1.3, 1.9, first + second);
+    float swell = 0.03 * sin((p.x + p.y) * 0.11 + phase);
+    return half4(mix(color.rgb * half(1.0 + swell), half3(1.0), half(0.22 * glint)), color.a);
+  }
+
+  // the flood is the shimmer made rough: the waves run 4 and 5 times a cycle (instead of 2 and 3),
+  // the swell is 0.10 strong (0.03) and pale sand-colored foam, mixed in by up to 0.35, takes the
+  // place of the white glints
+  half4 churn(half4 color, float2 p, float phase) {
+    float first = sin((p.x + 2.0 * p.y) * 0.39 + phase * 4.0);
+    float second = sin((p.x - 1.5 * p.y) * 0.23 - phase * 5.0);
+    float foam = smoothstep(0.9, 1.7, first + second);
+    float swell = 0.10 * sin((p.x + p.y) * 0.11 + phase);
+    half3 swollen = color.rgb * half(1.0 + swell);
+    return half4(mix(swollen, half3(0.91, 0.88, 0.78), half(0.35 * foam)), color.a);
+  }
 
   half4 pixelAt(float2 pixel) {
     float2 p = clamp(pixel, float2(0.0), mapSize - 1.0);
@@ -35,7 +63,15 @@ internal const val TILE_MAP_SHADER =
     float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    return atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
+    half4 color = atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
+    float surface = floor(code.b * 255.0 + 0.5);
+    if (water > 0.5 && surface == 1.0) {
+      return shimmer(color, p, waterPhase);
+    }
+    if (flood > 0.5 && surface == 2.0) {
+      return churn(color, p, waterPhase);
+    }
+    return color;
   }
 
   half4 main(float2 position) {

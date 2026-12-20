@@ -193,7 +193,9 @@ private val tileMap: RuntimeEffect = RuntimeEffect.makeForShader(TILE_MAP_SHADER
  * the map looks as when its chunks are drawn. It runs for the pixels on the screen only, so the map
  * must clip to its box.
  */
-internal fun DrawScope.drawTilesByShader(layer: MapLayer, scaling: MapScaling, tileSize: Int) {
+internal fun DrawScope.drawTilesByShader(scene: MapScene) {
+  val layer = scene.layer
+  val tileSize = scene.tileSize
   val s = tileSize / SHEET_TILE.toFloat()
   val columns = layer.image.width / SHEET_TILE
   val rows = layer.image.height / SHEET_TILE
@@ -212,7 +214,10 @@ internal fun DrawScope.drawTilesByShader(layer: MapLayer, scaling: MapScaling, t
   builder.uniform("scale", s * hypot(device[0], device[3]), s * hypot(device[1], device[4]))
   builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
-  builder.uniform("sharp", if (scaling == MapScaling.SMOOTH) 1f else 0f)
+  builder.uniform("sharp", if (scene.scaling == MapScaling.SMOOTH) 1f else 0f)
+  builder.uniform("water", if (scene.waterShimmer) 1f else 0f)
+  builder.uniform("flood", if (scene.floodAnimation) 1f else 0f)
+  builder.uniform("waterPhase", layer.waterPhase)
   val paint =
     Paint().apply {
       isAntiAlias = false
