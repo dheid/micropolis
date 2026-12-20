@@ -105,8 +105,8 @@ that x position (Help is at 311) and takes the screenshot (the Help menu holds M
 
 ## Shortcut: energy use per state
 
-`.claude/skills/play-check/energy/energy.sh <jar> [state ...]` prints what the game costs running, paused, minimized,
-covered and so on ([docs/SUSTAINABILITY.md](../../../docs/SUSTAINABILITY.md#measuring)).
+`.claude/skills/play-check/energy/energy.sh <jar> [state ...]` (on Windows `energy.ps1`) prints what the game costs
+running, paused, minimized, covered and so on ([docs/SUSTAINABILITY.md](../../../docs/SUSTAINABILITY.md#measuring)).
 
 ## 6. Finish
 
