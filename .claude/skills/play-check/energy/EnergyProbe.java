@@ -225,6 +225,9 @@ public final class EnergyProbe {
 
   /** The counter of the processor package in microjoules, -1 where it cannot be read. */
   private static long packageEnergy() {
+    if (!System.getProperty("os.name").startsWith("Linux")) {
+      return -1;
+    }
     Path counter = Path.of("/sys/class/powercap/intel-rapl:0/energy_uj");
     try {
       return Files.isReadable(counter) ? Long.parseLong(Files.readString(counter).trim()) : -1;

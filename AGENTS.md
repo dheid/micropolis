@@ -1090,10 +1090,11 @@ once they turn into a general rule; delete them once fixed.
   a measurement with another home needs `JAVA_TOOL_OPTIONS=-Duser.home=…` next to `HOME=…`.
 - 2026-12-20 – Killing the `java` of a measurement under `xvfb-run` left its Xvfb server running (38 of them after one
   session) – end the whole process group, and look at `pgrep -x Xvfb` and `pgrep -af micropolis` after every series.
-- 2026-12-20 â€“ On Windows PowerShell a `gh --jq` expression with `|` or `\(...)` fails ("unknown arguments") because the shell
-  mangles the quotes â€“ read with `--json <fields> | ConvertFrom-Json` and filter in PowerShell; `.claude/scripts/actionlint.ps1`
+- 2026-12-20 – On Windows PowerShell a `gh --jq` expression with `|` or `\(...)` fails ("unknown arguments") because the shell
+  mangles the quotes – read with `--json <fields> | ConvertFrom-Json` and filter in PowerShell; `.claude/scripts/actionlint.ps1`
   runs the pinned actionlint there (it also reports ShellCheck findings of the workflows if `shellcheck` is on the `PATH`),
   and the "State" section of an issue can be stale (#922 asked for what #1041 had merged), so compare it with `main` first
-  (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS, so
-  hardware checks of #922 and the measurement of #1052 need another machine or a Windows branch in the script.
+  (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
+  (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
+  machine.
 

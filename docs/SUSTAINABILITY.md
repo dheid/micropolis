@@ -166,6 +166,16 @@ the JVM of the game, a Flight Recorder for example ([PERFORMANCE.md](PERFORMANCE
 .claude/skills/play-check/energy/energy.sh build/libs/micropolis-<version>.jar
 ```
 
+On Windows [`energy.ps1`](../.claude/skills/play-check/energy/energy.ps1) does the same (`SETTLE`, `MEASURE` and
+`JAVA_FLAGS` as environment variables; it draws on the real desktop with the renderer Skiko picks). Windows gives Java
+neither context switches, energy impact nor package power, so those columns show "-"; compare the CPU seconds per
+minute.
+
+```powershell
+./gradlew shadowJar
+.claude/skills/play-check/energy/energy.ps1 build/libs/micropolis-<version>.jar NORMAL SUPER_FAST
+```
+
 The states are the six speeds in front (`SUPER_SLOW` to `SUPER_FAST`, `PAUSED`), `MINIMIZED`, `BACKGROUND` (another
 window has the focus), `COVERED` (another window lies over the game), each of the last three also with "Pause in the
 Background and When Minimized" switched off (`_NO_PAUSE`), and `DIALOG` (the yearly budget dialog stays open). The
