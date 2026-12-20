@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 public final class CitySounds {
   private final SoundOutput output;
   private final BooleanSupplier enabled;
+  private final BooleanSupplier toolSoundsEnabled;
   private final Predicate<CityLocation> onScreen;
 
   public void play(Sound sound, CityLocation location) {
@@ -27,9 +28,12 @@ public final class CitySounds {
     SoundFiles.find(sound).ifPresent(output::play);
   }
 
-  /** Plays the sound of a tool the player has just selected; no tool is silent. */
+  /**
+   * Plays the spoken name of a tool the player has just selected; no tool is silent. The player can
+   * switch these off without silencing the other sounds.
+   */
   public void playTool(@Nullable MicropolisTool tool) {
-    if (tool != null && enabled.getAsBoolean()) {
+    if (tool != null && enabled.getAsBoolean() && toolSoundsEnabled.getAsBoolean()) {
       ToolSoundFiles.find(tool).ifPresent(output::play);
     }
   }

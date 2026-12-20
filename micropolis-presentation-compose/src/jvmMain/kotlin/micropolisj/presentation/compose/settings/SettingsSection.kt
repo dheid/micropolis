@@ -167,6 +167,7 @@ private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit)
 @Composable
 private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
+  SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(
     "settings.wheel",

@@ -11,6 +11,7 @@ class UserSettingsTest {
   private static final GameOptions CUSTOM =
       new GameOptions(
           /* sound= */ false,
+          /* toolSounds= */ false,
           2,
           "de",
           24,
@@ -73,6 +74,13 @@ class UserSettingsTest {
     store.storeBoolean("enable_sounds", false);
 
     assertThat(new UserSettings(store).getOptions().sound()).isFalse();
+  }
+
+  @Test
+  void playsToolNamesByDefaultForPlayersWhoMutedOnlyTheOldSoundSwitch() {
+    store.storeBoolean("sound", false);
+
+    assertThat(new UserSettings(store).getOptions().toolSounds()).isTrue();
   }
 
   @Test

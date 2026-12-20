@@ -260,7 +260,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
     sounds =
         new CitySounds(
-            new ClipSoundOutput(), () -> settings.getOptions().sound(), this::isOnScreen);
+            new ClipSoundOutput(),
+            () -> settings.getOptions().sound(),
+            () -> settings.getOptions().toolSounds(),
+            this::isOnScreen);
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),

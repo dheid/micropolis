@@ -13,6 +13,7 @@ public final class StoredOptions {
   private static final String SOUND_KEY = "sound";
   // written by versions up to 2.x, still read so that muted players stay muted
   private static final String LEGACY_SOUND_KEY = "enable_sounds";
+  private static final String TOOL_SOUNDS_KEY = "tool_sounds";
   private static final String LANGUAGE_KEY = "language";
   private static final String INTERPOLATION_KEY = "interpolation_mode";
   private static final String REDUCED_MOTION_KEY = "reduced_motion";
@@ -40,6 +41,7 @@ public final class StoredOptions {
     return new GameOptions(
         preferences.getBoolean(
             SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound())),
+        preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
         preferences.getInt(DIFFICULTY_KEY, defaults.difficulty()),
         preferences.get(LANGUAGE_KEY, defaults.language()),
         preferences.getInt(ZOOM_KEY, defaults.zoom()),
@@ -77,6 +79,7 @@ public final class StoredOptions {
 
   public static void write(PreferenceStore preferences, GameOptions options) {
     preferences.storeBoolean(SOUND_KEY, options.sound());
+    preferences.storeBoolean(TOOL_SOUNDS_KEY, options.toolSounds());
     preferences.storeInt(DIFFICULTY_KEY, options.difficulty());
     preferences.storeInt(ZOOM_KEY, options.zoom());
     preferences.store(INTERPOLATION_KEY, options.interpolation().name());

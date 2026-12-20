@@ -1,0 +1,61 @@
+package micropolisj.presentation.client.audio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
+import org.junit.jupiter.api.Test;
+
+class CityToolSoundsTest {
+  private final List<URL> played = new ArrayList<>();
+
+  private CitySounds sounds(boolean enabled, boolean toolSounds) {
+    SoundOutput output =
+        new SoundOutput() {
+          @Override
+          public void play(URL audioFile) {
+            played.add(audioFile);
+          }
+
+          @Override
+          public void stopAll() {
+            played.clear();
+          }
+        };
+    return new CitySounds(output, () -> enabled, () -> toolSounds, any -> true);
+  }
+
+  @Test
+  void playsTheSoundOfTheSelectedTool() {
+    sounds(/* enabled= */ true, /* toolSounds= */ true).playTool(MicropolisTool.FIRE);
+
+    assertThat(played).containsExactly(ToolSoundFiles.find(MicropolisTool.FIRE).orElseThrow());
+  }
+
+  @Test
+  void isSilentForToolsWhenSoundsAreOff() {
+    sounds(/* enabled= */ false, /* toolSounds= */ true).playTool(MicropolisTool.FIRE);
+
+    assertThat(played).isEmpty();
+  }
+
+  @Test
+  void isSilentForToolsWhenOnlyToolSoundsAreOff() {
+    sounds(/* enabled= */ true, /* toolSounds= */ false).playTool(MicropolisTool.FIRE);
+
+    assertThat(played).isEmpty();
+  }
+
+  @Test
+  void keepsOtherSoundsWhenOnlyToolSoundsAreOff() {
+    sounds(/* enabled= */ true, /* toolSounds= */ false)
+        .play(Sound.MONSTER, new CityLocation(1, 1));
+
+    assertThat(played).hasSize(1);
+  }
+}
