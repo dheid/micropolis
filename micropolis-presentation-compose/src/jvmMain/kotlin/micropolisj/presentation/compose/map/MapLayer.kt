@@ -22,6 +22,7 @@ import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.MapExplosions
 import org.jetbrains.skia.Bitmap
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */

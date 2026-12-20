@@ -57,6 +57,7 @@ import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
+import micropolisj.presentation.compose.effect.ShockWaveLoop
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
@@ -128,7 +129,14 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     }
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
-  ShockWaveLoop(state, layer, gpu, pixelScale)
+  ShockWaveLoop(
+    state.shockWave,
+    layer.explosions,
+    state.view,
+    isOn = state.shockWaves && !state.isMotionReduced && gpu,
+    pixelScale,
+    state::showShockWave,
+  )
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {

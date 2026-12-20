@@ -1,6 +1,9 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.effect
 
 import androidx.compose.ui.unit.IntOffset
+import micropolisj.foundation.view.SpriteKind
+import micropolisj.presentation.compose.map.ExplosionSpriteStub
+import micropolisj.presentation.compose.map.HoveringSprite
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -41,7 +44,7 @@ class MapExplosionsTest {
 
   @Test
   fun `ignores another sprite`() {
-    explosions.moved(HoveringSprite(micropolisj.foundation.view.SpriteKind.AIR, 1, 16))
+    explosions.moved(HoveringSprite(SpriteKind.AIR, 1, 16))
 
     assertThat(explosions.version).isZero()
   }

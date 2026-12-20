@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.effect
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf

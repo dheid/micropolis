@@ -32,6 +32,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.minimap.MiniMapPicture",
           // Frame loop that runs only while there are particles and they are told to move.
           "micropolisj.presentation.compose.effect.ParticleLayer",
+          // Frame loop that runs only for the 600 ms of a shock wave after an explosion.
+          "micropolisj.presentation.compose.effect.ShockWaveLoop",
           // Two frames that let the first window lay itself out, once at the start.
           "micropolisj.presentation.compose.window.GameApplication");
 
