@@ -10,14 +10,20 @@ import org.junit.jupiter.api.Test;
 class BerlinScriptsTest {
 
   private static final String NETWORK = "1990-network.jsonl";
+  private static final String WEST = "1990-west.jsonl";
+  private static final String EAST = "1990-east.jsonl";
 
   private static BerlinMap network;
   private static BerlinMap city;
+  private static BerlinMap west;
+  private static BerlinMap east;
 
   @BeforeAll
   static void playTheScripts() throws IOException {
     network = BerlinSession.play(NETWORK);
-    city = BerlinSession.play(NETWORK, "1990-west.jsonl");
+    city = BerlinSession.play(NETWORK, WEST, EAST);
+    west = BerlinSession.play(NETWORK, WEST);
+    east = BerlinSession.play(NETWORK, EAST);
   }
 
   @Test
@@ -46,7 +52,12 @@ class BerlinScriptsTest {
   }
 
   @Test
-  void peopleMoveIn() {
-    assertThat(city.population()).isPositive();
+  void peopleMoveIntoTheWest() {
+    assertThat(west.population()).isPositive();
+  }
+
+  @Test
+  void peopleMoveIntoTheEast() {
+    assertThat(east.population()).isPositive();
   }
 }
