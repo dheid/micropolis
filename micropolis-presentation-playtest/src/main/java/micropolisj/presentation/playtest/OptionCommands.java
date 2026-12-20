@@ -1,6 +1,9 @@
 package micropolisj.presentation.playtest;
 
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.CityOptions;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityOption;
 import micropolisj.presentation.playtest.answer.CityReport;
@@ -41,25 +44,31 @@ final class OptionCommands implements CityDecisions {
 
   @Override
   public SettingChange switchOption(CityOption option, boolean on) throws CommandException {
-    PlayedParts city = played.current();
-    switch (option) {
-      case AUTOBUDGET -> {
-        if (city.settings().getOptions().autoBudget() != on) {
-          city.settings().toggleAutoBudget();
-        }
-      }
-      case AUTOBULLDOZE -> {
-        if (city.settings().getOptions().autoBulldoze() != on) {
-          city.settings().toggleAutoBulldoze();
-        }
-      }
-      case DISASTERS -> {
-        if (city.settings().getOptions().noDisasters() == on) {
-          city.settings().toggleDisasters();
-        }
-      }
+    CitySettings settings = played.current().settings();
+    if (isOn(settings.getOptions(), option) != on) {
+      flip(settings, option);
     }
     return new SettingChange(option, on);
+  }
+
+  private static boolean isOn(CityOptions options, CityOption option) {
+    return switch (option) {
+      case AUTOBUDGET -> options.autoBudget();
+      case AUTOBULLDOZE -> options.autoBulldoze();
+      case DISASTERS -> !options.noDisasters();
+      case MODERN_MODE -> options.mode() == GameMode.MODERN;
+    };
+  }
+
+  private static void flip(CitySettings settings, CityOption option) {
+    switch (option) {
+      case AUTOBUDGET -> settings.toggleAutoBudget();
+      case AUTOBULLDOZE -> settings.toggleAutoBulldoze();
+      case DISASTERS -> settings.toggleDisasters();
+      case MODERN_MODE ->
+          settings.setMode(
+              settings.getOptions().mode() == GameMode.MODERN ? GameMode.CLASSIC : GameMode.MODERN);
+    }
   }
 
   @Override

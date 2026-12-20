@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.menu;
 
+import lombok.With;
 import micropolisj.presentation.client.keys.Shortcut;
 import org.jspecify.annotations.Nullable;
 
@@ -22,6 +23,6 @@ public record MenuCommand(
     CommandKind kind,
     MenuRole role,
     boolean selected,
-    boolean enabled,
+    @With boolean enabled,
     Runnable action)
     implements MenuEntry {}

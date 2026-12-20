@@ -24,6 +24,8 @@ final class OptionsMenu {
     entries.add(check("auto_bulldoze", state.getOptions().autoBulldoze()));
     entries.add(check("auto_goto", state.getOptions().autoGo()));
     entries.add(new MenuSeparator());
+    entries.add(new ModeMenu(commands, state, actions).build());
+    entries.add(new MenuSeparator());
     entries.add(check("disasters", !state.getOptions().noDisasters()));
     entries.add(check("announce_scenario", state.isAnnouncesScenario()));
     entries.add(check("sound", state.isSoundOn()));

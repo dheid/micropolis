@@ -12,6 +12,7 @@ import java.awt.GraphicsEnvironment;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.DisplayRequirement;
+import micropolisj.presentation.client.newcity.NewCities;
 import micropolisj.presentation.client.persistence.PlayerFolder;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -35,11 +36,11 @@ public final class Micropolis {
     float zoom = DisplayScaling.system().apply(settings.getOptions().uiScale());
     settings.applyLanguage();
     AppIcon.installTaskbarIcon();
+    NewCities cities =
+        new NewCities(() -> new City(new Random()), () -> settings.getOptions().newCityMode());
     GameApplication.run(
         settings.getOptions().theme(),
         zoom,
-        application ->
-            new MainWindow(
-                application, settings, zoom, () -> new City(new Random()), System::exit));
+        application -> new MainWindow(application, settings, zoom, cities, System::exit));
   }
 }

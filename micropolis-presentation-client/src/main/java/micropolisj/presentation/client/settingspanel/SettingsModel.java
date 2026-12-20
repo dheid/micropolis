@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import lombok.Getter;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.WheelMode;
@@ -114,6 +115,10 @@ public final class SettingsModel {
 
   public void setTheme(InterfaceTheme theme) {
     options = options.withTheme(theme);
+  }
+
+  public void setNewCityMode(GameMode mode) {
+    options = options.withNewCityMode(mode);
   }
 
   public void setWheel(WheelMode wheel) {

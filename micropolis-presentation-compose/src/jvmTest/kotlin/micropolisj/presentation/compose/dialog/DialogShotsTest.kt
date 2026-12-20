@@ -14,6 +14,7 @@ import java.util.Random
 import java.util.concurrent.CompletableFuture
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.newcity.GeneratedMaps
 import micropolisj.presentation.client.newcity.NewCityActions
@@ -162,7 +163,8 @@ class DialogShotsTest {
 
   @Test
   fun drawsTheNewCityChoice() {
-    val chooser = NewCityChooser(GeneratedMaps({ City(Random(SEED)) }, {}), 0, true) {}
+    val chooser =
+      NewCityChooser(GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, {}), 0, true) {}
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
 

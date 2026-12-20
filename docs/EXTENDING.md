@@ -106,7 +106,8 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 2. **The effect**: the class of the simulation asks `CitySettings.has` each time it needs the answer and never keeps it
    in a field, because the options are replaced. With the rule off it behaves and draws random numbers as before.
 3. **Tests** in both modes, with the rule on and off; the golden masters stay unchanged.
-4. **Texts** `rule.<NAME>` once the game shows the switches ([#229](https://github.com/dheid/micropolis/issues/229)).
+4. **Texts** `rule.<NAME>` in all locales, and `rule.<NAME>.shortcut` in `GuiStrings.properties`, because every menu item
+   has a shortcut. **Options → Game Mode** lists every constant of `CityRule` by itself (`ModeMenu`).
 
 ## Known friction
 

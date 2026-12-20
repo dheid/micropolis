@@ -68,6 +68,7 @@ import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
+import micropolisj.presentation.client.maplook.ShownMode;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
@@ -580,6 +581,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private void reloadOptions() {
     language.update();
+    map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
     showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(

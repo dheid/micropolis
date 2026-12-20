@@ -8,6 +8,7 @@ import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.TerrainShares;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class GeneratedMapsTest {
@@ -15,7 +16,8 @@ class GeneratedMapsTest {
 
   @Test
   void suppliesMapOfNewCity() {
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), city -> {});
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, city -> {});
 
     assertThat(maps.get().map()).isNotNull();
   }
@@ -23,7 +25,7 @@ class GeneratedMapsTest {
   @Test
   void countsTheTerrainOfTheGeneratedMap() {
     City city = new City(new Random(1));
-    GeneratedMaps maps = new GeneratedMaps(() -> city, played -> {});
+    GeneratedMaps maps = new GeneratedMaps(() -> city, () -> GameMode.CLASSIC, played -> {});
 
     TerrainShares shares = maps.get().shares();
 
@@ -33,7 +35,8 @@ class GeneratedMapsTest {
   @Test
   void playPassesCityToCallback() {
     List<City> played = new ArrayList<>();
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), played::add);
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -43,7 +46,8 @@ class GeneratedMapsTest {
   @Test
   void playSetsChosenGameLevel() {
     List<City> played = new ArrayList<>();
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), played::add);
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -51,9 +55,21 @@ class GeneratedMapsTest {
   }
 
   @Test
+  void playSetsTheModeOfNewCities() {
+    List<City> played = new ArrayList<>();
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.MODERN, played::add);
+
+    maps.get().play().accept(HARD_LEVEL);
+
+    assertThat(played.get(0).getSettings().getOptions().mode()).isEqualTo(GameMode.MODERN);
+  }
+
+  @Test
   void playSetsStartingFundsOfChosenLevel() {
     List<City> played = new ArrayList<>();
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), played::add);
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
 
     maps.get().play().accept(HARD_LEVEL);
 

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 /** Founding a city and leaving the "new city" window. */
@@ -23,7 +24,8 @@ class NewCityChooserFoundingTest {
   }
 
   private NewCityChooser chooser(boolean showCancelOption, int level) {
-    GeneratedMaps maps = new GeneratedMaps(() -> new City(new Random(1)), played::add);
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
     return new NewCityChooser(maps, level, showCancelOption, () -> events.add("left"));
   }
 

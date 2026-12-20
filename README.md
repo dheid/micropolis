@@ -225,6 +225,11 @@ abandons it. The query tool answers at once. The tool palette and the mini map a
 mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again. In the
 chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on macOS) copies it.
 
+A city is played in one of two modes: **Classic** (the default) is the original game, **Modern** is its optional
+superset with its own graphics (none are drawn yet, so it looks the same) and changed rules. **Options → Game Mode**
+switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+The city file keeps the mode; new cities start in the mode chosen in the settings.
+
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
 that has one; it stays put while you are drawing with a tool. The city file stores the choice.
 
@@ -234,7 +239,7 @@ move and release. Without the mouse, the menu key or Shift+F10 opens it at the m
 Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
 queries a tile with any tool selected, and dragging queries every tile you pass.
 
-**Game → Settings** holds sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+**Game → Settings** holds the mode of new cities (Classic or Modern), sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at

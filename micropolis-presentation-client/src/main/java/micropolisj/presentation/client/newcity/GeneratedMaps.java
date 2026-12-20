@@ -7,11 +7,13 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.MapGenerator;
 import micropolisj.gameplay.generation.TerrainShares;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 
 /** Generates the maps of the "new city" window, each in an empty city of its own. */
 @RequiredArgsConstructor
 public final class GeneratedMaps implements Supplier<NewMap> {
   private final Supplier<City> cities;
+  private final Supplier<GameMode> mode;
   private final Consumer<City> onPlay;
 
   @Override
@@ -23,6 +25,7 @@ public final class GeneratedMaps implements Supplier<NewMap> {
   }
 
   private void play(City city, int level) {
+    city.getSettings().setMode(mode.get());
     city.getSettings().setGameLevel(level);
     city.getBudget().setTotalFunds(GameLevel.getStartingFunds(level));
     onPlay.accept(city);
