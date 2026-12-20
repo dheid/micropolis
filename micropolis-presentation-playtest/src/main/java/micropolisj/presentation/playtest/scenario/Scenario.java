@@ -1,10 +1,11 @@
-package micropolisj.presentation.playtest.command;
+package micropolisj.presentation.playtest.scenario;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.regex.Pattern;
+import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
 import tools.jackson.core.type.TypeReference;

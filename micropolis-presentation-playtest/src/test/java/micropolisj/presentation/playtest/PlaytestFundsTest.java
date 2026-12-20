@@ -42,8 +42,8 @@ class PlaytestFundsTest {
 
     assertRefused(
         TERRAIN,
-        "{'command':'save','file':'" + saved + "'}",
-        "{'command':'load','seed':1,'file':'" + saved + "'}",
+        "{'command':'save','file':" + SessionRun.quoted(saved) + "}",
+        "{'command':'load','seed':1,'file':" + SessionRun.quoted(saved) + "}",
         FUNDS);
   }
 

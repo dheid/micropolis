@@ -24,14 +24,14 @@ class PlaytestTerrainTest {
   private final PlaytestSession session = new PlaytestSession(100);
 
   private static String terrainOf(Path file) {
-    return "{'command':'terrain','seed':1,'file':'" + file + "'}";
+    return "{'command':'terrain','seed':1,'file':" + SessionRun.quoted(file) + "}";
   }
 
   @Test
   void theSavedCityHasTheTerrainOfTheSketch(@TempDir Path folder)
       throws CommandException, IOException {
     Path saved = folder.resolve("berlin.cty");
-    run(session, TERRAIN, "{'command':'save','file':'" + saved + "'}");
+    run(session, TERRAIN, "{'command':'save','file':" + SessionRun.quoted(saved) + "}");
 
     City loaded = new City(new Random(1));
     try (InputStream in = Files.newInputStream(saved)) {
