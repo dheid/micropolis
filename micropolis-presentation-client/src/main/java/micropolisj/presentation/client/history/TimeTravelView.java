@@ -10,11 +10,16 @@ import micropolisj.presentation.client.text.GuiStrings;
  * What the player sees when going back in time: the moments of every branch, the newest first, and
  * the city as it is now.
  */
-public record TimeTravelView(List<TimeTravelEntry> entries, MomentFacts now) {
+public record TimeTravelView(List<TimeTravelEntry> entries, MomentFacts now, Branch played) {
 
   private static final int LETTERS = 26;
   private static final int WEEKS_PER_MONTH = 4;
   private static final int WEEKS_PER_YEAR = 48;
+
+  /** Whether the branch of the entry can be forgotten, which the one being played cannot. */
+  public boolean canDiscard(TimeTravelEntry entry) {
+    return !entry.branch().equals(played);
+  }
 
   public TimeTravelView {
     entries = List.copyOf(entries);
@@ -26,7 +31,7 @@ public record TimeTravelView(List<TimeTravelEntry> entries, MomentFacts now) {
       String name = nameOf(branch, branch.equals(timeline.current()));
       Lists.reverse(branch.moments()).forEach(moment -> entries.add(entry(branch, moment, name)));
     }
-    return new TimeTravelView(entries, now);
+    return new TimeTravelView(entries, now, timeline.current());
   }
 
   /** The first moment of a city is rarely kept at the turn of a year. */

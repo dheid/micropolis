@@ -32,8 +32,15 @@ private val COLUMN_WIDTH = 120.dp
 /** A number of the city at the chosen moment and now, such as its funds. */
 public data class Comparison(val name: String, val then: String, val now: String)
 
-/** A kept moment: [title] in the list, the [comparisons] beside its map. */
-public data class MomentItem(val title: String, val comparisons: List<Comparison>)
+/**
+ * A kept moment: [title] in the list, the [comparisons] beside its map; a [discardable] one belongs
+ * to a timeline that is not being played.
+ */
+public data class MomentItem(
+  val title: String,
+  val comparisons: List<Comparison>,
+  val discardable: Boolean = false,
+)
 
 /** The texts of the time travel dialog around the moments. */
 public data class TimeTravelTexts(
@@ -43,13 +50,15 @@ public data class TimeTravelTexts(
   val now: String,
   val go: String,
   val cancel: String,
+  val discard: String,
 )
 
 /**
  * The time travel dialog: the moments of the [items] in a list the arrow keys move through, the map
  * of the chosen one (drawn by [preview], which gets its index) and how the city differed then from
  * now. Enter or a double click reports the chosen index to [onGo], Escape and Cancel call
- * [onCancel]. The first moment is chosen when the dialog opens.
+ * [onCancel]. A discardable moment offers [onDiscard] for its timeline. The first moment is chosen
+ * when the dialog opens.
  */
 @Composable
 public fun TimeTravelContent(
@@ -57,12 +66,17 @@ public fun TimeTravelContent(
   texts: TimeTravelTexts,
   onGo: (Int) -> Unit,
   onCancel: () -> Unit,
+  onDiscard: (Int) -> Unit,
   preview: @Composable (Int) -> Unit,
 ) {
   var chosen by remember { mutableIntStateOf(0) }
   DialogButtons(
     primary = DialogAction(texts.go) { onGo(chosen) },
     cancel = DialogAction(texts.cancel, onCancel),
+    secondary =
+      if (items[chosen].discardable)
+        listOf(DialogAction(texts.discard, destructive = true) { onDiscard(chosen) })
+      else emptyList(),
     modifier =
       Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

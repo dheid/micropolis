@@ -35,4 +35,9 @@ public class FakeDestructionPrompts implements DestructionPrompts {
     shown.add("checkpoint?");
     return completedStage(checkpointConfirmed);
   }
+
+  @Override
+  public CompletionStage<Boolean> confirmDiscardTimeline(String branchName) {
+    return completedStage(false);
+  }
 }

@@ -31,4 +31,9 @@ final class ScriptedConfirmation implements DestructionPrompts {
   public CompletionStage<Boolean> confirmDemolition() {
     return completedStage(false);
   }
+
+  @Override
+  public CompletionStage<Boolean> confirmDiscardTimeline(String branchName) {
+    return completedStage(confirmed);
+  }
 }

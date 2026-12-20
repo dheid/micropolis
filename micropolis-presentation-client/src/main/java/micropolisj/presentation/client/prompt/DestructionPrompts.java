@@ -11,4 +11,7 @@ public interface DestructionPrompts {
 
   /** Going back in time changes the whole city; the branch left stays in the timeline. */
   CompletionStage<Boolean> confirmTimeTravel();
+
+  /** The moments of the discarded branch are gone for good. */
+  CompletionStage<Boolean> confirmDiscardTimeline(String branchName);
 }

@@ -7,6 +7,6 @@ import java.util.concurrent.CompletionStage;
 @FunctionalInterface
 public interface TimeTravelChooser {
 
-  /** The place of the chosen entry of the view, or empty if the player changes nothing. */
-  CompletionStage<Optional<Integer>> choose(TimeTravelView view);
+  /** What the player asks for, or empty if the player changes nothing. */
+  CompletionStage<Optional<TimeTravelChoice>> choose(TimeTravelView view);
 }

@@ -6,6 +6,7 @@ import java.util.Optional
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.history.MomentPreview
+import micropolisj.presentation.client.history.TimeTravelChoice
 import micropolisj.presentation.client.history.TimeTravelEntry
 import micropolisj.presentation.client.history.TimeTravelView
 import micropolisj.presentation.compose.dialog.DialogHost
@@ -16,21 +17,25 @@ import micropolisj.presentation.compose.timetravel.TimeTravelTexts
 
 /**
  * Shows the moments of [view] in a dialog of [host] ([TimeTravelContent] in the colors of [theme]
- * at the interface size [zoom]); completes with the place of the chosen moment, or empty. Java
- * cannot build composables, so this function hosts them.
+ * at the interface size [zoom]); completes with what the player asks for, or empty. Java cannot
+ * build composables, so this function hosts them.
  */
 public fun chooseMoment(
   host: DialogHost,
   theme: InterfaceTheme,
   zoom: Float,
   view: TimeTravelView,
-): CompletionStage<Optional<Int>> =
-  host.ask<Optional<Int>>(dialogTitle("timetravel.title"), Optional.empty()) { answer ->
+): CompletionStage<Optional<TimeTravelChoice>> =
+  host.ask<Optional<TimeTravelChoice>>(dialogTitle("timetravel.title"), Optional.empty()) { answer
+    ->
     Themed(theme, zoom) { TimeTravelChooserContent(view, answer) }
   }
 
 @Composable
-private fun TimeTravelChooserContent(view: TimeTravelView, onDone: (Optional<Int>) -> Unit) {
+private fun TimeTravelChooserContent(
+  view: TimeTravelView,
+  onDone: (Optional<TimeTravelChoice>) -> Unit,
+) {
   val names =
     listOf(
       guiText("timetravel.date"),
@@ -46,12 +51,14 @@ private fun TimeTravelChooserContent(view: TimeTravelView, onDone: (Optional<Int
       now = guiText("timetravel.now"),
       go = guiText("timetravel.go"),
       cancel = guiText("timetravel.cancel"),
+      discard = guiText("timetravel.discard"),
     )
   TimeTravelContent(
     items,
     texts,
-    onGo = { onDone(Optional.of(it)) },
+    onGo = { onDone(Optional.of(TimeTravelChoice(it, false))) },
     onCancel = { onDone(Optional.empty()) },
+    onDiscard = { onDone(Optional.of(TimeTravelChoice(it, true))) },
   ) { index ->
     val tiles = remember(index) { MomentPreview.tiles(view.entries()[index].moment()) }
     MapThumbnail(tiles)
@@ -68,5 +75,6 @@ private fun item(entry: TimeTravelEntry, view: TimeTravelView, names: List<Strin
       Comparison(names[1], then.population(), now.population()),
       Comparison(names[2], then.funds(), now.funds()),
     ),
+    view.canDiscard(entry),
   )
 }
