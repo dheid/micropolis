@@ -12,7 +12,8 @@ import micropolisj.presentation.client.map.ToolMark
  * the tiles a stroke would build ([preview]) and the [chalk] drawn over it; [rowOffset] moves a row
  * of tiles sideways in an earthquake, [scaling] scales the pictures. With [tilesByShader] the tiles
  * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
- * keeps the chunks. With [waterShimmer] the shader lets open water glint.
+ * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
+ * flood water churn.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -30,4 +31,5 @@ internal class MapScene(
   val smog: ImageBitmap? = null,
   val smogByShader: Boolean = false,
   val waterShimmer: Boolean = false,
+  val floodAnimation: Boolean = false,
 )

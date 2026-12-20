@@ -350,6 +350,7 @@ private fun sceneOf(
     smog = smog,
     smogByShader = gpu,
     waterShimmer = state.waterShimmer,
+    floodAnimation = state.floodAnimation,
   )
 }
 
