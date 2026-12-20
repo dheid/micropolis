@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class ShownSwitchesTest {
   private final MessageLog messages = new MessageLog();
   private final NotificationBoard notices =
-      new NotificationBoard(new City(new Random(1)).getMapSource());
+      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
   private final MiniMapModel miniMap =
       new MiniMapModel(new City(new Random(1)).getMapSource(), new StillViewport());
   private final ShownSwitches switches =

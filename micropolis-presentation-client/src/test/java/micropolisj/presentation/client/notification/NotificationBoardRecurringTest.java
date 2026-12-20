@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** The notice of a lasting problem opens once, not with every repeat of the advice. */
 class NotificationBoardRecurringTest {
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource());
+      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
 
   @Test
   void keepsAClosedAdviceClosedOnItsRepeat() {

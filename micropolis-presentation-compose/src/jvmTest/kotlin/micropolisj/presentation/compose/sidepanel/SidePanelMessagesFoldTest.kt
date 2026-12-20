@@ -23,7 +23,7 @@ private val FOLDED_GAP = 32.dp
 @OptIn(ExperimentalTestApi::class)
 class SidePanelMessagesFoldTest {
   private val city = City(Random(1))
-  private val board = NotificationBoard(city.mapSource)
+  private val board = NotificationBoard(city.mapSource) { false }
   private val messages = MessageLog().apply { append("Power lines are needed.") }
 
   private fun ComposeUiTest.show() = setContentInSidePanelSize {

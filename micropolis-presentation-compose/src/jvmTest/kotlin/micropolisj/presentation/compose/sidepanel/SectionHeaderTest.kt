@@ -36,7 +36,7 @@ class SectionHeaderTest {
   private val city = City(Random(1))
   private val state = SidePanelState()
   private val messages = MessageLog().apply { append(MESSAGE) }
-  private val board = NotificationBoard(city.mapSource)
+  private val board = NotificationBoard(city.mapSource) { false }
 
   private fun ComposeUiTest.show() = setContentInSidePanelSize {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {

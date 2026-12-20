@@ -21,7 +21,7 @@ class NotificationBoardTest {
   private static final String ADDRESS = "https://github.com/dheid/micropolis/releases/tag/v2.10.0";
 
   private final MapSource city = new City(new Random(1)).getMapSource();
-  private final NotificationBoard board = new NotificationBoard(city);
+  private final NotificationBoard board = new NotificationBoard(city, rule -> false);
 
   private NotificationView shown() {
     return checkNotNull(board.getView());

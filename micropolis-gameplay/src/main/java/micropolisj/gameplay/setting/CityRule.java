@@ -16,8 +16,11 @@ public enum CityRule {
   /** The query tool names hospitals, churches, parks and the smoke of coal plants (#439). */
   EXACT_QUERY_NAMES(1),
 
+  /** An earthquake opens a notice with its place, like the other disasters (#492). */
+  EARTHQUAKE_NOTICE(2),
+
   /** Police and fire stations protect what they reach along roads (#394). */
-  ROAD_BOUND_COVERAGE(2);
+  ROAD_BOUND_COVERAGE(3);
 
   @Getter private final int bit;
 }
