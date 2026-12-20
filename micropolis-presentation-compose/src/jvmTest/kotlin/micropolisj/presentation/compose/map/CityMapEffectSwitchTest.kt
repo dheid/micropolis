@@ -41,6 +41,7 @@ class CityMapEffectSwitchTest {
       MapEffect.WILDLIFE -> state.wildlife
       MapEffect.SURF -> state.surf
       MapEffect.BUILD_FEEDBACK -> state.buildFeedback
+      MapEffect.GROWTH_SPARKLES -> state.growthSparkles
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

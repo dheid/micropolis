@@ -140,6 +140,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       state.spriteTrails && gpu,
       state.wildlife && gpu,
       state.buildFeedback && gpu,
+      state.growthSparkles && gpu,
     ) {
       state.particlesToShow(gpu)
     }
@@ -226,7 +227,12 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           shownParticles.takeUnless { state.isMotionReduced },
           state.particlesRunning,
           view.value.tileSize,
-          wake = Triple(spritesLeaveTraces.value, particleWake.value, state.feedbackCalls),
+          wake =
+            Triple(
+              spritesLeaveTraces.value,
+              particleWake.value,
+              state.feedbackCalls + state.growthCalls,
+            ),
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)

@@ -172,6 +172,13 @@ a general rule, and delete it once it is fixed or no longer true.
   counts the events (`feedbackCalls`) into the `wake` key of the layer. What the map draws from such a source besides the
   particles (the bounce) reads a counter that a `FrameCountingSource` raises with each step, so that it is drawn anew
   with every frame of the source and with none while it rests.
+- 2026-12-21 – A source that learns of changes from the map itself (`GrowthSparkles`, fed by `MapLayer.tileChanged` through
+  `CityMapState.tileChanged`) has to remember the tiles to know what grew, because `MapListener` names a place, not the
+  old tile: `restart()` takes the snapshot, and everything that replaces the tiles as a whole (switching it on, a new
+  city, `wholeMapChanged`, the game running again, reduced motion off) must call it, or the first change after it
+  counts as growth. It counts a wake (`growthCalls`) only when it was settled before, because a counter that rises with
+  every changed tile would compose the map for every zone. `ParticleSink` draws squares only, so the shapes of
+  sparkle and puff differ by number, size, direction and fading, not by outline.
 
 ## Coverage gates
 

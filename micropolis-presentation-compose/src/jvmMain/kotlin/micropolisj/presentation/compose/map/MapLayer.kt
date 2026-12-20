@@ -56,6 +56,8 @@ internal class MapLayer(
   private val sheets: TileSheets,
   tint: TileTint,
   private val withoutCars: Boolean = false,
+  private val onTileChanged: (Int, Int) -> Unit = { _, _ -> },
+  private val onTilesReplaced: () -> Unit = {},
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
   val atlas = TileAtlas(frames, sheets, tint, withoutCars)
@@ -225,6 +227,7 @@ internal class MapLayer(
   override fun tileChanged(xpos: Int, ypos: Int) {
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
+    onTileChanged(xpos, ypos)
   }
 
   /** How far the water has moved; it stands still with reduced motion. */
@@ -281,6 +284,7 @@ internal class MapLayer(
   override fun wholeMapChanged() {
     tiles.restartAll()
     drawAll()
+    onTilesReplaced()
   }
 
   override fun spriteMoved(sprite: SpriteView) {

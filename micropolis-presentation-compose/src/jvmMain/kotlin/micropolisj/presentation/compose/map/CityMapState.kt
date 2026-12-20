@@ -30,6 +30,7 @@ import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
+import micropolisj.presentation.client.maplook.motion.GrowthSparkles
 import micropolisj.presentation.client.maplook.motion.SpriteTrails
 import micropolisj.presentation.client.maplook.motion.StadiumFlashes
 import micropolisj.presentation.client.maplook.motion.Wildlife
@@ -224,12 +225,16 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     query.dismiss()
     chalk.wipe()
     city = newCity
+    tilesReplaced()
   }
 
   /** Stops the shake and the glide and lets the bolt of zones without power show steadily. */
   public fun setReducedMotion(reduced: Boolean) {
     motion.setReducedMotion(reduced)
     isMotionReduced = reduced
+    if (!reduced) {
+      tilesReplaced()
+    }
     if (reduced) {
       particlesRunning = false
       fireworks = null
@@ -239,7 +244,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
   internal fun layerOf(shown: MapSource, withoutCars: Boolean = false): MapLayer =
-    MapLayer(shown, motion, frames, sheets, tint, withoutCars).also { layer = it }
+    MapLayer(shown, motion, frames, sheets, tint, withoutCars, ::tileChanged, ::tilesReplaced)
+      .also { layer = it }
 
   /** The layer is not drawn any more. */
   internal fun release(released: MapLayer) {
@@ -293,6 +299,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         birds.takeIf { wildlife && gpu },
         flashes.takeIf { wildlife && gpu },
         feedbackSource.takeIf { isFeedbackOn && gpu },
+        growth.takeIf { isGrowthOn && gpu },
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
@@ -472,11 +479,15 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.WILDLIFE -> wildlife = shown
       MapEffect.SURF -> surf = shown
       MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
+      MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
     }
   }
 
   override fun showMotion(moving: Boolean) {
     particlesRunning = moving
+    if (moving) {
+      tilesReplaced()
+    }
   }
 
   private var isFeedbackOn by mutableStateOf(false)
@@ -525,6 +536,53 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** The bounces to draw, or null while the effect is off, there is no GPU or nothing moves. */
   internal fun bouncesToShow(gpu: Boolean): BuildFeedback? = feedback.takeIf {
     isFeedbackOn && gpu && particlesRunning && !isMotionReduced
+  }
+
+  private var isGrowthOn by mutableStateOf(false)
+
+  /** The seed of the random scatter of the sparkles, so that it looks the same every time. */
+  private val growthSeed = 1217L
+
+  private val growth by lazy { GrowthSparkles({ this.city.tiles() }, view, Random(growthSeed)) }
+
+  /** How often a rested source of sparkles got new ones, which wakes the particle layer. */
+  internal var growthCalls: Int by mutableIntStateOf(0)
+    private set
+
+  /**
+   * Whether little sparkles rise over a zone that grows to a higher density and a gray puff sinks
+   * over one that declines; it needs a GPU and draws frames only while they live. Switching it on
+   * remembers the tiles as they are, so that what stands then is no growth.
+   */
+  public var growthSparkles: Boolean
+    get() = isGrowthOn
+    set(value) {
+      if (value != isGrowthOn) {
+        isGrowthOn = value
+        growth.restart()
+      }
+    }
+
+  /**
+   * The layer of the map reports a changed tile, which a zone that grew or declined answers with
+   * sparkles, unless the effect is off, motion is reduced or the game does not run. It compares the
+   * tile with the one it remembers and never asks the engine.
+   */
+  internal fun tileChanged(x: Int, y: Int) {
+    if (isGrowthOn && particlesRunning && !isMotionReduced) {
+      val wasResting = growth.isSettled
+      growth.tileChanged(x, y)
+      if (wasResting && !growth.isSettled) {
+        growthCalls++
+      }
+    }
+  }
+
+  /** The tiles of the layer were replaced as a whole, which is no growth. */
+  internal fun tilesReplaced() {
+    if (isGrowthOn) {
+      growth.restart()
+    }
   }
 
   private companion object {
