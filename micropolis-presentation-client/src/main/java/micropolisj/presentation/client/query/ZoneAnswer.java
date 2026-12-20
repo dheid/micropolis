@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.query;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -9,13 +10,14 @@ import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
 
 /**
- * What the query tool found at a place: the building as the title, its five levels and, where
- * something is wrong, the causes with what to do about them.
+ * What the query tool found at a place: the building as the title, its levels and, where something
+ * is wrong, the causes with what to do about them.
  *
  * @param x the column of the place that was queried
  * @param y its row
  * @param title the building at the place, or a general title where there is none
- * @param levels density, land value, crime, pollution and growth, in this order
+ * @param levels density, land value, crime, pollution and growth, in this order, then the visits
+ *     where the modern mode rates them
  * @param explanations the causes of what is wrong at the place, the most important first; empty
  *     where nothing is wrong or the player switched the explanations off
  */
@@ -39,16 +41,22 @@ public record ZoneAnswer(
             ? GuiStrings.STRINGS.getString("notification.query_hdr")
             : STATUS_STRINGS.getString("zone." + zone.getBuilding());
     return new ZoneAnswer(
-        x,
-        y,
-        title,
-        List.of(
-            good("query.density", zone.getPopDensity()),
-            good("query.value", zone.getLandValue()),
-            bad("query.crime", zone.getCrimeLevel()),
-            bad("query.pollution", zone.getPollution()),
-            good("query.growth", zone.getGrowthRate())),
-        options.explanations() ? explanationsOf(zone) : List.of());
+        x, y, title, levelsOf(zone), options.explanations() ? explanationsOf(zone) : List.of());
+  }
+
+  private static List<ZoneLevel> levelsOf(ZoneStatus zone) {
+    List<ZoneLevel> levels =
+        new ArrayList<>(
+            List.of(
+                good("query.density", zone.getPopDensity()),
+                good("query.value", zone.getLandValue()),
+                bad("query.crime", zone.getCrimeLevel()),
+                bad("query.pollution", zone.getPollution()),
+                good("query.growth", zone.getGrowthRate())));
+    if (zone.getVisits() > 0) {
+      levels.add(visits(zone.getVisits()));
+    }
+    return levels;
   }
 
   /**
@@ -85,6 +93,12 @@ public record ZoneAnswer(
   /** A measure whose higher levels are bad news, as crime and pollution are. */
   private static ZoneLevel bad(String labelKey, int status) {
     return new ZoneLevel(label(labelKey), words(status), step(status), /* worseWhenHigher= */ true);
+  }
+
+  /** The visits are numbered from 1, apart from the levels of the classic query. */
+  private static ZoneLevel visits(int level) {
+    return new ZoneLevel(
+        label("query.visits"), label("query.visits." + level), level, /* worseWhenHigher= */ false);
   }
 
   private static String label(String key) {

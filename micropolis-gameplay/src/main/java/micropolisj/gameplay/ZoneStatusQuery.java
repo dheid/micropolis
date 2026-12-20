@@ -1,8 +1,12 @@
 package micropolisj.gameplay;
 
 import static micropolisj.foundation.map.TileConstants.getDescriptionNumber;
+import static micropolisj.foundation.map.TileConstants.isCommercialZone;
+import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
 
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PollutionSources;
@@ -25,6 +29,16 @@ final class ZoneStatusQuery implements ZoneQuery {
   private static final int FIRST_COAL_SMOKE = 916;
 
   private static final int LAST_COAL_SMOKE = 931;
+
+  /** The visits below which a zone has few of them, and below which it has some. */
+  private static final int FEW_VISITS = 64;
+
+  private static final int SOME_VISITS = 160;
+
+  private static final int NO_VISITS = 1;
+  private static final int FEW = 2;
+  private static final int SOME = 3;
+  private static final int MANY = 4;
 
   private final CityMap map;
   private final OverlayScans scans;
@@ -62,8 +76,29 @@ final class ZoneStatusQuery implements ZoneQuery {
     z = z < 0 ? 16 : z == 0 ? 17 : z <= 100 ? 18 : 19;
     zs.setGrowthRate(z + 1);
 
+    zs.setVisits(visitsAt(xpos, ypos));
     zs.setCauses(causes.causesAt(xpos, ypos));
     return zs;
+  }
+
+  /** The visits level of the zone of the tile, from the visits that drive its growth. */
+  private int visitsAt(int xpos, int ypos) {
+    int tile = map.getTile(xpos, ypos);
+    if (!settings.has(CityRule.VISITS_DRIVE_GROWTH)
+        || !settings.has(CityRule.CHEAPEST_ROUTES)
+        || !(isCommercialZone(tile) || isIndustrialZone(tile))) {
+      return 0;
+    }
+    // trips end beside a zone, so every tile of it shows what arrives around its center
+    TileSpec spec = Tiles.require(tile);
+    int visits =
+        scans
+            .getVisits()
+            .highestAround(xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
+    if (visits == 0) {
+      return NO_VISITS;
+    }
+    return visits < FEW_VISITS ? FEW : visits < SOME_VISITS ? SOME : MANY;
   }
 
   /** The number of the name of a tile, which the modern mode tells apart more finely. */
