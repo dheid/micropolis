@@ -133,6 +133,8 @@ changes no rule (AGENTS.md 6.9).
 
 "Berlin" is the reunified city around 2000: the strip is built over, roads and the Ringbahn and Stadtbahn cross it,
 both halves share one power grid, Potsdamer Platz is dense commercial and Tempelhof is still an airport (it closed in 2008).
+`2000-reunified.jsonl` also rebuilds the plant in Mitte and adds two coal plants, at (10,70) and (112,10), which are
+not landmarks: the grown city needs their power.
 
 ## Files and how to rebuild them
 
@@ -166,7 +168,15 @@ cat src/test/resources/berlin/1990-{network,west,east,grow}.jsonl \
 cp build/berlin.cty ../micropolis-presentation-client/src/main/resources/scenarios/berlin.cty
 ```
 
-`BerlinScenarioFileTest` fails when the shipped map and the scripts differ.
+To rebuild `cities/berlin.cty`, add the fifth script (`2000-reunified.jsonl` saves as `build/berlin-2000.cty`):
+
+```bash
+cat src/test/resources/berlin/1990-{network,west,east,grow}.jsonl src/test/resources/berlin/2000-reunified.jsonl \
+  | java -cp "$(ls -v ../build/libs/micropolis-*.jar | tail -n 1)" micropolisj.presentation.playtest.Playtest
+cp build/berlin-2000.cty ../micropolis-presentation-client/src/main/resources/cities/berlin.cty
+```
+
+`BerlinScenarioFileTest` and `BerlinSampleFileTest` fail when a shipped map and its scripts differ.
 
 ## Sources and licence
 
