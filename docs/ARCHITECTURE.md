@@ -216,9 +216,10 @@ micropolisj
     │   ├── power         PowerSource: how the device is powered; a platform adapter answers
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
     │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard)
+    │   │   └── maplook.motion   what moves over the map in the modern mode, as a particle source (ChimneySmoke: the smoke of coal power plants and industry)
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
-    │   ├── particle      ParticleField: small moving dots such as snow, rain or sparks, computed without drawing them
+    │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
     │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput

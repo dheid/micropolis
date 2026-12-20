@@ -44,6 +44,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.tool;
   exports micropolisj.presentation.client.update;
   exports micropolisj.presentation.client.maplook.terrain;
+  exports micropolisj.presentation.client.maplook.motion;
 
   // Jackson reads the answer of GitHub into the records of the check
   opens micropolisj.presentation.client.update to

@@ -17,7 +17,9 @@ import micropolisj.presentation.client.maplook.FireworkShow
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.client.particle.ParticleField
+import micropolisj.presentation.client.maplook.motion.ChimneySmoke
+import micropolisj.presentation.client.particle.ParticleMix
+import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -180,7 +182,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     MapPictures(SpriteImages(set), GhostTiles(frames, TileSheets(set)))
 
   /** The particles that lie over the map; none are drawn without one. */
-  public var particles: ParticleField? by mutableStateOf(null)
+  public var particles: ParticleSource? by mutableStateOf(null)
 
   /** Whether the particles move, which only the state of the game decides. */
   public var particlesRunning: Boolean by mutableStateOf(false)
@@ -244,4 +246,23 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** Whether brightness and hue of land, woods and water drift over large patches; needs a GPU. */
   public var groundVariation: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether soft smoke rises from working coal power plants and industrial zones; it needs a GPU.
+   */
+  public var chimneySmoke: Boolean by mutableStateOf(false)
+
+  /** The seed of the random wind of the smoke, so that it looks the same every time. */
+  private val smokeSeed = 1211L
+
+  private val chimneys by lazy { ChimneySmoke({ this.city.tiles() }, view, Random(smokeSeed)) }
+
+  /**
+   * What the particle layer draws: [particles] and the smoke of the chimneys, as far as its switch
+   * is on and [gpu] is there; none if there is nothing. Later effects append their source here.
+   */
+  internal fun particlesToShow(gpu: Boolean): ParticleSource? {
+    val sources = listOfNotNull(particles, chimneys.takeIf { chimneySmoke && gpu })
+    return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
+  }
 }

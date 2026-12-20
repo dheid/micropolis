@@ -128,6 +128,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       gpu &&
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
+  val shownParticles =
+    remember(state.particles, state.chimneySmoke && gpu) { state.particlesToShow(gpu) }
   val traffic = rememberTraffic(city, state.view, carsShown)
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
@@ -174,7 +176,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value, traffic?.flow)
         }
         ParticleLayer(
-          state.particles.takeUnless { state.isMotionReduced },
+          shownParticles.takeUnless { state.isMotionReduced },
           state.particlesRunning,
           view.value.tileSize,
         )
