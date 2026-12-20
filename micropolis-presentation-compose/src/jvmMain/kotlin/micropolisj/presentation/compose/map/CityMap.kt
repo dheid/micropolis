@@ -495,6 +495,7 @@ private fun sceneOf(
     waterMirror = state.waterMirror && gpu,
     spriteShadows = state.spriteShadow(gpu),
     mirrorMillis = mirrorMillis,
+    surf = state.surf && gpu,
   )
 }
 

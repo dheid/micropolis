@@ -54,6 +54,10 @@ internal const val TILE_MAP_SHADER =
   uniform float sway;
   uniform float swayShift;
   uniform float swayWave;
+  uniform float surf;
+  uniform float surfWidth;
+  uniform float surfMax;
+  uniform float surfStill;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -99,6 +103,42 @@ internal const val TILE_MAP_SHADER =
       half(x - left));
   }
 
+  // whether the pixel p (a whole pixel of the tile pictures) is water in the atlas: blue clearly
+  // stronger than red and green; read unlit, so that the light of the day cannot change the border
+  bool wetPixel(float2 p) {
+    float2 q = clamp(p, float2(0.0), mapSize - 1.0);
+    float2 tile = floor(q / 16.0);
+    half4 code = numbers.eval(tile + 0.5);
+    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    float row = floor(number / atlasColumns);
+    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
+    half4 c = atlas.eval(inAtlas + (q - tile * 16.0) + 0.5);
+    return c.b > c.r + 0.1 && c.b > c.g + 0.1;
+  }
+
+  // the surf on a pixel of a shore tile: a water pixel within surfWidth of land is mixed toward
+  // white, the more the nearer the land, by at most surfMax, swelling and ebbing with waterPhase
+  // and a phase from the place on the map (the foam does not pulse in step along the coast); with
+  // surfStill the wave is at its middle. The color comes in already lit
+  half4 foamed(half4 color, float2 p) {
+    if (!wetPixel(p)) {
+      return color;
+    }
+    float nearest = surfWidth + 1.0;
+    for (int dy = -2; dy <= 2; dy++) {
+      for (int dx = -2; dx <= 2; dx++) {
+        float2 offset = float2(float(dx), float(dy));
+        float distance = length(offset);
+        if (distance <= surfWidth && !wetPixel(p + offset)) {
+          nearest = min(nearest, distance);
+        }
+      }
+    }
+    float reach = 1.0 - nearest / (surfWidth + 1.0);
+    float wave = surfStill > 0.5 ? 0.5 : 0.5 + 0.5 * sin(waterPhase + dot(p / 16.0, float2(0.9, 0.6)));
+    return half4(mix(color.rgb, half3(1.0), half(surfMax * wave * reach)), color.a);
+  }
+
   // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
   half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
@@ -111,6 +151,9 @@ internal const val TILE_MAP_SHADER =
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
     half4 color = lit(inAtlas + (p - tile * 16.0) + 0.5);
+    if (surf > 0.5 && surface == 4.0) {
+      return foamed(color, p);
+    }
     if (water > 0.5 && surface == 1.0) {
       return shimmer(color, p, waterPhase);
     }

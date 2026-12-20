@@ -57,7 +57,9 @@ public enum MapEffect {
   /** The lights of the night mirrored in the water (#1245); the ripple stops, the image stays. */
   WATER_MIRROR("water_mirror", GpuUse.REQUIRED, /* animates= */ false),
   /** Flocks of birds and camera flashes in the stadium (#1215). */
-  WILDLIFE("wildlife", GpuUse.REQUIRED, /* animates= */ true);
+  WILDLIFE("wildlife", GpuUse.REQUIRED, /* animates= */ true),
+  /** Foam on the water along the shores (#1213); it stands still at half strength. */
+  SURF("surf", GpuUse.REQUIRED, /* animates= */ false);
 
   private final String key;
   private final GpuUse gpuUse;

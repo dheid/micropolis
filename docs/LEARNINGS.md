@@ -162,6 +162,11 @@ a general rule, and delete it once it is fixed or no longer true.
   the layer waits with one `delay` and no frames, and tells the source how long it waited even if a wake cancels the delay.
   A random generator for a test of a random schedule must only be asked for floats: `RandomGenerator.nextInt(bound)`
   never ends over a constant `nextLong` (`FixedRandom`).
+- 2026-12-20 – The shader numbers of the surf (`Surf`, blue byte 4 of `TileNumbers`) and the shader text must agree by
+  hand; the shader finds land next to water by the color of the atlas (blue clearly above red and green), read from
+  `atlas` unlit, so that the light of the day does not move the border, while the drawn pixel still comes from `lit`
+  (`SurfRenderingTest`). A rendering test that compares sums over a tile needs a tile with water and land (12 of the
+  river edges), not open water.
 
 ## Coverage gates
 

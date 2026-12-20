@@ -402,6 +402,13 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   public var wildlife: Boolean by mutableStateOf(false)
 
+  /**
+   * Whether a thin line of foam swells and ebbs on the water along every shore; it needs a GPU,
+   * follows the tile loops, so it draws no frame of its own, and stands still at half strength with
+   * reduced motion.
+   */
+  public var surf: Boolean by mutableStateOf(false)
+
   /** The seed of the random flocks, so that the birds fly the same way every time. */
   private val birdSeed = 1215L
 
@@ -457,6 +464,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.NIGHT_LIGHTS -> nightLights = shown
       MapEffect.WATER_MIRROR -> waterMirror = shown
       MapEffect.WILDLIFE -> wildlife = shown
+      MapEffect.SURF -> surf = shown
     }
   }
 

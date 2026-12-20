@@ -235,8 +235,8 @@ works while the city or the mode of new cities is modern: the night look, shadow
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
 terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, the light
-of the time of day, wakes and trails, street lamps at night, lights mirrored in the water, and birds with the flashes of
-the stadium. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+of the time of day, wakes and trails, street lamps at night, lights mirrored in the water, birds with the flashes of
+the stadium, and surf on the shores. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
