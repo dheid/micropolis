@@ -211,6 +211,9 @@ private fun newCityTexts(): NewCityTexts {
     continuePlaying = guiText("welcome.continue_playing"),
     newMap = guiText("welcome.new_map"),
     newMapHint = guiText("welcome.new_map_hint"),
+    loadHint = guiText("welcome.load_city_hint"),
+    samplesHint = guiText("welcome.samples_hint"),
+    scenariosHint = guiText("welcome.scenarios_hint"),
     mapNumber = { number ->
       formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
     },

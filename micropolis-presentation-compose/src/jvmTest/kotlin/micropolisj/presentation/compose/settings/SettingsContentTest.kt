@@ -218,7 +218,7 @@ class SettingsContentTest {
     show()
     section("Sound and Input")
 
-    onNode(hasContentDescription("Scroll Wheel and Two Fingers")).performClick()
+    onNode(hasContentDescription("Scroll Wheel and Two Fingers", substring = true)).performClick()
     onNode(hasText("Zoom") and hasClickAction()).performClick()
 
     assertThat(save().wheel()).isEqualTo(WheelMode.ZOOM)
@@ -229,7 +229,8 @@ class SettingsContentTest {
     show()
     section("Comfort and Access")
 
-    onNode(hasContentDescription("Battery Saver") and hasText("On Battery")).assertExists()
+    onNode(hasContentDescription("Battery Saver", substring = true) and hasText("On Battery"))
+      .assertExists()
   }
 
   @Test
@@ -237,7 +238,7 @@ class SettingsContentTest {
     show()
     section("Comfort and Access")
 
-    onNode(hasContentDescription("Battery Saver")).performClick()
+    onNode(hasContentDescription("Battery Saver", substring = true)).performClick()
     onNode(hasText("Always") and hasClickAction()).performClick()
 
     assertThat(save().batterySaver()).isEqualTo(BatterySaver.ALWAYS)

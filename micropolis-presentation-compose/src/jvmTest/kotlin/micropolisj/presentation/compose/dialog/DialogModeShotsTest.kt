@@ -116,7 +116,8 @@ class DialogModeShotsTest {
     val files = opened.flatMap { (section, list) ->
       shoot("settings-list-${list.substringBefore(' ')}", settings()) {
         click(section)()
-        onNodeWithContentDescription(list).performSemanticsAction(SemanticsActions.OnClick)
+        onNodeWithContentDescription(list, substring = true)
+          .performSemanticsAction(SemanticsActions.OnClick)
       }
     }
 

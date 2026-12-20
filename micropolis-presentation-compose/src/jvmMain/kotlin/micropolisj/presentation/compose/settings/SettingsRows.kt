@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.settings
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -42,7 +44,12 @@ private val ROW_MIN_HEIGHT = 40.dp
 
 /** An option that is on or off: its label at the left, a switch at the right. */
 @Composable
-internal fun SwitchRow(key: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(
+  key: String,
+  checked: Boolean,
+  hintKey: String? = null,
+  onChange: (Boolean) -> Unit,
+) {
   Row(
     Modifier.fillMaxWidth()
       .defaultMinSize(minHeight = ROW_MIN_HEIGHT)
@@ -50,7 +57,7 @@ internal fun SwitchRow(key: String, checked: Boolean, onChange: (Boolean) -> Uni
       .toggleable(checked, role = Role.Switch, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(guiText(key), Modifier.weight(1f), style = MicropolisTheme.type.label)
+    Label(guiText(key), hintKey?.let { guiText(it) }, Modifier.weight(1f))
     Spacer(Modifier.width(MicropolisTheme.spacing.m))
     Switch(checked, onCheckedChange = null)
   }
@@ -68,7 +75,7 @@ internal fun <T> SegmentedRow(
   onChoose: (T) -> Unit,
 ) {
   val label = guiText(key)
-  LabeledRow(label) {
+  LabeledRow(label, hint = null) {
     SegmentedChoice(choices, current, name, label, Modifier.widthIn(min = CONTROL_WIDTH), onChoose)
   }
 }
@@ -81,18 +88,22 @@ internal fun <T> DropdownRow(
   choices: List<T>,
   name: (T) -> String,
   enabled: Boolean = true,
+  hintKey: String? = null,
   onChoose: (T) -> Unit,
 ) {
   val label = guiText(key)
+  val hint = hintKey?.let { guiText(it) }
+  // the button, which a screen reader stops at, says both
+  val description = if (hint == null) label else "$label. $hint"
   var expanded by remember { mutableStateOf(false) }
-  LabeledRow(label) {
+  LabeledRow(label, hint) {
     Box {
       OutlinedButton(
         onClick = { expanded = true },
         Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
           .heightIn(min = MicropolisTheme.sizes.control)
           .focusRing()
-          .semantics { contentDescription = label },
+          .semantics { contentDescription = description },
         enabled = enabled,
         shape = MicropolisTheme.shapes.control,
         contentPadding =
@@ -120,16 +131,36 @@ internal fun <T> DropdownRow(
 
 /** A label at the left, which wraps where it is long, and its control at the right. */
 @Composable
-private fun LabeledRow(label: String, control: @Composable () -> Unit) {
+private fun LabeledRow(label: String, hint: String?, control: @Composable () -> Unit) {
   Row(
     Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(
+    Label(
       label,
-      Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m),
-      style = MicropolisTheme.type.label,
+      hint,
+      // one node for a screen reader; a switch row merges its texts itself
+      Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m).semantics(
+        mergeDescendants = true
+      ) {},
     )
     control()
+  }
+}
+
+/** The name of a setting with its [hint] below, read by a screen reader as one. */
+@Composable
+private fun Label(label: String, hint: String?, modifier: Modifier) {
+  // room above and below, so that a hint does not run into the next row
+  val room = if (hint == null) 0.dp else MicropolisTheme.spacing.xs
+  Column(modifier.padding(vertical = room)) {
+    Text(label, style = MicropolisTheme.type.label)
+    if (hint != null) {
+      Text(
+        hint,
+        style = MicropolisTheme.type.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
