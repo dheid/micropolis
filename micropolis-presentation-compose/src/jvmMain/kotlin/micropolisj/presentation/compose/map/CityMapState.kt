@@ -12,6 +12,8 @@ import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -51,6 +53,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
 
+  /** Recolors the tiles; a new tint draws the atlas and the map anew. */
+  public var tint: TileTint by mutableStateOf(TileTints.none())
+
   /** The notes drawn on the map with chalk; they last as long as the city is shown. */
   public val chalk: ChalkBoard = ChalkBoard()
 
@@ -77,7 +82,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
   internal fun layerOf(shown: MapSource): MapLayer =
-    MapLayer(shown, motion, frames, sheets).also { layer = it }
+    MapLayer(shown, motion, frames, sheets, tint).also { layer = it }
 
   /** The layer is not drawn any more. */
   internal fun release(released: MapLayer) {

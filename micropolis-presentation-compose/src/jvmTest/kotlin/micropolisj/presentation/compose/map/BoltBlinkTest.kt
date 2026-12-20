@@ -8,6 +8,7 @@ import micropolisj.foundation.timing.Scheduler
 import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -40,7 +41,7 @@ class BoltBlinkTest {
     MicropolisTool.RESIDENTIAL.beginStroke(city.toolTarget, ZONE, ZONE).apply()
     // Compose registers its graphics with the first scene; a picture made before fails
     ImageComposeScene(1, 1) {}.close()
-    val shown = MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets())
+    val shown = MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
     layer = shown
     motion.start()
     repeat(blinks) {

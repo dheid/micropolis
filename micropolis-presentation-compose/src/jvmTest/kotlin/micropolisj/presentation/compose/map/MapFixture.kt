@@ -19,6 +19,8 @@ import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -44,12 +46,12 @@ internal fun builtCity(watch: (City) -> Unit = {}): City {
 }
 
 /** The tiles of [city] as the large map keeps them, zones without power showing their bolt. */
-internal fun layerOf(city: City): MapLayer {
+internal fun layerOf(city: City, tint: TileTint = TileTints.none()): MapLayer {
   // Compose registers its graphics with the first scene; a picture made before fails
   ImageComposeScene(1, 1) {}.close()
   val motion = MapMotion(StoppedTimer) {}
   motion.setReducedMotion(true)
-  return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets())
+  return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), tint)
 }
 
 /** How many chunks of the layer hold other tiles after [change] than before. */

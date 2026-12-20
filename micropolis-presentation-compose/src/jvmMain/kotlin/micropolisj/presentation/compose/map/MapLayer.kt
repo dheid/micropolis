@@ -20,6 +20,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.compose.TileSheets
 import org.jetbrains.skia.Bitmap
 
@@ -43,9 +44,10 @@ internal class MapLayer(
   private val motion: MapMotion,
   private val frames: TileFrames,
   sheets: TileSheets,
+  tint: TileTint,
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
-  val atlas = TileAtlas(frames, sheets)
+  val atlas = TileAtlas(frames, sheets, tint)
   private val tiles = AnimatedTiles(city.tiles())
   private val columns = tiles.width
   private val rows = tiles.height
