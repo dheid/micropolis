@@ -24,8 +24,7 @@ public final class CitySettings {
   @Getter private CityOptions options = CityOptions.initial();
 
   /** The header of the file the city was loaded from, to be saved with it. */
-  @Getter(AccessLevel.PACKAGE)
-  private ClassicHeader fileHeader = ClassicHeader.NONE;
+  @Getter private ClassicHeader fileHeader = ClassicHeader.NONE;
 
   public void toggleAutoBudget() {
     change(options.withAutoBudget(!options.autoBudget()));

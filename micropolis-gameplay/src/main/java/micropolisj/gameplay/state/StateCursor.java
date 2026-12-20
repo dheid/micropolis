@@ -53,6 +53,7 @@ public final class StateCursor {
   public <E extends Enum<E>> @Nullable E sync(@Nullable E value, Class<E> type) {
     List<E> constants = Arrays.asList(type.getEnumConstants());
     int place = sync(value == null ? NONE : constants.indexOf(value));
+    checkState(place >= NONE && place < constants.size(), "no constant %s", place);
     return place == NONE ? null : constants.get(place);
   }
 
@@ -63,6 +64,19 @@ public final class StateCursor {
     for (int i = 0; i < values.length; i++) {
       values[i] = sync(values[i]);
     }
+  }
+
+  /**
+   * Syncs the number of elements that follow. Each takes at least one number, so a checkpoint
+   * cannot claim more than it holds, which a reader could not allocate.
+   */
+  public int syncCount(int count) {
+    int read = sync(count);
+    checkState(
+        source == null || (read >= 0 && read <= source.length() - position),
+        "the checkpoint cannot hold %s elements",
+        read);
+    return read;
   }
 
   /** What a writing cursor has collected. */

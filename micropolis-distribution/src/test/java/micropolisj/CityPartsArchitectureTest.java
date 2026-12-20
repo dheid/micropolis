@@ -23,6 +23,8 @@ class CityPartsArchitectureTest {
       Set.of(
           "micropolisj.Micropolis",
           "micropolisj.gameplay.City",
+          // loads a city that it throws away, to reject a damaged checkpoint
+          "micropolisj.gameplay.checkpoint.CheckpointCodec",
           "micropolisj.presentation.client.persistence.CityFiles",
           "micropolisj.presentation.client.persistence.CityHost",
           "micropolisj.presentation.client.loop.PlayedCity",

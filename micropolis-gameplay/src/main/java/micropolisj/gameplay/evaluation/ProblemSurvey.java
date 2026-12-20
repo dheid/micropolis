@@ -8,7 +8,7 @@
 
 package micropolisj.gameplay.evaluation;
 
-import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -129,9 +129,13 @@ final class ProblemSurvey implements Checkpointed {
 
   @Override
   public void sync(StateCursor state) {
-    CityProblem[] order = Arrays.copyOf(problemOrder, state.sync(problemOrder.length));
+    int length = state.syncCount(problemOrder.length);
+    checkState(length <= CityProblem.values().length, "%s problems", length);
+    CityProblem[] order = Arrays.copyOf(problemOrder, length);
     for (int i = 0; i < order.length; i++) {
-      order[i] = checkNotNull(state.sync(order[i], CityProblem.class));
+      CityProblem problem = state.sync(order[i], CityProblem.class);
+      checkState(problem != null, "a place of the order is empty");
+      order[i] = problem;
     }
     problemOrder = order;
     syncVotes(problemTable, state);

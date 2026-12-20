@@ -178,7 +178,7 @@ public class CityBudget implements BudgetControl, Checkpointed {
   /** The past tax years; the rest of the budget is in the city file. */
   @Override
   public void sync(StateCursor state) {
-    int years = state.sync(history.size());
+    int years = state.syncCount(history.size());
     if (state.isReading()) {
       history.clear();
       history.addAll(Stream.generate(FinancialHistory::new).limit(years).toList());

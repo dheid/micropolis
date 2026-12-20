@@ -2,6 +2,7 @@ package micropolisj.gameplay.checkpoint;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.persistence.MapSanitizer;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -17,6 +18,9 @@ final class MapState implements Checkpointed {
       for (int x = 0; x < row.length; x++) {
         row[x] = (char) state.sync(row[x]);
       }
+    }
+    if (state.isReading()) {
+      MapSanitizer.sanitize(map.getTiles());
     }
   }
 }

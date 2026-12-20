@@ -27,6 +27,9 @@ public final class CityFileCodec {
   /** The file name extension of city files (docs/SAVE_FORMAT.md). */
   public static final String EXTENSION = "cty";
 
+  /** The bytes of the block of miscellaneous values that {@link #writeRecord} writes. */
+  static final int RECORD_LENGTH = 240;
+
   private static final int HISTORY_LENGTH = 240;
   private static final double PERCENT_SCALE = 65_536.0;
   private static final int ZONE_BIT = 1024;

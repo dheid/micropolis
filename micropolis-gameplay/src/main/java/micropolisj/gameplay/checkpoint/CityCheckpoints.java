@@ -58,7 +58,8 @@ public final class CityCheckpoints {
   /** Replaces the city with the one of the checkpoint and tells the listeners. */
   public void restore(CityCheckpoint checkpoint) {
     CityRecord values = checkpoint.values();
-    storage.restore(values);
+    // the header belongs to the file the city was loaded from, not to a moment
+    storage.restore(values.withFileHeader(parts.getSettings().getFileHeader()));
     StateCursor cursor = StateCursor.reading(checkpoint.state());
     states.forEach(state -> state.sync(cursor));
     checkArgument(cursor.isAtEnd(), "the checkpoint holds more than the city");
