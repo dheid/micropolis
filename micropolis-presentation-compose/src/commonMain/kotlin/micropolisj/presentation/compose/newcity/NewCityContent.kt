@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.newcity
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.choice.SegmentedChoice
@@ -67,14 +71,17 @@ public data class NewCityTexts(
   val continueCity: (String) -> String,
   val newMap: String,
   val newMapHint: String,
+  val mapNumber: (Int) -> String,
+  val firstMap: String,
+  val generatingMap: String,
 )
 
 /**
  * What the dialog shows of the state it does not keep: the selected difficulty [level], whether a
- * map [canGoPrevious], whether a map is being generated ([busy]), the [manualAddress] shown where
- * no browser starts, whether a cancel button is offered ([showCancel]), the [recent] cities to
- * continue, newest first, and which of them is selected ([selectedRecent]; none, as -1: the new
- * map).
+ * map [canGoPrevious], the [mapNumber] of the shown new map, whether a map is being generated
+ * ([busy]), the [manualAddress] shown where no browser starts, whether a cancel button is offered
+ * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
+ * ([selectedRecent]; none, as -1: the new map).
  */
 public data class NewCityView(
   val level: Int,
@@ -84,6 +91,7 @@ public data class NewCityView(
   val showCancel: Boolean,
   val recent: List<RecentCityRow>,
   val selectedRecent: Int,
+  val mapNumber: Int = 1,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -160,23 +168,29 @@ private fun NewMapSide(
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
   ) {
     Heading(texts.newMap)
-    // at least as wide as both arrows, so that they never cover each other
-    Box(Modifier.widthIn(min = ARROW_ROOM * 2), contentAlignment = Alignment.Center) {
-      Framed(Modifier.semantics { contentDescription = texts.preview }) { preview() }
-      ArrowButton(
-        ArrowDirection.PREVIOUS,
-        texts.previous,
-        view.canGoPrevious,
-        handlers.onPrevious,
-        Modifier.align(Alignment.CenterStart),
-      )
-      ArrowButton(
-        ArrowDirection.NEXT,
-        texts.next,
-        !view.busy,
-        handlers.onNext,
-        Modifier.align(Alignment.CenterEnd),
-      )
+    Framed(
+      texts.mapNumber(view.mapNumber),
+      // a new number is read out after a press on an arrow
+      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+      // at least as wide as both arrows, so that they never cover each other
+      Box(Modifier.widthIn(min = ARROW_ROOM * 2), contentAlignment = Alignment.Center) {
+        Box(Modifier.semantics { contentDescription = texts.preview }) { preview() }
+        ArrowButton(
+          ArrowDirection.PREVIOUS,
+          texts.previous,
+          texts.firstMap.takeUnless { view.canGoPrevious },
+          handlers.onPrevious,
+          Modifier.align(Alignment.CenterStart),
+        )
+        ArrowButton(
+          ArrowDirection.NEXT,
+          texts.next,
+          texts.generatingMap.takeIf { view.busy },
+          handlers.onNext,
+          Modifier.align(Alignment.CenterEnd),
+        )
+      }
     }
     Row(
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
@@ -202,27 +216,33 @@ private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
   ) {
     Heading(city.name)
-    Framed(Modifier) { preview() }
-    Text(
-      listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · "),
-      style = MicropolisTheme.type.caption,
-    )
+    Framed(listOf(city.saved, city.cityDate).filter { it.isNotEmpty() }.joinToString(" · ")) {
+      preview()
+    }
   }
 }
 
-/** A map in a frame with rounded corners. */
+/** A [map] on a card with rounded corners, with the [caption] below it. */
 @Composable
-private fun Framed(modifier: Modifier, content: @Composable () -> Unit) {
-  Box(
-    modifier
-      .clip(PREVIEW_SHAPE)
+private fun Framed(
+  caption: String,
+  captionModifier: Modifier = Modifier,
+  map: @Composable () -> Unit,
+) {
+  Column(
+    Modifier.clip(PREVIEW_SHAPE)
+      .background(MaterialTheme.colorScheme.surfaceContainerLowest)
       .border(
         MicropolisTheme.sizes.divider,
         MaterialTheme.colorScheme.outlineVariant,
         PREVIEW_SHAPE,
       )
+      .padding(MicropolisTheme.spacing.s),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    content()
+    map()
+    Text(caption, captionModifier, style = MicropolisTheme.type.caption)
   }
 }
 

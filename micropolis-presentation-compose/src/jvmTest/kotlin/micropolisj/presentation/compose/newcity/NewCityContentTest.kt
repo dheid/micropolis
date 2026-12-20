@@ -40,6 +40,9 @@ internal val TEXTS =
     continueCity = { "Continue “$it”" },
     newMap = "New Map",
     newMapHint = "Found a city on fresh land",
+    mapNumber = { "Map $it" },
+    firstMap = "This Is the First Map",
+    generatingMap = "Generating the Next Map…",
   )
 
 @OptIn(ExperimentalTestApi::class)

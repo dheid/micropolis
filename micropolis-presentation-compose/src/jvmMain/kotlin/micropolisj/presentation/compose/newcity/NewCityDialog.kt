@@ -83,6 +83,7 @@ private fun NewCityScreen(parts: NewCityParts) {
   var canGoPrevious by remember { mutableStateOf(chooser.hasPrevious()) }
   var level by remember { mutableIntStateOf(chooser.getLevel()) }
   var busy by remember { mutableStateOf(false) }
+  var mapNumber by remember { mutableIntStateOf(chooser.getMapNumber()) }
   var recent by remember { mutableStateOf(parts.recent) }
   var selectedRecent by remember { mutableIntStateOf(0) }
   val previews = recent.map { city -> recentPreview(city.path) }
@@ -102,6 +103,7 @@ private fun NewCityScreen(parts: NewCityParts) {
   fun refresh() {
     shown = chooser.getShownMap()
     canGoPrevious = chooser.hasPrevious()
+    mapNumber = chooser.getMapNumber()
   }
 
   val view =
@@ -113,6 +115,7 @@ private fun NewCityScreen(parts: NewCityParts) {
       parts.showCancelOption,
       rows,
       selectedRecent,
+      mapNumber,
     )
   val handlers =
     NewCityHandlers(
@@ -204,6 +207,11 @@ private fun newCityTexts(): NewCityTexts {
     continuePlaying = guiText("welcome.continue_playing"),
     newMap = guiText("welcome.new_map"),
     newMapHint = guiText("welcome.new_map_hint"),
+    mapNumber = { number ->
+      formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
+    },
+    firstMap = guiText("welcome.first_map"),
+    generatingMap = guiText("welcome.generating_map"),
     continueCity = { name ->
       formatGuiText(Locale.getDefault(), "welcome.continue_city", arrayOf(name))
     },
