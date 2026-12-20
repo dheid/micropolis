@@ -304,6 +304,11 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `ComposeArchitectureTest` (distribution): classes annotated with `kotlin.Metadata` reside only in
   `micropolisj.presentation.compose`, and no class uses `javax.swing`, `com.formdev` or the AWT hosts of Compose
   (`ComposePanel`, `ComposeWindow`, `ComposeDialog`), because Swing and FlatLaf are gone (#842)
+- `EnergyArchitectureTest` (distribution): periodic work goes through the injected `Scheduler`, so no class uses
+  `java.util.Timer`, `ScheduledExecutorService`, `Executors.newScheduled*` or `Thread.sleep`, and in the Compose module
+  only a short list of classes, each with its reason in the test, calls `delay`, `withFrameNanos`/`withFrameMillis` or
+  `rememberInfiniteTransition` ([AGENTS.md 6.8](../AGENTS.md#68-energy-and-sustainability)); the client test
+  `IdleHoldsNoTimerTest` shows that a paused, minimized or backgrounded game holds no task of the loop and the bolt
 - `ArchitectureTest` (distribution): no package cycles, no mutable static fields, `System.Logger` or SLF4J (the client: SLF4J only, `ClientArchitectureTest`), no object
   deserialization or class loading by name
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
