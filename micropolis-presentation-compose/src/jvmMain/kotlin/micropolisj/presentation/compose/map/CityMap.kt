@@ -62,6 +62,7 @@ import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
+import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText

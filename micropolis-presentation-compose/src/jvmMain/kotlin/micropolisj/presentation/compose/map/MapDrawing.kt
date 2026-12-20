@@ -20,6 +20,7 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 
@@ -81,7 +82,7 @@ private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
 }
 
 private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
-  drawCars(scene)
+  scene.cars?.let { drawCars(it, scene.tileSize, scene.night, scene.rowOffset) }
   // every shadow lies under every sprite
   drawSpriteShadows(
     scene.sprites,

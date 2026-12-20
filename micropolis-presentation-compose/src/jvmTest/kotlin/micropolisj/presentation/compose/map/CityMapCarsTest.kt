@@ -1,12 +1,16 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -21,6 +25,8 @@ private const val DENSE = 240
 class CityMapCarsTest {
   private val state = CityMapState(roadCity(DENSE), TILE, StoppedTimer)
 
+  // the software renderer interprets the tile shader, so the test lets little time pass
+
   private fun ComposeUiTest.map(cars: Boolean, gpu: Boolean = true): IntArray {
     mainClock.autoAdvance = false
     state.drivingCars = cars
@@ -29,10 +35,10 @@ class CityMapCarsTest {
         LocalGuiLocale provides Locale.ENGLISH,
         LocalGpuRendering provides gpu,
       ) {
-        CityMap(state)
+        Box(Modifier.size(320.dp, 160.dp)) { CityMap(state) }
       }
     }
-    mainClock.advanceTimeBy(8000)
+    mainClock.advanceTimeBy(600)
     return onNodeWithTag("map").captureToImage().toPixelMap().buffer
   }
 

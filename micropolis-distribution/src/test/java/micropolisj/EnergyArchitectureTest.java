@@ -30,6 +30,8 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.dialog.KeepFitted",
           // Frame callback that runs only when the small map has a new picture to draw.
           "micropolisj.presentation.compose.minimap.MiniMapPicture",
+          // Frame loop that runs only while the cars are shown: modern look, game running.
+          "micropolisj.presentation.compose.effect.Traffic",
           // Frame loop that runs only while there are particles and they are told to move.
           "micropolisj.presentation.compose.effect.ParticleLayer",
           // Frame loop that runs only for the 600 ms of a shock wave after an explosion.

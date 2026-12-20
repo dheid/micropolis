@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import java.util.Random
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.OverlayView
@@ -21,7 +22,8 @@ private class SameDensity(private val value: Int) : OverlayView {
 
 /** A city with a long road on which the traffic is as dense as [density]. */
 internal fun roadCity(density: Int): MapSource {
-  val city = builtCity()
+  val city = City(Random(7))
+  city.budget.totalFunds = 1_000_000
   MicropolisTool.ROADS.beginStroke(city.toolTarget, 2, 2).apply { dragTo(20, 2) }.apply()
   return city.withTraffic(density)
 }

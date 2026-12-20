@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.effect
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,7 +10,6 @@ import java.util.Random
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.TrafficFlow
-import micropolisj.presentation.compose.effect.ParticleClock
 
 private const val MILLIS_PER_SECOND = 1000
 
