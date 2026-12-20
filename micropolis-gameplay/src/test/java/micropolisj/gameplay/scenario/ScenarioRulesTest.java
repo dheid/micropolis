@@ -55,7 +55,7 @@ class ScenarioRulesTest {
             tuple(ScenarioGoal.CRIME_UNDER_CONTROL, 10 * 48),
             tuple(ScenarioGoal.GOOD_CITY_RATING, 5 * 48),
             tuple(ScenarioGoal.GOOD_CITY_RATING, 10 * 48),
-            tuple(ScenarioGoal.GOOD_CITY_RATING, 10 * 48));
+            tuple(ScenarioGoal.GOOD_CITY_RATING, 5 * 48));
   }
 
   @Test

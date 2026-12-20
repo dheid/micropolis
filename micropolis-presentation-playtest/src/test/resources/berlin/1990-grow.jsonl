@@ -8,6 +8,7 @@
 {"command":"step","steps":2304,"stops":[]}
 {"command":"set","option":"AUTOBUDGET","enabled":false}
 {"command":"set","option":"DISASTERS","enabled":true}
+{"command":"tool","tool":"BULLDOZER","x":79,"y":51}
 {"command":"funds","amount":20000}
 {"command":"eval"}
 {"command":"save","file":"build/berlin.cty"}

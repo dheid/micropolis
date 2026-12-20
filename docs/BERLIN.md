@@ -90,7 +90,8 @@ The border between the western districts (Tiergarten, Wedding, Kreuzberg, Neukö
 On the map it is a strip of empty land 3 tiles wide, centred on this line (2 tiles where a landmark is in the way): the
 tiles whose distance to the line is at most 1.5 tiles. No
 road, rail or power line crosses it. Water under the strip stays water. Each half has its own power plants (see
-[Landmarks](#landmarks)), so both are powered without a line across the strip.
+[Landmarks](#landmarks)), so both are powered without a line across the strip. The scenario city
+loses the Heizkraftwerk Mitte before it is saved (see [Scenario](#scenario)).
 
 ## Scenario
 
@@ -103,16 +104,27 @@ A new value `BERLIN` of the `Scenario` enum:
 | start year | 1990                                                   |
 | funds      | 20,000                                                 |
 | event      | `ScenarioEvent.NONE`, event weeks 2                    |
-| deadline   | 10 years                                               |
+| deadline   | 5 years                                                |
 | goal       | `ScenarioGoal.GOOD_CITY_RATING` (city score above 500) |
 
 The city starts with a score below 500, so the player has something to do. `1990-grow.jsonl` reaches it by
 raising the tax to 13 % and cutting the funding to 30 % for three years; a started scenario has 7 % and full funding
 again, like every scenario.
 
+Before saving, `1990-grow.jsonl` also demolishes the Heizkraftwerk Mitte, so that part of East Berlin is without
+power until the player joins the grids and builds a plant.
+
+### Balance
+
+`BerlinScenarioBalanceTest` plays `balance-idle.jsonl` (only time passes: lost) and `balance-reunite.jsonl` (rebuild
+the plant in Mitte, join the grids, cross the strip with roads and rail, zone it, keep 7 % tax: won). Measured over 16
+seeds with 10 years, doing nothing lost every time, but the plan won only 5 times, because the funds run out after
+about 5 years and the score then falls. With 5 years the plan won 15 times and doing nothing never. Without the
+demolished plant, doing nothing won at 5 years with a score around 700.
+
 Briefing (`scenario.berlin` in `GuiStrings.properties`, translated into all shipped locales):
 
-> The Wall has fallen, but Berlin is still two cities with broken streets, railways and power lines between them.<br><br>Close the gaps, build on the empty strip and make the reunited city a good place to live. You have 10 years.
+> The Wall has fallen, but Berlin is still two cities with broken streets, railways and power lines between them.<br><br>East Berlin's old power plant in Mitte is shut down. Close the gaps, build on the empty strip and make the reunited city a good place to live. You have 5 years.
 
 Berlin is additional content and appears in the scenario list in both the classic and the modern mode, because it
 changes no rule (AGENTS.md 6.9).
