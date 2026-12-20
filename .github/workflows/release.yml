@@ -172,6 +172,10 @@ jobs:
     env:
       KOMAC_VERSION: 2.17.2
       KOMAC_SHA256: 38a5a53b2291e959157a46a9ed2f20c1c66e9e238666780519650fcc8d37ad58
+      # The runner image of windows-latest does not list winget, so it is installed with the PowerShell module
+      # Microsoft.WinGet.Client; both versions are pinned (no -Latest).
+      WINGET_CLIENT_MODULE_VERSION: 1.9.25190
+      WINGET_VERSION: 1.12.470
     steps:
       - name: Check the token and the signature of the MSI
         id: check
@@ -205,6 +209,9 @@ jobs:
           gh release download "v$env:KOMAC_VERSION" --repo russellbanks/Komac --pattern $komac
           if ((Get-FileHash $komac).Hash -ne $env:KOMAC_SHA256) { throw "Unexpected checksum of $komac" }
           Rename-Item $komac komac.exe
+          Install-Module Microsoft.WinGet.Client -RequiredVersion $env:WINGET_CLIENT_MODULE_VERSION -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Version $env:WINGET_VERSION
+          winget --version
           $version = $env:TAG_NAME.Substring(1)
           $release = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases"
           ./komac.exe update DanielHeid.Micropolis --version $version `
