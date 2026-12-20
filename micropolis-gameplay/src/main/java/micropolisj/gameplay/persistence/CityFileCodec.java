@@ -19,6 +19,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import micropolisj.gameplay.economy.TaxYear;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.statistics.History;
 
@@ -124,6 +125,7 @@ public final class CityFileCodec {
         TaxYear.unbooked(cityTax),
         /* scenario= */ null,
         /* chronicle= */ null,
+        GameMode.CLASSIC,
         ClassicHeader.NONE);
   }
 

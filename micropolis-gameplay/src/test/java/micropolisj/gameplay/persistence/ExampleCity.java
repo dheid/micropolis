@@ -1,6 +1,7 @@
 package micropolisj.gameplay.persistence;
 
 import micropolisj.gameplay.economy.TaxYear;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 
 /** The values of a city whose every value is in range, for tests of loading and saving. */
@@ -35,6 +36,7 @@ final class ExampleCity {
           TaxYear.unbooked(9),
           /* scenario= */ null,
           /* chronicle= */ null,
+          GameMode.CLASSIC,
           ClassicHeader.NONE);
 
   private ExampleCity() {}
