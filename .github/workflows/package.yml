@@ -126,6 +126,21 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: cp build/dist/Micropolis-*.msi build/dist/Micropolis.msi
+      - name: Check silent upgrade and uninstall of the MSI
+        # the runner has no Micropolis, so the previous release is installed first; the latest published release is not
+        # this one, which is still a draft
+        if: runner.os == 'Windows' && env.TAG_NAME != ''
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory previous | Out-Null
+          gh release download --pattern 'Micropolis-*.msi' --dir previous
+          $new = (Get-ChildItem build/dist/Micropolis-*.msi).FullName
+          packaging/check-msi-upgrade.ps1 -OldMsi (Get-ChildItem previous/Micropolis-*.msi).FullName -NewMsi $new `
+            -NewVersion $env:TAG_NAME.Substring(1)
       - name: Attach to release
         if: env.TAG_NAME != ''
         shell: bash
