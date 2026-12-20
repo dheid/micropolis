@@ -86,6 +86,7 @@ internal fun sceneOf(
   smog: ImageBitmap? = null,
   smogByShader: Boolean = false,
   waterShimmer: Boolean = false,
+  floodAnimation: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -103,6 +104,7 @@ internal fun sceneOf(
     smog = smog,
     smogByShader = smogByShader,
     waterShimmer = waterShimmer,
+    floodAnimation = floodAnimation,
   )
 
 /**
