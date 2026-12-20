@@ -1081,4 +1081,5 @@ once they turn into a general rule; delete them once fixed.
   `energy.sh` and the number of frames ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)), not only the time of the step.
 - 2026-12-19 – PMD `DoNotUseThreads` flags every `Thread` in the source, `Thread.ofPlatform()` included – give work that
   blocks an `Executor` of `MainWindow.backgroundThread()`, which carries the one justified suppression.
+- 2026-12-20 – The constructor of `MainWindow` sits at the PMD `NcssCount` limit (59 statements) and `MainMenu` at `CouplingBetweenObjects` 20 – pass collaborators inline as arguments (`Restores` groups the two ways back), and a new switch in the settings goes to the section with room: the Game section is the tallest and `SettingsContentSizeTest` fails at 200 % in French with one more row there.
 

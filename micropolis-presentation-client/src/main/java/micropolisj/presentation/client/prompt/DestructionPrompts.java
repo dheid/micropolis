@@ -8,4 +8,7 @@ public interface DestructionPrompts {
   CompletionStage<Boolean> confirmDisaster(Disaster disaster);
 
   CompletionStage<Boolean> confirmDemolition();
+
+  /** Returning to the checkpoint loses what the player did since the disaster. */
+  CompletionStage<Boolean> confirmCheckpointRestore();
 }

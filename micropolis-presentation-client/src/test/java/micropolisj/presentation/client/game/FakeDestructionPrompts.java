@@ -23,4 +23,9 @@ final class FakeDestructionPrompts implements DestructionPrompts {
   public CompletionStage<Boolean> confirmDemolition() {
     return CompletableFuture.completedStage(true);
   }
+
+  @Override
+  public CompletionStage<Boolean> confirmCheckpointRestore() {
+    return CompletableFuture.completedStage(true);
+  }
 }

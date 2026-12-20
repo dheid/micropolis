@@ -26,12 +26,14 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.disaster.AirCrash;
 import micropolisj.gameplay.disaster.RoamingDisasters;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.sprite.SpriteSpawner;
+import micropolisj.gameplay.sprite.Sprites;
 
 /** Disasters that strike by chance or on the order of the player. */
 public final class Disasters {
@@ -42,6 +44,7 @@ public final class Disasters {
   private final SpriteSpawner spawner;
   private final OverlayScans scans;
   private final RoamingDisasters roaming;
+  private final Sprites sprites;
 
   private final AirCrash airplaneCrash;
 
@@ -54,7 +57,8 @@ public final class Disasters {
     events = parts.getCityEvents();
     mapEvents = parts.getMapEvents();
     spawner = parts.getSpawner();
-    airplaneCrash = new AirCrash(parts.getSprites());
+    sprites = parts.getSprites();
+    airplaneCrash = new AirCrash(sprites);
     scans = parts.getScans();
     roaming = new RoamingDisasters(parts);
   }
@@ -67,6 +71,7 @@ public final class Disasters {
   }
 
   public void meltdownAt(int xpos, int ypos) {
+    events.disasterStarting();
 
     spawner.explode(xpos - 1, ypos - 1);
     spawner.explode(xpos - 1, ypos + 2);
@@ -100,6 +105,7 @@ public final class Disasters {
 
   /** Shakes the city: destroys random tiles around the center and tells the listeners. */
   public void earthquake() {
+    events.disasterStarting();
     events.citySound(Sound.EXPLOSION_LOW, new CityLocation(scans.getCenterX(), scans.getCenterY()));
     mapEvents.earthquakeStarted();
 
@@ -124,6 +130,7 @@ public final class Disasters {
 
   /** Sets a random burnable tile on fire. */
   public void fire() {
+    events.disasterStarting();
     // forty attempts at finding place to start fire
     for (int t = 0; t < 40; t++) {
       int x = random.nextInt(map.getWidth());
@@ -169,21 +176,27 @@ public final class Disasters {
    * @return true if an airplane was found and crashed.
    */
   public boolean airCrash() {
+    if (sprites.has(SpriteKind.AIR)) {
+      events.disasterStarting();
+    }
     return airplaneCrash.crash();
   }
 
   /** Lets a monster appear near the most polluted place. */
   public void monster() {
+    events.disasterStarting();
     roaming.monster();
   }
 
   /** Lets a tornado appear at a random place. */
   public void tornado() {
+    events.disasterStarting();
     roaming.tornado();
   }
 
   /** Floods the land next to a random river or coast tile. */
   public void flood() {
+    events.disasterStarting();
     // the water spills over to the first floodable neighbor, north, east, south or west
     int[] dx = {0, 1, 0, -1};
     int[] dy = {-1, 0, 1, 0};

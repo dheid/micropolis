@@ -160,6 +160,8 @@ private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit)
   SwitchRow("settings.reduce_motion", options.reducedMotion()) { change { setReducedMotion(it) } }
   SwitchRow("settings.explanations", options.explanations()) { change { setExplanations(it) } }
   SwitchRow("settings.praise", options.praise()) { change { setPraise(it) } }
+  // a safety net like the explanations, found by the player who made a large mistake
+  SwitchRow("settings.checkpoint", options.checkpoint()) { change { setCheckpoint(it) } }
 }
 
 @Composable

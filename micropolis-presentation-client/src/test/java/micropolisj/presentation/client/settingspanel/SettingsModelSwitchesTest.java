@@ -22,6 +22,7 @@ class SettingsModelSwitchesTest {
   @Test
   void takesTheSwitchesThatAreOnByDefault() {
     model.setAutosave(false);
+    model.setCheckpoint(false);
     model.setPauseInBackground(false);
     model.setPieMenu(false);
     model.setZoom(32);
@@ -30,6 +31,7 @@ class SettingsModelSwitchesTest {
         .isEqualTo(
             GameOptions.defaults()
                 .withAutosave(false)
+                .withCheckpoint(false)
                 .withPauseInBackground(false)
                 .withPieMenu(false)
                 .withZoom(32));

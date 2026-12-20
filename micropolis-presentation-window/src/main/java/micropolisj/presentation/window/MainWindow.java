@@ -71,9 +71,12 @@ import micropolisj.presentation.client.notification.ShownSwitches;
 import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.AutosaveRestore;
+import micropolisj.presentation.client.persistence.Checkpoint;
+import micropolisj.presentation.client.persistence.CheckpointRestore;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.Restores;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
@@ -161,6 +164,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final Secrets secrets;
   private final SecretFinder secretFinder;
   private final Autosave autosave;
+  private final Checkpoint checkpoint;
   private final PlayedCity played;
   private final NewCityDialog newCity;
   private final TileAnimation tileAnimation = new TileAnimation();
@@ -308,8 +312,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> ScenarioDialog.choose(dialogs, this::currentTheme, interfaceZoom),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
-    AutosaveRestore restore =
-        new AutosaveRestore(files, autosave, new CityReader(cities), prompts, simulation, changes);
+    checkpoint =
+        new Checkpoint(
+            () -> Checkpoint.folderOfPlayer(System.getProperties()),
+            InstantSource.system(),
+            backgroundThread(),
+            () -> getPlayed().getStorage(),
+            () -> settings.getOptions().checkpoint());
     MenuWindows windows = openedWindows();
     menuState = new MenuState(getPlayed().getSettings().getOptions(), map.getState().getChalk());
     menu =
@@ -317,7 +326,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             actions,
             preferences,
             files,
-            restore,
+            new Restores(
+                new AutosaveRestore(
+                    files, autosave, new CityReader(cities), prompts, simulation, changes),
+                new CheckpointRestore(
+                    files,
+                    checkpoint,
+                    new CityReader(cities),
+                    prompts,
+                    destructionPrompts,
+                    simulation,
+                    changes)),
             recent,
             zoom,
             windows,
@@ -404,7 +423,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
           keys.releaseAll();
           drag.reset();
           // an autosave may have been written while the window was in the background
-          menuState.showAutosaves(autosave.hasSaves());
+          showAvailableRestores();
         },
         () -> placement.track(application.bounds(), application.isMaximized()),
         idle);
@@ -501,13 +520,24 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sounds.play(sound, loc);
   }
 
+  private void showAvailableRestores() {
+    menuState.showAutosaves(autosave.hasSaves());
+    menuState.showCheckpoint(checkpoint.exists());
+  }
+
+  @Override
+  public void disasterStarting() {
+    checkpoint.disasterStarting();
+    showAvailableRestores();
+  }
+
   private void showRecentCities() {
     menuState.showRecentCities(settings.getRecentCities());
   }
 
   private void reloadOptions() {
     language.update();
-    menuState.showAutosaves(autosave.hasSaves());
+    showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(
         getPlayed().getSettings().getOptions(),

@@ -32,6 +32,14 @@ public interface CityListener {
     // nothing to do
   }
 
+  /**
+   * Fired just before a disaster changes the city, whether the player ordered it or chance brought
+   * it, so that a listener can keep the city as it is. It adds nothing to the simulation.
+   */
+  default void disasterStarting() {
+    // nothing to do
+  }
+
   /** Fired whenever the mayor's money changes. */
   void fundsChanged();
 

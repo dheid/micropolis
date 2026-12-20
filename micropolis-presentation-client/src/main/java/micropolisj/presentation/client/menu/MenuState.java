@@ -27,6 +27,7 @@ public final class MenuState {
   private boolean undoOffered;
   private boolean secretsOffered;
   private boolean autosavesAvailable;
+  private boolean checkpointAvailable;
   private List<String> recentCities = List.of();
   private boolean chalkShown;
   private final Runnable flipChalk;
@@ -72,6 +73,12 @@ public final class MenuState {
   /** Offers to restore an autosave only if there is one. */
   public void showAutosaves(boolean available) {
     autosavesAvailable = available;
+    changed();
+  }
+
+  /** Offers to return to the checkpoint only if there is one. */
+  public void showCheckpoint(boolean available) {
+    checkpointAvailable = available;
     changed();
   }
 
