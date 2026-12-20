@@ -43,7 +43,8 @@ private val FOLLOWING_OVERLAYS =
 /**
  * The whole [city] in the map [state], as large as the box it is in, with the [frame] of the main
  * map outlined; the zone filter map shows what [filter] lets through. A changed tile is drawn again
- * alone; the overlay sections are drawn over it. The tiles come from the [graphics] set.
+ * alone; the overlay sections are drawn over it, as hard squares or, with [smoothOverlay], blended
+ * into each other. The tiles come from the [graphics] set.
  */
 @Composable
 internal fun MiniMapPicture(
@@ -53,6 +54,7 @@ internal fun MiniMapPicture(
   modifier: Modifier = Modifier,
   filter: ZoneFilter = ZoneFilter.open(),
   graphics: GraphicsSet = GraphicsSet.classic(),
+  smoothOverlay: Boolean = false,
 ) {
   val frames = remember { TileFrames.load() }
   val images = remember(graphics) { MiniMapTileImages(frames, graphics) }
@@ -136,7 +138,8 @@ internal fun MiniMapPicture(
             (overlay.width * section * TILE * scale).toInt(),
             (overlay.height * section * TILE * scale).toInt(),
           ),
-        filterQuality = FilterQuality.None,
+        // high samples bicubically, so the sections blend into each other
+        filterQuality = if (smoothOverlay) FilterQuality.High else FilterQuality.None,
       )
     }
     frame?.let { outline(it, scale) }
