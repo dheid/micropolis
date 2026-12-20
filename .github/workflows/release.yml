@@ -224,6 +224,79 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: ./komac.exe submit manifests --yes
 
+  publish-chocolatey:
+    # After the release is published, so that the installer URL of the package works. The package only points to the
+    # MSI of the release and its checksum (packaging/chocolatey), so it is packed, installed and removed once here
+    # before it is pushed to the Chocolatey Community Repository, where moderators review the first version.
+    needs: [release-please, publish-installers]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    environment: chocolatey # holds the secret CHOCOLATEY_API_KEY (CONTRIBUTING.md, releases)
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the package files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - name: Check the key and the signature of the MSI
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (-not $env:CHOCOLATEY_API_KEY) {
+            "::warning::The environment chocolatey has no secret CHOCOLATEY_API_KEY, so the release was not pushed to Chocolatey"
+            exit 0
+          }
+          $msi = "Micropolis-$($env:TAG_NAME.Substring(1)).msi"
+          gh release download $env:TAG_NAME --pattern $msi --pattern SHA256SUMS
+          if ((Get-AuthenticodeSignature $msi).Status -ne 'Valid') {
+            "::warning::$msi has no valid signature, so the release was not pushed to Chocolatey"
+            exit 0
+          }
+          "submit=true" >> $env:GITHUB_OUTPUT
+      - name: Pack and test the package
+        if: steps.check.outputs.submit == 'true'
+        env:
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = $env:TAG_NAME.Substring(1)
+          $msi = "Micropolis-$version.msi"
+          $sha256 = (Get-Content SHA256SUMS | Where-Object { $_ -match "^([0-9a-f]{64}) [ *]$([regex]::Escape($msi))$" } |
+            ForEach-Object { $Matches[1] })
+          if (@($sha256).Count -ne 1) { throw "SHA256SUMS has no single line for $msi" }
+          if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $sha256) { throw "The checksum of $msi differs from SHA256SUMS" }
+          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$env:TAG_NAME/$msi"
+          $notes = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG_NAME"
+          $paragraphs = (Get-Content packaging/description.txt -Raw -Encoding utf8).Trim() -replace "`r`n", "`n"
+          $summary = ($paragraphs -split "`n`n")[0] -replace "`n", ' '
+          New-Item -ItemType Directory choco | Out-Null
+          Copy-Item packaging/chocolatey/tools choco/tools -Recurse
+          (Get-Content packaging/chocolatey/tools/chocolateyinstall.ps1 -Raw).Replace('@URL@', $url).Replace('@SHA256@', $sha256) |
+            Set-Content choco/tools/chocolateyinstall.ps1 -Encoding utf8
+          (Get-Content packaging/chocolatey/micropolis-java.nuspec -Raw).
+            Replace('@SUMMARY@', [Security.SecurityElement]::Escape($summary)).
+            Replace('@DESCRIPTION@', [Security.SecurityElement]::Escape($paragraphs)).
+            Replace('@RELEASE_NOTES_URL@', $notes) |
+            Set-Content choco/micropolis-java.nuspec -Encoding utf8
+          choco pack choco/micropolis-java.nuspec --version $version --outputdirectory choco
+          choco install micropolis-java --source "$PWD\choco" --version $version -y
+          choco uninstall micropolis-java -y
+      - name: Push the package to Chocolatey
+        if: steps.check.outputs.submit == 'true'
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          choco push (Get-ChildItem choco -Filter *.nupkg).FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+
   update-website:
     # The release is published now: rebuild the homepage, which shows its files. A workflow started with
     # workflow_dispatch runs even though the token of this workflow started it.
