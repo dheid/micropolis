@@ -78,6 +78,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether the sprites glide from their last position to the new one instead of jumping. */
   public var smoothSprites: Boolean by mutableStateOf(false)
 
+  /** Whether the airplane and the helicopter look larger the higher they fly; it needs a GPU. */
+  public var spriteHeightScale: Boolean by mutableStateOf(false)
+
   /** Run over the tiles and sprites, one after the other, when a GPU draws. */
   internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
 

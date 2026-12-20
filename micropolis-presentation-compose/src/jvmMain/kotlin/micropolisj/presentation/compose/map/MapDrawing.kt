@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
@@ -20,6 +21,7 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawSmogByShader
@@ -99,6 +101,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.tileSize,
     scene.scaling,
     scene.glidePermille,
+    scene.spriteHeightScale,
   )
 }
 
@@ -253,13 +256,40 @@ internal fun DrawScope.drawSprites(
   tile: Int,
   scaling: MapScaling,
   glidePermille: Int = 1000,
+  heightScale: Boolean = false,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
     val area = spriteArea(sprite, image, tile, glidePermille)
-    drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
+    val scale = if (heightScale) SpriteAltitude.scaleOf(altitudeOf(sprite).toFloat()) else 1f
+    if (scale == 1f) {
+      drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
+    } else {
+      // the GPU scales the picture by linear filtering; no scaled copy is made
+      val grown = grownAround(area, scale)
+      drawImage(
+        image,
+        IntOffset.Zero,
+        IntSize(image.width, image.height),
+        grown.topLeft,
+        grown.size,
+        filterQuality = FilterQuality.Low,
+      )
+    }
   }
+}
+
+private fun altitudeOf(sprite: SpriteView): Int =
+  SpriteAltitude.altitudeOf(sprite.kind, sprite.frame)
+
+/** [area] scaled by [scale] around its middle. */
+internal fun grownAround(area: IntRect, scale: Float): IntRect {
+  val width = Math.round(area.width * scale)
+  val height = Math.round(area.height * scale)
+  val left = area.left + (area.width - width) / 2
+  val top = area.top + (area.height - height) / 2
+  return IntRect(left, top, left + width, top + height)
 }
 
 /**

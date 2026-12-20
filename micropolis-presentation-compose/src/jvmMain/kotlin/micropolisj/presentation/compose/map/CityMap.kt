@@ -383,6 +383,7 @@ private fun sceneOf(
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,
+    spriteHeightScale = state.spriteHeightScale && gpu,
   )
 }
 

@@ -15,7 +15,8 @@ import micropolisj.presentation.client.maplook.TrafficFlow
  * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
  * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
  * flood water churn. [glidePermille] is how far the sprites have glided from their last position to
- * the new one, 1000 where they stand at the new one.
+ * the new one, 1000 where they stand at the new one. With [spriteHeightScale] flying sprites look
+ * larger the higher they fly.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -37,4 +38,5 @@ internal class MapScene(
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
   val glidePermille: Int = 1000,
+  val spriteHeightScale: Boolean = false,
 )

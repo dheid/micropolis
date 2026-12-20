@@ -14,7 +14,20 @@ public final class SpriteAltitude {
   private static final int LAST_TAKE_OFF_FRAME = 9;
   private static final int CLIMB_PER_FRAME = 3;
 
+  /** The scale of a sprite at the largest altitude this class knows. */
+  public static final float HIGHEST_SCALE = 1.25f;
+
   private SpriteAltitude() {}
+
+  /**
+   * How much larger a sprite at {@code altitude} looks than on the ground, because it is nearer to
+   * the eye: 1 on the ground, rising linearly to {@link #HIGHEST_SCALE} at the cruising height of
+   * the airplane, the highest one, and never more.
+   */
+  public static float scaleOf(float altitude) {
+    float share = Math.max(0f, Math.min(1f, altitude / CRUISING_AIRPLANE));
+    return 1f + (HIGHEST_SCALE - 1f) * share;
+  }
 
   /**
    * The height of the sprite of {@code kind} showing {@code frame} in sprite units, sixteen to a
