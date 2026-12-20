@@ -123,8 +123,8 @@ The map takes most of the window. The menu bar sits at the top of the window, wi
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
 tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation and the chronicle on cards, one below the other, and
-scrolls as a whole when the window is too low for them; a notification about a place in the city takes the place of the messages until it
-is closed. The header of each card folds it away and back. The graphs of the history of the city wait
+scrolls as a whole when the window is too low for them. A notification appears as a card over the top right corner of the map
+until it is closed; its **Show** button leads to the place or the overlay it is about, as does a click or Enter on a message with a pin. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
 graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
 with the keyboard. The window cannot be made smaller than these parts need; on a screen too small for them the side

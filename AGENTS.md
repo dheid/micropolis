@@ -1105,4 +1105,7 @@ once they turn into a general rule; delete them once fixed.
   `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
   changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
   (half a minute).
+- 2026-12-20 – The function `MicropolisTheme` paints a `Surface` behind its content, so a themed overlay wrapped around a
+  full-size `Box` hid the whole map while every composable test passed – size and align an overlay outside the theme,
+  and test that a click beside it reaches what lies below (`NoticeCardTest`).
 

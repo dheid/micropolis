@@ -9,14 +9,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
-import micropolisj.foundation.map.CityLocation
-import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
-import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
+import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.client.text.GuiStrings.STRINGS
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -39,7 +37,13 @@ class SidePanelScreenTest {
 
   private fun ComposeUiTest.show() = setContentInSidePanelSize {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-      SidePanelScreen(state, miniMap, messages, evaluation, board) { InterfaceTheme.LIGHT }
+      SidePanelScreen(
+        state,
+        miniMap,
+        messages,
+        evaluation,
+        PlaceShower(MiniMapModel(city.mapSource, FakeViewport())),
+      )
     }
   }
 
@@ -97,25 +101,6 @@ class SidePanelScreenTest {
   fun showsAMessage() = runComposeUiTest {
     messages.append("Power lines are needed.")
     show()
-
-    onNodeWithText("Power lines are needed.").assertExists()
-  }
-
-  @Test
-  fun showsANotificationInsteadOfTheMessages() = runComposeUiTest {
-    messages.append("Power lines are needed.")
-    show()
-    runOnIdle { board.cityMessage(MicropolisMessage.FIRE_REPORT, CityLocation(30, 24)) }
-
-    onNodeWithText("Power lines are needed.").assertDoesNotExist()
-  }
-
-  @Test
-  fun showsTheMessagesAgainWhenTheNotificationCloses() = runComposeUiTest {
-    messages.append("Power lines are needed.")
-    show()
-    runOnIdle { board.cityMessage(MicropolisMessage.FIRE_REPORT, CityLocation(30, 24)) }
-    runOnIdle { board.dismiss() }
 
     onNodeWithText("Power lines are needed.").assertExists()
   }

@@ -2,10 +2,14 @@ package micropolisj.presentation.client.notification;
 
 import com.google.common.base.Preconditions;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import lombok.Setter;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The messages to the player, oldest first, each with its kind and the date of the city, whatever
@@ -16,6 +20,21 @@ import micropolisj.gameplay.event.MicropolisMessage;
  */
 public final class MessageLog {
   private static final String REPORT = "_REPORT";
+  private static final Set<MicropolisMessage> DISASTERS =
+      EnumSet.of(
+          MicropolisMessage.FIRE_REPORT,
+          MicropolisMessage.MONSTER_REPORT,
+          MicropolisMessage.TORNADO_REPORT,
+          MicropolisMessage.EARTHQUAKE_REPORT,
+          MicropolisMessage.PLANECRASH_REPORT,
+          MicropolisMessage.SHIPWRECK_REPORT,
+          MicropolisMessage.TRAIN_CRASH_REPORT,
+          MicropolisMessage.COPTER_CRASH_REPORT,
+          MicropolisMessage.FIREBOMBING_REPORT,
+          MicropolisMessage.EXPLOSION_REPORT,
+          MicropolisMessage.FLOOD_REPORT,
+          MicropolisMessage.MELTDOWN_REPORT,
+          MicropolisMessage.RIOTING_REPORT);
 
   private final List<MessageEntry> entries = new ArrayList<>();
   private final List<Runnable> listeners = new ArrayList<>();
@@ -30,14 +49,15 @@ public final class MessageLog {
   }
 
   /** Adds a city message, which is shown in the language of the player at any time. */
-  public void appendCityMessage(MicropolisMessage message) {
-    add(new MessageEntry(message, "", 1, kindOf(message), MessageEntry.NO_CITY_TIME));
+  public void appendCityMessage(MicropolisMessage message, @Nullable CityLocation location) {
+    PlacedMessage place = location == null ? null : new PlacedMessage(message, location);
+    add(new MessageEntry(message, "", 1, kindOf(message), MessageEntry.NO_CITY_TIME, place));
   }
 
   /** Adds a line as it is, or counts a repeat of the last line. */
   public void append(String text) {
     Preconditions.checkNotNull(text);
-    add(new MessageEntry(null, text, 1, MessageKind.ADVICE, MessageEntry.NO_CITY_TIME));
+    add(new MessageEntry(null, text, 1, MessageKind.ADVICE, MessageEntry.NO_CITY_TIME, null));
   }
 
   private void add(MessageEntry entry) {
@@ -47,7 +67,7 @@ public final class MessageLog {
     int time = cityTime.getAsInt();
     int last = entries.size() - 1;
     if (last >= 0 && entries.get(last).text().equals(entry.text())) {
-      entries.set(last, entries.get(last).repeated(time));
+      entries.set(last, entry.addedAfter(entries.get(last).count(), time));
     } else {
       entries.add(entry.addedAt(time));
     }
@@ -81,6 +101,9 @@ public final class MessageLog {
   private static MessageKind kindOf(MicropolisMessage message) {
     if (NotificationModel.kindOf(message) == NoticeKind.MILESTONE) {
       return MessageKind.MILESTONE;
+    }
+    if (DISASTERS.contains(message)) {
+      return MessageKind.DISASTER;
     }
     boolean alert = message.isUseNotificationPane() || message.name().endsWith(REPORT);
     return alert ? MessageKind.ALERT : MessageKind.ADVICE;

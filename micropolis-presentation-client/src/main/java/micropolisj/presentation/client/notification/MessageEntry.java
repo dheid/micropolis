@@ -22,7 +22,8 @@ record MessageEntry(
     String written,
     int count,
     MessageKind kind,
-    int cityTime) {
+    int cityTime,
+    @Nullable PlacedMessage place) {
   static final int NO_CITY_TIME = -1;
 
   private static final ResourceBundle CITY_MESSAGE_STRINGS =
@@ -34,16 +35,16 @@ record MessageEntry(
 
   MessageLine line() {
     String date = cityTime == NO_CITY_TIME ? "" : GameFormats.date(cityTime);
-    return new MessageLine(text(), count, kind, date);
+    return new MessageLine(text(), count, kind, date, place);
   }
 
-  /** This line once more, added at {@code time}. */
-  MessageEntry repeated(int time) {
-    return new MessageEntry(message, written, count + 1, kind, time);
+  /** This line, added at {@code time} after {@code repeats} equal ones. */
+  MessageEntry addedAfter(int repeats, int time) {
+    return new MessageEntry(message, written, repeats + 1, kind, time, place);
   }
 
   /** This line as the first of its kind, added at {@code time}. */
   MessageEntry addedAt(int time) {
-    return new MessageEntry(message, written, 1, kind, time);
+    return new MessageEntry(message, written, 1, kind, time, place);
   }
 }

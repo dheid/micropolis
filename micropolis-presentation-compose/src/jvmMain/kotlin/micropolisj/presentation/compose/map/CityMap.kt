@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -191,6 +192,11 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
   val focusManager = LocalFocusManager.current
   val name = guiText("main.map")
   var focused by remember { mutableStateOf(false) }
+  LaunchedEffect(state.focusCalls) {
+    if (state.focusCalls > 0) {
+      focus.requestFocus()
+    }
+  }
   return Modifier.mapPointer(state, input, pixelScale) {
       // the next click on the map closes the answer of a query; a query opens the next one
       state.query.dismiss()

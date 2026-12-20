@@ -4,8 +4,10 @@ package micropolisj.presentation.client.notification;
 public enum MessageKind {
   /** Advice of the city's people: what the city needs. */
   ADVICE,
-  /** Something went wrong in the city. */
+  /** Something went wrong in the city: a warning. */
   ALERT,
+  /** A disaster or an accident. */
+  DISASTER,
   /** Something to celebrate. */
   MILESTONE
 }
