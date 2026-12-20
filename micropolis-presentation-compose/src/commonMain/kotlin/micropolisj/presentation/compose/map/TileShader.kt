@@ -251,6 +251,44 @@ internal const val GLOW_BRIGHT_EFFECT =
   }
   """
 
+/**
+ * One burst of fireworks around `center`: 32 sparks fly apart to `radius` pixels, fast at first,
+ * then slower, and sink; each is a point of light that falls off to nothing, and all fade toward
+ * the end of its life (`age` 0 to 1). `seed` makes the sparks of one burst differ from those of
+ * another. It is drawn on the square around the burst and added to the map as light.
+ */
+internal const val FIREWORK_BURST =
+  """
+  uniform float2 center;
+  uniform float radius;
+  uniform float age;
+  uniform half4 color;
+  uniform float seed;
+
+  float hash(float n) {
+    return fract(sin(n * 12.9898) * 43758.5453);
+  }
+
+  half4 main(float2 position) {
+    float2 p = (position - center) / radius;
+    float flown = 1.0 - exp(-4.0 * age);
+    float sunk = 0.35 * age * age;
+    float glow = 0.0;
+    for (int i = 0; i < 32; i++) {
+      float n = float(i);
+      float angle = 6.2831853 * (n + hash(seed + n)) / 32.0;
+      float speed = 0.5 + 0.5 * hash(seed * 1.7 + n);
+      float2 spark = float2(cos(angle), sin(angle)) * speed * flown + float2(0.0, sunk);
+      float2 d = p - spark;
+      float square = dot(d, d);
+      // the light ends a little way from the spark, so that the edge of the square stays dark
+      glow += 0.0005 / (square + 0.0004) * max(0.0, 1.0 - square / 0.09);
+    }
+    float fade = (1.0 - age) * (1.0 - age);
+    return color * half(min(glow, 1.0) * fade);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -262,5 +300,6 @@ internal val MAP_SHADERS: Map<String, String> =
     "smog" to SMOG_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
     "shockWave" to SHOCK_WAVE_EFFECT,
+    "fireworkBurst" to FIREWORK_BURST,
     "glowBright" to GLOW_BRIGHT_EFFECT,
   )

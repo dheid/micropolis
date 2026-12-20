@@ -22,6 +22,7 @@ class MapShadersTest {
         "smog",
         "glowBright",
         "shockWave",
+        "fireworkBurst",
       )
   }
 

@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.Random
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
@@ -12,6 +13,7 @@ import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
+import micropolisj.presentation.client.maplook.FireworkShow
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
@@ -120,6 +122,19 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       )
   }
 
+  /** Whether fireworks celebrate a city that reaches a new class. */
+  public var celebrations: Boolean by mutableStateOf(false)
+
+  /** The running fireworks. */
+  internal var fireworks: FireworkShow? by mutableStateOf(null)
+
+  /** Starts the fireworks, or starts them anew, unless they are off or motion is reduced. */
+  public fun celebrate() {
+    if (celebrations && !isMotionReduced) {
+      fireworks = FireworkShow.randomFrom(Random(FireworkShow.SEED))
+    }
+  }
+
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
 
@@ -181,7 +196,10 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   public fun setReducedMotion(reduced: Boolean) {
     motion.setReducedMotion(reduced)
     isMotionReduced = reduced
-    if (reduced) particlesRunning = false
+    if (reduced) {
+      particlesRunning = false
+      fireworks = null
+    }
     layer?.drawAll()
   }
 

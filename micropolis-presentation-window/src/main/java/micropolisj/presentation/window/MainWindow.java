@@ -68,6 +68,7 @@ import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
+import micropolisj.presentation.client.maplook.FireworkShow;
 import micropolisj.presentation.client.maplook.ShownMode;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
@@ -540,6 +541,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       messages.appendCityMessage(message, loc);
       notificationBoard.cityMessage(message, loc, getPlayed().getSimulation().time().getCityTime());
       controls.follow(loc);
+      if (FireworkShow.celebrates(message)) {
+        map.getState().celebrate();
+      }
     }
     verdicts.received(message);
   }
