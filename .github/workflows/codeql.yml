@@ -32,7 +32,7 @@ jobs:
       pull-requests: read
       security-events: write
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include:
           - language: java-kotlin
@@ -92,3 +92,12 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
+
+  abort-on-red-analyze:
+    # Cancels all other checks of the commit (docs/BUILD.md, "Abort on a failed check").
+    name: Abort on red CodeQL
+    needs: analyze
+    if: github.event_name == 'pull_request' && failure()
+    permissions:
+      actions: write # cancel the workflow runs
+    uses: ./.github/workflows/abort-pull-request.yml

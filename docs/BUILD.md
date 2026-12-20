@@ -156,15 +156,29 @@ why the tests run as they do.
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
   compiles (Error Prone, NullAway), so a mistake there fails within about a minute instead of after the tests; it is
-  no required check, because `Static analysis` runs the same tasks again. When it fails, the job
-  `Abort on red quick check` cancels the run (maintainer decision, 2026-12-18), because the other jobs would fail on
-  the same finding minutes later; the runners are free again and the quick check is the one red result. The merge
-  stays blocked, because `Static analysis` fails or is cancelled too. A pull request from a fork cannot cancel the run
-  with its token, so its run goes on.
+  no required check, because `Static analysis` runs the same tasks again.
 - Rejected: a merge queue, because the ruleset of `main` does not require branches to be up to date
   (`strict_required_status_checks_policy: false`), so it would only add a run of the checks before each merge. The action writes it to `GRADLE_USER_HOME`, which `setup-gradle`
   moves to `D:` on Windows; until 2026-12-17 it went to `~/.gradle`, so Windows cached every task of the game, the tests
   of two modules included.
+
+### Abort on a failed check
+
+When a job of `build.yml` or `codeql.yml` fails for a pull request, its job `Abort on red …` calls
+`abort-pull-request.yml`, which cancels all runs still in progress for that commit, those of other workflows included
+(maintainer decision, 2026-12-20; from 2026-12-18 only the quick check did so). The pull request cannot be merged
+anyway, the runners are free again and the failed job is the one to read; its test reports are uploaded before the
+abort. Consequences:
+
+- The collectors `Build (ubuntu-latest)` and `Build (windows-latest)` run with `always()` and turn red in a cancelled
+  run. With `!cancelled()` they would be skipped, which GitHub counts as passed, and auto-merge could merge a pull request
+  whose Linux or Windows build failed last.
+- The next push starts every check again. After a failure that was not caused by the change, rerun the failed jobs of
+  each cancelled workflow (`gh run rerun <run> --failed`).
+- A job that runs into its timeout counts as cancelled, not failed, and aborts nothing.
+- Failures of the other workflows (`semantic-title`, `dependency-review`, `Package` …) abort nothing: a corrected title
+  would not start the cancelled builds again, and the others run only for a few changes.
+- The token of a pull request from a fork cannot cancel, so its runs go on.
 
 ### The Windows build
 

@@ -1,0 +1,38 @@
+name: Abort pull request checks
+
+# Called by a job of build.yml and codeql.yml for each check, when that check failed: cancels all runs still in
+# progress for the same commit of the pull request, because it cannot be merged anyway and the next push starts every
+# check again (docs/BUILD.md, "Abort on a failed check"). The failed job has uploaded its reports by then. A reusable
+# workflow without a checkout, so that the write permission never meets code of the pull request. The token of a pull
+# request from a fork cannot cancel, and its runs then simply go on.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  cancel:
+    name: Cancel the other checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write # cancel the workflow runs
+    steps:
+      - name: Cancel the runs of this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OWN_RUN: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          others=$(gh api "repos/$GH_REPO/actions/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
+            | jq -r --arg own "$OWN_RUN" \
+              '.workflow_runs[] | select(.status != "completed" and (.id | tostring) != $own) | .id') \
+            || echo "::warning::The other runs could not be listed."
+          # The own run comes last, because cancelling it ends this job too.
+          for run in $others "$OWN_RUN"; do
+            gh run cancel "$run" || echo "::warning::Run $run could not be cancelled, so its jobs go on."
+          done
