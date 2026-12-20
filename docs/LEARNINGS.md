@@ -25,6 +25,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-19 – The query card's pollution word is never "None" (`ZoneStatusQuery` takes `max(13, …)` and then adds one, so
   clean ground reads "Moderate"), and a built factory tile pollutes while an empty zone does not – `ZoneCauses` therefore
   reads the raw overlay values, and tests that need pollution place a tile with `Factories.place` and call `scanLand()` of the parts once, no ticks.
+- 2026-12-20 – `Smoothing.diffuse` amplifies (the cell and its four neighbors, each with weight
+  1/4, so 5/4 per pass), a normalized kernel does not – `GAUSSIAN_POLLUTION` halves the pollution average of the sample cities after ten
+  years, so tune thresholds with that in mind.
 
 ## Compose and its tests
 
