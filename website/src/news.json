@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.2.0",
+    "title": "Smoother, calmer and easier on your battery",
+    "points": [
+      { "benefit": "Know why a place struggles", "text": "ask about a spot on the map and the game explains why it is polluted or does not grow." },
+      { "benefit": "Try bold things safely", "text": "the game keeps a checkpoint before disasters, so you can return to it." },
+      { "benefit": "Save your battery", "text": "the game notices battery power and power saver mode, and pauses while the screen is locked." }
+    ]
+  },
+  {
     "version": "3.1.0",
     "title": "Draw, point and play your way",
     "points": [
