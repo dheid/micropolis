@@ -160,6 +160,15 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         gpu && state.spritesLeaveTraces()
       }
     }
+  // a fire or chimney that comes into view, by a change or by scrolling, restarts the frames of
+  // the particles after they settled; while they run the key stays the same, so they are not reset
+  val particleWake =
+    remember(layer, shownParticles, view) {
+      derivedStateOf {
+        val changed = Pair(layer.tilesVersion, view.value)
+        if (shownParticles?.isSettled() == false) null else changed
+      }
+    }
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
   ShockWaveLoop(
@@ -213,7 +222,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           shownParticles.takeUnless { state.isMotionReduced },
           state.particlesRunning,
           view.value.tileSize,
-          wake = spritesLeaveTraces.value,
+          wake = Pair(spritesLeaveTraces.value, particleWake.value),
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)

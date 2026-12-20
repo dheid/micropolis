@@ -80,6 +80,16 @@ public final class FireSparks implements ParticleSource {
     elapsed += millis;
   }
 
+  @Override
+  public boolean isSettled() {
+    if (sparks.getCount() > 0) {
+      return false;
+    }
+    TileView map = tiles.get();
+    inView.measure(map, view, 0);
+    return !inView.anyTile(map, FireLight::isFire);
+  }
+
   /** Gives each spark that is in view, at its place in parts of the view. */
   @Override
   public void forEach(ParticleSink sink) {

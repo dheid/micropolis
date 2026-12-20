@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.maplook.motion;
 
+import java.util.function.IntPredicate;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.map.TileView;
@@ -45,5 +46,17 @@ final class TilesInView {
     lastRow = Math.min(map.getHeight() - 1, Math.floorDiv(bottom, tileSize) + margin);
     centerColumn = Math.floorDiv(view.getOriginX() + view.getWidth() / 2, tileSize);
     centerRow = Math.floorDiv(view.getOriginY() + view.getHeight() / 2, tileSize);
+  }
+
+  /** Whether a tile of the last measurement, on {@code map}, satisfies {@code test}. */
+  boolean anyTile(TileView map, IntPredicate test) {
+    for (int row = firstRow; row <= lastRow; row++) {
+      for (int column = firstColumn; column <= lastColumn; column++) {
+        if (test.test(map.getTile(column, row))) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 }

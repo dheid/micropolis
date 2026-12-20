@@ -83,6 +83,16 @@ public final class ChimneySmoke implements ParticleSource {
     elapsed += millis;
   }
 
+  @Override
+  public boolean isSettled() {
+    if (puffs.getCount() > 0) {
+      return false;
+    }
+    TileView map = tiles.get();
+    inView.measure(map, view, 0);
+    return !inView.anyTile(map, ChimneyTiles::isChimney);
+  }
+
   /** Gives each puff that is in view, at its place in parts of the view. */
   @Override
   public void forEach(ParticleSink sink) {
