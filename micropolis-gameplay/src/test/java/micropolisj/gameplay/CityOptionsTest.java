@@ -61,6 +61,7 @@ class CityOptionsTest {
             1,
             TaxYear.unbooked(7),
             /* scenario= */ null,
+            /* chronicle= */ null,
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))

@@ -19,13 +19,19 @@ public final class SidePanelState {
   private boolean miniMapFolded;
   private boolean messagesFolded;
   private boolean evaluationFolded;
+  private boolean chronicleFolded;
   private boolean notificationShown;
   private int evaluationCalls;
 
   /** What the panel draws now. */
   public SidePanelView view() {
     return new SidePanelView(
-        miniMapFolded, messagesFolded, evaluationFolded, notificationShown, evaluationCalls);
+        miniMapFolded,
+        messagesFolded,
+        evaluationFolded,
+        chronicleFolded,
+        notificationShown,
+        evaluationCalls);
   }
 
   /** Folds the mini map away, or gives it its place back. */
@@ -43,6 +49,12 @@ public final class SidePanelState {
   /** Folds the evaluation away, or gives it its place back. */
   public void toggleEvaluation() {
     evaluationFolded = !evaluationFolded;
+    notifyListeners();
+  }
+
+  /** Folds the chronicle away, or gives it its place back. */
+  public void toggleChronicle() {
+    chronicleFolded = !chronicleFolded;
     notifyListeners();
   }
 

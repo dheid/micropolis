@@ -32,7 +32,7 @@ class SidePanelScreenTest {
   private val board = NotificationBoard(city.mapSource)
   private val miniMap = MiniMapModel(city.mapSource, FakeViewport())
   private val evaluation =
-    ShownEvaluation(
+    ShownCity(
       EvaluationModel(city.evaluation) { city.settings.options.gameLevel() },
       city.cityEvents,
     )

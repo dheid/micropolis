@@ -113,6 +113,26 @@ classic game loads a city. The numbers the budget expects for the running year (
 stations) are never stored: the loader counts them from the map and the history. The loader clamps values out of range and ignores values that a newer game appends to the
 section.
 
+### `CHRN`: the chronicle
+
+The important moments of the city, which the side panel lists (town, city and the like, first
+buildings, disasters, solved problems, a budget back in surplus):
+
+|        Value        |                                            Content                                             |
+|---------------------|------------------------------------------------------------------------------------------------|
+| Flags, 32 bits      | Bit _n_: the unique moment with code _n_ happened before, without an entry; bit 31: in deficit |
+| Number of entries   | 16 bits, 200 at most                                                                           |
+| Entry, 5 bytes each | Code of the kind (8 bits) and city time in weeks (32 bits), oldest first                       |
+
+The codes are those of `ChronicleEvent`: 1 founding, 2 to 6 town to megalopolis, 7 to 9 first seaport, airport and
+stadium, 16 to 21 tornado, earthquake, flood, monster, meltdown and fire, 24 budget surplus, 32 to 38 solved crime,
+pollution, housing, taxes, traffic, unemployment and fires. A code is never used again for another kind.
+
+A file without the section loads with an empty chronicle, and what the city has already (its size and its first
+buildings) counts as past. The loader rejects a section that is too short or claims more than 200 entries, leaves out
+entries with unknown codes, sets negative times to 0 and ignores what follows the entries. The writer puts the section
+last and appends zero bytes where the file would otherwise be 27,248 to 27,264 bytes long (see above).
+
 ### `SCEN`: the running scenario
 
 A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster

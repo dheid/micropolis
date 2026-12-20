@@ -19,7 +19,7 @@ final class CityFileBytes {
   private static final int OVERLAY_FILE_LENGTH = CITY_LENGTH + 24_000;
 
   /** Room for the header and for padding to a multiple of 128 bytes, as Mac file transfers add. */
-  private static final int MAX_HEADER_FILE_LENGTH = 27_264;
+  static final int MAX_HEADER_FILE_LENGTH = 27_264;
 
   /** The classic layout followed by the longest sections. */
   private static final int MAX_FILE_LENGTH = CITY_LENGTH + CityFileSections.MAX_LENGTH;

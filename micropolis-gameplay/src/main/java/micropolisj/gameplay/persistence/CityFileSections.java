@@ -4,12 +4,14 @@ import static java.nio.charset.StandardCharsets.US_ASCII;
 
 import java.io.DataInputStream;
 import java.io.DataOutput;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.scenario.ScenarioProgress;
+import micropolisj.gameplay.statistics.ChronicleContent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,13 +52,17 @@ final class CityFileSections {
         && Arrays.equals(content, offset, end, SIGNATURE, 0, SIGNATURE.length);
   }
 
-  static void write(DataOutput out, CityRecord city) throws IOException {
+  static void write(DataOutputStream out, CityRecord city) throws IOException {
     out.write(SIGNATURE);
     out.writeShort(FORMAT_VERSION);
     writeBudget(out, city.taxYear());
     ScenarioProgress scenario = city.scenario();
     if (scenario != null) {
       writeScenario(out, scenario);
+    }
+    ChronicleContent chronicle = city.chronicle();
+    if (chronicle != null) {
+      ChronicleSection.write(out, chronicle);
     }
   }
 
@@ -123,6 +129,9 @@ final class CityFileSections {
     }
     if (tag == SCENARIO_TAG) {
       return city.withScenario(readScenario(in, length));
+    }
+    if (ChronicleSection.hasTag(tag)) {
+      return city.withChronicle(ChronicleSection.read(in, length));
     }
     in.skipNBytes(length);
     return city;

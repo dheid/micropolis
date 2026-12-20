@@ -29,6 +29,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.
+- **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
+  population milestones, disasters and solved problems.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and a checkpoint
@@ -120,7 +122,7 @@ secrets; once you have found one, the Help menu counts how many are still hidden
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
-tools are on the left. On the right, the side panel holds the mini map, the messages and the evaluation on cards, one below the other, and
+tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation and the chronicle on cards, one below the other, and
 scrolls as a whole when the window is too low for them; a notification about a place in the city takes the place of the messages until it
 is closed. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
@@ -209,7 +211,8 @@ The whole game can be played without a mouse. Tab moves the focus to the map, wh
 build on; the arrow keys move it by one tile, with Shift by a whole screen, and the view follows it. Enter (or Tab)
 sets the start of the stroke, the arrows then draw it tile by tile, and Enter builds what the preview shows; Esc
 abandons it. The query tool answers at once. The tool palette and the mini map are reached with Tab as well: on the
-mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again.
+mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again. In the
+chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on macOS) copies it.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
 that has one; it stays put while you are drawing with a tool. The city file stores the choice.

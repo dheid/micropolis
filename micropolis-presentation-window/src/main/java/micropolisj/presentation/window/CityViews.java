@@ -43,7 +43,8 @@ record CityViews(
     sidePanel.setCity(
         city.getEvaluation(),
         () -> city.getSettings().getOptions().gameLevel(),
-        city.getCityEvents());
+        city.getCityEvents(),
+        city.getHistory().getChronicle());
     demand.accept(city.getDemand(), city.getCityEvents());
     graphs.showCity(city.getHistory(), city.getCityEvents());
     notification.showCity(shown);

@@ -28,7 +28,12 @@ class TextStyleTest {
 
   /** Values that are inserted into a sentence. */
   private static final Set<String> FRAGMENTS =
-      Set.of("about.unknown", "messages.repeated", "map.cursor");
+      Set.of(
+          "about.unknown",
+          "messages.repeated",
+          "map.cursor",
+          "chronicle.citizens",
+          "chronicle.count");
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 

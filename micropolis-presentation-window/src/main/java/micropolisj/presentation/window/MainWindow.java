@@ -221,7 +221,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sidePanel.setCity(
         first.getEvaluation(),
         () -> first.getSettings().getOptions().gameLevel(),
-        first.getCityEvents());
+        first.getCityEvents(),
+        first.getHistory().getChronicle());
     views =
         new CityViews(
             map.getState(),
