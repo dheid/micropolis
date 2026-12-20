@@ -78,6 +78,9 @@ public data class NewCityTexts(
   val forest: String,
   val land: String,
   val percent: (Int) -> String,
+  val loadHint: String,
+  val samplesHint: String,
+  val scenariosHint: String,
 )
 
 /**
@@ -288,9 +291,9 @@ private fun ChoiceColumn(
     }
     Spacer(Modifier.height(MicropolisTheme.spacing.xs))
     Heading(texts.openCity)
-    OpenButton(OpenIcon.FOLDER, texts.load, handlers.onLoad)
-    OpenButton(OpenIcon.CITIES, texts.samples, handlers.onSamples)
-    OpenButton(OpenIcon.FLAG, texts.scenarios, handlers.onScenarios)
+    OpenButton(OpenIcon.FOLDER, texts.load, texts.loadHint, handlers.onLoad)
+    OpenButton(OpenIcon.CITIES, texts.samples, texts.samplesHint, handlers.onSamples)
+    OpenButton(OpenIcon.FLAG, texts.scenarios, texts.scenariosHint, handlers.onScenarios)
     Spacer(Modifier.weight(1f))
     Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       LinkButton(
@@ -307,7 +310,7 @@ private fun ChoiceColumn(
 }
 
 @Composable
-private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
+private fun OpenButton(icon: OpenIcon, text: String, hint: String, onClick: () -> Unit) {
   OutlinedButton(
     onClick,
     // a ring on the edge, as the rows of the list have it, so that the buttons line up with them
@@ -319,11 +322,21 @@ private fun OpenButton(icon: OpenIcon, text: String, onClick: () -> Unit) {
         contentColor = MaterialTheme.colorScheme.onSurface,
       ),
     contentPadding =
-      PaddingValues(horizontal = MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
+      PaddingValues(
+        horizontal = MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs,
+        vertical = MicropolisTheme.spacing.s,
+      ),
   ) {
     OpenIconImage(icon)
     Spacer(Modifier.width(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs))
-    Text(text, Modifier.weight(1f))
+    Column(Modifier.weight(1f)) {
+      Text(text)
+      Text(
+        hint,
+        style = MicropolisTheme.type.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 
