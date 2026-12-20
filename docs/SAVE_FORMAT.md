@@ -156,6 +156,7 @@ The earlier moments of a city and their branches (`TimelineFile`) do not fit int
 take 2 MB, while its sections may take 64 KiB and older games reject a longer file. They belong into a file of their
 own next to the city file, which may be deleted at any time. The game names it like the city file, with the ending
 `.history` instead (`PlayedHistory`), writes it on every save and deletes it when there is no moment to keep.
+Every autosave has one too, which moves along as newer autosaves push it back and is read when the autosave is opened.
 
 |   Size   |                                  Content                                   |
 |----------|----------------------------------------------------------------------------|

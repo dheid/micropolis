@@ -243,12 +243,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             List.of(messages::languageChanged, notificationBoard::languageChanged, this::retext));
 
     UnsavedChanges changes = new UnsavedChanges();
+    history = new PlayedHistory(this::getPlayed, () -> settings.getOptions().checkpoint());
     autosave =
         new Autosave(
             () -> AutosaveFolder.ofPlayer(System.getProperties()),
             InstantSource.system(),
             backgroundThread(),
             () -> getPlayed().getStorage(),
+            history::snapshot,
             () -> settings.getOptions().autosave());
     idle =
         new IdlePause(
@@ -327,7 +329,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new SwingSettingsSurface(() -> getPlayed().getSettings(), map.getState(), zoom),
             this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
-    history = new PlayedHistory(this::getPlayed, () -> settings.getOptions().checkpoint());
     files =
         new CityFiles(
             played,
@@ -352,7 +353,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             files,
             new Restores(
                 new AutosaveRestore(
-                    files, autosave, new CityReader(cities), prompts, simulation, changes),
+                    files, autosave, new CityReader(cities), prompts, simulation, changes, history),
                 new TimeTravelRestore(
                     history,
                     played,

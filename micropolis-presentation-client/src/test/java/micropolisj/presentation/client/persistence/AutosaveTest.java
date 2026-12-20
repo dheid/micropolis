@@ -18,9 +18,24 @@ class AutosaveTest {
   private boolean enabled = true;
   @TempDir private Path dir;
 
+  private final List<Path> timelineFor = new ArrayList<>();
   private final Autosave autosave =
       new Autosave(
-          () -> new AutosaveFolder(dir), clock, writes::add, city::getStorage, () -> enabled);
+          () -> new AutosaveFolder(dir),
+          clock,
+          writes::add,
+          city::getStorage,
+          () -> timelineFor::add,
+          () -> enabled);
+
+  @Test
+  void keepsTheTimelineNextToTheAutosave() {
+    changeAfter(Duration.ofMinutes(5));
+
+    writes.forEach(Runnable::run);
+
+    assertThat(timelineFor).containsExactly(dir.resolve("autosave-1.cty"));
+  }
 
   private void changeAfter(Duration wait) {
     clock.advance(wait);

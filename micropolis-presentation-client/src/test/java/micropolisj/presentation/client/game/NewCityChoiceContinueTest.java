@@ -55,6 +55,7 @@ class NewCityChoiceContinueTest {
             InstantSource.system(),
             Runnable::run,
             () -> host.city().getStorage(),
+            () -> cityFile -> {},
             () -> true);
     return new CityFiles(
         host,

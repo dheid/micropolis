@@ -8,6 +8,6 @@ public final class AutosaveFixture {
   private AutosaveFixture() {}
 
   public static void writeAutosave(Path directory, byte[] city) throws IOException {
-    new AutosaveFolder(directory).write(city);
+    new AutosaveFolder(directory).write(city, cityFile -> {});
   }
 }

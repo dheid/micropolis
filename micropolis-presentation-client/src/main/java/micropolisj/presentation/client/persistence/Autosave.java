@@ -24,6 +24,7 @@ public final class Autosave {
   private final InstantSource clock;
   private final Executor writer;
   private final Supplier<CityStorage> city;
+  private final Supplier<KeptTimeline> timeline;
   private final BooleanSupplier enabled;
   private Instant savedAt;
 
@@ -35,11 +36,13 @@ public final class Autosave {
       InstantSource clock,
       Executor writer,
       Supplier<CityStorage> city,
+      Supplier<KeptTimeline> timeline,
       BooleanSupplier enabled) {
     this.folder = folder;
     this.clock = clock;
     this.writer = writer;
     this.city = city;
+    this.timeline = timeline;
     this.enabled = enabled;
     this.savedAt = clock.instant();
   }
@@ -52,8 +55,9 @@ public final class Autosave {
     }
     savedAt = now;
     byte[] bytes = city.get().toBytes();
+    KeptTimeline moments = timeline.get();
     AutosaveFolder target = folder.get();
-    writer.execute(() -> write(target, bytes));
+    writer.execute(() -> write(target, bytes, moments));
   }
 
   /** Another city is played, which gets a full interval before its first autosave. */
@@ -69,9 +73,9 @@ public final class Autosave {
     return folder.get().getDirectory();
   }
 
-  private static void write(AutosaveFolder target, byte[] bytes) {
+  private static void write(AutosaveFolder target, byte[] bytes, KeptTimeline moments) {
     try {
-      target.write(bytes);
+      target.write(bytes, moments);
     } catch (IOException e) {
       Path directory = target.getDirectory();
       LOG.warn("Cannot autosave to {}", directory, e);

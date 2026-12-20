@@ -142,7 +142,7 @@ and Bengali and picks the language of your system.
 Missing yours? [Translating is easy](docs/TRANSLATING.md).
 
 While the city changes, the game saves it automatically every 5 minutes and keeps the last three of these
-autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back. Saving never
+autosaves in `.micropolis/autosave` in your home folder; **Game → Restore Autosave…** brings one back, with its moments for time travel. Saving never
 damages the previous file, even if it fails half way. Autosave can be switched off in the settings. The installed game
 also keeps `.micropolis/micropolis.jsa` (about 47 MB), the classes the first run loaded, so that later starts need a third
 less CPU time; deleting it only makes the next start write it again.

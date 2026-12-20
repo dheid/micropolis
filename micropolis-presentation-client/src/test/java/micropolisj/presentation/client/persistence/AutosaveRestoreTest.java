@@ -22,11 +22,13 @@ class AutosaveRestoreTest {
             InstantSource.system(),
             Runnable::run,
             () -> game.getHost().city().getStorage(),
+            () -> cityFile -> {},
             () -> true),
         new CityReader(() -> new City(new Random(4))),
         game.getPrompts(),
         game.getPause(),
-        game.getChanges());
+        game.getChanges(),
+        game.getTimelines());
   }
 
   @Test

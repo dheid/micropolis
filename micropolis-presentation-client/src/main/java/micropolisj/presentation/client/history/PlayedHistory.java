@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.persistence.KeptTimeline;
 import micropolisj.presentation.client.persistence.TimelineStore;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -24,11 +25,6 @@ public final class PlayedHistory implements TimelineStore {
   private final BooleanSupplier enabled;
   private WeakReference<@Nullable City> keptCity = new WeakReference<>(null);
   private @Nullable TimeTravel kept;
-
-  /** The file next to a city file that keeps its timeline. */
-  public static Path timelineOf(Path cityFile) {
-    return cityFile.resolveSibling(cityFile.getFileName() + ".history");
-  }
 
   /** The time travel of the city that is played now; another city starts with an empty one. */
   public TimeTravel travel() {
@@ -57,9 +53,18 @@ public final class PlayedHistory implements TimelineStore {
    * itself is saved.
    */
   @Override
+  public KeptTimeline snapshot() {
+    CityTimeline timeline = travel().getTimeline().copy();
+    return cityFile -> keep(timeline, cityFile);
+  }
+
+  @Override
   public void saved(Path cityFile) {
-    Path file = timelineOf(cityFile);
-    CityTimeline timeline = travel().getTimeline();
+    snapshot().keepNextTo(cityFile);
+  }
+
+  private static void keep(CityTimeline timeline, Path cityFile) {
+    Path file = KeptTimeline.fileOf(cityFile);
     try {
       if (timeline.isEmpty()) {
         Files.deleteIfExists(file);
@@ -74,7 +79,7 @@ public final class PlayedHistory implements TimelineStore {
   /** Takes up the timeline of the city that was just opened from the file, if there is one. */
   @Override
   public void opened(Path cityFile) {
-    Path file = timelineOf(cityFile);
+    Path file = KeptTimeline.fileOf(cityFile);
     try {
       TimelineFile.read(Files.readAllBytes(cityFile), file)
           .ifPresent(timeline -> travelOf(city.get(), timeline));
