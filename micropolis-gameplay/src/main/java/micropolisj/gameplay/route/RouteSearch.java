@@ -23,6 +23,9 @@ public final class RouteSearch {
 
   private final int[] predecessors;
 
+  /** The number of steps of the route to each cell that {@link #costs} is the cost of. */
+  private final int[] steps;
+
   private final int[] stamps;
 
   private final int[] route;
@@ -40,6 +43,7 @@ public final class RouteSearch {
     int size = width * height;
     costs = new int[size];
     predecessors = new int[size];
+    steps = new int[size];
     stamps = new int[size];
     route = new int[size];
     // every cell is expanded once and adds at most its neighbors, plus the start
@@ -53,9 +57,24 @@ public final class RouteSearch {
    *     reachable with a total cost of at most {@code maxCost}
    */
   public int search(int startX, int startY, RouteGrid grid, int maxCost) {
+    checkArgument(maxCost >= 0, "negative maximum cost: %s", maxCost);
+    return searchLimited(startX, startY, grid, maxCost, width * height);
+  }
+
+  /**
+   * Searches a cheap route of at most {@code maxSteps} steps, whatever it costs. A cell keeps only
+   * its cheapest way, so a goal behind it that only a dearer, shorter way reaches is missed.
+   *
+   * @return the number of cells of the route, start and goal included, or 0 when none was found
+   */
+  public int searchWithinSteps(int startX, int startY, RouteGrid grid, int maxSteps) {
+    checkArgument(maxSteps >= 0, "negative maximum of steps: %s", maxSteps);
+    return searchLimited(startX, startY, grid, Integer.MAX_VALUE, maxSteps);
+  }
+
+  private int searchLimited(int startX, int startY, RouteGrid grid, int maxCost, int maxSteps) {
     checkElementIndex(startX, width);
     checkElementIndex(startY, height);
-    checkArgument(maxCost >= 0, "negative maximum cost: %s", maxCost);
     stamp++;
     length = 0;
     open.clear();
@@ -69,7 +88,9 @@ public final class RouteSearch {
         if (grid.isGoal(cell % width, cell / width)) {
           return trace(start, cell);
         }
-        expand(cell, grid, maxCost);
+        if (steps[cell] < maxSteps) {
+          expand(cell, grid, maxCost);
+        }
       }
     }
     return 0;
@@ -118,6 +139,7 @@ public final class RouteSearch {
     stamps[cell] = stamp;
     costs[cell] = cost;
     predecessors[cell] = predecessor;
+    steps[cell] = cell == predecessor ? 0 : steps[predecessor] + 1;
     open.add(cost, cell);
   }
 

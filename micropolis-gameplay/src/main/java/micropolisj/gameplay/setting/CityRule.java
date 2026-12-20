@@ -26,7 +26,10 @@ public enum CityRule {
   ROAD_BOUND_COVERAGE(4),
 
   /** A trip takes the cheapest route to its destination instead of a random walk (#391). */
-  CHEAPEST_ROUTES(5);
+  CHEAPEST_ROUTES(5),
+
+  /** A road costs a trip more the busier it is; needs {@link #CHEAPEST_ROUTES} (#392). */
+  CONGESTION_COSTS(6);
 
   @Getter private final int bit;
 }
