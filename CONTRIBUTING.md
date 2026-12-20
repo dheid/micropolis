@@ -348,6 +348,17 @@ Java port, so the package is called `micropolisj`. Setup, once:
 
 Without the secret the release is published without the AUR upload and the run shows a warning.
 
+**MacPorts** ([`packaging/macports/games/micropolis-java/Portfile`](packaging/macports/games/micropolis-java/Portfile),
+installs the release JAR, because MacPorts has no network while it builds). No job publishes it. Submission, once, on
+a Mac:
+
+- Copy the folder `games/micropolis-java` into a fork of [macports/macports-ports](https://github.com/macports/macports-ports),
+  run `port lint --nitpick` and `sudo port -vst install` there, start the game (sound,
+  file dialogs), then open the pull request.
+
+After a release, update the port with `port bump micropolis-java` on a Mac, or set the version and the `checksums` of
+the new JAR by hand, copy the change here and open a pull request to `macports-ports`.
+
 **winget** (`DanielHeid.Micropolis` in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs)). The job
 `publish-winget` only updates a listed package and only submits a signed MSI, so set up Windows code signing first.
 Then, once:
