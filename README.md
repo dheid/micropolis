@@ -190,6 +190,11 @@ before), shows the lightning bolt of zones without power steadily instead of bli
 smoothing, and waits in the background even if **Pause in the Background and When Minimized** is off. The status bar
 says "Battery Saver" while it is active; the stored choices for smooth scaling and for the pause stay as they were.
 
+**Settings → Display → Progress to the Next City Class** (off by default) adds to the status bar how many residents are
+missing to the next class, for example "To Metropolis: 4,200 more", with a thin bar; the tooltip says it as a sentence.
+The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
+it out.
+
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with

@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.status
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,6 +63,13 @@ private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
 // that the rest stays whole, with the wider fonts of some systems too
 private val FULL_WIDTH = 1000.dp
 
+// the progress to the next city class is extra, so it shows only where all values fit beside it
+private val PROGRESS_BAR_WIDTH = 1240.dp
+
+// a fixed column, so that the values after it do not move when the numbers change
+private val PROGRESS_WIDTH = 140.dp
+private val PROGRESS_LINE = 3.dp
+
 // how much of the text color tints the track of the speeds, so that it sets off from the bar
 private const val TRACK_TINT = 0.07f
 
@@ -94,6 +103,19 @@ public data class StatusTexts(
   val slots: StatusSlots,
   /** Tells that the game saves battery and so moves less smoothly; empty while it does not. */
   val batterySaving: String = "",
+  /** The way to the next city class; null while it is switched off or there is no target. */
+  val progress: ProgressTexts? = null,
+)
+
+/**
+ * The progress to the next city class: caption and value, the whole sentence for the tooltip and
+ * screen readers, and the [share] of the way, from 0 to 1.
+ */
+public data class ProgressTexts(
+  val label: String,
+  val value: String,
+  val description: String,
+  val share: Float,
 )
 
 /**
@@ -128,6 +150,7 @@ public fun StatusBarContent(
   BoxWithConstraints(modifier.fillMaxWidth().fillMaxHeight()) {
     val full = maxWidth >= FULL_WIDTH
     val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
+    val progress = texts.progress.takeIf { maxWidth >= PROGRESS_BAR_WIDTH }
     Row(
       Modifier.fillMaxWidth()
         .fillMaxHeight()
@@ -137,7 +160,7 @@ public fun StatusBarContent(
     ) {
       // measured after the speeds, so that a bar that is too narrow cuts values and not buttons
       Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
-        Values(texts, full, onOpenBudget)
+        Values(texts, full, progress, onOpenBudget)
         GroupDivider(edge)
         demand()
       }
@@ -161,7 +184,12 @@ private fun BatterySavingNote(note: String) {
 }
 
 @Composable
-private fun RowScope.Values(texts: StatusTexts, full: Boolean, onOpenBudget: () -> Unit) {
+private fun RowScope.Values(
+  texts: StatusTexts,
+  full: Boolean,
+  progress: ProgressTexts?,
+  onOpenBudget: () -> Unit,
+) {
   val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
   val gap = if (full) MicropolisTheme.spacing.l else MicropolisTheme.spacing.m
   if (texts.cityName.isNotEmpty()) {
@@ -182,6 +210,10 @@ private fun RowScope.Values(texts: StatusTexts, full: Boolean, onOpenBudget: () 
     }
     GroupDivider(edge)
   }
+  if (progress != null) {
+    Progress(progress)
+    GroupDivider(edge)
+  }
   Captioned(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
   Gap(gap)
   Funds(texts, onOpenBudget)
@@ -192,6 +224,38 @@ private fun RowScope.Values(texts: StatusTexts, full: Boolean, onOpenBudget: () 
   }
   Captioned(texts.populationLabel) {
     SlotText(texts.population, texts.slots.populations, TextAlign.End)
+  }
+}
+
+// focusable, so that the keyboard reaches the tooltip with the whole sentence too
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Progress(progress: ProgressTexts) {
+  val scheme = MaterialTheme.colorScheme
+  HoverTip(progress.description, TooltipAnchorPosition.Below) { tipFocus ->
+    Column(
+      tipFocus.width(PROGRESS_WIDTH).focusRing().focusable().semantics(mergeDescendants = true) {
+        contentDescription = progress.description
+      }
+    ) {
+      Text(
+        progress.label,
+        style = MicropolisTheme.type.caption,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
+      Text(
+        progress.value,
+        fontWeight = FontWeight.Bold,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+      )
+      // only a picture of the value above it, so it has no semantics of its own
+      Canvas(Modifier.fillMaxWidth().height(PROGRESS_LINE)) {
+        drawRect(scheme.outlineVariant)
+        drawRect(scheme.primary, size = size.copy(width = size.width * progress.share))
+      }
+    }
   }
 }
 

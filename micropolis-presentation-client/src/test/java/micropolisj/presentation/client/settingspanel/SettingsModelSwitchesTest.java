@@ -14,10 +14,15 @@ class SettingsModelSwitchesTest {
     model.setReducedMotion(true);
     model.setResumeLastCity(true);
     model.setUndo(true);
+    model.setCityClassProgress(true);
 
     assertThat(model.getOptions())
         .isEqualTo(
-            GameOptions.defaults().withReducedMotion(true).withResumeLastCity(true).withUndo(true));
+            GameOptions.defaults()
+                .withReducedMotion(true)
+                .withResumeLastCity(true)
+                .withUndo(true)
+                .withCityClassProgress(true));
   }
 
   @Test

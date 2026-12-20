@@ -32,6 +32,9 @@ class TextStyleTest {
           "about.unknown",
           "messages.repeated",
           "map.cursor",
+          // values of the status bar below a caption
+          "main.progress_value",
+          "main.progress_reached",
           "chronicle.citizens",
           "chronicle.count");
 

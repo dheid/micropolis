@@ -35,6 +35,7 @@ public final class StoredOptions {
   private static final String UNDO_KEY = "undo";
   private static final String PIE_MENU_KEY = "pie_menu";
   private static final String UPDATE_CHECK_KEY = "update_check";
+  private static final String CITY_CLASS_PROGRESS_KEY = "city_class_progress";
 
   private StoredOptions() {}
 
@@ -63,6 +64,7 @@ public final class StoredOptions {
         preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
         preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
         preferences.getBoolean(UPDATE_CHECK_KEY, defaults.updateCheck()),
+        preferences.getBoolean(CITY_CLASS_PROGRESS_KEY, defaults.cityClassProgress()),
         readSwitchedOff(preferences));
   }
 
@@ -102,6 +104,7 @@ public final class StoredOptions {
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
     preferences.storeBoolean(UPDATE_CHECK_KEY, options.updateCheck());
+    preferences.storeBoolean(CITY_CLASS_PROGRESS_KEY, options.cityClassProgress());
     for (DisplaySwitch part : DisplaySwitch.values()) {
       preferences.storeBoolean(part.getKey(), options.isOn(part));
     }

@@ -75,8 +75,13 @@ public final class EvaluationModel {
     return GameFormats.funds(evaluation.getCityAssValue());
   }
 
+  /** The category of the city as a number, from 0 (village) on. */
+  public int getCityClass() {
+    return evaluation.getCityClass();
+  }
+
   public String getCityClassText() {
-    return CITY_STRINGS.getString("class." + evaluation.getCityClass());
+    return CITY_STRINGS.getString("class." + getCityClass());
   }
 
   public String getGameLevelText() {
