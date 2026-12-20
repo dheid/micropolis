@@ -9,8 +9,10 @@
 package micropolisj.presentation.client.notification;
 
 import java.util.ResourceBundle;
+import java.util.function.Predicate;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
@@ -24,8 +26,10 @@ public final class NotificationModel {
   private NotificationModel() {}
 
   /** Whether the message opens a notice, or is only advice shown in the message line. */
-  public static boolean opensNotice(MicropolisMessage message) {
-    return message.isUseNotificationPane();
+  public static boolean opensNotice(MicropolisMessage message, Predicate<CityRule> rules) {
+    return message.isUseNotificationPane()
+        || (message == MicropolisMessage.EARTHQUAKE_REPORT
+            && rules.test(CityRule.EARTHQUAKE_NOTICE));
   }
 
   /** The notice of a message, with the place it happened or null for a message without one. */

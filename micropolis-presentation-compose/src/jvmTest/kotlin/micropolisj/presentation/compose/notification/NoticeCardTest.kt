@@ -41,7 +41,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class NoticeCardTest {
   private val city = City(Random(1))
-  private val board = NotificationBoard(city.mapSource)
+  private val board = NotificationBoard(city.mapSource) { false }
   private val miniMap = MiniMapModel(city.mapSource, FakeViewport())
   private var closed = 0
 
