@@ -52,6 +52,7 @@ import micropolisj.presentation.client.keys.ContentKeys;
 import micropolisj.presentation.client.keys.GameKeys;
 import micropolisj.presentation.client.keys.MapDragKey;
 import micropolisj.presentation.client.keys.ToolKeys;
+import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.loop.FrameLimit;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.MotionTickListener;
@@ -67,7 +68,6 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
-import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.notification.ShownSwitches;
@@ -214,10 +214,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
     notificationBoard = new NotificationBoard(shown);
     switches = new ShownSwitches(tileAnimation, messages, notificationBoard);
-    MiniMapModel miniMap = MiniMaps.forMap(shown, map.getState());
+    WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
     sidePanel =
         new SidePanel(
-            miniMap, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
+            windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
     sidePanel.setCity(
         first.getEvaluation(),
         () -> first.getSettings().getOptions().gameLevel(),
@@ -226,7 +226,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     views =
         new CityViews(
             map.getState(),
-            miniMap,
+            windowViews.getMiniMap(),
             sidePanel,
             demandGauge::setCity,
             graphs.getBoard(),
@@ -343,7 +343,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             backgroundThread(),
             () -> getPlayed().getStorage(),
             () -> settings.getOptions().checkpoint());
-    menuState = new MenuState(getPlayed().getSettings().getOptions(), map.getState().getChalk());
+    menuState =
+        new MenuState(
+            getPlayed().getSettings().getOptions(),
+            map.getState().getChalk(),
+            sidePanel.getViews());
     menu =
         new MainMenu(
             actions,
@@ -722,6 +726,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                         new DialogReleasePrompts(promptDialog),
                         prompts,
                         new DesktopBrowser()::open)));
+      }
+
+      @Override
+      public void budget() {
+        actions.viewBudget(MainWindow.this::showBudgetWindow);
       }
 
       @Override

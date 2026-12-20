@@ -16,6 +16,11 @@ final class RecordingMenuWindows implements MenuWindows {
   }
 
   @Override
+  public void budget() {
+    opened.add("budget");
+  }
+
+  @Override
   public void settings() {
     opened.add("settings");
   }

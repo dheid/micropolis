@@ -53,11 +53,20 @@ class MenuOrderTest {
   }
 
   @Test
-  void groupsTheViewMenuByZoomScalingAndPanels() {
+  void groupsTheViewMenuByZoomWindowPartsAndDrawing() {
     assertThat(order("menu.view"))
         .containsExactly(
             text("menu.view.zoom_in"),
             text("menu.view.zoom_out"),
+            SEPARATOR,
+            text("menu.zones"),
+            text("menu.overlays"),
+            SEPARATOR,
+            text("menu.view.budget"),
+            text("menu.view.evaluation"),
+            text("menu.view.graphs"),
+            text("menu.view.tools"),
+            text("menu.view.side_panel"),
             SEPARATOR,
             text("menu.view.smooth_scaling"),
             SEPARATOR,
