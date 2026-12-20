@@ -55,6 +55,7 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.motion.FireWatch
+import micropolisj.presentation.client.maplook.motion.WaterWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
@@ -181,7 +182,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     state::showShockWave,
   )
   val fireMillis = rememberFireLight(state, layer, view, gpu)
-  val mirrorMillis = rememberWaterMirror(state, layer, gpu)
+  val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -425,19 +426,29 @@ private fun rememberFireLight(
 
 /**
  * The time of the waver of the reflection of the lights in the water: it runs while the mirror is
- * on, the lights burn and the game runs, and asks for no frame otherwise.
+ * on, the lights burn, open water is in view and the game runs, and asks for no frame otherwise.
  */
 @Composable
-private fun rememberWaterMirror(state: CityMapState, layer: MapLayer, gpu: Boolean): State<Int> =
-  rememberWaterMirrorClock(
+private fun rememberWaterMirror(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { WaterWatch() }
+  return rememberWaterMirrorClock(
     lit = {
-      // a light that comes or goes asks again
+      // a light that comes or goes, or a scroll, asks again
+      view.value
       layer.lights.version
-      layer.lights.lit > 0 && state.lightLevel(gpu) > 0f
+      layer.lights.lit > 0 &&
+        state.lightLevel(gpu) > 0f &&
+        watch.isWaterInView(layer.city.tiles(), state.view)
     },
     isOn = state.waterMirror && state.nightLights && gpu && state.particlesRunning,
     isReduced = state.isMotionReduced,
   )
+}
 
 private fun sceneOf(
   state: CityMapState,
