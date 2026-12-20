@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The job publish-chocolatey of release.yml sets the version when it packs this file and fills the words between @ signs. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>micropolis-java</id>
+    <version>0.0.0</version>
+    <title>Micropolis</title>
+    <authors>Daniel Heid</authors>
+    <projectUrl>https://micropolis.daniel-heid.de</projectUrl>
+    <projectSourceUrl>https://github.com/dheid/micropolis</projectSourceUrl>
+    <packageSourceUrl>https://github.com/dheid/micropolis/tree/main/packaging/chocolatey</packageSourceUrl>
+    <bugTrackerUrl>https://github.com/dheid/micropolis/issues</bugTrackerUrl>
+    <licenseUrl>https://github.com/dheid/micropolis/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <iconUrl>https://raw.githubusercontent.com/dheid/micropolis/main/packaging/icons/micropolis.png</iconUrl>
+    <tags>micropolis game city-builder simulation foss</tags>
+    <summary>@SUMMARY@</summary>
+    <description>@DESCRIPTION@</description>
+    <releaseNotes>@RELEASE_NOTES_URL@</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

@@ -205,7 +205,7 @@ no runner online), which shows at once why a job ran on GitHub.
 The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own folder), so two macOS jobs run at the same
 time; the Mac has 8 GB of memory, so more slots would start to swap during Gradle builds. The packages in `package.yml`
 use the same labels, but only for pull requests and manual runs; release builds always run on GitHub's runners, so does
-`publish-winget`, and so does `cache-warm.yml`, which fills the GitHub cache for those runners (macOS included, for the
+`publish-winget` and `publish-chocolatey`, and so does `cache-warm.yml`, which fills the GitHub cache for those runners (macOS included, for the
 days the MacBook is offline).
 
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission

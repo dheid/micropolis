@@ -272,7 +272,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
-   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget.
+   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget and Chocolatey.
 4. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to a Maven repository (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
@@ -384,6 +384,25 @@ with the PowerShell module `Microsoft.WinGet.Client` (`Install-Module`, then `Re
 Dependabot does not see komac or these two, so raise `KOMAC_VERSION` and `KOMAC_SHA256`, `WINGET_CLIENT_MODULE_VERSION`
 and `WINGET_VERSION` in `release.yml` by hand, for example when winget asks for a newer manifest version. The token
 expires; renew it in time.
+
+**Chocolatey** (`micropolis-java` in the [Chocolatey Community Repository](https://community.chocolatey.org/packages);
+the id is free, checked on 2026-12-20). The package in [`packaging/chocolatey`](packaging/chocolatey) holds no
+installer: its install script downloads the MSI of the release and checks its SHA-256. The job `publish-chocolatey`
+fills in the checksum, the description and the release notes URL (`prepare.ps1`), runs `choco pack`, installs and
+removes the package once on the runner and then pushes it. After a change to the package files run
+`packaging/chocolatey/check.ps1` (a second, without `choco` or a release). Like winget it only pushes a signed MSI, so set up Windows code signing first.
+Then, once:
+
+- Create an account on community.chocolatey.org and copy its API key.
+- Store the key as secret `CHOCOLATEY_API_KEY` of the environment `chocolatey` (deployment branches limited to `main`).
+- The first version goes through moderation (validator, verifier, VirusTotal and a human review). Paste every note of
+  the validator into issue #684, so that it can be fixed in `packaging/chocolatey`. Check in Windows Sandbox that
+  `choco install micropolis-java` works from an administrator shell: the MSI installs per user, so it lands in the
+  profile of the account that runs Chocolatey.
+- Add `choco install micropolis-java` to the README only after the package is approved.
+
+Without the secret or without a valid signature the release is published without the Chocolatey push and the run shows a
+warning. The Chocolatey runner image has `choco` installed, so the job does not install it.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
 *"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)`, `Static analysis` and `Android check` jobs above.
