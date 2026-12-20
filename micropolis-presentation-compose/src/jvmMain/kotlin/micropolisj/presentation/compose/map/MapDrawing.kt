@@ -81,6 +81,7 @@ private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
 }
 
 private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
+  drawCars(scene)
   // every shadow lies under every sprite
   drawSpriteShadows(
     scene.sprites,

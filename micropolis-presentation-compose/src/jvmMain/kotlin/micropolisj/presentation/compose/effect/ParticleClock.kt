@@ -9,7 +9,7 @@ private const val MAX_STEP_MILLIS = 100
 private const val NANOS_PER_MILLI = 1_000_000L
 
 /** Says at each frame how much time the particles have to make up. */
-internal class ParticleClock {
+internal class ParticleClock(private val minStepMillis: Int = MIN_STEP_MILLIS) {
   private var updatedAt: Long? = null
 
   /** The time since the last update, or 0 if the particles do not move at [frameNanos]. */
@@ -20,7 +20,7 @@ internal class ParticleClock {
       return 0
     }
     val elapsed = (frameNanos - last) / NANOS_PER_MILLI
-    if (elapsed < MIN_STEP_MILLIS) return 0
+    if (elapsed < minStepMillis) return 0
     updatedAt = frameNanos
     return elapsed.coerceAtMost(MAX_STEP_MILLIS.toLong()).toInt()
   }
